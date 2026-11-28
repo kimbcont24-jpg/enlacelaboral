@@ -472,3 +472,11 @@ html.a11y-lectura p, html.a11y-lectura li { max-width: 70ch; }
 @keyframes dir-entra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .dir-entra { animation: dir-entra .5s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d, 0ms); }
 @media (prefers-reduced-motion: reduce) { .dir-entra { animation: none; } }
+
+/* ───────── Centro de mando del admin: entradas suaves de barras y anillos ───────── */
+@keyframes mando-crece { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes mando-traza { from { stroke-dasharray: 0 999; } }
+.mando-barra { transform-origin: left center; animation: mando-crece .9s cubic-bezier(.2,.8,.2,1) both; }
+.mando-arco { animation: mando-traza 1.2s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .mando-barra, .mando-arco { animation: none; } }
+html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !important; }

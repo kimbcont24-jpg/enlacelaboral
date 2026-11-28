@@ -1,0 +1,66 @@
+/** Buscador rápido del admin (Ctrl/⌘ + K o «/»): ir a cualquier sección o hacer una acción sin buscar en menús. */
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CornerDownLeft, Search } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
+export type Comando = { id: string; titulo: string; grupo: string; pistas?: string; aviso?: number; accion: () => void };
+
+const normal = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+export function Buscador({ abierto, onCerrar, comandos }: { abierto: boolean; onCerrar: () => void; comandos: Comando[] }) {
+  const [texto, setTexto] = useState("");
+  const [sel, setSel] = useState(0);
+  const entrada = useRef<HTMLInputElement>(null);
+
+  const lista = useMemo(() => {
+    const q = normal(texto.trim());
+    if (!q) return comandos;
+    const palabras = q.split(/\s+/);
+    return comandos.filter((c) => { const h = normal(`${c.titulo} ${c.grupo} ${c.pistas ?? ""}`); return palabras.every((p) => h.includes(p)); });
+  }, [texto, comandos]);
+
+  useEffect(() => { if (abierto) { setTexto(""); setSel(0); setTimeout(() => entrada.current?.focus(), 10); } }, [abierto]);
+  useEffect(() => setSel(0), [texto]);
+
+  if (!abierto) return null;
+  const ejecutar = (c?: Comando) => { if (!c) return; onCerrar(); c.accion(); };
+  const tecla = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(lista.length - 1, s + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setSel((s) => Math.max(0, s - 1)); }
+    else if (e.key === "Enter") { e.preventDefault(); ejecutar(lista[sel]); }
+    else if (e.key === "Escape") onCerrar();
+  };
+  let grupoAnt = "";
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-start justify-center bg-primary/40 p-4 pt-[12vh] backdrop-blur-sm" onClick={onCerrar}>
+      <div role="dialog" aria-modal="true" aria-label="Buscar en el panel" className="w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center gap-3 border-b border-border px-4">
+          <Search className="size-5 text-muted-foreground" aria-hidden="true" />
+          <input ref={entrada} value={texto} onChange={(e) => setTexto(e.target.value)} onKeyDown={tecla} placeholder="¿Qué quieres hacer? Ej.: borradores, publicar, crm, pausar…" className="h-14 flex-1 bg-transparent text-base outline-none" role="combobox" aria-expanded="true" aria-controls="buscador-lista" aria-activedescendant={lista[sel] ? `cmd-${lista[sel]!.id}` : undefined} />
+          <kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">Esc</kbd>
+        </div>
+        <ul id="buscador-lista" role="listbox" className="max-h-[55vh] overflow-y-auto p-2">
+          {lista.length === 0 && <li className="p-6 text-center text-sm text-muted-foreground">Nada con «{texto}».</li>}
+          {lista.map((c, i) => {
+            const cabecera = c.grupo !== grupoAnt; grupoAnt = c.grupo;
+            return (
+              <li key={c.id} role="presentation">
+                {cabecera && <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">{c.grupo}</p>}
+                <button id={`cmd-${c.id}`} role="option" aria-selected={i === sel} type="button" onMouseEnter={() => setSel(i)} onClick={() => ejecutar(c)} className={cn("flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm", i === sel ? "bg-primary text-primary-foreground" : "hover:bg-muted")}>
+                  <span className="font-semibold">{c.titulo}</span>
+                  <span className="flex items-center gap-2">
+                    {!!c.aviso && <span className="grid min-w-5 place-items-center rounded-full bg-destructive px-1.5 text-[11px] font-bold text-white">{c.aviso}</span>}
+                    {i === sel && <CornerDownLeft className="size-4 opacity-70" aria-hidden="true" />}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="border-t border-border px-4 py-2 text-[11px] text-muted-foreground">↑ ↓ para moverte · Enter para abrir · Ctrl K desde cualquier parte del panel</p>
+      </div>
+    </div>
+  );
+}
