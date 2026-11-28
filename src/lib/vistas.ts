@@ -5,7 +5,10 @@ export function registrarVista(id: string, estado: string) {
   if (estado !== "publicada" || typeof window === "undefined") return;
   const k = `enlace-visto-${id}`;
   try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch { /* sin almacenamiento */ }
-  void supabase.rpc("registrar_vista", { p_vacante: id });
+  // Ojo: la consulta de Supabase solo se envía cuando se espera (then); sin esto nunca salía (28 nov 2026).
+  void supabase.rpc("registrar_vista", { p_vacante: id }).then(({ error }) => {
+    if (error) { try { sessionStorage.removeItem(k); } catch { /* nada */ } }
+  });
 }
 
 export type Vistas = { total: number; semana: number; porDia: Record<string, number> };
