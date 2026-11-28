@@ -1,4 +1,5 @@
 import "./lib/error-capture";
+import { asuntoAplicacion, correoAplicacion, EJEMPLO_APLICACION, responderA, type AplicacionReenvio } from "@/lib/correo-aplicacion";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
@@ -267,6 +268,39 @@ async function alertasEnvio(request: Request, url: URL): Promise<Response> {
   return json({ total: filas.length, grupos: filas.map((f) => ({ correo: f.email, ids: f.alerta_ids, asunto: f.asunto, html: f.html, vacantes: f.total })) });
 }
 
+/**
+ * /api/aplicaciones-reenvio → «Nueva aplicación» a la empresa (28 nov 2026). Para vacantes que cargó Enlace (la empresa
+ * no tiene panel): la aplicación hecha «aquí mismo» se le envía al correo de la vacante desde info@ (Zoho, tarea programada).
+ * GET ?clave=…&n=1 → aplicaciones listas (una por correo, con asunto, HTML y responder_a). La clave la valida la base.
+ * POST {clave, ids} → las marca como entregadas (enviada_at). GET /api/aplicaciones-reenvio/ejemplo → vista previa.
+ */
+async function aplicacionesReenvio(request: Request, url: URL): Promise<Response> {
+  const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  if (url.pathname.endsWith("/ejemplo")) return new Response(correoAplicacion(EJEMPLO_APLICACION), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
+  const ip = (request.headers.get("x-forwarded-for") ?? "local").split(",")[0]!.trim();
+  if (!pasaLimite(`reenvio:${ip}`, 60, 3600e3)) return json({ error: "limite" }, 429);
+  const h = { apikey: SB_KEY, authorization: `Bearer ${SB_KEY}`, "content-type": "application/json" };
+  if (request.method === "POST") {
+    let b: { clave?: string; ids?: string[] };
+    try { b = (await request.json()) as typeof b; } catch { return json({ error: "datos" }, 400); }
+    const ids = (b.ids ?? []).filter((x) => /^[0-9a-f-]{36}$/i.test(String(x))).slice(0, 15);
+    if (!b.clave || !ids.length) return json({ error: "datos" }, 400);
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/reenvio_marcar`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: String(b.clave), p_ids: ids }) });
+    return json({ ok: r.ok, marcadas: r.ok ? await r.json() : 0 }, r.ok ? 200 : 403);
+  }
+  const clave = url.searchParams.get("clave") ?? "";
+  if (clave.length < 20) return json({ error: "clave" }, 403);
+  const n = Math.min(Math.max(Number(url.searchParams.get("n") ?? 1) || 1, 1), 15);
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/reenvio_pendientes`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: clave, p_max: n }) });
+  if (!r.ok) return json({ error: "clave o base" }, 403);
+  const filas = (await r.json()) as (AplicacionReenvio & { pendientes: number })[];
+  return json({
+    pendientes: filas[0]?.pendientes ?? 0,
+    total: filas.length,
+    aplicaciones: filas.map((a) => ({ id: a.id, correo: a.correo, empresa: a.empresa, puesto: a.titulo, asunto: asuntoAplicacion(a), html: correoAplicacion(a), responder_a: responderA(a) })),
+  });
+}
+
 const limites = new Map<string, number[]>();
 const pasaLimite = (clave: string, max: number, ventanaMs: number) => {
   const ahora = Date.now();
@@ -392,6 +426,7 @@ export default {
     if (url.pathname === "/api/telegram") return telegram();
     if (url.pathname === "/api/gracias-empresas" || url.pathname === "/api/gracias-empresas/ejemplo") return graciasEmpresas(request, url);
     if (url.pathname === "/api/alertas-envio") return alertasEnvio(request, url);
+    if (url.pathname === "/api/aplicaciones-reenvio" || url.pathname === "/api/aplicaciones-reenvio/ejemplo") return aplicacionesReenvio(request, url);
     if (url.pathname === "/api/aplicar" && request.method === "POST") return aplicar(request);
     if (url.pathname === "/api/crm-empresas" && request.method === "POST") return crmEmpresas(request);
     if (url.pathname === "/sitemap.xml") return sitemap();
