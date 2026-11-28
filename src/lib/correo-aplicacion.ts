@@ -98,7 +98,7 @@ export function correoAplicacion(a: AplicacionReenvio): string {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${resp.map((x) => fila(esc(x.p), esc(x.r))).join("")}</table>` : ""}
     ${a.mensaje?.trim() ? `<p style="margin:20px 0 8px 0;${F}font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:${AZUL};">Lo que escribió (incluye su CV si lo adjuntó)</p>
     <div style="padding:14px 16px;border-radius:12px;background:#f5f8fc;${F}font-size:14px;line-height:1.6;color:${TINTA};white-space:pre-wrap;">${esc(a.mensaje.trim()).slice(0, 7000)}</div>` : ""}
-    ${responderA(a) ? `<p style="margin:18px 0 0 0;${F}font-size:14px;color:${TINTA};">Pueden responderle directo con el botón <strong>Responder</strong> de este correo.</p>` : ""}
+    ${responderA(a) ? `<p style="margin:18px 0 0 0;${F}font-size:14px;color:${TINTA};">Para responderle, escríbanle directo a <a href="mailto:${esc(responderA(a)!)}" style="color:${AZUL2};font-weight:700;text-decoration:none;">${esc(responderA(a)!)}</a> (si responden a este correo, nos llega a nosotros).</p>` : ""}
     <p style="margin:22px 0 0 0;"><a href="${utm(`${SITIO}/vacantes/${a.vacante_id}`, "ver_vacante")}" style="display:inline-block;padding:12px 20px;border-radius:12px;background:${AZUL};${F}font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;">Ver la vacante en Enlace Laboral</a></p>
   </td></tr>
   <tr><td style="padding:22px 28px 26px 28px;">
