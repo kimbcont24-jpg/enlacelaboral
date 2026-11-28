@@ -383,6 +383,12 @@ export default {
     if (HOSTS_VIEJOS.has(url.hostname) && !url.pathname.startsWith("/api/") && (request.method === "GET" || request.method === "HEAD")) {
       return new Response(null, { status: 301, headers: { location: `${SITIO}${url.pathname}${url.search}`, "cache-control": "public, max-age=86400" } });
     }
+    // Un archivo de /assets que llega aquí no existe (los que existen los sirve Vercel directo).
+    // Se responde 404 sin guardar en memoria: así un archivo que faltó un segundo durante una publicación
+    // no queda «roto» en el navegador de la gente.
+    if (url.pathname.startsWith("/assets/")) {
+      return new Response("No encontrado", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store, max-age=0", "cdn-cache-control": "no-store", "vercel-cdn-cache-control": "no-store" } });
+    }
     if (url.pathname === "/api/telegram") return telegram();
     if (url.pathname === "/api/gracias-empresas" || url.pathname === "/api/gracias-empresas/ejemplo") return graciasEmpresas(request, url);
     if (url.pathname === "/api/alertas-envio") return alertasEnvio(request, url);

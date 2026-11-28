@@ -378,5 +378,13 @@ export function useTotalVacantes(): number | null {
         try { sessionStorage.setItem("enlace:total-vacantes", String(count)); } catch { /* sin almacenamiento */ }
       });
   }, []);
-  return n;
+  // Si la lista de vacantes ya está cargada, se usa ese mismo número: así el menú y la lista dicen lo mismo.
+  const lista = useQuery({ queryKey: ["vacantes"], queryFn: fetchPublicadas, enabled: false, staleTime: 30_000 });
+  const deLista = lista.data?.length;
+  useEffect(() => {
+    if (!deLista) return;
+    totalEnMemoria = deLista;
+    try { sessionStorage.setItem("enlace:total-vacantes", String(deLista)); } catch { /* sin almacenamiento */ }
+  }, [deLista]);
+  return deLista || n;
 }

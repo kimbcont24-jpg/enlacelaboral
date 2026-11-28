@@ -117,6 +117,22 @@ export function RobotNexa() {
     return () => window.removeEventListener("keydown", esc);
   }, [abierto]);
 
+  // En celular, mientras la persona baja leyendo, Nexa se aparta para no tapar las tarjetas; vuelve al subir o al parar.
+  const [apartado, setApartado] = useState(false);
+  useEffect(() => {
+    let ultimo = window.scrollY;
+    let quieto: number | undefined;
+    const alMover = () => {
+      const y = window.scrollY;
+      if (window.innerWidth < 1024) setApartado(y > 160 && y > ultimo + 2);
+      ultimo = y;
+      window.clearTimeout(quieto);
+      quieto = window.setTimeout(() => setApartado(false), 1200);
+    };
+    window.addEventListener("scroll", alMover, { passive: true });
+    return () => { window.removeEventListener("scroll", alMover); window.clearTimeout(quieto); };
+  }, []);
+
   if (!visible || SIN_ROBOT.test(ruta)) return null;
 
   // En celular, la página de una vacante ya tiene una barra fija con "Aplicar": el robot se oculta para no tapar contenido.
@@ -132,7 +148,7 @@ export function RobotNexa() {
   };
 
   return (
-    <div className={`no-print print:hidden fixed right-3 z-40 flex flex-col items-end gap-2 sm:right-5 ${enVacante ? "hidden lg:flex lg:bottom-6" : "bottom-4 sm:bottom-6"}`}>
+    <div className={`no-print print:hidden fixed right-3 z-40 flex flex-col items-end gap-2 transition-[transform,opacity] duration-300 sm:right-5 ${enVacante ? "hidden lg:flex lg:bottom-6" : "bottom-4 sm:bottom-6"} ${apartado && !abierto ? "pointer-events-none translate-x-[140%] opacity-0" : ""}`}>
       {abierto && (
         <div role="dialog" aria-label="Nexa, tu guía en Enlace Laboral" className="robot-panel flex max-h-[calc(100dvh-9rem)] w-[min(21.5rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-[0_24px_60px_-20px_rgb(10_47_92/0.55)]">
           <div className="hero-dark flex items-start gap-3 px-4 py-3.5">

@@ -13,6 +13,7 @@ import { AlertaForm } from "@/components/site/AlertaForm";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
 import { claridad, esClara } from "@/lib/claridad";
 import { tienePerfil, useAfinidades } from "@/lib/afinidad";
+import { palabras, relevancia } from "@/lib/buscar";
 
 type Search = { q?: string; provincia?: string; area?: string; modalidad?: string; tipo?: string; experiencia?: string; salarioMin?: string; incl?: string };
 
@@ -41,17 +42,24 @@ function Vacantes() {
   useEffect(() => {
     setFiltros((f) => ({ ...f, area: search.area ?? f.area, provincia: search.provincia ?? f.provincia, modalidad: search.modalidad ?? f.modalidad, experiencia: search.experiencia ?? f.experiencia }));
   }, [search.area, search.provincia, search.modalidad, search.experiencia]);
+  // Si la búsqueda cambia en la dirección (atrás/adelante, enlace de otra parte), la caja y los resultados la siguen.
+  useEffect(() => { setQuery(search.q ?? ""); setPuesto(search.q ?? ""); }, [search.q]);
 
   const { perfil, mapa: afin } = useAfinidades(jobs);
   const conPerfil = tienePerfil(perfil);
   const resultados = useMemo(() => {
-    const list = filtrarJobs(jobs, filtros, query);
-    if (orden === "parati") return [...list].sort((a, b) => (afin.get(b.id)?.puntos ?? 0) - (afin.get(a.id)?.puntos ?? 0) || b.creado.localeCompare(a.creado));
+    const filtradas = filtrarJobs(jobs, filtros, query);
+    // Con búsqueda escrita, primero las que lo dicen en el título y luego las que lo mencionan en el texto.
+    const ps = palabras(query);
+    const rel = new Map(ps.length ? filtradas.map((j) => [j.id, relevancia(j, ps)] as const) : []);
+    const porRel = (a: { id: string }, b: { id: string }) => (rel.get(b.id) ?? 0) - (rel.get(a.id) ?? 0);
+    const list = ps.length ? [...filtradas].sort(porRel) : filtradas;
+    if (orden === "parati") return [...list].sort((a, b) => porRel(a, b) || (afin.get(b.id)?.puntos ?? 0) - (afin.get(a.id)?.puntos ?? 0) || b.creado.localeCompare(a.creado));
     if (orden === "salario") return [...list].sort((a, b) => b.salarioMin - a.salarioMin);
     if (orden === "claridad") return [...list].sort((a, b) => claridad(b).puntos - claridad(a).puntos);
     // Más recientes: dentro del mismo día, las vacantes claras 6/6 salen primero (premio a la transparencia).
     const dia = (iso: string) => new Date(new Date(iso).getTime() - 4 * 3600e3).toISOString().slice(0, 10);
-    return [...list].sort((a, b) => Number(!!b.destacada) - Number(!!a.destacada) || dia(b.creado).localeCompare(dia(a.creado)) || Number(esClara(b)) - Number(esClara(a)));
+    return [...list].sort((a, b) => porRel(a, b) || Number(!!b.destacada) - Number(!!a.destacada) || dia(b.creado).localeCompare(dia(a.creado)) || Number(esClara(b)) - Number(esClara(a)));
   }, [jobs, filtros, query, orden, afin]);
 
   // Al cambiar filtros, búsqueda u orden se vuelve a las primeras 30.

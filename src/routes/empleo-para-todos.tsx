@@ -385,7 +385,7 @@ function Buscador({ porCamino, cargando }: { porCamino: Record<Camino["id"], Vac
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 transition-colors duration-500" style={{ background: c.color }} />
       <span aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full opacity-60 blur-2xl transition-colors duration-500" style={{ background: c.suave }} />
       <div className="relative">
-        <p className="eyebrow">Paso 1 de 1</p>
+        <p className="eyebrow">Buscador rápido</p>
         <h2 id="t-buscador" className="mt-1 font-display text-[1.7rem] font-extrabold leading-tight sm:text-[2rem]">Encuentra tu vacante en 1 minuto</h2>
         <p className="mt-1 text-muted-foreground">Dinos qué te describe y dónde vives. Te mostramos vacantes reales, abiertas hoy.</p>
         <div className="mt-6 flex flex-wrap gap-2" role="radiogroup" aria-label="¿Qué te describe?">

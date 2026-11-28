@@ -13,7 +13,8 @@ export function claridad(job: Vacante): Claridad {
     ["Requisitos claros", job.requisitos.length > 0],
     ["Funciones u horario", job.descripcion.trim().length > 20],
     ["Cómo aplicar", job.aplicar.trim().length > 0 || job.fuente === "Enlace Laboral" || job.fuente === "Publicada por la empresa"],
-    ["Fuente verificable", job.fuenteUrl.trim().length > 0 || job.fuente === "Publicada por la empresa"],
+    // El flyer original guardado también es una fuente que la persona puede ver y comprobar.
+    ["Fuente verificable", job.fuenteUrl.trim().length > 0 || !!job.imagen?.trim() || job.fuente === "Publicada por la empresa"],
   ];
   const tiene = criterios.filter(([, ok]) => ok).map(([n]) => n);
   const falta = criterios.filter(([, ok]) => !ok).map(([n]) => n);

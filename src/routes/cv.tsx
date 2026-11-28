@@ -1,4 +1,5 @@
 import { PromoInsignias } from "@/components/insignias/Promo";
+import { palabras, relevancia } from "@/lib/buscar";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -714,7 +715,7 @@ function Comparar({ cv, setCV, onCerrar, onCarta, onAplicar }: P & { onCerrar: (
   const { jobs } = useVacantes();
   const [q, setQ] = useState(cv.puesto);
   const [elegida, setElegida] = useState<Vacante | null>(null);
-  const lista = jobs.filter((j) => j.requisitos.length > 0 && (!q.trim() || `${j.titulo} ${j.empresa}`.toLowerCase().includes(q.trim().toLowerCase()))).slice(0, 12);
+  const lista = jobs.filter((j) => j.requisitos.length > 0 && (!q.trim() || relevancia(j, palabras(q)) >= 2)).slice(0, 12);
   const texto = textoCV(cv);
   const k = elegida ? coincidencia(texto, elegida.requisitos) : null;
   const hab = cv.habilidades.split(",").map((h) => h.trim()).filter(Boolean);

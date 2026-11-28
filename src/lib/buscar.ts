@@ -1,0 +1,45 @@
+/**
+ * Búsqueda que entiende cómo escribe la gente en el celular:
+ * sin tildes («tecnico» = «técnico»), en mayúsculas o minúsculas, palabras en cualquier orden
+ * y singular/plural («cajeros» encuentra «cajero»).
+ */
+
+/** Quita tildes y pasa a minúsculas: «Técnico Eléctrico» → «tecnico electrico», «Diseñador» → «disenador». */
+export function sinTildes(s: string): string {
+  return s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+const VACIAS = new Set(["de", "del", "la", "las", "el", "los", "en", "y", "o", "a", "para", "con", "por", "un", "una", "que", "busco", "empleo", "trabajo", "vacante", "vacantes"]);
+
+/** Palabras útiles de lo que escribió la persona. */
+export function palabras(q: string): string[] {
+  const todas = sinTildes(q).split(/[^a-z0-9+#]+/).filter(Boolean);
+  const utiles = todas.filter((p) => !VACIAS.has(p));
+  return utiles.length ? utiles : todas;
+}
+
+/** Variantes de una palabra para tolerar plural: «cajeros» → «cajero», «auxiliares» → «auxiliar». */
+function variantes(p: string): string[] {
+  const v = [p];
+  if (p.length > 4 && p.endsWith("es")) v.push(p.slice(0, -2));
+  if (p.length > 3 && p.endsWith("s")) v.push(p.slice(0, -1));
+  return v;
+}
+
+const tiene = (texto: string, p: string) => variantes(p).some((v) => texto.includes(v));
+
+export type Buscable = { titulo: string; empresa: string; area: string; provincia?: string; categorias: string[]; descripcion?: string; requisitos?: string[] };
+
+/**
+ * 0 = no coincide. Mientras más alto, más relevante:
+ * 3 todas las palabras en el título, 2 en título/empresa/área, 1 aparecen en descripción o requisitos.
+ */
+export function relevancia(j: Buscable, ps: string[]): number {
+  if (!ps.length) return 1;
+  const titulo = sinTildes(j.titulo);
+  const principal = sinTildes(`${j.titulo} ${j.empresa} ${j.area} ${j.provincia ?? ""} ${j.categorias.join(" ")}`);
+  if (ps.every((p) => tiene(titulo, p))) return 3;
+  if (ps.every((p) => tiene(principal, p))) return 2;
+  const todo = `${principal} ${sinTildes(`${j.descripcion ?? ""} ${(j.requisitos ?? []).join(" ")}`)}`;
+  return ps.every((p) => tiene(todo, p)) ? 1 : 0;
+}

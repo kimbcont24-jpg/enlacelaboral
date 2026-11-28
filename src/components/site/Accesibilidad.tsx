@@ -29,6 +29,23 @@ export function Accesibilidad() {
   useEffect(() => { if (!abierto) return; const t = (e: KeyboardEvent) => { if (e.key === "Escape") setAbierto(false); }; document.addEventListener("keydown", t); return () => document.removeEventListener("keydown", t); }, [abierto]);
   const cambiar = (c: Partial<Ajustes>) => { const n = { ...a, ...c }; setA(n); aplicar(n); try { localStorage.setItem(K, JSON.stringify(n)); } catch { /* sin almacenamiento */ } };
   const activos = a.letra + Number(a.contraste) + Number(a.enlaces) + Number(a.quieto) + Number(a.lectura);
+  // En celular se aparta mientras la persona baja leyendo (no tapa tarjetas) y vuelve enseguida al parar o subir.
+  // Si ya usa algún ajuste de accesibilidad, el botón se queda siempre a la vista.
+  const [apartado, setApartado] = useState(false);
+  useEffect(() => {
+    let ultimo = window.scrollY;
+    let quieto: number | undefined;
+    const alMover = () => {
+      const y = window.scrollY;
+      if (window.innerWidth < 1024) setApartado(y > 160 && y > ultimo + 2);
+      ultimo = y;
+      window.clearTimeout(quieto);
+      quieto = window.setTimeout(() => setApartado(false), 1200);
+    };
+    window.addEventListener("scroll", alMover, { passive: true });
+    return () => { window.removeEventListener("scroll", alMover); window.clearTimeout(quieto); };
+  }, []);
+  const ocultar = apartado && !abierto && activos === 0;
   const Opcion = ({ k, t, d }: { k: "contraste" | "enlaces" | "quieto" | "lectura"; t: string; d: string }) => (
     <button type="button" role="switch" aria-checked={a[k]} onClick={() => cambiar({ [k]: !a[k] })} className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left ${a[k] ? "border-primary bg-primary/5" : "border-border"}`}>
       <span><span className="block text-sm font-bold">{t}</span><span className="text-xs text-muted-foreground">{d}</span></span>
@@ -37,7 +54,7 @@ export function Accesibilidad() {
   );
   return (
     <div className="no-print">
-      <button type="button" onClick={() => setAbierto((x) => !x)} aria-expanded={abierto} aria-controls="panel-accesibilidad" aria-label="Accesibilidad: tamaño de letra y contraste" className={`fixed left-4 z-[60] grid size-12 place-items-center rounded-full bg-[#0a2f5c] text-white shadow-lg ring-2 ring-white hover:bg-[#123f78] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ffbf00] ${subir ? `bottom-24 lg:bottom-4 ${enPanel ? "lg:left-[17rem]" : ""}` : "bottom-4"}`}>
+      <button type="button" onClick={() => setAbierto((x) => !x)} aria-expanded={abierto} aria-controls="panel-accesibilidad" aria-label="Accesibilidad: tamaño de letra y contraste" className={`fixed left-3 z-[60] grid size-11 place-items-center rounded-full bg-[#0a2f5c] text-white shadow-lg ring-2 ring-white transition-[transform,opacity] duration-300 hover:bg-[#123f78] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ffbf00] lg:left-4 lg:size-12 ${ocultar ? "pointer-events-none -translate-x-[160%] opacity-0" : ""} ${subir ? `bottom-24 lg:bottom-4 ${enPanel ? "lg:left-[17rem]" : ""}` : "bottom-4"}`}>
         <Accessibility className="size-6" aria-hidden="true" />
         {activos > 0 && <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-[#1d6ff2] text-[10px] font-bold">{activos}</span>}
       </button>

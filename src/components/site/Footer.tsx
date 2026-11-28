@@ -23,7 +23,7 @@ export function Footer() {
           <div className="mt-5 text-sm">
             <p className="font-bold text-white">Escríbenos</p>
             <a href={`mailto:${CORREO_INFO}`} className="mt-1 block break-all py-1 text-white/75 hover:text-white">{CORREO_INFO}</a>
-            <a href={`mailto:${CORREO_EMPRESAS}`} className="block break-all py-1 text-white/75 hover:text-white">{CORREO_EMPRESAS} <span className="text-white/50">· empresas</span></a>
+            <a href={`mailto:${CORREO_EMPRESAS}`} className="block break-all py-1 text-white/75 hover:text-white">{CORREO_EMPRESAS} <span className="text-white/50">· para empresas</span></a>
             <Link to="/contacto" className="mt-1 inline-block py-1 font-semibold text-[#ffd84d] underline">Contacto y ayuda</Link>
           </div>
           <p className="mt-4 max-w-xs rounded-xl bg-white/8 p-3 text-sm text-white/85"><strong>Cuídate:</strong> ninguna empresa seria te cobra por entrevistarte o contratarte. <Link to="/seguridad" className="font-semibold inline-block py-1.5 sm:py-0 text-[#ffd84d] underline">Cómo evitar estafas</Link></p>

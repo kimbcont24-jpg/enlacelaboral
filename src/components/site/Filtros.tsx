@@ -4,6 +4,7 @@ import { SlidersHorizontal } from "lucide-react";
 import { esClara, NIVELES, nivelDe } from "@/lib/claridad";
 import type { Vacante } from "@/lib/vacantes";
 import { COMPROMISOS, enCamino } from "@/lib/inclusion";
+import { palabras, relevancia } from "@/lib/buscar";
 import { areas, modalidades, nivelesExperiencia, provincias, rangosSalario, tiposEmpleo } from "@/lib/data";
 
 export type Filtros = { area: string; provincia: string; salarioMin: string; modalidad: string; experiencia: string; tipo: string; fecha: string; conSalario: string; nivel: string; incl?: string; claras?: string };
@@ -65,9 +66,9 @@ export function FiltrosRapidos({ value, onChange, className = "" }: { value: Fil
 }
 
 export function filtrarJobs<T extends { area: string; provincia: string; modalidad: string; experiencia: string; tipo: string; salarioMin: number; titulo: string; empresa: string; categorias: string[]; creado: string; descripcion?: string; requisitos?: string[] }>(jobs: T[], f: Filtros, q = "") {
-  const query = q.trim().toLowerCase();
+  const ps = palabras(q);
   return jobs.filter((j) => {
-    if (query && !`${j.titulo} ${j.empresa} ${j.area} ${j.categorias.join(" ")}`.toLowerCase().includes(query)) return false;
+    if (ps.length && relevancia(j, ps) === 0) return false;
     if (f.area && j.area !== f.area) return false;
     if (f.provincia && j.provincia !== f.provincia) return false;
     if (f.modalidad && j.modalidad !== f.modalidad) return false;

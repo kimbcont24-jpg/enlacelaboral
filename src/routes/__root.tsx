@@ -11,6 +11,8 @@ import { Footer } from "@/components/site/Footer";
 import { Toaster } from "@/components/ui/sonner";
 import { iniciarNube } from "@/lib/nube";
 import { iniciarApariencia, scriptApariencia } from "@/lib/apariencia";
+import { scriptRescate } from "@/lib/rescate";
+import { PantallaError } from "@/components/site/PantallaError";
 import appCss from "../styles.css?url";
 
 /** Quién es el sitio, para que Google muestre «Enlace Laboral RD» como nombre y no lo confunda con otras marcas parecidas. */
@@ -96,11 +98,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "manifest", href: "/site.webmanifest" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
-    scripts: [{ children: scriptApariencia }, { children: scriptEntrada }, { type: "application/ld+json", children: MARCA_LD }],
+    scripts: [{ children: scriptRescate }, { children: scriptApariencia }, { children: scriptEntrada }, { type: "application/ld+json", children: MARCA_LD }],
   }),
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
+  errorComponent: PantallaError,
 });
 
 function RootShell({ children }: { children: ReactNode }) {
@@ -114,6 +117,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => { (window as unknown as { __enlaceListo?: boolean }).__enlaceListo = true; }, []);
   useEffect(() => iniciarNube(), []);
   useEffect(() => { void iniciarApariencia(); }, []);
   return (

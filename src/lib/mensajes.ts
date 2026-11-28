@@ -10,7 +10,7 @@ export function viaAplicar(job: Pick<Vacante, "aplicar">): { clave: "whatsapp" |
   if (!job.aplicar.trim()) return { clave: "formulario", texto: "Aplicas aquí mismo" };
   if (!e) return { clave: "instrucciones", texto: "Ver cómo aplicar" };
   if (e.href.startsWith("https://wa.me/")) return { clave: "whatsapp", texto: "Por WhatsApp" };
-  if (e.href.startsWith("mailto:")) return { clave: "correo", texto: "Aplicas aquí mismo" };
+  if (e.href.startsWith("mailto:")) return { clave: "correo", texto: "Por correo" };
   return { clave: "sitio", texto: "En el sitio de la empresa" };
 }
 
