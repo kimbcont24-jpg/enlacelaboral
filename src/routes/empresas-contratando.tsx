@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ArrowRight, Search, X } from "lucide-react";
+import { EmpresasClarasBanda } from "@/components/site/EmpresasClarasBanda";
 
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { Footer } from "@/components/site/Footer";
@@ -164,7 +165,9 @@ function Directorio() {
           </div>
         )}
 
-        <div className="mt-14 flex flex-col items-center justify-between gap-4 rounded-2xl bg-white p-6 text-center ring-1 ring-border sm:flex-row sm:text-left">
+        <div className="mt-14"><EmpresasClarasBanda variante="compacta" /></div>
+
+        <div className="mt-4 flex flex-col items-center justify-between gap-4 rounded-2xl bg-white p-6 text-center ring-1 ring-border sm:flex-row sm:text-left">
           <div>
             <p className="font-display text-lg font-bold">¿Tu empresa no aparece?</p>
             <p className="text-sm text-muted-foreground">Publica tu vacante gratis y sale en este directorio.</p>

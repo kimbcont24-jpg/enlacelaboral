@@ -20,6 +20,7 @@ const nav = [
   { to: "/empresas-contratando", label: "Empresas" },
   { to: "/alianzas", label: "Alianzas" },
   { to: "/jornadas", label: "Ferias de empleo", corto: "Ferias" },
+  { to: "/empresas-claras", label: "Empresas que publican claro" },
   { to: "/salarios", label: "Salarios" },
   { to: "/empleo-para-todos", label: "Empleo para todos" },
   { to: "/descubrir", label: "Descubrir" },

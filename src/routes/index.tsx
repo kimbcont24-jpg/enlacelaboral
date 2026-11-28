@@ -11,6 +11,7 @@ import { Hero } from "@/components/site/Hero";
 import { FeriasConectadas } from "@/components/site/FeriasConectadas";
 import { consejosPortada } from "@/lib/guias";
 import { EmpleoParaTodosBanda } from "@/components/site/EmpleoParaTodosBanda";
+import { EmpresasClarasBanda } from "@/components/site/EmpresasClarasBanda";
 import { EnlaceAnimado } from "@/components/site/EnlaceAnimado";
 import { RegaliaBanda } from "@/components/site/RegaliaBanda";
 import { filtrarJobs, filtrosVacios, type Filtros } from "@/components/site/Filtros";
@@ -148,6 +149,7 @@ function Home() {
             </ul>
             <div className="relative mt-auto flex flex-wrap items-center gap-2.5 pt-6">
               <Link to="/empresas" className="group/b inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-[#0a2f5c] shadow-md transition hover:bg-[#eef5ff]">Publicar vacante <ArrowRight className="size-4 transition-transform group-hover/b:translate-x-1" aria-hidden="true" /></Link>
+              <Link to="/empresas-claras" className="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold text-[#ffd84d] ring-1 ring-[#ffd84d]/50 transition hover:bg-white/10">Ranking de empresas claras</Link>
             </div>
             {jobs.length > 0 && (
               <p className="relative mt-3 text-xs text-white/75">Tu vacante se suma a <span className="font-bold text-white">{jobs.length.toLocaleString("es-DO")} empleos</span> que la gente ya está viendo.</p>
@@ -155,6 +157,9 @@ function Home() {
           </article>
         </div>
       </section>
+
+      {/* 4.5 · Empresas que publican claro: reconocimiento público que motiva a publicar completo */}
+      <EmpresasClarasBanda />
 
       <RegaliaBanda />
 

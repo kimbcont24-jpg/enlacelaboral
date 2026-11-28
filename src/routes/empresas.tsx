@@ -10,6 +10,7 @@ import { ArrowRight, Bell, Building2, CalendarCheck, CalendarClock, Check, Clipb
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { EmpresasQueContratan } from "@/components/site/EmpresasQueContratan";
+import { EmpresasClarasBanda } from "@/components/site/EmpresasClarasBanda";
 import { supabase } from "@/integrations/supabase/client";
 import { useControles } from "@/lib/controles";
 import { provincias } from "@/lib/data";
@@ -126,6 +127,9 @@ function Empresas() {
           </div>
         </div>
       </header>
+
+      {/* 1.4 Reconocimiento: el ranking «Empresa que publica claro» a la vista (pedido de Kim, 28 nov) */}
+      <EmpresasClarasBanda />
 
       {/* 1.5 Prueba social: empresas reales con vacantes abiertas */}
       <EmpresasQueContratan />
