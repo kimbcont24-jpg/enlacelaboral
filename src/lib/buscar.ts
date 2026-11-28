@@ -21,8 +21,8 @@ export function palabras(q: string): string[] {
 /** Variantes de una palabra para tolerar plural: «cajeros» → «cajero», «auxiliares» → «auxiliar». */
 function variantes(p: string): string[] {
   const v = [p];
-  if (p.length > 4 && p.endsWith("es")) v.push(p.slice(0, -2));
-  if (p.length > 3 && p.endsWith("s")) v.push(p.slice(0, -1));
+  if (p.length >= 7 && p.endsWith("es")) v.push(p.slice(0, -2));
+  if (p.length >= 5 && p.endsWith("s")) v.push(p.slice(0, -1));
   return v;
 }
 
