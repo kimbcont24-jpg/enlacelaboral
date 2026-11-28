@@ -7,7 +7,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { Contenido } from "@/components/blog/Contenido";
 import { Etiqueta, Tapa } from "@/components/blog/Tapa";
-import { BLOG, analizar, linkedinDe, articuloPorSlug, articulosPublicados, categoria, fechaLarga, fraseDe, minutosLectura, textoPlano, type Articulo } from "@/lib/blog";
+import { BLOG, analizar, fotoDe, linkedinDe, articuloPorSlug, articulosPublicados, categoria, fechaLarga, fraseDe, minutosLectura, textoPlano, type Articulo } from "@/lib/blog";
 import { SITIO } from "@/lib/vacantes";
 
 export const Route = createFileRoute("/blog/$slug")({
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/blog/$slug")({
     const ld = JSON.stringify({
       "@context": "https://schema.org", "@type": "BlogPosting", headline: a.titulo, description: desc, image: img,
       datePublished: a.publicado_at, dateModified: a.updated_at, inLanguage: "es-DO", mainEntityOfPage: url,
-      author: { "@type": "Person", name: a.autor, ...(linkedinDe(a.autor) ? { sameAs: [linkedinDe(a.autor)] } : {}) }, publisher: { "@type": "Organization", name: "Enlace Laboral", url: SITIO },
+      author: { "@type": "Person", name: a.autor, ...(linkedinDe(a.autor) ? { sameAs: [linkedinDe(a.autor)] } : {}), ...(fotoDe(a.autor) ? { image: `${SITIO}${fotoDe(a.autor)}` } : {}) }, publisher: { "@type": "Organization", name: "Enlace Laboral", url: SITIO },
     });
     return {
       meta: [
@@ -105,7 +105,7 @@ function Lector() {
             {a.bajada && <p className="mt-6 max-w-3xl text-balance text-lg leading-relaxed text-white/80 md:text-[1.35rem]">{textoPlano(a.bajada)}</p>}
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-3">
-                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#1d6ff2] to-[#8ec1ff] font-display text-sm font-extrabold text-[#06162e]">{a.autor.split(/\s+/).map((p) => p[0]).slice(0, 2).join("")}</span>
+                {fotoDe(a.autor) ? <span className="size-12 shrink-0 rounded-full bg-gradient-to-br from-[#1d6ff2] to-[#8ec1ff] p-[2px] shadow-lg shadow-black/20"><img src={fotoDe(a.autor)!} alt={a.autor} width={96} height={96} className="size-full rounded-full object-cover  ring-2 ring-[#0a2f5c]" /></span> : <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#1d6ff2] to-[#8ec1ff] font-display text-sm font-extrabold text-[#06162e]">{a.autor.split(/\s+/).map((p) => p[0]).slice(0, 2).join("")}</span>}
                 <div>
                   <p className="font-bold">{a.autor}</p>
                   <p className="text-sm text-white/65">{[a.autor_cargo, fechaLarga(a.publicado_at)].filter(Boolean).join(" · ")}</p>
@@ -150,7 +150,7 @@ function Lector() {
             </div>
 
             <div className="mt-6 flex gap-4 rounded-[1.75rem] bg-[#f3f7fd] p-6 ring-1 ring-[#1d6ff2]/15">
-              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#0a2f5c] font-display text-base font-extrabold text-white">{a.autor.split(/\s+/).map((p) => p[0]).slice(0, 2).join("")}</span>
+              {fotoDe(a.autor) ? <span className="size-16 shrink-0 self-start rounded-full bg-gradient-to-br from-[#1d6ff2] to-[#8ec1ff] p-[3px] shadow-md shadow-[#1d6ff2]/25"><img src={fotoDe(a.autor)!} alt={a.autor} width={128} height={128} loading="lazy" className="size-full rounded-full object-cover  ring-2 ring-white" /></span> : <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#0a2f5c] font-display text-base font-extrabold text-white">{a.autor.split(/\s+/).map((p) => p[0]).slice(0, 2).join("")}</span>}
               <div>
                 <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#1557c4]">Escrito por</p>
                 <p className="mt-1 text-lg font-extrabold text-[#0a2f5c]">{a.autor}</p>

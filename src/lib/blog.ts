@@ -8,14 +8,22 @@ export const BLOG = {
 };
 
 /** Perfiles de autoras/es del blog. El botón de LinkedIn solo sale en artículos firmados por estas personas. */
-export const AUTORES: Record<string, { linkedin: string }> = {
-  "kimberly contreras": { linkedin: "https://www.linkedin.com/in/kimberlycontreras" },
+export const AUTORES: Record<string, { linkedin: string; foto?: string }> = {
+  "kimberly contreras": { linkedin: "https://www.linkedin.com/in/kimberlycontreras", foto: "/img/kimberly-contreras.jpg" },
 };
 
-export function linkedinDe(autor?: string | null): string | null {
+function perfilDe(autor?: string | null) {
   if (!autor) return null;
   const clave = autor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
-  return AUTORES[clave]?.linkedin ?? null;
+  return AUTORES[clave] ?? null;
+}
+
+export function linkedinDe(autor?: string | null): string | null {
+  return perfilDe(autor)?.linkedin ?? null;
+}
+
+export function fotoDe(autor?: string | null): string | null {
+  return perfilDe(autor)?.foto ?? null;
 }
 
 export type Categoria = "reclutamiento" | "mente" | "carrera" | "derechos" | "empresas" | "ia";

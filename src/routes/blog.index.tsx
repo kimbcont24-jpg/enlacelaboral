@@ -163,7 +163,10 @@ function BlogInicio() {
           <section aria-labelledby="quien" className="relative mt-20 overflow-hidden rounded-[2rem] bg-[#0a2f5c] p-8 text-white md:p-12">
             <span aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-16 h-64 w-96 rounded-[999px] border-[40px] border-white/[0.05]" />
             <div className="relative grid gap-8 md:grid-cols-[auto_1fr] md:items-center">
-              <span className="grid size-24 place-items-center rounded-[1.75rem] bg-gradient-to-br from-[#1d6ff2] to-[#8ec1ff] font-display text-3xl font-extrabold text-[#06162e] md:size-28">KC</span>
+              <span className="relative size-24 rounded-full bg-gradient-to-br from-[#1d6ff2] to-[#8ec1ff] p-[3px] shadow-xl shadow-black/30 md:size-28">
+                <img src="/img/kimberly-contreras.jpg" alt="Kimberly Contreras" width={224} height={224} loading="lazy" className="size-full rounded-full object-cover  ring-4 ring-[#0a2f5c]" />
+                <span aria-hidden="true" className="absolute -bottom-1 -right-1 grid size-8 place-items-center rounded-full bg-[#0a66c2] text-white ring-4 ring-[#0a2f5c]"><Linkedin className="size-3.5" /></span>
+              </span>
               <div>
                 <p id="quien" className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#8ec1ff]">Quién escribe</p>
                 <p className="mt-2 font-display text-[1.6rem] font-extrabold leading-tight md:text-[2rem]">Kimberly Contreras</p>
