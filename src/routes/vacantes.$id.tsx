@@ -15,7 +15,7 @@ import { enlaceAplicar, fetchVacante, jobPostingLd, SITIO, useVacantes, type Vac
 import { claridad } from "@/lib/claridad";
 import { slug } from "@/lib/empleos";
 import { diasRestantes, esNueva, nivelDe, venceTexto, yaVencio } from "@/lib/claridad";
-import { BotonGuardar, ClaridadPill } from "@/components/site/JobCard";
+import { BotonGuardar, ChipLinkedIn, ClaridadPill } from "@/components/site/JobCard";
 import { VacanteTarjeta } from "@/components/site/VacanteTarjeta";
 import { senalesEmpresa, useEmpresaPublica } from "@/lib/empresa-publica";
 import { AlertaForm } from "@/components/site/AlertaForm";
@@ -187,6 +187,7 @@ function Detalle() {
               </div>
             )}
             <div className="mt-6 flex flex-wrap gap-1.5">
+              <ChipLinkedIn job={job} grande />
               {job.destacada && <span className="rounded-full bg-[#ffd84d] px-3 py-1 text-xs font-extrabold text-[#3d2f00]">Destacada</span>}
               {esNueva(job) && <span className="rounded-full bg-[#5aa0ff] px-3 py-1 text-xs font-extrabold text-[#062048]">Nueva</span>}
               {job.salarioMin > 0 && <span className="rounded-full bg-[#2ecc85]/20 px-3 py-1 text-xs font-bold text-[#a8f0cc] ring-1 ring-[#2ecc85]/40">Salario publicado</span>}

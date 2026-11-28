@@ -9,7 +9,7 @@ import { claridad, diasRestantes, esNueva, nivelDe, venceTexto } from "@/lib/cla
 import { useGuardados } from "@/lib/guardados";
 import { viaAplicar } from "@/lib/mensajes";
 import { usePostulaciones } from "@/lib/postulaciones";
-import type { Vacante } from "@/lib/vacantes";
+import { esDeLinkedIn, type Vacante } from "@/lib/vacantes";
 import { ParaTiChip, useAfinidad } from "@/lib/afinidad";
 import { lema, nombreEmpresa } from "@/lib/presentar";
 
@@ -32,6 +32,16 @@ export function SelloClara({ className = "", grande = false }: { className?: str
   return (
     <span title="Vacante clara: trae salario, empresa, requisitos, funciones, cómo aplicar y fuente (6 de 6). Mide la información, no la empresa." className={`inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#0a7a4b] to-[#12a05f] font-extrabold text-white shadow-[0_2px_8px_-2px_rgb(18_160_95/0.5)] ${grande ? "px-3.5 py-1.5 text-sm" : "px-2.5 py-1 text-xs"} ${className}`}>
       <BadgeCheck className={grande ? "size-4" : "size-3.5"} aria-hidden="true" /> Vacante clara 6/6
+    </span>
+  );
+}
+
+/** Sello para las vacantes tomadas de LinkedIn Empleos: se ve de inmediato que no son publicaciones directas en Enlace y que se aplica allá. */
+export function ChipLinkedIn({ job, className = "", grande = false }: { job: Pick<Vacante, "fuente" | "fuenteUrl" | "aplicar">; className?: string; grande?: boolean }) {
+  if (!esDeLinkedIn(job)) return null;
+  return (
+    <span title="Vacante tomada de LinkedIn Empleos. Se aplica en LinkedIn, fuera de Enlace Laboral." className={`inline-flex items-center gap-1 rounded-full bg-[#0a66c2] font-extrabold text-white ${grande ? "px-3 py-1 text-xs" : "px-2 py-0.5 text-[11px]"} ${className}`}>
+      <span aria-hidden="true" className={`grid place-items-center rounded-[3px] bg-white font-black leading-none text-[#0a66c2] ${grande ? "size-4 text-[11px]" : "size-3.5 text-[10px]"}`}>in</span> De LinkedIn
     </span>
   );
 }
@@ -75,8 +85,9 @@ export function JobCard({ job }: { job: Vacante }) {
         </div>
       </div>
 
-      {(job.destacada || nueva || yaAplico(job.id)) && (
+      {(job.destacada || nueva || yaAplico(job.id) || esDeLinkedIn(job)) && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <ChipLinkedIn job={job} />
           {job.destacada && <span className="rounded-full bg-[#ffd84d] px-2.5 py-0.5 text-[11px] font-extrabold text-[#3d2f00]">Destacada</span>}
           {nueva && <span className="rounded-full bg-cta px-2.5 py-0.5 text-[11px] font-bold text-cta-foreground">Nueva</span>}
           {yaAplico(job.id) && <span className="rounded-full bg-success/15 px-2.5 py-0.5 text-[11px] font-bold text-success">Ya aplicaste</span>}

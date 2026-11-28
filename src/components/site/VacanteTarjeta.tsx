@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { MapPin } from "lucide-react";
 
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
-import { BotonGuardar, ClaridadPill } from "@/components/site/JobCard";
+import { BotonGuardar, ChipLinkedIn, ClaridadPill } from "@/components/site/JobCard";
 import { InclusionPills } from "@/components/site/InclusionPills";
 import { useApply } from "@/components/site/apply-context";
 import { diasRestantes, esNueva, venceTexto } from "@/lib/claridad";
@@ -36,6 +36,7 @@ export function VacanteTarjeta({ job }: { job: Vacante }) {
       <p className="mt-2 flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-3.5 shrink-0" aria-hidden="true" /> {job.provincia}</p>
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-bold text-primary">{etiqueta}</span>
+        <ChipLinkedIn job={job} />
         {job.destacada && <span className="rounded-md bg-[#ffd84d] px-2 py-0.5 text-xs font-extrabold text-[#3d2f00]">Destacada</span>}
         {esNueva(job) && <span className="rounded-md bg-cta px-2 py-0.5 text-xs font-bold text-cta-foreground">Nueva</span>}
         {diasRestantes(job) <= 5 && <span className="text-xs font-bold text-destructive">{venceTexto(job)}</span>}

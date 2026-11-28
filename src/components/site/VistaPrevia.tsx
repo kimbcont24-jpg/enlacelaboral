@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, BadgeCheck, Briefcase, Check, Clock, Gift, GraduationCap, Info, MapPin, Monitor, Plus, ShieldCheck, Target } from "lucide-react";
 
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
-import { BotonGuardar, ClaridadPill } from "@/components/site/JobCard";
+import { BotonGuardar, ChipLinkedIn, ClaridadPill } from "@/components/site/JobCard";
 import { InclusionPills } from "@/components/site/InclusionPills";
 import { CompartirBoton } from "@/components/site/CompartirBoton";
 import { useApply } from "@/components/site/apply-context";
@@ -25,6 +25,7 @@ export function FilaVacante({ job, activa, onElegir }: { job: Vacante; activa: b
         <EmpresaAvatar nombre={job.empresa} className="size-11 text-lg" />
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-1.5">
+            <ChipLinkedIn job={job} className="!text-[10px]" />
             {job.destacada && <span className="rounded-full bg-[#ffd84d] px-2 py-0.5 text-[10px] font-extrabold text-[#3d2f00]">Destacada</span>}
             {esNueva(job) && <span className="rounded-full bg-cta px-2 py-0.5 text-[10px] font-bold text-cta-foreground">Nueva</span>}
             {esClara(job) && <span className="inline-flex items-center gap-1 rounded-full bg-[#0a7a4b] px-2 py-0.5 text-[10px] font-extrabold text-white"><BadgeCheck className="size-3" aria-hidden="true" /> Clara 6/6</span>}

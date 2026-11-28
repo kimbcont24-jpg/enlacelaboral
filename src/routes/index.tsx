@@ -15,7 +15,7 @@ import { EnlaceAnimado } from "@/components/site/EnlaceAnimado";
 import { RegaliaBanda } from "@/components/site/RegaliaBanda";
 import { filtrarJobs, filtrosVacios, type Filtros } from "@/components/site/Filtros";
 import { useContenido } from "@/lib/contenido";
-import { useVacantes } from "@/lib/vacantes";
+import { esDeLinkedIn, useVacantes } from "@/lib/vacantes";
 import { PulsoHoy } from "@/components/site/PulsoHoy";
 import { useAfinidades } from "@/lib/afinidad";
 
@@ -46,7 +46,8 @@ function Home() {
   // Quien ya dijo qué busca ve primero lo suyo; los demás, lo más reciente.
   const mias = useMemo(() => [...afin.values()].sort((a, b) => b.puntos - a.puntos || b.job.creado.localeCompare(a.job.creado)).map((r) => r.job), [afin]);
   const personal = mias.length >= 3;
-  const recientes = personal ? mias.slice(0, 6) : resultados.slice(0, 6);
+  // En la portada solo salen vacantes propias de Enlace; las de LinkedIn quedan en /vacantes, identificadas.
+  const recientes = (personal ? mias : resultados).filter((j) => !esDeLinkedIn(j)).slice(0, 6);
   const nombre = perfil?.nombre.trim().split(/\s+/)[0] ?? "";
 
   const buscar = () =>

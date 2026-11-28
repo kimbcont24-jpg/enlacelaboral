@@ -11,6 +11,7 @@ export function viaAplicar(job: Pick<Vacante, "aplicar">): { clave: "whatsapp" |
   if (!e) return { clave: "instrucciones", texto: "Ver cómo aplicar" };
   if (e.href.startsWith("https://wa.me/")) return { clave: "whatsapp", texto: "Por WhatsApp" };
   if (e.href.startsWith("mailto:")) return { clave: "correo", texto: "Por correo" };
+  if (/linkedin\.com/i.test(e.href)) return { clave: "sitio", texto: "Se aplica en LinkedIn" };
   return { clave: "sitio", texto: "En el sitio de la empresa" };
 }
 

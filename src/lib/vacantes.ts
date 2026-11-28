@@ -392,3 +392,22 @@ export function useTotalVacantes(): number | null {
   }, [deLista]);
   return deLista || n;
 }
+
+/** Vacantes tomadas de LinkedIn Empleos (se aplica allá, fuera de Enlace). Kim pidió que se identifiquen y no ocupen los primeros lugares. */
+export function esDeLinkedIn(job: Pick<Vacante, "fuente" | "fuenteUrl" | "aplicar">): boolean {
+  return /linkedin/i.test(job.fuente) || /linkedin\.com\/jobs/i.test(job.fuenteUrl) || /linkedin\.com\/jobs/i.test(job.aplicar);
+}
+
+/** Las propias primero: las `primeras` posiciones solo llevan vacantes que no son de LinkedIn; después entra una de LinkedIn cada `cada` propias. Si se acaban las propias, siguen las de LinkedIn. */
+export function propiasPrimero<T extends Pick<Vacante, "fuente" | "fuenteUrl" | "aplicar">>(lista: T[], primeras = 6, cada = 4): T[] {
+  const propias = lista.filter((j) => !esDeLinkedIn(j));
+  const li = lista.filter((j) => esDeLinkedIn(j));
+  if (!li.length) return lista;
+  const salida = propias.slice(0, primeras);
+  let p = primeras, l = 0;
+  while (p < propias.length || l < li.length) {
+    for (let k = 0; k < cada && p < propias.length; k++) salida.push(propias[p++]);
+    if (l < li.length) salida.push(li[l++]);
+  }
+  return salida;
+}

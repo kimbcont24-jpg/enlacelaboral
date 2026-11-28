@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
-import type { Vacante } from "@/lib/vacantes";
+import { esDeLinkedIn, type Vacante } from "@/lib/vacantes";
 
 /**
  * Vacantes de las tarjetas grandes del inicio (al lado del buscador).
@@ -94,15 +94,16 @@ export function elegirPortada(jobs: Vacante[], config: ConfigPortada, aliadasAMa
   // 2) Aliadas que pagan desde el mínimo: las más nuevas primero, una por empresa.
   if (config.auto) {
     const aliadas = jobs
-      .filter((j) => esAliada(j, aliadasAMano) && j.salarioMin >= config.minimo)
+      .filter((j) => esAliada(j, aliadasAMano) && j.salarioMin >= config.minimo && !esDeLinkedIn(j))
       .sort((a, b) => b.creado.localeCompare(a.creado));
     for (const j of aliadas) poner(j, "aliada", true);
   }
 
   // 3) Relleno: como antes (destacadas con salario, luego con salario, luego el resto).
   if (salida.length < MAX_TARJETAS) {
-    const conSueldo = jobs.filter((j) => j.salarioMin > 0);
-    for (const j of [...conSueldo.filter((x) => x.destacada), ...conSueldo.filter((x) => !x.destacada), ...jobs.filter((x) => x.salarioMin <= 0)]) poner(j, "relleno", true);
+    const propias = jobs.filter((j) => !esDeLinkedIn(j));
+    const conSueldo = propias.filter((j) => j.salarioMin > 0);
+    for (const j of [...conSueldo.filter((x) => x.destacada), ...conSueldo.filter((x) => !x.destacada), ...propias.filter((x) => x.salarioMin <= 0)]) poner(j, "relleno", true);
   }
   return salida;
 }
