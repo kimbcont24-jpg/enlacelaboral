@@ -1,0 +1,62 @@
+[
+ {
+  "titulo": "Auxiliar de Almacén",
+  "empresa": "Baldom",
+  "provincia": "Santiago",
+  "area": "Logística",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Baldom tiene vacante de Auxiliar de Almacén en Santiago de los Caballeros. En el asunto del correo se debe colocar el nombre de la vacante a la que se aplica.",
+  "requisitos": "Enviar currículum por correo",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamientonorte@baldom.net",
+  "imagen": "https://enlace-rd.vercel.app/flyers/baldom-auxiliar-de-almacen.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Auxiliar de Transportación",
+  "empresa": "Baldom",
+  "provincia": "Santiago",
+  "area": "Logística",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Baldom tiene vacante de Auxiliar de Transportación en Santiago de los Caballeros. En el asunto del correo se debe colocar el nombre de la vacante a la que se aplica.",
+  "requisitos": "Enviar currículum por correo",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamientonorte@baldom.net",
+  "imagen": "https://enlace-rd.vercel.app/flyers/baldom-auxiliar-de-transportacion.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Auxiliar de Producción",
+  "empresa": "Baldom",
+  "provincia": "Santiago",
+  "area": "Producción",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Baldom tiene vacante de Auxiliar de Producción en Santiago de los Caballeros. En el asunto del correo se debe colocar el nombre de la vacante a la que se aplica.",
+  "requisitos": "Enviar currículum por correo",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamientonorte@baldom.net",
+  "imagen": "https://enlace-rd.vercel.app/flyers/baldom-auxiliar-de-produccion.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Vigilante",
+  "empresa": "Baldom",
+  "provincia": "Santiago",
+  "area": "Otros",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Baldom tiene vacante de Vigilante en Santiago de los Caballeros. En el asunto del correo se debe colocar el nombre de la vacante a la que se aplica.",
+  "requisitos": "Enviar currículum por correo",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamientonorte@baldom.net",
+  "imagen": "https://enlace-rd.vercel.app/flyers/baldom-vigilante.jpg",
+  "redes": "si"
+ }
+]
