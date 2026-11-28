@@ -352,6 +352,11 @@ async function aplicar(request: Request): Promise<Response> {
     const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${clave}`, "content-type": "application/json" }, body: JSON.stringify({ from: desde, to: [correo], subject: `Nueva aplicación: ${fila.titulo} — ${nombre}`, text: cuerpo, ...(esCorreo ? { reply_to: contacto } : {}) }) });
     if (!r.ok) { console.error("resend", r.status, await r.text().catch(() => "")); return json({ enviado: false, motivo: "fallo_envio" }); }
   } catch (e) { console.error(e); return json({ enviado: false, motivo: "fallo_envio" }); }
+  // Ya le llegó: se marca entregada para que la tarea de cada hora (Zoho) no la mande otra vez.
+  const claveReenvio = process.env["REENVIO_CLAVE"];
+  if (claveReenvio) {
+    try { await fetch(`${SB_URL}/rest/v1/rpc/reenvio_marcar_por`, { method: "POST", headers: { apikey: SB_KEY, authorization: `Bearer ${SB_KEY}`, "content-type": "application/json" }, body: JSON.stringify({ p_clave: claveReenvio, p_vacante: id, p_contacto: contacto }) }); } catch (e) { console.error("marcar", e); }
+  }
   return json({ enviado: true });
 }
 
