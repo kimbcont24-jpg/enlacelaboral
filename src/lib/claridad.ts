@@ -31,9 +31,11 @@ export const esNueva = (job: Vacante) => Date.now() - new Date(job.creado).getTi
 
 /** Días que le quedan visible a la vacante (30 desde que se publicó). */
 export const diasRestantes = (job: Pick<Vacante, "creado">) => Math.max(0, Math.ceil(30 - (Date.now() - new Date(job.creado).getTime()) / 864e5));
+/** Más de 30 días publicada: puede que la empresa ya no reciba candidatos. */
+export const yaVencio = (job: Pick<Vacante, "creado">) => diasRestantes(job) <= 0;
 export const venceTexto = (job: Pick<Vacante, "creado">) => {
   const d = diasRestantes(job);
-  return d <= 0 ? "Vence hoy" : d === 1 ? "Vence mañana" : `Vence en ${d} días`;
+  return d <= 0 ? "Ya venció" : d === 1 ? "Vence mañana" : `Vence en ${d} días`;
 };
 
 export const NIVELES = ["Primer empleo", "Operativo / técnico", "Profesional", "Gerencial"] as const;

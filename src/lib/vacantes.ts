@@ -345,7 +345,11 @@ export function jobPostingLd(job: Vacante): string | null {
     ld["jobLocationType"] = "TELECOMMUTE";
     ld["applicantLocationRequirements"] = { "@type": "Country", name: "DO" };
   } else {
-    ld["jobLocation"] = { "@type": "Place", address: { "@type": "PostalAddress", addressRegion: job.provincia, addressCountry: "DO" } };
+    // Google recomienda la localidad: «La Altagracia (Punta Cana)» → localidad Punta Cana, región La Altagracia.
+    const m = job.provincia.match(/^(.*?)\s*\((.+)\)\s*$/);
+    const region = m ? m[1]! : job.provincia;
+    const localidad = m ? m[2]! : job.provincia === "Distrito Nacional" ? "Santo Domingo de Guzmán" : job.provincia;
+    ld["jobLocation"] = { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: localidad, addressRegion: region, addressCountry: "DO" } };
   }
   if (job.salarioMin > 0) {
     const valor = job.salarioMax ? { minValue: job.salarioMin, maxValue: job.salarioMax } : { value: job.salarioMin };

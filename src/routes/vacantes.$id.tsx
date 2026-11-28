@@ -1,4 +1,6 @@
 import { CalificacionCorta } from "@/components/empresa/CalificacionCorta";
+import { palabras, relevancia } from "@/lib/buscar";
+import { viaAplicar } from "@/lib/mensajes";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BadgeCheck, Briefcase, Building2, CalendarClock, CalendarDays, Calculator, ArrowLeft, CheckCircle2, ChevronRight, Circle, ExternalLink, FileText, GraduationCap, Image as ImageIcon, Layers, Link2, Mail, MapPin, MessageCircle, Monitor, Radar, ShieldCheck, Sparkles, TrendingUp } from "lucide-react";
@@ -11,7 +13,7 @@ import { Footer } from "@/components/site/Footer";
 import { enlaceAplicar, fetchVacante, jobPostingLd, SITIO, useVacantes, type Vacante } from "@/lib/vacantes";
 import { claridad } from "@/lib/claridad";
 import { slug } from "@/lib/empleos";
-import { diasRestantes, esNueva, nivelDe, venceTexto } from "@/lib/claridad";
+import { diasRestantes, esNueva, nivelDe, venceTexto, yaVencio } from "@/lib/claridad";
 import { BotonGuardar, ClaridadPill } from "@/components/site/JobCard";
 import { VacanteTarjeta } from "@/components/site/VacanteTarjeta";
 import { senalesEmpresa, useEmpresaPublica } from "@/lib/empresa-publica";
@@ -114,13 +116,19 @@ function Detalle() {
   const fecha = new Date(job.creado).toLocaleDateString("es-DO", { day: "numeric", month: "short", year: "numeric" }).replace(".", "");
   const c = claridad(job);
   const { jobs } = useVacantes();
-  const similares = jobs.filter((j) => j.id !== job.id && (j.area === job.area || j.provincia === job.provincia)).slice(0, 4);
+  // Parecidas: primero misma área y misma provincia, luego misma área, luego misma provincia; con palabras del título en común suma.
+  const similares = useMemo(() => {
+    const ps = palabras(job.titulo).filter((w) => w.length > 3);
+    const puntos = (j: typeof job) => (j.area === job.area ? 2 : 0) + (j.provincia === job.provincia ? 1.5 : 0) + (ps.length && relevancia(j, ps.slice(0, 1)) >= 2 ? 1 : 0);
+    return jobs.filter((j) => j.id !== job.id).map((j) => [j, puntos(j)] as const).filter(([, n]) => n >= 1.5).sort((a, b) => b[1] - a[1] || b[0].creado.localeCompare(a[0].creado)).slice(0, 4).map(([j]) => j);
+  }, [jobs, job]);
   const { Icono: IconoAplicar, texto: textoAplicar } = comoAplicar(job);
   const directo = tieneContactoDirecto(job);
   const exclusiones = revisarVacante(job);
   const sinEmpresa = empresaOculta(job.empresa);
   const empresa = nombreEmpresa(job.empresa);
   const urgente = diasRestantes(job) <= 5;
+  const vencio = yaVencio(job);
   const p = useMemo(() => presentar(job), [job]);
   const textos = parrafos(p.resumen);
   const lede = textos[0] && textos[0].length <= 240 && !/^para /i.test(textos[0]) ? textos[0] : "";
@@ -170,6 +178,13 @@ function Detalle() {
                 <p className="mt-0.5 text-sm text-white/70">{p.gestor && p.gestor !== job.empresa ? `Gestionada por ${p.gestor} · ` : ""}Publicada {job.publicado}</p>
               </div>
             </div>
+            {vencio && (
+              <div role="status" className="mt-5 rounded-2xl border border-[#ffd84d]/50 bg-[#ffd84d]/15 px-4 py-3 text-sm text-white">
+                <p className="font-extrabold">Esta vacante ya cumplió 30 días publicada</p>
+                <p className="mt-0.5 text-white/80">Puede que la empresa ya no esté recibiendo candidatos. Si te interesa, aplica igual, pero mira también las vacantes nuevas parecidas.</p>
+                <Link to="/vacantes" search={{ area: job.area }} className="mt-2 inline-block font-bold text-[#ffd84d] underline-offset-4 hover:underline">Ver vacantes nuevas de {job.area}</Link>
+              </div>
+            )}
             <div className="mt-6 flex flex-wrap gap-1.5">
               {job.destacada && <span className="rounded-full bg-[#ffd84d] px-3 py-1 text-xs font-extrabold text-[#3d2f00]">Destacada</span>}
               {esNueva(job) && <span className="rounded-full bg-[#5aa0ff] px-3 py-1 text-xs font-extrabold text-[#062048]">Nueva</span>}
@@ -208,7 +223,7 @@ function Detalle() {
                   <>
                     <div ref={botonRef}><ContactoDirecto job={job} /></div>
                     <button onClick={() => aplicar(job)} className="mt-3 w-full rounded-xl py-2 text-sm font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-                      O usa el formulario de Enlace Laboral
+                      {{ correo: "O envía tus datos desde aquí, con el formulario de Enlace Laboral", whatsapp: "O te preparamos el mensaje de WhatsApp con tu CV", sitio: "O te preparamos tu CV para pegarlo en su sitio" }[viaAplicar(job).clave as "correo" | "whatsapp" | "sitio"] ?? "O usa el formulario de Enlace Laboral"}
                     </button>
                   </>
                 ) : (

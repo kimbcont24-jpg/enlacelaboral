@@ -159,8 +159,11 @@ export function interpretarCV(texto: string): CV {
   const telefono = tel.length === 10 ? `${tel.slice(0, 3)}-${tel.slice(3, 6)}-${tel.slice(6)}` : "";
   const linkedin = todo.match(/linkedin\.com\/in\/[\w-]+/i)?.[0] ?? "";
   const cabeza = s.cabeza.filter((l) => !l.includes("@") && !/\d{3}.*\d{4}/.test(l) && !/linkedin/i.test(l));
-  const nombre = cabeza.find((l) => l.split(" ").length >= 2 && l.split(" ").length <= 5 && !/\d/.test(l) && !/curriculum|vitae|hoja de vida/i.test(l)) ?? "";
-  const despues = cabeza.slice(cabeza.indexOf(nombre) + 1);
+  // Nombres en MAYÚSCULAS («MARÍA PÉREZ») se pasan a «María Pérez»; las partículas quedan en minúscula.
+  const tituloNombre = (n: string) => n === n.toUpperCase() ? n.toLowerCase().replace(/(^|\s)(\p{L})/gu, (_m, a: string, b: string) => a + b.toUpperCase()).replace(/\s(De|Del|La|Las|Los|Y)(?=\s)/g, (m) => m.toLowerCase()) : n;
+  const nombreCrudo = cabeza.find((l) => l.split(" ").length >= 2 && l.split(" ").length <= 5 && !/\d/.test(l) && !/curriculum|vitae|hoja de vida/i.test(l)) ?? "";
+  const nombre = tituloNombre(nombreCrudo);
+  const despues = cabeza.slice(cabeza.indexOf(nombreCrudo) + 1);
   const puesto = despues.find((l) => l.length > 3 && l.length < 50 && /[a-záéíóúñ]/.test(l) && !/\d/.test(l) && !/,/.test(l)) ?? "";
   const ciudad = todo.match(/\b(Santo Domingo( Este| Norte| Oeste)?|Distrito Nacional|Santiago|La Romana|Punta Cana|Puerto Plata|San Crist[oó]bal|La Vega|San Pedro de Macor[ií]s|Hig[uü]ey|Moca|San Francisco de Macor[ií]s|Ban[ií]|Bávaro|Bavaro|Azua|Bonao)\b/i)?.[0] ?? "";
 

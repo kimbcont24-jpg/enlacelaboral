@@ -21,7 +21,8 @@ export const leerPerfil = (): Perfil | null => {
 export const guardarPerfil = (p: Perfil) => { try { localStorage.setItem(CLAVE, JSON.stringify(p)); } catch { /* sin almacenamiento */ } };
 export const perfilListo = (p: Perfil) => p.provincias.length > 0 || p.areas.length > 0 || p.experiencia !== "" || p.salarioMin > 0;
 
-const nivel = (e: string) => (e === "3+ años" ? 2 : e === "1-3 años" ? 1 : 0);
+/** 0 = no pide experiencia; -1 = la vacante no lo dice («No indica»): nunca se presenta como «sin experiencia». */
+const nivel = (e: string) => (e === "3+ años" ? 2 : e === "1-3 años" ? 1 : e === "Sin experiencia" ? 0 : -1);
 const diasDesde = (iso: string) => (Date.now() - new Date(iso).getTime()) / 864e5;
 
 /** Lo que el perfil aprende de lo que guardas o pasas. */
@@ -36,31 +37,35 @@ export const aprender = (jobs: Vacante[], guardadas: string[], pasadas: string[]
 
 const pesos = (n: number) => `RD$${n.toLocaleString("es-DO")}`;
 
-export type Lectura = { puntos: number; razones: string[]; avisos: string[] };
+/** cumple: respeta lo que la persona eligió (provincia o remoto, área y experiencia que no pase de la suya). */
+export type Lectura = { puntos: number; razones: string[]; avisos: string[]; cumple: boolean };
 
 /** Explica, con palabras simples, por qué una vacante encaja (o qué pide de más). */
 export function leer(job: Vacante, p: Perfil, ap: Aprendido): Lectura {
   const razones: string[] = [];
   const avisos: string[] = [];
   let puntos = 0;
+  let cumple = true;
 
   const remoto = job.modalidad === "Remoto" || job.provincia === "Remoto desde RD";
   if (p.provincias.length > 0) {
     if (p.provincias.includes(job.provincia)) { puntos += 3; razones.push(`Está en ${job.provincia}`); }
     else if (remoto) { puntos += 2.5; razones.push("Es remoto: aplica desde donde estés"); }
-    else avisos.push(`Está en ${job.provincia}`);
+    else { avisos.push(`Está en ${job.provincia}`); cumple = false; }
   }
 
   if (p.areas.length > 0) {
     if (p.areas.includes(job.area)) { puntos += 3; razones.push(`Es de ${job.area}`); }
+    else cumple = false;
   }
 
   const nj = nivel(job.experiencia);
   if (p.experiencia) {
     const nu = nivel(p.experiencia);
     if (nj === 0) { puntos += 2; razones.push("No pide experiencia"); }
+    else if (nj < 0) puntos += 0.5; // No lo dice: ni se promete ni se descarta.
     else if (nj <= nu) { puntos += 2; razones.push(`Pide ${job.experiencia}, como tú`); }
-    else avisos.push(`Pide ${job.experiencia}`);
+    else { avisos.push(`Pide ${job.experiencia}`); cumple = false; }
   } else if (nj === 0) razones.push("No pide experiencia");
 
   if (p.salarioMin > 0 && job.salarioMin > 0) {
@@ -83,7 +88,7 @@ export function leer(job: Vacante, p: Perfil, ap: Aprendido): Lectura {
   if (afin >= 1 && !razones.some((r) => r.startsWith("Es de "))) razones.push("Parecida a las que guardaste");
   puntos += Math.max(-1.5, Math.min(2, afin * 0.5));
 
-  return { puntos, razones: razones.slice(0, 3), avisos: avisos.slice(0, 2) };
+  return { puntos, razones: razones.slice(0, 3), avisos: avisos.slice(0, 2), cumple };
 }
 
-export const encaja = (l: Lectura) => l.puntos >= 3;
+export const encaja = (l: Lectura) => l.cumple && l.puntos >= 2;
