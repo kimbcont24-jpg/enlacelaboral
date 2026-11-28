@@ -1,3 +1,4 @@
+import { EspacioMarca } from "@/components/site/EspacioMarca";
 import { CalificacionCorta } from "@/components/empresa/CalificacionCorta";
 import { palabras, relevancia } from "@/lib/buscar";
 import { viaAplicar } from "@/lib/mensajes";
@@ -320,6 +321,8 @@ function Detalle() {
               </ul>
             </section>
           </div>
+
+          <EspacioMarca espacio="ficha" area={job.area} />
 
           <div className="lg:hidden"><CanalWhatsApp variante="tarjeta" /></div>
 

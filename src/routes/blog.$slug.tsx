@@ -1,3 +1,4 @@
+import { EspacioMarca } from "@/components/site/EspacioMarca";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Clock, Copy, FileText, Linkedin, MessageCircle } from "lucide-react";
@@ -165,6 +166,8 @@ function Lector() {
           </div>
         </div>
       </article>
+
+      <div className="mx-auto mb-10 max-w-3xl px-4 sm:px-6"><EspacioMarca espacio="blog" /></div>
 
       {/* Siguiente paso */}
       <section className="px-4 sm:px-6">

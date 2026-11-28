@@ -18,6 +18,7 @@ import { Control } from "@/components/admin/Control";
 import { Empresas } from "@/components/admin/Empresas";
 import { CrmEmpresas } from "@/components/admin/CrmEmpresas";
 import { Aliadas } from "@/components/admin/Aliadas";
+import { EspaciosMarcas } from "@/components/admin/EspaciosMarcas";
 import { Inicio } from "@/components/admin/Inicio";
 import { Buscador, type Comando } from "@/components/admin/Buscador";
 import { Reportes } from "@/components/admin/Reportes";
@@ -173,7 +174,7 @@ function Admin() {
       ],
     },
     { id: "negocio", label: "Negocio", aviso: opinionesPend + pedidosEmp, tabs: [{ id: "aplicaciones", label: "Aplicaciones", pistas: "candidatos postulaciones reenvio" }, { id: "opiniones", label: "Opiniones", aviso: opinionesPend, pistas: "reseñas moderar" }, { id: "pedidos", label: "Pedidos de CV", pistas: "impulso cobros" }, { id: "empresas", label: "Empresas", aviso: pedidosEmp, pistas: "verificar planes" }, { id: "crm", label: "Motor de empresas", pistas: "crm prospeccion correos alianzas inclusivas" }, { id: "exportar", label: "Descargar datos", pistas: "csv excel exportar" }] },
-    { id: "control", label: "Control", tabs: [{ id: "control", label: "Interruptores y avisos", pistas: "pausar apagar encender aviso sitio" }, { id: "actividad", label: "Actividad", pistas: "auditoria historial" }, { id: "usuarios", label: "Usuarios", pistas: "admin roles cuentas" }] },
+    { id: "control", label: "Control", tabs: [{ id: "control", label: "Interruptores y avisos", pistas: "pausar apagar encender aviso sitio" }, { id: "marcas", label: "Espacios de marcas", pistas: "anuncios publicidad marcas neuro stem talent perfila centalia patrocinio" }, { id: "actividad", label: "Actividad", pistas: "auditoria historial" }, { id: "usuarios", label: "Usuarios", pistas: "admin roles cuentas" }] },
     { id: "crecer", label: "Crecer", tabs: [{ id: "estudio", label: "Estudio viral", pistas: "instagram carrusel redes whatsapp" }, { id: "blog", label: "Blog", pistas: "articulos escribir" }] },
     { id: "sitio", label: "Sitio", tabs: [{ id: "textos", label: "Textos", pistas: "portada titulos pago" }, { id: "apariencia", label: "Apariencia", pistas: "colores portada" }] },
   ];
@@ -275,6 +276,7 @@ function Admin() {
                 {tab === "aliadas" && <Aliadas />}
                 {tab === "opiniones" && <Opiniones onCambio={() => void contar()} />}
                 {tab === "control" && <Control />}
+                {tab === "marcas" && <EspaciosMarcas />}
                 {tab === "actividad" && <Actividad />}
                 {tab === "usuarios" && <Usuarios uid={uid} />}
                 {tab === "textos" && <Textos />}

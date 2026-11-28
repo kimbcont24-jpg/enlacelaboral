@@ -1,5 +1,6 @@
+import { EspacioMarca } from "@/components/site/EspacioMarca";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 
 import { Header } from "@/components/site/Header";
@@ -119,9 +120,9 @@ function Vacantes() {
         {!cargando && resultados.length > 0 && (
           <div className="mt-6 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
             {/* Celular y tableta: tarjetas completas */}
-            <div className="space-y-4 lg:hidden">{resultados.slice(0, visibles).map((job) => (<JobCard key={job.id} job={job} />))}</div>
+            <div className="space-y-4 lg:hidden">{resultados.slice(0, visibles).map((job, i) => (<Fragment key={job.id}><JobCard job={job} />{(i + 1) % 10 === 0 && <EspacioMarca espacio="listado" indice={i} />}</Fragment>))}</div>
             {/* Computadora: lista a la izquierda y la vacante al lado */}
-            <div className="hidden space-y-2.5 lg:block">{resultados.slice(0, visibles).map((job) => (<FilaVacante key={job.id} job={job} activa={vista?.id === job.id} onElegir={() => setElegida(job.id)} />))}</div>
+            <div className="hidden space-y-2.5 lg:block">{resultados.slice(0, visibles).map((job, i) => (<Fragment key={job.id}><FilaVacante job={job} activa={vista?.id === job.id} onElegir={() => setElegida(job.id)} />{(i + 1) % 10 === 0 && <EspacioMarca espacio="listado" indice={i} />}</Fragment>))}</div>
             <div className="sticky top-24 hidden lg:block">{vista && <VistaPrevia job={vista} />}</div>
           </div>
         )}

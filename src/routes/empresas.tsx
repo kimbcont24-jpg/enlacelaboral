@@ -1,3 +1,4 @@
+import { MarcasParaEmpresas } from "@/components/site/EspacioMarca";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Consentimiento } from "@/components/site/Consentimiento";
 import { useRef, useState } from "react";
@@ -223,6 +224,8 @@ function Empresas() {
         </div>
       </section>
       )}
+
+      <MarcasParaEmpresas />
 
       {/* 4. Reglas de publicación */}
       <section aria-labelledby="t-sin-discriminacion" className="px-4 pb-16 sm:px-6">

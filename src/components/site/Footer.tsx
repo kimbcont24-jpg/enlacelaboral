@@ -6,11 +6,13 @@ import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
 import { RedesIconos } from "@/components/site/Redes";
 import { CORREO_EMPRESAS, CORREO_INFO } from "@/lib/vacantes";
 import { PAGINAS_LEGALES } from "@/lib/legal";
+import { FranjaMarcas } from "@/components/site/EspacioMarca";
 
 export function Footer() {
   return (
     <footer className="relative overflow-hidden bg-[#07213f] px-4 pb-28 pt-14 sm:pb-10 text-white sm:px-6">
       <LogoMarca invertido className="pointer-events-none absolute -bottom-16 -right-24 h-60 w-auto opacity-[0.05] sm:h-72" />
+      <FranjaMarcas />
       <div className="relative mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 md:gap-10 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
         <div className="col-span-2 md:col-span-1">
           <Logo invertido tamano="text-[26px]" />

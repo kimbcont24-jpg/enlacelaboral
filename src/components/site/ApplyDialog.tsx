@@ -1,4 +1,5 @@
 import { GuardarNube } from "@/components/site/GuardarNube";
+import { EspacioMarca } from "@/components/site/EspacioMarca";
 import { Consentimiento } from "@/components/site/Consentimiento";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -300,6 +301,8 @@ function Enviado({ job, via, entrega, parecidas, onClose, onAplicar, enlace }: {
         {via === "correo" && entrega === "guardada" && enlace && <a href={enlace.href} target="_blank" rel="noopener noreferrer" className="btn-aplicar mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl text-base"><Mail className="size-5" aria-hidden="true" /> Enviar también por correo</a>}
         <GuardarNube compacto className="mt-4 text-left" />
       </div>
+
+      <EspacioMarca espacio="aplicacion" area={job.area} className="mt-5" />
 
       {parecidas.length > 0 && (
         <div className="mt-5">
