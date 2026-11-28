@@ -1,0 +1,32 @@
+[
+ {
+  "titulo": "Cajera",
+  "empresa": "Tienda de artículos (confidencial)",
+  "provincia": "La Altagracia (Punta Cana)",
+  "area": "Ventas",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Tienda de artículos busca Cajera con disponibilidad inmediata, para trabajar cualquier día de la semana (incluidos fines de semana y feriados) y en horarios rotativos. Residir en el Cruce de Verón o zonas aledañas. El flyer no indica el nombre de la tienda.",
+  "requisitos": "Disponibilidad inmediata | Disponibilidad cualquier día de la semana, fines de semana y feriados | Horarios rotativos | Residir en el Cruce de Verón o zonas aledañas | Manejo de cobros con tarjetas y efectivo",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "WhatsApp 809-727-2538",
+  "imagen": "https://enlace-rd.vercel.app/flyers/tienda-de-articulos-confidencial-cajera.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Maestro(a) de Nivel Inicial y Primario",
+  "empresa": "Belen Integra Centro Psicopedagógico",
+  "provincia": "La Altagracia (Punta Cana)",
+  "area": "Otros",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Belen Integra, centro psicopedagógico en Higüey, busca docentes apasionados por la educación para los niveles Inicial y Primario.",
+  "requisitos": "Licenciado(a) en Educación o estudiante de término | Experiencia trabajando con niños | Creatividad, paciencia y vocación | Residir en Higüey",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "WhatsApp 829-689-0296",
+  "imagen": "https://enlace-rd.vercel.app/flyers/belen-integra-maestro-inicial-primario.jpg",
+  "redes": "si"
+ }
+]
