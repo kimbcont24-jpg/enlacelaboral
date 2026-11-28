@@ -1,13 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type React from "react";
 import { useMemo, useState } from "react";
-import { ArrowRight, ArrowUpRight, Clock, Feather, Search, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Clock, Feather, Linkedin, Search, X } from "lucide-react";
 
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
 import { Etiqueta, Tapa } from "@/components/blog/Tapa";
-import { BLOG, CATEGORIAS, articulosPublicados, categoria, fechaLarga, fraseDe, minutosLectura, textoPlano, type Articulo, type Categoria } from "@/lib/blog";
+import { BLOG, CATEGORIAS, linkedinDe, articulosPublicados, categoria, fechaLarga, fraseDe, minutosLectura, textoPlano, type Articulo, type Categoria } from "@/lib/blog";
 import { SITIO } from "@/lib/vacantes";
 
 export const Route = createFileRoute("/blog/")({
@@ -168,6 +168,9 @@ function BlogInicio() {
                 <p id="quien" className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#8ec1ff]">Quién escribe</p>
                 <p className="mt-2 font-display text-[1.6rem] font-extrabold leading-tight md:text-[2rem]">Kimberly Contreras</p>
                 <p className="mt-3 max-w-3xl text-lg leading-relaxed text-white/80">Psicóloga organizacional con diez años en Gestión Humana, en reclutamiento y selección de puestos operativos hasta gerenciales. Escribe aquí sobre lo que ve todos los días del otro lado del proceso, y sobre cómo los datos y la IA pueden ayudar sin quitarle el lugar al criterio humano.</p>
+                <a href={linkedinDe("Kimberly Contreras")!} target="_blank" rel="noopener noreferrer me" className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-[#0a2f5c] hover:bg-[#e8eef6]">
+                  <Linkedin className="size-4 text-[#0a66c2]" /> Sígueme en LinkedIn
+                </a>
               </div>
             </div>
           </section>

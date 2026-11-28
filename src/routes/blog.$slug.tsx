@@ -7,7 +7,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { Contenido } from "@/components/blog/Contenido";
 import { Etiqueta, Tapa } from "@/components/blog/Tapa";
-import { BLOG, analizar, articuloPorSlug, articulosPublicados, categoria, fechaLarga, fraseDe, minutosLectura, textoPlano, type Articulo } from "@/lib/blog";
+import { BLOG, analizar, linkedinDe, articuloPorSlug, articulosPublicados, categoria, fechaLarga, fraseDe, minutosLectura, textoPlano, type Articulo } from "@/lib/blog";
 import { SITIO } from "@/lib/vacantes";
 
 export const Route = createFileRoute("/blog/$slug")({
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/blog/$slug")({
     const ld = JSON.stringify({
       "@context": "https://schema.org", "@type": "BlogPosting", headline: a.titulo, description: desc, image: img,
       datePublished: a.publicado_at, dateModified: a.updated_at, inLanguage: "es-DO", mainEntityOfPage: url,
-      author: { "@type": "Person", name: a.autor }, publisher: { "@type": "Organization", name: "Enlace Laboral", url: SITIO },
+      author: { "@type": "Person", name: a.autor, ...(linkedinDe(a.autor) ? { sameAs: [linkedinDe(a.autor)] } : {}) }, publisher: { "@type": "Organization", name: "Enlace Laboral", url: SITIO },
     });
     return {
       meta: [
@@ -155,6 +155,11 @@ function Lector() {
                 <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#1557c4]">Escrito por</p>
                 <p className="mt-1 text-lg font-extrabold text-[#0a2f5c]">{a.autor}</p>
                 {a.autor_cargo && <p className="text-sm text-muted-foreground">{a.autor_cargo}</p>}
+                {linkedinDe(a.autor) && (
+                  <a href={linkedinDe(a.autor)!} target="_blank" rel="noopener noreferrer me" className="mt-3 inline-flex h-10 items-center gap-2 rounded-xl bg-[#0a66c2] px-4 text-sm font-bold text-white hover:bg-[#004182]">
+                    <Linkedin className="size-4" /> Sígueme en LinkedIn
+                  </a>
+                )}
               </div>
             </div>
           </div>

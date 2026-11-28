@@ -7,6 +7,17 @@ export const BLOG = {
   descripcion: "Lo que pasa detrás de una vacante, contado desde Gestión Humana: reclutamiento por dentro, mente y empleo, derechos laborales en RD y cómo la tecnología está cambiando la forma de contratar.",
 };
 
+/** Perfiles de autoras/es del blog. El botón de LinkedIn solo sale en artículos firmados por estas personas. */
+export const AUTORES: Record<string, { linkedin: string }> = {
+  "kimberly contreras": { linkedin: "https://www.linkedin.com/in/kimberlycontreras" },
+};
+
+export function linkedinDe(autor?: string | null): string | null {
+  if (!autor) return null;
+  const clave = autor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+  return AUTORES[clave]?.linkedin ?? null;
+}
+
 export type Categoria = "reclutamiento" | "mente" | "carrera" | "derechos" | "empresas" | "ia";
 
 export const CATEGORIAS: { id: Categoria; t: string; d: string; color: string }[] = [
