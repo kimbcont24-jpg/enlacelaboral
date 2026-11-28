@@ -55,6 +55,8 @@ function avisos_(p: Panel): Aviso[] {
   if (p.pedidos.por_entregar > 0) a.push({ nivel: "ojo", texto: `${p.pedidos.por_entregar} pedido${p.pedidos.por_entregar === 1 ? "" : "s"} pagado${p.pedidos.por_entregar === 1 ? "" : "s"} por entregar (la promesa es en menos de 24 horas)`, ir: "pedidos", boton: "Ver pedidos" });
   if (p.pedidos.sin_pagar > 0) a.push({ nivel: "info", texto: `${p.pedidos.sin_pagar} pedido${p.pedidos.sin_pagar === 1 ? "" : "s"} esperando que lleguen el pago`, ir: "pedidos", boton: "Ver pedidos" });
   if (p.borradores.pendientes > 0) a.push({ nivel: p.borradores.mas_antiguo_horas >= 24 ? "mal" : "ojo", texto: `${p.borradores.pendientes} borrador${p.borradores.pendientes === 1 ? "" : "es"} por revisar${p.borradores.mas_antiguo_horas >= 1 ? ` (el más viejo lleva ${p.borradores.mas_antiguo_horas} h)` : ""}`, ir: "borradores", boton: "Revisar" });
+  const sinVerificar = p.empresas.total - p.empresas.verificadas;
+  if (sinVerificar > 0) a.push({ nivel: "ojo", texto: `${sinVerificar} empresa${sinVerificar === 1 ? "" : "s"} con cuenta esperando verificación (sus vacantes quedan en revisión hasta entonces)`, ir: "empresas", boton: "Verificar" });
   if (p.vacantes.por_vencer > 0) a.push({ nivel: "ojo", texto: `${p.vacantes.por_vencer} vacante${p.vacantes.por_vencer === 1 ? "" : "s"} vence${p.vacantes.por_vencer === 1 ? "" : "n"} en 5 días o menos`, ir: "vacantes", boton: "Ver vacantes" });
   if (p.hojas.con_error > 0) a.push({ nivel: "mal", texto: `${p.hojas.con_error} hoja${p.hojas.con_error === 1 ? "" : "s"} de Google con error en la última sincronización`, ir: "masiva", boton: "Ver hojas" });
   return a;

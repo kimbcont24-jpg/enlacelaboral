@@ -224,6 +224,7 @@ function Panel() {
     const { data, error } = await supabase.from("vacantes").update(cambios).eq("id", v.id).select("estado").single();
     if (error) return void toast.error("No se pudo cambiar. Intenta otra vez.");
     const estado = (data as { estado: string } | null)?.estado;
+    if (estado === "rechazada") { toast.error("No se pudo publicar: no cumple las reglas de Enlace Laboral. Escríbenos a info@enlacelaboralrd.com si crees que es un error."); await cargarTodo(uid); return; }
     toast.success(estado === "revision" ? "Enviada a revisión." : a === "pausar" ? "Pausada: ya no se ve en la página." : a === "cerrar" ? "Cerrada. ¡Felicidades por la contratación!" : a === "renovar" ? "Renovada: se ve 30 días más." : "Publicada otra vez.");
     await cargarTodo(uid);
     await qc.invalidateQueries({ queryKey: ["vacantes"] });

@@ -23,7 +23,7 @@ type Filtro = "abiertas" | "revision" | "cerradas";
 export function VacantesEmpresa() {
   const p = usePanel();
   const [filtro, setFiltro] = useState<Filtro>("abiertas");
-  const grupo = (v: Vacante): Filtro => { const e = estadoVacante(v).id; return e === "revision" ? "revision" : e === "cerrada" || e === "pausada" ? "cerradas" : "abiertas"; };
+  const grupo = (v: Vacante): Filtro => { const e = estadoVacante(v).id; return e === "revision" ? "revision" : e === "cerrada" || e === "pausada" || e === "rechazada" ? "cerradas" : "abiertas"; };
   const lista = p.vacantes.filter((v) => grupo(v) === filtro);
   const cuenta = (f: Filtro) => p.vacantes.filter((v) => grupo(v) === f).length;
 
@@ -138,7 +138,8 @@ function Tarjeta({ v }: { v: Vacante }) {
           <div className="mt-3 flex items-center gap-3"><Barra candidatos={suyos} /><span className="text-xs text-muted-foreground">{ETAPAS.filter((x) => suyos.some((c) => c.etapa === x.id)).map((x) => `${suyos.filter((c) => c.etapa === x.id).length} ${x.corto.toLowerCase()}`).join(" · ")}</span></div>
         )}
         {e.id === "activa" && (vistas?.total ?? 0) >= 10 && <p className="mt-3 text-xs text-muted-foreground">{Math.round((suyos.length / vistas!.total) * 100)}% de quienes la vieron aplicaron{vistas!.semana ? ` · ${vistas!.semana} vistas esta semana` : ""}.{suyos.length / vistas!.total < 0.05 ? (v.salario ? " Requisitos cortos y claros suelen subir este número." : " Poner el salario suele subir este número.") : ""}</p>}
-        {e.id === "revision" && <p className="mt-3 rounded-xl bg-[#c27803]/10 p-3 text-sm text-[#8a5200]">La estamos revisando. Sale publicada en cuanto la aprobemos.</p>}
+        {e.id === "revision" && <p className="mt-3 rounded-xl bg-[#c27803]/10 p-3 text-sm text-[#8a5200]">La estamos revisando. Sale publicada en cuanto la aprobemos{p.empresa.verificada ? "" : " (mientras verificamos tu empresa, revisamos cada vacante antes de publicarla)"}.</p>}
+        {e.id === "rechazada" && <p className="mt-3 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">Esta vacante no se publicó porque no cumple las reglas de Enlace Laboral (por ejemplo, avisos de agencias o consultoras de reclutamiento). Si crees que es un error, escríbenos a <a className="font-bold underline" href="mailto:info@enlacelaboralrd.com">info@enlacelaboralrd.com</a>.</p>}
       </div>
 
       <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-border px-5 py-3.5">

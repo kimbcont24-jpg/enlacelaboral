@@ -65,6 +65,22 @@ export const planActivo = (e: Pick<EmpresaPerfil, "plan" | "plan_hasta">) => e.p
 /* ───────── Contacto ───────── */
 
 const RE_CORREO = /[^\s@]+@[^\s@]+\.[^\s@]+/;
+/** Dominios mal escritos más comunes (gmial.com, hotmial.com…). Devuelve el correo corregido o null. */
+const DOMINIOS_MAL: Record<string, string> = {
+  "gmial.com": "gmail.com", "gamil.com": "gmail.com", "gmai.com": "gmail.com", "gmail.co": "gmail.com", "gmail.con": "gmail.com", "gmaill.com": "gmail.com", "gnail.com": "gmail.com", "gmal.com": "gmail.com",
+  "hotmial.com": "hotmail.com", "hotmal.com": "hotmail.com", "hotmail.con": "hotmail.com", "hotmail.co": "hotmail.com", "homail.com": "hotmail.com", "hotmil.com": "hotmail.com",
+  "outlok.com": "outlook.com", "outllok.com": "outlook.com", "outlook.con": "outlook.com", "otulook.com": "outlook.com",
+  "yaho.com": "yahoo.com", "yahoo.con": "yahoo.com", "yahooo.com": "yahoo.com", "iclod.com": "icloud.com", "icloud.con": "icloud.com",
+};
+export function correoConError(correo: string): string | null {
+  const c = correo.trim().toLowerCase();
+  const at = c.lastIndexOf("@");
+  if (at < 1) return null;
+  const dom = c.slice(at + 1);
+  const bien = DOMINIOS_MAL[dom] ?? (dom.endsWith(".con") ? `${dom.slice(0, -4)}.com` : null);
+  return bien ? `${c.slice(0, at)}@${bien}` : null;
+}
+
 export const esCorreo = (c: string) => RE_CORREO.test(c.trim());
 export const correoDe = (c: string) => c.match(RE_CORREO)?.[0] ?? null;
 
@@ -160,7 +176,8 @@ export function coincidencia(texto: string, requisitos: string[]): { ok: string[
 
 /* ───────── Vacantes ───────── */
 
-export function estadoVacante(v: Pick<Vacante, "estado" | "creado">): { id: "activa" | "vencida" | "revision" | "pausada" | "cerrada"; label: string; tono: string } {
+export function estadoVacante(v: Pick<Vacante, "estado" | "creado">): { id: "activa" | "vencida" | "revision" | "pausada" | "cerrada" | "rechazada"; label: string; tono: string } {
+  if (v.estado === "rechazada") return { id: "rechazada", label: "No publicada", tono: "bg-destructive/10 text-destructive" };
   if (v.estado === "revision") return { id: "revision", label: "En revisión", tono: "bg-[#c27803]/12 text-[#8a5200]" };
   if (v.estado === "cerrada") return { id: "cerrada", label: "Cerrada", tono: "bg-muted text-muted-foreground" };
   if (v.estado !== "publicada") return { id: "pausada", label: "Pausada", tono: "bg-muted text-muted-foreground" };

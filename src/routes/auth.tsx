@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import { enviarCorreoEnlace } from "@/lib/nube";
+import { correoConError } from "@/lib/panel";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { modo?: "registro" | "equipo" | "nueva"; correo?: string; empresa?: string } => ({
@@ -53,6 +54,7 @@ function Auth() {
   const [clave2, setClave2] = useState("");
   const [paso, setPaso] = useState<1 | 2>(1);
   const [verClave, setVerClave] = useState(false);
+  const [correoRevisado, setCorreoRevisado] = useState("");
 
   const ir = async (uid: string) => {
     // Si una empresa la invitó a su equipo con este correo, queda unida al entrar.
@@ -94,6 +96,13 @@ function Auth() {
       if (r.length !== 9 && r.length !== 11) { setError("El RNC debe tener 9 dígitos (empresa) o 11 (cédula)."); setPaso(1); return; }
       if (nombre.trim().length < 3) { setError("Escribe tu nombre."); setPaso(1); return; }
       if (paso === 1) { setPaso(2); return; }
+    }
+    if ((modo === "registro" || modo === "equipo") && correoConError(correo) && correoRevisado !== correo) {
+      // Un correo mal escrito (gmial.com, hotmial.com…) deja la cuenta sin confirmar para siempre.
+      const bien = correoConError(correo)!;
+      setCorreoRevisado(correo);
+      setError(`¿Quisiste decir ${bien}? Corrige el correo o toca el botón otra vez si está bien escrito.`);
+      return;
     }
     if ((modo === "registro" || modo === "equipo" || modo === "nueva") && clave.length < 6) { setError("La contraseña debe tener al menos 6 caracteres."); return; }
     if (modo === "nueva" && clave !== clave2) { setError("Las dos contraseñas no son iguales."); return; }

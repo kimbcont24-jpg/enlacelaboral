@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { usePanel } from "@/components/panel/contexto";
 import { campoPanel, Persona, Titulo } from "@/components/panel/comun";
 import { supabase } from "@/integrations/supabase/client";
-import { esCorreo, planActivo } from "@/lib/panel";
+import { correoConError, esCorreo, planActivo } from "@/lib/panel";
 import { SITIO } from "@/lib/vacantes";
 
 type Miembro = { id: string; email: string; nombre: string | null; estado: string; created_at: string; soy_yo: boolean };
@@ -33,6 +33,8 @@ export function Equipo() {
   const invitar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!esCorreo(correo)) return void toast.error("Escribe un correo válido.");
+    const arreglo = correoConError(correo);
+    if (arreglo && !window.confirm(`¿Quisiste decir ${arreglo}? Toca «Aceptar» para corregirlo o «Cancelar» para dejarlo como está.`)) { /* lo deja como está */ } else if (arreglo) { setCorreo(arreglo); return void toast("Corregimos el correo. Revisa y toca «Invitar» otra vez."); }
     setEnviando(true);
     const { error } = await supabase.rpc("equipo_invitar", { p_email: correo, p_nombre: nombre || null });
     setEnviando(false);
@@ -68,7 +70,7 @@ export function Equipo() {
               {lista.map((m) => (
                 <li key={m.id} className="flex flex-wrap items-center gap-3 px-4 py-3.5">
                   <Persona nombre={m.nombre || m.email} className="size-10 text-xs" />
-                  <div className="min-w-0 flex-1"><p className="truncate font-bold">{m.nombre || m.email.split("@")[0]}{m.soy_yo && <span className="font-normal text-muted-foreground"> (tú)</span>}</p><p className="truncate text-xs text-muted-foreground">{m.email}</p></div>
+                  <div className="min-w-0 flex-1"><p className="truncate font-bold">{m.nombre || m.email.split("@")[0]}{m.soy_yo && <span className="font-normal text-muted-foreground"> (tú)</span>}</p><p className="truncate text-xs text-muted-foreground">{m.email}</p>{m.estado === "pendiente" && correoConError(m.email) && <p className="mt-0.5 text-xs font-semibold text-destructive">Este correo parece tener un error (¿{correoConError(m.email)}?). Quítalo e invita el correcto.</p>}</div>
                   {m.estado === "activo" ? <span className="rounded-full bg-success/12 px-2 py-0.5 text-[11px] font-bold text-success">Activo</span> : (
                     <span className="flex items-center gap-1">
                       <span className="rounded-full bg-[#c27803]/12 px-2 py-0.5 text-[11px] font-bold text-[#8a5200]">Falta que entre</span>

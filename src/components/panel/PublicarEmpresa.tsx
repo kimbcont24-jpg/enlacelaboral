@@ -117,7 +117,8 @@ export function PublicarEmpresa({ empresa, uid, base, duplicar = false, onListo 
     setGuardando(false);
     if (error) return void toast.error("No se pudo guardar. Revisa tu internet e intenta otra vez.");
     const estado = (data as { estado: string } | null)?.estado;
-    toast.success(estado === "revision" ? "Recibida. La revisamos y sale publicada cuando la aprobemos. Te avisamos aquí." : editar ? "Cambios guardados." : "¡Publicada! Ya la ven los candidatos.");
+    if (estado === "rechazada") toast.error("No se publicó: el aviso no cumple las reglas de Enlace Laboral (por ejemplo, agencias o consultoras de reclutamiento). Escríbenos a info@enlacelaboralrd.com si crees que es un error.");
+    else toast.success(estado === "revision" ? "Recibida. La revisamos y sale publicada cuando la aprobemos. Te avisamos aquí." : editar ? "Cambios guardados." : "¡Publicada! Ya la ven los candidatos.");
     onListo();
   };
 
