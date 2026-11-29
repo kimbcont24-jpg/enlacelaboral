@@ -16,7 +16,9 @@ const MES = new Intl.DateTimeFormat("es-DO", { month: "long", timeZone: "America
  * Psicología: reconocimiento público + comparación social. La empresa ve a sus pares con sello y sabe qué le falta (casi siempre, el sueldo).
  * Si los datos no han llegado o hay menos de 3 empresas con sello, no se muestra (nunca cifras en cero).
  */
-export function EmpresasClarasBanda({ variante = "completa" }: { variante?: "completa" | "compacta" }) {
+// «enBloque»: en la portada va dentro del bloque azul con olas y no lleva fondo propio.
+// Fuera de ese bloque (p. ej. /empresas) lleva su propio azul: sin él, las letras blancas quedaban sobre fondo claro.
+export function EmpresasClarasBanda({ variante = "completa", enBloque = false }: { variante?: "completa" | "compacta"; enBloque?: boolean }) {
   const { jobs } = useVacantes();
   const { podio, total, oro } = useMemo(() => {
     const conSello = rankingEmpresas(jobs).filter((f) => f.sello);
@@ -45,11 +47,11 @@ export function EmpresasClarasBanda({ variante = "completa" }: { variante?: "com
   // Si las tres empatan en puntos, un podio 1-2-3 sin explicación confunde: se dice cómo se desempata.
   const empate = podio.every((f) => f.puntaje === podio[0]!.puntaje);
   return (
-    <section aria-labelledby="t-empresas-claras" className="relative overflow-hidden px-4 pb-12 pt-10 text-white sm:px-6 md:pb-16 md:pt-12">
+    <section aria-labelledby="t-empresas-claras" className={`relative overflow-hidden px-4 pb-12 pt-10 text-white sm:px-6 md:pb-16 md:pt-12 ${enBloque ? "" : "bg-[#0a2f5c] md:pt-16"}`}>
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-24 size-96 rounded-full bg-[#1d6ff2] opacity-20 blur-3xl" />
       <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.05fr_1fr] [&>*]:min-w-0">
         <div>
-          <Capitulo n={5} oscuro>Ranking de {mes}</Capitulo>
+          <Capitulo n={enBloque ? 5 : undefined} oscuro>Ranking de {mes}</Capitulo>
           <h2 id="t-empresas-claras" className="titulo-seccion mt-3">
             {total} empresas ya ganaron el sello <span className="texto-acento">«{NOMBRE_SELLO}»</span>
           </h2>

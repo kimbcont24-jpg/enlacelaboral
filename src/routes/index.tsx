@@ -186,7 +186,7 @@ function Home() {
       {/* 5–6 · Un solo bloque azul con bordes de ola: confianza (ranking) y ferias */}
       <div className="bloque-azul">
         <Ola lado="arriba" />
-        <EmpresasClarasBanda />
+        <EmpresasClarasBanda enBloque />
         <RegaliaBanda />
         <FeriasConectadas />
         <Ola lado="abajo" />
