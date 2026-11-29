@@ -124,7 +124,11 @@ export function RobotNexa() {
     if (!abierto) return;
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setAbierto(false); boton.current?.focus(); } };
     window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
+    // Mientras Nexa está abierto, la página de atrás no se mueve (antes, al deslizar, el panel se perdía detrás del menú).
+    const raiz = document.documentElement;
+    const antes = raiz.style.overflow;
+    raiz.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", esc); raiz.style.overflow = antes; };
   }, [abierto]);
 
   // Mientras la persona baja leyendo (celular y computadora), Nexa se aparta para no tapar las tarjetas; vuelve al subir o al parar.
@@ -158,17 +162,25 @@ export function RobotNexa() {
   };
 
   return (
-    <div className={`no-print print:hidden fixed right-3 z-40 flex flex-col items-end gap-2 transition-[transform,opacity] duration-300 sm:right-5 ${enVacante ? "hidden lg:flex lg:bottom-6" : "bottom-4 sm:bottom-6"} ${apartado && !abierto ? "pointer-events-none translate-x-[140%] opacity-0" : ""}`}>
+    <>
+    {/* Fondo que enfoca la atención en Nexa; tocarlo cierra el panel. */}
+    {abierto && <div aria-hidden="true" onClick={cerrar} className="robot-velo no-print fixed inset-0 z-[65] bg-[#061a36]/45 backdrop-blur-[3px]" />}
+    <div className={`no-print print:hidden fixed right-3 ${abierto ? "z-[70]" : "z-40"} flex flex-col items-end gap-2 transition-[transform,opacity] duration-300 sm:right-5 ${enVacante ? "hidden lg:flex lg:bottom-6" : "bottom-4 sm:bottom-6"} ${apartado && !abierto ? "pointer-events-none translate-x-[140%] opacity-0" : ""}`}>
       {abierto && (
-        <div role="dialog" aria-label="Nexa, tu guía en Enlace Laboral" className="robot-panel flex max-h-[calc(100dvh-9rem)] w-[min(21.5rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-[0_24px_60px_-20px_rgb(10_47_92/0.55)]">
-          <div className="hero-dark flex items-start gap-3 px-4 py-3.5">
-            <div className="min-w-0 flex-1">
-              <p className="text-[15px] font-extrabold leading-tight">Hola, soy Nexa</p>
+        <div role="dialog" aria-label="Nexa, tu guía en Enlace Laboral" className="robot-panel flex max-h-[min(40rem,calc(100dvh-7.5rem))] w-[min(22rem,calc(100vw-1.5rem))] sm:max-h-[min(40rem,calc(100dvh-9rem))] flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-[0_24px_60px_-20px_rgb(10_47_92/0.55)]">
+          <div className="hero-dark relative flex shrink-0 items-center gap-3 overflow-hidden px-4 py-4">
+            <span aria-hidden="true" className="robot-panel-brillo pointer-events-none absolute -right-10 -top-12 size-36 rounded-full bg-[#8ec1ff]/30 blur-2xl" />
+            <span aria-hidden="true" className="relative grid size-11 shrink-0 place-items-center rounded-2xl bg-white/12 ring-1 ring-white/25">
+              <svg viewBox="0 0 64 48" className="h-7 w-auto"><rect x="2" y="2" width="60" height="44" rx="16" fill="#0a2f5c" stroke="#8ec1ff" strokeWidth="3" /><rect className="robot-ojo" x="18" y="13" width="9" height="13" rx="4.5" fill="#8ec1ff" /><rect className="robot-ojo" x="37" y="13" width="9" height="13" rx="4.5" fill="#8ec1ff" /><path d="M25 33 Q32 38 39 33" fill="none" stroke="#8ec1ff" strokeWidth="3" strokeLinecap="round" /></svg>
+              <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full bg-[#3ddc84] ring-2 ring-[#0a2f5c]" />
+            </span>
+            <div className="relative min-w-0 flex-1">
+              <p className="text-[15px] font-extrabold leading-tight">Hola, soy Nexa 👋</p>
               <p className="mt-0.5 text-[13px] leading-snug text-white/80">Te llevo directo a lo que necesitas.{total > 0 ? ` Hay ${total.toLocaleString("es-DO")} ${total === 1 ? "vacante activa" : "vacantes activas"} ahora.` : ""}</p>
             </div>
-            <button type="button" onClick={cerrar} aria-label="Cerrar ayuda" className="grid size-8 shrink-0 place-items-center rounded-full bg-white/12 hover:bg-white/25"><X className="size-4" /></button>
+            <button type="button" onClick={cerrar} aria-label="Cerrar ayuda" className="relative grid size-9 shrink-0 place-items-center rounded-full bg-white/12 transition hover:rotate-90 hover:bg-white/25"><X className="size-4" /></button>
           </div>
-          <div className="space-y-2 overflow-y-auto p-3.5">
+          <div className="robot-filas space-y-2 overflow-y-auto overscroll-contain p-3.5">
             <form onSubmit={buscar} className="flex items-center gap-2 rounded-2xl border border-border bg-background py-1 pl-3.5 pr-1 focus-within:border-cta focus-within:ring-2 focus-within:ring-cta/30">
               <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="¿Qué puesto buscas?" aria-label="Puesto que buscas" className="h-10 w-full min-w-0 bg-transparent text-sm outline-none" />
@@ -199,10 +211,11 @@ export function RobotNexa() {
         onClick={() => { setSaludo(false); setAbierto((v) => !v); }}
         aria-label={abierto ? "Cerrar ayuda de Nexa" : "Abrir ayuda de Nexa"}
         aria-expanded={abierto}
-        className="robot w-14 cursor-pointer rounded-full outline-offset-4 sm:w-[4.5rem] xl:w-[5.25rem]"
+        className={`robot ${abierto ? "robot-abierto" : ""} w-14 cursor-pointer rounded-full outline-offset-4 sm:w-[4.5rem] xl:w-[5.25rem]`}
       >
         <DibujoRobot ojos={ojos} />
       </button>
     </div>
+    </>
   );
 }

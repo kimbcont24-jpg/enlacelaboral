@@ -162,7 +162,21 @@ html[data-entrada="1"] [data-logo-header] { visibility: hidden; animation: entra
 .robot-ojo { transform-box: fill-box; transform-origin: center; animation: robot-parpadeo 5.2s ease-in-out 1.5s infinite; }
 .robot-brazo { transform-origin: 94px 99px; animation: robot-saluda .55s ease-in-out 1.05s 3; }
 .robot:hover .robot-brazo { animation: robot-saluda .55s ease-in-out 2; }
-.robot-panel { transform-origin: bottom right; animation: robot-panel .32s var(--ease-out-expo) both; }
+.robot-panel { transform-origin: bottom right; animation: robot-panel .45s cubic-bezier(.34, 1.4, .64, 1) both; }
+/* Nexa abierto: velo que aparece, filas en cascada, robot que salta y saluda, brillo que respira */
+.robot-velo { animation: robot-velo .3s ease-out both; }
+.robot-filas > * { animation: robot-fila .42s var(--ease-out-expo) both; }
+.robot-filas > *:nth-child(1) { animation-delay: .08s } .robot-filas > *:nth-child(2) { animation-delay: .12s } .robot-filas > *:nth-child(3) { animation-delay: .16s }
+.robot-filas > *:nth-child(4) { animation-delay: .2s } .robot-filas > *:nth-child(5) { animation-delay: .24s } .robot-filas > *:nth-child(6) { animation-delay: .28s }
+.robot-filas > *:nth-child(7) { animation-delay: .32s } .robot-filas > *:nth-child(8) { animation-delay: .36s } .robot-filas > *:nth-child(n+9) { animation-delay: .4s }
+.robot-abierto .robot-dibujo { animation: robot-salta .6s cubic-bezier(.34, 1.6, .64, 1) both; }
+.robot-abierto .robot-brazo { animation: robot-saluda .45s ease-in-out 2; }
+.robot-abierto .robot-antena { animation-duration: .7s; }
+.robot-panel-brillo { animation: robot-brillo 3.2s ease-in-out infinite; }
+@keyframes robot-velo { from { opacity: 0; } to { opacity: 1; } }
+@keyframes robot-fila { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes robot-salta { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-14px) scale(1.08) rotate(-4deg); } 70% { transform: translateY(2px) scale(.98); } 100% { transform: none; } }
+@keyframes robot-brillo { 0%, 100% { opacity: .6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.15); } }
 .robot-burbuja { transform-origin: bottom right; animation: robot-panel .4s var(--ease-out-expo) both; }
 .robot-burbuja::after { content: ""; position: absolute; right: 1.1rem; bottom: -6px; width: 12px; height: 12px; background: var(--surface); transform: rotate(45deg); box-shadow: 1px 1px 0 var(--border); }
 html[data-entrada="1"] .robot { visibility: hidden; }
