@@ -1,15 +1,14 @@
 import { useMemo, useState } from "react";
 import { RevisionRapida } from "@/components/panel/RevisionRapida";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
-import { AlertCircle, CalendarClock, ChevronRight, Clock3, Crown, Eye, Zap } from "lucide-react";
+import { AlertCircle, CalendarClock, ChevronRight, Clock3, Crown, Eye } from "lucide-react";
 
 import { usePanel } from "@/components/panel/contexto";
 import { PulsoEmpresa } from "@/components/panel/MarcaPanel";
 import { PrimerosPasos } from "@/components/panel/PrimerosPasos";
+import { Cabina } from "@/components/panel/Cabina";
 import { Coincide, Persona, Vacio } from "@/components/panel/comun";
 import { coincidencia, diasPlan, ETAPAS, estadoVacante, planActivo, horaCorta, horasRespuesta, partirMensaje, pendientesDe, textoHoras, type Pendiente } from "@/lib/panel";
-
-const saludo = () => { const h = new Date().getHours(); return h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches"; };
 
 export function Inicio() {
   const p = usePanel();
@@ -53,14 +52,10 @@ export function Inicio() {
     else if (v && x.tipo === "salario") p.editarVacante(v);
   };
 
-  const resumen = [
-    nuevos.length ? `${nuevos.length} ${nuevos.length === 1 ? "candidato nuevo" : "candidatos nuevos"}` : "",
-    proximas.filter((c) => new Date(c.entrevista_at!).toDateString() === hoy.toDateString()).length ? `${proximas.filter((c) => new Date(c.entrevista_at!).toDateString() === hoy.toDateString()).length} entrevista(s) hoy` : "",
-  ].filter(Boolean).join(" y ");
-
   if (!vacantes.length) {
     return (
       <div className="space-y-6">
+        <Cabina />
         <PrimerosPasos />
         <PulsoEmpresa />
       </div>
@@ -69,14 +64,9 @@ export function Inicio() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-sm font-semibold text-muted-foreground">{saludo()} · {hoy.toLocaleDateString("es-DO", { weekday: "long", day: "numeric", month: "long" })}</p>
-        <h1 className="mt-1 text-balance font-display text-2xl font-extrabold tracking-tight sm:text-[1.75rem]">{resumen ? `Hoy tienes ${resumen}.` : "Todo al día. Buen trabajo."}</h1>
-        {nuevos.length > 0 && <button type="button" onClick={() => setRapida(true)} className="btn-aplicar mt-3 inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm"><Zap className="size-4" /> Revisar {nuevos.length === 1 ? "al nuevo" : `a los ${nuevos.length} nuevos`} en modo rápido</button>}
-        {rapida && <RevisionRapida onCerrar={() => setRapida(false)} />}
-      </div>
+      <Cabina onRapida={() => setRapida(true)} />
+      {rapida && <RevisionRapida onCerrar={() => setRapida(false)} />}
 
-      <PrimerosPasos compacto />
       <PulsoEmpresa />
 
       {/* El proceso completo de un vistazo */}
