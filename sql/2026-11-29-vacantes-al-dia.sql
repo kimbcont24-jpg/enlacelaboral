@@ -55,3 +55,11 @@ grant execute on function public.cierres_auto_recientes() to authenticated;
 -- Todos los días a las 4:10 a. m. hora RD (8:10 UTC).
 select cron.unschedule(jobid) from cron.job where jobname = 'vacantes-viejas';
 select cron.schedule('vacantes-viejas', '10 8 * * *', $c$ select privado.cerrar_vacantes_viejas() $c$);
+
+-- Para la página de «vacante no disponible»: solo título, área y provincia, para sugerir parecidas abiertas.
+create or replace function public.vacante_cerrada_info(p_id uuid)
+returns table(titulo text, area text, provincia text)
+language sql stable security definer set search_path to 'public' as $f$
+  select v.titulo, v.area, v.provincia from vacantes v where v.id = p_id and v.estado in ('cerrada','publicada') limit 1
+$f$;
+grant execute on function public.vacante_cerrada_info(uuid) to anon, authenticated;

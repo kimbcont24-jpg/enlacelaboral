@@ -5,6 +5,7 @@ import { viaAplicar } from "@/lib/mensajes";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { VacanteNoDisponible } from "@/components/site/VacanteNoDisponible";
 import { MIN_RANGO, pesos, useReferenciaSalario } from "@/lib/radar-salarial";
 import { supabase } from "@/integrations/supabase/client";
 import { BadgeCheck, Briefcase, Building2, CalendarClock, CalendarDays, Calculator, ArrowLeft, CheckCircle2, ChevronRight, Circle, ExternalLink, FileText, GraduationCap, Image as ImageIcon, Layers, Link2, Mail, MapPin, MessageCircle, Monitor, Radar, ShieldCheck, Sparkles, TrendingUp } from "lucide-react";
@@ -60,6 +61,7 @@ export const Route = createFileRoute("/vacantes/$id")({
     };
   },
   component: Detalle,
+  notFoundComponent: () => <VacanteNoDisponible id={Route.useParams().id} />,
 });
 
 /** Párrafos cortos para leer cómodo: si un párrafo es muy largo, se parte en oraciones agrupadas. */
