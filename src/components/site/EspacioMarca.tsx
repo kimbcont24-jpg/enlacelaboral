@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowUpRight, Building2, Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import {
-  candidatas, elegirUna, enPrueba, enlaceCon, fraseDe, registrar, useConfigMarcas,
-  type EspacioId, type Marca,
+  anuncioDe, candidatas, claveDe, elegirUna, enPrueba, enlaceCon, enlaceLinea, fraseDe, registrar, useConfigMarcas,
+  type Destino, type EspacioId, type Marca,
 } from "@/lib/espacios-marcas";
 
 /** Lee la vista previa de la administradora solo en el navegador (evita diferencias con el servidor). */
@@ -22,17 +22,17 @@ function useSemilla(extra = 0) {
 }
 
 /** Cuenta una vista cuando al menos la mitad del bloque entra en pantalla. */
-function useVista(marca: Marca | null, espacio: EspacioId) {
+function useVista(clave: string | null, espacio: EspacioId) {
   const ref = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const el = ref.current;
-    if (!el || !marca || typeof IntersectionObserver === "undefined") return;
+    if (!el || !clave || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver((entradas) => {
-      if (entradas.some((e) => e.isIntersecting)) { registrar(marca.id, espacio, "vista"); io.disconnect(); }
+      if (entradas.some((e) => e.isIntersecting)) { registrar(clave, espacio, "vista"); io.disconnect(); }
     }, { threshold: 0.5 });
     io.observe(el);
     return () => io.disconnect();
-  }, [marca, espacio]);
+  }, [clave, espacio]);
   return ref;
 }
 
@@ -56,24 +56,34 @@ function Etiqueta({ texto, className }: { texto: string; className?: string }) {
 const estilo = (m: Marca) => ({ "--mc": m.color, "--mc2": m.color2 }) as CSSProperties;
 
 /** Tarjeta de una marca. Variantes según el lugar donde va. */
-export function TarjetaMarca({ marca, espacio, etiqueta, variante, onClic, refEl }: {
+export function TarjetaMarca({ marca, espacio, etiqueta, variante, area, onClic, refEl }: {
   marca: Marca; espacio: EspacioId; etiqueta: string;
   variante: "destacada" | "fila" | "tarjeta";
+  /** Área de la vacante: si la marca tiene una línea para ella, cambia el mensaje y el enlace. */
+  area?: string;
   onClic?: () => void;
   refEl?: React.Ref<HTMLElement>;
 }) {
-  const href = enlaceCon(marca, espacio);
-  const frase = fraseDe(marca, espacio);
-  const clic = () => { registrar(marca.id, espacio, "clic"); onClic?.(); };
+  const a = anuncioDe(marca, espacio, area);
+  const { href, frase } = a;
+  const clic = () => { registrar(a.clave, espacio, "clic"); onClic?.(); };
   const rel = marca.tipo === "patrocinada" ? "sponsored noopener noreferrer" : "noopener noreferrer";
+  const antetitulo = espacio === "publicar" ? (a.linea ? `¿Necesitas apoyo para cubrir este puesto de ${area}?` : "¿Necesitas apoyo para cubrir este puesto?") : "";
 
   if (variante === "fila") {
     return (
       <aside ref={refEl as React.Ref<HTMLElement>} style={estilo(marca)} aria-label={`${etiqueta}: ${marca.nombre}`} className="em-tarjeta group relative overflow-hidden rounded-2xl border border-border bg-surface p-4">
         <span aria-hidden="true" className="em-filete absolute inset-x-0 top-0 h-1" />
         <div className="flex items-center justify-between gap-2"><Etiqueta texto={etiqueta} /><LogoMarca marca={marca} className="h-7" /></div>
-        <p className="mt-2.5 text-[15px] font-bold leading-snug text-foreground">{frase}</p>
-        <a href={href} target="_blank" rel={rel} onClick={clic} className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[var(--mc)] hover:underline">{marca.boton} <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" /></a>
+        {antetitulo && <p className="mt-2.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">{antetitulo}</p>}
+        <p className={cn("text-[15px] font-bold leading-snug text-foreground", antetitulo ? "mt-1" : "mt-2.5")}>{frase}</p>
+        <a href={href} target="_blank" rel={rel} onClick={clic} className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[var(--mc)] hover:underline">{a.boton} <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" /></a>
+        {a.empresas && (
+          <a href={a.empresas.href} target="_blank" rel={rel} onClick={clic} className="mt-3 flex items-start gap-2 border-t border-border pt-3 text-[13px] leading-snug text-muted-foreground hover:text-foreground">
+            <Building2 className="mt-0.5 size-4 shrink-0 text-[var(--mc)]" aria-hidden="true" />
+            <span><span className="font-bold text-foreground">¿Tu empresa contrata este perfil?</span> {a.empresas.frase}. <span className="font-bold text-[var(--mc)]">{a.empresas.boton} →</span></span>
+          </a>
+        )}
       </aside>
     );
   }
@@ -86,7 +96,7 @@ export function TarjetaMarca({ marca, espacio, etiqueta, variante, onClic, refEl
         <div className="relative flex min-h-12 items-center"><LogoMarca marca={marca} className="h-10" /></div>
         <h3 className="relative mt-4 text-lg font-extrabold leading-snug">{marca.nombre}</h3>
         <p className="relative mt-1.5 flex-1 text-sm text-muted-foreground">{frase}</p>
-        <a href={href} target="_blank" rel={rel} onClick={clic} className="em-boton relative mt-5 inline-flex h-11 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-bold text-white">{marca.boton} <ArrowUpRight className="size-4" aria-hidden="true" /></a>
+        <a href={href} target="_blank" rel={rel} onClick={clic} className="em-boton relative mt-5 inline-flex h-11 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-bold text-white">{a.boton} <ArrowUpRight className="size-4" aria-hidden="true" /></a>
       </article>
     );
   }
@@ -100,9 +110,19 @@ export function TarjetaMarca({ marca, espacio, etiqueta, variante, onClic, refEl
         <Etiqueta texto={etiqueta} className="bg-white/10 text-white/80" />
         <span className="rounded-xl bg-white px-2.5 py-1.5"><LogoMarca marca={marca} className="h-7" /></span>
       </div>
-      <p className="relative mt-4 text-xs font-bold uppercase tracking-[0.16em] text-white/60">{espacio === "aplicacion" ? "Mientras esperas respuesta" : espacio === "blog" ? "Para seguir aprendiendo" : "Te puede servir"}</p>
-      <p className="relative mt-1 text-lg font-extrabold leading-snug sm:text-xl">{fraseDe(marca, espacio)}</p>
-      <a href={href} target="_blank" rel={rel} onClick={clic} className="relative mt-4 inline-flex h-11 items-center gap-1.5 rounded-xl bg-white px-4 text-sm font-bold text-[var(--mc)] transition hover:gap-2.5">{marca.boton} <ArrowUpRight className="size-4" aria-hidden="true" /></a>
+      <p className="relative mt-4 text-xs font-bold uppercase tracking-[0.16em] text-white/60">{espacio === "aplicacion" ? "Mientras esperas respuesta" : espacio === "blog" ? "Para seguir aprendiendo" : a.linea && area ? `Para el área de ${area}` : "Te puede servir"}</p>
+      <p className="relative mt-1 text-lg font-extrabold leading-snug sm:text-xl">{frase}</p>
+      <a href={href} target="_blank" rel={rel} onClick={clic} className="relative mt-4 inline-flex h-11 items-center gap-1.5 rounded-xl bg-white px-4 text-sm font-bold text-[var(--mc)] transition hover:gap-2.5">{a.boton} <ArrowUpRight className="size-4" aria-hidden="true" /></a>
+      {a.empresas && (
+        <a href={a.empresas.href} target="_blank" rel={rel} onClick={clic} className="relative mt-4 flex items-center gap-3 rounded-2xl bg-white/[0.08] p-3.5 ring-1 ring-white/15 transition hover:bg-white/[0.14]">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/10"><Building2 className="size-4" aria-hidden="true" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-white/60">¿Tu empresa contrata este perfil?</span>
+            <span className="mt-0.5 block text-sm font-semibold leading-snug">{a.empresas.frase}</span>
+          </span>
+          <span className="hidden shrink-0 items-center gap-1 text-sm font-bold sm:inline-flex">{a.empresas.boton} <ArrowUpRight className="size-4" aria-hidden="true" /></span>
+        </a>
+      )}
     </aside>
   );
 }
@@ -114,23 +134,23 @@ export function EspacioMarca({ espacio, area, indice = 0, className }: { espacio
   const semilla = useSemilla(indice);
   const lista = candidatas(config, espacio, area, prueba);
   const marca = elegirUna(lista, semilla, area);
-  const ref = useVista(marca, espacio);
+  const ref = useVista(marca ? anuncioDe(marca, espacio, area).clave : null, espacio);
   if (!marca) return null;
   return (
     <div className={className}>
-      <TarjetaMarca marca={marca} espacio={espacio} etiqueta={config.etiqueta} variante={espacio === "listado" ? "fila" : "destacada"} refEl={ref} />
+      <TarjetaMarca marca={marca} espacio={espacio} area={area} etiqueta={config.etiqueta} variante={espacio === "listado" || espacio === "publicar" ? "fila" : "destacada"} refEl={ref} />
     </div>
   );
 }
 
 function TarjetaConVista({ marca, espacio, etiqueta }: { marca: Marca; espacio: EspacioId; etiqueta: string }) {
-  const ref = useVista(marca, espacio);
+  const ref = useVista(marca.id, espacio);
   return <TarjetaMarca marca={marca} espacio={espacio} etiqueta={etiqueta} variante="tarjeta" refEl={ref} />;
 }
 
 /** Cuando hay una sola marca para empresas: una franja ancha, más protagonista. */
 function TarjetaAncha({ marca, etiqueta }: { marca: Marca; etiqueta: string }) {
-  const ref = useVista(marca, "empresas");
+  const ref = useVista(marca.id, "empresas");
   const rel = marca.tipo === "patrocinada" ? "sponsored noopener noreferrer" : "noopener noreferrer";
   return (
     <article ref={ref as React.Ref<HTMLElement>} style={estilo(marca)} className="em-tarjeta em-destacada group relative grid gap-6 overflow-hidden rounded-[2rem] p-7 text-white sm:p-9 md:grid-cols-[auto_1fr_auto] md:items-center">
@@ -144,6 +164,36 @@ function TarjetaAncha({ marca, etiqueta }: { marca: Marca; etiqueta: string }) {
       </div>
       <a href={enlaceCon(marca, "empresas")} target="_blank" rel={rel} onClick={() => registrar(marca.id, "empresas", "clic")} className="relative inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-white px-6 font-bold text-[var(--mc)] transition hover:gap-3">{marca.boton} <ArrowUpRight className="size-4" aria-hidden="true" /></a>
     </article>
+  );
+}
+
+/** Una línea de la marca (ej. «Perfiles tecnológicos») con su propio enlace para empresas. */
+function TarjetaLinea({ marca, linea }: { marca: Marca; linea: Destino }) {
+  const clave = claveDe(marca, linea);
+  const ref = useVista(clave, "empresas");
+  const rel = marca.tipo === "patrocinada" ? "sponsored noopener noreferrer" : "noopener noreferrer";
+  return (
+    <a ref={ref as React.Ref<HTMLAnchorElement>} href={enlaceLinea(marca, linea, "empresas")} target="_blank" rel={rel} onClick={() => registrar(clave, "empresas", "clic")} style={estilo(marca)} className="em-tarjeta group relative flex flex-col overflow-hidden rounded-3xl border border-border bg-surface p-5 transition hover:-translate-y-1 hover:border-[var(--mc2)] hover:shadow-[0_18px_40px_-22px_var(--mc)]">
+      <span aria-hidden="true" className="em-filete absolute inset-x-0 top-0 h-1" />
+      <h4 className="font-display text-base font-extrabold leading-snug tracking-tight">{linea.nombre}</h4>
+      <p className="mt-1 text-xs font-semibold text-muted-foreground">{linea.areas.join(" · ")}</p>
+      <p className="mt-3 flex-1 text-sm leading-snug">{linea.fraseEmpresas}</p>
+      <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[var(--mc)]">{linea.botonEmpresas || marca.boton} <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" /></span>
+    </a>
+  );
+}
+
+/** /empresas: las líneas de una marca, para que la empresa vaya directo al perfil que necesita. */
+function LineasMarca({ marca }: { marca: Marca }) {
+  const lineas = marca.destinos.filter((d) => d.fraseEmpresas);
+  if (lineas.length === 0) return null;
+  return (
+    <div className="mt-6">
+      <p className="text-sm font-bold">¿Qué perfil necesitas cubrir? <span className="font-normal text-muted-foreground">Ve directo a la línea de {marca.nombre} que lo trabaja.</span></p>
+      <div className={cn("mt-3 grid gap-4 sm:grid-cols-2", lineas.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
+        {lineas.map((d) => <TarjetaLinea key={d.id} marca={marca} linea={d} />)}
+      </div>
+    </div>
   );
 }
 
@@ -170,13 +220,14 @@ export function MarcasParaEmpresas() {
             {lista.map((m) => <TarjetaConVista key={m.id} marca={m} espacio="empresas" etiqueta={config.etiqueta} />)}
           </div>
         )}
+        {lista.map((m) => <LineasMarca key={m.id} marca={m} />)}
       </div>
     </section>
   );
 }
 
 function ChipPie({ marca }: { marca: Marca }) {
-  const ref = useVista(marca, "pie");
+  const ref = useVista(marca.id, "pie");
   const rel = marca.tipo === "patrocinada" ? "sponsored noopener noreferrer" : "noopener noreferrer";
   return (
     <a ref={ref as React.Ref<HTMLAnchorElement>} href={enlaceCon(marca, "pie")} target="_blank" rel={rel} onClick={() => registrar(marca.id, "pie", "clic")} className="group inline-flex items-center gap-2.5 rounded-2xl bg-white/[0.06] px-3.5 py-2.5 text-sm font-semibold text-white/85 ring-1 ring-white/10 transition hover:bg-white/[0.12] hover:text-white">

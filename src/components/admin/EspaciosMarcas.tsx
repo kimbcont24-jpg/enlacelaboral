@@ -7,8 +7,8 @@ import { Interruptor, Kpi, Tarjeta, campo, rotulo } from "@/components/admin/com
 import { TarjetaMarca, LogoMarca } from "@/components/site/EspacioMarca";
 import { areas } from "@/lib/data";
 import {
-  ESPACIOS, NST_EJEMPLO, enPrueba, enlaceCon, marcaVacia, marcasPorDefecto, ponerPrueba, slug, useConfigMarcas, useGuardarMarcas, useMetricasMarcas, vigente,
-  type ConfigMarcas, type Marca, type Publico, type TipoMarca,
+  ESPACIOS, NST_EJEMPLO, destinoVacio, enPrueba, enlaceCon, marcaVacia, marcasPorDefecto, ponerPrueba, slug, useConfigMarcas, useGuardarMarcas, useMetricasMarcas, vigente,
+  type ConfigMarcas, type Destino, type Marca, type Publico, type TipoMarca,
 } from "@/lib/espacios-marcas";
 
 const PUBLICO: Record<Publico, string> = { candidatos: "Quienes buscan empleo", empresas: "Empresas y GH", ambos: "Ambos públicos" };
@@ -67,7 +67,14 @@ function Numeros({ config }: { config: ConfigMarcas }) {
   const [dias, setDias] = useState(30);
   const q = useMetricasMarcas(dias);
   const filas = q.data ?? [];
-  const nombre = (id: string) => config.marcas.find((m) => m.id === id)?.nombre ?? id;
+  // Las líneas por área se cuentan como «marca--línea».
+  const nombre = (id: string) => {
+    const [mid, lid] = id.split("--");
+    const m = config.marcas.find((x) => x.id === mid);
+    if (!m) return id;
+    if (!lid) return m.destinos.length ? `${m.nombre} · mensaje general` : m.nombre;
+    return `${m.nombre} · ${m.destinos.find((d) => d.id === lid)?.nombre ?? lid}`;
+  };
   const espacioNombre = (id: string) => ESPACIOS.find((e) => e.id === id)?.nombre ?? id;
   const sumar = (clave: "marca" | "espacio") => {
     const m = new Map<string, { vistas: number; clics: number }>();
@@ -95,7 +102,7 @@ function Numeros({ config }: { config: ConfigMarcas }) {
             <p className="mt-4 text-sm text-muted-foreground">{config.activo ? "Todavía no hay vistas en este período." : "Aún no hay números: las marcas están apagadas en el sitio."}</p>
           ) : (
             <div className="mt-5 grid gap-5 lg:grid-cols-2">
-              {([["marca", "Por marca", nombre], ["espacio", "Por espacio", espacioNombre]] as const).map(([k, t, fn]) => (
+              {([["marca", "Por marca y línea", nombre], ["espacio", "Por espacio", espacioNombre]] as const).map(([k, t, fn]) => (
                 <div key={k}>
                   <p className={rotulo}>{t}</p>
                   <table className="mt-2 w-full text-sm">
@@ -156,12 +163,26 @@ function Editor({ inicial, existentes, onGuardar, onCerrar }: { inicial: Marca; 
   const logoOk = !m.logo || /^https?:\/\//.test(m.logo);
   const id = nueva ? slug(m.nombre) : m.id;
   const repetida = nueva && existentes.includes(id);
-  const listo = m.nombre.trim().length >= 2 && urlOk && logoOk && (m.frase.trim() || m.fraseEmpresas.trim()) && !repetida;
+  const [areaVista, setAreaVista] = useState("");
+  const esUrl = (u: string) => /^https?:\/\/\S+\.\S+/.test(u);
+  const destinoOk = (d: Destino) => d.nombre.trim().length >= 2 && d.areas.length > 0 && (esUrl(d.url) || esUrl(d.urlEmpresas)) && (!d.url || esUrl(d.url)) && (!d.urlEmpresas || esUrl(d.urlEmpresas));
+  const destinosOk = m.destinos.every(destinoOk);
+  const ponerDestino = (i: number, cambio: Partial<Destino>) => poner("destinos", m.destinos.map((d, j) => (j === i ? { ...d, ...cambio } : d)));
+  // Un área solo puede estar en una línea: al marcarla en una, se quita de las demás.
+  const alternarArea = (i: number, a: string) => poner("destinos", m.destinos.map((d, j) => (j === i ? { ...d, areas: d.areas.includes(a) ? d.areas.filter((x) => x !== a) : [...d.areas, a] } : { ...d, areas: d.areas.filter((x) => x !== a) })));
+  const listo = m.nombre.trim().length >= 2 && urlOk && logoOk && (m.frase.trim() || m.fraseEmpresas.trim()) && !repetida && destinosOk;
 
   const guardar = async () => {
     if (!listo) return;
     setGuardando(true);
-    const ok = await onGuardar({ ...m, id, nombre: m.nombre.trim(), frase: m.frase.trim(), fraseEmpresas: m.fraseEmpresas.trim(), boton: m.boton.trim() || "Conocer más", url: m.url.trim(), logo: m.logo.trim() });
+    const usados = new Set<string>();
+    const destinos = m.destinos.map((d) => {
+      let did = d.id || slug(d.nombre).slice(0, 16) || "linea";
+      while (usados.has(did)) did = `${did.slice(0, 14)}-${usados.size}`;
+      usados.add(did);
+      return { ...d, id: did, nombre: d.nombre.trim(), frase: d.frase.trim(), boton: d.boton.trim(), url: d.url.trim(), fraseEmpresas: d.fraseEmpresas.trim(), botonEmpresas: d.botonEmpresas.trim(), urlEmpresas: d.urlEmpresas.trim() };
+    });
+    const ok = await onGuardar({ ...m, id, nombre: m.nombre.trim(), frase: m.frase.trim(), fraseEmpresas: m.fraseEmpresas.trim(), boton: m.boton.trim() || "Conocer más", url: m.url.trim(), logo: m.logo.trim(), destinos });
     setGuardando(false);
     if (ok) onCerrar();
   };
@@ -199,6 +220,43 @@ function Editor({ inicial, existentes, onGuardar, onCerrar }: { inicial: Marca; 
               })}
             </div>
           </div>
+          <div className="rounded-2xl border border-border bg-muted/40 p-4 sm:col-span-2">
+            <p className="text-sm font-extrabold">Mensajes y enlaces por área</p>
+            <p className="mt-1 text-xs text-muted-foreground">Si la vacante es de una de estas áreas, la marca cambia el mensaje y lleva a otra página. Cada línea tiene dos puertas: quien busca empleo y la empresa que contrata ese perfil. Las áreas sin línea usan el mensaje general de arriba.</p>
+            <div className="mt-3 space-y-3">
+              {m.destinos.map((d, i) => (
+                <div key={i} className={`rounded-xl border bg-surface p-3 ${destinoOk(d) ? "border-border" : "border-destructive/50"}`}>
+                  <div className="flex items-end gap-2">
+                    <label className="block flex-1"><span className={rotulo}>Nombre de la línea *</span><input className={campo} maxLength={40} value={d.nombre} onChange={(e) => ponerDestino(i, { nombre: e.target.value })} placeholder="Ej. Perfiles tecnológicos" /></label>
+                    <Button size="sm" variant="ghost" className="text-destructive" onClick={() => poner("destinos", m.destinos.filter((_, j) => j !== i))}><Trash2 /> Quitar</Button>
+                  </div>
+                  <p className={rotulo + " mt-3"}>Áreas de vacantes donde sale *</p>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {areas.map((a) => {
+                      const on = d.areas.includes(a);
+                      return <button key={a} type="button" onClick={() => alternarArea(i, a)} className={`rounded-full border px-2.5 py-1 text-xs font-semibold transition ${on ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary"}`}>{a}</button>;
+                    })}
+                  </div>
+                  <div className="mt-3 grid gap-3 lg:grid-cols-2">
+                    <div className="space-y-2 rounded-xl bg-muted/50 p-3">
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">Para la empresa que contrata</p>
+                      <input className={campo} maxLength={120} value={d.fraseEmpresas} onChange={(e) => ponerDestino(i, { fraseEmpresas: e.target.value })} placeholder="Mensaje para empresas (máx. 120)" aria-label="Mensaje para empresas" />
+                      <input className={campo} value={d.urlEmpresas} onChange={(e) => ponerDestino(i, { urlEmpresas: e.target.value })} placeholder="https://… página de esa línea" aria-label="Enlace para empresas" />
+                      <input className={campo} maxLength={30} value={d.botonEmpresas} onChange={(e) => ponerDestino(i, { botonEmpresas: e.target.value })} placeholder="Texto del botón" aria-label="Botón para empresas" />
+                    </div>
+                    <div className="space-y-2 rounded-xl bg-muted/50 p-3">
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">Para quien busca empleo</p>
+                      <input className={campo} maxLength={120} value={d.frase} onChange={(e) => ponerDestino(i, { frase: e.target.value })} placeholder="Mensaje para candidatos (vacío = el general)" aria-label="Mensaje para candidatos" />
+                      <input className={campo} value={d.url} onChange={(e) => ponerDestino(i, { url: e.target.value })} placeholder="https://… página para candidatos" aria-label="Enlace para candidatos" />
+                      <input className={campo} maxLength={30} value={d.boton} onChange={(e) => ponerDestino(i, { boton: e.target.value })} placeholder="Texto del botón" aria-label="Botón para candidatos" />
+                    </div>
+                  </div>
+                  {!destinoOk(d) && <p className="mt-2 text-xs text-destructive">Falta el nombre, al menos un área o un enlace completo (https://…).</p>}
+                </div>
+              ))}
+            </div>
+            {m.destinos.length < 8 && <Button size="sm" variant="outline" className="mt-3" onClick={() => poner("destinos", [...m.destinos, destinoVacio()])}><Plus /> Agregar línea por área</Button>}
+          </div>
           {repetida && <p className="text-sm text-destructive sm:col-span-2">Ya existe una marca con ese nombre.</p>}
           <div className="flex flex-wrap gap-2 sm:col-span-2">
             <Button disabled={!listo || guardando} onClick={() => void guardar()}><Save /> {nueva ? "Agregar marca" : "Guardar cambios"}</Button>
@@ -207,9 +265,17 @@ function Editor({ inicial, existentes, onGuardar, onCerrar }: { inicial: Marca; 
         </div>
 
         <div className="space-y-4">
-          <p className={rotulo}>Así se verá</p>
-          <div><p className="mb-1.5 text-xs font-semibold text-muted-foreground">Después de aplicar · en la vacante · blog</p><TarjetaMarca marca={vista} espacio="aplicacion" etiqueta="Proyecto aliado" variante="destacada" /></div>
-          <div><p className="mb-1.5 text-xs font-semibold text-muted-foreground">Dentro del listado de vacantes</p><TarjetaMarca marca={vista} espacio="listado" etiqueta="Proyecto aliado" variante="fila" /></div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className={rotulo}>Así se verá</p>
+            {m.destinos.length > 0 && (
+              <label className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">En una vacante de
+                <select className="h-8 rounded-lg border border-border bg-surface px-2 text-xs" value={areaVista} onChange={(e) => setAreaVista(e.target.value)}><option value="">(sin línea)</option>{areas.map((a) => <option key={a} value={a}>{a}</option>)}</select>
+              </label>
+            )}
+          </div>
+          <div><p className="mb-1.5 text-xs font-semibold text-muted-foreground">En la vacante</p><TarjetaMarca marca={vista} espacio="ficha" area={areaVista || undefined} etiqueta="Proyecto aliado" variante="destacada" /></div>
+          <div><p className="mb-1.5 text-xs font-semibold text-muted-foreground">Dentro del listado de vacantes</p><TarjetaMarca marca={vista} espacio="listado" area={areaVista || undefined} etiqueta="Proyecto aliado" variante="fila" /></div>
+          <div><p className="mb-1.5 text-xs font-semibold text-muted-foreground">Al publicar una vacante (panel de empresa)</p><TarjetaMarca marca={vista} espacio="publicar" area={areaVista || undefined} etiqueta="Proyecto aliado" variante="fila" /></div>
           <div className="max-w-xs"><p className="mb-1.5 text-xs font-semibold text-muted-foreground">Página para empresas</p><TarjetaMarca marca={vista} espacio="empresas" etiqueta="Proyecto aliado" variante="tarjeta" /></div>
         </div>
       </div>
@@ -227,7 +293,7 @@ function Marcas({ config, guardar, guardando, onEditar }: { config: ConfigMarcas
   const copiar = (m: Marca) => { void navigator.clipboard?.writeText(enlaceCon(m, "listado")).then(() => toast.success("Enlace con seguimiento copiado")); };
 
   return (
-    <Tarjeta titulo="Marcas" ayuda="Cada marca tiene su propio botón para encenderla o apagarla. Si hay varias para un mismo espacio, rotan solas; las de prioridad o las que coinciden con el área de la vacante salen primero.">
+    <Tarjeta titulo="Marcas" ayuda="Cada marca tiene su propio botón para encenderla o apagarla. Si hay varias para un mismo espacio, rotan solas; las de prioridad o las que coinciden con el área de la vacante salen primero. En Editar puedes darle a cada marca mensajes y enlaces distintos por área.">
       {config.marcas.length === 0 && (
         <div className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
           No hay marcas. <button className="font-semibold text-primary underline" onClick={() => void guardar({ ...config, marcas: [NST_EJEMPLO] }, "Neuro STEM Talent agregada")}>Agregar Neuro STEM Talent de ejemplo</button>
@@ -249,7 +315,7 @@ function Marcas({ config, guardar, guardando, onEditar }: { config: ConfigMarcas
                     {m.prioridad && <span className="ml-1 rounded-full bg-[#ffd84d]/40 px-2 py-0.5 text-[11px] font-bold text-[#6b4a00]">Prioridad</span>}
                   </p>
                   <p className="mt-0.5 truncate text-sm text-muted-foreground">{m.frase || m.fraseEmpresas}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{PUBLICO[m.publico]}{m.areas.length ? ` · Primero en: ${m.areas.join(", ")}` : ""}{m.hasta ? ` · Hasta el ${m.hasta}` : ""} · <a href={m.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">{m.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</a></p>
+                  <p className="mt-1 text-xs text-muted-foreground">{PUBLICO[m.publico]}{m.areas.length ? ` · Primero en: ${m.areas.join(", ")}` : ""}{m.hasta ? ` · Hasta el ${m.hasta}` : ""}{m.destinos.length ? ` · ${m.destinos.length} ${m.destinos.length === 1 ? "línea" : "líneas"} por área: ${m.destinos.map((d) => d.nombre).join(", ")}` : ""} · <a href={m.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">{m.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</a></p>
                 </div>
                 <Interruptor activo={m.activa} etiqueta={`Mostrar ${m.nombre}`} deshabilitado={guardando} onCambio={(v) => cambiar(m, { activa: v }, v ? `${m.nombre}: encendida` : `${m.nombre}: apagada`)} />
               </div>

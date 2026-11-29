@@ -17,6 +17,26 @@ const CLAVE_PRUEBA = "enlace_marcas_prueba";
 export type Publico = "candidatos" | "empresas" | "ambos";
 export type TipoMarca = "propia" | "patrocinada";
 
+/**
+ * Destino por área: cuando la vacante (o el filtro) es de una de estas áreas, la marca cambia
+ * su mensaje y su enlace. Ej.: vacante de Tecnología → página de perfiles tecnológicos de NST.
+ * Tiene dos puertas: una para quien busca empleo y otra para la empresa que contrata.
+ */
+export type Destino = {
+  id: string;
+  /** Nombre corto de la línea, ej. «Perfiles tecnológicos». */
+  nombre: string;
+  areas: string[];
+  /** Puerta de candidatos (si se deja vacía, se usa la de la marca). */
+  frase: string;
+  boton: string;
+  url: string;
+  /** Puerta de empresas. */
+  fraseEmpresas: string;
+  botonEmpresas: string;
+  urlEmpresas: string;
+};
+
 export type Marca = {
   id: string;
   nombre: string;
@@ -38,15 +58,18 @@ export type Marca = {
   areas: string[];
   /** Si está, ocupa los espacios donde aplique por encima de las demás. */
   prioridad: boolean;
+  /** Mensajes y enlaces distintos según el área de la vacante (vacío = siempre el general). */
+  destinos: Destino[];
 };
 
-export type EspacioId = "aplicacion" | "listado" | "ficha" | "empresas" | "blog" | "pie";
+export type EspacioId = "aplicacion" | "listado" | "ficha" | "empresas" | "publicar" | "blog" | "pie";
 
 export const ESPACIOS: { id: EspacioId; nombre: string; donde: string; publico: "candidatos" | "empresas" | "todos"; por: string }[] = [
   { id: "aplicacion", nombre: "Después de aplicar", donde: "Pantalla de «¡Aplicación enviada!»", publico: "candidatos", por: "El momento de más atención: la persona ya aplicó y queda esperando. Se le ofrece algo útil que hacer." },
   { id: "listado", nombre: "Dentro del listado de vacantes", donde: "/vacantes, una tarjeta cada 10 vacantes", publico: "candidatos", por: "El lugar con más tráfico. Va con el mismo estilo de las vacantes y etiquetada." },
-  { id: "ficha", nombre: "En cada vacante", donde: "Página de la vacante, después de «Antes de aplicar»", publico: "candidatos", por: "Se elige según el área de la vacante, si la marca tiene áreas marcadas." },
-  { id: "empresas", nombre: "Página para empresas", donde: "/empresas, sección «Herramientas para tu equipo de Gestión Humana»", publico: "empresas", por: "Quien llega aquí recluta: es el público de Neuro STEM Talent y Perfila." },
+  { id: "ficha", nombre: "En cada vacante", donde: "Página de la vacante, después de «Antes de aplicar»", publico: "candidatos", por: "Cambia según el área de la vacante: mensaje para quien aplica y una segunda puerta para la empresa que contrata ese perfil." },
+  { id: "empresas", nombre: "Página para empresas", donde: "/empresas, sección «Herramientas para tu equipo de Gestión Humana»", publico: "empresas", por: "Quien llega aquí recluta. Si la marca tiene líneas por área, salen todas para que elija el perfil que necesita." },
+  { id: "publicar", nombre: "Al publicar una vacante", donde: "Panel de empresa, junto al formulario de publicar", publico: "empresas", por: "La empresa acaba de elegir el área del puesto: se le ofrece la línea de la marca que cubre justo ese perfil." },
   { id: "blog", nombre: "Al final de cada artículo", donde: "Blog «Entre líneas»", publico: "candidatos", por: "Quien termina un artículo está con la mente abierta a aprender algo más." },
   { id: "pie", nombre: "Pie de página", donde: "Todas las páginas, franja «Proyectos aliados»", publico: "todos", por: "Discreto y siempre presente: da a conocer el ecosistema completo." },
 ];
@@ -75,28 +98,83 @@ export const NST_EJEMPLO: Marca = {
   hasta: "",
   areas: ["Recursos Humanos"],
   prioridad: false,
+  destinos: [
+    {
+      id: "tech", nombre: "Perfiles tecnológicos", areas: ["Tecnología"],
+      frase: "¿Trabajas en tecnología? Entra al banco de talento tech y demuestra lo que sabes hacer",
+      boton: "Quiero ser evaluado", url: "https://www.neurostemtalent.com/reclutamiento-tech#unete",
+      fraseEmpresas: "Talento tech ya evaluado: recibe finalistas con Ficha de Evidencia, no una pila de CV",
+      botonEmpresas: "Ver banco de talento tech", urlEmpresas: "https://www.neurostemtalent.com/reclutamiento-tech",
+    },
+    {
+      id: "operativo", nombre: "Operativos y mandos medios", areas: ["Producción", "Operaciones", "Logística", "Ventas", "Servicio al Cliente", "Hotelería y Turismo"],
+      frase: "Prepara tu entrevista por competencias con herramientas gratis",
+      boton: "Ver herramientas gratis", url: "https://www.neurostemtalent.com/candidatos",
+      fraseEmpresas: "Cubre puestos operativos y de supervisión con finalistas evaluados y 60 días de garantía de reemplazo",
+      botonEmpresas: "Ver reclutamiento", urlEmpresas: "https://www.neurostemtalent.com/soluciones/talent-acquisition",
+    },
+    {
+      id: "profesional", nombre: "Profesionales y gerenciales", areas: ["Administración", "Contabilidad y Finanzas", "Salud"],
+      frase: "Mejora tu CV y prepara tu entrevista por competencias con herramientas gratis",
+      boton: "Ver herramientas gratis", url: "https://www.neurostemtalent.com/candidatos",
+      fraseEmpresas: "Selección por competencias para puestos profesionales y gerenciales, con búsqueda confidencial",
+      botonEmpresas: "Ver reclutamiento", urlEmpresas: "https://www.neurostemtalent.com/soluciones/talent-acquisition",
+    },
+    {
+      id: "gestion-humana", nombre: "Equipos de Gestión Humana", areas: ["Recursos Humanos"],
+      frase: "¿Trabajas en Gestión Humana? Cursos, talleres y diplomados en Neuro Academia",
+      boton: "Ver Neuro Academia", url: "https://www.neurostemtalent.com/academia",
+      fraseEmpresas: "Radiografía gratuita de tu Gestión Humana: nivel de madurez y plan de 90 días",
+      botonEmpresas: "Hacer la radiografía", urlEmpresas: "https://www.neurostemtalent.com/diagnostico",
+    },
+  ],
 };
 
 export const marcasPorDefecto: ConfigMarcas = {
   activo: false,
   etiqueta: "Proyecto aliado",
-  espacios: { aplicacion: true, listado: true, ficha: true, empresas: true, blog: true, pie: true },
+  espacios: { aplicacion: true, listado: true, ficha: true, empresas: true, publicar: true, blog: true, pie: true },
   marcas: [NST_EJEMPLO],
 };
 
 export const marcaVacia = (): Marca => ({
   id: "", nombre: "", frase: "", fraseEmpresas: "", boton: "Conocer más", url: "https://", logo: "",
-  color: "#0a2f5c", color2: "#1d6ff2", publico: "ambos", tipo: "propia", activa: true, hasta: "", areas: [], prioridad: false,
+  color: "#0a2f5c", color2: "#1d6ff2", publico: "ambos", tipo: "propia", activa: true, hasta: "", areas: [], prioridad: false, destinos: [],
 });
+
+export const destinoVacio = (): Destino => ({ id: "", nombre: "", areas: [], frase: "", boton: "", url: "", fraseEmpresas: "", botonEmpresas: "", urlEmpresas: "" });
 
 export const slug = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 const hex = (c: unknown, d: string) => (typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c) ? c : d);
 const txt = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
+const esUrl = (u: string) => /^https?:\/\/\S+\.\S+/.test(u);
+const listaAreas = (a: unknown) => (Array.isArray(a) ? a.filter((x): x is string => typeof x === "string").slice(0, 12) : []);
+
+function limpiarDestinos(lista: unknown): Destino[] {
+  if (!Array.isArray(lista)) return [];
+  const vistos = new Set<string>();
+  const salida: Destino[] = [];
+  for (const x of lista as Partial<Destino>[]) {
+    if (!x || typeof x !== "object") continue;
+    const nombre = txt(x.nombre, 40);
+    const url = esUrl(txt(x.url, 400)) ? txt(x.url, 400) : "";
+    const urlEmpresas = esUrl(txt(x.urlEmpresas, 400)) ? txt(x.urlEmpresas, 400) : "";
+    const areas = listaAreas(x.areas);
+    const id = slug(txt(x.id, 24) || nombre).slice(0, 16);
+    // Sin nombre, sin área o sin ningún enlace no sirve: se ignora.
+    if (!nombre || !id || areas.length === 0 || (!url && !urlEmpresas) || vistos.has(id)) continue;
+    vistos.add(id);
+    salida.push({ id, nombre, areas, frase: txt(x.frase, 120), boton: txt(x.boton, 30), url, fraseEmpresas: txt(x.fraseEmpresas, 120), botonEmpresas: txt(x.botonEmpresas, 30), urlEmpresas });
+    if (salida.length >= 8) break;
+  }
+  return salida;
+}
+
 function limpiarMarca(m: Partial<Marca>): Marca | null {
   const nombre = txt(m.nombre, 60);
   const url = txt(m.url, 400);
-  if (!nombre || !/^https?:\/\/\S+\.\S+/.test(url)) return null;
+  if (!nombre || !esUrl(url)) return null;
   return {
     id: slug(txt(m.id, 40) || nombre) || "marca",
     nombre,
@@ -111,8 +189,9 @@ function limpiarMarca(m: Partial<Marca>): Marca | null {
     tipo: m.tipo === "patrocinada" ? "patrocinada" : "propia",
     activa: m.activa !== false,
     hasta: /^\d{4}-\d{2}-\d{2}$/.test(txt(m.hasta, 10)) ? txt(m.hasta, 10) : "",
-    areas: Array.isArray(m.areas) ? m.areas.filter((a): a is string => typeof a === "string").slice(0, 12) : [],
+    areas: listaAreas(m.areas),
     prioridad: m.prioridad === true,
+    destinos: limpiarDestinos(m.destinos),
   };
 }
 
@@ -182,15 +261,24 @@ export function candidatas(config: ConfigMarcas, espacio: EspacioId, area?: stri
   if (!(config.activo || prueba) || !config.espacios[espacio]) return [];
   const p = publicoDe(espacio);
   const lista = config.marcas.filter((m) => vigente(m) && (p === "todos" || m.publico === "ambos" || m.publico === p));
-  const puntos = (m: Marca) => (m.prioridad ? 10 : 0) + (area && m.areas.includes(area) ? 5 : 0) + (m.areas.length === 0 ? 1 : 0);
+  const puntos = (m: Marca) => (m.prioridad ? 10 : 0) + (delArea(m, area) ? 5 : 0) + (m.areas.length === 0 ? 1 : 0);
   return lista.sort((a, b) => puntos(b) - puntos(a));
 }
+
+/** Línea de la marca que corresponde al área (la primera que la incluya). */
+export function destinoDe(m: Marca, area?: string): Destino | null {
+  if (!area) return null;
+  return m.destinos.find((d) => d.areas.includes(area)) ?? null;
+}
+
+/** La marca «es» de un área si la tiene marcada o si tiene una línea para ella. */
+const delArea = (m: Marca, area?: string) => !!area && (m.areas.includes(area) || !!destinoDe(m, area));
 
 /** Una sola marca, rotando entre las que empatan en el primer lugar. `semilla` cambia la rotación. */
 export function elegirUna(lista: Marca[], semilla: number, area?: string): Marca | null {
   if (lista.length === 0) return null;
   const primero = lista[0]!;
-  const tope = (m: Marca) => (m.prioridad ? 10 : 0) + (area && m.areas.includes(area) ? 5 : 0);
+  const tope = (m: Marca) => (m.prioridad ? 10 : 0) + (delArea(m, area) ? 5 : 0);
   const empate = lista.filter((m) => tope(m) === tope(primero));
   // Si nadie tiene prioridad ni área, rotan todas.
   const grupo = tope(primero) === 0 ? lista : empate;
@@ -199,21 +287,65 @@ export function elegirUna(lista: Marca[], semilla: number, area?: string): Marca
 
 /** Texto según el espacio: a empresas se les habla como empresas. */
 export function fraseDe(m: Marca, espacio: EspacioId): string {
-  const empresas = espacio === "empresas" || (m.publico === "empresas");
+  const empresas = publicoDe(espacio) === "empresas" || (m.publico === "empresas");
   return (empresas ? m.fraseEmpresas || m.frase : m.frase || m.fraseEmpresas) || m.nombre;
 }
 
 /** Enlace final con seguimiento, para que cada marca vea en su analítica lo que llega desde Enlace. */
-export function enlaceCon(m: Marca, espacio: EspacioId): string {
+function conSeguimiento(url: string, marca: string, espacio: EspacioId, contenido = ""): string {
   try {
-    const u = new URL(m.url);
+    const u = new URL(url);
     u.searchParams.set("utm_source", "enlacelaboral");
     u.searchParams.set("utm_medium", espacio);
-    u.searchParams.set("utm_campaign", m.id);
+    u.searchParams.set("utm_campaign", marca);
+    if (contenido) u.searchParams.set("utm_content", contenido);
     return u.toString();
   } catch {
-    return m.url;
+    return url;
   }
+}
+
+export function enlaceCon(m: Marca, espacio: EspacioId): string {
+  return conSeguimiento(m.url, m.id, espacio);
+}
+
+/** Clave con la que se cuentan vistas y clics: la marca sola o «marca--línea». */
+export const claveDe = (m: Marca, d: Destino | null) => (d ? `${m.id}--${d.id}`.slice(0, 40) : m.id);
+
+/** Enlace de la puerta de empresas de una línea (para /empresas y para copiar desde el panel). */
+export function enlaceLinea(m: Marca, d: Destino, espacio: EspacioId, puerta: "empresas" | "candidatos" = "empresas"): string {
+  const url = puerta === "empresas" ? d.urlEmpresas || d.url || m.url : d.url || m.url;
+  return conSeguimiento(url, m.id, espacio, puerta === "empresas" ? `${d.id}-empresas` : d.id);
+}
+
+export type Anuncio = {
+  clave: string;
+  /** Nombre de la línea que salió («» si es el mensaje general). */
+  linea: string;
+  frase: string;
+  boton: string;
+  href: string;
+  /** Segunda puerta, para la empresa que contrata ese mismo perfil. Solo donde miran ambos públicos. */
+  empresas: { frase: string; boton: string; href: string } | null;
+};
+
+/** Qué dice y a dónde lleva la marca en un espacio, según el área de la vacante. */
+export function anuncioDe(m: Marca, espacio: EspacioId, area?: string): Anuncio {
+  const d = destinoDe(m, area);
+  if (!d) return { clave: m.id, linea: "", frase: fraseDe(m, espacio), boton: m.boton, href: enlaceCon(m, espacio), empresas: null };
+  const clave = claveDe(m, d);
+  const paraEmpresas = publicoDe(espacio) === "empresas" || m.publico === "empresas";
+  if (paraEmpresas) {
+    return { clave, linea: d.nombre, frase: d.fraseEmpresas || fraseDe(m, espacio), boton: d.botonEmpresas || m.boton, href: enlaceLinea(m, d, espacio, "empresas"), empresas: null };
+  }
+  const dosPuertas = (espacio === "ficha" || espacio === "listado") && m.publico === "ambos" && !!d.fraseEmpresas;
+  return {
+    clave, linea: d.nombre,
+    frase: d.frase || fraseDe(m, espacio),
+    boton: d.frase ? d.boton || m.boton : m.boton,
+    href: d.frase ? enlaceLinea(m, d, espacio, "candidatos") : enlaceCon(m, espacio),
+    empresas: dosPuertas ? { frase: d.fraseEmpresas, boton: d.botonEmpresas || "Ver cómo", href: enlaceLinea(m, d, espacio, "empresas") } : null,
+  };
 }
 
 /* ---------- Contar vistas y clics ---------- */
@@ -227,7 +359,8 @@ export function registrar(marca: string, espacio: EspacioId, tipo: "vista" | "cl
       window.sessionStorage.setItem(k, "1");
     } catch { /* sigue */ }
   }
-  void supabase.rpc("registrar_anuncio" as never, { p_marca: marca, p_espacio: espacio, p_tipo: tipo } as never);
+  // Ojo: la llamada de Supabase no sale hasta que alguien la espera; con `void` a secas nunca se enviaba.
+  void supabase.rpc("registrar_anuncio" as never, { p_marca: marca, p_espacio: espacio, p_tipo: tipo } as never).then(() => undefined, () => undefined);
 }
 
 export type FilaMetrica = { dia: string; marca: string; espacio: string; vistas: number; clics: number };

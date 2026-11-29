@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { claridad } from "@/lib/claridad";
+import { EspacioMarca } from "@/components/site/EspacioMarca";
 import { areas, modalidades, opcionesExperiencia, provincias, tiposEmpleo } from "@/lib/data";
 import { borradorVacio, type Borrador } from "@/lib/extraer";
 import type { EmpresaPerfil } from "@/lib/panel";
@@ -276,6 +277,7 @@ export function PublicarEmpresa({ empresa, uid, base, duplicar = false, onListo 
           ))}
         </ul>
         <p className="border-t border-border pt-4 text-xs text-muted-foreground">Los candidatos aplican aquí mismo, sin cuenta, y te llegan a la pestaña Candidatos.</p>
+        <EspacioMarca espacio="publicar" area={b.area} />
       </aside>
     </form>
   );
