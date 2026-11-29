@@ -14,7 +14,10 @@ import { leerContacto } from "@/components/site/ContactoDirecto";
 import { SITIO } from "@/lib/vacantes";
 
 export const Route = createFileRoute("/jornadas/$id")({
-  head: () => ({ meta: [{ title: "Feria de empleo | Enlace Laboral" }] }),
+  head: ({ params }) => ({
+    meta: [{ title: "Feria de empleo | Enlace Laboral" }, ...(/^[0-9a-f-]{36}$/i.test(params.id) ? [] : [{ name: "robots", content: "noindex" }])],
+    links: [{ rel: "canonical", href: `${SITIO}/jornadas/${params.id.toLowerCase()}` }],
+  }),
   component: DetalleJornada,
 });
 

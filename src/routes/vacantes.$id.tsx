@@ -48,7 +48,8 @@ export const Route = createFileRoute("/vacantes/$id")({
     const title = `${job.titulo} en ${job.provincia} | Enlace Laboral`;
     const desc = `${job.titulo} · ${job.empresa} · ${job.modalidad} en ${job.provincia}.${job.salario ? " " + job.salario + "." : ""}`;
     const ld = jobPostingLd(job);
-    const vencida = Date.now() - new Date(job.creado).getTime() > 30 * 864e5 || job.estado !== "publicada";
+    // Las «r-…» son copias de respaldo que solo salen si la base se cae: nunca se indexan (luego desaparecen y dan 404).
+    const vencida = Date.now() - new Date(job.creado).getTime() > 30 * 864e5 || job.estado !== "publicada" || job.id.startsWith("r-");
     return {
       meta: [
         { title }, { name: "description", content: desc },

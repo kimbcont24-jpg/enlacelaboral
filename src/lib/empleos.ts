@@ -59,6 +59,22 @@ export function descripcionLanding(l: Landing, n: number): string {
   return `${cuantas} de ${l.nombre} en Enlace Laboral. Información clara y aplicación directa.`;
 }
 
+/** Mínimo de vacantes activas para que la página de una empresa vaya al sitemap y se deje indexar.
+ * Con 1–2 vacantes la página repite lo mismo que la ficha de la vacante: Google la ve «delgada» y la deja en «Descubierta: sin indexar». */
+export const MIN_VACANTES_EMPRESA = 3;
+
+/** Nombres que no son una empresa real («Confidencial», «Empresa de distribución», «Restaurante bar»…). No llevan página indexable. */
+export function esEmpresaGenerica(nombre: string): boolean {
+  const s = slug(nombre);
+  return !s || s.length < 3 || /^(empresa|compania|importante|reconocid[ao]|prestigios[ao]|una-empresa)(-|$)/.test(s) || /confidencial|no-indicad|sin-nombre|anonim/.test(s)
+    || /^(restaurante|restaurante-bar|bar|tienda|colegio|hotel|clinica|consultorio|oficina|negocio|almacen|ferreteria|farmacia|supermercado|call-center|zona-franca)$/.test(s);
+}
+
+/** ¿La página de esta empresa merece indexarse? */
+export function empresaIndexable(nombre: string, total: number): boolean {
+  return total >= MIN_VACANTES_EMPRESA && !esEmpresaGenerica(nombre);
+}
+
 /** Empresas con vacantes activas, con su cantidad, para listados y sitemap. */
 export function empresasActivas(jobs: Vacante[]): { nombre: string; slug: string; total: number }[] {
   const m = new Map<string, number>();

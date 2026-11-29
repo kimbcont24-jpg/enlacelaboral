@@ -7,7 +7,7 @@ import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { JobCard } from "@/components/site/JobCard";
 import { CONCURSA_GUIA, CONCURSA_URL, colecciones } from "@/lib/colecciones";
-import { descripcionLanding, empresasActivas, filtrarLanding, landingsArea, landingsProvincia, resolverLanding, tituloLanding } from "@/lib/empleos";
+import { descripcionLanding, empresaIndexable, empresasActivas, filtrarLanding, landingsArea, landingsProvincia, resolverLanding, tituloLanding } from "@/lib/empleos";
 import { fetchPublicadas, SITIO } from "@/lib/vacantes";
 
 export const Route = createFileRoute("/empleos/$slug")({
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/empleos/$slug")({
     const title = `${tituloLanding(landing)}${lista.length ? ` (${lista.length})` : ""} | Enlace Laboral`;
     const desc = descripcionLanding(landing, lista.length);
     return {
-      meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...(lista.length === 0 ? [{ name: "robots", content: "noindex, follow" }] : [])],
+      meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...(lista.length === 0 || (landing.tipo === "empresa" && !empresaIndexable(landing.nombre, lista.length)) ? [{ name: "robots", content: "noindex, follow" }] : [])],
       links: [{ rel: "canonical", href: `${SITIO}/empleos/${landing.slug}` }],
     };
   },

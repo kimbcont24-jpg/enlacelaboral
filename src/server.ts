@@ -7,7 +7,7 @@ import { VAPID_PUBLICA } from "@/lib/vapid";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
-import { landingsArea, landingsColeccion, landingsProvincia, slug } from "./lib/empleos";
+import { empresaIndexable, landingsArea, landingsColeccion, landingsProvincia, slug } from "./lib/empleos";
 import { imagenArticulo, imagenPortadaIG, imagenVacante, imagenVacanteIG } from "./lib/og";
 import { categoria, minutosLectura } from "./lib/blog";
 import { empresaDe, leerMeta, SELECT as SELECT_VACANTES, SITIO, type VacanteRow } from "./lib/vacantes";
@@ -64,11 +64,11 @@ async function sitemap(): Promise<Response> {
   const origen = SITIO;
   const hoy = new Date().toISOString().slice(0, 10);
   const desde = new Date(Date.now() - 30 * 864e5).toISOString();
-  let filas: { id: string; created_at: string; etiquetas: string[] | null }[] = [];
+  let filas: { id: string; created_at: string; etiquetas: string[] | null; provincia: string | null; area: string | null }[] = [];
   try {
     // Supabase entrega máximo 1000 filas por pedido: se piden por lotes hasta tenerlas todas.
     for (let d = 0; d < 50_000; d += 1000) {
-      const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=id,created_at,etiquetas&estado=eq.publicada&created_at=gte.${encodeURIComponent(desde)}&order=created_at.desc,id.asc&offset=${d}&limit=1000`, { headers: { apikey: SB_KEY } });
+      const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=id,created_at,etiquetas,provincia,area&estado=eq.publicada&created_at=gte.${encodeURIComponent(desde)}&order=created_at.desc,id.asc&offset=${d}&limit=1000`, { headers: { apikey: SB_KEY } });
       if (!r.ok) break;
       const lote = (await r.json()) as typeof filas;
       filas.push(...lote);
@@ -87,9 +87,17 @@ async function sitemap(): Promise<Response> {
     notas = [];
   }
   const blog = [`<url><loc>${origen}/blog</loc><lastmod>${hoy}</lastmod><changefreq>daily</changefreq></url>`, ...notas.map((n) => `<url><loc>${origen}/blog/${n.slug}</loc><lastmod>${n.updated_at.slice(0, 10)}</lastmod></url>`)];
-  const empresas = new Set<string>();
-  for (const f of filas) for (const t of f.etiquetas ?? []) if (t.startsWith("m:empresa:") && t.length > 10) empresas.add(slug(t.slice(10)));
-  const landings = [...landingsColeccion, ...landingsProvincia, ...landingsArea].map((l) => l.slug).concat([...empresas]).filter(Boolean).map((s) => `<url><loc>${origen}/empleos/${s}</loc><lastmod>${hoy}</lastmod><changefreq>daily</changefreq></url>`);
+  // Empresas: solo las que tienen suficientes vacantes y un nombre real (ver empresaIndexable). Antes iban ~1.000
+  // páginas de una sola vacante y Google las dejaba en «Descubierta: sin indexar», gastando el rastreo del sitio.
+  const porEmpresa = new Map<string, { nombre: string; n: number }>();
+  for (const f of filas) for (const t of f.etiquetas ?? []) if (t.startsWith("m:empresa:") && t.length > 10) {
+    const nombre = t.slice(10); const k = slug(nombre); const e = porEmpresa.get(k) ?? { nombre, n: 0 }; e.n++; porEmpresa.set(k, e);
+  }
+  const empresas = [...porEmpresa].filter(([, e]) => empresaIndexable(e.nombre, e.n)).map(([k]) => k);
+  // Provincias y áreas sin vacantes llevan noindex: no se mandan en el sitemap.
+  const provConVacantes = new Set(filas.map((f) => f.provincia)); const areaConVacantes = new Set(filas.map((f) => f.area));
+  const conVacantes = (l: { tipo: string; nombre: string }) => filas.length === 0 || (l.tipo === "provincia" ? l.nombre === "Remoto desde RD" || provConVacantes.has(l.nombre) : areaConVacantes.has(l.nombre));
+  const landings = [...landingsColeccion.map((l) => l.slug), ...[...landingsProvincia, ...landingsArea].filter(conVacantes).map((l) => l.slug), ...empresas].filter(Boolean).map((s) => `<url><loc>${origen}/empleos/${s}</loc><lastmod>${hoy}</lastmod><changefreq>daily</changefreq></url>`);
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...fijas, ...blog, ...landings, ...vacantes].join("")}</urlset>`;
   return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600", "vercel-cdn-cache-control": "public, s-maxage=3600, stale-while-revalidate=86400" } });
 }
