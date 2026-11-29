@@ -369,12 +369,11 @@ export const CORREO_EMPRESAS = "empresas@enlacelaboralrd.com";
 // Consulta liviana (solo cuenta, sin traer las vacantes) y se recuerda en la sesión.
 let totalEnMemoria: number | null = null;
 export function useTotalVacantes(): number | null {
-  const [n, setN] = useState<number | null>(() => {
-    if (totalEnMemoria !== null) return totalEnMemoria;
-    try { const v = typeof sessionStorage !== "undefined" ? sessionStorage.getItem("enlace:total-vacantes") : null; return v ? Number(v) : null; } catch { return null; }
-  });
+  // Empieza vacío igual que en el servidor (si no, React ve dos páginas distintas: error #418) y se llena al montar.
+  const [n, setN] = useState<number | null>(null);
   useEffect(() => {
-    if (totalEnMemoria !== null) return;
+    if (totalEnMemoria !== null) { setN(totalEnMemoria); return; }
+    try { const v = sessionStorage.getItem("enlace:total-vacantes"); if (v) setN(Number(v)); } catch { /* sin almacenamiento */ }
     void supabase.from("vacantes").select("id", { count: "exact", head: true }).eq("estado", "publicada").gte("created_at", new Date(Date.now() - 30 * 864e5).toISOString())
       .then(({ count }) => {
         if (typeof count !== "number") return;

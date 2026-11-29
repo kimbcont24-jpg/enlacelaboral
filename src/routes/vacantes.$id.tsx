@@ -418,7 +418,8 @@ function SobreEmpresa({ vacanteId }: { vacanteId: string }) {
 /** Un toque para avisar que ya la cubrieron (mantiene las vacantes al día entre todos). */
 function YaCubierta({ id }: { id: string }) {
   const clave = `enlace-cubierta-${id}`;
-  const [hecho, setHecho] = useState(() => { try { return !!localStorage.getItem(clave); } catch { return false; } });
+  const [hecho, setHecho] = useState(false);
+  useEffect(() => { try { setHecho(!!localStorage.getItem(clave)); } catch { /* sin almacenamiento */ } }, [clave]);
   const [enviando, setEnviando] = useState(false);
   if (hecho) return <p className="mt-3 text-center text-xs font-semibold text-success">Gracias por avisar. Lo revisamos.</p>;
   const avisar = async () => {

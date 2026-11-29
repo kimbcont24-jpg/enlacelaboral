@@ -50,6 +50,10 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+// Las fechas que arma el servidor deben salir en hora de RD, igual que en el teléfono de la persona.
+// Si el servidor usa UTC, una vacante de las 10 p. m. sale con otro día y React ve dos páginas distintas (error #418).
+process.env["TZ"] = "America/Santo_Domingo";
+
 const SB_URL = import.meta.env.VITE_SUPABASE_URL as string;
 const SB_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
 
