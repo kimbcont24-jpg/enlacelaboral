@@ -10,7 +10,7 @@ import { renderErrorPage } from "./lib/error-page";
 import { landingsArea, landingsColeccion, landingsProvincia, slug } from "./lib/empleos";
 import { imagenArticulo, imagenPortadaIG, imagenVacante, imagenVacanteIG } from "./lib/og";
 import { categoria, minutosLectura } from "./lib/blog";
-import { empresaDe, leerMeta, SITIO, type VacanteRow } from "./lib/vacantes";
+import { empresaDe, leerMeta, SELECT as SELECT_VACANTES, SITIO, type VacanteRow } from "./lib/vacantes";
 import { asuntoGracias, correoGracias, EJEMPLO_GRACIAS, type VacanteGracias } from "./lib/correo-gracias";
 
 type ServerEntry = {
@@ -371,6 +371,30 @@ async function avisosCandidato(request: Request, url: URL): Promise<Response> {
   return json({ listos: avisos.length, enviados: enviados.length, pushes });
 }
 
+/**
+ * /api/vacantes-lista → la lista de vacantes abiertas (últimos 30 días), guardada 5 min en la CDN de Vercel.
+ * Antes cada visita pedía ~3 MB a la base (y eso gasta créditos de Lovable Cloud); ahora la base contesta
+ * una vez cada 5 minutos y la CDN entrega la copia comprimida a todos.
+ */
+async function vacantesLista(): Promise<Response> {
+  const desde = new Date(Date.now() - 30 * 864e5).toISOString();
+  const filas: unknown[] = [];
+  try {
+    for (let d = 0; d < 20_000; d += 1000) {
+      const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=${SELECT_VACANTES}&estado=eq.publicada&created_at=gte.${encodeURIComponent(desde)}&order=destacada.desc,created_at.desc,id.asc&offset=${d}&limit=1000`, { headers: { apikey: SB_KEY } });
+      if (!r.ok) throw new Error(`base ${r.status}`);
+      const lote = (await r.json()) as unknown[];
+      filas.push(...lote);
+      if (lote.length < 1000) break;
+    }
+  } catch (e) {
+    console.error("vacantes-lista", e);
+    return new Response(JSON.stringify({ error: "base" }), { status: 503, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  }
+  if (!filas.length) return new Response("[]", { status: 503, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  return new Response(JSON.stringify(filas), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=60", "vercel-cdn-cache-control": "public, s-maxage=300, stale-while-revalidate=3600" } });
+}
+
 /** POST /api/aplicar → manda la aplicación al correo que la empresa puso en su vacante. Solo a ese correo. */
 async function aplicar(request: Request): Promise<Response> {
   const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -488,6 +512,7 @@ export default {
     if (url.pathname.startsWith("/assets/")) {
       return new Response("No encontrado", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store, max-age=0", "cdn-cache-control": "no-store", "vercel-cdn-cache-control": "no-store" } });
     }
+    if (url.pathname === "/api/vacantes-lista") return vacantesLista();
     if (url.pathname === "/api/telegram") return telegram();
     if (url.pathname === "/api/gracias-empresas" || url.pathname === "/api/gracias-empresas/ejemplo") return graciasEmpresas(request, url);
     if (url.pathname === "/api/alertas-envio") return alertasEnvio(request, url);

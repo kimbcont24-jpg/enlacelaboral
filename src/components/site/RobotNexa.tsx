@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Building2, Calculator, FileText, Laptop, Lightbulb, MessageCircle, Search, ShieldCheck, Sparkles, UserRound, X } from "lucide-react";
 
-import { useVacantes, CANAL_WHATSAPP } from "@/lib/vacantes";
+import { useTotalVacantes, CANAL_WHATSAPP } from "@/lib/vacantes";
 import { LOGO_BROCHE, LOGO_CABEZA, LOGO_CUERPO, LOGO_MALETIN, LOGO_VIEWBOX } from "@/components/site/logo-paths";
 
 /** Páginas donde el robot no aparece (zonas de trabajo). */
@@ -55,7 +55,8 @@ function DibujoRobot({ ojos }: { ojos: React.Ref<SVGGElement> }) {
 export function RobotNexa() {
   const navigate = useNavigate();
   const ruta = useRouterState({ select: (s) => s.location.pathname });
-  const { jobs } = useVacantes();
+  // Solo el número (consulta liviana): antes Nexa bajaba todas las vacantes en cada página, incluso en el panel.
+  const total = useTotalVacantes() ?? 0;
   const [visible, setVisible] = useState(false);
   const [abierto, setAbierto] = useState(false);
   const [saludo, setSaludo] = useState(false);
@@ -154,7 +155,7 @@ export function RobotNexa() {
           <div className="hero-dark flex items-start gap-3 px-4 py-3.5">
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-extrabold leading-tight">Hola, soy Nexa</p>
-              <p className="mt-0.5 text-[13px] leading-snug text-white/80">Te llevo directo a lo que necesitas.{jobs.length > 0 ? ` Hay ${jobs.length} ${jobs.length === 1 ? "vacante activa" : "vacantes activas"} ahora.` : ""}</p>
+              <p className="mt-0.5 text-[13px] leading-snug text-white/80">Te llevo directo a lo que necesitas.{total > 0 ? ` Hay ${total.toLocaleString("es-DO")} ${total === 1 ? "vacante activa" : "vacantes activas"} ahora.` : ""}</p>
             </div>
             <button type="button" onClick={cerrar} aria-label="Cerrar ayuda" className="grid size-8 shrink-0 place-items-center rounded-full bg-white/12 hover:bg-white/25"><X className="size-4" /></button>
           </div>

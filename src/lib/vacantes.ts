@@ -259,6 +259,14 @@ export async function fetchPublicadas(): Promise<Vacante[]> {
 }
 
 async function fetchPublicadasBase(): Promise<Vacante[]> {
+  // Primero la copia de la CDN (rápida, comprimida y no gasta la base). Si falla, directo a la base.
+  try {
+    const r = await fetch("/api/vacantes-lista");
+    if (r.ok) {
+      const filas = (await r.json()) as VacanteRow[];
+      if (Array.isArray(filas) && filas.length) return filas.map(rowToVacante);
+    }
+  } catch { /* seguimos con la base */ }
   const desde = new Date(Date.now() - 30 * 864e5).toISOString();
   // Antes: .limit(1000) → Supabase nunca devuelve más de 1000 filas y todos los contadores se quedaban en 1000.
   const filas = await todasLasFilas((a, b) =>
