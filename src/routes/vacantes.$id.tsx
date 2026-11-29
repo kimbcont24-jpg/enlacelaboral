@@ -4,6 +4,8 @@ import { palabras, relevancia } from "@/lib/buscar";
 import { viaAplicar } from "@/lib/mensajes";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { BadgeCheck, Briefcase, Building2, CalendarClock, CalendarDays, Calculator, ArrowLeft, CheckCircle2, ChevronRight, Circle, ExternalLink, FileText, GraduationCap, Image as ImageIcon, Layers, Link2, Mail, MapPin, MessageCircle, Monitor, Radar, ShieldCheck, Sparkles, TrendingUp } from "lucide-react";
 
 import { AdminAcciones } from "@/components/site/AdminAcciones";
@@ -129,7 +131,8 @@ function Detalle() {
   const sinEmpresa = empresaOculta(job.empresa);
   const empresa = nombreEmpresa(job.empresa);
   const urgente = diasRestantes(job) <= 5;
-  const vencio = yaVencio(job);
+  const cerrada = job.estado !== "publicada";
+  const vencio = !cerrada && yaVencio(job);
   const p = useMemo(() => presentar(job), [job]);
   const textos = parrafos(p.resumen);
   const lede = textos[0] && textos[0].length <= 240 && !/^para /i.test(textos[0]) ? textos[0] : "";
@@ -179,6 +182,13 @@ function Detalle() {
                 <p className="mt-0.5 text-sm text-white/70">{p.gestor && p.gestor !== job.empresa ? `Gestionada por ${p.gestor} · ` : ""}Publicada {job.publicado}</p>
               </div>
             </div>
+            {cerrada && (
+              <div role="status" className="mt-5 rounded-2xl border border-white/30 bg-white/10 px-4 py-3 text-sm text-white">
+                <p className="font-extrabold">Esta vacante ya se cerró</p>
+                <p className="mt-0.5 text-white/80">La empresa ya no está recibiendo candidatos para este puesto. Te dejamos vacantes abiertas parecidas.</p>
+                <Link to="/vacantes" search={{ area: job.area }} className="mt-2 inline-block font-bold text-[#ffd84d] underline-offset-4 hover:underline">Ver vacantes abiertas de {job.area}</Link>
+              </div>
+            )}
             {vencio && (
               <div role="status" className="mt-5 rounded-2xl border border-[#ffd84d]/50 bg-[#ffd84d]/15 px-4 py-3 text-sm text-white">
                 <p className="font-extrabold">Esta vacante ya cumplió 30 días publicada</p>
@@ -221,7 +231,13 @@ function Detalle() {
                 <span className="absolute -right-3 -top-3 size-6 rounded-full border-l border-border bg-background" />
               </div>
               <div className="p-6 pt-5">
-                {directo ? (
+                {cerrada ? (
+                  <div ref={botonRef} className="text-center">
+                    <p className="font-extrabold">Vacante cerrada</p>
+                    <p className="mt-1 text-sm text-muted-foreground">Ya no recibe candidatos.</p>
+                    <Link to="/vacantes" search={{ area: job.area }} className="btn-aplicar mt-3 flex h-12 w-full items-center justify-center rounded-2xl text-base">Ver vacantes parecidas</Link>
+                  </div>
+                ) : directo ? (
                   <>
                     <div ref={botonRef}><ContactoDirecto job={job} /></div>
                     <button onClick={() => aplicar(job)} className="mt-3 w-full rounded-xl py-2 text-sm font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
@@ -234,6 +250,7 @@ function Detalle() {
                     <p className="mt-3 flex items-start gap-2.5 text-sm leading-snug text-muted-foreground"><IconoAplicar className="mt-0.5 size-[18px] shrink-0 text-primary" aria-hidden="true" /> {textoAplicar}</p>
                   </>
                 )}
+                {!cerrada && <YaCubierta id={job.id} />}
                 <div className="mt-4 flex gap-2">
                   <div className="flex-1"><BotonGuardar id={job.id} grande /></div>
                   <CompartirBoton job={job} className="h-11 flex-1" />
@@ -357,7 +374,9 @@ function Detalle() {
             <p className={`truncate ${job.salarioMin > 0 ? "text-xs" : "text-sm font-bold"} text-muted-foreground`}>{job.titulo}</p>
           </div>
           <div className="[&_button]:size-12"><BotonGuardar id={job.id} /></div>
-          <button tabIndex={barra ? 0 : -1} onClick={irAplicar} className="btn-aplicar h-12 shrink-0 rounded-xl px-6 text-base">{directo ? "Cómo aplicar" : "Aplicar"}</button>
+          {cerrada
+            ? <Link to="/vacantes" search={{ area: job.area }} tabIndex={barra ? 0 : -1} className="btn-aplicar flex h-12 shrink-0 items-center rounded-xl px-5 text-base">Ver parecidas</Link>
+            : <button tabIndex={barra ? 0 : -1} onClick={irAplicar} className="btn-aplicar h-12 shrink-0 rounded-xl px-6 text-base">{directo ? "Cómo aplicar" : "Aplicar"}</button>}
         </div>
       </div>
       <Footer />
@@ -383,4 +402,21 @@ function SobreEmpresa({ vacanteId }: { vacanteId: string }) {
       <Link to="/empresa/$id" params={{ id: e.id }} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#1557c4] hover:underline">{e.activas > 1 ? `Ver sus ${e.activas} vacantes` : "Ver la página de la empresa"}</Link>
     </section>
   );
+}
+
+/** Un toque para avisar que ya la cubrieron (mantiene las vacantes al día entre todos). */
+function YaCubierta({ id }: { id: string }) {
+  const clave = `enlace-cubierta-${id}`;
+  const [hecho, setHecho] = useState(() => { try { return !!localStorage.getItem(clave); } catch { return false; } });
+  const [enviando, setEnviando] = useState(false);
+  if (hecho) return <p className="mt-3 text-center text-xs font-semibold text-success">Gracias por avisar. Lo revisamos.</p>;
+  const avisar = async () => {
+    setEnviando(true);
+    const { error } = await supabase.rpc("reportar_vacante", { p_id: id, p_motivo: "Ya no está disponible", p_detalle: "Aviso rápido desde la vacante" });
+    setEnviando(false);
+    if (error) return void toast.error("No se pudo enviar. Intenta otra vez.");
+    try { localStorage.setItem(clave, "1"); } catch { /* sin almacenamiento */ }
+    setHecho(true);
+  };
+  return <button type="button" disabled={enviando} onClick={() => void avisar()} className="mt-3 w-full text-center text-xs font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:opacity-60">¿Llamaste y ya la cubrieron? Avísanos</button>;
 }

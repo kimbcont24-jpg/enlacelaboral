@@ -192,7 +192,7 @@ export function Vigencia({ job }: { job: Pick<Vacante, "creado"> }) {
     <div>
       <div className="flex items-center justify-between gap-2 text-sm">
         <span className="inline-flex items-center gap-1.5 font-semibold text-muted-foreground"><CalendarClock className="size-4" aria-hidden="true" /> Vigencia</span>
-        <span className={`font-bold ${urgente ? "text-destructive" : ""}`}>{d <= 0 ? "Cierra hoy" : d === 1 ? "Cierra mañana" : `Quedan ${d} días`}</span>
+        <span className={`font-bold ${urgente ? "text-destructive" : ""}`}>{d <= 0 ? "Ya cumplió 30 días" : d === 1 ? "Cierra mañana" : `Quedan ${d} días`}</span>
       </div>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
         <div className={`h-full rounded-full ${urgente ? "bg-destructive" : "bg-gradient-to-r from-[#1d6ff2] to-[#5aa0ff]"}`} style={{ width: `${pct}%` }} />
