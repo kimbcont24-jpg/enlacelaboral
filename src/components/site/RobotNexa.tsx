@@ -79,15 +79,24 @@ export function RobotNexa() {
   }, []);
 
   // Saludo en burbuja: una sola vez por sesión.
+  // En la portada espera a que la persona pase el hero: antes tapaba los puntos de confianza en el celular.
+  const enPortada = ruta === "/";
   useEffect(() => {
     if (!visible) return;
     let ya = false;
     try { ya = sessionStorage.getItem("el_nexa_saludo") === "1"; } catch { /* sin almacenamiento */ }
     if (ya) return;
-    const a = window.setTimeout(() => { setSaludo(true); try { sessionStorage.setItem("el_nexa_saludo", "1"); } catch { /* nada */ } }, 1600);
-    const b = window.setTimeout(() => setSaludo(false), 9000);
-    return () => { window.clearTimeout(a); window.clearTimeout(b); };
-  }, [visible]);
+    let a = 0, b = 0;
+    const saludar = (espera: number) => {
+      a = window.setTimeout(() => { setSaludo(true); try { sessionStorage.setItem("el_nexa_saludo", "1"); } catch { /* nada */ } }, espera);
+      b = window.setTimeout(() => setSaludo(false), espera + 7400);
+    };
+    if (!enPortada) { saludar(1600); return () => { window.clearTimeout(a); window.clearTimeout(b); }; }
+    const pasoHero = () => window.scrollY > Math.max(700, window.innerHeight * 0.95);
+    const alMover = () => { if (pasoHero()) { window.removeEventListener("scroll", alMover); saludar(900); } };
+    if (pasoHero()) saludar(900); else window.addEventListener("scroll", alMover, { passive: true });
+    return () => { window.removeEventListener("scroll", alMover); window.clearTimeout(a); window.clearTimeout(b); };
+  }, [visible, enPortada]);
 
   // Los ojos siguen el cursor (o el último toque).
   useEffect(() => {
