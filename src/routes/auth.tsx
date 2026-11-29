@@ -6,7 +6,7 @@ import { AccesoEscena } from "@/components/site/AccesoEscena";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
-import { enviarCorreoEnlace } from "@/lib/nube";
+import { enviarCorreoEnlace, reenviarConfirmacion, registrarConCorreo } from "@/lib/nube";
 import { correoConError } from "@/lib/panel";
 
 export const Route = createFileRoute("/auth")({
@@ -80,7 +80,9 @@ function Auth() {
 
   const reenviarCorreo = async () => {
     setCargando(true); setError(null);
-    const { error: err } = await supabase.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: volver } });
+    const propio = await reenviarConfirmacion(email.trim().toLowerCase(), volver);
+    if (propio === "espera" || propio === "limite") { setCargando(false); setError(traducir("rate limit")); return; }
+    const { error: err } = propio === "ok" ? { error: null } : await supabase.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: volver } });
     setCargando(false);
     if (err) setError(traducir(err.message));
     else setAviso(`Te enviamos otro enlace a ${email.trim()}. Revisa también «Spam» o «Promociones».`);
@@ -124,6 +126,12 @@ function Auth() {
         const datos = modo === "equipo"
           ? { nombre: nombre.trim(), tipo: "equipo" }
           : { nombre: nombre.trim(), tipo: "empresa", empresa: empresa.trim(), rnc: soloDigitos(rnc) };
+        // Primero con nuestra confirmación en español (Resend). Si no está disponible, el registro de siempre.
+        const propio = await registrarConCorreo(correo, clave, datos as Record<string, string>, volver);
+        if (propio === "ok") { setEnviadoA(correo); setReenviar(true); return; }
+        if (propio === "existe") { setError("Ese correo ya tiene cuenta. Inicia sesión con tu contraseña (o toca «¿Olvidaste tu contraseña?»)."); setModo("login"); return; }
+        if (propio === "espera" || propio === "limite") throw new Error("rate limit");
+        if (propio === "correo") throw new Error("invalid email");
         const { data, error: err } = await supabase.auth.signUp({ email: correo, password: clave, options: { emailRedirectTo: volver, data: datos } });
         if (err) throw err;
         // Correo ya registrado: el servicio no da error, devuelve un usuario sin identidades.

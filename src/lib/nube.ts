@@ -30,6 +30,26 @@ export async function enviarCorreoEnlace(email: string, tipo: "acceso" | "recupe
   } catch { return "no_disponible"; }
 }
 
+/** Registro de empresa/equipo con nuestra confirmación (Resend). Si la ruta no está lista, devuelve "no_disponible" y se usa el registro de siempre. */
+export async function registrarConCorreo(email: string, clave: string, datos: Record<string, string>, volver: string): Promise<"ok" | "existe" | "espera" | "limite" | "correo" | "no_disponible"> {
+  try {
+    const r = await fetch(URL_CORREO, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, tipo: "registro", clave, datos, volver }) });
+    const d = (await r.json().catch(() => ({}))) as { ok?: boolean; motivo?: string };
+    if (r.ok && d.ok) return "ok";
+    if (d.motivo === "existe" || d.motivo === "espera" || d.motivo === "limite" || d.motivo === "correo") return d.motivo;
+    return "no_disponible";
+  } catch { return "no_disponible"; }
+}
+export async function reenviarConfirmacion(email: string, volver: string): Promise<"ok" | "espera" | "limite" | "no_disponible"> {
+  try {
+    const r = await fetch(URL_CORREO, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, tipo: "reenviar", volver }) });
+    const d = (await r.json().catch(() => ({}))) as { ok?: boolean; motivo?: string };
+    if (r.ok && d.ok) return "ok";
+    if (d.motivo === "espera" || d.motivo === "limite") return d.motivo;
+    return "no_disponible";
+  } catch { return "no_disponible"; }
+}
+
 type Post = { id: string; fecha?: string; cambio?: string; [k: string]: unknown };
 type Fila = { cv: Partial<CV>; plantilla: string | null; guardadas: string[]; postulaciones: Post[]; versiones: Partial<Versiones> | null; updated_at: string };
 
