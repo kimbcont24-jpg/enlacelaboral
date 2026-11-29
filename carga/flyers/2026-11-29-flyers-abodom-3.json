@@ -1,0 +1,47 @@
+[
+ {
+  "titulo": "Soldador",
+  "empresa": "Abodom",
+  "provincia": "San Cristóbal",
+  "area": "Producción",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Abodom busca un soldador para su operación en Haina.",
+  "requisitos": "Enviar CV indicando en el asunto la localidad y el área de interés",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "gestionhumana@abodom.do (indica en el asunto la localidad y el área de interés)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/abodom-soldador-mecanico-despacho.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Mecánico Diésel",
+  "empresa": "Abodom",
+  "provincia": "San Cristóbal",
+  "area": "Producción",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Abodom busca un mecánico diésel para su operación en Haina.",
+  "requisitos": "Enviar CV indicando en el asunto la localidad y el área de interés",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "gestionhumana@abodom.do (indica en el asunto la localidad y el área de interés)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/abodom-soldador-mecanico-despacho.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Auxiliar de Despacho",
+  "empresa": "Abodom",
+  "provincia": "San Cristóbal",
+  "area": "Logística",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Abodom busca un auxiliar de despacho para su operación en Haina.",
+  "requisitos": "Enviar CV indicando en el asunto la localidad y el área de interés",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "gestionhumana@abodom.do (indica en el asunto la localidad y el área de interés)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/abodom-soldador-mecanico-despacho.jpg",
+  "redes": "si"
+ }
+]
