@@ -30,8 +30,10 @@ const F = "font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;";
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const utm = (u: string, c: string) => `${u}${u.includes("?") ? "&" : "?"}utm_source=correo&utm_medium=email&utm_campaign=aviso_candidato&utm_content=${c}`;
 
-const cuando = (iso: string) =>
-  new Date(iso).toLocaleString("es-DO", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "America/Santo_Domingo" });
+const cuando = (iso: string) => {
+  const t = new Date(iso).toLocaleString("es-DO", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "America/Santo_Domingo" });
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
 
 /** Enlace para añadir la entrevista a Google Calendar (1 hora). */
 function enCalendario(a: AvisoCandidato): string | null {
@@ -57,7 +59,7 @@ function contenido(a: AvisoCandidato): { etiqueta: string; titulo: string; cuerp
   const fecha = a.entrevista_at ? cuando(a.entrevista_at) : "";
   const datos = fecha || lugar
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 4px 0;border-top:1px solid #e3eaf4;border-bottom:1px solid #e3eaf4;">
-        ${fecha ? `<tr><td style="padding:9px 0;${F}font-size:13px;color:#5b6b82;width:90px;">Cuándo</td><td style="padding:9px 0;${F}font-size:15px;font-weight:700;color:${TINTA};text-transform:capitalize;">${esc(fecha)}</td></tr>` : ""}
+        ${fecha ? `<tr><td style="padding:9px 0;${F}font-size:13px;color:#5b6b82;width:90px;">Cuándo</td><td style="padding:9px 0;${F}font-size:15px;font-weight:700;color:${TINTA};">${esc(fecha)}</td></tr>` : ""}
         ${lugar ? `<tr><td style="padding:9px 0;${F}font-size:13px;color:#5b6b82;">Dónde</td><td style="padding:9px 0;${F}font-size:15px;color:${TINTA};">${esc(lugar)}</td></tr>` : ""}
       </table>` : "";
   const cal = enCalendario(a);
