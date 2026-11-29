@@ -123,7 +123,7 @@ export function tituloInclusivo(titulo: string): string {
 }
 /** Títulos que llegaron cortados por el lector de fotos («Personal de limpieza /»). */
 const COLA_ROTA = /[\s/\\\-–,:;(]+$/;
-const REQUISITO_EXCLUYE = /(\bedad\b.*\d{2}|\b\d{2}\s*(a|y|-|–)\s*\d{2}\s*años(?!\s*de\s*experiencia)|\bsexo\b|preferiblemente\s+(hombre|mujer|masculino|femenin)|\b(solo|sólo)\s+(hombres|mujeres|damas|caballeros)\b|buena presencia|\bfoto|estado civil|\bsolter[oa]|\bcasad[oa]\b|estatura|\bpeso\b|menor(es)? de \d{2} años)/i;
+const REQUISITO_EXCLUYE = /(\bedad\b.*\d{2}|\b\d{2}\s*(a|y|-|–)\s*\d{2}\s*años(?!\s*de\s*experiencia)|\bsexo\b|preferiblemente\s+(hombre|mujer|masculino|femenin)|\b(solo|sólo)\s+(hombres|mujeres|damas|caballeros)\b|buena presencia|\bfoto|estado civil|\bsolter[oa]|\bcasad[oa]\b|estatura|(?<!\b(?:cargar|levantar|mover|manejar|soportar|carga|cargas|con)\s+(?:de\s+|el\s+|mucho\s+)?)\bpeso\b(?!\s+(?:de\s+(?:hasta\s+)?\d|m[áa]ximo|\d|de\s+(?:cajas|mercanc[íi]a|carga|materiales|equipos)))|menor(es)? de \d{2} años)/i;
 
 export function rowToVacante(r: VacanteRow): Vacante {
   const { meta, tags } = leerMeta(r.etiquetas);

@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import { BadgeCheck, Bell, CloudCheck, MessageCircle, ShieldCheck, Sparkles, Star } from "lucide-react";
 
 import { Logo } from "@/components/site/Logo";
@@ -37,7 +36,7 @@ export function AccesoEscena({ para }: { para: "empresa" | "candidato" }) {
       </div>
 
       <div className="relative">
-        <Link to="/" aria-label="Enlace Laboral, inicio"><Logo invertido tamano="text-[20px]" /></Link>
+        <Logo invertido tamano="text-[20px]" />
       </div>
 
       <div className="relative mt-10 lg:mt-14">
