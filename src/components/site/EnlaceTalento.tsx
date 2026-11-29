@@ -117,3 +117,47 @@ export function EnlaceTalento() {
     </section>
   );
 }
+
+/**
+ * Después de aplicar (el momento de más impulso): «¿Quieres que otras empresas te encuentren?».
+ * Solo para candidatos con cuenta que aún no están visibles. Deja claro qué ve la empresa y qué no.
+ */
+export function ActivarPerfilRapido({ className = "" }: { className?: string }) {
+  const nube = useNube();
+  const [visible, setVisible] = useState<boolean | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const conCuenta = !!nube.correo && !nube.empresa;
+  useEffect(() => {
+    if (!conCuenta) return;
+    void (async () => {
+      const { data: s } = await supabase.auth.getSession();
+      const uid = s.session?.user.id;
+      if (!uid) return;
+      const { data } = await supabase.from("candidatos").select("visible").eq("user_id", uid).maybeSingle();
+      setVisible(!!(data as { visible?: boolean } | null)?.visible);
+    })();
+  }, [conCuenta]);
+  if (!conCuenta || visible !== false) return null;
+  const cv = leerCV();
+  const listo = cvCompleto(cv) && !!cv?.puesto.trim();
+  const activar = async () => {
+    const { data: s } = await supabase.auth.getSession();
+    const uid = s.session?.user.id;
+    if (!uid) return;
+    setOcupado(true);
+    const { error } = await supabase.from("candidatos").update({ visible: true, visible_at: new Date().toISOString() }).eq("user_id", uid);
+    setOcupado(false);
+    if (error) return void toast.error("No se pudo activar. Intenta otra vez.");
+    setVisible(true);
+    toast.success("Listo: las empresas verificadas ya pueden invitarte. Te avisamos por correo.");
+  };
+  return (
+    <div className={`rounded-2xl border border-[#1d6ff2]/25 bg-surface p-4 text-left ${className}`}>
+      <p className="flex items-center gap-2 font-extrabold"><Eye className="size-5 text-[#1557c4]" /> ¿Quieres que otras empresas te encuentren?</p>
+      <p className="mt-1 text-sm text-muted-foreground">Las empresas verificadas verán tu nombre, el puesto que buscas, tu ciudad y tu experiencia. <b className="text-foreground">Tu teléfono y tu correo no</b>, hasta que tú aceptes una invitación.</p>
+      {listo
+        ? <button type="button" disabled={ocupado} onClick={() => void activar()} className="btn-aplicar mt-3 inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm">{ocupado ? <Loader2 className="size-4 animate-spin" /> : <Eye className="size-4" />} Sí, activar mi perfil</button>
+        : <a href="/cv" className="mt-3 inline-flex h-11 items-center rounded-xl border border-border px-4 text-sm font-bold hover:border-primary">Completa en tu CV qué puesto buscas para activarlo</a>}
+    </div>
+  );
+}

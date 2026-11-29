@@ -102,6 +102,7 @@ begin
   ), filas as (
     select l.id, l.tipo,
       coalesce(case when a.contacto ~* '^[\w.+-]+@[\w-]+(\.[\w-]+)*\.[a-z]{2,}$' then lower(trim(a.contacto)) end,
+               a.correo_aviso,
                (select lower(u.email) from auth.users u where u.id = a.candidato_id)) as correo,
       split_part(trim(a.nombre), ' ', 1) as nombre, v.titulo, coalesce(e.nombre, 'La empresa') as empresa, v.id as vacante_id,
       a.entrevista_at, a.entrevista_lugar, null::text as mensaje

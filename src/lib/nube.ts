@@ -1,3 +1,4 @@
+import { vincularAplicaciones } from "@/lib/mis-aplicaciones";
 import { useCallback, useEffect, useState } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -140,6 +141,7 @@ export function iniciarNube() {
       const { data: dueno } = await supabase.rpc("mi_dueno");
       if (dueno || tipo === "empresa" || tipo === "equipo") { usuario = null; esEmpresa = true; window.dispatchEvent(new Event(EV_NUBE)); return; }
       await mezclar(uid);
+      void vincularAplicaciones().catch(() => undefined);
     }
     window.dispatchEvent(new Event(EV_NUBE));
   };

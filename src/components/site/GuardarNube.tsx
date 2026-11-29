@@ -10,10 +10,10 @@ import { supabase } from "@/integrations/supabase/client";
  * Botón opcional para no perder el CV ni la búsqueda: correo + código, sin contraseña.
  * `compacto` para ponerlo en una franja; normal para tarjeta.
  */
-export function GuardarNube({ compacto = false, className = "" }: { compacto?: boolean; className?: string }) {
+export function GuardarNube({ compacto = false, className = "", seguimiento = false, correoInicial = "" }: { compacto?: boolean; className?: string; seguimiento?: boolean; correoInicial?: string }) {
   const nube = useNube();
   const [paso, setPaso] = useState<"inicio" | "correo" | "codigo">("inicio");
-  const [correo, setCorreo] = useState("");
+  const [correo, setCorreo] = useState(correoInicial);
   const [codigo, setCodigo] = useState("");
   const [trabajando, setTrabajando] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -63,7 +63,7 @@ export function GuardarNube({ compacto = false, className = "" }: { compacto?: b
     const err = await nube.verificar(correo, codigo);
     setTrabajando(false);
     if (err) return void toast.error(err);
-    toast.success("Listo. Tu CV y tu búsqueda quedaron guardados en tu cuenta.");
+    toast.success(seguimiento ? "Listo. Tu aplicación quedó en tu cuenta: te avisamos si hay novedades." : "Listo. Tu CV y tu búsqueda quedaron guardados en tu cuenta.");
     setPaso("inicio");
   };
 
@@ -72,8 +72,10 @@ export function GuardarNube({ compacto = false, className = "" }: { compacto?: b
       {paso === "inicio" && (
         <div className="flex flex-wrap items-center gap-3">
           <CloudUpload className="size-5 shrink-0 text-[#1557c4]" />
-          <p className="min-w-0 flex-1 text-sm"><b>Guarda tu CV para no perderlo.</b> <span className="text-muted-foreground">Si cambias de teléfono o se borra el navegador, lo recuperas con tu correo. Sin contraseña.</span></p>
-          <button type="button" onClick={() => setPaso("correo")} className="h-10 shrink-0 rounded-xl bg-[#1d6ff2] px-4 text-sm font-bold text-white hover:bg-[#155fd4]">Guardar con mi correo</button>
+          {seguimiento
+            ? <p className="min-w-0 flex-1 text-sm"><b>Sigue tu aplicación.</b> <span className="text-muted-foreground">Entra con tu correo y verás si la empresa la revisa o te llama a entrevista. Tu CV queda guardado. Sin contraseña.</span></p>
+            : <p className="min-w-0 flex-1 text-sm"><b>Guarda tu CV para no perderlo.</b> <span className="text-muted-foreground">Si cambias de teléfono o se borra el navegador, lo recuperas con tu correo. Sin contraseña.</span></p>}
+          <button type="button" onClick={() => setPaso("correo")} className="h-10 shrink-0 rounded-xl bg-[#1d6ff2] px-4 text-sm font-bold text-white hover:bg-[#155fd4]">{seguimiento ? "Seguir con mi correo" : "Guardar con mi correo"}</button>
         </div>
       )}
       {paso === "correo" && (

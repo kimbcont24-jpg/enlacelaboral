@@ -1,4 +1,7 @@
 import { GuardarNube } from "@/components/site/GuardarNube";
+import { ActivarPerfilRapido } from "@/components/site/EnlaceTalento";
+import { anotarAplicacion, nuevaAplicacionId } from "@/lib/mis-aplicaciones";
+import { useNube } from "@/lib/nube";
 import { EspacioMarca } from "@/components/site/EspacioMarca";
 import { Consentimiento } from "@/components/site/Consentimiento";
 import { useEffect, useMemo, useState } from "react";
@@ -16,11 +19,11 @@ import { enlaceAplicar, useVacantes, type Vacante } from "@/lib/vacantes";
 
 /** Lo que la persona escribió la última vez: la próxima aplicación ya sale rellena. */
 const CLAVE_DATOS = "enlace-aplicante";
-type Datos = { nombre: string; contacto: string };
+type Datos = { nombre: string; contacto: string; correo?: string };
 const leerDatos = (): Datos => {
   try {
     const v = JSON.parse(localStorage.getItem(CLAVE_DATOS) ?? "null") as Partial<Datos> | null;
-    return { nombre: typeof v?.nombre === "string" ? v.nombre : "", contacto: typeof v?.contacto === "string" ? v.contacto : "" };
+    return { nombre: typeof v?.nombre === "string" ? v.nombre : "", contacto: typeof v?.contacto === "string" ? v.contacto : "", correo: typeof v?.correo === "string" ? v.correo : "" };
   } catch { return { nombre: "", contacto: "" }; }
 };
 const guardarDatos = (d: Datos) => { try { localStorage.setItem(CLAVE_DATOS, JSON.stringify(d)); } catch { /* sin almacenamiento */ } };
@@ -35,6 +38,11 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
   const [estado, setEstado] = useState<Estado>("listo");
   const [nombre, setNombre] = useState("");
   const [contacto, setContacto] = useState("");
+  const [correoAviso, setCorreoAviso] = useState("");
+  const nube = useNube();
+  const conCuenta = !!nube.correo && !nube.empresa;
+  /** Solo las vacantes que la empresa maneja en su panel generan avisos de etapa: ahí sí podemos prometerlo. */
+  const conAvisos = job?.fuente === "Publicada por la empresa";
   const [mensaje, setMensaje] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [cv, setCv] = useState<CV | null>(null);
@@ -57,6 +65,7 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
     const d = leerDatos();
     setNombre(d.nombre || (completo ? g.nombre : ""));
     setContacto(d.contacto || (completo ? g.telefono || g.correo : ""));
+    setCorreoAviso(d.correo || g?.correo || "");
   }, [job]);
 
   useEffect(() => {
@@ -95,7 +104,11 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
     } catch { /* sin portapapeles */ }
   };
 
-  const recordar = () => { if (nombre.trim() || contacto.trim()) guardarDatos({ nombre: nombre.trim(), contacto: contacto.trim() }); };
+  const contactoEsCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contacto.trim());
+  const correoValido = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(correoAviso.trim());
+  /** Correo al que avisamos: el de su cuenta, el que puso como contacto o el opcional. */
+  const correoParaAvisos = !conAvisos ? "" : conCuenta ? nube.correo! : contactoEsCorreo ? contacto.trim() : correoValido ? correoAviso.trim() : "";
+  const recordar = () => { if (nombre.trim() || contacto.trim()) guardarDatos({ nombre: nombre.trim(), contacto: contacto.trim(), correo: correoValido ? correoAviso.trim() : "" }); };
 
   // Abrir WhatsApp / correo / sitio: la vacante queda anotada y se muestra el siguiente paso.
   const alAbrir = () => {
@@ -113,16 +126,20 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
   const enviarFormulario = async () => {
     const falta = preguntas.find((q) => !(resp[q.id] ?? "").trim());
     if (falta) { setError(`Responde: «${falta.texto}»`); return; }
+    if (correoAviso.trim() && !correoValido && !contactoEsCorreo && !conCuenta) { setError("Revisa tu correo: parece que le falta algo (ej: nombre@gmail.com). O déjalo vacío."); return; }
     setEstado("enviando");
     setError(null);
     const cuerpo = [mensaje.trim(), cv && incluirCv ? `--- CV ---\n${textoCV(cv)}` : ""].filter(Boolean).join("\n\n");
-    const { error: err } = await supabase.from("aplicaciones").insert({ vacante_id: job.id, nombre: nombre.trim(), contacto: contacto.trim(), mensaje: cuerpo || null, ...(preguntas.length ? { respuestas: responder(preguntas, resp) } : {}) });
+    const idAplicacion = nuevaAplicacionId();
+    const fila = { id: idAplicacion, vacante_id: job.id, nombre: nombre.trim(), contacto: contacto.trim(), mensaje: cuerpo || null, ...(preguntas.length ? { respuestas: responder(preguntas, resp) } : {}), ...(conAvisos && !contactoEsCorreo && !conCuenta && correoValido ? { correo_aviso: correoAviso.trim() } : {}) };
+    const { error: err } = await supabase.from("aplicaciones").insert(fila as never);
     if (err) {
       setError(/Ya aplicaste|Demasiadas|Mucho tráfico|ya no recibe|demasiado larga/.test(err.message) ? err.message.replace("Aplicación demasiado larga", "Tu mensaje es demasiado largo. Acórtalo un poco.") : "No pudimos enviar tus datos. Revisa tu internet e intenta de nuevo.");
       setEstado("listo");
       return;
     }
     recordar();
+    anotarAplicacion(idAplicacion);
     registrar(job, via.clave === "correo" ? "Aplicación desde Enlace Laboral" : "Formulario de Enlace Laboral");
     // Con correo de la empresa, además se lo mandamos desde aquí.
     let llego = false;
@@ -143,6 +160,15 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
       <p className="text-sm text-muted-foreground">{via.clave === "correo" ? "Deja tus datos y te preparamos el correo para la empresa. Sin cuenta, sin costo." : "Deja tus datos y los hacemos llegar a la empresa. Sin cuenta, sin costo."}</p>
       <input required value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" placeholder="Tu nombre completo" aria-label="Tu nombre completo" className={campo} />
       <input required value={contacto} onChange={(e) => setContacto(e.target.value)} autoComplete="tel" placeholder="Tu WhatsApp o correo" aria-label="Tu WhatsApp o correo" className={campo} />
+      {!conAvisos ? null : conCuenta ? (
+        <p className="flex items-center gap-2 rounded-xl bg-[#1d6ff2]/[0.06] px-4 py-2.5 text-sm text-[#1557c4]"><Mail className="size-4 shrink-0" aria-hidden="true" /> Te avisamos a {nube.correo} si la empresa te llama a entrevista.</p>
+      ) : !contactoEsCorreo && (
+        <label className="block rounded-xl bg-[#1d6ff2]/[0.06] p-3">
+          <span className="flex items-center gap-1.5 text-sm font-bold text-[#0a2f5c]"><Mail className="size-4" aria-hidden="true" /> ¿Te avisamos si te llaman? <span className="font-normal text-muted-foreground">(opcional)</span></span>
+          <input type="email" value={correoAviso} onChange={(e) => setCorreoAviso(e.target.value)} autoComplete="email" inputMode="email" placeholder="Tu correo" aria-label="Tu correo para avisarte" className={`${campo} mt-2 bg-surface py-3`} />
+          <span className="mt-1.5 block text-xs text-muted-foreground">Te escribimos solo para contarte qué decidió la empresa: si te llaman a entrevista o si siguió con otros perfiles.</span>
+        </label>
+      )}
       {preguntas.length > 0 && (
         <fieldset className="space-y-3 rounded-2xl border border-border p-4">
           <legend className="px-1 text-sm font-bold">La empresa pregunta</legend>
@@ -190,7 +216,7 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
         </div>
 
         {estado === "enviado" ? (
-          <Enviado job={job} via={via.clave} entrega={entrega} parecidas={parecidas} onClose={onClose} onAplicar={onCambiar} enlace={enlace} />
+          <Enviado job={job} via={via.clave} entrega={entrega} parecidas={parecidas} onClose={onClose} onAplicar={onCambiar} enlace={enlace} correo={correoParaAvisos} />
         ) : (
           <div className="mt-5 space-y-4">
             {/* ---------- WhatsApp o correo: un nombre y un botón ---------- */}
@@ -282,7 +308,8 @@ function SinCv() {
 }
 
 /** Pantalla final: confirma, y deja a un toque la siguiente vacante. */
-function Enviado({ job, via, entrega, parecidas, onClose, onAplicar, enlace }: { job: Vacante; via: string; entrega: Entrega; parecidas: Vacante[]; onClose: () => void; onAplicar: (j: Vacante) => void; enlace: { href: string; label: string } | null }) {
+function Enviado({ job, via, entrega, parecidas, onClose, onAplicar, enlace, correo }: { job: Vacante; via: string; entrega: Entrega; parecidas: Vacante[]; onClose: () => void; onAplicar: (j: Vacante) => void; enlace: { href: string; label: string } | null; correo: string }) {
+  const porEnlace = (via === "formulario" || via === "correo") && job.fuente === "Publicada por la empresa";
   const externo = via === "whatsapp" || via === "sitio";
   return (
     <div className="mt-5">
@@ -299,8 +326,11 @@ function Enviado({ job, via, entrega, parecidas, onClose, onAplicar, enlace }: {
         </p>
         {externo && enlace && <a href={enlace.href} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-xs font-semibold text-primary hover:underline">¿No se abrió? Toca aquí</a>}
         {via === "correo" && entrega === "guardada" && enlace && <a href={enlace.href} target="_blank" rel="noopener noreferrer" className="btn-aplicar mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl text-base"><Mail className="size-5" aria-hidden="true" /> Enviar también por correo</a>}
-        <GuardarNube compacto className="mt-4 text-left" />
+        {porEnlace && correo && <p className="mt-3 text-sm font-semibold text-[#1557c4]">Te avisamos a {correo} cuando la empresa decida.</p>}
+        <GuardarNube compacto seguimiento={porEnlace} correoInicial={correo} className="mt-4 text-left" />
       </div>
+
+      <ActivarPerfilRapido className="mt-4" />
 
       <EspacioMarca espacio="aplicacion" area={job.area} className="mt-5" />
 
