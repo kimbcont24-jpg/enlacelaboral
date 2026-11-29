@@ -9,6 +9,7 @@ import { Header } from "@/components/site/Header";
 import { VacanteTarjeta } from "@/components/site/VacanteTarjeta";
 import { GuardarNube } from "@/components/site/GuardarNube";
 import { EnlaceTalento } from "@/components/site/EnlaceTalento";
+import { AvisosTelefono } from "@/components/site/AvisosTelefono";
 import { Brujula, LogroBrujula } from "@/components/site/Brujula";
 import { diasRestantes } from "@/lib/claridad";
 import { EVENTO_CV_REMOTO, leerCV, progresoCV, type CV } from "@/lib/cv";
@@ -107,6 +108,7 @@ function MiBusqueda() {
       <main className="px-4 pb-20 pt-6 sm:px-6"><div className="mx-auto max-w-6xl">
         <GuardarNube compacto className="mb-6" />
         <EnlaceTalento />
+        <AvisosTelefono className="mb-6" texto="Una notificación cuando una empresa te invite o decida sobre tus aplicaciones. Gratis." />
         <PromoInsignias className="mb-6" />
         {proximas.length > 0 && (
           <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-[#c27803]/30 bg-[#c27803]/[0.07] p-4">

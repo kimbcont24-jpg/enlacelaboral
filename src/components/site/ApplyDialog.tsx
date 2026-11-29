@@ -1,5 +1,7 @@
 import { GuardarNube } from "@/components/site/GuardarNube";
 import { ActivarPerfilRapido } from "@/components/site/EnlaceTalento";
+import { AvisosTelefono } from "@/components/site/AvisosTelefono";
+import { refrescarPush } from "@/lib/push";
 import { anotarAplicacion, nuevaAplicacionId } from "@/lib/mis-aplicaciones";
 import { useNube } from "@/lib/nube";
 import { EspacioMarca } from "@/components/site/EspacioMarca";
@@ -140,6 +142,7 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
     }
     recordar();
     anotarAplicacion(idAplicacion);
+    void refrescarPush().catch(() => undefined);
     registrar(job, via.clave === "correo" ? "Aplicación desde Enlace Laboral" : "Formulario de Enlace Laboral");
     // Con correo de la empresa, además se lo mandamos desde aquí.
     let llego = false;
@@ -327,6 +330,7 @@ function Enviado({ job, via, entrega, parecidas, onClose, onAplicar, enlace, cor
         {externo && enlace && <a href={enlace.href} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-xs font-semibold text-primary hover:underline">¿No se abrió? Toca aquí</a>}
         {via === "correo" && entrega === "guardada" && enlace && <a href={enlace.href} target="_blank" rel="noopener noreferrer" className="btn-aplicar mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl text-base"><Mail className="size-5" aria-hidden="true" /> Enviar también por correo</a>}
         {porEnlace && correo && <p className="mt-3 text-sm font-semibold text-[#1557c4]">Te avisamos a {correo} cuando la empresa decida.</p>}
+        {porEnlace && <AvisosTelefono compacto className="mt-4" />}
         <GuardarNube compacto seguimiento={porEnlace} correoInicial={correo} className="mt-4 text-left" />
       </div>
 

@@ -1,0 +1,1 @@
+export const VAPID_PUBLICA = "BNhQyl1jThh0h1RwGW0yNULCTzqGa_0EhsaV7_p2YhkSLozXPsQbDXabER9PGb80L6ZEMsSSnQJwU3atzbSBxtY";

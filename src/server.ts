@@ -1,7 +1,9 @@
 import "./lib/error-capture";
 import { asuntoAplicacion, correoAplicacion, EJEMPLO_APLICACION, responderA, type AplicacionReenvio } from "@/lib/correo-aplicacion";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
-import { asuntoAviso, correoAviso, ejemploAviso, type AvisoCandidato } from "@/lib/correo-candidato";
+import { asuntoAviso, correoAviso, ejemploAviso, textoPush, type AvisoCandidato } from "@/lib/correo-candidato";
+import webpush from "web-push";
+import { VAPID_PUBLICA } from "@/lib/vapid";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
@@ -329,23 +331,40 @@ async function avisosCandidato(request: Request, url: URL): Promise<Response> {
   const clave = url.searchParams.get("clave") ?? "";
   if (clave.length < 20) return json({ error: "clave" }, 403);
   const resend = process.env["RESEND_API_KEY"], desde = process.env["RESEND_FROM"];
-  if (!resend || !desde) return json({ error: "sin_proveedor" }, 503);
+  if ((!resend || !desde) && !process.env["VAPID_PRIVADA"]) return json({ error: "sin_proveedor" }, 503);
   const h = { apikey: SB_KEY, authorization: `Bearer ${SB_KEY}`, "content-type": "application/json" };
   const r = await fetch(`${SB_URL}/rest/v1/rpc/avisos_pendientes`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: clave, p_max: 20 }) });
   if (!r.ok) return json({ error: "clave o base" }, 403);
-  const avisos = (await r.json()) as AvisoCandidato[];
+  const avisos = (await r.json()) as (AvisoCandidato & { correo: string | null; push: { endpoint: string; p256dh: string; auth: string }[] | null })[];
   const enviados: string[] = [];
+  const vencidas: string[] = [];
+  const vapid = process.env["VAPID_PRIVADA"];
+  if (vapid) webpush.setVapidDetails("mailto:info@enlacelaboralrd.com", VAPID_PUBLICA, vapid);
+  let pushes = 0;
   for (const a of avisos) {
-    try {
-      const e = await fetch("https://api.resend.com/emails", {
-        method: "POST", headers: { authorization: `Bearer ${resend}`, "content-type": "application/json" },
-        body: JSON.stringify({ from: desde, to: [a.correo], subject: asuntoAviso(a), html: correoAviso(a), reply_to: "info@enlacelaboralrd.com" }),
-      });
-      if (e.ok) enviados.push(a.id); else console.error("aviso", a.tipo, e.status, await e.text().catch(() => ""));
-    } catch (err) { console.error("aviso", err); }
+    let ok = false;
+    if (a.correo) {
+      try {
+        const e = await fetch("https://api.resend.com/emails", {
+          method: "POST", headers: { authorization: `Bearer ${resend}`, "content-type": "application/json" },
+          body: JSON.stringify({ from: desde, to: [a.correo], subject: asuntoAviso(a), html: correoAviso(a), reply_to: "info@enlacelaboralrd.com" }),
+        });
+        if (e.ok) ok = true; else console.error("aviso", a.tipo, e.status, await e.text().catch(() => ""));
+      } catch (err) { console.error("aviso", err); }
+    }
+    // Avisos en el teléfono: gratis, y llegan también a quien solo dejó su WhatsApp.
+    if (vapid && a.push?.length) {
+      const carga = JSON.stringify(textoPush(a));
+      for (const s of a.push) {
+        try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, carga, { TTL: 86400 }); ok = true; pushes++; }
+        catch (err) { const code = (err as { statusCode?: number }).statusCode; if (code === 404 || code === 410) vencidas.push(s.endpoint); else console.error("push", code); }
+      }
+    }
+    if (ok) enviados.push(a.id);
   }
   if (enviados.length) await fetch(`${SB_URL}/rest/v1/rpc/avisos_marcar`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: clave, p_ids: enviados }) });
-  return json({ listos: avisos.length, enviados: enviados.length });
+  if (vencidas.length) await fetch(`${SB_URL}/rest/v1/rpc/push_vencidas`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: clave, p_endpoints: vencidas }) });
+  return json({ listos: avisos.length, enviados: enviados.length, pushes });
 }
 
 /** POST /api/aplicar → manda la aplicación al correo que la empresa puso en su vacante. Solo a ese correo. */

@@ -161,3 +161,18 @@ export const ejemploAviso = (tipo: AvisoCandidato["tipo"]): AvisoCandidato => ({
   mensaje: tipo === "invitacion" ? "Hola Ana, vimos tu experiencia en inventario y creemos que encajas muy bien. ¡Anímate!" : null,
   datos: tipo === "cv" ? { faltan: ["Unas líneas sobre ti", "Tus logros", "Tus habilidades"], segundo: false } : null,
 });
+
+/** Texto corto para la notificación del teléfono. */
+export function textoPush(a: AvisoCandidato): { titulo: string; cuerpo: string; url: string; etiqueta: string } {
+  const url = a.tipo === "cv" ? "/cv" : a.tipo === "invitacion" ? `/vacantes/${a.vacante_id}` : "/guardadas?ver=postulaciones";
+  const fecha = a.entrevista_at ? cuando(a.entrevista_at) : "";
+  const cuerpo = {
+    entrevista: `${a.empresa} te invitó a entrevista para ${a.puesto}.${fecha ? ` ${fecha}.` : " Te contactarán para la fecha."}`,
+    recordatorio: `Mañana: entrevista con ${a.empresa} (${a.puesto}).${fecha ? ` ${fecha}.` : ""}`,
+    contratado: `¡${a.empresa} te seleccionó para ${a.puesto}! Revisa tu teléfono y tu correo.`,
+    descartado: `${a.empresa} siguió con otros perfiles para ${a.puesto}. Hay vacantes parecidas esperándote.`,
+    invitacion: `${a.empresa} vio tu perfil y te invita a aplicar a ${a.puesto}.`,
+    cv: "Te falta poco para terminar tu CV. Son 2 minutos.",
+  }[a.tipo];
+  return { titulo: asuntoAviso(a), cuerpo, url, etiqueta: `${a.tipo}-${a.vacante_id ?? a.id}` };
+}

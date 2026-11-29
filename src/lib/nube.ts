@@ -142,6 +142,7 @@ export function iniciarNube() {
       if (dueno || tipo === "empresa" || tipo === "equipo") { usuario = null; esEmpresa = true; window.dispatchEvent(new Event(EV_NUBE)); return; }
       await mezclar(uid);
       void vincularAplicaciones().catch(() => undefined);
+      void import("@/lib/push").then((m) => m.refrescarPush()).catch(() => undefined);
     }
     window.dispatchEvent(new Event(EV_NUBE));
   };
