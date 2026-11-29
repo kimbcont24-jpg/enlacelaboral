@@ -26,6 +26,19 @@ if (sinCabecera.some((r) => r.handle === "hit")) {
   process.exit(0);
 }
 
-config.routes = [...sinCabecera, { handle: "hit" }, { src: "^/assets/(.*)$", headers: cabecera, continue: true }];
+// Fotos, videos, flyers, OCR e íconos: antes el navegador los volvía a preguntar en cada visita
+// (max-age=0). Ahora los guarda 7 días (íconos 1 día) y, pasado ese tiempo, sigue mostrando su copia
+// mientras revisa en segundo plano si cambió. Solo aplica a archivos que existen (fase «hit»).
+const medios = { "cache-control": "public, max-age=604800, stale-while-revalidate=2592000" };
+const iconos = { "cache-control": "public, max-age=86400, stale-while-revalidate=604800" };
+
+config.routes = [
+  ...sinCabecera,
+  { handle: "hit" },
+  { src: "^/assets/(.*)$", headers: cabecera, continue: true },
+  { src: "^/(video|img|flyers|ocr|email)/(.*)$", headers: medios, continue: true },
+  { src: "^/og/resvg\\.wasm$", headers: medios, continue: true },
+  { src: "^/(favicon\\.(svg|ico)|icon-\\d+\\.png|apple-touch-icon\\.png|enlace-laboral-logo\\.png|site\\.webmanifest)$", headers: iconos, continue: true },
+];
 writeFileSync(ruta, JSON.stringify(config, null, 2));
-console.log("vercel-salida: caché de un año solo para archivos de /assets que existen");
+console.log("vercel-salida: caché de un año para /assets y de 7 días para fotos, videos y flyers que existen");

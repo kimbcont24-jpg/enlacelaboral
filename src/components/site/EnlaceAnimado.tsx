@@ -32,17 +32,25 @@ export function EnlaceAnimado({ children, ondas = false, className, video, credi
     if (red?.saveData || /(^|-)(2g|3g)$/.test(red?.effectiveType ?? "")) return;
     const fuente = chico ? video.replace(/-1280\.mp4$/, "-960.mp4") : video;
     const reproducir = () => { if (!quieto) void v.play().catch(() => undefined); };
-    // El video se pide después de que la página terminó de cargar, para no competir con el contenido.
+    // El video se pide después de que la página terminó de cargar y solo cuando la sección se acerca
+    // a la pantalla (la mayoría no llega al final de la portada: así no baja 0.6–0.9 MB de más).
+    // Mientras tanto se ve la foto fija del mismo apretón, igual que antes.
     let pedido = false;
+    let cargada = document.readyState === "complete";
+    let cerca = false;
     const pedir = () => { if (pedido) return; pedido = true; if (v.getAttribute("src") !== fuente) { v.src = fuente; v.load(); } };
     const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
-    const despues = () => (ric ? ric(pedir, { timeout: 2500 }) : window.setTimeout(pedir, 1200));
-    if (document.readyState === "complete") despues(); else window.addEventListener("load", despues, { once: true });
+    const intentar = () => { if (cargada && cerca && !pedido) (ric ? ric(pedir, { timeout: 1200 }) : window.setTimeout(pedir, 300)); };
+    const alCargar = () => { cargada = true; intentar(); };
+    if (!cargada) window.addEventListener("load", alCargar, { once: true });
     v.addEventListener("canplay", reproducir);
-    if (typeof IntersectionObserver === "undefined") { reproducir(); return () => v.removeEventListener("canplay", reproducir); }
+    if (typeof IntersectionObserver === "undefined") { cerca = true; intentar(); reproducir(); return () => { v.removeEventListener("canplay", reproducir); window.removeEventListener("load", alCargar); }; }
     const o = new IntersectionObserver(([en]) => { if (!en) return; if (en.isIntersecting) reproducir(); else v.pause(); }, { rootMargin: "200px 0px" });
+    // Avisa con tiempo (1.5 pantallas antes) para que el video ya esté listo al llegar.
+    const oCerca = new IntersectionObserver(([en]) => { if (en?.isIntersecting) { cerca = true; intentar(); oCerca.disconnect(); } }, { rootMargin: "150% 0px" });
     o.observe(v);
-    return () => { o.disconnect(); v.removeEventListener("canplay", reproducir); window.removeEventListener("load", despues); };
+    oCerca.observe(v);
+    return () => { o.disconnect(); oCerca.disconnect(); v.removeEventListener("canplay", reproducir); window.removeEventListener("load", alCargar); };
   }, [video]);
 
   useEffect(() => {
