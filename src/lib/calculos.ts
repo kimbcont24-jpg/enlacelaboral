@@ -23,6 +23,11 @@ export const ISR_TRAMOS = [
   { hasta: Infinity, tasa: 0.25, fijo: 79_776, desde: 867_123 },
 ] as const;
 
+/** Salario mínimo más alto del sector privado no sectorizado (empresas grandes), Resolución CNS-01-2025, vigente desde el 1 de febrero de 2026. */
+export const SALARIO_MINIMO_MAYOR = 29_988;
+/** Tope de la regalía obligatoria: cinco salarios mínimos (art. 219). La empresa puede pagar más. */
+export const TOPE_REGALIA = SALARIO_MINIMO_MAYOR * 5;
+
 export const FUENTES = [
   { nombre: "Código de Trabajo (Ley 16-92) — Ministerio de Trabajo", url: "https://mt.gob.do/wp-content/uploads/2024/07/codigo_de_trabajo.pdf" },
   { nombre: "Calculadora oficial de prestaciones — Ministerio de Trabajo", url: "https://calculo.mt.gob.do/" },
