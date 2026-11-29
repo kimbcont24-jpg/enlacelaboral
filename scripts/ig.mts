@@ -11,7 +11,9 @@ globalThis.fetch = (async (u: string, init?: RequestInit) => {
   if (s.startsWith("http://local/")) return new Response(readFileSync("public" + s.slice(12)));
   return real(u as never, init);
 }) as typeof fetch;
-const { imagenVacanteIG, imagenPortadaIG } = await import("../src/lib/og.ts");
+const { vacanteIG2, portadaIG2 } = await import("../src/lib/ig.ts");
+// Diseño v2 (28 nov 2026): 4 estilos que se turnan dentro del carrusel; el punto de partida cambia cada día.
+const dia = Math.floor((Date.now() - 4 * 3600e3) / 864e5);
 const ids = String(process.env.IDS ?? "").split(",").map((x) => x.trim()).filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 9);
 if (!ids.length) { console.log("sin ids"); process.exit(0); }
 const r = await real(`${SB}/rest/v1/vacantes?select=id,titulo,provincia,modalidad,tipo,salario_min,salario_max,etiquetas&id=in.(${ids.join(",")})`, { headers: { apikey: KEY, authorization: `Bearer ${KEY}` } });
@@ -21,14 +23,14 @@ const meta = (f: { etiquetas: string[] | null }, k: string) => (f.etiquetas ?? [
 const empresa = (f: { etiquetas: string[] | null }) => { const e = meta(f, "empresa").trim(); return !e || /confidencial/i.test(e) ? "Empresa no indicada" : e; };
 mkdirSync("carga/ig", { recursive: true });
 const orden = ids.map((id) => filas.find((f) => f.id === id)).filter(Boolean) as typeof filas;
-for (const f of orden) {
+for (const [pos, f] of orden.entries()) {
   const min = f.salario_min ?? 0, max = f.salario_max ?? 0;
-  const png = await imagenVacanteIG({ titulo: f.titulo, empresa: empresa(f), provincia: f.provincia, modalidad: f.modalidad, tipo: f.tipo, conSalario: min > 0, salario: max > min ? `${pesos(min)} – ${pesos(max)}` : min > 0 ? pesos(min) : "" }, "http://local");
+  const png = await vacanteIG2({ id: f.id, titulo: f.titulo, empresa: empresa(f), provincia: f.provincia, modalidad: f.modalidad, tipo: f.tipo, conSalario: min > 0, salario: max > min ? `${pesos(min)} – ${pesos(max)}` : min > 0 ? pesos(min) : "" }, pos, dia, "http://local");
   writeFileSync(`carga/ig/${f.id}.png`, png);
   console.log("ok", f.id, f.titulo);
 }
 const fecha = new Date(Date.now() - 4 * 3600e3).toLocaleDateString("es-DO", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
-const portada = await imagenPortadaIG(orden.slice(0, 5).map((f) => ({ titulo: f.titulo, empresa: empresa(f), provincia: f.provincia.replace(/^La Altagracia \((.+)\)$/, "$1"), salario: (f.salario_min ?? 0) > 0 ? pesos(f.salario_min!) : "" })), fecha.charAt(0).toUpperCase() + fecha.slice(1), "http://local");
+const portada = await portadaIG2(orden.slice(0, 5).map((f) => ({ titulo: f.titulo, empresa: empresa(f), provincia: f.provincia.replace(/^La Altagracia \((.+)\)$/, "$1"), salario: (f.salario_min ?? 0) > 0 ? pesos(f.salario_min!) : "" })), fecha.charAt(0).toUpperCase() + fecha.slice(1), dia, "http://local");
 writeFileSync(`carga/ig/portada-${orden[0]!.id}.png`, portada);
 console.log("portada", `carga/ig/portada-${orden[0]!.id}.png`);
 for (const n of readdirSync("carga/ig")) { const p = `carga/ig/${n}`; if (Date.now() - statSync(p).mtimeMs > 3 * 864e5) unlinkSync(p); }
