@@ -63,14 +63,15 @@ function Delta({ ahora, antes }: { ahora: number; antes: number }) {
 export function useIndiceAtraccion() {
   const p = usePanel();
   return useMemo(() => {
-    const activas = p.vacantes.filter((v) => estadoVacante(v).id === "activa");
+    // Cuentan también las que están en revisión: la empresa ya hizo su parte (salario, datos) aunque falte aprobarlas.
+    const activas = p.vacantes.filter((v) => ["activa", "revision"].includes(estadoVacante(v).id));
     const vencidas = p.vacantes.filter((v) => estadoVacante(v).id === "vencida").length;
     const conSalario = activas.filter((v) => v.salarioMin > 0).length;
     const h = horasRespuesta(p.candidatos);
     const perfil = porcentajePerfil(pasosPerfil(p.empresa, marcaDe(p.empresa.marca), p.vacantes.filter((v) => esClara(v)).length));
     const resp = h === null ? (p.candidatos.length ? 0.3 : 0.6) : h <= 24 ? 1 : h <= 48 ? 0.8 : h <= 72 ? 0.6 : h <= 168 ? 0.35 : 0.15;
     const factores: Factor[] = [
-      { id: "salario", nombre: "Salario visible", peso: 30, valor: activas.length ? conSalario / activas.length : 0, detalle: activas.length ? `${conSalario} de ${activas.length} vacantes activas lo muestran` : "Aún no tienes vacantes activas", consejo: activas.length ? "Pon el salario o un rango en tus vacantes: quita la mayor duda del candidato y atrae a quien de verdad encaja." : "Publica tu primera vacante con salario visible: es lo primero que mira un candidato.", ir: activas.length ? "vacantes" : "publicar" },
+      { id: "salario", nombre: "Salario visible", peso: 30, valor: activas.length ? conSalario / activas.length : 0, detalle: activas.length ? `${conSalario} de ${activas.length} vacantes lo muestran` : "Aún no tienes vacantes", consejo: activas.length ? "Pon el salario o un rango en tus vacantes: quita la mayor duda del candidato y atrae a quien de verdad encaja." : "Publica tu primera vacante con salario visible: es lo primero que mira un candidato.", ir: activas.length ? "vacantes" : "publicar" },
       { id: "respuesta", nombre: "Rapidez al responder", peso: 25, valor: resp, detalle: h === null ? (p.candidatos.length ? "Aún no has respondido a nadie" : "Sin candidatos todavía") : `Respondes en ${textoHoras(h)}`, consejo: "Responde a los nuevos en menos de 24 horas, aunque sea para decir que no: la gente recuerda a las empresas que contestan.", ir: "candidatos" },
       { id: "perfil", nombre: "Página de empresa", peso: 20, valor: perfil / 100, detalle: `Completa al ${perfil}%`, consejo: "Sube tu logo, tus beneficios y cómo es trabajar con ustedes: un candidato aplica más cuando sabe a dónde va.", ir: "empresa" },
       { id: "frescura", nombre: "Vacantes al día", peso: 15, valor: activas.length ? clamp(1 - vencidas / Math.max(1, activas.length + vencidas)) : 0, detalle: activas.length ? (vencidas ? `${vencidas} vencida${vencidas === 1 ? "" : "s"} sin renovar` : "Todas vigentes") : "Sin vacantes activas", consejo: vencidas ? "Renueva o cierra las vacantes vencidas: una oferta vieja da la impresión de que nadie la atiende." : "Mantén al menos una vacante activa para seguir recibiendo candidatos.", ir: "vacantes" },

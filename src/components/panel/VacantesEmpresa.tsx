@@ -22,10 +22,12 @@ type Filtro = "abiertas" | "revision" | "cerradas";
 
 export function VacantesEmpresa() {
   const p = usePanel();
-  const [filtro, setFiltro] = useState<Filtro>("abiertas");
   const grupo = (v: Vacante): Filtro => { const e = estadoVacante(v).id; return e === "revision" ? "revision" : e === "cerrada" || e === "pausada" || e === "rechazada" ? "cerradas" : "abiertas"; };
-  const lista = p.vacantes.filter((v) => grupo(v) === filtro);
   const cuenta = (f: Filtro) => p.vacantes.filter((v) => grupo(v) === f).length;
+  // Abre la pestaña que tiene algo: si no hay abiertas, la que está en revisión (recién publicada) se ve de una vez.
+  const [elegido, setFiltro] = useState<Filtro | null>(null);
+  const filtro: Filtro = elegido ?? ((["abiertas", "revision", "cerradas"] as const).find((f) => cuenta(f) > 0) ?? "abiertas");
+  const lista = p.vacantes.filter((v) => grupo(v) === filtro);
 
   if (!p.vacantes.length) {
     return (<><Titulo titulo="Vacantes" /><Vacio titulo="Publica tu primera vacante gratis" texto="Toma dos minutos. Las personas aplican aquí mismo y te llegan a este panel."><button type="button" onClick={() => p.ir("publicar")} className="btn-aplicar h-12 rounded-xl px-6">Publicar vacante</button></Vacio></>);
