@@ -118,14 +118,14 @@ export function RobotNexa() {
     return () => window.removeEventListener("keydown", esc);
   }, [abierto]);
 
-  // En celular, mientras la persona baja leyendo, Nexa se aparta para no tapar las tarjetas; vuelve al subir o al parar.
+  // Mientras la persona baja leyendo (celular y computadora), Nexa se aparta para no tapar las tarjetas; vuelve al subir o al parar.
   const [apartado, setApartado] = useState(false);
   useEffect(() => {
     let ultimo = window.scrollY;
     let quieto: number | undefined;
     const alMover = () => {
       const y = window.scrollY;
-      if (window.innerWidth < 1024) setApartado(y > 160 && y > ultimo + 2);
+      setApartado(y > 160 && y > ultimo + 2);
       ultimo = y;
       window.clearTimeout(quieto);
       quieto = window.setTimeout(() => setApartado(false), 1200);
@@ -190,7 +190,7 @@ export function RobotNexa() {
         onClick={() => { setSaludo(false); setAbierto((v) => !v); }}
         aria-label={abierto ? "Cerrar ayuda de Nexa" : "Abrir ayuda de Nexa"}
         aria-expanded={abierto}
-        className="robot w-[4.25rem] cursor-pointer rounded-full outline-offset-4 sm:w-[5.25rem]"
+        className="robot w-14 cursor-pointer rounded-full outline-offset-4 sm:w-[4.5rem] xl:w-[5.25rem]"
       >
         <DibujoRobot ojos={ojos} />
       </button>

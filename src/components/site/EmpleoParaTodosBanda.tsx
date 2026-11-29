@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef } from "react";
 import { Accessibility, ArrowRight, Brain, Clock, GraduationCap, ShieldCheck, Sprout } from "lucide-react";
 import { Capitulo } from "@/components/site/Capitulo";
 
-import { LOGO_BROCHE, LOGO_CABEZA, LOGO_CUERPO, LOGO_MALETIN, LOGO_VIEWBOX } from "@/components/site/logo-paths";
 import { enCamino } from "@/lib/inclusion";
 import { useVacantes } from "@/lib/vacantes";
 
@@ -83,10 +82,7 @@ export function EmpleoParaTodosBanda() {
       <span aria-hidden="true" className="ept-banda-fondo absolute inset-0" />
       <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:22px_22px]" />
 
-      {/* Símbolo grande que se mueve más lento (parallax) */}
-      <svg aria-hidden="true" viewBox={LOGO_VIEWBOX} className="ept-banda-simbolo pointer-events-none absolute left-1/2 top-[42%] w-[30rem] max-w-[90vw] opacity-[0.07]">
-        <path d={LOGO_CABEZA} fill="#fff" /><path d={LOGO_CUERPO} fill="#fff" /><path d={LOGO_MALETIN} fill="#fff" /><path d={LOGO_BROCHE} fill="#fff" />
-      </svg>
+      {/* Sin el logo gigante de fondo: competía con el nombre «ENLACE LABORAL» de abajo (se deja un solo adorno). */}
 
       <div className="relative mx-auto max-w-6xl">
         <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_1.15fr]">

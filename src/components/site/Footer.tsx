@@ -13,8 +13,8 @@ export function Footer() {
     <footer className="relative overflow-hidden bg-[#07213f] px-4 pb-28 pt-14 sm:pb-10 text-white sm:px-6">
       <LogoMarca invertido className="pointer-events-none absolute -bottom-16 -right-24 h-60 w-auto opacity-[0.05] sm:h-72" />
       <FranjaMarcas />
-      <div className="relative mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 md:gap-10 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
-        <div className="col-span-2 md:col-span-1">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 md:gap-10 md:grid-cols-3 lg:grid-cols-[1.25fr_0.85fr_0.95fr_1.1fr_1.1fr]">
+        <div className="col-span-2 md:col-span-3 lg:col-span-1">
           <Logo invertido tamano="text-[26px]" />
           <p className="mt-4 max-w-xs text-sm text-white/70">Reunimos vacantes de empresas, portales e instituciones de República Dominicana. Aplicar siempre es gratis.</p>
           <div className="mt-4 max-w-xs"><CanalWhatsApp variante="boton" /></div>
@@ -57,6 +57,12 @@ export function Footer() {
             <li><Link to="/empresas" className="block py-1.5 hover:text-white md:inline md:py-0">Publicar una vacante</Link></li>
             <li><Link to="/blog" className="block py-1.5 hover:text-white md:inline md:py-0">Blog «Entre líneas»</Link></li>
             <li><Link to="/recursos" className="block py-1.5 hover:text-white md:inline md:py-0">Consejos y guías</Link></li>
+          </ul>
+        </nav>
+        {/* Herramientas en su propia columna (antes todo iba en una sola de 22 enlaces y se veía como una escalera). */}
+        <nav aria-label="Herramientas gratis" className="col-span-2 md:col-span-1">
+          <p className="text-sm font-bold text-white">Herramientas gratis</p>
+          <ul className="mt-2 grid grid-cols-2 gap-x-6 gap-y-0.5 text-sm text-white/65 md:mt-3 md:block md:space-y-2">
             <li><Link to="/salarios" className="block py-1.5 hover:text-white md:inline md:py-0">Radar salarial: cuánto pagan los puestos</Link></li>
             <li><Link to="/herramientas/regalia-pascual" className="block py-1.5 hover:text-white md:inline md:py-0">Calculadora de regalía pascual</Link></li>
             <li><Link to="/herramientas/salario-neto" className="block py-1.5 hover:text-white md:inline md:py-0">Calculadora de salario neto</Link></li>
@@ -69,7 +75,7 @@ export function Footer() {
           </ul>
         </nav>
       </div>
-      <p className="relative mx-auto mt-10 flex max-w-7xl sm:pr-20 flex-wrap justify-between gap-2 border-t border-white/10 pt-6 text-xs text-white/50"><span>© 2026 Enlace Laboral. Hecho en República Dominicana.</span><span className="flex flex-wrap gap-x-4 gap-y-1"><Link to="/legal" className="font-semibold inline-block py-1.5 sm:py-0 text-white/80 hover:text-white">Confianza y legal</Link>{PAGINAS_LEGALES.map((p) => <Link key={p.to} to={p.to} className="font-semibold inline-block py-1.5 sm:py-0 hover:text-white">{p.t}</Link>)}</span></p>
+      <p className="relative mx-auto mt-10 flex max-w-7xl pl-12 sm:pl-14 sm:pr-24 flex-wrap justify-between gap-2 border-t border-white/10 pt-6 text-xs text-white/50"><span>© 2026 Enlace Laboral. Hecho en República Dominicana.</span><span className="flex flex-wrap gap-x-4 gap-y-1"><Link to="/legal" className="font-semibold inline-block py-1.5 sm:py-0 text-white/80 hover:text-white">Confianza y legal</Link>{PAGINAS_LEGALES.map((p) => <Link key={p.to} to={p.to} className="font-semibold inline-block py-1.5 sm:py-0 hover:text-white">{p.t}</Link>)}</span></p>
     </footer>
   );
 }

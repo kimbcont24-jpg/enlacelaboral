@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ArrowRight, BadgeCheck, Bell, Building2, Camera, FileText, Loader2, Quote, ShieldCheck, Sparkles, UserRound, Wallet } from "lucide-react";
+import type React from "react";
+import { ArrowRight, BadgeCheck, Bell, Briefcase, Building2, Camera, FileText, HandCoins, MessagesSquare, Send, Sprout, ShieldCheck, Sparkles, UserRound, Wallet } from "lucide-react";
 
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -35,6 +36,16 @@ export const Route = createFileRoute("/")({
 });
 
 const TODAS = "Toda República Dominicana";
+
+// Cada tema de guía con su ícono y su color: las tarjetas se escanean de un vistazo.
+const TEMA_GUIA: Record<string, { I: typeof FileText; c: string }> = {
+  CV: { I: FileText, c: "#1d6ff2" },
+  Aplicar: { I: Send, c: "#0ea5b7" },
+  Entrevista: { I: MessagesSquare, c: "#7c5cf0" },
+  Oferta: { I: HandCoins, c: "#0f7a43" },
+  "Primer empleo": { I: Sprout, c: "#e08a00" },
+  Salida: { I: Briefcase, c: "#64748b" },
+};
 
 function Home() {
   const navigate = useNavigate();
@@ -91,7 +102,15 @@ function Home() {
           <Link to="/vacantes" className="inline-flex items-center gap-2 rounded-full border border-primary px-5 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-white">{personal ? `Ver mis ${mias.length}` : "Ver todos los empleos"} <ArrowRight className="size-4" aria-hidden="true" /></Link>
         </div>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {cargando && (<div className="col-span-full flex items-center justify-center gap-2 p-10 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Cargando vacantes…</div>)}
+          {/* Mientras carga: tarjetas con la misma forma (la espera se siente más corta que con un texto suelto). */}
+          {cargando && Array.from({ length: 6 }, (_, i) => (
+            <div key={i} aria-hidden="true" className="flex h-[17rem] animate-pulse flex-col rounded-3xl border border-border bg-surface p-5">
+              <div className="flex gap-3"><div className="size-11 rounded-full bg-secondary" /><div className="flex-1 space-y-2 pt-1"><div className="h-3 w-1/3 rounded bg-secondary" /><div className="h-4 w-4/5 rounded bg-secondary" /></div></div>
+              <div className="mt-5 h-5 w-2/5 rounded bg-secondary" /><div className="mt-3 h-3 w-1/4 rounded bg-secondary" />
+              <div className="mt-auto h-11 rounded-xl bg-secondary" />
+            </div>
+          ))}
+          {cargando && <p className="sr-only" role="status">Cargando vacantes…</p>}
           {!cargando && recientes.map((job) => (<VacanteTarjeta key={job.id} job={job} />))}
           {!cargando && recientes.length === 0 && (<div className="col-span-full rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">Estamos cargando nuevas vacantes. Vuelve pronto.</div>)}
         </div>
@@ -185,8 +204,9 @@ function Home() {
             </div>
             <Link to="/recursos" className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary">Ver todos <ArrowRight className="size-4" aria-hidden="true" /></Link>
           </div>
-          <figure className="mt-4 flex gap-3 rounded-2xl bg-secondary px-4 py-3">
-            <Quote className="mt-0.5 size-5 shrink-0 text-cta" aria-hidden="true" />
+          <figure className="mt-4 flex items-center gap-3 rounded-2xl bg-secondary px-4 py-3">
+            {/* Una cara real junto al consejo le da más credibilidad que un ícono de comillas. */}
+            <img src="/img/kimberly-contreras.jpg" alt="" width={44} height={44} loading="lazy" decoding="async" className="size-11 shrink-0 rounded-full object-cover ring-2 ring-white" />
             <div>
               <blockquote className="text-sm leading-relaxed">{t.especialista_cita}</blockquote>
               <figcaption className="mt-1 text-xs text-muted-foreground">{t.especialista_firma}</figcaption>
@@ -196,8 +216,12 @@ function Home() {
         <div className="mx-auto mt-4 max-w-[75rem] snap-x snap-mandatory scroll-px-4 overflow-x-auto px-4 pb-2 sm:scroll-px-6 [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden">
           <div className="grid auto-cols-[78%] grid-flow-col gap-3 sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-2 lg:grid-cols-4">
             {consejosPortada.map((c) => (
-              <Link key={c.id} to="/recursos" hash={c.id} className="flex snap-start flex-col rounded-2xl border border-border bg-background p-4 transition-colors hover:border-primary">
-                <span className="text-[11px] font-bold uppercase tracking-wide text-[#1557c4]">{c.categoria} · {c.minutos} min</span>
+              <Link key={c.id} to="/recursos" hash={c.id} style={{ "--tema": (TEMA_GUIA[c.categoria] ?? TEMA_GUIA.CV!).c } as React.CSSProperties} className="relative flex snap-start flex-col overflow-hidden rounded-2xl border border-border bg-background p-4 pt-5 transition-colors hover:border-[var(--tema)]">
+                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[var(--tema)]" />
+                <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                  {(() => { const T = (TEMA_GUIA[c.categoria] ?? TEMA_GUIA.CV!).I; return <span className="grid size-7 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--tema)_12%,transparent)] text-[var(--tema)]"><T className="size-4" aria-hidden="true" /></span>; })()}
+                  {c.categoria} · {c.minutos} min
+                </span>
                 <h3 className="mt-1.5 text-[15px] font-bold leading-snug">{c.titulo}</h3>
                 <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">{c.resumen}</p>
               </Link>

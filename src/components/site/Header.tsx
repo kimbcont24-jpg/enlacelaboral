@@ -66,21 +66,25 @@ export function Header() {
   // Celular: la franja de empleos se esconde al bajar y vuelve al subir (no estorba al leer).
   // Va encima de la página (no ocupa alto): si empujara el contenido, el propio movimiento
   // contaba como «subir» o «bajar» y la franja se quedaba parpadeando.
-  const [franja, setFranja] = useState(true);
+  // En la portada el hero ya trae su buscador: la franja solo aparece después de pasarlo (no dos buscadores seguidos).
+  const enPortada = pathname === "/";
+  const [franja, setFranja] = useState(!enPortada);
   useEffect(() => {
     let ancla = window.scrollY;
     const onScroll = () => {
       const tope = document.documentElement.scrollHeight - window.innerHeight;
       // Sin contar el rebote del celular al llegar arriba o al final de la página.
       const y = Math.min(Math.max(window.scrollY, 0), Math.max(tope, 0));
-      if (y < 120) { setFranja(true); ancla = y; return; }
+      if (enPortada && y < 620) { setFranja(false); ancla = y; return; }
+      if (!enPortada && y < 120) { setFranja(true); ancla = y; return; }
       // Hace falta un gesto claro (no un temblor del dedo) para cambiar.
       if (y > ancla + 24) { setFranja(false); ancla = y; }
       else if (y < ancla - 24) { setFranja(true); ancla = y; }
     };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [enPortada]);
   useEffect(() => {
     if (!menu) return;
     const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false); };
@@ -160,8 +164,8 @@ export function Header() {
         </>
       )}
     </nav>
-    {/* Hueco fijo para la franja en celular: se va con la página y así nada salta. */}
-    {!enVacantes && <div className="h-14 bg-surface lg:hidden" aria-hidden="true" />}
+    {/* Hueco para la franja de empleos; en la portada no hace falta porque la franja sale después del hero. */}
+    {!enVacantes && !enPortada && <div className="h-14 bg-surface lg:hidden" aria-hidden="true" />}
     </>
   );
 }

@@ -27,12 +27,15 @@ export function VacanteTarjeta({ job }: { job: Vacante }) {
           </h3>
         </div>
       </div>
-      {conSueldo && (
-<p className="mt-4 flex items-baseline gap-1.5">
-        <span className="font-display text-[1.2rem] font-bold tracking-tight tabular-nums text-success">{job.salario}</span>
-        {conSueldo && <span className="text-xs font-semibold text-muted-foreground">al mes</span>}
-      </p>
-)}
+      {/* El sueldo es lo primero que se mira: en verde si lo hay; si no, se dice claro (así se nota quién publica completo). */}
+      {conSueldo ? (
+        <p className="mt-4 flex items-baseline gap-1.5">
+          <span className="font-display text-[1.2rem] font-bold tracking-tight tabular-nums text-success">{job.salario}</span>
+          <span className="text-xs font-semibold text-muted-foreground">al mes</span>
+        </p>
+      ) : (
+        <p className="mt-4 text-sm font-semibold text-muted-foreground/80">Sueldo no indicado</p>
+      )}
       <p className="mt-2 flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-3.5 shrink-0" aria-hidden="true" /> {job.provincia}</p>
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-bold text-primary">{etiqueta}</span>
@@ -47,7 +50,8 @@ export function VacanteTarjeta({ job }: { job: Vacante }) {
         <span className="rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-muted-foreground">{viaAplicar(job).texto}</span>
       </div>
       <div className="relative z-10 mt-auto flex gap-2 pt-4">
-        <button onClick={() => aplicar(job)} className="btn-aplicar h-11 flex-1 rounded-xl text-base">Aplicar</button>
+        {/* Suave en reposo y sólido al pasar por la tarjeta: seis botones azules fuertes competían entre sí. */}
+        <button onClick={() => aplicar(job)} className="h-11 flex-1 rounded-xl bg-[#1d6ff2]/10 text-base font-bold text-[#1557c4] ring-1 ring-[#1d6ff2]/25 transition-colors hover:bg-[#1d6ff2] hover:text-white group-hover:bg-[#1d6ff2] group-hover:text-white focus-visible:bg-[#1d6ff2] focus-visible:text-white">Aplicar</button>
         <div className="[&_button]:size-11"><BotonGuardar id={job.id} /></div>
       </div>
     </article>

@@ -37,7 +37,7 @@ export function Accesibilidad() {
     let quieto: number | undefined;
     const alMover = () => {
       const y = window.scrollY;
-      if (window.innerWidth < 1024) setApartado(y > 160 && y > ultimo + 2);
+      setApartado(y > 160 && y > ultimo + 2);
       ultimo = y;
       window.clearTimeout(quieto);
       quieto = window.setTimeout(() => setApartado(false), 1200);
@@ -54,8 +54,8 @@ export function Accesibilidad() {
   );
   return (
     <div className="no-print">
-      <button type="button" onClick={() => setAbierto((x) => !x)} aria-expanded={abierto} aria-controls="panel-accesibilidad" aria-label="Accesibilidad: tamaño de letra y contraste" className={`fixed left-3 z-[60] grid size-11 place-items-center rounded-full bg-[#0a2f5c] text-white shadow-lg ring-2 ring-white transition-[transform,opacity] duration-300 hover:bg-[#123f78] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ffbf00] lg:left-4 lg:size-12 ${ocultar ? "pointer-events-none -translate-x-[160%] opacity-0" : ""} ${subir ? `bottom-24 lg:bottom-4 ${enPanel ? "lg:left-[17rem]" : ""}` : "bottom-4"}`}>
-        <Accessibility className="size-6" aria-hidden="true" />
+      <button type="button" onClick={() => setAbierto((x) => !x)} aria-expanded={abierto} aria-controls="panel-accesibilidad" aria-label="Accesibilidad: tamaño de letra y contraste" className={`fixed left-3 z-[60] grid size-10 place-items-center rounded-full bg-[#0a2f5c] text-white shadow-lg ring-2 ring-white transition-[transform,opacity] duration-300 hover:bg-[#123f78] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ffbf00] lg:left-4 lg:size-12 ${ocultar ? "pointer-events-none -translate-x-[160%] opacity-0" : ""} ${subir ? `bottom-24 lg:bottom-4 ${enPanel ? "lg:left-[17rem]" : ""}` : "bottom-4"}`}>
+        <Accessibility className="size-5 lg:size-6" aria-hidden="true" />
         {activos > 0 && <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-[#1d6ff2] text-[10px] font-bold">{activos}</span>}
       </button>
       {abierto && (

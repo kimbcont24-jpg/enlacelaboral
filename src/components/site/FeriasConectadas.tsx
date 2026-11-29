@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, CalendarDays, MapPin } from "lucide-react";
+import { ArrowRight, Bell, CalendarDays, MapPin } from "lucide-react";
 import { useMemo } from "react";
 
 import { faltan, OFICINAS_EMPLEO, organizadorDe, ubicacion, useJornadas, type Jornada } from "@/lib/jornadas";
@@ -102,6 +102,17 @@ export function FeriasConectadas() {
                         ))}
                       </ol>
                     </div>
+                  )}
+                  {/* Con pocas ferias la columna quedaba medio vacía frente al mapa: se completa con el aviso. */}
+                  {siguientes.length < 2 && (
+                    <Link to="/jornadas" hash="alertas" className="group mt-6 flex items-center gap-3 rounded-2xl border border-dashed border-white/20 p-4 transition hover:border-[#8ec1ff]/60 hover:bg-white/[0.05]">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 text-[#8ec1ff]"><Bell className="size-5" aria-hidden="true" /></span>
+                      <span className="min-w-0 flex-1 leading-snug">
+                        <span className="block text-sm font-bold">¿No ves una cerca de ti?</span>
+                        <span className="block text-xs text-white/70">Te avisamos por correo cuando haya una feria en tu provincia.</span>
+                      </span>
+                      <ArrowRight className="size-4 shrink-0 text-[#8ec1ff] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    </Link>
                   )}
                 </>
               ) : (

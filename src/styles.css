@@ -134,7 +134,7 @@ html[data-entrada="1"] [data-logo-header] { visibility: hidden; animation: entra
 .entrada-fondo::before { content: ""; position: absolute; left: 50%; top: 46%; width: 120vmax; height: 120vmax; margin: -60vmax 0 0 -60vmax; border-radius: 50%; background: radial-gradient(circle, rgb(29 111 242 / .34) 0%, rgb(29 111 242 / 0) 42%); animation: e-brillo 1.6s var(--ease-out-expo) .05s both; }
 .entrada-centro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.15rem; padding: 0 1rem; }
 .entrada-logo { font-size: min(8.4vw, 58px); }
-.entrada-lema { margin: 0; text-align: center; font-size: clamp(13px, 3.5vw, 17px); font-weight: 600; color: rgb(255 255 255 / .74); animation: e-aparece .6s ease-out 1s both; }
+.entrada-lema { margin: 0; text-align: center; font-size: clamp(13px, 3.5vw, 17px); font-weight: 600; color: rgb(255 255 255 / .9); animation: e-aparece .6s ease-out 1s both; }
 .entrada .p-cabeza { transform-box: fill-box; transform-origin: center; animation: e-cabeza .55s cubic-bezier(.34, 1.56, .64, 1) .1s both; }
 .entrada .p-cuerpo { animation: e-persona .65s var(--ease-out-expo) .2s both; }
 .entrada .p-case { animation: e-maletin .7s var(--ease-out-expo) .3s both; }

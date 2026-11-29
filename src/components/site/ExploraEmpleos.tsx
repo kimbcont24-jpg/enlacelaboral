@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Boxes, Briefcase, Calculator, ChevronDown, Factory, Headphones, HeartPulse, Hotel, Laptop, MapPin, Settings, TrendingUp, Users } from "lucide-react";
+import { Boxes, Briefcase, Calculator, ChevronDown, Factory, Headphones, HeartPulse, Hotel, Laptop, Map as MapaIcono, MapPin, Settings, TrendingUp, Users } from "lucide-react";
 
 import { Capitulo } from "@/components/site/Capitulo";
 import { SectorPublicoBanda } from "@/components/site/SectorPublicoBanda";
@@ -62,6 +62,14 @@ export function ExploraEmpleos({ jobs, provincias }: { jobs: Vacante[]; provinci
                   </Link>
                 );
               })}
+              {/* La casilla 12 completa la cuadrícula (11 áreas dejaban un hueco) y lleva al mapa del empleo. */}
+              <Link to="/explorar" className="group flex items-center gap-2.5 rounded-2xl border border-dashed border-primary/40 bg-primary/[0.04] px-3 py-2.5 transition-colors hover:border-primary hover:bg-primary/[0.08]">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-white"><MapaIcono className="size-[1.1rem]" aria-hidden="true" /></span>
+                <span className="min-w-0 leading-tight">
+                  <span className="block truncate text-[13px] font-bold text-primary sm:text-sm">Mapa del empleo</span>
+                  <span className="block text-xs text-muted-foreground">Todas las áreas y provincias →</span>
+                </span>
+              </Link>
             </div>
           </div>
         ) : (
@@ -82,7 +90,7 @@ export function ExploraEmpleos({ jobs, provincias }: { jobs: Vacante[]; provinci
             )}
           </div>
         )}
-        <Link to="/explorar" className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">Ver el mapa completo del empleo en RD →</Link>
+        {vista === "provincia" && <Link to="/explorar" className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">Ver el mapa completo del empleo en RD →</Link>}
         <div className="mt-10"><SectorPublicoBanda jobs={jobs} /></div>
       </div>
     </section>
