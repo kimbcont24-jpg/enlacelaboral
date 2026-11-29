@@ -79,6 +79,11 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
     return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = antes; };
   }, [job, onClose]);
 
+  // Al aplicar, Nexa celebra con la persona (confeti y una palabra de ánimo).
+  useEffect(() => {
+    if (estado === "enviado") window.dispatchEvent(new Event("nexa:celebrar"));
+  }, [estado]);
+
   // El mensaje se arma solo con el nombre y el CV, hasta que la persona lo edite.
   useEffect(() => {
     if (job && !editado) setTexto(viaAplicar(job).clave === "correo" ? correoAplicacion(job, cv, { nombre, contacto }).cuerpo : mensajeAplicacion(job, nombre, cv));

@@ -151,42 +151,128 @@ html[data-entrada="1"] [data-logo-header] { visibility: hidden; animation: entra
 @keyframes e-sube { from { transform: translateY(108%); } to { transform: none; } }
 @keyframes e-aparece { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-/* ===== Robot Nexa (ver RobotNexa.tsx) ===== */
-.robot { filter: drop-shadow(0 10px 14px rgb(10 47 92 / .32)); animation: robot-llega .95s cubic-bezier(.34, 1.45, .64, 1) both; transition: transform .25s var(--ease-out-expo); -webkit-tap-highlight-color: transparent; }
+/* ===== Robot Nexa (ver RobotNexa.tsx) =====
+   Todo con transform y opacidad: sin imágenes, sin librerías, sin lienzo. */
+.robot { filter: drop-shadow(0 10px 14px rgb(10 47 92 / .32)); animation: robot-llega 1.1s cubic-bezier(.3, 1.3, .5, 1) .35s backwards; transition: transform .25s var(--ease-out-expo); -webkit-tap-highlight-color: transparent; }
 .robot:hover { transform: scale(1.06) rotate(-2deg); }
 .robot:active { transform: scale(.96); }
 .robot-flota { animation: robot-flota 3.4s ease-in-out infinite; }
 .robot-sombra { transform-box: fill-box; transform-origin: center; animation: robot-sombra 3.4s ease-in-out infinite; }
 .robot-antena { transform-box: fill-box; transform-origin: center; animation: robot-pulso 2.2s ease-in-out infinite; }
+.robot-senal { transform-box: fill-box; transform-origin: center; opacity: 0; }
+.robot[data-habla] .robot-senal, .robot[data-modo="celebra"] .robot-senal { animation: robot-senal 1.2s ease-out 3; }
 .robot-ojos { transition: transform .12s ease-out; }
+.robot-mirada { transition: transform .3s var(--ease-out-expo); }
 .robot-ojo { transform-box: fill-box; transform-origin: center; animation: robot-parpadeo 5.2s ease-in-out 1.5s infinite; }
-.robot-brazo { transform-origin: 94px 99px; animation: robot-saluda .55s ease-in-out 1.05s 3; }
+.robot-reflejo { animation: robot-reflejo 7s ease-in-out 2.5s infinite; }
+.robot-brazo { transform-origin: 94px 99px; animation: robot-saluda .55s ease-in-out 1.45s 3; }
+.robot-brazo-i { transform-origin: 26px 99px; transition: transform .3s var(--ease-out-expo); }
 .robot:hover .robot-brazo { animation: robot-saluda .55s ease-in-out 2; }
+.robot-salto { transform-box: view-box; transform-origin: 60px 132px; }
+.robot-zzz { opacity: 0; transition: opacity .4s; }
+.zz { transform-box: fill-box; transform-origin: center; }
+
+/* Caras: solo se ve la del ánimo actual. */
+.nexa-cara { opacity: 0; transition: opacity .16s ease-out; }
+.robot:not([data-modo]) .cara-normal,
+.robot[data-modo="normal"] .cara-normal,
+.robot[data-modo="pensando"] .cara-normal,
+.robot[data-modo="feliz"] .cara-feliz,
+.robot[data-modo="voltereta"] .cara-feliz,
+.robot[data-modo="sorpresa"] .cara-sorpresa,
+.robot[data-modo="celebra"] .cara-estrella,
+.robot[data-modo="dormido"] .cara-dormido { opacity: 1; }
+
+/* Pensando (escribe en el buscador): mira hacia arriba y la antena va más rápido. */
+.robot[data-modo="pensando"] .robot-mirada { transform: translate(4px, -4px); }
+.robot[data-modo="pensando"] .robot-antena { animation-duration: .7s; }
+/* Sorpresa (al abrir la ayuda o al despertar): un brinquito. */
+.robot[data-modo="sorpresa"] .robot-salto { animation: nexa-brinco .5s cubic-bezier(.3, 1.5, .6, 1); }
+/* Celebra (al aplicar): salta, levanta los brazos y los ojos se vuelven estrellas. */
+.robot[data-modo="celebra"] .robot-salto { animation: nexa-celebra .62s cubic-bezier(.3, 1.4, .6, 1) 4; }
+.robot[data-modo="celebra"] .robot-brazo-i { transform: rotate(150deg); }
+.robot[data-modo="celebra"] .robot-brazo { animation: none; transform: rotate(-150deg); transition: transform .3s var(--ease-out-expo); }
+/* Voltereta (tres toques seguidos). */
+.robot[data-modo="voltereta"] .robot-salto { animation: nexa-voltereta 1s cubic-bezier(.45, 0, .2, 1); }
+/* Dormido (un rato sin actividad): respira lento y salen las Z. */
+.robot[data-modo="dormido"] .robot-flota, .robot[data-modo="dormido"] .robot-sombra { animation-duration: 6.5s; }
+.robot[data-modo="dormido"] .robot-antena, .robot[data-modo="dormido"] .robot-reflejo, .robot[data-modo="dormido"] .robot-ojo { animation-play-state: paused; }
+.robot[data-modo="dormido"] .robot-zzz { opacity: 1; }
+.robot[data-modo="dormido"] .zz1 { animation: nexa-zz 2.6s ease-in-out infinite; }
+.robot[data-modo="dormido"] .zz2 { animation: nexa-zz 2.6s ease-in-out 1.3s infinite; }
+
+/* El logo del pecho se enlaza (persona + maletín) cada vez que se abre la ayuda. */
+.nexa-broche { transform-box: fill-box; transform-origin: center; }
+.nexa-pecho-luz { transform-box: fill-box; transform-origin: center; opacity: 0; }
+.robot[data-enlaza="a"] .nexa-persona { animation: nexa-persona-a .7s var(--ease-out-expo) both; }
+.robot[data-enlaza="a"] .nexa-maletin { animation: nexa-maletin-a .7s var(--ease-out-expo) both; }
+.robot[data-enlaza="a"] .nexa-broche { animation: nexa-broche-a .4s cubic-bezier(.34, 1.56, .64, 1) .45s both; }
+.robot[data-enlaza="a"] .nexa-pecho-luz { animation: nexa-pecho-a .8s ease-out .5s both; }
+.robot[data-enlaza="b"] .nexa-persona { animation: nexa-persona-b .7s var(--ease-out-expo) both; }
+.robot[data-enlaza="b"] .nexa-maletin { animation: nexa-maletin-b .7s var(--ease-out-expo) both; }
+.robot[data-enlaza="b"] .nexa-broche { animation: nexa-broche-b .4s cubic-bezier(.34, 1.56, .64, 1) .45s both; }
+.robot[data-enlaza="b"] .nexa-pecho-luz { animation: nexa-pecho-b .8s ease-out .5s both; }
+
+/* Llegada: un haz de luz baja y Nexa se materializa con un rebote. */
+.nexa-haz { opacity: 0; transform-origin: bottom center; background: linear-gradient(to top, rgb(142 193 255 / .75), rgb(142 193 255 / .25) 60%, transparent); filter: blur(6px); animation: nexa-haz 1.2s ease-out both; }
+.nexa-aura { opacity: 0; background: radial-gradient(closest-side, rgb(255 216 77 / .55), rgb(142 193 255 / .3) 55%, transparent); animation: nexa-aura 1.4s ease-out .7s both; }
+
+/* Ayuda abierta: la cabecera tiene un destello y las opciones entran en cascada. */
 .robot-panel { transform-origin: bottom right; animation: robot-panel .45s cubic-bezier(.34, 1.4, .64, 1) both; }
-/* Nexa abierto: velo que aparece, filas en cascada, robot que salta y saluda, brillo que respira */
 .robot-velo { animation: robot-velo .3s ease-out both; }
-.robot-filas > * { animation: robot-fila .42s var(--ease-out-expo) both; }
-.robot-filas > *:nth-child(1) { animation-delay: .08s } .robot-filas > *:nth-child(2) { animation-delay: .12s } .robot-filas > *:nth-child(3) { animation-delay: .16s }
-.robot-filas > *:nth-child(4) { animation-delay: .2s } .robot-filas > *:nth-child(5) { animation-delay: .24s } .robot-filas > *:nth-child(6) { animation-delay: .28s }
-.robot-filas > *:nth-child(7) { animation-delay: .32s } .robot-filas > *:nth-child(8) { animation-delay: .36s } .robot-filas > *:nth-child(n+9) { animation-delay: .4s }
-.robot-abierto .robot-dibujo { animation: robot-salta .6s cubic-bezier(.34, 1.6, .64, 1) both; }
 .robot-abierto .robot-brazo { animation: robot-saluda .45s ease-in-out 2; }
-.robot-abierto .robot-antena { animation-duration: .7s; }
 .robot-panel-brillo { animation: robot-brillo 3.2s ease-in-out infinite; }
-@keyframes robot-velo { from { opacity: 0; } to { opacity: 1; } }
-@keyframes robot-fila { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
-@keyframes robot-salta { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-14px) scale(1.08) rotate(-4deg); } 70% { transform: translateY(2px) scale(.98); } 100% { transform: none; } }
-@keyframes robot-brillo { 0%, 100% { opacity: .6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.15); } }
+.nexa-cabecera::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .22) 50%, transparent 65%); transform: translateX(-110%); animation: nexa-destello 1.1s ease-out .2s both; pointer-events: none; }
+.nexa-item { animation: nexa-item .4s var(--ease-out-expo) both; animation-delay: calc(var(--i, 0) * 32ms + 90ms); }
 .robot-burbuja { transform-origin: bottom right; animation: robot-panel .4s var(--ease-out-expo) both; }
 .robot-burbuja::after { content: ""; position: absolute; right: 1.1rem; bottom: -6px; width: 12px; height: 12px; background: var(--surface); transform: rotate(45deg); box-shadow: 1px 1px 0 var(--border); }
-html[data-entrada="1"] .robot { visibility: hidden; }
-@keyframes robot-llega { 0% { opacity: 0; transform: translateY(120%) rotate(10deg) scale(.8); } 100% { opacity: 1; transform: none; } }
+.nexa-palabra { display: inline-block; animation: nexa-palabra .35s var(--ease-out-expo) both; animation-delay: calc(var(--i, 0) * 40ms + 150ms); }
+
+/* Confeti al aplicar (18 piezas, se borra solo). */
+.nexa-confeti span { position: absolute; left: -4px; top: -5px; width: 8px; height: 10px; animation: nexa-confeti 1.7s cubic-bezier(.15, .7, .3, 1) var(--d, 0ms) both; }
+
+html[data-entrada="1"] .robot, html[data-entrada="1"] .nexa-haz, html[data-entrada="1"] .nexa-aura { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .nexa-confeti, .nexa-haz, .nexa-aura { display: none; } }
+html.a11y-quieto .nexa-confeti, html.a11y-quieto .nexa-haz, html.a11y-quieto .nexa-aura { display: none; }
+
+@keyframes robot-llega {
+  0% { opacity: 0; transform: translateY(-46%) scale(.45); }
+  55% { opacity: 1; transform: translateY(5%) scale(1.08, .9); }
+  75% { transform: translateY(-3%) scale(.97, 1.04); }
+  100% { opacity: 1; transform: none; }
+}
 @keyframes robot-flota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes robot-sombra { 0%, 100% { transform: scaleX(1); opacity: .22; } 50% { transform: scaleX(.86); opacity: .14; } }
 @keyframes robot-pulso { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
+@keyframes robot-senal { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(2.8); } }
 @keyframes robot-parpadeo { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
 @keyframes robot-saluda { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-38deg); } }
+@keyframes robot-reflejo { 0%, 78% { transform: translateX(0); } 100% { transform: translateX(96px); } }
 @keyframes robot-panel { from { opacity: 0; transform: translateY(10px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes nexa-brinco { 0%, 100% { transform: none; } 40% { transform: translateY(-9px) scale(.97, 1.05); } 75% { transform: translateY(1px) scale(1.04, .96); } }
+@keyframes nexa-celebra { 0%, 100% { transform: none; } 45% { transform: translateY(-16px) rotate(-4deg); } 80% { transform: translateY(1px) scale(1.05, .95); } }
+@keyframes nexa-voltereta { 0% { transform: none; } 30% { transform: translateY(-26px) rotate(0); } 70% { transform: translateY(-26px) rotate(-360deg); } 100% { transform: rotate(-360deg); } }
+@keyframes nexa-zz { 0% { opacity: 0; transform: translate(0, 4px) scale(.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(8px, -14px) scale(1.1); } }
+@keyframes nexa-persona-a { from { transform: translateX(-230px); opacity: .2; } to { transform: none; opacity: 1; } }
+@keyframes nexa-maletin-a { from { transform: translateX(230px); opacity: .2; } to { transform: none; opacity: 1; } }
+@keyframes nexa-broche-a { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes nexa-pecho-a { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(2.4); } }
+@keyframes nexa-persona-b { from { transform: translateX(-230px); opacity: .2; } to { transform: none; opacity: 1; } }
+@keyframes nexa-maletin-b { from { transform: translateX(230px); opacity: .2; } to { transform: none; opacity: 1; } }
+@keyframes nexa-broche-b { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes nexa-pecho-b { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(2.4); } }
+@keyframes nexa-haz { 0% { opacity: 0; transform: scaleY(0); } 35% { opacity: 1; transform: scaleY(1); } 100% { opacity: 0; transform: scaleY(1) scaleX(.3); } }
+@keyframes nexa-aura { 0% { opacity: 0; transform: scale(.6); } 40% { opacity: 1; } 100% { opacity: 0; transform: scale(1.7); } }
+@keyframes robot-velo { from { opacity: 0; } to { opacity: 1; } }
+@keyframes robot-brillo { 0%, 100% { opacity: .6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes nexa-destello { to { transform: translateX(110%); } }
+@keyframes nexa-item { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes nexa-palabra { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes nexa-confeti {
+  0% { opacity: 1; transform: translate(0, 0) scale(.3) rotate(0); }
+  40% { opacity: 1; transform: translate(var(--x), var(--y)) scale(1) rotate(var(--r)); }
+  100% { opacity: 0; transform: translate(calc(var(--x) * 1.2), calc(var(--y) + 120px)) scale(.8) rotate(calc(var(--r) * 3)); }
+}
 
 @utility eyebrow { font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--cta); }
 
