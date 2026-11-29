@@ -42,7 +42,7 @@ export function VacanteNoDisponible({ id }: { id: string }) {
       <main className="mx-auto max-w-xl px-4 py-16">
         <p className="text-center text-sm font-bold uppercase tracking-[0.08em] text-[#1557c4]">Vacante cerrada</p>
         <h1 className="mt-3 text-balance text-center text-2xl font-extrabold">{info ? `«${info.titulo}» ya no recibe candidatos` : "Esta vacante ya no está disponible"}</h1>
-        <p className="mt-2 text-center text-muted-foreground">{info ? `La empresa ya llenó el puesto o cerró la búsqueda en ${info.provincia}. Mira estas que siguen abiertas:` : "Puede que la empresa ya llenó el puesto o que el enlace esté incompleto."}</p>
+        <p className="mt-2 text-center text-muted-foreground">{info ? `La empresa ya llenó el puesto o cerró la búsqueda en ${info.provincia}.${parecidas.length ? " Mira estas que siguen abiertas:" : " Hay muchas más esperándote."}` : "Puede que la empresa ya llenó el puesto o que el enlace esté incompleto."}</p>
         {parecidas.length > 0 && (
           <ul className="mt-6 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
             {parecidas.map((j) => (
