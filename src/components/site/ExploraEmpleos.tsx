@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Boxes, Briefcase, Calculator, ChevronDown, Factory, Headphones, HeartPulse, Hotel, Laptop, MapPin, Settings, TrendingUp, Users } from "lucide-react";
 
+import { Capitulo } from "@/components/site/Capitulo";
 import { SectorPublicoBanda } from "@/components/site/SectorPublicoBanda";
 import { areas } from "@/lib/data";
 import { slug } from "@/lib/empleos";
@@ -30,13 +31,12 @@ export function ExploraEmpleos({ jobs, provincias }: { jobs: Vacante[]; provinci
   const visibles = todas ? provincias : provincias.slice(0, LIMITE);
 
   return (
-    <section className="cv-auto px-4 py-10 sm:px-6 sm:py-12">
+    <section className="cv-auto px-4 pb-16 pt-6 sm:px-6 sm:pb-20">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-10"><SectorPublicoBanda jobs={jobs} /></div>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="eyebrow">Explora</p>
-            <h2 className="mt-1 text-2xl font-extrabold tracking-tight md:text-3xl">Empleos por {vista === "area" ? "área" : "provincia"}</h2>
+            <Capitulo n={3}>Explora</Capitulo>
+            <h2 className="titulo-seccion mt-3">Empleos por {vista === "area" ? "área" : "provincia"}</h2>
           </div>
           <div role="tablist" aria-label="Explorar por" className="grid grid-cols-2 rounded-full bg-secondary p-1 text-sm font-bold sm:w-64">
             {(["area", "provincia"] as const).map((v) => (
@@ -83,6 +83,7 @@ export function ExploraEmpleos({ jobs, provincias }: { jobs: Vacante[]; provinci
           </div>
         )}
         <Link to="/explorar" className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">Ver el mapa completo del empleo en RD →</Link>
+        <div className="mt-10"><SectorPublicoBanda jobs={jobs} /></div>
       </div>
     </section>
   );

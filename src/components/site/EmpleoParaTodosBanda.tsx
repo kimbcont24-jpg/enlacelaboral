@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import type React from "react";
 import { useEffect, useMemo, useRef } from "react";
-import { Accessibility, ArrowRight, Brain, Clock, GraduationCap, HeartHandshake, ShieldCheck, Sprout } from "lucide-react";
+import { Accessibility, ArrowRight, Brain, Clock, GraduationCap, ShieldCheck, Sprout } from "lucide-react";
+import { Capitulo } from "@/components/site/Capitulo";
 
 import { LOGO_BROCHE, LOGO_CABEZA, LOGO_CUERPO, LOGO_MALETIN, LOGO_VIEWBOX } from "@/components/site/logo-paths";
 import { enCamino } from "@/lib/inclusion";
@@ -90,8 +91,8 @@ export function EmpleoParaTodosBanda() {
       <div className="relative mx-auto max-w-6xl">
         <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_1.15fr]">
           <div className="ept-banda-texto">
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-bold text-[#7ee2a8] ring-1 ring-white/20"><HeartHandshake className="size-4" aria-hidden="true" /> Cero discriminación</p>
-            <h2 id="t-para-todos" className="mt-4 text-balance font-display text-[1.9rem] font-extrabold leading-[1.1] sm:text-[2.4rem]">Empleo para <span className="bg-gradient-to-r from-[#ffd84d] to-[#7ee2a8] bg-clip-text text-transparent">todas las personas</span></h2>
+            <Capitulo n={2} oscuro>Cero discriminación</Capitulo>
+            <h2 id="t-para-todos" className="titulo-seccion mt-3">Empleo para <span className="texto-acento">todas las personas</span></h2>
             <p className="mt-3 max-w-md text-white/90">Aquí está prohibido pedir edad, sexo, foto o CV con foto. Elige tu camino y encuentra vacantes pensadas para ti.</p>
             <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/90">
               <span className="inline-flex items-center gap-1.5"><ShieldCheck className="size-4 text-[#7ee2a8]" aria-hidden="true" /> Revisamos cada aviso</span>

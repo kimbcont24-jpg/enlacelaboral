@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Capitulo } from "@/components/site/Capitulo";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Award, Trophy } from "lucide-react";
 
@@ -42,14 +43,13 @@ export function EmpresasClarasBanda({ variante = "completa" }: { variante?: "com
 
   const lugares = ["1.º", "2.º", "3.º"];
   return (
-    <section aria-labelledby="t-empresas-claras" className="relative overflow-hidden bg-[#0a2f5c] px-4 py-12 text-white sm:px-6 md:py-16">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-[#f5a700] opacity-25 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-20 size-96 rounded-full bg-[#1d6ff2] opacity-40 blur-3xl" />
+    <section aria-labelledby="t-empresas-claras" className="relative overflow-hidden px-4 pb-12 pt-10 text-white sm:px-6 md:pb-16 md:pt-12">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-24 size-96 rounded-full bg-[#1d6ff2] opacity-20 blur-3xl" />
       <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.05fr_1fr] [&>*]:min-w-0">
         <div>
-          <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-extrabold uppercase tracking-wider"><Trophy className="size-4 text-[#ffd84d]" aria-hidden="true" /> Ranking de {mes}</p>
-          <h2 id="t-empresas-claras" className="mt-3 font-display text-[1.7rem] font-bold leading-tight tracking-tight sm:text-3xl md:text-4xl">
-            {total} empresas ya ganaron el sello <span className="text-[#ffd84d]">«{NOMBRE_SELLO}»</span>
+          <Capitulo n={5} oscuro>Ranking de {mes}</Capitulo>
+          <h2 id="t-empresas-claras" className="titulo-seccion mt-3">
+            {total} empresas ya ganaron el sello <span className="texto-acento">«{NOMBRE_SELLO}»</span>
           </h2>
           <p className="mt-3 max-w-xl text-white/80">Publican sus vacantes con sueldo, requisitos, funciones y cómo aplicar. Los candidatos confían más en ellas y aplican con menos dudas. {oro > 0 && <>Este mes, {oro} {oro === 1 ? "tiene" : "tienen"} sello Oro.</>}</p>
           <ul className="mt-6 flex flex-wrap gap-2">
@@ -61,7 +61,7 @@ export function EmpresasClarasBanda({ variante = "completa" }: { variante?: "com
           </ul>
           <p className="mt-3 text-sm text-white/70">Lo que más suma: <span className="font-bold text-white">publicar el sueldo</span>. Sin sueldo no se llega al sello.</p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link to="/empresas-claras" className="inline-flex h-11 items-center gap-2 rounded-full bg-[#ffd84d] px-6 font-bold text-[#0a2f5c] transition hover:bg-[#ffe27a]">Ver el ranking completo <ArrowRight className="size-4" aria-hidden="true" /></Link>
+            <Link to="/empresas-claras" className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 font-bold text-[#0a2f5c] transition hover:bg-[#eef5ff]">Ver el ranking completo <ArrowRight className="size-4" aria-hidden="true" /></Link>
             <Link to="/empresas" hash="publicar" className="inline-flex h-11 items-center gap-2 rounded-full bg-white/10 px-6 font-bold ring-1 ring-white/30 transition hover:bg-white/20">Gana tu sello: publica gratis</Link>
           </div>
         </div>

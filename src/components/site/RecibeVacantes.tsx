@@ -4,6 +4,7 @@ import { BellRing } from "lucide-react";
 import { AlertaForm } from "@/components/site/AlertaForm";
 import { CANAL_WHATSAPP } from "@/lib/vacantes";
 import { cn } from "@/lib/utils";
+import { Capitulo } from "@/components/site/Capitulo";
 
 function IconoWhatsApp({ className }: { className?: string }) {
   return (
@@ -17,12 +18,12 @@ function IconoWhatsApp({ className }: { className?: string }) {
 export function RecibeVacantes() {
   const [via, setVia] = useState<"wa" | "correo">("wa");
   return (
-    <section className="px-4 py-8 sm:px-6 sm:py-10">
+    <section className="px-4 pb-14 sm:px-6 sm:pb-16">
       <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl border border-border bg-surface">
         <div className="flex flex-col gap-4 p-5 sm:p-6 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="eyebrow">Gratis y sin cuenta</p>
-            <h2 className="mt-1 text-xl font-extrabold tracking-tight md:text-2xl">Recibe las vacantes nuevas</h2>
+            <Capitulo n={7}>Gratis y sin cuenta</Capitulo>
+            <h2 className="titulo-seccion mt-3">Recibe las vacantes nuevas</h2>
           </div>
           <div role="tablist" aria-label="Cómo recibirlas" className="grid grid-cols-2 rounded-full bg-secondary p-1 text-sm font-bold md:w-72">
             <button type="button" role="tab" aria-selected={via === "wa"} onClick={() => setVia("wa")} className={cn("inline-flex items-center justify-center gap-1.5 rounded-full py-2 transition-colors", via === "wa" ? "bg-[#1fa855] text-white shadow" : "text-muted-foreground")}>

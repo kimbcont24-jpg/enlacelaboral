@@ -18,6 +18,7 @@ import { filtrarJobs, filtrosVacios, type Filtros } from "@/components/site/Filt
 import { useContenido } from "@/lib/contenido";
 import { esDeLinkedIn, useVacantes } from "@/lib/vacantes";
 import { PulsoHoy } from "@/components/site/PulsoHoy";
+import { Capitulo, Ola } from "@/components/site/Capitulo";
 import { useAfinidades } from "@/lib/afinidad";
 
 export const Route = createFileRoute("/")({
@@ -79,12 +80,12 @@ function Home() {
       <PulsoHoy jobs={jobs} className="pb-6" />
 
 
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <section className="mx-auto max-w-[75rem] px-4 pb-6 pt-12 sm:px-6 sm:pt-16">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="eyebrow">{personal ? "✦ Para ti" : "Vacantes"}</p>
-            <h2 className="mt-1 text-2xl font-extrabold tracking-tight md:text-3xl">{personal ? `${nombre ? `${nombre}, estas` : "Estas"} encajan contigo` : "Empleos recientes"}</h2>
-            <p className="mt-1 text-muted-foreground">{personal ? `${mias.length} vacantes se parecen a lo que buscas${perfil?.puesto.trim() ? ` (${perfil.puesto.trim()})` : ""}. Las más parecidas primero.` : "Las últimas vacantes publicadas en Enlace Laboral."}</p>
+            <Capitulo n={1}>{personal ? "Para ti" : "Vacantes"}</Capitulo>
+            <h2 className="titulo-seccion mt-3">{personal ? `${nombre ? `${nombre}, estas` : "Estas"} encajan contigo` : "Empleos recientes"}</h2>
+            <p className="mt-2 text-muted-foreground">{personal ? `${mias.length} vacantes se parecen a lo que buscas${perfil?.puesto.trim() ? ` (${perfil.puesto.trim()})` : ""}. Las más parecidas primero.` : "Las últimas vacantes publicadas en Enlace Laboral."}</p>
             {!personal && !cargando && <Link to="/guardadas" search={{ ver: "parati" }} className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline"><Sparkles className="size-4" /> Dinos qué buscas y te mostramos las tuyas</Link>}
           </div>
           <Link to="/vacantes" className="inline-flex items-center gap-2 rounded-full border border-primary px-5 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-white">{personal ? `Ver mis ${mias.length}` : "Ver todos los empleos"} <ArrowRight className="size-4" aria-hidden="true" /></Link>
@@ -103,7 +104,11 @@ function Home() {
       <ExploraEmpleos jobs={jobs} provincias={provinciasConVacantes} />
 
       {/* 4 · Decidir: ¿buscas empleo o buscas talento? */}
-      <section className="border-y border-border bg-surface px-4 py-8 sm:px-6 sm:py-10">
+      <section aria-labelledby="t-caminos" className="cv-auto bg-surface px-4 pb-24 pt-14 sm:px-6 sm:pb-28 sm:pt-16">
+        <div className="mx-auto mb-8 max-w-6xl">
+          <Capitulo n={4}>Tu camino</Capitulo>
+          <h2 id="t-caminos" className="titulo-seccion mt-3">¿Qué vienes a hacer hoy?</h2>
+        </div>
         <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-2">
           {/* Candidatos: tono claro y cercano */}
           <article className="group relative flex flex-col overflow-hidden rounded-3xl border border-[#cfe0fb] bg-gradient-to-br from-[#eef5ff] via-white to-[#e2edff] p-6 shadow-[var(--shadow-soft)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_50px_-28px_rgba(10,47,92,.55)] sm:p-7">
@@ -113,7 +118,7 @@ function Home() {
               <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-white shadow-lg ring-4 ring-white transition-transform duration-300 group-hover:scale-105"><UserRound className="size-5" aria-hidden="true" /></span>
               <div>
                 <p className="text-[11px] font-extrabold uppercase tracking-[.14em] text-cta">Para quien busca trabajo</p>
-                <h2 className="text-xl font-extrabold tracking-tight text-primary sm:text-2xl">¿Buscas empleo?</h2>
+                <h3 className="text-xl font-extrabold tracking-tight text-primary sm:text-2xl">¿Buscas empleo?</h3>
               </div>
             </div>
             <p className="relative mt-4 text-[15px] leading-relaxed text-muted-foreground">Mira los requisitos, cómo aplicar y el salario cuando la empresa lo publica, <span className="font-semibold text-foreground">antes</span> de aplicar. Sin adivinanzas y sin pagar nada.</p>
@@ -138,7 +143,7 @@ function Home() {
               <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white text-[#0a2f5c] shadow-lg ring-4 ring-white/20 transition-transform duration-300 group-hover:scale-105"><Building2 className="size-5" aria-hidden="true" /></span>
               <div>
                 <p className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#a9d0ff]">Para empresas e instituciones</p>
-                <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">¿Necesitas talento?</h2>
+                <h3 className="text-xl font-extrabold tracking-tight sm:text-2xl">¿Necesitas talento?</h3>
               </div>
             </div>
             <p className="relative mt-4 text-[15px] leading-relaxed text-white/85">Publica tus vacantes gratis y llega a candidatos de todo el país, con información clara desde el primer día.</p>
@@ -149,7 +154,7 @@ function Home() {
             </ul>
             <div className="relative mt-auto flex flex-wrap items-center gap-2.5 pt-6">
               <Link to="/empresas" className="group/b inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-[#0a2f5c] shadow-md transition hover:bg-[#eef5ff]">Publicar vacante <ArrowRight className="size-4 transition-transform group-hover/b:translate-x-1" aria-hidden="true" /></Link>
-              <Link to="/empresas-claras" className="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold text-[#ffd84d] ring-1 ring-[#ffd84d]/50 transition hover:bg-white/10">Ranking de empresas claras</Link>
+              <Link to="/empresas-claras" className="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold text-white ring-1 ring-white/40 transition hover:bg-white/10">Ranking de empresas claras</Link>
             </div>
             {jobs.length > 0 && (
               <p className="relative mt-3 text-xs text-white/75">Tu vacante se suma a <span className="font-bold text-white">{jobs.length.toLocaleString("es-DO")} empleos</span> que la gente ya está viendo.</p>
@@ -159,20 +164,24 @@ function Home() {
       </section>
 
       {/* 4.5 · Empresas que publican claro: reconocimiento público que motiva a publicar completo */}
-      <EmpresasClarasBanda />
+      {/* 5–6 · Un solo bloque azul con bordes de ola: confianza (ranking) y ferias */}
+      <div className="bloque-azul">
+        <Ola lado="arriba" />
+        <EmpresasClarasBanda />
+        <RegaliaBanda />
+        <FeriasConectadas />
+        <Ola lado="abajo" />
+      </div>
 
-      <RegaliaBanda />
+      {/* 7 · Quedarse conectado */}
+      <div className="pt-12 sm:pt-16"><RecibeVacantes /></div>
 
-      {/* 5 · Quedarse conectado */}
-      <FeriasConectadas />
-      <RecibeVacantes />
-
-      <section className="cv-auto border-t border-border bg-surface py-10 sm:py-12">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <section className="cv-auto bg-surface py-14 sm:py-16">
+        <div className="mx-auto max-w-[75rem] px-4 sm:px-6">
           <div className="flex items-end justify-between gap-3">
             <div>
-              <p className="eyebrow">Guías</p>
-              <h2 className="mt-1 text-2xl font-extrabold tracking-tight md:text-3xl">Consejos para tu búsqueda</h2>
+              <Capitulo n={8}>Guías</Capitulo>
+              <h2 className="titulo-seccion mt-3">Consejos para tu búsqueda</h2>
             </div>
             <Link to="/recursos" className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary">Ver todos <ArrowRight className="size-4" aria-hidden="true" /></Link>
           </div>
@@ -184,7 +193,7 @@ function Home() {
             </div>
           </figure>
         </div>
-        <div className="mx-auto mt-4 max-w-6xl snap-x snap-mandatory scroll-px-4 overflow-x-auto px-4 pb-2 sm:scroll-px-6 [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden">
+        <div className="mx-auto mt-4 max-w-[75rem] snap-x snap-mandatory scroll-px-4 overflow-x-auto px-4 pb-2 sm:scroll-px-6 [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden">
           <div className="grid auto-cols-[78%] grid-flow-col gap-3 sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-2 lg:grid-cols-4">
             {consejosPortada.map((c) => (
               <Link key={c.id} to="/recursos" hash={c.id} className="flex snap-start flex-col rounded-2xl border border-border bg-background p-4 transition-colors hover:border-primary">
@@ -197,7 +206,7 @@ function Home() {
         </div>
       </section>
 
-      <EnlaceAnimado ondas className="mt-4" video="/video/apreton-1280.mp4">
+      <EnlaceAnimado ondas video="/video/apreton-1280.mp4">
         <p className="mx-auto max-w-2xl text-balance text-lg font-semibold leading-relaxed text-white/90 sm:text-xl">Detrás de cada vacante hay una persona que necesita una oportunidad y una empresa que necesita a alguien bueno. Nosotros hacemos el enlace, gratis y sin discriminación.</p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <Link to="/vacantes" className="inline-flex h-12 items-center rounded-xl bg-white px-6 font-bold text-[#0a2f5c] shadow-lg transition-transform hover:-translate-y-0.5">Ver empleos</Link>

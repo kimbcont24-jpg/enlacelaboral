@@ -505,3 +505,14 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 .em-tarjeta { animation: em-entra .5s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes em-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .em-tarjeta { animation: none; } .em-boton:hover { transform: none; } }
+
+/* ===== Hilo de la portada (28 nov): mismo encabezado, mismo título y un solo acento ===== */
+:root { --capitulo-azul: #0a2f5c; }
+.capitulo { display: inline-flex; align-items: center; gap: .55rem; font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--cta); }
+.capitulo-n { font-family: var(--font-display); font-size: 12px; letter-spacing: 0; color: var(--primary); }
+.capitulo-linea { width: 26px; height: 1.5px; border-radius: 2px; background: currentColor; opacity: .55; }
+.capitulo-oscuro { color: #a9d0ff; }
+.capitulo-oscuro .capitulo-n { color: #fff; }
+.titulo-seccion { font-family: var(--font-display); font-weight: 800; letter-spacing: -.02em; line-height: 1.12; font-size: clamp(1.55rem, 1.1rem + 1.5vw, 2.3rem); text-wrap: balance; }
+.texto-acento { background: linear-gradient(90deg, #8ec1ff, #d6e8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bloque-azul { position: relative; background: var(--capitulo-azul); color: #fff; }
