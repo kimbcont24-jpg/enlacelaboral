@@ -129,14 +129,14 @@ function Auth() {
         // Primero con nuestra confirmación en español (Resend). Si no está disponible, el registro de siempre.
         const propio = await registrarConCorreo(correo, clave, datos as Record<string, string>, volver);
         if (propio === "ok") { setEnviadoA(correo); setReenviar(true); return; }
-        if (propio === "existe") { setError("Ese correo ya tiene cuenta. Inicia sesión con tu contraseña (o toca «¿Olvidaste tu contraseña?»)."); setModo("login"); return; }
+        if (propio === "existe") { setError("Ese correo ya tiene cuenta en Enlace. Si es la cuenta de tu empresa, inicia sesión con tu contraseña. Si la usas para buscar empleo, registra la empresa con tu correo de trabajo."); setModo("login"); return; }
         if (propio === "espera" || propio === "limite") throw new Error("rate limit");
         if (propio === "correo") throw new Error("invalid email");
         const { data, error: err } = await supabase.auth.signUp({ email: correo, password: clave, options: { emailRedirectTo: volver, data: datos } });
         if (err) throw err;
         // Correo ya registrado: el servicio no da error, devuelve un usuario sin identidades.
         if (data.user && (data.user.identities?.length ?? 0) === 0) {
-          setError("Ese correo ya tiene cuenta. Inicia sesión con tu contraseña (o toca «¿Olvidaste tu contraseña?»).");
+          setError("Ese correo ya tiene cuenta en Enlace. Si es la cuenta de tu empresa, inicia sesión con tu contraseña. Si la usas para buscar empleo, registra la empresa con tu correo de trabajo.");
           setModo("login");
           return;
         }

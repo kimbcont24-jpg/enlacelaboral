@@ -18,6 +18,24 @@ import { mensajeSeguimiento } from "@/lib/mensajes";
 import { ESTADOS, diasDesde, usePostulaciones, type EstadoPost, type Postulacion } from "@/lib/postulaciones";
 import { recomendar } from "@/lib/recomendar";
 import { enlaceAplicar, useVacantes } from "@/lib/vacantes";
+import { supabase } from "@/integrations/supabase/client";
+
+/** Lo que la empresa hizo con cada aplicación (solo vacantes que la empresa maneja en su panel). */
+type EstadoEmpresa = { vacante_id: string; titulo: string; empresa: string; gestionada: boolean; enviada_empresa: boolean; creada: string; etapa: string; etapa_at: string | null; entrevista_at: string | null; entrevista_lugar: string | null };
+function useEstadosEmpresa(conCuenta: boolean) {
+  const [mapa, setMapa] = useState<Map<string, EstadoEmpresa>>(new Map());
+  const { registrar } = usePostulaciones();
+  useEffect(() => {
+    if (!conCuenta) return;
+    void supabase.rpc("mis_aplicaciones" as never).then(({ data }) => {
+      const filas = (data ?? []) as unknown as EstadoEmpresa[];
+      setMapa(new Map(filas.map((f) => [f.vacante_id, f])));
+      // Aplicó desde otro teléfono o sin cuenta con este correo: se suma a su lista para que nada se pierda.
+      for (const f of filas) registrar({ id: f.vacante_id, titulo: f.titulo, empresa: f.empresa, provincia: "", aplicar: "" }, "Enlace Laboral");
+    });
+  }, [conCuenta, registrar]);
+  return mapa;
+}
 
 type Ver = "parati" | "postulaciones" | "guardadas";
 
@@ -41,6 +59,7 @@ function MiBusqueda() {
     return () => window.removeEventListener(EVENTO_CV_REMOTO, r);
   }, []);
   const nube = useNube();
+  const estadosEmpresa = useEstadosEmpresa(!!nube.correo && !nube.empresa);
 
   const guardadas = ids.map((id) => jobs.find((j) => j.id === id)).filter((j): j is NonNullable<typeof j> => Boolean(j)).sort((a, b) => diasRestantes(a) - diasRestantes(b));
   const recomendadas = useMemo(() => recomendar(cv, jobs, new Set([...posts.map((p) => p.id)]), 8), [cv, jobs, posts]);
@@ -108,7 +127,7 @@ function MiBusqueda() {
         <div className="mt-6">
           {cargando && tab !== "postulaciones" ? <div className="flex justify-center p-10"><Loader2 className="size-5 animate-spin text-primary" /></div>
             : tab === "parati" ? <ParaTi cv={cv} recomendadas={recomendadas} onCV={setCv} />
-            : tab === "postulaciones" ? <Aplicaciones posts={posts} nombre={cv?.nombre ?? ""} />
+            : tab === "postulaciones" ? <Aplicaciones posts={posts} nombre={cv?.nombre ?? ""} estados={estadosEmpresa} />
             : <Guardadas lista={guardadas} perdidas={ids.length - guardadas.length} />}
         </div>
       </div></main>
@@ -180,7 +199,7 @@ function Guardadas({ lista, perdidas }: { lista: ReturnType<typeof useVacantes>[
   );
 }
 
-function Aplicaciones({ posts, nombre }: { posts: Postulacion[]; nombre: string }) {
+function Aplicaciones({ posts, nombre, estados }: { posts: Postulacion[]; nombre: string; estados: Map<string, EstadoEmpresa> }) {
   const [filtro, setFiltro] = useState<EstadoPost | "">("");
   if (!posts.length) {
     return (
@@ -201,7 +220,7 @@ function Aplicaciones({ posts, nombre }: { posts: Postulacion[]; nombre: string 
           return <button key={e.v || "todas"} type="button" aria-pressed={filtro === e.v} onClick={() => setFiltro(e.v)} className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold ${filtro === e.v ? "border-[#0a2f5c] bg-[#0a2f5c] text-white" : "border-border bg-surface"}`}>{e.v && <span className="size-2 rounded-full" style={{ backgroundColor: e.color }} />}{e.t}<span className={`rounded-full px-1.5 text-xs ${filtro === e.v ? "bg-white/20" : "bg-muted"}`}>{n}</span></button>;
         })}
       </div>
-      <ul className="space-y-3">{lista.map((p) => <Aplicacion key={p.id} p={p} nombre={nombre} />)}</ul>
+      <ul className="space-y-3">{lista.map((p) => <Aplicacion key={p.id} p={p} nombre={nombre} empresa={estados.get(p.id)} />)}</ul>
     </>
   );
 }
@@ -209,7 +228,7 @@ function Aplicaciones({ posts, nombre }: { posts: Postulacion[]; nombre: string 
 const local = (iso?: string) => { if (!iso) return ""; const d = new Date(iso); const z = (n: number) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; };
 const gcal = (p: Postulacion) => { const i = new Date(p.entrevista!), f = new Date(i.getTime() + 3600e3); const x = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); return `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: "TEMPLATE", text: `Entrevista: ${p.titulo} (${p.empresa})`, dates: `${x(i)}/${x(f)}`, details: `${p.nota ?? ""}\nVacante en Enlace Laboral`.trim() }).toString()}`; };
 
-function Aplicacion({ p, nombre }: { p: Postulacion; nombre: string }) {
+function Aplicacion({ p, nombre, empresa }: { p: Postulacion; nombre: string; empresa?: EstadoEmpresa }) {
   const { cambiar, editar, quitar } = usePostulaciones();
   const [nota, setNota] = useState(p.nota ?? "");
   const [abrirNota, setAbrirNota] = useState(!!p.nota);
@@ -218,7 +237,7 @@ function Aplicacion({ p, nombre }: { p: Postulacion; nombre: string }) {
   const e = enlaceAplicar(p.aplicar);
   const msg = mensajeSeguimiento(p, nombre);
   const seguir = e?.href.startsWith("https://wa.me/") ? `${e.href}?text=${encodeURIComponent(msg)}` : e?.href.startsWith("mailto:") ? `${e.href}?subject=${encodeURIComponent(`Seguimiento: ${p.titulo}`)}&body=${encodeURIComponent(msg)}` : null;
-  const sinRespuesta = p.estado === "aplique" && d >= 5;
+  const sinRespuesta = p.estado === "aplique" && d >= 5 && !(empresa?.gestionada && empresa.etapa !== "nuevo");
 
   return (
     <li className="rounded-2xl border border-border bg-surface p-4 sm:p-5" style={{ boxShadow: `inset 4px 0 0 ${estado.color}` }}>
@@ -229,6 +248,8 @@ function Aplicacion({ p, nombre }: { p: Postulacion; nombre: string }) {
         </div>
         <button type="button" onClick={() => { if (confirm("¿Quitar esta aplicación de tu lista?")) quitar(p.id); }} aria-label={`Quitar ${p.titulo}`} className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-destructive"><Trash2 className="size-4" /></button>
       </div>
+
+      {empresa && <EstadoDeLaEmpresa e={empresa} p={p} />}
 
       <div><div role="group" aria-label="Cómo va" className="mt-3 inline-flex flex-wrap gap-1 rounded-xl bg-background p-1">
         {ESTADOS.map((s) => (
@@ -262,4 +283,35 @@ function Aplicacion({ p, nombre }: { p: Postulacion; nombre: string }) {
       )}
     </li>
   );
+}
+
+/** Lo que dice la empresa: transparencia para el candidato (nunca notas ni puntajes internos). */
+function EstadoDeLaEmpresa({ e, p }: { e: EstadoEmpresa; p: Postulacion }) {
+  const { cambiar, editar } = usePostulaciones();
+  if (!e.gestionada) {
+    return e.enviada_empresa ? <p className="mt-3 rounded-xl bg-[#1d6ff2]/[0.07] px-3 py-2 text-sm text-[#1557c4]">✓ Tu aplicación llegó al correo de {e.empresa}.</p> : null;
+  }
+  const cuando = (iso: string | null) => (iso ? new Date(iso).toLocaleString("es-DO", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }) : "");
+  const sincronizar = (estado: EstadoPost, extra?: { entrevista?: string }) => { cambiar(p.id, estado); if (extra) editar(p.id, extra); };
+  const caja = "mt-3 rounded-xl px-3 py-2.5 text-sm";
+  if (e.etapa === "entrevista") return (
+    <div className={`${caja} bg-[#c27803]/[0.09] text-[#6b4100]`}>
+      <p><b>¡{e.empresa} te invitó a entrevista!</b>{e.entrevista_at ? ` ${cuando(e.entrevista_at)}` : " Te van a contactar para la fecha."}{e.entrevista_lugar ? ` · ${e.entrevista_lugar}` : ""}</p>
+      {p.estado !== "entrevista" && <button type="button" onClick={() => sincronizar("entrevista", e.entrevista_at ? { entrevista: e.entrevista_at } : undefined)} className="mt-1.5 text-xs font-bold underline">Anotarla en mi lista</button>}
+    </div>
+  );
+  if (e.etapa === "contratado") return (
+    <div className={`${caja} bg-success/[0.1] text-success`}>
+      <p><b>¡{e.empresa} te seleccionó!</b> Revisa tu teléfono y tu correo: te escribirán con los próximos pasos.</p>
+      {p.estado !== "oferta" && <button type="button" onClick={() => sincronizar("oferta")} className="mt-1.5 text-xs font-bold underline">Marcar como oferta</button>}
+    </div>
+  );
+  if (e.etapa === "descartado") return (
+    <div className={`${caja} bg-muted text-foreground`}>
+      <p>{e.empresa} siguió con otros perfiles para esta vacante. No es un «no» para siempre: tu aplicación sumó experiencia. <Link to="/vacantes" className="font-bold text-[#1557c4] underline">Ver vacantes parecidas</Link></p>
+      {p.estado !== "descartada" && <button type="button" onClick={() => sincronizar("descartada")} className="mt-1.5 text-xs font-bold text-muted-foreground underline">Moverla a «No avanzó»</button>}
+    </div>
+  );
+  if (e.etapa === "revision") return <p className={`${caja} bg-[#1d6ff2]/[0.07] text-[#1557c4]`}>👀 <b>{e.empresa} está revisando tu aplicación.</b> Ten tu teléfono a mano.</p>;
+  return <p className={`${caja} bg-background text-muted-foreground`}>✓ Llegó al panel de {e.empresa}. Aún no la han revisado.</p>;
 }

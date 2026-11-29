@@ -22,6 +22,7 @@ export function Talento() {
   const [lista, setLista] = useState<Perfil[] | null>(null);
   const [enviadas, setEnviadas] = useState<Enviada[]>([]);
   const [invitar, setInvitar] = useState<Perfil | null>(null);
+  const sinVerificar = !p.empresa.verificada;
   const abiertas = p.vacantes.filter((v) => estadoVacante(v).id === "activa");
   const inicioMes = new Date(); inicioMes.setDate(1); inicioMes.setHours(0, 0, 0, 0);
   const usadas = enviadas.filter((e) => new Date(e.created_at) >= inicioMes).length;
@@ -30,16 +31,29 @@ export function Talento() {
   const buscar = async (texto = q, provincia = prov) => {
     setLista(null);
     const { data, error } = await supabase.rpc("talento_buscar", { p_q: texto.trim() || null, p_provincia: provincia || null });
-    if (error) { toast.error("No se pudo buscar. Intenta otra vez."); setLista([]); return; }
+    if (error) { if (!/sin_verificar/.test(error.message)) toast.error("No se pudo buscar. Intenta otra vez."); setLista([]); return; }
     setLista(data ?? []);
   };
   const cargarEnviadas = async () => {
     const { data } = await supabase.from("invitaciones").select("id,candidato_id,vacante_id,estado,created_at").eq("owner_id", p.uid).order("created_at", { ascending: false }).limit(200);
     setEnviadas((data ?? []) as Enviada[]);
   };
-  useEffect(() => { void buscar("", ""); void cargarEnviadas(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!sinVerificar) { void buscar("", ""); void cargarEnviadas(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const aceptadas = enviadas.filter((e) => e.estado === "aceptada").length;
+
+  if (sinVerificar) {
+    return (
+      <>
+        <Titulo titulo="Buscar talento" sub="Personas que pidieron que las empresas las encuentren. Invítalas a tu vacante y ellas deciden si aplican." />
+        <div className="rounded-2xl border border-[#c27803]/30 bg-[#c27803]/[0.07] p-6">
+          <p className="flex items-center gap-2 font-extrabold text-[#6b4100]"><Link2 className="size-5" /> Disponible cuando verifiquemos tu empresa</p>
+          <p className="mt-2 max-w-2xl text-sm text-[#6b4100]/90">Para cuidar a las personas del banco de talento, solo las empresas verificadas pueden ver perfiles e invitarlos. Completa sector, provincia y teléfono en «Mi empresa» y te verificamos más rápido (normalmente en menos de 24 horas).</p>
+          <button type="button" onClick={() => p.ir("empresa")} className="btn-aplicar mt-4 inline-flex h-10 items-center rounded-xl px-4 text-sm">Completar mis datos</button>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
@@ -128,7 +142,7 @@ function Invitar({ t, onCerrar, onListo }: { t: Perfil; onCerrar: () => void; on
     setEnviando(true);
     const { error } = await supabase.rpc("invitar_candidato", { p_candidato: t.id, p_vacante: vac, p_mensaje: msg });
     setEnviando(false);
-    if (error) return void toast.error(error.message.includes("limite") ? "Usaste tus 5 invitaciones gratis de este mes." : error.message.includes("duplicate") || error.message.includes("unique") ? "Ya invitaste a esta persona a esa vacante." : "No se pudo enviar. Intenta otra vez.");
+    if (error) return void toast.error(error.message.includes("sin_verificar") ? "Primero verificamos tu empresa; luego puedes invitar." : error.message.includes("limite") ? "Usaste tus 5 invitaciones gratis de este mes." : error.message.includes("duplicate") || error.message.includes("unique") ? "Ya invitaste a esta persona a esa vacante." : "No se pudo enviar. Intenta otra vez.");
     toast.success(`Invitación enviada a ${nombre}. Si acepta, llega a tus Candidatos.`);
     onListo();
   };
