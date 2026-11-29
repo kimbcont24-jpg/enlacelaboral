@@ -516,3 +516,90 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 .titulo-seccion { font-family: var(--font-display); font-weight: 800; letter-spacing: -.02em; line-height: 1.12; font-size: clamp(1.55rem, 1.1rem + 1.5vw, 2.3rem); text-wrap: balance; }
 .texto-acento { background: linear-gradient(90deg, #8ec1ff, #d6e8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .bloque-azul { position: relative; background: var(--capitulo-azul); color: #fff; }
+
+/* ===== Aviso de arriba (29 nov): misma altura, más fuerza. Varios mensajes rotan. ===== */
+.aviso-barra { position: relative; overflow: hidden; isolation: isolate; }
+.aviso-amarillo {
+  --av-texto: #2a1c00; --av-oscuro: #0a2f5c; --av-claro: #ffe14d; --av-luz: rgba(255,255,255,.75);
+  color: var(--av-texto);
+  background: linear-gradient(100deg, #ffc928 0%, #ffe066 22%, #ffd23f 45%, #fff0a6 62%, #ffcf2e 80%, #ffe066 100%);
+  background-size: 260% 100%;
+  animation: aviso-fondo 14s ease-in-out infinite;
+  box-shadow: inset 0 -1px 0 rgba(120,80,0,.18);
+}
+.aviso-azul {
+  --av-texto: #fff; --av-oscuro: #ffd84d; --av-claro: #0a2f5c; --av-luz: rgba(142,193,255,.55);
+  color: var(--av-texto);
+  background: linear-gradient(100deg, #06264d 0%, #0d3f8f 30%, #1257c7 55%, #0d3f8f 78%, #06264d 100%);
+  background-size: 260% 100%;
+  animation: aviso-fondo 14s ease-in-out infinite;
+}
+@keyframes aviso-fondo { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+/* Luz que cruza la barra cada pocos segundos */
+.aviso-brillo { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, var(--av-luz) 50%, transparent 65%);
+  transform: translateX(-120%); animation: aviso-brillo 6s cubic-bezier(.4,0,.2,1) infinite 1.2s; }
+@keyframes aviso-brillo { 0% { transform: translateX(-120%); } 38%, 100% { transform: translateX(120%); } }
+
+/* Chispas que suben (muy sutiles) */
+.aviso-chispa { position: absolute; z-index: -1; width: 5px; height: 5px; border-radius: 9999px; background: var(--av-luz); opacity: 0; pointer-events: none; animation: aviso-chispa 4.5s ease-in-out infinite; }
+.aviso-chispa-1 { left: 8%; bottom: -4px; }
+.aviso-chispa-2 { left: 47%; bottom: -4px; animation-delay: 1.6s; width: 4px; height: 4px; }
+.aviso-chispa-3 { left: 86%; bottom: -4px; animation-delay: 3s; }
+@keyframes aviso-chispa { 0% { transform: translateY(0) scale(.6); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-34px) scale(1.1); opacity: 0; } }
+
+/* Ícono con megáfono que se mueve y onda que late */
+.aviso-icono { position: relative; display: grid; place-items: center; flex-shrink: 0; width: 1.6rem; height: 1.6rem; border-radius: 9999px; background: var(--av-oscuro); color: var(--av-claro); box-shadow: 0 4px 12px -4px rgba(10,47,92,.55); }
+.aviso-icono svg { animation: aviso-megafono 3.2s ease-in-out infinite; transform-origin: 30% 60%; }
+.aviso-icono::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--av-oscuro); animation: aviso-onda 2.2s ease-out infinite; }
+@keyframes aviso-megafono { 0%, 70%, 100% { transform: rotate(0); } 74% { transform: rotate(-16deg) scale(1.12); } 78% { transform: rotate(12deg) scale(1.12); } 82% { transform: rotate(-8deg); } 86% { transform: rotate(4deg); } }
+@keyframes aviso-onda { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(1.9); opacity: 0; } }
+
+/* Mensajes apilados en la misma celda: la barra no salta de alto al cambiar */
+.aviso-pila { display: grid; }
+.aviso-msg { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; opacity: 0; transform: translateY(70%); filter: blur(3px); pointer-events: none;
+  transition: opacity .45s ease, transform .55s cubic-bezier(.2,.8,.2,1), filter .45s ease; }
+.aviso-msg-activo { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+.aviso-msg:not(.aviso-msg-activo) { transform: translateY(-70%); }
+.aviso-msg-activo ~ .aviso-msg:not(.aviso-msg-activo) { transform: translateY(70%); }
+
+.aviso-etiqueta { display: inline-flex; align-items: center; gap: .3rem; border-radius: 9999px; padding: .1rem .55rem; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; line-height: 1.5;
+  background: var(--av-oscuro); color: var(--av-claro); animation: aviso-etiqueta 2.4s ease-in-out infinite; }
+.aviso-etiqueta::before { content: ""; width: 6px; height: 6px; border-radius: 9999px; background: currentColor; animation: aviso-parpadeo 1.2s steps(2, jump-none) infinite; }
+@keyframes aviso-etiqueta { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes aviso-parpadeo { 50% { opacity: .25; } }
+
+.aviso-boton { flex-shrink: 0; display: inline-flex; align-items: center; gap: .3rem; border-radius: 9999px; padding: .2rem .7rem; font-size: 12px; font-weight: 800; white-space: nowrap;
+  background: var(--av-oscuro); color: var(--av-claro); box-shadow: 0 6px 16px -8px rgba(10,47,92,.8); transition: transform .2s ease, box-shadow .2s ease, filter .2s ease; }
+.aviso-boton:hover { transform: translateY(-1px) scale(1.04); filter: brightness(1.12); box-shadow: 0 10px 20px -8px rgba(10,47,92,.9); }
+.aviso-boton:focus-visible { outline: 2px solid var(--av-oscuro); outline-offset: 2px; }
+.aviso-flecha { animation: aviso-flecha 1.4s ease-in-out infinite; }
+@keyframes aviso-flecha { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+
+/* Puntos con barra de tiempo */
+.aviso-punto { position: relative; overflow: hidden; width: 6px; height: 6px; border-radius: 9999px; background: color-mix(in srgb, var(--av-texto) 30%, transparent); transition: width .3s ease, background .3s ease; }
+.aviso-punto-activo { width: 22px; background: color-mix(in srgb, var(--av-texto) 25%, transparent); }
+.aviso-punto-carga { position: absolute; inset: 0; transform-origin: left; background: var(--av-oscuro); animation: aviso-carga linear forwards; }
+.aviso-azul .aviso-punto-carga { background: #ffd84d; }
+@keyframes aviso-carga { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.aviso-cerrar { display: grid; place-items: center; flex-shrink: 0; width: 1.5rem; height: 1.5rem; border-radius: 9999px; opacity: .65; transition: opacity .2s, background .2s; }
+.aviso-cerrar:hover { opacity: 1; background: color-mix(in srgb, var(--av-texto) 12%, transparent); }
+.aviso-cerrar:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; opacity: 1; }
+
+@media (max-width: 639px) {
+  .aviso-boton { padding: .2rem .55rem; font-size: 11.5px; }
+  .aviso-etiqueta { padding: 0 .45rem; font-size: 9px; letter-spacing: .1em; }
+  .aviso-icono { width: 1.45rem; height: 1.45rem; }
+}
+
+/* Entrada al cargar */
+.aviso-entra { animation: aviso-entra .6s cubic-bezier(.2,.8,.2,1) both, aviso-fondo 14s ease-in-out infinite; }
+@keyframes aviso-entra { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso-barra, .aviso-brillo, .aviso-chispa, .aviso-icono svg, .aviso-icono::after, .aviso-etiqueta, .aviso-etiqueta::before, .aviso-flecha, .aviso-punto-carga { animation: none !important; }
+  .aviso-brillo, .aviso-chispa, .aviso-icono::after { display: none; }
+  .aviso-msg { transition: opacity .2s ease; transform: none !important; filter: none; }
+}

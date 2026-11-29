@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { ExternalLink, Save } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Interruptor, Tarjeta, campo, haceDesde, rotulo } from "@/components/admin/comun";
+import { BarraAviso } from "@/components/site/AvisoGlobal";
 import { usePanel } from "@/components/admin/Inicio";
-import { CONTROLES, useControles, useGuardarControl, type ClaveControl } from "@/lib/controles";
+import { CONTROLES, MAX_MENSAJES_AVISO, useControles, useGuardarControl, type ClaveControl, type MensajeAviso } from "@/lib/controles";
 import { MAX_TARJETAS, elegirPortada, esAliada, portadaPorDefecto, useGuardarPortada, usePortada, type ConfigPortada, type Motivo } from "@/lib/portada";
 import { useVacantes } from "@/lib/vacantes";
 
@@ -58,31 +59,77 @@ function FilaInterruptor({ clave, titulo, ayuda, extra }: { clave: ClaveControl;
   );
 }
 
+const mensajeVacio: MensajeAviso = { texto: "", etiqueta: "", enlace: "", boton: "" };
+const ETIQUETAS = ["NUEVO", "OFERTA", "GRATIS", "HOY", "ÚLTIMOS DÍAS", "IMPORTANTE"];
+
 function AvisoSitio() {
   const { aviso } = useControles();
   const guardar = useGuardarControl();
-  const [texto, setTexto] = useState("");
-  const [tipo, setTipo] = useState<"info" | "alerta">("info");
+  const [mensajes, setMensajes] = useState<MensajeAviso[]>([{ ...mensajeVacio }]);
+  const [tipo, setTipo] = useState<"info" | "alerta">("alerta");
   const [visible, setVisible] = useState(false);
   const [hasta, setHasta] = useState("");
   const [listo, setListo] = useState(false);
-  useEffect(() => { if (!listo) { setTexto(aviso.texto); setTipo(aviso.tipo); setVisible(aviso.visible); setHasta(aviso.hasta); if (aviso.texto || aviso.visible) setListo(true); } }, [aviso, listo]);
+  useEffect(() => {
+    if (!listo && (aviso.mensajes.length || aviso.visible)) {
+      setMensajes(aviso.mensajes.length ? aviso.mensajes.map((m) => ({ ...m })) : [{ ...mensajeVacio }]);
+      setTipo(aviso.tipo); setVisible(aviso.visible); setHasta(aviso.hasta); setListo(true);
+    }
+  }, [aviso, listo]);
+
+  const cambiar = (n: number, campoM: keyof MensajeAviso, valor: string) => setMensajes((ms) => ms.map((m, k) => (k === n ? { ...m, [campoM]: valor } : m)));
+  const mover = (n: number, d: -1 | 1) => setMensajes((ms) => { const c = [...ms]; const k = n + d; if (k < 0 || k >= c.length) return ms; [c[n], c[k]] = [c[k], c[n]]; return c; });
+  const llenos = mensajes.filter((m) => m.texto.trim().length >= 3).map((m) => ({ texto: m.texto.trim().slice(0, 200), etiqueta: m.etiqueta.trim().slice(0, 14), enlace: m.enlace.trim().slice(0, 300), boton: m.boton.trim().slice(0, 24) }));
 
   const aplicar = async (mostrar: boolean) => {
-    if (mostrar && texto.trim().length < 3) return void toast.error("Escribe el mensaje del aviso.");
-    const r = await Promise.all([guardar("aviso_texto", texto.trim().slice(0, 200)), guardar("aviso_tipo", tipo), guardar("aviso_hasta", hasta), guardar("ctl_aviso", mostrar ? "on" : "off")]);
+    if (mostrar && !llenos.length) return void toast.error("Escribe al menos un mensaje.");
+    const malo = llenos.find((m) => m.enlace && !/^(\/|https?:\/\/)/i.test(m.enlace));
+    if (mostrar && malo) return void toast.error(`El enlace «${malo.enlace}» debe empezar con / (página del sitio) o con https://`);
+    const r = await Promise.all([
+      guardar("aviso_mensajes", JSON.stringify(llenos)),
+      guardar("aviso_texto", llenos[0]?.texto ?? ""),
+      guardar("aviso_tipo", tipo),
+      guardar("aviso_hasta", hasta),
+      guardar("ctl_aviso", mostrar ? "on" : "off"),
+    ]);
     if (r.every(Boolean)) { setVisible(mostrar); toast.success(mostrar ? "Aviso publicado en todo el sitio" : "Aviso quitado"); } else toast.error("No se pudo guardar el aviso");
   };
 
   return (
-    <Tarjeta titulo="Aviso para todo el sitio" ayuda="Una barra arriba de todas las páginas. Úsala para mantenimiento, ofertas o novedades.">
-      <label className="block"><span className={rotulo}>Mensaje (máximo 200 letras)</span><input className={campo} maxLength={200} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Ej. Oferta de lanzamiento en Impulso hasta el 30 de noviembre" /></label>
-      <label className="mt-3 block sm:w-60"><span className={rotulo}>Estilo</span><select className={campo} value={tipo} onChange={(e) => setTipo(e.target.value as "info" | "alerta")}><option value="info">Informativo (azul)</option><option value="alerta">Importante (amarillo)</option></select></label>
-      <label className="mt-3 block sm:w-60"><span className={rotulo}>Se quita solo el (opcional)</span><input type="date" className={campo} value={hasta} onChange={(e) => setHasta(e.target.value)} /></label>
+    <Tarjeta titulo="Aviso para todo el sitio" ayuda="La barra de arriba de todas las páginas. Pon hasta 5 mensajes: rotan solos cada 5 segundos (se detienen si pasan el cursor). Úsala para promociones, novedades o mantenimiento.">
+      <div className="space-y-3">
+        {mensajes.map((m, n) => (
+          <div key={n} className="rounded-xl border border-border bg-muted/30 p-3">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Mensaje {n + 1}</p>
+              <div className="flex items-center gap-1">
+                <Button size="sm" variant="ghost" disabled={n === 0} onClick={() => mover(n, -1)} aria-label="Subir"><ArrowUp /></Button>
+                <Button size="sm" variant="ghost" disabled={n === mensajes.length - 1} onClick={() => mover(n, 1)} aria-label="Bajar"><ArrowDown /></Button>
+                {mensajes.length > 1 && <Button size="sm" variant="ghost" onClick={() => setMensajes((ms) => ms.filter((_, k) => k !== n))} aria-label="Quitar mensaje"><Trash2 /></Button>}
+              </div>
+            </div>
+            <label className="block"><span className={rotulo}>Texto (máximo 200 letras)</span><input className={campo} maxLength={200} value={m.texto} onChange={(e) => cambiar(n, "texto", e.target.value)} placeholder="Ej. Publica tu vacante gratis y llega a miles de candidatos" /></label>
+            <div className="mt-2 grid gap-2 sm:grid-cols-3">
+              <label className="block"><span className={rotulo}>Etiqueta (opcional)</span><input className={campo} maxLength={14} list="etiquetas-aviso" value={m.etiqueta} onChange={(e) => cambiar(n, "etiqueta", e.target.value.toUpperCase())} placeholder="NUEVO" /></label>
+              <label className="block"><span className={rotulo}>Enlace del botón (opcional)</span><input className={campo} maxLength={300} value={m.enlace} onChange={(e) => cambiar(n, "enlace", e.target.value)} placeholder="/empresas o https://…" /></label>
+              <label className="block"><span className={rotulo}>Texto del botón</span><input className={campo} maxLength={24} value={m.boton} onChange={(e) => cambiar(n, "boton", e.target.value)} placeholder="Ver más" disabled={!m.enlace.trim()} /></label>
+            </div>
+          </div>
+        ))}
+        <datalist id="etiquetas-aviso">{ETIQUETAS.map((e) => <option key={e} value={e} />)}</datalist>
+        {mensajes.length < MAX_MENSAJES_AVISO && <Button variant="outline" size="sm" onClick={() => setMensajes((ms) => [...ms, { ...mensajeVacio }])}><Plus /> Agregar otro mensaje</Button>}
+      </div>
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <label className="block"><span className={rotulo}>Estilo</span><select className={campo} value={tipo} onChange={(e) => setTipo(e.target.value as "info" | "alerta")}><option value="alerta">Amarillo (llama la atención)</option><option value="info">Azul (informativo)</option></select></label>
+        <label className="block"><span className={rotulo}>Se quita solo el (opcional)</span><input type="date" className={campo} value={hasta} onChange={(e) => setHasta(e.target.value)} /></label>
+      </div>
       {hasta && <p className="mt-1 text-xs text-muted-foreground">Deja de verse al terminar ese día. Bórralo si quieres que se quede hasta que lo quites tú.</p>}
-      {texto.trim() && (
-        <div className="mt-4 overflow-hidden rounded-xl border border-border">
-          <p className={`px-4 py-2 text-center text-sm font-semibold ${tipo === "alerta" ? "bg-[#ffd84d] text-[#4a3000]" : "bg-primary text-primary-foreground"}`}>{texto}</p>
+
+      {llenos.length > 0 && (
+        <div className="mt-4">
+          <p className={rotulo}>Así se ve (en vivo)</p>
+          <div className="overflow-hidden rounded-xl border border-border"><BarraAviso mensajes={llenos} tipo={tipo} vistaPrevia /></div>
         </div>
       )}
       <div className="mt-4 flex flex-wrap items-center gap-2">

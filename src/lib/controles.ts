@@ -14,14 +14,35 @@ export const CONTROLES = [
 
 export type ClaveControl = (typeof CONTROLES)[number]["clave"];
 
+/** Un mensaje del aviso de arriba. Pueden ser varios: rotan solos. */
+export type MensajeAviso = { texto: string; etiqueta: string; enlace: string; boton: string };
+
 export type Controles = {
   activos: Record<ClaveControl, boolean>;
-  aviso: { visible: boolean; texto: string; tipo: "info" | "alerta"; hasta: string };
+  aviso: { visible: boolean; texto: string; tipo: "info" | "alerta"; hasta: string; mensajes: MensajeAviso[] };
 };
+
+export const MAX_MENSAJES_AVISO = 5;
+
+/** Lee «aviso_mensajes» (JSON). Si no existe, usa el texto de siempre («aviso_texto»). */
+function leerMensajes(json: string | undefined, textoViejo: string): MensajeAviso[] {
+  const limpiar = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+  try {
+    const arr = JSON.parse(json ?? "[]") as unknown;
+    if (Array.isArray(arr)) {
+      const ms = arr
+        .map((x) => { const o = (x ?? {}) as Record<string, unknown>; return { texto: limpiar(o.texto, 200), etiqueta: limpiar(o.etiqueta, 14), enlace: limpiar(o.enlace, 300), boton: limpiar(o.boton, 24) }; })
+        .filter((m) => m.texto.length > 0)
+        .slice(0, MAX_MENSAJES_AVISO);
+      if (ms.length) return ms;
+    }
+  } catch { /* JSON dañado: se usa el texto de siempre */ }
+  return textoViejo ? [{ texto: textoViejo, etiqueta: "", enlace: "", boton: "" }] : [];
+}
 
 const porDefecto: Controles = {
   activos: { ctl_empresas: true, ctl_pedidos: true, ctl_avisos_pedidos: true, ctl_redes: true, ctl_renovar: true, ctl_hojas: true },
-  aviso: { visible: false, texto: "", tipo: "info", hasta: "" },
+  aviso: { visible: false, texto: "", tipo: "info", hasta: "", mensajes: [] },
 };
 
 async function leer(): Promise<Controles> {
@@ -33,7 +54,8 @@ async function leer(): Promise<Controles> {
   // «aviso_hasta» (AAAA-MM-DD, opcional): el aviso se quita solo al terminar ese día (hora de RD).
   const hasta = (m.get("aviso_hasta") ?? "").trim();
   const vencido = /^\d{4}-\d{2}-\d{2}$/.test(hasta) && Date.now() > new Date(`${hasta}T23:59:59-04:00`).getTime();
-  return { activos, aviso: { visible: m.get("ctl_aviso") === "on" && texto.length > 0 && !vencido, texto, tipo: m.get("aviso_tipo") === "alerta" ? "alerta" : "info", hasta } };
+  const mensajes = leerMensajes(m.get("aviso_mensajes"), texto);
+  return { activos, aviso: { visible: m.get("ctl_aviso") === "on" && mensajes.length > 0 && !vencido, texto, tipo: m.get("aviso_tipo") === "alerta" ? "alerta" : "info", hasta, mensajes } };
 }
 
 export function useControles() {
