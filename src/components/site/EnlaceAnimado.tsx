@@ -16,6 +16,7 @@ export function EnlaceAnimado({ children, ondas = false, className, video, credi
   // Video de fondo. iPhone y Android solo reproducen solos los videos silenciados (atributo «muted» real)
   // y con playsInline. React no escribe «muted» en el HTML, por eso se pone a mano antes de cargar.
   // En celular se usa la versión liviana (960 px). Se pausa fuera de la vista y con «reducir movimiento».
+  // Mientras el video llega (o si no se baja), se ve una foto fija del mismo apretón de manos (27 KB).
   useEffect(() => {
     const v = refVideo.current;
     if (!v || !video) return;
@@ -70,7 +71,7 @@ export function EnlaceAnimado({ children, ondas = false, className, video, credi
   return (
     <section ref={ref} aria-label="Enlace Laboral: conectamos talento con oportunidades" className={cn("enl-anim relative isolate overflow-hidden text-white", className)} style={{ "--p": 0 } as React.CSSProperties}>
       {/* Fondo: colores de Enlace mezclados (azul profundo, azul eléctrico, verde y un toque rosado) */}
-      {video && <video ref={refVideo} aria-hidden="true" muted autoPlay loop playsInline preload="none" className="absolute inset-0 -z-30 size-full object-cover object-[50%_65%]" />}
+      {video && <video ref={refVideo} aria-hidden="true" muted autoPlay loop playsInline preload="none" poster={video.replace(/-\d+\.mp4$/, "-960.jpg")} className="absolute inset-0 -z-30 size-full object-cover object-[50%_65%]" />}
       <div aria-hidden="true" className={cn("enl-fondo absolute inset-0 -z-20", video && "opacity-[0.5] mix-blend-multiply")} />
       {video && <div aria-hidden="true" className="absolute inset-0 -z-20 bg-[linear-gradient(180deg,rgb(10_47_92/0.45)_0%,rgb(10_47_92/0.15)_45%,rgb(10_47_92/0.5)_100%)]" />}
       <div aria-hidden="true" className="enl-mancha absolute -left-24 top-1/4 -z-10 size-[28rem] rounded-full bg-[#7ee2a8]/35 blur-3xl" />
