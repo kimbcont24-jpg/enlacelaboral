@@ -12,17 +12,40 @@ import { Hero } from "@/components/site/Hero";
 import { FeriasConectadas } from "@/components/site/FeriasConectadas";
 import { consejosPortada } from "@/lib/guias";
 import { EmpleoParaTodosBanda } from "@/components/site/EmpleoParaTodosBanda";
-import { EmpresasClarasBanda } from "@/components/site/EmpresasClarasBanda";
+import { EmpresasClarasBanda, useHayRanking } from "@/components/site/EmpresasClarasBanda";
 import { EnlaceAnimado } from "@/components/site/EnlaceAnimado";
 import { RegaliaBanda } from "@/components/site/RegaliaBanda";
 import { filtrarJobs, filtrosVacios, type Filtros } from "@/components/site/Filtros";
 import { useContenido } from "@/lib/contenido";
-import { esDeLinkedIn, useVacantes } from "@/lib/vacantes";
+import { esDeLinkedIn, rowToVacante, SELECT, useVacantes, type Vacante, type VacanteRow } from "@/lib/vacantes";
+import { supabase } from "@/integrations/supabase/client";
 import { PulsoHoy } from "@/components/site/PulsoHoy";
 import { Capitulo, Ola } from "@/components/site/Capitulo";
 import { useAfinidades } from "@/lib/afinidad";
 
+/**
+ * Las 6 vacantes más recientes ya vienen en el HTML que entrega el servidor (así Google y quien abre con
+ * internet lento las ven de una). Solo en el servidor y con espera máxima de 1.5 s: si la base tarda,
+ * la portada sale igual con las tarjetas de carga de siempre. Al navegar dentro del sitio no se espera nada.
+ */
+// Copia en memoria por 5 minutos: así no se le pregunta a la base en cada visita (gasta créditos).
+let memo: { t: number; l: Vacante[] } | null = null;
+async function recientesServidor(): Promise<Vacante[]> {
+  if (typeof window !== "undefined") return [];
+  if (memo && Date.now() - memo.t < 5 * 60_000) return memo.l;
+  const consulta = supabase.from("vacantes").select(SELECT).eq("estado", "publicada").order("created_at", { ascending: false }).limit(15);
+  const limite = new Promise<null>((ok) => setTimeout(() => ok(null), 1500));
+  try {
+    const r = await Promise.race([consulta, limite]);
+    if (!r || r.error || !r.data) return [];
+    const l = (r.data as unknown as VacanteRow[]).map(rowToVacante).filter((j) => !esDeLinkedIn(j)).slice(0, 6);
+    if (l.length) memo = { t: Date.now(), l };
+    return l;
+  } catch { return []; }
+}
+
 export const Route = createFileRoute("/")({
+  loader: async () => ({ iniciales: await recientesServidor() }),
   head: () => ({
     meta: [
       { title: "Empleos en República Dominicana | Enlace Laboral RD" },
@@ -50,7 +73,10 @@ const TEMA_GUIA: Record<string, { I: typeof FileText; c: string }> = {
 function Home() {
   const navigate = useNavigate();
   const t = useContenido();
-  const { jobs, cargando } = useVacantes();
+  const { jobs, cargando: cargandoLista } = useVacantes();
+  const { iniciales } = Route.useLoaderData();
+  // Mientras llega la lista completa, se muestran las que ya trajo el servidor (si las hay).
+  const cargando = cargandoLista && iniciales.length === 0;
   const [puesto, setPuesto] = useState("");
   const [provincia, setProvincia] = useState(TODAS);
   const [filtros, setFiltros] = useState<Filtros>(filtrosVacios);
@@ -60,7 +86,9 @@ function Home() {
   const mias = useMemo(() => [...afin.values()].sort((a, b) => b.puntos - a.puntos || b.job.creado.localeCompare(a.job.creado)).map((r) => r.job), [afin]);
   const personal = mias.length >= 3;
   // En la portada solo salen vacantes propias de Enlace; las de LinkedIn quedan en /vacantes, identificadas.
-  const recientes = (personal ? mias : resultados).filter((j) => !esDeLinkedIn(j)).slice(0, 6);
+  const recientes = cargandoLista ? iniciales : (personal ? mias : resultados).filter((j) => !esDeLinkedIn(j)).slice(0, 6);
+  // Numeración seguida: si el ranking (05) no sale, las secciones siguientes suben un número (antes quedaba 04 → 06).
+  const r = useHayRanking() ? 1 : 0;
   const nombre = perfil?.nombre.trim().split(/\s+/)[0] ?? "";
 
   const buscar = () =>
@@ -188,18 +216,18 @@ function Home() {
         <Ola lado="arriba" />
         <EmpresasClarasBanda enBloque />
         <RegaliaBanda />
-        <FeriasConectadas />
+        <FeriasConectadas n={5 + r} />
         <Ola lado="abajo" />
       </div>
 
       {/* 7 · Quedarse conectado */}
-      <div className="pt-12 sm:pt-16"><RecibeVacantes /></div>
+      <div className="pt-12 sm:pt-16"><RecibeVacantes n={6 + r} /></div>
 
       <section className="cv-auto bg-surface py-14 sm:py-16">
         <div className="mx-auto max-w-[75rem] px-4 sm:px-6">
           <div className="flex items-end justify-between gap-3">
             <div>
-              <Capitulo n={8}>Guías</Capitulo>
+              <Capitulo n={7 + r}>Guías</Capitulo>
               <h2 className="titulo-seccion mt-3">Consejos para tu búsqueda</h2>
             </div>
             <Link to="/recursos" className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary">Ver todos <ArrowRight className="size-4" aria-hidden="true" /></Link>

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 export function Capitulo({ n, children, oscuro, className }: { n?: number; children: React.ReactNode; oscuro?: boolean; className?: string }) {
   return (
     <p className={cn("capitulo", oscuro && "capitulo-oscuro", className)}>
-      {n !== undefined && <><span className="capitulo-n">{String(n).padStart(2, "0")}</span>
+      {n !== undefined && <><span aria-hidden="true" className="capitulo-n">{String(n).padStart(2, "0")}</span>
       <span aria-hidden="true" className="capitulo-linea" /></>}
       {children}
     </p>

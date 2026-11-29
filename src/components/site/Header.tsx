@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, type LinkProps } from "@tanstack/react-router";
 
 import { AvisoGlobal } from "@/components/site/AvisoGlobal";
 import { Logo } from "@/components/site/Logo";
@@ -20,17 +20,19 @@ const nav = [
   { to: "/empresas-contratando", label: "Empresas" },
   { to: "/alianzas", label: "Alianzas" },
   { to: "/jornadas", label: "Ferias de empleo", corto: "Ferias" },
-  { to: "/empresas-claras", label: "Empresas que publican claro" },
-  { to: "/salarios", label: "Salarios" },
-  { to: "/empleo-para-todos", label: "Empleo para todos" },
-  { to: "/descubrir", label: "Descubrir" },
-  { to: "/explorar", label: "Mapa del empleo" },
-  { to: "/blog", label: "Blog" },
-  { to: "/recursos", label: "Consejos" },
-  { to: "/insignias", label: "Insignias" },
+  // «Más», en tres grupos para escanear de un vistazo (29 nov 2026): Busca · Calcula · Aprende.
+  { to: "/descubrir", label: "Descubrir deslizando", grupo: "Busca" },
+  { to: "/explorar", label: "Mapa del empleo", grupo: "Busca" },
+  { to: "/empleo-para-todos", label: "Empleo para todos", grupo: "Busca" },
+  { to: "/empresas-claras", label: "Empresas que publican claro", grupo: "Busca" },
+  { to: "/salarios", label: "Salarios", grupo: "Calcula" },
+  { to: "/herramientas", label: "Calculadoras y herramientas", grupo: "Calcula" },
+  { to: "/recursos", label: "Consejos", grupo: "Aprende" },
+  { to: "/blog", label: "Blog", grupo: "Aprende" },
+  { to: "/insignias", label: "Insignias", grupo: "Aprende" },
   // { to: "/impulso", label: "Impulso" }, // oculto temporalmente — no cobrar por ahora
-  { to: "/herramientas", label: "Herramientas" },
-];
+] as { to: NonNullable<LinkProps["to"]>; label: string; corto?: string; grupo?: "Busca" | "Calcula" | "Aprende" }[];
+const GRUPOS = ["Busca", "Calcula", "Aprende"] as const;
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -115,8 +117,13 @@ export function Header() {
         ))}
         <details className="group relative">
           <summary className="flex cursor-pointer list-none items-center gap-1 rounded-full px-2.5 py-2 transition-colors hover:bg-secondary hover:text-primary [&::-webkit-details-marker]:hidden">Más <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" /></summary>
-          <div className="absolute right-0 top-full z-50 mt-2 w-52 overflow-hidden rounded-2xl border border-border bg-surface py-1.5 shadow-xl">
-            {nav.filter((item) => !PRINCIPALES.includes(item.to)).map((item) => <Link key={item.to} to={item.to} onClick={(e) => (e.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open")} className="block px-4 py-2.5 hover:bg-secondary hover:text-primary" activeProps={{ className: "text-primary" }}>{item.label}</Link>)}
+          <div className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-border bg-surface py-1.5 shadow-xl">
+            {GRUPOS.map((g, i) => (
+              <div key={g} className={i ? "mt-1 border-t border-border pt-1" : ""}>
+                <p className="px-4 pb-0.5 pt-2 text-[10px] font-extrabold uppercase tracking-[.14em] text-muted-foreground">{g}</p>
+                {nav.filter((item) => item.grupo === g).map((item) => <Link key={item.to} to={item.to} onClick={(e) => (e.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open")} className="block px-4 py-2 hover:bg-secondary hover:text-primary" activeProps={{ className: "text-primary" }}>{item.label}</Link>)}
+              </div>
+            ))}
           </div>
         </details>
         <Link to="/guardadas" aria-label="Mi búsqueda: guardadas y aplicaciones" title="Mi búsqueda" className="relative ml-1 grid size-10 place-items-center rounded-full transition-colors hover:bg-secondary hover:text-primary" activeProps={{ className: "bg-secondary text-primary" }}><Bookmark className="size-[18px]" aria-hidden="true" />{ids.length > 0 && <span className="absolute -right-0.5 -top-0.5 rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">{ids.length}</span>}</Link>
@@ -148,7 +155,7 @@ export function Header() {
           <div id="menu-movil" className="menu-baja absolute inset-x-0 top-full z-50 border-b border-border bg-surface px-4 pb-5 pt-2 shadow-xl sm:px-6 lg:hidden">
             <Link to="/guardadas" onClick={() => setMenu(false)} className="mb-2 flex items-center gap-3 rounded-xl bg-secondary px-4 py-3 font-bold text-primary"><Bookmark className="size-4" /> Mi búsqueda <span className="ml-auto text-xs font-semibold text-muted-foreground">guardadas y aplicaciones</span></Link>
             <ul className="grid grid-cols-2 gap-1.5">
-              {nav.map((item) => (
+              {nav.filter((item) => !item.grupo).map((item) => (
                 <li key={item.to}>{item.to === "/vacantes" ? (
                   <Link to={item.to} onClick={() => setMenu(false)} className="flex items-center gap-2 rounded-xl bg-[#1d6ff2]/10 px-4 py-3 text-[15px] font-bold text-[#1557c4] ring-1 ring-[#1d6ff2]/30" activeProps={{ className: "!bg-[#1d6ff2] !text-white" }}><Search className="size-4" aria-hidden="true" /> {item.label}{total ? <span className="ml-auto text-xs font-bold tabular-nums opacity-80">{total.toLocaleString("es-DO")}</span> : null}</Link>
                 ) : (
@@ -156,6 +163,14 @@ export function Header() {
                 )}</li>
               ))}
             </ul>
+            {GRUPOS.map((g) => (
+              <div key={g} className="mt-3">
+                <p className="px-1 text-[10px] font-extrabold uppercase tracking-[.14em] text-muted-foreground">{g}</p>
+                <ul className="mt-1 grid grid-cols-2 gap-1">
+                  {nav.filter((item) => item.grupo === g).map((item) => <li key={item.to}><Link to={item.to} onClick={() => setMenu(false)} className="block rounded-xl px-4 py-2.5 text-[14px] font-semibold hover:bg-secondary" activeProps={{ className: "bg-secondary text-primary" }}>{item.label}</Link></li>)}
+                </ul>
+              </div>
+            ))}
             <div className="mt-3 grid gap-2">
               {cuenta ? <Link to={cuenta.to} onClick={() => setMenu(false)} className="grid h-12 place-items-center rounded-xl bg-foreground font-bold text-background">{cuenta.t}</Link>
                 : <Link to="/empresas" onClick={() => setMenu(false)} className="btn-aplicar grid h-12 place-items-center rounded-xl">Publicar vacante gratis</Link>}

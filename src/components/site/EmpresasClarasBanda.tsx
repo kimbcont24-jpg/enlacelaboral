@@ -16,6 +16,12 @@ const MES = new Intl.DateTimeFormat("es-DO", { month: "long", timeZone: "America
  * Psicología: reconocimiento público + comparación social. La empresa ve a sus pares con sello y sabe qué le falta (casi siempre, el sueldo).
  * Si los datos no han llegado o hay menos de 3 empresas con sello, no se muestra (nunca cifras en cero).
  */
+/** ¿Sale el ranking? (3 o más empresas con sello). La portada lo usa para numerar seguido sus secciones. */
+export function useHayRanking(): boolean {
+  const { jobs } = useVacantes();
+  return useMemo(() => rankingEmpresas(jobs).filter((f) => f.sello).length >= 3, [jobs]);
+}
+
 // «enBloque»: en la portada va dentro del bloque azul con olas y no lleva fondo propio.
 // Fuera de ese bloque (p. ej. /empresas) lleva su propio azul: sin él, las letras blancas quedaban sobre fondo claro.
 export function EmpresasClarasBanda({ variante = "completa", enBloque = false }: { variante?: "completa" | "compacta"; enBloque?: boolean }) {

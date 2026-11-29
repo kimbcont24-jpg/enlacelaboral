@@ -8,7 +8,7 @@ import { EspacioMarca } from "@/components/site/EspacioMarca";
 import { Consentimiento } from "@/components/site/Consentimiento";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, CheckCircle2, ChevronDown, Copy, ExternalLink, FileText, Loader2, Mail, MessageCircle, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, CalendarPlus, CheckCircle2, ChevronDown, Copy, ExternalLink, FileText, Loader2, Mail, MessageCircle, ShieldCheck, X } from "lucide-react";
 
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { ContactoDirecto } from "@/components/site/ContactoDirecto";
@@ -315,6 +315,27 @@ function SinCv() {
   return <p className="text-sm text-muted-foreground">¿No tienes CV? <Link to="/cv" className="font-semibold text-primary underline">Hazlo gratis en 5 minutos</Link> y la próxima vez se incluye solo.</p>;
 }
 
+/**
+ * Refuerzo después de aplicar. Buscar empleo desgasta: reconocer el esfuerzo (sin cifras inventadas)
+ * y decir qué pasa después quita la incertidumbre del «¿y ahora qué?».
+ * El recordatorio va al calendario del celular para que no dependa de acordarse.
+ */
+function Refuerzo({ job }: { job: Vacante }) {
+  const { lista } = usePostulaciones();
+  const semana = lista.filter((p) => Date.now() - new Date(p.fecha).getTime() < 7 * 864e5).length;
+  const dia = new Date(Date.now() + 5 * 864e5);
+  const f = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, "");
+  const fin = new Date(dia.getTime() + 864e5);
+  const cal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Seguimiento: ${job.titulo}`)}&dates=${f(dia)}/${f(fin)}&details=${encodeURIComponent(`Si no te han respondido, escribe un mensaje corto de seguimiento. Lo tienes listo en ${typeof window !== "undefined" ? window.location.origin : "https://enlacelaboralrd.com"}/guardadas?ver=postulaciones`)}`;
+  return (
+    <div className="mt-4 rounded-xl bg-surface/80 px-4 py-3 text-left text-sm">
+      <p className="font-bold text-foreground">{semana >= 2 ? `Ya diste el paso. Esta semana llevas ${semana} postulaciones, y cada una cuenta.` : "Ya diste el paso, y eso es lo más difícil."}</p>
+      <p className="mt-1 text-muted-foreground">Las empresas suelen tardar unos días en responder. Si en 5 días no sabes nada, en <span className="font-semibold text-foreground">Mi búsqueda</span> te tenemos listo un mensaje de seguimiento.</p>
+      <a href={cal} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline"><CalendarPlus className="size-4" aria-hidden="true" /> Recuérdamelo en 5 días</a>
+    </div>
+  );
+}
+
 /** Pantalla final: confirma, y deja a un toque la siguiente vacante. */
 function Enviado({ job, via, entrega, parecidas, onClose, onAplicar, enlace, correo }: { job: Vacante; via: string; entrega: Entrega; parecidas: Vacante[]; onClose: () => void; onAplicar: (j: Vacante) => void; enlace: { href: string; label: string } | null; correo: string }) {
   const porEnlace = (via === "formulario" || via === "correo") && job.fuente === "Publicada por la empresa";
@@ -332,6 +353,7 @@ function Enviado({ job, via, entrega, parecidas, onClose, onAplicar, enlace, cor
           {via === "correo" && entrega === "guardada" && "Guardamos tus datos. Para asegurar que le lleguen, envíalos también por correo con un toque. "}
           Quedó anotada en <Link to="/guardadas" search={{ ver: "postulaciones" }} onClick={onClose} className="font-semibold text-primary underline">Mi búsqueda</Link>.
         </p>
+        <Refuerzo job={job} />
         {externo && enlace && <a href={enlace.href} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-xs font-semibold text-primary hover:underline">¿No se abrió? Toca aquí</a>}
         {via === "correo" && entrega === "guardada" && enlace && <a href={enlace.href} target="_blank" rel="noopener noreferrer" className="btn-aplicar mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl text-base"><Mail className="size-5" aria-hidden="true" /> Enviar también por correo</a>}
         {porEnlace && correo && <p className="mt-3 text-sm font-semibold text-[#1557c4]">Te avisamos a {correo} cuando la empresa decida.</p>}

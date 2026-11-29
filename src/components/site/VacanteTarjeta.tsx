@@ -9,6 +9,7 @@ import { diasRestantes, esNueva, venceTexto } from "@/lib/claridad";
 import { viaAplicar } from "@/lib/mensajes";
 import type { Vacante } from "@/lib/vacantes";
 import { nombreEmpresa } from "@/lib/presentar";
+import { ChipCercania } from "@/components/site/CercaDeTi";
 
 /** Tarjeta compacta para cuadrículas (portada). */
 export function VacanteTarjeta({ job }: { job: Vacante }) {
@@ -36,7 +37,7 @@ export function VacanteTarjeta({ job }: { job: Vacante }) {
       ) : (
         <p className="mt-4 text-sm font-semibold text-muted-foreground/80">Sueldo no indicado</p>
       )}
-      <p className="mt-2 flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-3.5 shrink-0" aria-hidden="true" /> {job.provincia}</p>
+      <p className="mt-2 flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-3.5 shrink-0" aria-hidden="true" /> {job.provincia}<ChipCercania job={job} className="ml-1" /></p>
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-bold text-primary">{etiqueta}</span>
         <ChipLinkedIn job={job} />

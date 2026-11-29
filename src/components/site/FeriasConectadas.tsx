@@ -19,7 +19,7 @@ const mes = (iso: string) => new Date(iso).toLocaleDateString("es-DO", { month: 
  * (un hilo de luz baja desde la banda), a la izquierda el país con faros donde hay ferias y,
  * a la derecha, la próxima feria destacada y las siguientes en una línea de tiempo.
  */
-export function FeriasConectadas() {
+export function FeriasConectadas({ n = 6 }: { n?: number }) {
   const { data } = useJornadas();
   const ferias = data ?? [];
   const [proxima, ...resto] = ferias;
@@ -45,7 +45,7 @@ export function FeriasConectadas() {
             {/* ---------- Izquierda: el país encendido ---------- */}
             <div className="flex flex-col">
               <div className="flex flex-wrap items-center gap-2">
-                <Capitulo n={6} oscuro>Ferias de empleo</Capitulo>
+                <Capitulo n={n} oscuro>Ferias de empleo</Capitulo>
                 {ferias.length > 0 && <span className="rounded-full bg-[#8ec1ff] px-2 py-px text-[10px] tracking-normal text-[#0a2f5c]">{ferias.length} {ferias.length === 1 ? "próxima" : "próximas"}</span>}
               </div>
               <h2 id="t-ferias" className="titulo-seccion mt-3">

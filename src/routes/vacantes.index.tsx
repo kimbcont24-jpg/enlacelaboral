@@ -1,4 +1,5 @@
 import { EspacioMarca } from "@/components/site/EspacioMarca";
+import { contarBusqueda } from "@/lib/busquedas";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
@@ -45,6 +46,8 @@ function Vacantes() {
   }, [search.area, search.provincia, search.modalidad, search.experiencia]);
   // Si la búsqueda cambia en la dirección (atrás/adelante, enlace de otra parte), la caja y los resultados la siguen.
   useEffect(() => { setQuery(search.q ?? ""); setPuesto(search.q ?? ""); }, [search.q]);
+  // «Lo más buscado esta semana» (portada): cuenta la búsqueda, sin guardar quién buscó.
+  useEffect(() => contarBusqueda(search.q), [search.q]);
 
   const { perfil, mapa: afin } = useAfinidades(jobs);
   const conPerfil = tienePerfil(perfil);

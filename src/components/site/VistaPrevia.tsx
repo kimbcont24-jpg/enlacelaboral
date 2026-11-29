@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { CercaDeTi, ChipCercania } from "@/components/site/CercaDeTi";
 import { ArrowUpRight, BadgeCheck, Briefcase, Check, Clock, Gift, GraduationCap, Info, MapPin, Monitor, Plus, ShieldCheck, Target } from "lucide-react";
 
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
@@ -36,7 +37,7 @@ export function FilaVacante({ job, activa, onElegir }: { job: Vacante; activa: b
           <span className="block truncate text-sm text-muted-foreground">{nombreEmpresa(job.empresa)}</span>
           {job.salarioMin > 0 && <span className="mt-1.5 block text-base font-extrabold tabular-nums text-success">{job.salario} <span className="text-xs font-semibold text-muted-foreground">al mes</span></span>}
           <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" /> {job.provincia}</span>
+            <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" /> {job.provincia}<ChipCercania job={job} className="ml-1" /></span>
             <span>{job.modalidad === "Remoto" ? "Desde casa" : job.modalidad}</span>
             <span>{job.publicado}</span>
           </span>
@@ -69,6 +70,7 @@ export function VistaPrevia({ job }: { job: Vacante }) {
         {job.salarioMin > 0 && <p className="mt-3 font-display text-[1.5rem] font-bold leading-none tracking-tight text-[#7ff0b8]">{job.salario} <span className="font-sans text-sm font-semibold text-white/70">al mes</span></p>}
         <div className="mt-4 flex flex-wrap gap-1.5 text-sm">
           {[{ I: MapPin, t: job.provincia }, { I: Monitor, t: job.modalidad === "Remoto" ? "Desde casa" : job.modalidad }, { I: Briefcase, t: job.tipo }, ...(job.experiencia && job.experiencia !== "No indica" ? [{ I: GraduationCap, t: job.experiencia }] : [])].map(({ I, t }) => <span key={t} className="vidrio inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold text-white"><I className="size-4 text-[#8ec1ff]" />{t}</span>)}
+          <CercaDeTi job={job} />
         </div>
       </header>
       <div className="shrink-0 border-b border-border p-5">

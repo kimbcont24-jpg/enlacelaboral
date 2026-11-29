@@ -4,6 +4,7 @@ import { Logo, LogoMarca } from "@/components/site/Logo";
 import { landingsArea, landingsProvincia } from "@/lib/empleos";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
 import { RedesIconos } from "@/components/site/Redes";
+import { InstalarApp } from "@/components/site/InstalarApp";
 import { CORREO_EMPRESAS, CORREO_INFO } from "@/lib/vacantes";
 import { PAGINAS_LEGALES } from "@/lib/legal";
 import { FranjaMarcas } from "@/components/site/EspacioMarca";
@@ -21,6 +22,7 @@ export function Footer() {
           <div className="mt-5">
             <p className="text-sm font-bold text-white">Síguenos</p>
             <div className="mt-2"><RedesIconos /></div>
+            <InstalarApp variante="oscuro" className="mt-4" />
           </div>
           <div className="mt-5 text-sm">
             <p className="font-bold text-white">Escríbenos</p>

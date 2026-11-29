@@ -11,6 +11,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { BadgeCheck, Briefcase, Building2, CalendarClock, CalendarDays, Calculator, ArrowLeft, CheckCircle2, ChevronRight, Circle, ExternalLink, FileText, GraduationCap, Image as ImageIcon, Layers, Link2, Mail, MapPin, MessageCircle, Monitor, Radar, ShieldCheck, Sparkles, TrendingUp } from "lucide-react";
 
 import { AdminAcciones } from "@/components/site/AdminAcciones";
+import { EscucharVacante } from "@/components/site/EscucharVacante";
+import { CercaDeTi } from "@/components/site/CercaDeTi";
 import { InclusionBloque } from "@/components/site/InclusionPills";
 import { useApply } from "@/components/site/apply-context";
 import { Header } from "@/components/site/Header";
@@ -164,6 +166,22 @@ function Detalle() {
     return () => o.disconnect();
   }, [job.id]);
 
+  // Lo que lee «Escuchar vacante», en el orden en que alguien lo contaría.
+  const oir = (titulo: string, items: string[]) => (items.length ? [`${titulo}: ${items.map((x) => x.replace(/[.;]\s*$/, "")).join(". ")}.`] : []);
+  const paraOir = [
+    `${job.titulo}.`,
+    sinEmpresa ? "" : `Empresa: ${empresa}.`,
+    `En ${job.provincia}. ${job.modalidad === "Remoto" ? "Desde casa" : job.modalidad}. ${job.tipo}.`,
+    job.salarioMin > 0 ? `Sueldo: ${job.salario.replace(" - ", " a ")} al mes.` : p.salarioTexto ? `Sueldo: ${p.salarioTexto}.` : "El sueldo no está publicado.",
+    ...textos, ...p.lista,
+    ...oir("Funciones", p.funciones),
+    ...oir("Lo que piden", [...p.imprescindibles, ...p.cualidades]),
+    ...oir("Suma si tienes", p.suman),
+    ...oir("Ofrecen", p.ofrece),
+    cerrada ? "Esta vacante ya se cerró." : `Cómo aplicar: ${textoAplicar}`,
+    "Recuerda: aplicar es gratis. Nadie debe cobrarte por un empleo.",
+  ];
+
   const chips = [
     { I: MapPin, t: job.provincia },
     { I: Monitor, t: job.modalidad === "Remoto" ? "Desde casa" : job.modalidad },
@@ -219,6 +237,10 @@ function Detalle() {
             <ul className="mt-6 flex flex-wrap gap-2">
               {chips.map(({ I, t }) => <li key={t} className="vidrio inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold text-white"><I className="size-4 text-[#8ec1ff]" aria-hidden="true" />{t}</li>)}
             </ul>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <EscucharVacante partes={paraOir} />
+              <CercaDeTi job={job} />
+            </div>
           </div>
         </div>
       </section>

@@ -5,6 +5,7 @@ import { AlertaForm } from "@/components/site/AlertaForm";
 import { CANAL_WHATSAPP } from "@/lib/vacantes";
 import { cn } from "@/lib/utils";
 import { Capitulo } from "@/components/site/Capitulo";
+import { InstalarApp } from "@/components/site/InstalarApp";
 
 function IconoWhatsApp({ className }: { className?: string }) {
   return (
@@ -15,14 +16,14 @@ function IconoWhatsApp({ className }: { className?: string }) {
 }
 
 /** Un solo bloque para recibir vacantes: WhatsApp o correo, a elegir. Ocupa la mitad que dos tarjetas. */
-export function RecibeVacantes() {
+export function RecibeVacantes({ n = 7 }: { n?: number }) {
   const [via, setVia] = useState<"wa" | "correo">("wa");
   return (
     <section className="px-4 pb-14 sm:px-6 sm:pb-16">
       <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl border border-border bg-surface">
         <div className="flex flex-col gap-4 p-5 sm:p-6 md:flex-row md:items-center md:justify-between">
           <div>
-            <Capitulo n={7}>Gratis y sin cuenta</Capitulo>
+            <Capitulo n={n}>Gratis y sin cuenta</Capitulo>
             <h2 className="titulo-seccion mt-3">Recibe las vacantes nuevas</h2>
           </div>
           <div role="tablist" aria-label="Cómo recibirlas" className="grid grid-cols-2 rounded-full bg-secondary p-1 text-sm font-bold md:w-72">
@@ -48,6 +49,7 @@ export function RecibeVacantes() {
               <AlertaForm compacta />
             </>
           )}
+          <InstalarApp className="mt-4 border-t border-border pt-4" />
         </div>
       </div>
     </section>

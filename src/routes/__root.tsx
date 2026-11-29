@@ -5,6 +5,7 @@ import { type ReactNode, useEffect } from "react";
 import { ApplyProvider } from "@/components/site/apply-context";
 import { EntradaLogo, scriptEntrada } from "@/components/site/EntradaLogo";
 import { RobotNexa } from "@/components/site/RobotNexa";
+import { iniciarInstalable } from "@/components/site/InstalarApp";
 import { Accesibilidad } from "@/components/site/Accesibilidad";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -124,6 +125,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useEffect(() => { (window as unknown as { __enlaceListo?: boolean }).__enlaceListo = true; }, []);
   useEffect(() => iniciarNube(), []);
+  useEffect(() => iniciarInstalable(), []);
   useEffect(() => { void iniciarApariencia(); }, []);
   return (
     <QueryClientProvider client={queryClient}>

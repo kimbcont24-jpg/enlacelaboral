@@ -7,7 +7,8 @@ import { SearchBar } from "@/components/site/SearchBar";
 import { esNueva } from "@/lib/claridad";
 import { elegirPortada, usePortada } from "@/lib/portada";
 import { textosPorDefecto, useContenido } from "@/lib/contenido";
-import { CANAL_WHATSAPP, type Vacante } from "@/lib/vacantes";
+import { CANAL_WHATSAPP, useVacantes, type Vacante } from "@/lib/vacantes";
+import { useMasBuscado } from "@/lib/busquedas";
 import { BadgeCheck, Banknote, UserRoundCheck } from "lucide-react";
 
 const populares = ["Recepcionista", "Cajero", "Call center", "Asistente administrativo", "Ventas", "Chofer"];
@@ -47,6 +48,11 @@ export function Hero({ puesto, provincia, onPuesto, onProvincia, onBuscar, total
   // Textos de versiones anteriores guardados en el panel: se reemplazan por los nuevos.
   const viejo = (v: string) => v.startsWith("Encuentra tu próximo empleo") || v.startsWith("Conectamos talento con oportunidades reales") || v.startsWith("Tu enlace con el empleo");
   const titulo = viejo(t.hero_titulo) ? textosPorDefecto.hero_titulo : t.hero_titulo;
+  // Búsquedas reales de la semana (si hay suficientes); si no, las de siempre.
+  const { jobs: todas } = useVacantes();
+  const reales = useMasBuscado(todas);
+  const chips = reales.length ? reales : populares;
+  const etiquetaChips = reales.length ? "Lo más buscado esta semana:" : "Búsquedas populares:";
   const subtitulo = viejo(t.hero_subtitulo) || t.hero_subtitulo.startsWith("Reunimos vacantes") ? textosPorDefecto.hero_subtitulo : t.hero_subtitulo;
 
   return (
@@ -62,10 +68,10 @@ export function Hero({ puesto, provincia, onPuesto, onProvincia, onBuscar, total
           <SearchBar puesto={puesto} provincia={provincia} onPuesto={onPuesto} onProvincia={onProvincia} onSubmit={onBuscar} ctaLabel="Buscar" />
         </div>
 
-        <p className="mt-5 text-sm text-white/75 md:hidden">Búsquedas populares:</p>
+        <p className="mt-5 text-sm text-white/75 md:hidden">{etiquetaChips}</p>
         <div className="-mx-4 mt-2 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:mt-5 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden [&>a]:shrink-0 [&>a]:whitespace-nowrap">
-          <span className="mr-1 hidden text-sm text-white/75 md:inline">Búsquedas populares:</span>
-          {populares.map((p) => (
+          <span className="mr-1 hidden text-sm text-white/75 md:inline">{etiquetaChips}</span>
+          {chips.map((p) => (
             <Link key={p} to="/vacantes" search={{ q: p }} className="rounded-full bg-white/12 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-white/25">{p}</Link>
           ))}
           <Link to="/empleos/$slug" params={{ slug: "remoto" }} className="rounded-full bg-white/12 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-white/25">Desde casa</Link>

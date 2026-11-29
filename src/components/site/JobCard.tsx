@@ -12,6 +12,7 @@ import { usePostulaciones } from "@/lib/postulaciones";
 import { esDeLinkedIn, type Vacante } from "@/lib/vacantes";
 import { ParaTiChip, useAfinidad } from "@/lib/afinidad";
 import { lema, nombreEmpresa } from "@/lib/presentar";
+import { ChipCercania } from "@/components/site/CercaDeTi";
 
 export function ClaridadPill({ job, className = "" }: { job: Vacante; className?: string }) {
   const c = claridad(job);
@@ -103,7 +104,7 @@ export function JobCard({ job }: { job: Vacante }) {
       )}
 
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-foreground/75">
-        <span className="inline-flex items-center gap-1.5"><MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" /> {job.provincia}</span>
+        <span className="inline-flex items-center gap-1.5"><MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" /> {job.provincia}<ChipCercania job={job} /></span>
         <span className="inline-flex items-center gap-1.5"><Monitor className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" /> {job.modalidad === "Remoto" ? "Desde casa" : job.modalidad}</span>
         <span className="inline-flex items-center gap-1.5"><Briefcase className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" /> {job.tipo}</span>
       </div>
