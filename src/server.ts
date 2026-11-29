@@ -500,6 +500,24 @@ function conCacheCDN(request: Request, url: URL, response: Response): Response {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers: h });
 }
 
+/**
+ * 29 nov 2026 · Seguridad: cabeceras que protegen a quien visita el sitio.
+ * - Nadie puede meter Enlace dentro de otra página (evita clics engañosos sobre el panel o el admin).
+ * - El navegador no adivina tipos de archivo, no comparte la dirección completa con otros sitios
+ *   y no ofrece cámara, micrófono ni ubicación (el sitio no los usa).
+ */
+function conSeguridad(response: Response): Response {
+  if (!(response.headers.get("content-type") ?? "").includes("text/html")) return response;
+  const h = new Headers(response.headers);
+  h.set("x-frame-options", "SAMEORIGIN");
+  h.set("content-security-policy", "frame-ancestors 'self'");
+  h.set("x-content-type-options", "nosniff");
+  h.set("referrer-policy", "strict-origin-when-cross-origin");
+  h.set("permissions-policy", "camera=(), microphone=(), geolocation=(), payment=()");
+  h.set("strict-transport-security", "max-age=63072000; includeSubDomains");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers: h });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     const url = new URL(request.url);
@@ -534,7 +552,7 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return conCacheCDN(request, url, await normalizeCatastrophicSsrResponse(response));
+      return conSeguridad(conCacheCDN(request, url, await normalizeCatastrophicSsrResponse(response)));
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {
