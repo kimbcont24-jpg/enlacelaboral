@@ -9,7 +9,7 @@
 
 export type AvisoCandidato = {
   id: string;
-  tipo: "entrevista" | "contratado" | "descartado" | "recordatorio" | "invitacion";
+  tipo: "entrevista" | "contratado" | "descartado" | "recordatorio" | "invitacion" | "cv";
   correo: string;
   nombre: string;
   puesto: string;
@@ -18,7 +18,12 @@ export type AvisoCandidato = {
   entrevista_at: string | null;
   entrevista_lugar: string | null;
   mensaje: string | null;
+  /** Para «cv»: lo que le falta (en orden) y si es el segundo (último) recordatorio. */
+  datos?: { faltan?: string[]; segundo?: boolean } | null;
 };
+
+const TOTAL_CV = 8;
+const cvVacioDe = (a: AvisoCandidato) => (a.datos?.faltan?.length ?? 0) >= TOTAL_CV - 1;
 
 const SITIO = "https://enlacelaboralrd.com";
 const NOCHE = "#061a35";
@@ -51,6 +56,7 @@ export function asuntoAviso(a: AvisoCandidato): string {
     case "contratado": return `¡${a.empresa} te seleccionó para ${a.puesto}!`;
     case "descartado": return `Novedades sobre tu aplicación a ${a.puesto}`;
     case "invitacion": return `${a.empresa} quiere que apliques a ${a.puesto}`;
+    case "cv": return cvVacioDe(a) ? "Tu CV en 5 minutos (y gratis)" : `${a.nombre ? `${a.nombre}, te` : "Te"} falta poco para terminar tu CV`;
   }
 }
 
@@ -98,6 +104,22 @@ function contenido(a: AvisoCandidato): { etiqueta: string; titulo: string; cuerp
         boton: ["Ver vacantes parecidas", utm(`${SITIO}/vacantes?q=${encodeURIComponent(a.puesto.split(/[\s/(]/)[0] ?? "")}`, "parecidas")],
         extra: `<p style="margin:0;padding:14px 16px;border-radius:12px;background:#f0f6ff;${F}font-size:13px;line-height:1.6;color:#33465f;"><strong style="color:${AZUL};">¿Quieres que te encuentren?</strong> Activa «Que las empresas me encuentren» en tu perfil y las empresas verificadas podrán invitarte. <a href="${utm(`${SITIO}/guardadas`, "visible")}" style="color:${AZUL2};font-weight:700;text-decoration:none;">Ir a mi perfil →</a></p>`,
       };
+    case "cv": {
+      const faltan = a.datos?.faltan ?? [];
+      const pct = Math.round(((TOTAL_CV - faltan.length) / TOTAL_CV) * 100);
+      const vacio = cvVacioDe(a);
+      const barra = `<div style="margin:4px 0 16px 0;"><p style="margin:0 0 6px 0;${F}font-size:13px;font-weight:700;color:${AZUL};">Tu CV va al ${pct}%</p><div style="height:10px;border-radius:99px;background:#e3eaf4;overflow:hidden;"><div style="height:10px;width:${Math.max(6, pct)}%;border-radius:99px;background:${AZUL2};"></div></div></div>`;
+      const lista = faltan.slice(0, 3).map((f) => `<li style="margin:0 0 6px 0;">${esc(f)}</li>`).join("");
+      return {
+        etiqueta: "Tu CV", titulo: vacio ? "Tu CV, listo en 5 minutos" : `${a.nombre ? `${esc(a.nombre)}, ya` : "Ya"} tienes una buena parte`,
+        cuerpo: (vacio
+          ? p("Creaste tu cuenta en Enlace Laboral pero tu CV todavía está en blanco. Te guiamos paso a paso, con ejemplos para tu puesto, y si ya tienes uno en PDF o Word lo puedes subir.")
+          : barra + p("Para terminarlo te falta:") + `<ul style="margin:0 0 14px 0;padding-left:20px;${F}font-size:15px;line-height:1.5;color:${TINTA};">${lista}</ul>`) +
+          p(faltan.includes("El puesto que buscas") ? "Escribir <strong>qué puesto buscas</strong> es lo más importante: con eso te recomendamos vacantes y las empresas te pueden encontrar." : "Un CV completo se envía solo cada vez que aplicas, y las empresas verificadas te pueden invitar a sus vacantes.") +
+          (a.datos?.segundo ? p("Este es el último recordatorio que te enviamos.") : ""),
+        boton: [vacio ? "Hacer mi CV" : "Terminar mi CV", utm(`${SITIO}/cv`, a.datos?.segundo ? "cv_2" : "cv_1")],
+      };
+    }
     case "invitacion":
       return {
         etiqueta: "Te invitaron", titulo: `${esc(a.empresa)} vio tu perfil`,
@@ -126,7 +148,7 @@ export function correoAviso(a: AvisoCandidato): string {
   </td></tr>
   <tr><td style="padding:20px 28px 26px 28px;">
     ${c.extra ?? ""}
-    <p style="margin:16px 0 0 0;${F}font-size:12px;line-height:1.6;color:#7a879a;">Recibes este aviso porque aplicaste o tienes perfil en Enlace Laboral. Para hablar con la empresa, usa los datos que te dio o la vacante. Si respondes a este correo, nos llega a nosotros.<br>Enlace Laboral RD · No cobramos a candidatos · <a href="${SITIO}" style="color:#7a879a;">enlacelaboralrd.com</a></p>
+    <p style="margin:16px 0 0 0;${F}font-size:12px;line-height:1.6;color:#7a879a;">${a.tipo === "cv" ? "Recibes este correo porque tienes una cuenta en Enlace Laboral. Nunca te enviamos más de dos recordatorios del CV." : "Recibes este aviso porque aplicaste o tienes perfil en Enlace Laboral. Para hablar con la empresa, usa los datos que te dio o la vacante."} Si respondes a este correo, nos llega a nosotros.<br>Enlace Laboral RD · No cobramos a candidatos · <a href="${SITIO}" style="color:#7a879a;">enlacelaboralrd.com</a></p>
   </td></tr>
 </table>
 </td></tr></table>
@@ -137,4 +159,5 @@ export const ejemploAviso = (tipo: AvisoCandidato["tipo"]): AvisoCandidato => ({
   id: "00000000-0000-0000-0000-000000000000", tipo, correo: "ana@ejemplo.com", nombre: "Ana", puesto: "Auxiliar de Almacén", empresa: "Almacenes Ejemplo",
   vacante_id: "00000000-0000-0000-0000-000000000000", entrevista_at: new Date(Date.now() + 2 * 864e5).toISOString(), entrevista_lugar: "Av. 27 de Febrero #100, Santo Domingo",
   mensaje: tipo === "invitacion" ? "Hola Ana, vimos tu experiencia en inventario y creemos que encajas muy bien. ¡Anímate!" : null,
+  datos: tipo === "cv" ? { faltan: ["Unas líneas sobre ti", "Tus logros", "Tus habilidades"], segundo: false } : null,
 });

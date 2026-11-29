@@ -182,6 +182,7 @@ function CrearCV() {
               <div className="min-w-[12rem] flex-1 basis-full sm:max-w-sm sm:basis-auto">
                 <p className="flex items-baseline justify-between gap-2 text-[13px] font-extrabold"><span>{listos} de {PASOS.length - 1} pasos listos</span><span className="font-semibold text-muted-foreground">{nivelCV(revision.puntos).t}</span></p>
                 <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={PASOS.length - 1} aria-valuenow={listos} aria-label="Avance del CV"><div className="h-full rounded-full bg-gradient-to-r from-[#1d6ff2] to-[#0f7a43] transition-[width] duration-700" style={{ width: `${Math.max(4, (listos / (PASOS.length - 1)) * 100)}%` }} /></div>
+                {faltante && faltante.id !== paso && <button type="button" onClick={() => { setPaso(faltante.id); setVistaMovil("editar"); }} className="mt-1.5 text-[13px] font-bold text-[#1557c4] hover:underline">Siguiente: {faltante.t.toLowerCase()} (2 min) →</button>}
               </div>
             </div>
             <div className="flex flex-wrap gap-2">

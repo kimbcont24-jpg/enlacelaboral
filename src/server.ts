@@ -321,7 +321,7 @@ async function avisosCandidato(request: Request, url: URL): Promise<Response> {
   const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
   if (url.pathname.endsWith("/ejemplo")) {
     const t = url.searchParams.get("tipo") ?? "entrevista";
-    const tipo = (["entrevista", "recordatorio", "contratado", "descartado", "invitacion"].includes(t) ? t : "entrevista") as AvisoCandidato["tipo"];
+    const tipo = (["entrevista", "recordatorio", "contratado", "descartado", "invitacion", "cv"].includes(t) ? t : "entrevista") as AvisoCandidato["tipo"];
     return new Response(correoAviso(ejemploAviso(tipo)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
   }
   const ip = (request.headers.get("x-forwarded-for") ?? "local").split(",")[0]!.trim();
