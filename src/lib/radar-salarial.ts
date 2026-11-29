@@ -297,3 +297,32 @@ export const TEXTO_NIVEL: Record<Nivel, { t: string; d: string; tono: string }> 
   moderada: { t: "Muestra moderada", d: "Ya da una idea útil de lo que se ofrece, pero puede cambiar con nuevas vacantes.", tono: "bg-[#e3efff] text-[#1557c4]" },
   amplia: { t: "Muestra amplia", d: "Hay suficientes vacantes para ver un patrón claro de lo que se publica.", tono: "bg-[#dcf5e8] text-[#0f7a45]" },
 };
+
+// ---------- Referencia para una vacante sin salario ----------
+
+export type Referencia = { resumen: Resumen; puesto: string };
+
+/**
+ * Cuánto publican vacantes parecidas (mismas 2 primeras palabras del puesto) en Enlace.
+ * Pide solo las que tienen salario (pocas columnas, se guarda 30 min): liviano para la página de la vacante. Nunca con menos de MIN_CALCULO.
+ */
+export function useReferenciaSalario(job: { id: string; titulo: string; area: string; salarioMin: number }) {
+  const activo = job.salarioMin <= 0;
+  const q = useQuery({
+    queryKey: ["ref-salario"],
+    enabled: activo,
+    staleTime: 30 * 60_000,
+    queryFn: async () => {
+      const desde = new Date(); desde.setMonth(desde.getMonth() - MESES);
+      const { data } = await supabase.from("vacantes").select(COLUMNAS).eq("estado", "publicada")
+        .gte("created_at", desde.toISOString()).gt("salario_min", 0).order("created_at", { ascending: false }).limit(3000);
+      return aObservaciones((data ?? []) as unknown as Fila[]);
+    },
+  });
+  if (!activo || !q.data) return null;
+  const stems = raices(job.titulo).slice(0, 2);
+  if (!stems.length) return null;
+  const parecidas = q.data.filter((o) => o.id !== job.id && TIPOS_COMPARABLES.has(o.tipo) && stems.every((s) => o.stems.includes(s)));
+  const resumen = resumir(parecidas);
+  return resumen && resumen.n >= MIN_CALCULO ? ({ resumen, puesto: job.titulo } satisfies Referencia) : null;
+}

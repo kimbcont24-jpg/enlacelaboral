@@ -5,6 +5,7 @@ import { viaAplicar } from "@/lib/mensajes";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { MIN_RANGO, pesos, useReferenciaSalario } from "@/lib/radar-salarial";
 import { supabase } from "@/integrations/supabase/client";
 import { BadgeCheck, Briefcase, Building2, CalendarClock, CalendarDays, Calculator, ArrowLeft, CheckCircle2, ChevronRight, Circle, ExternalLink, FileText, GraduationCap, Image as ImageIcon, Layers, Link2, Mail, MapPin, MessageCircle, Monitor, Radar, ShieldCheck, Sparkles, TrendingUp } from "lucide-react";
 
@@ -96,11 +97,19 @@ function Dato({ Icono, etiqueta, valor, alerta = false }: { Icono: typeof Mail; 
 }
 
 function Sueldo({ job, texto }: { job: Vacante; texto: string }) {
+  const ref = useReferenciaSalario(job);
   if (job.salarioMin <= 0) {
     return (
       <div>
         <p className="font-display text-[1.35rem] font-bold leading-tight tracking-tight text-foreground">{texto || "No lo publicaron"}</p>
-        <p className="mt-1.5 text-sm leading-snug text-muted-foreground">{texto ? "Así lo indica la empresa." : "Pregúntalo en la entrevista. Antes, mira cuánto se paga por este puesto."}</p>
+        <p className="mt-1.5 text-sm leading-snug text-muted-foreground">{texto ? "Así lo indica la empresa." : ref ? "Pregúntalo en la entrevista. Como referencia:" : "Pregúntalo en la entrevista. Antes, mira cuánto se paga por este puesto."}</p>
+        {!texto && ref && (
+          <div className="mt-3 rounded-xl bg-[#1d6ff2]/[0.06] px-3.5 py-3">
+            <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#1557c4]">Referencia de Enlace · no es de esta empresa</p>
+            <p className="mt-1 font-display text-lg font-bold tabular-nums text-foreground">{ref.resumen.n >= MIN_RANGO ? `${pesos(ref.resumen.p25)} – ${pesos(ref.resumen.p75)}` : `Alrededor de ${pesos(ref.resumen.mediana)}`}<span className="text-sm font-semibold text-muted-foreground"> al mes</span></p>
+            <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{ref.resumen.n >= MIN_RANGO ? "Lo más común" : "Lo del medio"} en {ref.resumen.n} vacantes parecidas con salario publicado en Enlace (últimos 12 meses).{ref.resumen.n < MIN_RANGO ? " Son pocas: tómalo solo como orientación." : ""}</p>
+          </div>
+        )}
       </div>
     );
   }
