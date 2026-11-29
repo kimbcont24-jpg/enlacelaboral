@@ -128,7 +128,7 @@ function Verificador() {
             <div className="flex flex-wrap items-center gap-3 rounded-3xl bg-[#0a2f5c] p-6 text-white">
               <p className="flex-1 font-semibold">En Enlace revisamos cada vacante y te mostramos la fuente original y el contacto de la empresa.</p>
               <Link to="/vacantes" className="inline-flex h-11 items-center rounded-xl bg-[#ffd84d] px-5 font-extrabold text-[#0a2f5c]">Ver vacantes revisadas</Link>
-              <a href={compartir} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#1fa855] px-5 text-sm font-bold"><MessageCircle className="size-4" aria-hidden="true" /> Avisar a otros</a>
+              <a href={compartir} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#15803d] px-5 text-sm font-bold"><MessageCircle className="size-4" aria-hidden="true" /> Avisar a otros</a>
             </div>
           </section>
         )}

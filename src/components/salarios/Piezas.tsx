@@ -348,7 +348,7 @@ function Compartir({ de10, canasta, etiqueta }: { de10: number | null; canasta: 
         <button type="button" onClick={() => void crear()} disabled={estado === "creando"} className="inline-flex items-center gap-2 rounded-xl bg-[#0a2f5c] px-4 py-2.5 text-sm font-extrabold text-white hover:bg-[#123f78] disabled:opacity-60">
           {estado === "creando" ? "Creando…" : <><Download className="size-4" aria-hidden="true" /> Tarjeta para historias</>}
         </button>
-        <button type="button" onClick={whatsapp} className="inline-flex items-center gap-2 rounded-xl bg-[#1fa855] px-4 py-2.5 text-sm font-extrabold text-white hover:bg-[#178a45]"><Share2 className="size-4" aria-hidden="true" /> WhatsApp</button>
+        <button type="button" onClick={whatsapp} className="inline-flex items-center gap-2 rounded-xl bg-[#15803d] px-4 py-2.5 text-sm font-extrabold text-white hover:bg-[#178a45]"><Share2 className="size-4" aria-hidden="true" /> WhatsApp</button>
       </div>
     </div>
   );

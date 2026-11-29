@@ -74,7 +74,7 @@ export function Equipo() {
                   {m.estado === "activo" ? <span className="rounded-full bg-success/12 px-2 py-0.5 text-[11px] font-bold text-success">Activo</span> : (
                     <span className="flex items-center gap-1">
                       <span className="rounded-full bg-[#c27803]/12 px-2 py-0.5 text-[11px] font-bold text-[#8a5200]">Falta que entre</span>
-                      {p.yo.dueno && <><a href={`https://wa.me/?text=${encodeURIComponent(mensaje(m))}`} target="_blank" rel="noopener noreferrer" aria-label="Enviar enlace por WhatsApp" className="grid size-8 place-items-center rounded-lg text-[#1fa855] hover:bg-[#1fa855]/10"><MessageCircle className="size-4" /></a>
+                      {p.yo.dueno && <><a href={`https://wa.me/?text=${encodeURIComponent(mensaje(m))}`} target="_blank" rel="noopener noreferrer" aria-label="Enviar enlace por WhatsApp" className="grid size-8 place-items-center rounded-lg text-[#1fa855] hover:bg-[#15803d]/10"><MessageCircle className="size-4" /></a>
                       <button type="button" onClick={() => { void navigator.clipboard.writeText(enlace(m)).then(() => toast.success("Enlace copiado.")); }} aria-label="Copiar enlace" className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-muted"><Copy className="size-4" /></button></>}
                     </span>
                   )}

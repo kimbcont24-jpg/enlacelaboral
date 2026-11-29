@@ -137,7 +137,7 @@ function RadarSalarial() {
 
       <main className="mx-auto max-w-5xl space-y-14 px-6 py-12">
         {error && <Aviso>No pudimos cargar los salarios ahora mismo. Intenta de nuevo en unos minutos.</Aviso>}
-        {cargando && <div className="h-64 animate-pulse rounded-3xl bg-muted" aria-label="Cargando" />}
+        {cargando && <div role="status" className="h-64 animate-pulse rounded-3xl bg-muted" aria-label="Cargando" />}
 
         {!cargando && !error && (
           <>

@@ -324,7 +324,7 @@ function Resultado({ resp, fortalezas, estudia, provincia, reiniciar }: { resp: 
       <div className="rounded-[2rem] border border-border bg-surface p-6"><AlertaForm areaInicial={p1.areas[0]} provinciaInicial={provincia} /></div>
 
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <a href={compartir} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#1fa855] px-5 text-sm font-bold text-white hover:bg-[#178c46]"><MessageCircle className="size-4" aria-hidden="true" /> Compartir mi resultado</a>
+        <a href={compartir} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#15803d] px-5 text-sm font-bold text-white hover:bg-[#116b33]"><MessageCircle className="size-4" aria-hidden="true" /> Compartir mi resultado</a>
         <button type="button" onClick={reiniciar} className="inline-flex h-11 items-center gap-2 rounded-xl border border-border px-5 text-sm font-bold hover:border-primary"><RotateCcw className="size-4" aria-hidden="true" /> Hacerla otra vez</button>
       </div>
     </div>

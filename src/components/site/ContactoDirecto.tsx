@@ -102,7 +102,7 @@ export function ContactoDirecto({ job, compacto = false, alUsar }: { job: Vacant
       ))}
 
       {c.telefonos.map((tel) => (
-        <div key={tel} className="rounded-2xl border-2 border-[#1fa855]/30 bg-[#1fa855]/5 p-4">
+        <div key={tel} className="rounded-2xl border-2 border-[#1fa855]/30 bg-[#15803d]/5 p-4">
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#178a45]"><Phone className="size-4" aria-hidden="true" /> Teléfono / WhatsApp de la empresa</p>
           <p className="mt-1.5 select-all text-lg font-extrabold text-foreground">{tel}</p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -112,7 +112,7 @@ export function ContactoDirecto({ job, compacto = false, alUsar }: { job: Vacant
               target="_blank"
               rel="noopener noreferrer"
               onClick={alUsar}
-              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#1fa855] px-3 text-sm font-bold text-white hover:opacity-90"
+              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#15803d] px-3 text-sm font-bold text-white hover:opacity-90"
             >
               <MessageCircle className="size-4" aria-hidden="true" /> Escribir por WhatsApp
             </a>

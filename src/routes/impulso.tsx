@@ -330,7 +330,7 @@ function Pedido({ paquete, onCambiar }: { paquete: Paquete; onCambiar: () => voi
           <li>{enVivo ? "Te escribimos para agendar tu sesión y entregamos tus documentos en menos de 24 horas." : "Recibes tu entrega en menos de 24 horas desde que confirmamos el pago."}</li>
         </ol>
         {numero.length >= 10 && (
-          <a href={`https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#1fa855] px-6 py-3 text-base font-bold text-white hover:opacity-90"><MessageCircle className="size-5" aria-hidden="true" /> Enviar comprobante por WhatsApp</a>
+          <a href={`https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#15803d] px-6 py-3 text-base font-bold text-white hover:opacity-90"><MessageCircle className="size-5" aria-hidden="true" /> Enviar comprobante por WhatsApp</a>
         )}
       </section>
     );

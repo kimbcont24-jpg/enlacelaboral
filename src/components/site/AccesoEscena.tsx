@@ -68,7 +68,7 @@ export function AccesoEscena({ para }: { para: "empresa" | "candidato" }) {
               <span><span className="block text-sm font-extrabold text-[#0a2f5c]">Empresa verificada</span><span className="block text-xs text-[#556275]">RNC confirmado</span></span>
             </Tarjeta>
             <Tarjeta className="bottom-0 left-10 w-64 [animation-delay:1.2s,2.8s]">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#1fa855]"><MessageCircle className="size-5" /></span>
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#15803d]"><MessageCircle className="size-5" /></span>
               <span><span className="block text-sm font-extrabold text-[#0a2f5c]">Mensaje listo</span><span className="block text-xs text-[#556275]">«Hola María, nos gustó tu perfil…»</span></span>
             </Tarjeta>
           </>

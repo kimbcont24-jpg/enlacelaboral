@@ -26,7 +26,7 @@ export function RecibeVacantes() {
             <h2 className="titulo-seccion mt-3">Recibe las vacantes nuevas</h2>
           </div>
           <div role="tablist" aria-label="Cómo recibirlas" className="grid grid-cols-2 rounded-full bg-secondary p-1 text-sm font-bold md:w-72">
-            <button type="button" role="tab" aria-selected={via === "wa"} onClick={() => setVia("wa")} className={cn("inline-flex items-center justify-center gap-1.5 rounded-full py-2 transition-colors", via === "wa" ? "bg-[#1fa855] text-white shadow" : "text-muted-foreground")}>
+            <button type="button" role="tab" aria-selected={via === "wa"} onClick={() => setVia("wa")} className={cn("inline-flex items-center justify-center gap-1.5 rounded-full py-2 transition-colors", via === "wa" ? "bg-[#15803d] text-white shadow" : "text-muted-foreground")}>
               <IconoWhatsApp className="size-4" /> WhatsApp
             </button>
             <button type="button" role="tab" aria-selected={via === "correo"} onClick={() => setVia("correo")} className={cn("inline-flex items-center justify-center gap-1.5 rounded-full py-2 transition-colors", via === "correo" ? "bg-cta text-white shadow" : "text-muted-foreground")}>
@@ -38,7 +38,7 @@ export function RecibeVacantes() {
           {via === "wa" ? (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-muted-foreground sm:text-base">Cada vacante nueva te llega al celular por el canal de Enlace Laboral.</p>
-              <a href={CANAL_WHATSAPP} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1fa855] px-6 py-3 font-bold text-white hover:bg-[#178c46]">
+              <a href={CANAL_WHATSAPP} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#15803d] px-6 py-3 font-bold text-white hover:bg-[#116b33]">
                 <IconoWhatsApp className="size-5" /> Unirme al canal
               </a>
             </div>

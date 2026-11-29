@@ -154,7 +154,7 @@ function Inscritos({ j, filas, onVolver, onCambio, onCancelar }: { j: Fila; fila
       </Titulo>
       <div className="mb-5 flex flex-wrap gap-2">
         {j.estado === "publicada" && !fin && <>
-          <a href={`https://wa.me/?text=${encodeURIComponent(`${j.titulo}: ${cuandoJornada(j)} en ${j.lugar}. Apúntate gratis: ${url}`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#1fa855] px-4 text-sm font-bold text-white"><Share2 className="size-4" /> Compartir por WhatsApp</a>
+          <a href={`https://wa.me/?text=${encodeURIComponent(`${j.titulo}: ${cuandoJornada(j)} en ${j.lugar}. Apúntate gratis: ${url}`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#15803d] px-4 text-sm font-bold text-white"><Share2 className="size-4" /> Compartir por WhatsApp</a>
           <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border bg-surface px-3 text-sm font-semibold"><ExternalLink className="size-4" /> Ver página</a>
         </>}
         {j.estado !== "cancelada" && !fin && <button type="button" onClick={() => { if (window.confirm("¿Cancelar esta jornada? Dejará de aparecer en la página.")) void onCancelar(); }} className="inline-flex h-10 items-center rounded-xl px-3 text-sm font-semibold text-muted-foreground hover:text-destructive">Cancelar jornada</button>}
@@ -181,7 +181,7 @@ function Inscritos({ j, filas, onVolver, onCambio, onCancelar }: { j: Fila; fila
                       <button type="button" onClick={() => void marcar(i, i.asistio === true ? null : true)} aria-pressed={i.asistio === true} className={`inline-flex h-9 items-center gap-1 rounded-lg px-2.5 text-xs font-bold ${i.asistio === true ? "bg-success text-white" : "border border-border"}`}><Check className="size-3.5" /> Vino</button>
                       <button type="button" onClick={() => void marcar(i, i.asistio === false ? null : false)} aria-pressed={i.asistio === false} className={`inline-flex h-9 items-center gap-1 rounded-lg px-2.5 text-xs font-bold ${i.asistio === false ? "bg-muted-foreground text-white" : "border border-border"}`}><X className="size-3.5" /> No vino</button>
                     </div>
-                  ) : tel ? <a href={`https://wa.me/${tel}?text=${encodeURIComponent(recordatorio(i))}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-bold text-[#1fa855] hover:bg-[#1fa855]/10"><MessageCircle className="size-4" /> Recordarle</a> : null}
+                  ) : tel ? <a href={`https://wa.me/${tel}?text=${encodeURIComponent(recordatorio(i))}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-bold text-[#1fa855] hover:bg-[#15803d]/10"><MessageCircle className="size-4" /> Recordarle</a> : null}
                 </div>
                 {abierto === i.id && m.cv && <pre className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap rounded-xl bg-background p-3 font-sans text-[13px]">{m.cv}</pre>}
                 {abierto === i.id && !m.cv && <p className="mt-2 text-sm text-muted-foreground">No envió CV. Pídele que lo lleve impreso.</p>}

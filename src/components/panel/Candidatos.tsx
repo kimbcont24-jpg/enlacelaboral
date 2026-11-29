@@ -198,7 +198,7 @@ export function Candidatos() {
                         {x?.f && <Filtro ok={x.f.ok} total={x.f.total} />}
                         {x?.k && <span className="hidden sm:inline"><Coincide ok={x.k.ok.length} total={x.k.total} /></span>}
                       </button>
-                      <button type="button" onClick={() => p.contactar(c)} aria-label={`Escribir a ${c.nombre}`} className="grid size-9 shrink-0 place-items-center rounded-lg text-[#1fa855] hover:bg-[#1fa855]/10"><MessageCircle className="size-5" /></button>
+                      <button type="button" onClick={() => p.contactar(c)} aria-label={`Escribir a ${c.nombre}`} className="grid size-9 shrink-0 place-items-center rounded-lg text-[#1fa855] hover:bg-[#15803d]/10"><MessageCircle className="size-5" /></button>
                     </li>
                   );
                 })}

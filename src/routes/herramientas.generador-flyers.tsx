@@ -270,7 +270,7 @@ function Generador() {
         <Download className="size-5" aria-hidden="true" />{ocupado === "png" ? "Creando imagen…" : `Descargar PNG · ${formato.nombre}`}
       </button>
       <div className="grid grid-cols-2 gap-2">
-        {puedeCompartir && <button type="button" onClick={() => void compartir()} disabled={!!ocupado || excluye.length > 0} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#1fa855] px-3 text-sm font-bold text-white hover:bg-[#178c46] disabled:opacity-50"><Share2 className="size-4" aria-hidden="true" />{ocupado === "compartir" ? "Preparando…" : "Compartir"}</button>}
+        {puedeCompartir && <button type="button" onClick={() => void compartir()} disabled={!!ocupado || excluye.length > 0} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#15803d] px-3 text-sm font-bold text-white hover:bg-[#116b33] disabled:opacity-50"><Share2 className="size-4" aria-hidden="true" />{ocupado === "compartir" ? "Preparando…" : "Compartir"}</button>}
         {puedeCopiar && <button type="button" onClick={() => void copiarImagen()} disabled={!!ocupado || excluye.length > 0} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-bold hover:border-primary disabled:opacity-50 ${puedeCompartir ? "" : "col-span-2"}`}><ClipboardCopy className="size-4" aria-hidden="true" />{ocupado === "copiar" ? "Copiando…" : "Copiar imagen"}</button>}
       </div>
       {aviso && <p className="text-sm font-semibold text-primary" role="status">{aviso}</p>}

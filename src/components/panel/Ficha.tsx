@@ -71,7 +71,7 @@ export function Ficha({ id, onCerrar, onOtro }: { id: string; onCerrar: () => vo
             </div>
             <button type="button" onClick={() => void copiar(c.contacto)} className="mt-4 flex w-full items-center justify-between rounded-xl border border-border px-3.5 py-2.5 text-left text-sm font-semibold hover:border-primary"><span className="break-all">{c.contacto}</span><Copy className="ml-2 size-4 shrink-0 text-muted-foreground" /></button>
             <div className="mt-3 grid grid-cols-3 gap-2">
-              {tel ? <button type="button" onClick={() => p.contactar(c)} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#1fa855] text-sm font-bold text-white hover:bg-[#178c46]"><MessageCircle className="size-4" /> WhatsApp</button>
+              {tel ? <button type="button" onClick={() => p.contactar(c)} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#15803d] text-sm font-bold text-white hover:bg-[#116b33]"><MessageCircle className="size-4" /> WhatsApp</button>
                 : correo ? <button type="button" onClick={() => p.contactar(c)} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#0a2f5c] text-sm font-bold text-white"><Mail className="size-4" /> Correo</button>
                 : <span className="grid h-11 place-items-center rounded-xl bg-muted text-xs text-muted-foreground">Sin contacto</span>}
               {tel ? <a href={`tel:+${tel}`} onClick={() => { if (c.etapa === "nuevo") void p.mover(c, "revision", { silencioso: true }); }} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border text-sm font-bold hover:border-primary"><Phone className="size-4" /> Llamar</a> : <span />}

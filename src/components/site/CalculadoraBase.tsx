@@ -40,7 +40,7 @@ export function CompartirResultado({ texto, ruta, query }: { texto: string; ruta
   };
   return (
     <div className="flex flex-wrap gap-2">
-      <button type="button" onClick={() => void compartir()} className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#1fa855] px-5 text-sm font-bold text-white hover:bg-[#178c46]"><Share2 className="size-4" /> Compartir resultado</button>
+      <button type="button" onClick={() => void compartir()} className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#15803d] px-5 text-sm font-bold text-white hover:bg-[#116b33]"><Share2 className="size-4" /> Compartir resultado</button>
       <button type="button" onClick={() => void copiar()} className="inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-surface px-5 text-sm font-bold hover:border-primary">{copiado ? <Check className="size-4 text-success" /> : <Link2 className="size-4" />} {copiado ? "Enlace copiado" : "Copiar enlace con mis datos"}</button>
     </div>
   );

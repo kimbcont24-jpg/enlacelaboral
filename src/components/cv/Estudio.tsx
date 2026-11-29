@@ -31,8 +31,8 @@ export type EstiloCV = { plantilla: Plantilla; color: Color; fuente: Fuente };
 export function nivelCV(puntos: number): { t: string; color: string } {
   if (puntos >= 85) return { t: "Listo para enviar", color: "#0f7a43" };
   if (puntos >= 60) return { t: "Casi listo", color: "#1d6ff2" };
-  if (puntos >= 40) return { t: "Va tomando forma", color: "#c27803" };
-  return { t: "Apenas empieza", color: "#c27803" };
+  if (puntos >= 40) return { t: "Va tomando forma", color: "#9a5b00" };
+  return { t: "Apenas empieza", color: "#9a5b00" };
 }
 
 /** Anillo de puntaje (0–100). */

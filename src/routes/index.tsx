@@ -197,7 +197,7 @@ function Home() {
           <div className="grid auto-cols-[78%] grid-flow-col gap-3 sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-2 lg:grid-cols-4">
             {consejosPortada.map((c) => (
               <Link key={c.id} to="/recursos" hash={c.id} className="flex snap-start flex-col rounded-2xl border border-border bg-background p-4 transition-colors hover:border-primary">
-                <span className="text-[11px] font-bold uppercase tracking-wide text-cta">{c.categoria} · {c.minutos} min</span>
+                <span className="text-[11px] font-bold uppercase tracking-wide text-[#1557c4]">{c.categoria} · {c.minutos} min</span>
                 <h3 className="mt-1.5 text-[15px] font-bold leading-snug">{c.titulo}</h3>
                 <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">{c.resumen}</p>
               </Link>

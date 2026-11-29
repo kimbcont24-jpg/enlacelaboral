@@ -12,7 +12,7 @@ function IconoWhatsApp({ className }: { className?: string }) {
 export function CanalWhatsApp({ variante = "banda" }: { variante?: "banda" | "tarjeta" | "boton" }) {
   if (variante === "boton") {
     return (
-      <a href={CANAL_WHATSAPP} target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1fa855] py-3 text-sm font-bold text-white hover:bg-[#178c46]">
+      <a href={CANAL_WHATSAPP} target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#15803d] py-3 text-sm font-bold text-white hover:bg-[#116b33]">
         <IconoWhatsApp className="size-5" /> Recibir vacantes por WhatsApp
       </a>
     );
@@ -22,20 +22,20 @@ export function CanalWhatsApp({ variante = "banda" }: { variante?: "banda" | "ta
       <div className="rounded-2xl border border-[#1fa855]/30 bg-[#e9f8ef] p-5">
         <p className="flex items-center gap-2 font-bold text-[#0d6b35]"><IconoWhatsApp className="size-5" /> Canal de empleos en WhatsApp</p>
         <p className="mt-1 text-sm text-foreground/80">Publicamos cada vacante nueva en nuestro canal. Te enteras primero, sin buscar.</p>
-        <a href={CANAL_WHATSAPP} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#1fa855] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#178c46]">Unirme al canal</a>
+        <a href={CANAL_WHATSAPP} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#15803d] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#116b33]">Unirme al canal</a>
       </div>
     );
   }
   return (
     <div className="flex flex-col items-start gap-4 rounded-3xl bg-[#e9f8ef] p-6 md:flex-row md:items-center md:justify-between md:p-8">
       <div className="flex items-start gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#1fa855] text-white"><IconoWhatsApp className="size-7" /></span>
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#15803d] text-white"><IconoWhatsApp className="size-7" /></span>
         <div>
           <h2 className="text-xl font-extrabold tracking-tight md:text-2xl">Recibe las vacantes en WhatsApp</h2>
           <p className="mt-1 text-foreground/80">Únete al canal de empleos de Enlace Laboral. Cada vacante nueva te llega al celular. Es gratis.</p>
         </div>
       </div>
-      <a href={CANAL_WHATSAPP} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#1fa855] px-6 py-3.5 text-base font-bold text-white hover:bg-[#178c46]">
+      <a href={CANAL_WHATSAPP} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#15803d] px-6 py-3.5 text-base font-bold text-white hover:bg-[#116b33]">
         <IconoWhatsApp className="size-5" /> Unirme al canal
       </a>
     </div>

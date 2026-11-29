@@ -397,7 +397,7 @@ function Revisor({ r, onIr, compacto = false }: { r: ReturnType<typeof revisar>;
         <ul className="space-y-0.5 border-t border-border p-2.5">
           {r.avisos.slice(0, 8).map((a, j) => (
             <li key={j}><button type="button" onClick={() => onIr(a.seccion)} className="flex w-full items-start gap-2 rounded-xl p-2 text-left text-[13px] leading-snug hover:bg-secondary">
-              {a.tipo === "error" ? <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-destructive" /> : a.tipo === "mejora" ? <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-[#c27803]" /> : <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-success" />}
+              {a.tipo === "error" ? <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-destructive" /> : a.tipo === "mejora" ? <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-[#9a5b00]" /> : <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-success" />}
               <span>{a.texto}</span>
             </button></li>
           ))}

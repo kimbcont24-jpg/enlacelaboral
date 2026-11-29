@@ -344,7 +344,7 @@ function CompartirEnCanal() {
       <p className="font-bold text-[#0d6b35]">Paso 2: llévala a tu canal de WhatsApp</p>
       <p className="mt-1 text-sm">{lista.length === 1 ? `“${lista[0]!.titulo}” ya está publicada.` : `${lista.length} vacantes publicadas en esta sesión. Las llevo juntas en un solo mensaje.`} Pulsa el botón: copio el texto y abro tu canal. Allí solo pegas y envías.</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={() => void llevar()} className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#1fa855] px-5 text-sm font-bold text-white hover:bg-[#178c46]"><Share2 className="size-4" /> Copiar y abrir mi canal</button>
+        <button type="button" onClick={() => void llevar()} className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#15803d] px-5 text-sm font-bold text-white hover:bg-[#116b33]"><Share2 className="size-4" /> Copiar y abrir mi canal</button>
         <a href={enlacePieza(lista[0]!)} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground hover:opacity-90"><Instagram className="size-4" /> Pieza para Instagram</a>
         <button type="button" onClick={() => setLista([])} className="h-11 rounded-xl border border-border bg-surface px-4 text-sm font-semibold">Ya la compartí</button>
       </div>
@@ -794,7 +794,7 @@ function MisVacantes({ onEditar }: { onEditar: (v: Vacante) => void }) {
       <input value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="Buscar en mis vacantes…" className={campo} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">{items.filter((v) => v.estado === "publicada").length} visibles · {items.length} en total</p>
-        <button type="button" onClick={() => void copiarHoy()} className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#1fa855] px-4 text-sm font-bold text-white hover:bg-[#178c46]"><Share2 className="size-4" /> Llevar las de hoy al canal</button>
+        <button type="button" onClick={() => void copiarHoy()} className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#15803d] px-4 text-sm font-bold text-white hover:bg-[#116b33]"><Share2 className="size-4" /> Llevar las de hoy al canal</button>
       </div>
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm">
         <label className="flex items-center gap-2 font-semibold"><input type="checkbox" className="size-4" checked={lista.length > 0 && lista.every((v) => sel.includes(v.id))} onChange={(e) => setSel(e.target.checked ? lista.map((v) => v.id) : [])} /> Elegir todas las de la lista ({lista.length})</label>
