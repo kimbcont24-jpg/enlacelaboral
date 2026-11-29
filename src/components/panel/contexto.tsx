@@ -16,7 +16,7 @@ export type PanelApi = {
   empresa: EmpresaPerfil;
   vacantes: Vacante[];
   candidatos: Candidato[];
-  solicitudes: { tipo: string; vacante_id: string | null; estado: string }[];
+  solicitudes: { tipo: string; vacante_id: string | null; estado: string; detalle?: string | null }[];
   vistas: Record<string, Vistas>;
   puesto: (vacanteId: string) => string;
   vacante: (vacanteId: string) => Vacante | undefined;

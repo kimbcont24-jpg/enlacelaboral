@@ -24,6 +24,7 @@ import { Informe } from "@/components/panel/Informe";
 import { Talento } from "@/components/panel/Talento";
 import { JornadasEmpresa } from "@/components/panel/JornadasEmpresa";
 import { Equipo } from "@/components/panel/Equipo";
+import { EstadoReclamo } from "@/components/panel/EstadoReclamo";
 import { Buscador, type Comando } from "@/components/admin/Buscador";
 import { useIndiceAtraccion } from "@/components/panel/Cabina";
 import { leerRespuestas } from "@/lib/preguntas";
@@ -48,7 +49,7 @@ export const Route = createFileRoute("/panel")({
   component: Panel,
 });
 
-type Solicitud = { tipo: string; vacante_id: string | null; estado: string };
+type Solicitud = { tipo: string; vacante_id: string | null; estado: string; detalle?: string | null };
 
 function Panel() {
   const navigate = useNavigate({ from: "/panel" });
@@ -122,7 +123,7 @@ function Panel() {
   const cargarTodo = useCallback(async (id: string) => {
     const [data, { data: sol }, vs30] = await Promise.all([
       todasLasFilas((a, b) => supabase.from("vacantes").select(SELECT).eq("owner_id", id).order("created_at", { ascending: false }).order("id").range(a, b)).catch(() => []),
-      supabase.from("solicitudes_empresa").select("tipo,vacante_id,estado").eq("owner_id", id).order("created_at", { ascending: false }).limit(100),
+      supabase.from("solicitudes_empresa").select("tipo,vacante_id,estado,detalle").eq("owner_id", id).order("created_at", { ascending: false }).limit(100),
       cargarVistas(),
     ]);
     setVistas(vs30);
@@ -337,6 +338,7 @@ function Panel() {
         </header>
 
         <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 print:max-w-none print:p-0 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
+          {(seccion === "inicio" || seccion === "empresa") && <EstadoReclamo />}
           {seccion === "inicio" && <Inicio />}
           {seccion === "candidatos" && <Candidatos />}
           {seccion === "agenda" && <Agenda />}

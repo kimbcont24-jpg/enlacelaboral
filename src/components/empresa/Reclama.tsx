@@ -30,10 +30,10 @@ export function ReclamaEmpresa({ slug, nombre, a, vacantes, puntaje, sello }: { 
               {cifras.map(({ I, n, t }) => <li key={t} className="inline-flex items-center gap-2 rounded-2xl bg-white px-3 py-2 text-sm shadow-sm"><I className="size-4 text-[#1d6ff2]" /><b className="tabular-nums">{n.toLocaleString("es-DO")}</b> {t}</li>)}
             </ul>
           ) : (
-            <p className="mt-1.5 text-sm text-muted-foreground">Publicamos {vacantes ? `${vacantes === 1 ? "su vacante" : `sus ${vacantes} vacantes`}` : "sus vacantes"} porque {vacantes === 1 ? "es pública" : "son públicas"}. Con tu cuenta las manejas tú, directo y sin costo.</p>
+            <p className="mt-1.5 text-sm text-muted-foreground">Publicamos {vacantes ? `${vacantes === 1 ? "su vacante" : `sus ${vacantes} vacantes`}` : "sus vacantes"} porque {vacantes === 1 ? "es pública" : "son públicas"}. Con tu cuenta publicas tus vacantes directo, sin costo, y las personas aplican en tu panel.</p>
           )}
           <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
-            <li className="flex items-start gap-2"><UserCheck className="mt-0.5 size-4 shrink-0 text-[#0f7a43]" /> Recibe a quien aplica en tu panel, con su CV</li>
+            <li className="flex items-start gap-2"><UserCheck className="mt-0.5 size-4 shrink-0 text-[#0f7a43]" /> Publica tus vacantes y recibe a quien aplica en tu panel</li>
             <li className="flex items-start gap-2"><MessageSquareReply className="mt-0.5 size-4 shrink-0 text-[#0f7a43]" /> Responde en público a las opiniones</li>
             <li className="flex items-start gap-2"><Building2 className="mt-0.5 size-4 shrink-0 text-[#0f7a43]" /> Pon tu logo, fotos y beneficios</li>
             <li className="flex items-start gap-2"><Users className="mt-0.5 size-4 shrink-0 text-[#0f7a43]" /> Mira cuántas personas esperan tus vacantes</li>
@@ -43,7 +43,7 @@ export function ReclamaEmpresa({ slug, nombre, a, vacantes, puntaje, sello }: { 
         <div className="grid gap-2 md:w-60">
           <Link to="/auth" search={{ modo: "registro", empresa: nombre }} onClick={reclamar} className="btn-aplicar inline-flex h-12 items-center justify-center gap-2 rounded-full px-5">Reclamar mi empresa <ArrowRight className="size-4" /></Link>
           <Link to="/auth" onClick={reclamar} className="inline-flex h-11 items-center justify-center rounded-full border border-border bg-white px-5 text-sm font-bold hover:bg-secondary">Ya tengo cuenta</Link>
-          <p className="text-center text-[11px] text-muted-foreground">Gratis. Revisamos tu RNC antes de unir el perfil.</p>
+          <p className="text-center text-[11px] text-muted-foreground">Gratis. Revisamos tu RNC y que trabajas en la empresa antes de unir el perfil.</p>
         </div>
       </div>
     </section>

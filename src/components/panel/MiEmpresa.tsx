@@ -26,7 +26,7 @@ export function MiEmpresa() {
     if (f.nombre.trim().length < 2) return void toast.error("Escribe el nombre de la empresa.");
     setGuardando(true);
     const datos = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.trim() || null])) as Record<string, string | null>;
-    datos["nombre"] = f.nombre.trim();
+    if (e.verificada) delete datos["nombre"]; else datos["nombre"] = f.nombre.trim();
     const { error } = await supabase.from("empresas").update(datos).eq("id", e.id);
     setGuardando(false);
     if (error) return void toast.error("No se pudo guardar.");
@@ -44,7 +44,7 @@ export function MiEmpresa() {
               : <span className="inline-flex items-center gap-1.5 rounded-full bg-[#c27803]/12 px-2.5 py-1 font-bold text-[#8a5200]"><Clock className="size-4" /> Verificación pendiente</span>}
           </div>
           {!e.verificada && <p className="text-sm text-muted-foreground">Verificamos con tu RNC y un contacto real. Completa tus datos para que sea más rápido.</p>}
-          <label className="block"><span className="mb-1 block text-sm font-bold">Nombre comercial</span><input value={f.nombre} onChange={(x) => pon("nombre", x.target.value)} maxLength={120} className={campoPanel} /></label>
+          <label className="block"><span className="mb-1 block text-sm font-bold">Nombre comercial</span><input value={f.nombre} onChange={(x) => pon("nombre", x.target.value)} maxLength={120} disabled={e.verificada} aria-describedby={e.verificada ? "nombre-fijo" : undefined} className={`${campoPanel} disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground`} />{e.verificada && <span id="nombre-fijo" className="mt-1 block text-xs text-muted-foreground">Verificamos este nombre con tu RNC. Para cambiarlo, escríbenos a info@enlacelaboralrd.com.</span>}</label>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block"><span className="mb-1 block text-sm font-bold">Sector</span><select value={f.sector} onChange={(x) => pon("sector", x.target.value)} className={campoPanel}><option value="">Elige…</option>{[...new Set([...(f.sector && !SECTORES.includes(f.sector) ? [f.sector] : []), ...SECTORES])].map((s) => <option key={s}>{s}</option>)}</select></label>
             <label className="block"><span className="mb-1 block text-sm font-bold">Provincia</span><select value={f.provincia} onChange={(x) => pon("provincia", x.target.value)} className={campoPanel}><option value="">Elige…</option>{provincias.filter((x) => x !== "Toda República Dominicana").map((s) => <option key={s}>{s}</option>)}</select></label>
