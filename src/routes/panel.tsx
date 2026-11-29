@@ -34,7 +34,7 @@ import { Titulo } from "@/components/panel/comun";
 import { supabase } from "@/integrations/supabase/client";
 import { todasLasFilas } from "@/lib/paginar";
 import { diasRestantes } from "@/lib/claridad";
-import { CAMPOS_CANDIDATO, CAMPOS_EMPRESA, enlaceContacto, etapaDe, mensajePara, planActivo, type Candidato, type EmpresaPerfil, type Etapa, type Evento } from "@/lib/panel";
+import { CAMPOS_CANDIDATO, CAMPOS_EMPRESA, enlaceContacto, etapaDe, mensajePara, planActivo, recibeCorreo, type Candidato, type EmpresaPerfil, type Etapa, type Evento } from "@/lib/panel";
 import { rowToVacante, SELECT, type Vacante, type VacanteRow } from "@/lib/vacantes";
 
 const SECCIONES: Seccion[] = ["inicio", "candidatos", "agenda", "vacantes", "publicar", "mensajes", "empresa", "planes", "informe", "talento", "jornadas", "equipo", "opiniones", "mas"];
@@ -228,7 +228,8 @@ function Panel() {
     const ok = await actualizar(c, { etapa, etapa_at: new Date().toISOString() }, { tipo: "etapa", texto: `Pasó a ${etapaDe(etapa).label}` });
     if (!ok || opciones?.silencioso) return;
     const avisable = etapa === "contratado" || etapa === "descartado";
-    toast.success(`${c.nombre.split(" ")[0]} → ${etapaDe(etapa).label}`, avisable ? { action: { label: "Avisarle", onClick: () => contactar({ ...c, etapa }, etapa) }, duration: 8000 } : undefined);
+    const auto = !recibeCorreo(c) ? undefined : etapa === "contratado" ? "Le avisamos por correo en unos 30 minutos." : etapa === "descartado" ? "Le enviamos un correo amable en unas horas (si lo devuelves antes, no se envía)." : etapa === "entrevista" ? "Le avisamos por correo con la fecha." : undefined;
+    toast.success(`${c.nombre.split(" ")[0]} → ${etapaDe(etapa).label}`, avisable || auto ? { description: auto, ...(avisable ? { action: { label: "Escribirle yo", onClick: () => contactar({ ...c, etapa }, etapa) } } : {}), duration: 8000 } : undefined);
   }, [actualizar, contactar]);
 
   const accionVacante = useCallback(async (v: Vacante, a: AccionVacante) => {

@@ -3,7 +3,8 @@ import { Building2, Phone, Video, X } from "lucide-react";
 
 import { usePanel } from "@/components/panel/contexto";
 import { campoPanel, Persona } from "@/components/panel/comun";
-import type { Candidato } from "@/lib/panel";
+import { recibeCorreo, type Candidato } from "@/lib/panel";
+import { toast } from "sonner";
 
 const MODOS = [
   { id: "presencial", label: "En la empresa", Icono: Building2, ayuda: "Dirección" },
@@ -40,6 +41,7 @@ export function Agendar({ c, onCerrar }: { c: Candidato; onCerrar: () => void })
     const ok = await p.actualizar(c, { etapa: "entrevista", etapa_at: c.etapa === "entrevista" ? c.etapa_at : new Date().toISOString(), entrevista_at: nuevo.entrevista_at, entrevista_lugar: nuevo.entrevista_lugar }, { tipo: "entrevista", texto: `Entrevista agendada: ${cuandoTxt}` });
     setGuardando(false);
     if (!ok) return;
+    if (recibeCorreo(c)) toast.success("Entrevista agendada", { description: "Enlace le envía la invitación por correo y un recordatorio el día antes." });
     if (avisar) p.contactar(nuevo, "entrevista");
     onCerrar();
   };

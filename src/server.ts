@@ -1,6 +1,7 @@
 import "./lib/error-capture";
 import { asuntoAplicacion, correoAplicacion, EJEMPLO_APLICACION, responderA, type AplicacionReenvio } from "@/lib/correo-aplicacion";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
+import { asuntoAviso, correoAviso, ejemploAviso, type AvisoCandidato } from "@/lib/correo-candidato";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
@@ -311,6 +312,42 @@ const pasaLimite = (clave: string, max: number, ventanaMs: number) => {
   return true;
 };
 
+/**
+ * /api/avisos-candidato → avisa por correo al candidato cuando la empresa lo mueve de etapa o lo invita (28 nov 2026).
+ * La llama la base cada 10 minutos (pg_cron, de 7 a. m. a 9 p. m. RD) con su clave. Envía con Resend y marca enviados.
+ * GET /api/avisos-candidato/ejemplo?tipo=entrevista|recordatorio|contratado|descartado|invitacion → vista previa.
+ */
+async function avisosCandidato(request: Request, url: URL): Promise<Response> {
+  const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  if (url.pathname.endsWith("/ejemplo")) {
+    const t = url.searchParams.get("tipo") ?? "entrevista";
+    const tipo = (["entrevista", "recordatorio", "contratado", "descartado", "invitacion"].includes(t) ? t : "entrevista") as AvisoCandidato["tipo"];
+    return new Response(correoAviso(ejemploAviso(tipo)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
+  }
+  const ip = (request.headers.get("x-forwarded-for") ?? "local").split(",")[0]!.trim();
+  if (!pasaLimite(`avisos:${ip}`, 30, 3600e3)) return json({ error: "limite" }, 429);
+  const clave = url.searchParams.get("clave") ?? "";
+  if (clave.length < 20) return json({ error: "clave" }, 403);
+  const resend = process.env["RESEND_API_KEY"], desde = process.env["RESEND_FROM"];
+  if (!resend || !desde) return json({ error: "sin_proveedor" }, 503);
+  const h = { apikey: SB_KEY, authorization: `Bearer ${SB_KEY}`, "content-type": "application/json" };
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/avisos_pendientes`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: clave, p_max: 20 }) });
+  if (!r.ok) return json({ error: "clave o base" }, 403);
+  const avisos = (await r.json()) as AvisoCandidato[];
+  const enviados: string[] = [];
+  for (const a of avisos) {
+    try {
+      const e = await fetch("https://api.resend.com/emails", {
+        method: "POST", headers: { authorization: `Bearer ${resend}`, "content-type": "application/json" },
+        body: JSON.stringify({ from: desde, to: [a.correo], subject: asuntoAviso(a), html: correoAviso(a), reply_to: "info@enlacelaboralrd.com" }),
+      });
+      if (e.ok) enviados.push(a.id); else console.error("aviso", a.tipo, e.status, await e.text().catch(() => ""));
+    } catch (err) { console.error("aviso", err); }
+  }
+  if (enviados.length) await fetch(`${SB_URL}/rest/v1/rpc/avisos_marcar`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: clave, p_ids: enviados }) });
+  return json({ listos: avisos.length, enviados: enviados.length });
+}
+
 /** POST /api/aplicar → manda la aplicación al correo que la empresa puso en su vacante. Solo a ese correo. */
 async function aplicar(request: Request): Promise<Response> {
   const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -432,6 +469,7 @@ export default {
     if (url.pathname === "/api/gracias-empresas" || url.pathname === "/api/gracias-empresas/ejemplo") return graciasEmpresas(request, url);
     if (url.pathname === "/api/alertas-envio") return alertasEnvio(request, url);
     if (url.pathname === "/api/aplicaciones-reenvio" || url.pathname === "/api/aplicaciones-reenvio/ejemplo") return aplicacionesReenvio(request, url);
+    if (url.pathname === "/api/avisos-candidato" || url.pathname === "/api/avisos-candidato/ejemplo") return avisosCandidato(request, url);
     if (url.pathname === "/api/aplicar" && request.method === "POST") return aplicar(request);
     if (url.pathname === "/api/crm-empresas" && request.method === "POST") return crmEmpresas(request);
     if (url.pathname === "/sitemap.xml") return sitemap();

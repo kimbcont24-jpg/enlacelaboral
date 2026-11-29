@@ -1,0 +1,138 @@
+// Avisos al candidato (28 nov 2026): la empresa lo movió de etapa en su panel o lo invitó desde el banco de talento.
+// Misma línea visual que los demás correos: azul noche, blanco y un solo acento.
+//
+// Psicología aplicada:
+//  · Cierre del ciclo: saber «qué pasó» baja la ansiedad de aplicar sin respuesta (efecto Zeigarnik).
+//  · Un solo paso claro por correo (anotar la entrevista, revisar el teléfono, ver vacantes parecidas).
+//  · Descartado con cuidado: se atribuye a la decisión del proceso, no a la persona, y se abre la siguiente puerta.
+//  · Nunca notas ni puntajes internos de la empresa.
+
+export type AvisoCandidato = {
+  id: string;
+  tipo: "entrevista" | "contratado" | "descartado" | "recordatorio" | "invitacion";
+  correo: string;
+  nombre: string;
+  puesto: string;
+  empresa: string;
+  vacante_id: string;
+  entrevista_at: string | null;
+  entrevista_lugar: string | null;
+  mensaje: string | null;
+};
+
+const SITIO = "https://enlacelaboralrd.com";
+const NOCHE = "#061a35";
+const AZUL = "#0a2f5c";
+const AZUL2 = "#1d6ff2";
+const CELESTE = "#8EC1FF";
+const TINTA = "#0f172a";
+const F = "font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;";
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const utm = (u: string, c: string) => `${u}${u.includes("?") ? "&" : "?"}utm_source=correo&utm_medium=email&utm_campaign=aviso_candidato&utm_content=${c}`;
+
+const cuando = (iso: string) =>
+  new Date(iso).toLocaleString("es-DO", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "America/Santo_Domingo" });
+
+/** Enlace para añadir la entrevista a Google Calendar (1 hora). */
+function enCalendario(a: AvisoCandidato): string | null {
+  if (!a.entrevista_at) return null;
+  const ini = new Date(a.entrevista_at), fin = new Date(ini.getTime() + 3600e3);
+  const f = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const q = new URLSearchParams({ action: "TEMPLATE", text: `Entrevista: ${a.puesto} — ${a.empresa}`, dates: `${f(ini)}/${f(fin)}`, details: `Entrevista coordinada por Enlace Laboral RD.\n${SITIO}/vacantes/${a.vacante_id}`, location: a.entrevista_lugar ?? "" });
+  return `https://calendar.google.com/calendar/render?${q.toString()}`;
+}
+
+export function asuntoAviso(a: AvisoCandidato): string {
+  switch (a.tipo) {
+    case "entrevista": return `${a.empresa} te invitó a entrevista: ${a.puesto}`;
+    case "recordatorio": return `Mañana es tu entrevista con ${a.empresa}`;
+    case "contratado": return `¡${a.empresa} te seleccionó para ${a.puesto}!`;
+    case "descartado": return `Novedades sobre tu aplicación a ${a.puesto}`;
+    case "invitacion": return `${a.empresa} quiere que apliques a ${a.puesto}`;
+  }
+}
+
+function contenido(a: AvisoCandidato): { etiqueta: string; titulo: string; cuerpo: string; boton: [string, string]; extra?: string } {
+  const lugar = a.entrevista_lugar?.trim();
+  const fecha = a.entrevista_at ? cuando(a.entrevista_at) : "";
+  const datos = fecha || lugar
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 4px 0;border-top:1px solid #e3eaf4;border-bottom:1px solid #e3eaf4;">
+        ${fecha ? `<tr><td style="padding:9px 0;${F}font-size:13px;color:#5b6b82;width:90px;">Cuándo</td><td style="padding:9px 0;${F}font-size:15px;font-weight:700;color:${TINTA};text-transform:capitalize;">${esc(fecha)}</td></tr>` : ""}
+        ${lugar ? `<tr><td style="padding:9px 0;${F}font-size:13px;color:#5b6b82;">Dónde</td><td style="padding:9px 0;${F}font-size:15px;color:${TINTA};">${esc(lugar)}</td></tr>` : ""}
+      </table>` : "";
+  const cal = enCalendario(a);
+  const p = (t: string) => `<p style="margin:0 0 14px 0;${F}font-size:15px;line-height:1.6;color:${TINTA};">${t}</p>`;
+  const vac = `${SITIO}/vacantes/${a.vacante_id}`;
+  switch (a.tipo) {
+    case "entrevista":
+      return {
+        etiqueta: "Invitación a entrevista", titulo: `¡Buenas noticias${a.nombre ? `, ${esc(a.nombre)}` : ""}!`,
+        cuerpo: p(`<strong>${esc(a.empresa)}</strong> revisó tu aplicación a <strong>${esc(a.puesto)}</strong> y quiere conocerte.`) + datos +
+          p(fecha ? "Si no puedes a esa hora, escríbele a la empresa lo antes posible: proponer otra hora es normal y se ve responsable." : "La empresa te va a contactar por teléfono o correo para acordar la fecha. Ten tu teléfono a mano."),
+        boton: cal ? ["Añadir a mi calendario", cal] : ["Ver la vacante", utm(vac, "vacante")],
+        extra: `<p style="margin:0;padding:14px 16px;border-radius:12px;background:#f0f6ff;${F}font-size:13px;line-height:1.6;color:#33465f;"><strong style="color:${AZUL};">Para prepararte:</strong> repasa la descripción del puesto, piensa en dos ejemplos de tu experiencia que encajen y lleva tu cédula. <a href="${utm(`${SITIO}/guardadas`, "mis_aplicaciones")}" style="color:${AZUL2};font-weight:700;text-decoration:none;">Ver mis aplicaciones →</a></p>`,
+      };
+    case "recordatorio":
+      return {
+        etiqueta: "Recordatorio", titulo: "Tu entrevista es mañana",
+        cuerpo: p(`Te recordamos tu entrevista con <strong>${esc(a.empresa)}</strong> para <strong>${esc(a.puesto)}</strong>.`) + datos +
+          p("Llega 10 minutos antes, con tu cédula y una copia de tu CV. Si ya no puedes ir, avísale a la empresa hoy: dejar la puerta abierta vale mucho."),
+        boton: cal ? ["Añadir a mi calendario", cal] : ["Ver la vacante", utm(vac, "vacante")],
+      };
+    case "contratado":
+      return {
+        etiqueta: "Seleccionado", titulo: `¡Felicidades${a.nombre ? `, ${esc(a.nombre)}` : ""}!`,
+        cuerpo: p(`<strong>${esc(a.empresa)}</strong> te seleccionó para <strong>${esc(a.puesto)}</strong>.`) +
+          p("La empresa se va a comunicar contigo para los próximos pasos (documentos, fecha de inicio y condiciones). Revisa tu teléfono y tu correo, también la carpeta de spam."),
+        boton: ["Ver mis aplicaciones", utm(`${SITIO}/guardadas`, "mis_aplicaciones")],
+        extra: `<p style="margin:0;padding:14px 16px;border-radius:12px;background:#ecfbf3;${F}font-size:13px;line-height:1.6;color:#14532d;">Antes de firmar, confirma por escrito el salario, el horario y que te inscriban en la TSS. Es tu derecho.</p>`,
+      };
+    case "descartado":
+      return {
+        etiqueta: "Tu aplicación", titulo: "Gracias por aplicar",
+        cuerpo: p(`<strong>${esc(a.empresa)}</strong> decidió seguir con otros perfiles para <strong>${esc(a.puesto)}</strong>.`) +
+          p("Sabemos que no es la noticia que esperabas. Muchas veces la decisión depende de detalles del puesto (horario, zona, una experiencia muy específica) y no de lo que vales. Aplicar te deja práctica y te pone en el radar.") +
+          p("Lo que más funciona ahora: aplicar hoy mismo a dos o tres vacantes parecidas, mientras tienes el impulso."),
+        boton: ["Ver vacantes parecidas", utm(`${SITIO}/vacantes?q=${encodeURIComponent(a.puesto.split(/[\s/(]/)[0] ?? "")}`, "parecidas")],
+        extra: `<p style="margin:0;padding:14px 16px;border-radius:12px;background:#f0f6ff;${F}font-size:13px;line-height:1.6;color:#33465f;"><strong style="color:${AZUL};">¿Quieres que te encuentren?</strong> Activa «Que las empresas me encuentren» en tu perfil y las empresas verificadas podrán invitarte. <a href="${utm(`${SITIO}/guardadas`, "visible")}" style="color:${AZUL2};font-weight:700;text-decoration:none;">Ir a mi perfil →</a></p>`,
+      };
+    case "invitacion":
+      return {
+        etiqueta: "Te invitaron", titulo: `${esc(a.empresa)} vio tu perfil`,
+        cuerpo: p(`Te invita a aplicar a <strong>${esc(a.puesto)}</strong>. Tú decides: aplicar no te compromete a nada.`) +
+          (a.mensaje?.trim() ? `<div style="margin:0 0 14px 0;padding:14px 16px;border-radius:12px;background:#f5f8fc;border-left:3px solid ${AZUL2};${F}font-size:14px;line-height:1.6;color:${TINTA};white-space:pre-wrap;">${esc(a.mensaje.trim()).slice(0, 600)}</div>` : ""),
+        boton: ["Ver la vacante y responder", utm(vac, "invitacion")],
+      };
+  }
+}
+
+export function correoAviso(a: AvisoCandidato): string {
+  const c = contenido(a);
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(asuntoAviso(a))}</title></head>
+<body style="margin:0;padding:0;background:#eef3fa;">
+<span style="display:none;max-height:0;overflow:hidden;">${esc(asuntoAviso(a))}</span>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3fa;padding:24px 12px;"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:18px;overflow:hidden;">
+  <tr><td style="background:${NOCHE};padding:26px 28px;">
+    <img src="${SITIO}/icon-192.png" width="40" height="40" alt="Enlace Laboral" style="display:block;border-radius:10px;">
+    <p style="margin:16px 0 6px 0;${F}font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:${CELESTE};">${c.etiqueta}</p>
+    <h1 style="margin:0;${F}font-size:24px;line-height:1.25;color:#ffffff;">${c.titulo}</h1>
+  </td></tr>
+  <tr><td style="padding:24px 28px 6px 28px;">
+    ${c.cuerpo}
+    <p style="margin:8px 0 0 0;"><a href="${c.boton[1]}" style="display:inline-block;padding:12px 20px;border-radius:12px;background:${AZUL};${F}font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;">${c.boton[0]}</a></p>
+  </td></tr>
+  <tr><td style="padding:20px 28px 26px 28px;">
+    ${c.extra ?? ""}
+    <p style="margin:16px 0 0 0;${F}font-size:12px;line-height:1.6;color:#7a879a;">Recibes este aviso porque aplicaste o tienes perfil en Enlace Laboral. Para hablar con la empresa, usa los datos que te dio o la vacante. Si respondes a este correo, nos llega a nosotros.<br>Enlace Laboral RD · No cobramos a candidatos · <a href="${SITIO}" style="color:#7a879a;">enlacelaboralrd.com</a></p>
+  </td></tr>
+</table>
+</td></tr></table>
+</body></html>`;
+}
+
+export const ejemploAviso = (tipo: AvisoCandidato["tipo"]): AvisoCandidato => ({
+  id: "00000000-0000-0000-0000-000000000000", tipo, correo: "ana@ejemplo.com", nombre: "Ana", puesto: "Auxiliar de Almacén", empresa: "Almacenes Ejemplo",
+  vacante_id: "00000000-0000-0000-0000-000000000000", entrevista_at: new Date(Date.now() + 2 * 864e5).toISOString(), entrevista_lugar: "Av. 27 de Febrero #100, Santo Domingo",
+  mensaje: tipo === "invitacion" ? "Hola Ana, vimos tu experiencia en inventario y creemos que encajas muy bien. ¡Anímate!" : null,
+});

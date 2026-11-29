@@ -31,8 +31,11 @@ export type Candidato = {
   entrevista_lugar: string | null;
   historial: Evento[];
   respuestas: Respuesta[];
+  candidato_id?: string | null;
 };
-export const CAMPOS_CANDIDATO = "id,vacante_id,nombre,contacto,mensaje,created_at,etapa,nota,etapa_at,puntaje,entrevista_at,entrevista_lugar,historial,respuestas";
+/** ¿Enlace puede avisarle por correo? (dejó correo al aplicar o tiene cuenta). */
+export const recibeCorreo = (c: Pick<Candidato, "contacto" | "candidato_id">) => /@/.test(c.contacto) || !!c.candidato_id;
+export const CAMPOS_CANDIDATO = "candidato_id,id,vacante_id,nombre,contacto,mensaje,created_at,etapa,nota,etapa_at,puntaje,entrevista_at,entrevista_lugar,historial,respuestas";
 
 export type Plantillas = Partial<Record<ClavePlantilla, string>>;
 export type EmpresaPerfil = {
