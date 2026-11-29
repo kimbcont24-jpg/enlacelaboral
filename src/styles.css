@@ -695,6 +695,9 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 }
 
 /* Entrada al cargar */
+/* Regalía pascual en la portada: tarjeta con los efectos del aviso; chispas más altas porque la tarjeta es más alta */
+.aviso-regalia .aviso-chispa { animation-name: aviso-chispa-alta; }
+@keyframes aviso-chispa-alta { 0% { transform: translateY(0) scale(.6); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-90px) scale(1.2); opacity: 0; } }
 .aviso-entra { animation: aviso-entra .6s cubic-bezier(.2,.8,.2,1) both, aviso-fondo 14s ease-in-out infinite; }
 @keyframes aviso-entra { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 
