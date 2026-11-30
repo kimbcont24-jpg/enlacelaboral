@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { BadgeCheck, CheckCircle2, Circle, CircleDot, Copy, ExternalLink, Loader2, Rocket, Sparkles, Target } from "lucide-react";
+import { BadgeCheck, CheckCircle2, Circle, CircleDot, Copy, ExternalLink, Loader2, Megaphone, Rocket, Sparkles, Target } from "lucide-react";
 import { toast } from "sonner";
 
 import { Tarjeta, haceDesde } from "@/components/admin/comun";
+import { PostMarca, urlEmpresa } from "@/components/admin/PostMarca";
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { supabase } from "@/integrations/supabase/client";
 import { META_MARCA, mensajeInvitar, mensajeMarca, nivelMarca, piezasMarca, puntajeMarca } from "@/lib/marca-empleadora";
 import { marcaDe } from "@/lib/motivar-empresas";
-import { SITIO } from "@/lib/vacantes";
 
 type Emp = { id: string; nombre: string; verificada: boolean; perfil_slug: string | null; descripcion: string | null; sector: string | null; provincia: string | null; contacto_nombre: string | null; contacto_email: string | null; contacto_telefono: string | null; created_at: string; marca: unknown };
 type Seg = { empresa_id: string; primera_at: string; actualizada_at: string; cambios: number; puntaje: number; completa_at: string | null; desde_antes: boolean; propia: boolean };
@@ -26,6 +26,7 @@ export function MarcaEmpleadora({ onVisto }: { onVisto?: () => void }) {
   const [cargando, setCargando] = useState(true);
   const [filtro, setFiltro] = useState<"todas" | "completa" | "camino" | "empezo">("todas");
   const [verSin, setVerSin] = useState(false);
+  const [post, setPost] = useState<string | null>(null);
   const [visto] = useState<string | null>(() => { try { return localStorage.getItem(CLAVE_MARCA_VISTO); } catch { return null; } });
 
   const cargar = useCallback(async () => {
@@ -92,7 +93,7 @@ export function MarcaEmpleadora({ onVisto }: { onVisto?: () => void }) {
       </section>
 
       <p className="rounded-xl border border-border bg-surface p-4 text-sm text-muted-foreground">
-        Se llena solo: cada vez que una empresa guarda su marca en «Mi empresa», queda la fecha, el puntaje y cuándo llegó a marca completa. Las empresas no ven ni pueden cambiar este registro. Tus proyectos propios salen al final y no cuentan para la meta. Los mensajes se copian para WhatsApp o LinkedIn: no se envía ningún correo.
+        Se llena solo: cada vez que una empresa guarda su marca en «Mi empresa», queda la fecha, el puntaje y cuándo llegó a marca completa. Las empresas no ven ni pueden cambiar este registro. Tus proyectos propios salen al final y no cuentan para la meta. Con «Post para WhatsApp» armas imágenes y texto para el canal y el estado (de las empresas «completas» y «en camino»). Nada se publica ni se envía solo.
       </p>
 
       {/* Filtros */}
@@ -106,7 +107,7 @@ export function MarcaEmpleadora({ onVisto }: { onVisto?: () => void }) {
 
       {lista.map(({ s, e, piezas, puntaje, nivel, nuevo }, i) => {
         const m = marcaDe(e.marca);
-        const url = `${SITIO}/empresa/${e.perfil_slug ?? e.id}`;
+        const url = urlEmpresa(e);
         return (
           <Tarjeta key={e.id} className={nuevo ? "border-2 border-[#f5a700]" : s.propia ? "opacity-80" : ""}>
             <div className="flex flex-wrap items-start gap-4">
@@ -148,9 +149,11 @@ export function MarcaEmpleadora({ onVisto }: { onVisto?: () => void }) {
               </div>
               <div className="flex shrink-0 flex-col gap-2">
                 <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border px-3 text-sm font-bold hover:bg-secondary"><ExternalLink className="size-4" /> Ver su página</a>
+                {(nivel.id !== "empezo" || s.propia) && <button type="button" onClick={() => setPost(post === e.id ? null : e.id)} aria-expanded={post === e.id} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#25d366] px-3 text-sm font-bold text-[#073b1f]"><Megaphone className="size-4" /> Post para WhatsApp</button>}
                 {!s.propia && <button type="button" onClick={() => void copiar(mensajeMarca(e.nombre, piezas, url), nivel.id === "completa" ? "Mensaje de felicitación" : "Mensaje para completar")} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#0a2f5c] px-3 text-sm font-bold text-white"><Copy className="size-4" /> {nivel.id === "completa" ? "Copiar felicitación" : "Copiar «te falta poco»"}</button>}
               </div>
             </div>
+            {post === e.id && <PostMarca e={e} onCerrar={() => setPost(null)} />}
           </Tarjeta>
         );
       })}
