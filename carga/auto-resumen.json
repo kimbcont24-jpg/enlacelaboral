@@ -1,8 +1,8 @@
 {
-  "fecha": "2026-11-30T01:40:57.334Z",
-  "total": 589,
-  "revisadas": 134,
-  "sin_contacto": 134,
+  "fecha": "2026-11-30T10:44:50.140Z",
+  "total": 588,
+  "revisadas": 133,
+  "sin_contacto": 133,
   "regla": "todas; las que traen correo o WhatsApp se aplican desde Enlace Laboral",
   "resumen": {
     "nst": 0,
@@ -12,6 +12,6 @@
     "citi": 2,
     "medtronic": 1,
     "baxter": 1,
-    "eaton": 65
+    "eaton": 64
   }
 }
