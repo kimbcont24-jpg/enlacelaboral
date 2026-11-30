@@ -1,6 +1,19 @@
 {
- "fecha": "2026-11-29T18:12:17.756Z",
+ "fecha": "2026-11-30T01:53:12.720Z",
  "vacantes": [
+  {
+   "id": "7b6caa5c-80c6-4f7b-a758-94b99cd5af41",
+   "titulo": "Encargado de Almacén y Despacho",
+   "empresa": "Portátil Shop",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 45000,
+   "salario_max": null,
+   "creada": "2026-11-28T18:24:00.078646+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/7b6caa5c-80c6-4f7b-a758-94b99cd5af41",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/7b6caa5c-80c6-4f7b-a758-94b99cd5af41.png"
+  },
   {
    "id": "41bb2aae-2c8a-48db-9a73-a6f9f71502e6",
    "titulo": "Auxiliar de Almacén",
@@ -54,30 +67,82 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/a4aab658-3806-4096-a4f8-ed7d31db2499.png"
   },
   {
-   "id": "5ed7a8f3-ea02-4e55-9495-7c5d676544a5",
-   "titulo": "Coordinador(a) de Trade Marketing",
+   "id": "0f8c2742-1cc9-4dec-94f3-dff970d1756b",
+   "titulo": "Analista de Gestión de Requerimientos o Demanda de TI",
+   "empresa": "Infosyp",
+   "provincia": "Santo Domingo",
+   "modalidad": "Remoto",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-11-29T23:24:00.218827+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/0f8c2742-1cc9-4dec-94f3-dff970d1756b",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/0f8c2742-1cc9-4dec-94f3-dff970d1756b.png"
+  },
+  {
+   "id": "b35e7d0e-676f-46e5-848e-bcd7967f8970",
+   "titulo": "Analista de Gestión del Cambio Organizacional",
    "empresa": "Empresa (confidencial)",
    "provincia": "Santo Domingo",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
-   "salario_min": 90000,
+   "salario_min": 0,
    "salario_max": null,
-   "creada": "2026-11-26T21:24:00.161927+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/5ed7a8f3-ea02-4e55-9495-7c5d676544a5",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/5ed7a8f3-ea02-4e55-9495-7c5d676544a5.png"
+   "creada": "2026-11-29T23:24:00.218827+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/b35e7d0e-676f-46e5-848e-bcd7967f8970",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/b35e7d0e-676f-46e5-848e-bcd7967f8970.png"
   },
   {
-   "id": "17210f91-cfd5-4be6-9fd1-5b5c14c45d6b",
-   "titulo": "Lavador de Carros",
-   "empresa": "Empresa (confidencial)",
-   "provincia": "Distrito Nacional",
+   "id": "5aa4c068-a3dd-4a66-bade-5a072fb28453",
+   "titulo": "Analista Prevención Fraudes",
+   "empresa": "Asociación La Nacional de Ahorros y Préstamos",
+   "provincia": "Santo Domingo",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
-   "salario_min": 16993,
+   "salario_min": 0,
    "salario_max": null,
-   "creada": "2026-11-26T19:44:00.205503+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/17210f91-cfd5-4be6-9fd1-5b5c14c45d6b",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/17210f91-cfd5-4be6-9fd1-5b5c14c45d6b.png"
+   "creada": "2026-11-29T23:24:00.218827+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/5aa4c068-a3dd-4a66-bade-5a072fb28453",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/5aa4c068-a3dd-4a66-bade-5a072fb28453.png"
+  },
+  {
+   "id": "2bb8a399-61ff-4a2a-a02e-a1f59ecef515",
+   "titulo": "Soldador",
+   "empresa": "Abodom",
+   "provincia": "San Cristóbal",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-11-29T23:24:00.218827+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/2bb8a399-61ff-4a2a-a02e-a1f59ecef515",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/2bb8a399-61ff-4a2a-a02e-a1f59ecef515.png"
+  },
+  {
+   "id": "f47fa1cc-956e-4839-b2e9-d17488a2e3f1",
+   "titulo": "Mecánico Diésel",
+   "empresa": "Abodom",
+   "provincia": "San Cristóbal",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-11-29T23:24:00.218827+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/f47fa1cc-956e-4839-b2e9-d17488a2e3f1",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/f47fa1cc-956e-4839-b2e9-d17488a2e3f1.png"
+  },
+  {
+   "id": "030a40d0-b38f-4197-addf-71b06f1a0d17",
+   "titulo": "Auxiliar de Despacho",
+   "empresa": "Abodom",
+   "provincia": "San Cristóbal",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-11-29T23:24:00.218827+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/030a40d0-b38f-4197-addf-71b06f1a0d17",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/030a40d0-b38f-4197-addf-71b06f1a0d17.png"
   },
   {
    "id": "d83c6bc8-88ce-4e10-bb86-909df344a1c2",
@@ -834,6 +899,71 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/fb7664f5-a2db-4d4b-93cd-b8a712b728af.png"
   },
   {
+   "id": "6241d685-2791-4d28-b641-89aedd84463f",
+   "titulo": "Vigilante",
+   "empresa": "Baldom",
+   "provincia": "Santiago",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-11-28T18:24:00.078646+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/6241d685-2791-4d28-b641-89aedd84463f",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/6241d685-2791-4d28-b641-89aedd84463f.png"
+  },
+  {
+   "id": "a34a7a61-4e6e-4cdd-ad0e-c3791c4cc82d",
+   "titulo": "Promotor(a) – Promoción de 6 días",
+   "empresa": "Empresa (confidencial)",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Por proyecto",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-11-28T18:24:00.078646+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/a34a7a61-4e6e-4cdd-ad0e-c3791c4cc82d",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/a34a7a61-4e6e-4cdd-ad0e-c3791c4cc82d.png"
+  },
+  {
+   "id": "748f8fd3-81c2-4ff1-af20-729cc2db35f6",
+   "titulo": "Operario de Producción",
+   "empresa": "Empresa (confidencial)",
+   "provincia": "Santiago",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-11-28T18:24:00.078646+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/748f8fd3-81c2-4ff1-af20-729cc2db35f6",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/748f8fd3-81c2-4ff1-af20-729cc2db35f6.png"
+  },
+  {
+   "id": "a5602b77-00f1-4bc8-b3e8-f40c6775b674",
+   "titulo": "Operador Técnico",
+   "empresa": "Empresa (confidencial)",
+   "provincia": "Santiago",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-11-28T18:24:00.078646+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/a5602b77-00f1-4bc8-b3e8-f40c6775b674",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/a5602b77-00f1-4bc8-b3e8-f40c6775b674.png"
+  },
+  {
+   "id": "bdc0c271-d2ad-402f-844c-d3f9d065ab42",
+   "titulo": "Auxiliar de Almacén",
+   "empresa": "Soluciones Automotrices",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-11-28T18:24:00.078646+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/bdc0c271-d2ad-402f-844c-d3f9d065ab42",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/bdc0c271-d2ad-402f-844c-d3f9d065ab42.png"
+  },
+  {
    "id": "ba4d158b-fa89-44bb-b1af-3fdcaa5a820b",
    "titulo": "Camarero",
    "empresa": "Costasur Casa de Campo",
@@ -1029,17 +1159,17 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/737ee2f0-25c3-48fe-bff8-c93766d9b0e8.png"
   },
   {
-   "id": "6241d685-2791-4d28-b641-89aedd84463f",
-   "titulo": "Vigilante",
-   "empresa": "Baldom",
-   "provincia": "Santiago",
+   "id": "dcd3b800-9fd8-43ce-8a4f-2d445a958eba",
+   "titulo": "Mecánico / Armador de Bicicletas Eléctricas",
+   "empresa": "DJ Smartphone",
+   "provincia": "Santo Domingo",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-11-28T18:24:00.078646+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/6241d685-2791-4d28-b641-89aedd84463f",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/6241d685-2791-4d28-b641-89aedd84463f.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/dcd3b800-9fd8-43ce-8a4f-2d445a958eba",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/dcd3b800-9fd8-43ce-8a4f-2d445a958eba.png"
   },
   {
    "id": "47e91db8-e53b-4df3-8090-7efe13bee247",
@@ -1092,58 +1222,6 @@
    "creada": "2026-11-28T18:24:00.078646+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/cd28421c-a8aa-4f00-9819-938154d20930",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/cd28421c-a8aa-4f00-9819-938154d20930.png"
-  },
-  {
-   "id": "a34a7a61-4e6e-4cdd-ad0e-c3791c4cc82d",
-   "titulo": "Promotor(a) – Promoción de 6 días",
-   "empresa": "Empresa (confidencial)",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Por proyecto",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-28T18:24:00.078646+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/a34a7a61-4e6e-4cdd-ad0e-c3791c4cc82d",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/a34a7a61-4e6e-4cdd-ad0e-c3791c4cc82d.png"
-  },
-  {
-   "id": "748f8fd3-81c2-4ff1-af20-729cc2db35f6",
-   "titulo": "Operario de Producción",
-   "empresa": "Empresa (confidencial)",
-   "provincia": "Santiago",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-28T18:24:00.078646+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/748f8fd3-81c2-4ff1-af20-729cc2db35f6",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/748f8fd3-81c2-4ff1-af20-729cc2db35f6.png"
-  },
-  {
-   "id": "a5602b77-00f1-4bc8-b3e8-f40c6775b674",
-   "titulo": "Operador Técnico",
-   "empresa": "Empresa (confidencial)",
-   "provincia": "Santiago",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-28T18:24:00.078646+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/a5602b77-00f1-4bc8-b3e8-f40c6775b674",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/a5602b77-00f1-4bc8-b3e8-f40c6775b674.png"
-  },
-  {
-   "id": "bdc0c271-d2ad-402f-844c-d3f9d065ab42",
-   "titulo": "Auxiliar de Almacén",
-   "empresa": "Soluciones Automotrices",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-28T18:24:00.078646+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/bdc0c271-d2ad-402f-844c-d3f9d065ab42",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/bdc0c271-d2ad-402f-844c-d3f9d065ab42.png"
   },
   {
    "id": "832af09b-f45d-4982-99fe-9221917d22e3",
@@ -1354,17 +1432,17 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/3630bf9c-6355-4633-9e9e-289e782c5d64.png"
   },
   {
-   "id": "dcd3b800-9fd8-43ce-8a4f-2d445a958eba",
-   "titulo": "Mecánico / Armador de Bicicletas Eléctricas",
-   "empresa": "DJ Smartphone",
+   "id": "a28ec485-bce4-4711-94de-2ce1a75679f2",
+   "titulo": "Operador de Pala",
+   "empresa": "Mirage",
    "provincia": "Santo Domingo",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
    "salario_min": 0,
    "salario_max": null,
-   "creada": "2026-11-28T18:24:00.078646+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/dcd3b800-9fd8-43ce-8a4f-2d445a958eba",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/dcd3b800-9fd8-43ce-8a4f-2d445a958eba.png"
+   "creada": "2026-11-28T18:04:00.07412+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/a28ec485-bce4-4711-94de-2ce1a75679f2",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/a28ec485-bce4-4711-94de-2ce1a75679f2.png"
   },
   {
    "id": "27ceec3e-1d3b-41d1-9503-0204cf71a947",
@@ -1406,19 +1484,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/45ddf3d5-431c-4415-b87f-67da92eacd64.png"
   },
   {
-   "id": "a28ec485-bce4-4711-94de-2ce1a75679f2",
-   "titulo": "Operador de Pala",
-   "empresa": "Mirage",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-28T18:04:00.07412+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/a28ec485-bce4-4711-94de-2ce1a75679f2",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/a28ec485-bce4-4711-94de-2ce1a75679f2.png"
-  },
-  {
    "id": "21725484-8f71-4422-99cd-fa6730da57f3",
    "titulo": "Encargado(a) de Electricidad",
    "empresa": "Instituto Politécnico Loyola",
@@ -1443,32 +1508,6 @@
    "creada": "2026-11-28T11:44:00.078003+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/0ef71afe-6235-4e29-a21e-71e8d3c72270",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/0ef71afe-6235-4e29-a21e-71e8d3c72270.png"
-  },
-  {
-   "id": "6069af69-cddc-4882-b936-e6bab7f1c3e5",
-   "titulo": "Operador General",
-   "empresa": "Sigma Alimentos",
-   "provincia": "Santiago",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-28T00:44:00.194599+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/6069af69-cddc-4882-b936-e6bab7f1c3e5",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/6069af69-cddc-4882-b936-e6bab7f1c3e5.png"
-  },
-  {
-   "id": "f3b2869f-48f5-4a31-ae74-16a49dbc6ebd",
-   "titulo": "Chofer de Reparto",
-   "empresa": "Sigma Alimentos",
-   "provincia": "Santiago",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-28T00:44:00.194599+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/f3b2869f-48f5-4a31-ae74-16a49dbc6ebd",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/f3b2869f-48f5-4a31-ae74-16a49dbc6ebd.png"
   },
   {
    "id": "b66d6c5e-bad4-4066-8489-3c603a0ea917",
@@ -1497,8 +1536,8 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/6b9cc0b2-93fe-4d71-97b0-67b86b7d9399.png"
   },
   {
-   "id": "d6384058-fdaf-436f-988e-ee6324a9a03f",
-   "titulo": "Analista Sr. de Procesos",
+   "id": "6069af69-cddc-4882-b936-e6bab7f1c3e5",
+   "titulo": "Operador General",
    "empresa": "Sigma Alimentos",
    "provincia": "Santiago",
    "modalidad": "Presencial",
@@ -1506,25 +1545,12 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-11-28T00:44:00.194599+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/d6384058-fdaf-436f-988e-ee6324a9a03f",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/d6384058-fdaf-436f-988e-ee6324a9a03f.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/6069af69-cddc-4882-b936-e6bab7f1c3e5",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/6069af69-cddc-4882-b936-e6bab7f1c3e5.png"
   },
   {
-   "id": "7c7cd075-c363-466b-9e36-88f29409c92e",
-   "titulo": "Inspector de Control de Calidad (Eventual)",
-   "empresa": "Sigma Alimentos",
-   "provincia": "Santiago",
-   "modalidad": "Presencial",
-   "tipo": "Por proyecto",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-28T00:44:00.194599+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/7c7cd075-c363-466b-9e36-88f29409c92e",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/7c7cd075-c363-466b-9e36-88f29409c92e.png"
-  },
-  {
-   "id": "a236f8fa-3925-4f81-93f0-c1116fe12af9",
-   "titulo": "Supervisor de Laboratorio",
+   "id": "f3b2869f-48f5-4a31-ae74-16a49dbc6ebd",
+   "titulo": "Chofer de Reparto",
    "empresa": "Sigma Alimentos",
    "provincia": "Santiago",
    "modalidad": "Presencial",
@@ -1532,34 +1558,8 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-11-28T00:44:00.194599+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/a236f8fa-3925-4f81-93f0-c1116fe12af9",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/a236f8fa-3925-4f81-93f0-c1116fe12af9.png"
-  },
-  {
-   "id": "b7f82c24-cc0b-4821-aee5-fbe1819a0e6b",
-   "titulo": "Almacenista I (Santiago)",
-   "empresa": "Schad",
-   "provincia": "Santiago",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-27T23:24:00.394043+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/b7f82c24-cc0b-4821-aee5-fbe1819a0e6b",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/b7f82c24-cc0b-4821-aee5-fbe1819a0e6b.png"
-  },
-  {
-   "id": "ff4d1f28-a28f-4abb-83e3-b8e7db01cacb",
-   "titulo": "Coordinador(a) de Compras",
-   "empresa": "Royalton Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-27T23:24:00.394043+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/ff4d1f28-a28f-4abb-83e3-b8e7db01cacb",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/ff4d1f28-a28f-4abb-83e3-b8e7db01cacb.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/f3b2869f-48f5-4a31-ae74-16a49dbc6ebd",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/f3b2869f-48f5-4a31-ae74-16a49dbc6ebd.png"
   }
  ]
 }
