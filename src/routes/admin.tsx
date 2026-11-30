@@ -16,6 +16,7 @@ import { Blog } from "@/components/admin/Blog";
 import { DesdeFotos } from "@/components/admin/DesdeFotos";
 import { Control } from "@/components/admin/Control";
 import { Empresas } from "@/components/admin/Empresas";
+import { CLAVE_MARCA_VISTO, MarcaEmpleadora } from "@/components/admin/MarcaEmpleadora";
 import { CrmEmpresas } from "@/components/admin/CrmEmpresas";
 import { Aliadas } from "@/components/admin/Aliadas";
 import { EspaciosMarcas } from "@/components/admin/EspaciosMarcas";
@@ -61,6 +62,7 @@ function Admin() {
   const [porAprobar, setPorAprobar] = useState(0);
   const [pedidosEmp, setPedidosEmp] = useState(0);
   const [opinionesPend, setOpinionesPend] = useState(0);
+  const [marcaNueva, setMarcaNueva] = useState(0);
   const [aplicacionesTot, setAplicacionesTot] = useState(0);
   const [buscar, setBuscar] = useState(false);
   const [avisos, setAvisos] = useState(false);
@@ -77,13 +79,21 @@ function Admin() {
       supabase.from("aplicaciones").select("id", { count: "exact", head: true }),
     ]);
     const op = await contarOpinionesPendientes();
-    const ahora = { borradores: count ?? 0, reportes: rep ?? 0, revision: rev ?? 0, pedidos: pe ?? 0, aplicaciones: apl ?? 0, opiniones: op };
+    // Marca empleadora: empresas que la llenaron o mejoraron desde la última visita a esa pestaña.
+    let mk = 0;
+    try {
+      const { data: ms } = await supabase.rpc("marca_empleadora_admin" as never);
+      const visto = localStorage.getItem(CLAVE_MARCA_VISTO) ?? "";
+      mk = ((ms ?? []) as unknown as { actualizada_at: string; propia: boolean; puntaje: number }[]).filter((x) => !x.propia && x.puntaje > 0 && x.actualizada_at > visto).length;
+    } catch { /* sin rastreo */ }
+    setMarcaNueva(mk);
+    const ahora = { borradores: count ?? 0, reportes: rep ?? 0, revision: rev ?? 0, pedidos: pe ?? 0, aplicaciones: apl ?? 0, opiniones: op, marca: mk };
     setPedidosEmp(ahora.pedidos); setOpinionesPend(op); setPendientes(ahora.borradores); setReportesNuevos(ahora.reportes); setPorAprobar(ahora.revision); setAplicacionesTot(ahora.aplicaciones);
     // Avisos en este dispositivo: solo cuando algo sube desde la última revisión
     const ant = previo.current;
     previo.current = ahora;
     if (!ant) return;
-    const textos: Record<keyof typeof ahora, [string, string]> = { aplicaciones: ["aplicación nueva", "aplicaciones nuevas"], reportes: ["reporte de vacante", "reportes de vacantes"], borradores: ["borrador por revisar", "borradores por revisar"], pedidos: ["pedido de empresa", "pedidos de empresas"], revision: ["vacante por aprobar", "vacantes por aprobar"], opiniones: ["opinión por moderar", "opiniones por moderar"] };
+    const textos: Record<keyof typeof ahora, [string, string]> = { aplicaciones: ["aplicación nueva", "aplicaciones nuevas"], reportes: ["reporte de vacante", "reportes de vacantes"], borradores: ["borrador por revisar", "borradores por revisar"], pedidos: ["pedido de empresa", "pedidos de empresas"], revision: ["vacante por aprobar", "vacantes por aprobar"], opiniones: ["opinión por moderar", "opiniones por moderar"], marca: ["empresa mejoró su marca empleadora", "empresas mejoraron su marca empleadora"] };
     const nuevos = (Object.keys(ahora) as (keyof typeof ahora)[]).filter((k) => ahora[k] > ant[k]).map((k) => { const n = ahora[k] - ant[k]; return `${n} ${textos[k][n === 1 ? 0 : 1]}`; });
     if (!nuevos.length) return;
     toast.info(`Enlace Laboral: ${nuevos.join(" · ")}`);
@@ -100,7 +110,7 @@ function Admin() {
     return () => clearInterval(t);
   }, [estado, contar]);
 
-  const totalAvisos = pendientes + reportesNuevos + porAprobar + pedidosEmp + opinionesPend;
+  const totalAvisos = pendientes + reportesNuevos + porAprobar + pedidosEmp + opinionesPend + marcaNueva;
   useEffect(() => {
     document.title = `${totalAvisos ? `(${totalAvisos}) ` : ""}Administración | Enlace Laboral`;
   }, [totalAvisos]);
@@ -173,7 +183,7 @@ function Admin() {
         { id: "reportes", label: "Reportes", aviso: reportesNuevos, pistas: "estafa denuncia" },
       ],
     },
-    { id: "negocio", label: "Negocio", aviso: opinionesPend + pedidosEmp, tabs: [{ id: "aplicaciones", label: "Aplicaciones", pistas: "candidatos postulaciones reenvio" }, { id: "opiniones", label: "Opiniones", aviso: opinionesPend, pistas: "reseñas moderar" }, { id: "pedidos", label: "Pedidos de CV", pistas: "impulso cobros" }, { id: "empresas", label: "Empresas", aviso: pedidosEmp, pistas: "verificar planes" }, { id: "crm", label: "Motor de empresas", pistas: "crm prospeccion correos alianzas inclusivas" }, { id: "exportar", label: "Descargar datos", pistas: "csv excel exportar" }] },
+    { id: "negocio", label: "Negocio", aviso: opinionesPend + pedidosEmp + marcaNueva, tabs: [{ id: "aplicaciones", label: "Aplicaciones", pistas: "candidatos postulaciones reenvio" }, { id: "opiniones", label: "Opiniones", aviso: opinionesPend, pistas: "reseñas moderar" }, { id: "pedidos", label: "Pedidos de CV", pistas: "impulso cobros" }, { id: "empresas", label: "Empresas", aviso: pedidosEmp, pistas: "verificar planes" }, { id: "marcaemp", label: "Marca empleadora", aviso: marcaNueva, pistas: "marca empleadora employer branding beneficios fotos cultura meta 10" }, { id: "crm", label: "Motor de empresas", pistas: "crm prospeccion correos alianzas inclusivas" }, { id: "exportar", label: "Descargar datos", pistas: "csv excel exportar" }] },
     { id: "control", label: "Control", tabs: [{ id: "control", label: "Interruptores y avisos", pistas: "pausar apagar encender aviso sitio" }, { id: "marcas", label: "Espacios de marcas", pistas: "anuncios publicidad marcas neuro stem talent perfila centalia patrocinio" }, { id: "actividad", label: "Actividad", pistas: "auditoria historial" }, { id: "usuarios", label: "Usuarios", pistas: "admin roles cuentas" }] },
     { id: "crecer", label: "Crecer", tabs: [{ id: "estudio", label: "Estudio viral", pistas: "instagram carrusel redes whatsapp" }, { id: "blog", label: "Blog", pistas: "articulos escribir" }] },
     { id: "sitio", label: "Sitio", tabs: [{ id: "textos", label: "Textos", pistas: "portada titulos pago" }, { id: "apariencia", label: "Apariencia", pistas: "colores portada" }] },
@@ -272,6 +282,7 @@ function Admin() {
                 {tab === "pedidos" && <Pedidos />}
                 {tab === "reportes" && <Reportes onCambio={() => void contar()} />}
                 {tab === "empresas" && <Empresas />}
+                {tab === "marcaemp" && <MarcaEmpleadora onVisto={() => setMarcaNueva(0)} />}
                 {tab === "crm" && <CrmEmpresas />}
                 {tab === "aliadas" && <Aliadas />}
                 {tab === "opiniones" && <Opiniones onCambio={() => void contar()} />}
