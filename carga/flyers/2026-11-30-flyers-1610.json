@@ -1,0 +1,32 @@
+[
+ {
+  "titulo": "Seguridad Interno",
+  "area": "Otros",
+  "descripcion": "Plascaribe busca personal de seguridad interna para su operación. Ubicación por confirmar.",
+  "requisitos": "Envía tu currículum al correo indicado",
+  "empresa": "Plascaribe",
+  "provincia": "Santo Domingo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "Rrhh@plascaribe.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/plascaribe-seguridad-chofer.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Chofer Utility (Licencia Categoría 2)",
+  "area": "Logística",
+  "descripcion": "Plascaribe busca chofer de vehículo utilitario con licencia de conducir categoría 2. Ubicación por confirmar.",
+  "requisitos": "Licencia de conducir categoría 2",
+  "empresa": "Plascaribe",
+  "provincia": "Santo Domingo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "Rrhh@plascaribe.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/plascaribe-seguridad-chofer.jpg",
+  "redes": "si"
+ }
+]
