@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Check, Loader2, Mail, MailCheck } from "lucide-r
 
 import { AccesoEscena } from "@/components/site/AccesoEscena";
 import { Consentimiento } from "@/components/site/Consentimiento";
+import { AyudaAcceso, SelectorTipoCuenta, SelloCuenta } from "@/components/site/AyudaAcceso";
 import { correoTraeCodigo, useNube } from "@/lib/nube";
 
 export const Route = createFileRoute("/cuenta")({
@@ -74,7 +75,12 @@ function Cuenta() {
           {paso === "correo" && (
             <form key="correo" onSubmit={(e) => void pedir(e)} noValidate className="fx-paso space-y-5">
               <div>
-                <h2 className="font-display text-[2rem] font-extrabold leading-tight tracking-tight">Crea tu cuenta en 20 segundos</h2>
+                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">¿Qué tipo de cuenta necesitas?</p>
+                <SelectorTipoCuenta actual="candidato" />
+              </div>
+              <div>
+                <SelloCuenta para="candidato" />
+                <h2 className="mt-2 font-display text-[2rem] font-extrabold leading-tight tracking-tight">Crea tu cuenta o entra en 20 segundos</h2>
                 <p className="mt-2 text-muted-foreground">Solo tu correo. Te enviamos un código para entrar: sin contraseñas que recordar. Si ya tienes cuenta, es igual.</p>
               </div>
               <div className="relative">
@@ -88,8 +94,10 @@ function Cuenta() {
                 {["Tu CV guardado en todos tus teléfonos", "Vacantes que encajan contigo, marcadas con ✦", "Las empresas te invitan; tú decides si aplicas"].map((t) => <li key={t} className="flex items-center gap-2"><span className="grid size-5 place-items-center rounded-full bg-[#0f7a43]/12 text-[#0f7a43]"><Check className="size-3.5" /></span>{t}</li>)}
               </ul>
               <p className="text-xs text-muted-foreground">¿Prefieres no crear cuenta? <Link to="/vacantes" className="font-semibold text-primary hover:underline">Aplica sin registrarte</Link>.</p>
+              <p className="rounded-xl bg-secondary/60 px-3 py-2 text-xs text-muted-foreground">Esta cuenta es para <b className="text-foreground">buscar empleo</b>. Si vas a publicar vacantes para una empresa o negocio, usa la <Link to="/auth" search={{ modo: "registro" }} className="font-bold text-primary hover:underline">cuenta de empresa</Link>.</p>
             </form>
           )}
+          {paso === "correo" && <AyudaAcceso para="candidato" correo={correo} />}
 
           {paso === "codigo" && (
             <div key="codigo" className="fx-paso flex flex-col gap-5">
@@ -122,6 +130,7 @@ function Cuenta() {
                 <button type="button" disabled={espera > 0 || cargando} onClick={() => void pedir()} className="font-bold text-primary hover:underline disabled:text-muted-foreground disabled:no-underline">{espera > 0 ? `Reenviar en ${espera} s` : "Reenviar el correo"}</button>
               </div>
               <p className="text-xs text-muted-foreground">¿No llega? Mira en «Spam» o «Promociones». Puedes dejar esta página abierta mientras lo buscas.</p>
+              <AyudaAcceso para="candidato" correo={correo} />
             </div>
           )}
 

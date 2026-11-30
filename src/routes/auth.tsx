@@ -3,6 +3,7 @@ import { Consentimiento } from "@/components/site/Consentimiento";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
 import { AccesoEscena } from "@/components/site/AccesoEscena";
+import { AyudaAcceso, SelectorTipoCuenta, SelloCuenta } from "@/components/site/AyudaAcceso";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -55,6 +56,7 @@ function Auth() {
   const [paso, setPaso] = useState<1 | 2>(1);
   const [verClave, setVerClave] = useState(false);
   const [correoRevisado, setCorreoRevisado] = useState("");
+  const [contrata, setContrata] = useState(false);
 
   const ir = async (uid: string) => {
     // Si una empresa la invitó a su equipo con este correo, queda unida al entrar.
@@ -97,6 +99,8 @@ function Auth() {
       if (empresa.trim().length < 2) { setError("Escribe el nombre de la empresa."); setPaso(1); return; }
       if (r.length !== 9 && r.length !== 11) { setError("El RNC debe tener 9 dígitos (empresa) o 11 (cédula)."); setPaso(1); return; }
       if (nombre.trim().length < 3) { setError("Escribe tu nombre."); setPaso(1); return; }
+      // Kim (29 nov): evitar candidatos con cuenta de empresa. Debe confirmar que va a contratar.
+      if (!contrata) { setError("Marca la casilla «Voy a contratar personal». Si buscas empleo, tu cuenta es la de candidato (arriba, «Busco empleo»)."); setPaso(1); return; }
       if (paso === 1) { setPaso(2); return; }
     }
     if ((modo === "registro" || modo === "equipo") && correoConError(correo) && correoRevisado !== correo) {
@@ -196,9 +200,12 @@ function Auth() {
               {error && (<p role="alert" className="mt-3 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</p>)}
               {aviso && (<p role="status" className="mt-3 rounded-xl bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-300">{aviso}</p>)}
               <button type="button" disabled={cargando} onClick={() => void reenviarCorreo()} className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-primary hover:underline disabled:opacity-60">{cargando && <Loader2 className="size-4 animate-spin" />} Reenviar el correo</button>
+              <AyudaAcceso para="empresa" correo={enviadoA} onOlvido={() => { setEnviadoA(null); cambiar("olvido"); }} />
               <p className="mt-2 text-xs text-muted-foreground">¿Escribiste mal el correo? <button type="button" onClick={() => { setEnviadoA(null); setReenviar(false); setAviso(null); setError(null); }} className="font-semibold text-primary hover:underline">Corrígelo</button></p>
             </div>
           ) : (
+            <>
+            {(modo === "login" || modo === "registro" || modo === "olvido") && <div className="mb-5"><p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">¿Qué tipo de cuenta necesitas?</p><SelectorTipoCuenta actual="empresa" /></div>}
             <form onSubmit={enviar} noValidate className="space-y-4">
               {(modo === "login" || modo === "registro") && (
                 <div className="relative grid grid-cols-2 rounded-2xl bg-secondary p-1 text-sm font-bold" role="tablist">
@@ -214,7 +221,8 @@ function Auth() {
                       {[1, 2].map((k) => <span key={k} className="flex flex-1 items-center gap-2"><span className={`grid size-6 shrink-0 place-items-center rounded-full text-[11px] transition-colors ${paso >= k ? "bg-[#1d6ff2] text-white" : "bg-secondary"}`}>{paso > k ? <Check className="size-3.5" /> : k}</span><span className={paso === k ? "text-foreground" : ""}>{k === 1 ? "Tu empresa" : "Tu acceso"}</span>{k === 1 && <span className="h-0.5 flex-1 overflow-hidden rounded-full bg-secondary"><span className={`block h-full bg-[#1d6ff2] transition-transform duration-500 origin-left ${paso > 1 ? "scale-x-100" : "scale-x-0"}`} /></span>}</span>)}
                     </div>
                   )}
-                  <h2 className="font-display text-[1.9rem] font-extrabold leading-tight tracking-tight">{titulo}</h2>
+                  <SelloCuenta para="empresa" />
+                  <h2 className="mt-2 font-display text-[1.9rem] font-extrabold leading-tight tracking-tight">{titulo}</h2>
                   <p className="mt-1.5 text-muted-foreground">{sub}</p>
                 </div>
 
@@ -226,6 +234,10 @@ function Auth() {
                       <p className={`mt-1.5 flex items-center gap-1.5 text-xs font-semibold ${rncTxt ? "text-[#0f7a43]" : "text-muted-foreground"}`}>{rncTxt ? <><Check className="size-3.5" /> {rncTxt}</> : r.length ? `${r.length} dígitos · el RNC tiene 9 y la cédula 11` : "Lo usamos para darte el sello de empresa verificada."}</p>
                     </div>
                     <Campo id="nombre" label="Tu nombre" required value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" />
+                    <label className={`flex items-start gap-2.5 rounded-xl border p-3 text-sm leading-snug transition-colors ${contrata ? "border-[#1d6ff2]/50 bg-[#1d6ff2]/5" : "border-[#e0b100]/60 bg-[#fff8dc] dark:bg-[#e0b100]/10"}`}>
+                      <input type="checkbox" checked={contrata} onChange={(e) => { setContrata(e.target.checked); setError(null); }} className="mt-0.5 size-4 shrink-0 accent-[#1d6ff2]" />
+                      <span><b>Voy a contratar personal</b> para esta empresa o negocio. No estoy buscando empleo. <span className="block text-xs text-muted-foreground">¿Buscas trabajo? Tu cuenta es otra, gratis y sin contraseña: <Link to="/cuenta" className="font-bold text-[#0f7a43] hover:underline">crear cuenta de candidato</Link>.</span></span>
+                    </label>
                   </>
                 )}
                 {modo === "equipo" && <Campo id="nombre" label="Tu nombre" required value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" />}
@@ -263,6 +275,8 @@ function Auth() {
               </div>
               {(modo === "olvido" || modo === "nueva") && <button type="button" onClick={() => cambiar("login")} className="w-full text-sm font-semibold text-muted-foreground hover:underline">Volver a iniciar sesión</button>}
             </form>
+            <AyudaAcceso key={modo} para="empresa" correo={email} onOlvido={() => cambiar("olvido")} />
+            </>
           )}
         </div>
       </main>

@@ -49,8 +49,23 @@ function usePago() {
 
 type Aviso = { nivel: "mal" | "ojo" | "info"; texto: string; ir: TabId; boton: string };
 
-function avisos_(p: Panel): Aviso[] {
+/** Pedidos de ayuda (acceso, cuenta equivocada) y mensajes de contacto sin atender. */
+function useMensajesNuevos() {
+  return useQuery({
+    queryKey: ["mensajes_nuevos"],
+    queryFn: async () => {
+      const { data } = await supabase.from("solicitudes_datos").select("tipo").eq("estado", "nueva").limit(200);
+      const filas = (data ?? []) as { tipo: string }[];
+      return { ayuda: filas.filter((f) => ["acceso", "cuenta_equivocada", "ayuda"].includes(f.tipo)).length, otros: filas.filter((f) => !["acceso", "cuenta_equivocada", "ayuda"].includes(f.tipo)).length };
+    },
+    refetchInterval: 60_000,
+  });
+}
+
+function avisos_(p: Panel, m?: { ayuda: number; otros: number }): Aviso[] {
   const a: Aviso[] = [];
+  if (m && m.ayuda > 0) a.push({ nivel: "mal", texto: `${m.ayuda} persona${m.ayuda === 1 ? "" : "s"} pidió ayuda para entrar o con su cuenta`, ir: "empresas", boton: "Responder" });
+  if (m && m.otros > 0) a.push({ nivel: "ojo", texto: `${m.otros} mensaje${m.otros === 1 ? "" : "s"} de contacto o solicitud${m.otros === 1 ? "" : "es"} de datos sin atender`, ir: "empresas", boton: "Ver" });
   if (p.reportes.nuevos > 0) a.push({ nivel: p.reportes.vacantes_con_3 > 0 ? "mal" : "ojo", texto: `${p.reportes.nuevos} reporte${p.reportes.nuevos === 1 ? "" : "s"} de vacantes sin revisar${p.reportes.vacantes_con_3 > 0 ? ` (${p.reportes.vacantes_con_3} vacante${p.reportes.vacantes_con_3 === 1 ? "" : "s"} con 3 o más)` : ""}`, ir: "reportes", boton: "Revisar" });
   if (p.pedidos.por_entregar > 0) a.push({ nivel: "ojo", texto: `${p.pedidos.por_entregar} pedido${p.pedidos.por_entregar === 1 ? "" : "s"} pagado${p.pedidos.por_entregar === 1 ? "" : "s"} por entregar (la promesa es en menos de 24 horas)`, ir: "pedidos", boton: "Ver pedidos" });
   if (p.pedidos.sin_pagar > 0) a.push({ nivel: "info", texto: `${p.pedidos.sin_pagar} pedido${p.pedidos.sin_pagar === 1 ? "" : "s"} esperando que lleguen el pago`, ir: "pedidos", boton: "Ver pedidos" });
@@ -107,7 +122,8 @@ export function Inicio({ onIr, uid, avisos, onAvisos }: { onIr: (t: TabId) => vo
   const { jobs, cargando } = useVacantes();
   const discriminan = cargando ? 0 : jobs.filter((j) => revisarVacante(j).length > 0).length;
   const p = q.data;
-  const lista = p ? avisos_(p) : [];
+  const msj = useMensajesNuevos();
+  const lista = p ? avisos_(p, msj.data) : [];
   const pctSalario = p && p.vacantes.publicadas ? Math.round(((p.vacantes.publicadas - p.vacantes.sin_salario) / p.vacantes.publicadas) * 100) : 0;
   const listo = p ? [
     { ok: !!pago.data?.datos, texto: "Datos para pagar escritos (banco, cuenta, titular)", ir: "textos" as TabId },
