@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { COMPROMISOS } from "@/lib/inclusion";
-import { Bell, BellOff, RefreshCw, ExternalLink, Eye, ImageUp, Inbox, Instagram, Search, Share2, Star, Loader2, LogOut, Pause, Pencil, Play, Save, Send, Trash2, Wand2, X } from "lucide-react";
+import { RefreshCw, ExternalLink, Eye, ImageUp, Inbox, Instagram, Share2, Star, Loader2, Pause, Pencil, Play, Save, Send, Trash2, Wand2, X, Settings, ToggleRight, Type, Palette, UserCog, History, Download, LayoutDashboard, Briefcase, SquarePen, ListChecks, FileSpreadsheet, ShieldAlert, Users, FileText, MessageSquareQuote, Building2, BadgeCheck, Sparkles, Mail, Megaphone, Rocket, Clapperboard, Newspaper } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -22,6 +22,7 @@ import { Aliadas } from "@/components/admin/Aliadas";
 import { EspaciosMarcas } from "@/components/admin/EspaciosMarcas";
 import { Inicio } from "@/components/admin/Inicio";
 import { Buscador, type Comando } from "@/components/admin/Buscador";
+import { MenuAdmin, PestanasArea, type AreaMenu, type Pendiente } from "@/components/admin/MenuAdmin";
 import { Reportes } from "@/components/admin/Reportes";
 import { Usuarios } from "@/components/admin/Usuarios";
 import { Opiniones, contarOpinionesPendientes } from "@/components/admin/Opiniones";
@@ -63,7 +64,7 @@ function Admin() {
   const [pedidosEmp, setPedidosEmp] = useState(0);
   const [opinionesPend, setOpinionesPend] = useState(0);
   const [marcaNueva, setMarcaNueva] = useState(0);
-  const [aplicacionesTot, setAplicacionesTot] = useState(0);
+  const [, setAplicacionesTot] = useState(0);
   const [buscar, setBuscar] = useState(false);
   const [avisos, setAvisos] = useState(false);
   const previo = useRef<Record<string, number> | null>(null);
@@ -169,30 +170,72 @@ function Admin() {
     await navigate({ to: "/auth", replace: true });
   };
 
-  const grupos: { id: string; label: string; aviso?: number; tabs: { id: Tab; label: string; aviso?: number; pistas?: string }[] }[] = [
-    { id: "inicio", label: "Centro de mando", tabs: [{ id: "inicio", label: "Resumen en vivo", pistas: "inicio indicadores metas salud tablero dashboard" }] },
-    { id: "aliadas", label: "⭐ Aliadas", tabs: [{ id: "aliadas", label: "Empresas aliadas", pistas: "gracias instagram destacar" }] },
+  const ajustes: AreaMenu = {
+    id: "ajustes", label: "Ajustes", icono: Settings,
+    items: [
+      { id: "control", label: "Interruptores y avisos", desc: "Encender o pausar funciones del sitio", icono: ToggleRight, pistas: "pausar apagar encender aviso sitio" },
+      { id: "textos", label: "Textos del sitio", desc: "Títulos de la portada y datos de pago", icono: Type, pistas: "portada titulos pago" },
+      { id: "apariencia", label: "Apariencia", desc: "Colores e imagen de la portada", icono: Palette, pistas: "colores portada" },
+      { id: "usuarios", label: "Usuarios", desc: "Cuentas y permisos de administración", icono: UserCog, pistas: "admin roles cuentas" },
+      { id: "actividad", label: "Actividad", desc: "Historial de cambios en el panel", icono: History, pistas: "auditoria historial" },
+      { id: "exportar", label: "Descargar datos", desc: "Bajar listas en Excel o CSV", icono: Download, pistas: "csv excel exportar" },
+    ],
+  };
+  const areasMenu: AreaMenu[] = [
+    { id: "inicio", label: "Hoy", icono: LayoutDashboard, items: [{ id: "inicio", label: "Resumen de hoy", icono: LayoutDashboard, pistas: "inicio centro de mando indicadores metas salud tablero dashboard" }] },
     {
-      id: "vacantes", label: "Vacantes", aviso: pendientes + reportesNuevos + porAprobar,
-      tabs: [
-        { id: "fotos", label: "Desde fotos", pistas: "flyer imagen ocr subir" },
-        { id: "publicar", label: editar ? "Editando vacante" : "Publicar", pistas: "nueva vacante pegar texto" },
-        { id: "borradores", label: "Borradores", aviso: pendientes, pistas: "revisar pendientes correo" },
-        { id: "masiva", label: "Carga masiva", pistas: "hoja google csv excel" },
-        { id: "vacantes", label: "Publicadas", aviso: porAprobar, pistas: "pausar renovar destacar borrar editar" },
-        { id: "reportes", label: "Reportes", aviso: reportesNuevos, pistas: "estafa denuncia" },
+      id: "vacantes", label: "Vacantes", icono: Briefcase, aviso: pendientes + reportesNuevos + porAprobar,
+      items: [
+        { id: "publicar", label: editar ? "Editando vacante" : "Publicar", desc: "Escribe o pega el texto de una vacante", icono: SquarePen, pistas: "nueva vacante pegar texto" },
+        { id: "fotos", label: "Desde fotos", desc: "Sube flyers y se leen solos", icono: ImageUp, pistas: "flyer imagen ocr subir" },
+        { id: "borradores", label: "Borradores", desc: "Vacantes que esperan tu revisión", icono: Inbox, aviso: pendientes, pistas: "revisar pendientes correo" },
+        { id: "vacantes", label: "Publicadas", desc: "Pausar, renovar, destacar o editar", icono: ListChecks, aviso: porAprobar, pistas: "pausar renovar destacar borrar editar" },
+        { id: "masiva", label: "Carga masiva", desc: "Desde hojas de Google o Excel", icono: FileSpreadsheet, pistas: "hoja google csv excel" },
+        { id: "reportes", label: "Reportes", desc: "Avisos de posibles estafas", icono: ShieldAlert, aviso: reportesNuevos, pistas: "estafa denuncia" },
       ],
     },
-    { id: "negocio", label: "Negocio", aviso: opinionesPend + pedidosEmp + marcaNueva, tabs: [{ id: "aplicaciones", label: "Aplicaciones", pistas: "candidatos postulaciones reenvio" }, { id: "opiniones", label: "Opiniones", aviso: opinionesPend, pistas: "reseñas moderar" }, { id: "pedidos", label: "Pedidos de CV", pistas: "impulso cobros" }, { id: "empresas", label: "Empresas", aviso: pedidosEmp, pistas: "verificar planes" }, { id: "marcaemp", label: "Marca empleadora", aviso: marcaNueva, pistas: "marca empleadora employer branding beneficios fotos cultura meta 10" }, { id: "crm", label: "Motor de empresas", pistas: "crm prospeccion correos alianzas inclusivas" }, { id: "exportar", label: "Descargar datos", pistas: "csv excel exportar" }] },
-    { id: "control", label: "Control", tabs: [{ id: "control", label: "Interruptores y avisos", pistas: "pausar apagar encender aviso sitio" }, { id: "marcas", label: "Espacios de marcas", pistas: "anuncios publicidad marcas neuro stem talent perfila centalia patrocinio" }, { id: "actividad", label: "Actividad", pistas: "auditoria historial" }, { id: "usuarios", label: "Usuarios", pistas: "admin roles cuentas" }] },
-    { id: "crecer", label: "Crecer", tabs: [{ id: "estudio", label: "Estudio viral", pistas: "instagram carrusel redes whatsapp" }, { id: "blog", label: "Blog", pistas: "articulos escribir" }] },
-    { id: "sitio", label: "Sitio", tabs: [{ id: "textos", label: "Textos", pistas: "portada titulos pago" }, { id: "apariencia", label: "Apariencia", pistas: "colores portada" }] },
+    {
+      id: "candidatos", label: "Candidatos", icono: Users, aviso: opinionesPend,
+      items: [
+        { id: "aplicaciones", label: "Aplicaciones", desc: "Quién aplicó y el reenvío a empresas", icono: Send, pistas: "candidatos postulaciones reenvio" },
+        { id: "pedidos", label: "Pedidos de CV", desc: "Servicios que pidieron los candidatos", icono: FileText, pistas: "impulso cobros" },
+        { id: "opiniones", label: "Opiniones", desc: "Reseñas de empresas por moderar", icono: MessageSquareQuote, aviso: opinionesPend, pistas: "reseñas moderar" },
+      ],
+    },
+    {
+      id: "empresas", label: "Empresas", icono: Building2, aviso: pedidosEmp + marcaNueva,
+      items: [
+        { id: "aliadas", label: "Aliadas", desc: "Las empresas que publican contigo", icono: Star, pistas: "gracias instagram destacar" },
+        { id: "empresas", label: "Cuentas de empresas", desc: "Verificar, planes y pedidos", icono: BadgeCheck, aviso: pedidosEmp, pistas: "verificar planes" },
+        { id: "marcaemp", label: "Marca empleadora", desc: "Beneficios, fotos y cultura", icono: Sparkles, aviso: marcaNueva, pistas: "marca empleadora employer branding beneficios fotos cultura meta 10" },
+        { id: "crm", label: "Motor de empresas", desc: "Correos para atraer empresas nuevas", icono: Mail, pistas: "crm prospeccion correos alianzas inclusivas" },
+        { id: "marcas", label: "Espacios de marcas", desc: "Anuncios de NST, Perfila y CENTALIA", icono: Megaphone, pistas: "anuncios publicidad marcas neuro stem talent perfila centalia patrocinio" },
+      ],
+    },
+    {
+      id: "crecer", label: "Crecer", icono: Rocket,
+      items: [
+        { id: "estudio", label: "Estudio viral", desc: "Piezas para Instagram y WhatsApp", icono: Clapperboard, pistas: "instagram carrusel redes whatsapp" },
+        { id: "blog", label: "Blog", desc: "Escribir y publicar artículos", icono: Newspaper, pistas: "articulos escribir" },
+      ],
+    },
   ];
-  const grupoActual = grupos.find((g) => g.tabs.some((t) => t.id === tab)) ?? grupos[0]!;
+  const todas = [...areasMenu, ajustes];
+  const areaActual = todas.find((g) => g.items.some((t) => t.id === tab)) ?? areasMenu[0]!;
+  const itemActual = areaActual.items.find((t) => t.id === tab);
   const ir = (t: Tab) => { setTab(t); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const publicarNueva = () => { cerrarEdicion(); setDesde(null); ir("publicar"); };
+  const listaPendientes: Pendiente[] = ([
+    ["Borradores por revisar", pendientes, "borradores"],
+    ["Vacantes por aprobar", porAprobar, "vacantes"],
+    ["Reportes de vacantes", reportesNuevos, "reportes"],
+    ["Pedidos de empresas", pedidosEmp, "empresas"],
+    ["Opiniones por moderar", opinionesPend, "opiniones"],
+    ["Empresas que mejoraron su marca", marcaNueva, "marcaemp"],
+  ] as [string, number, Tab][]).filter(([, n]) => n > 0).map(([texto, n, ir]) => ({ texto, n, ir }));
 
   const comandos: Comando[] = [
-    ...grupos.flatMap((g) => g.tabs.map((t) => ({ id: `tab-${t.id}`, titulo: t.label, grupo: g.label.replace("⭐ ", ""), pistas: t.pistas, aviso: t.aviso, accion: () => ir(t.id) }))),
+    ...todas.flatMap((g) => g.items.map((t) => ({ id: `tab-${t.id}`, titulo: t.label, grupo: g.label, pistas: `${t.pistas ?? ""} ${t.desc ?? ""}`, aviso: t.aviso, accion: () => ir(t.id) }))),
     { id: "a-publicar", titulo: "Publicar una vacante nueva", grupo: "Acciones", pistas: "crear", accion: () => { cerrarEdicion(); ir("publicar"); } },
     { id: "a-fotos", titulo: "Subir flyers de vacantes", grupo: "Acciones", pistas: "fotos imagen", accion: () => ir("fotos") },
     { id: "a-avisos", titulo: avisos ? "Desactivar avisos en este dispositivo" : "Activar avisos en este dispositivo", grupo: "Acciones", pistas: "notificaciones celular alerta", accion: () => void alternarAvisos() },
@@ -202,99 +245,50 @@ function Admin() {
   ];
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Header />
+    <div className="min-h-screen bg-background pb-24 text-foreground lg:pb-0">
+      {estado === "si" ? (
+        <MenuAdmin areas={areasMenu} ajustes={ajustes} tab={tab} onIr={ir} onBuscar={() => setBuscar(true)} onPublicar={publicarNueva} pendientes={listaPendientes} avisosActivos={avisos} onAlternarAvisos={() => void alternarAvisos()} onSalir={() => void salir()} />
+      ) : <Header />}
       <Buscador abierto={buscar} onCerrar={() => setBuscar(false)} comandos={comandos} />
       <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6">
         {estado === "cargando" && <div className="flex justify-center py-20"><Loader2 className="size-6 animate-spin text-primary" /></div>}
         {estado === "no" && <p className="py-20 text-center text-muted-foreground">Esta sección es solo para la administradora.</p>}
         {estado === "si" && (
-          <div className="lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-8">
-            {/* Barra lateral (computadora) */}
-            <aside className="hidden lg:block" aria-label="Menú del panel">
-              <div className="sticky top-20 max-h-[calc(100vh-6rem)] space-y-4 overflow-y-auto pb-6 pr-1">
-                <button type="button" onClick={() => setBuscar(true)} className="flex w-full items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2.5 text-left text-sm text-muted-foreground shadow-sm hover:border-primary">
-                  <Search className="size-4" aria-hidden="true" /><span className="flex-1">Buscar…</span><kbd className="rounded border border-border px-1 font-mono text-[10px]">Ctrl K</kbd>
-                </button>
-                <nav className="space-y-4">
-                  {grupos.map((g) => (
-                    <div key={g.id}>
-                      <p className="mb-1 flex items-center justify-between px-3 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">{g.label}{!!g.aviso && <span className="grid min-w-5 place-items-center rounded-full bg-destructive px-1 text-[10px] font-bold text-white">{g.aviso}</span>}</p>
-                      <ul className="space-y-0.5">
-                        {g.tabs.map((t) => (
-                          <li key={t.id}>
-                            <button type="button" onClick={() => ir(t.id)} aria-current={tab === t.id ? "page" : undefined} className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition ${tab === t.id ? "bg-primary font-bold text-primary-foreground shadow-sm" : "text-foreground hover:bg-muted"}`}>
-                              <span>{t.label}</span>
-                              {!!t.aviso && <span className={`grid min-w-5 place-items-center rounded-full px-1 text-[10px] font-bold ${tab === t.id ? "bg-white text-primary" : "bg-destructive text-white"}`}>{t.aviso}</span>}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </nav>
-                <div className="space-y-2 border-t border-border pt-4">
-                  <button type="button" onClick={() => void alternarAvisos()} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-muted">{avisos ? <Bell className="size-4 text-success" /> : <BellOff className="size-4 text-muted-foreground" />}{avisos ? "Avisos activos aquí" : "Activar avisos"}</button>
-                  <p className="px-3 text-xs text-muted-foreground">{aplicacionesTot} aplicaciones en total</p>
-                  <button type="button" onClick={() => void salir()} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-muted-foreground hover:bg-muted hover:text-foreground"><LogOut className="size-4" /> Salir</button>
-                </div>
+          <div>
+            {tab !== "inicio" && (
+              <div className="border-b border-border pb-4">
+                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.15em] text-primary"><areaActual.icono className="size-3.5" aria-hidden="true" />{areaActual.label}</p>
+                <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">{itemActual?.label ?? "Panel de Enlace Laboral"}</h1>
+                {itemActual?.desc && <p className="mt-1 text-sm text-muted-foreground">{itemActual.desc}</p>}
+                <PestanasArea area={areaActual} tab={tab} onIr={ir} />
               </div>
-            </aside>
-
-            <div className="min-w-0">
-              {/* Encabezado y menú (celular y tableta) */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-                <div>
-                  <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">Administración · {grupoActual.label.replace("⭐ ", "")}</p>
-                  <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">{grupoActual.tabs.find((t) => t.id === tab)?.label ?? "Panel de Enlace Laboral"}</h1>
-                </div>
-                <div className="flex gap-2">
-                  <Button variant="outline" onClick={() => setBuscar(true)} className="lg:hidden" aria-label="Buscar en el panel"><Search /> Buscar</Button>
-                  <Button variant="outline" onClick={() => void salir()} className="lg:hidden"><LogOut /> Salir</Button>
-                </div>
-              </div>
-              <div className="mt-4 flex gap-2 overflow-x-auto pb-1 lg:hidden" role="group" aria-label="Secciones">
-                {grupos.map((g) => (
-                  <Button key={g.id} size="sm" variant={grupoActual.id === g.id ? "default" : "outline"} onClick={() => ir(g.tabs[0]!.id)} className="relative h-10 shrink-0">
-                    {g.label}
-                    {!!g.aviso && grupoActual.id !== g.id && <span className="absolute -right-1.5 -top-1.5 grid min-w-5 place-items-center rounded-full bg-destructive px-1 text-[11px] font-bold text-white">{g.aviso}</span>}
-                  </Button>
-                ))}
-              </div>
-              {grupoActual.tabs.length > 1 && (
-                <div className="mt-3 flex gap-2 overflow-x-auto border-b border-border pb-3 lg:hidden" role="group" aria-label={`Secciones de ${grupoActual.label}`}>
-                  {grupoActual.tabs.map((t) => (
-                    <Button key={t.id} size="sm" variant={tab === t.id ? "secondary" : "ghost"} onClick={() => ir(t.id)} aria-current={tab === t.id ? "page" : undefined} className={`shrink-0 ${tab === t.id ? "font-bold" : ""}`}>{t.label}{t.aviso ? ` (${t.aviso})` : ""}</Button>
-                  ))}
-                </div>
-              )}
-              {tab !== "inicio" && <CompartirEnCanal />}
-              <div className="mt-6">
-                {tab === "inicio" && <Inicio onIr={ir} uid={uid} avisos={avisos} onAvisos={() => void alternarAvisos()} />}
-                {tab === "fotos" && <DesdeFotos uid={uid} />}
-                {tab === "estudio" && <Estudio />}
-                {tab === "exportar" && <Exportar />}
-                {tab === "publicar" && <Publicar uid={uid} editar={editar} desde={desde} alPublicarBorrador={() => { setDesde(null); void contar(); setTab("borradores"); }} alTerminar={() => { cerrarEdicion(); setTab("vacantes"); }} cancelar={() => { setDesde(null); cerrarEdicion(); }} />}
-                {tab === "borradores" && <Borradores uid={uid} onRevisar={(r) => { cerrarEdicion(); setDesde(r); setTab("publicar"); window.scrollTo({ top: 0, behavior: "smooth" }); }} onCambio={() => void contar()} />}
-                {tab === "masiva" && <CargaMasiva />}
-                {tab === "vacantes" && <MisVacantes onEditar={(v) => { setEditar(v); setTab("publicar"); window.scrollTo({ top: 0, behavior: "smooth" }); }} />}
-                {tab === "aplicaciones" && <Aplicaciones />}
-                {tab === "pedidos" && <Pedidos />}
-                {tab === "reportes" && <Reportes onCambio={() => void contar()} />}
-                {tab === "empresas" && <Empresas />}
-                {tab === "marcaemp" && <MarcaEmpleadora onVisto={() => setMarcaNueva(0)} />}
-                {tab === "crm" && <CrmEmpresas />}
-                {tab === "aliadas" && <Aliadas />}
-                {tab === "opiniones" && <Opiniones onCambio={() => void contar()} />}
-                {tab === "control" && <Control />}
-                {tab === "marcas" && <EspaciosMarcas />}
-                {tab === "actividad" && <Actividad />}
-                {tab === "usuarios" && <Usuarios uid={uid} />}
-                {tab === "textos" && <Textos />}
-                {tab === "apariencia" && <Apariencia />}
-                {tab === "blog" && <Blog />}
-              </div>
-            </div>
+            )}
+          {tab !== "inicio" && <CompartirEnCanal />}
+          <div className="mt-6">
+            {tab === "inicio" && <Inicio onIr={ir} uid={uid} avisos={avisos} onAvisos={() => void alternarAvisos()} />}
+            {tab === "fotos" && <DesdeFotos uid={uid} />}
+            {tab === "estudio" && <Estudio />}
+            {tab === "exportar" && <Exportar />}
+            {tab === "publicar" && <Publicar uid={uid} editar={editar} desde={desde} alPublicarBorrador={() => { setDesde(null); void contar(); setTab("borradores"); }} alTerminar={() => { cerrarEdicion(); setTab("vacantes"); }} cancelar={() => { setDesde(null); cerrarEdicion(); }} />}
+            {tab === "borradores" && <Borradores uid={uid} onRevisar={(r) => { cerrarEdicion(); setDesde(r); setTab("publicar"); window.scrollTo({ top: 0, behavior: "smooth" }); }} onCambio={() => void contar()} />}
+            {tab === "masiva" && <CargaMasiva />}
+            {tab === "vacantes" && <MisVacantes onEditar={(v) => { setEditar(v); setTab("publicar"); window.scrollTo({ top: 0, behavior: "smooth" }); }} />}
+            {tab === "aplicaciones" && <Aplicaciones />}
+            {tab === "pedidos" && <Pedidos />}
+            {tab === "reportes" && <Reportes onCambio={() => void contar()} />}
+            {tab === "empresas" && <Empresas />}
+            {tab === "marcaemp" && <MarcaEmpleadora onVisto={() => setMarcaNueva(0)} />}
+            {tab === "crm" && <CrmEmpresas />}
+            {tab === "aliadas" && <Aliadas />}
+            {tab === "opiniones" && <Opiniones onCambio={() => void contar()} />}
+            {tab === "control" && <Control />}
+            {tab === "marcas" && <EspaciosMarcas />}
+            {tab === "actividad" && <Actividad />}
+            {tab === "usuarios" && <Usuarios uid={uid} />}
+            {tab === "textos" && <Textos />}
+            {tab === "apariencia" && <Apariencia />}
+            {tab === "blog" && <Blog />}
+          </div>
           </div>
         )}
       </main>

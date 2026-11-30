@@ -416,7 +416,7 @@ const PUNTO = { ok: "bg-success", ojo: "bg-[#e0b100]", mal: "bg-destructive", in
 const ESTADO_ROBOT = { ok: "Al día", ojo: "Atrasado", mal: "Detenido", info: "Sin datos" } as const;
 
 /* ───────────────────────── Componente principal ───────────────────────── */
-export function Mando({ uid, reportes, discriminan, onIr, avisos, onAvisos }: { uid: string; reportes: number; discriminan: number; onIr: (t: TabId) => void; avisos: boolean; onAvisos: () => void }) {
+export function Mando({ uid, reportes, discriminan, onIr, avisos, onAvisos, completo = true }: { uid: string; reportes: number; discriminan: number; onIr: (t: TabId) => void; avisos: boolean; onAvisos: () => void; completo?: boolean }) {
   const [dias, setDias] = useState(7);
   const [editMetas, setEditMetas] = useState(false);
   const q = useMando(dias);
@@ -507,7 +507,7 @@ export function Mando({ uid, reportes, discriminan, onIr, avisos, onAvisos }: { 
           </div>
 
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {kpis.map((k) => {
+            {(completo ? kpis : kpis.slice(0, 4)).map((k) => {
               const par = m.periodo[k.k];
               const contenido = (
                 <>
@@ -529,7 +529,7 @@ export function Mando({ uid, reportes, discriminan, onIr, avisos, onAvisos }: { 
         <section aria-labelledby="lecturas">
           <h2 id="lecturas" className="mb-3 flex items-center gap-2 text-base font-extrabold"><Brain className="size-5 text-cta" aria-hidden="true" />Lo que dicen los datos</h2>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {calc.lecturas.map((l) => {
+            {(completo ? calc.lecturas : calc.lecturas.slice(0, 3)).map((l) => {
               const e = ESTILO_LECTURA[l.tipo];
               return (
                 <article key={l.titulo} className={cn("flex flex-col rounded-2xl border p-4", e.clase)}>
@@ -544,6 +544,7 @@ export function Mando({ uid, reportes, discriminan, onIr, avisos, onAvisos }: { 
         </section>
       )}
 
+      {completo && <>
       {/* ───── Metas + robots ───── */}
       <div className="grid gap-6 lg:grid-cols-5">
         <Tarjeta className="lg:col-span-3">
@@ -645,6 +646,8 @@ export function Mando({ uid, reportes, discriminan, onIr, avisos, onAvisos }: { 
           )}
         </Tarjeta>
       </div>
+
+      </>}
 
       <p className="flex items-center justify-center gap-1.5 pb-2 text-xs text-muted-foreground"><Activity className="size-3.5" aria-hidden="true" />Se actualiza solo cada minuto · <Clock className="size-3.5" aria-hidden="true" />hora de República Dominicana · atajo <kbd className="rounded border border-border bg-surface px-1 font-mono">Ctrl K</kbd> para buscar cualquier cosa</p>
     </div>

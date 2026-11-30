@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { revisarVacante } from "@/lib/inclusion";
 import { useVacantes } from "@/lib/vacantes";
-import { AlertTriangle, CheckCircle2, Circle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AlertTriangle, BarChart3, CheckCircle2, ChevronDown, Circle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Tarjeta, type TabId } from "@/components/admin/comun";
@@ -133,6 +134,10 @@ export function Inicio({ onIr, uid, avisos, onAvisos }: { onIr: (t: TabId) => vo
     { ok: p.reportes.nuevos === 0, texto: "Sin reportes de vacantes pendientes", ir: "reportes" as TabId },
   ] : [];
   const hechos = listo.filter((l) => l.ok).length;
+  // Vista tranquila por defecto; el análisis completo se abre a pedido y se recuerda en este dispositivo.
+  const [completo, setCompleto] = useState(false);
+  useEffect(() => { try { setCompleto(localStorage.getItem("admin-analisis") === "1"); } catch { /* sin almacenamiento */ } }, []);
+  const alternar = () => setCompleto((c) => { const n = !c; try { localStorage.setItem("admin-analisis", n ? "1" : "0"); } catch { /* nada */ } return n; });
 
   return (
     <div className="space-y-6">
@@ -150,11 +155,19 @@ export function Inicio({ onIr, uid, avisos, onAvisos }: { onIr: (t: TabId) => vo
         </section>
       )}
 
-      <Mando uid={uid} reportes={p?.reportes.nuevos ?? 0} discriminan={discriminan} onIr={onIr} avisos={avisos} onAvisos={onAvisos} />
+      <Mando uid={uid} reportes={p?.reportes.nuevos ?? 0} discriminan={discriminan} onIr={onIr} avisos={avisos} onAvisos={onAvisos} completo={completo} />
 
       <VacantesQueDiscriminan />
 
-      {p && (
+      <div className="flex justify-center">
+        <Button variant="outline" onClick={alternar} aria-expanded={completo}>
+          <BarChart3 aria-hidden="true" />{completo ? "Ocultar el análisis completo" : "Ver análisis completo"}
+          <ChevronDown className={completo ? "rotate-180 transition" : "transition"} aria-hidden="true" />
+        </Button>
+      </div>
+      {!completo && <p className="-mt-4 text-center text-xs text-muted-foreground">Metas de la semana, robots, mercado por área, horas de tu audiencia, comunidad y más.</p>}
+
+      {completo && p && (
         <div className="grid gap-6 md:grid-cols-3">
           <Tarjeta titulo="Vacantes por provincia"><Lista items={p.top_provincias} /></Tarjeta>
           <Tarjeta titulo="De dónde vienen"><Lista items={p.top_fuentes} /></Tarjeta>
