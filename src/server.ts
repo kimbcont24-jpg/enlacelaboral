@@ -12,6 +12,7 @@ import { imagenArticulo, imagenPortadaIG, imagenVacante, imagenVacanteIG } from 
 import { categoria, minutosLectura } from "./lib/blog";
 import { empresaDe, leerMeta, SELECT as SELECT_VACANTES, SITIO, type VacanteRow } from "./lib/vacantes";
 import { asuntoGracias, correoGracias, EJEMPLO_GRACIAS, type VacanteGracias } from "./lib/correo-gracias";
+import { correoAvisoReclamo, correoCodigoReclamo } from "./lib/correo-reclamo";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -403,6 +404,55 @@ async function vacantesLista(): Promise<Response> {
   return new Response(JSON.stringify(filas), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=60", "vercel-cdn-cache-control": "public, s-maxage=300, stale-while-revalidate=3600" } });
 }
 
+/**
+ * «Reclamar empresa» (29 nov 2026).
+ * POST /api/reclamo-codigo → con la sesión de la persona, pide a la base un código de 6 dígitos y lo envía a su correo de trabajo.
+ *   El código nunca pasa por el navegador: la base solo lo entrega con la clave interna (REENVIO_CLAVE).
+ * POST /api/reclamo-avisos → envía los avisos en cola al correo público de la empresa (tras la aprobación de Kim).
+ */
+async function reclamoCodigo(request: Request): Promise<Response> {
+  const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  const ip = (request.headers.get("x-forwarded-for") ?? "local").split(",")[0]!.trim();
+  if (!pasaLimite(`reclamo:${ip}`, 10, 3600e3)) return json({ estado: "espera" }, 429);
+  const token = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+  if (token.length < 20) return json({ estado: "sesion" }, 401);
+  const clave = process.env["REENVIO_CLAVE"], resend = process.env["RESEND_API_KEY"], desde = process.env["RESEND_FROM"];
+  if (!clave || !resend || !desde) return json({ estado: "sin_proveedor" }, 503);
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/reclamo_codigo_preparar`, { method: "POST", headers: { apikey: SB_KEY, authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify({ p_clave: clave }) });
+  if (!r.ok) { console.error("reclamo-codigo", r.status, await r.text().catch(() => "")); return json({ estado: r.status === 401 ? "sesion" : "fallo" }, 502); }
+  const d = (await r.json()) as { estado: string; correo?: string; codigo?: string; perfil?: string; persona?: string };
+  if (d.estado !== "ok" || !d.correo || !d.codigo) return json({ estado: d.estado });
+  const c = correoCodigoReclamo({ codigo: d.codigo, perfil: d.perfil ?? "tu empresa", persona: d.persona ?? "" });
+  try {
+    const e = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${resend}`, "content-type": "application/json" }, body: JSON.stringify({ from: desde, to: [d.correo], subject: c.asunto, html: c.html, text: c.texto, reply_to: "info@enlacelaboralrd.com" }) });
+    if (!e.ok) { console.error("reclamo-codigo resend", e.status, await e.text().catch(() => "")); return json({ estado: "fallo" }); }
+  } catch (err) { console.error("reclamo-codigo", err); return json({ estado: "fallo" }); }
+  return json({ estado: "ok" });
+}
+
+async function reclamoAvisos(request: Request): Promise<Response> {
+  const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  const ip = (request.headers.get("x-forwarded-for") ?? "local").split(",")[0]!.trim();
+  if (!pasaLimite(`reclamo-avisos:${ip}`, 20, 3600e3)) return json({ error: "limite" }, 429);
+  const clave = process.env["REENVIO_CLAVE"], resend = process.env["RESEND_API_KEY"], desde = process.env["RESEND_FROM"];
+  if (!clave || !resend || !desde) return json({ error: "sin_proveedor" }, 503);
+  const h = { apikey: SB_KEY, authorization: `Bearer ${SB_KEY}`, "content-type": "application/json" };
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/reclamo_avisos_pendientes`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: clave }) });
+  if (!r.ok) return json({ error: "base" }, 502);
+  const avisos = (await r.json()) as { id: string; correo: string; perfil_nombre: string; slug: string; persona_nombre: string; cargo: string; gracia_hasta: string }[];
+  const enviados: string[] = [], fallidos: string[] = [];
+  for (const a of avisos) {
+    const c = correoAvisoReclamo({ perfil: a.perfil_nombre, slug: a.slug, persona: a.persona_nombre, cargo: a.cargo, gracia_hasta: a.gracia_hasta });
+    try {
+      const e = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${resend}`, "content-type": "application/json" }, body: JSON.stringify({ from: desde, to: [a.correo], subject: c.asunto, html: c.html, text: c.texto, reply_to: "info@enlacelaboralrd.com" }) });
+      (e.ok ? enviados : fallidos).push(a.id);
+      if (!e.ok) console.error("reclamo-aviso", e.status, await e.text().catch(() => ""));
+    } catch (err) { fallidos.push(a.id); console.error("reclamo-aviso", err); }
+  }
+  if (enviados.length || fallidos.length) await fetch(`${SB_URL}/rest/v1/rpc/reclamo_avisos_marcar`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: clave, p_enviados: enviados, p_fallidos: fallidos }) });
+  return json({ listos: avisos.length, enviados: enviados.length });
+}
+
 /** POST /api/aplicar → manda la aplicación al correo que la empresa puso en su vacante. Solo a ese correo. */
 async function aplicar(request: Request): Promise<Response> {
   const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -545,6 +595,8 @@ export default {
     if (url.pathname === "/api/aplicaciones-reenvio" || url.pathname === "/api/aplicaciones-reenvio/ejemplo") return aplicacionesReenvio(request, url);
     if (url.pathname === "/api/avisos-candidato" || url.pathname === "/api/avisos-candidato/ejemplo") return avisosCandidato(request, url);
     if (url.pathname === "/api/aplicar" && request.method === "POST") return aplicar(request);
+    if (url.pathname === "/api/reclamo-codigo" && request.method === "POST") return reclamoCodigo(request);
+    if (url.pathname === "/api/reclamo-avisos" && request.method === "POST") return reclamoAvisos(request);
     if (url.pathname === "/api/crm-empresas" && request.method === "POST") return crmEmpresas(request);
     if (url.pathname === "/sitemap.xml") return sitemap();
     const og = url.pathname.match(/^\/og\/vacantes\/([0-9a-f-]{36})\.png$/i);

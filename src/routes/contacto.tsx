@@ -8,9 +8,12 @@ import { Bloque, PaginaLegal } from "@/components/site/Legal";
 import { CanalesContacto } from "@/components/site/Redes";
 import { supabase } from "@/integrations/supabase/client";
 
-type Tipo = "contacto" | "empresa" | "denuncia";
+type Tipo = "contacto" | "empresa" | "denuncia" | "perfil";
 export const Route = createFileRoute("/contacto")({
-  validateSearch: (s: Record<string, unknown>): { tipo?: Tipo } => (["contacto", "empresa", "denuncia"].includes(s["tipo"] as string) ? { tipo: s["tipo"] as Tipo } : {}),
+  validateSearch: (s: Record<string, unknown>): { tipo?: Tipo; empresa?: string } => ({
+    ...(["contacto", "empresa", "denuncia", "perfil"].includes(s["tipo"] as string) ? { tipo: s["tipo"] as Tipo } : {}),
+    ...(typeof s["empresa"] === "string" && /^[a-z0-9-]{2,120}$/.test(s["empresa"]) ? { empresa: s["empresa"] } : {}),
+  }),
   head: () => ({ meta: [{ title: "Contacto y ayuda | Enlace Laboral" }, { name: "description", content: "Correos oficiales, canal de WhatsApp y Telegram, Instagram, preguntas frecuentes y formulario para escribirle al equipo de Enlace Laboral." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/contacto" }] }),
   component: Contacto,
 });
@@ -54,8 +57,8 @@ function Contacto() {
 }
 
 function Formulario() {
-  const { tipo } = Route.useSearch();
-  const [f, setF] = useState({ tipo: tipo ?? "contacto", nombre: "", contacto: "", vacante: "", detalle: "" });
+  const { tipo, empresa } = Route.useSearch();
+  const [f, setF] = useState({ tipo: tipo ?? "contacto", nombre: "", contacto: "", vacante: empresa ? `enlacelaboralrd.com/empresa/${empresa}` : "", detalle: "" });
   const [estado, setEstado] = useState<"listo" | "enviando" | "hecho">("listo");
   const caja = "mt-1 w-full rounded-xl border border-border bg-background px-3.5 py-3 font-normal outline-none focus:border-primary";
   const enviar = async (e: React.FormEvent) => {
@@ -63,7 +66,7 @@ function Formulario() {
     if (f.nombre.trim().length < 2 || f.contacto.trim().length < 5) return void toast.error("Escribe tu nombre y tu correo o WhatsApp.");
     if (f.detalle.trim().length < 10) return void toast.error("Cuéntanos un poco más en el mensaje.");
     setEstado("enviando");
-    const { error } = await supabase.from("solicitudes_datos").insert({ tipo: f.tipo, nombre: f.nombre.trim(), contacto: f.contacto.trim(), detalle: f.detalle.trim(), vacante: f.tipo === "denuncia" ? f.vacante.trim() || null : null });
+    const { error } = await supabase.from("solicitudes_datos").insert({ tipo: f.tipo, nombre: f.nombre.trim(), contacto: f.contacto.trim(), detalle: f.detalle.trim(), vacante: f.tipo === "denuncia" || f.tipo === "perfil" ? f.vacante.trim() || null : null });
     if (error) { setEstado("listo"); return void toast.error(error.message.includes("tráfico") ? error.message : "No se pudo enviar. Intenta otra vez."); }
     setEstado("hecho");
   };
@@ -75,12 +78,14 @@ function Formulario() {
           <option value="contacto">Una pregunta o sugerencia</option>
           <option value="empresa">Soy empresa (planes, publicar, mi cuenta)</option>
           <option value="denuncia">Reportar una oferta o empresa sospechosa</option>
+          <option value="perfil">Un perfil de empresa no lo maneja la empresa real</option>
         </select>
       </label>
       <label className="block text-sm font-bold">Tu nombre<input required maxLength={150} value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} className={caja} /></label>
       <label className="block text-sm font-bold">Tu correo o WhatsApp<input required maxLength={200} value={f.contacto} onChange={(e) => setF({ ...f, contacto: e.target.value })} className={caja} /></label>
+      {f.tipo === "perfil" && <label className="block text-sm font-bold">Enlace del perfil<input maxLength={300} value={f.vacante} onChange={(e) => setF({ ...f, vacante: e.target.value })} className={caja} /></label>}
       {f.tipo === "denuncia" && <label className="block text-sm font-bold">Enlace o nombre de la vacante <span className="font-normal text-muted-foreground">(si lo tienes)</span><input maxLength={300} value={f.vacante} onChange={(e) => setF({ ...f, vacante: e.target.value })} className={caja} /></label>}
-      <label className="block text-sm font-bold">Mensaje<textarea required rows={4} maxLength={2000} value={f.detalle} onChange={(e) => setF({ ...f, detalle: e.target.value })} placeholder={f.tipo === "denuncia" ? "¿Qué pasó? Por ejemplo: me pidieron dinero para la entrevista." : ""} className={caja} /></label>
+      <label className="block text-sm font-bold">Mensaje<textarea required rows={4} maxLength={2000} value={f.detalle} onChange={(e) => setF({ ...f, detalle: e.target.value })} placeholder={f.tipo === "denuncia" ? "¿Qué pasó? Por ejemplo: me pidieron dinero para la entrevista." : f.tipo === "perfil" ? "Por ejemplo: trabajo en Gestión Humana de esta empresa y no reconocemos a la persona que maneja el perfil." : ""} className={caja} /></label>
       <Consentimiento para="aliado" />
       <button type="submit" disabled={estado === "enviando"} className="btn-aplicar inline-flex h-12 items-center gap-2 rounded-xl px-6">{estado === "enviando" && <Loader2 className="size-4 animate-spin" />} Enviar mensaje</button>
     </form>

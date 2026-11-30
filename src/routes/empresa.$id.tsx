@@ -230,6 +230,7 @@ function PerfilEmpresa() {
               {e && senalesEmpresa(e).length > 0 && (
                 <ul className="mt-4 space-y-1.5 text-sm">{senalesEmpresa(e).map((t) => <li key={t} className="flex items-center gap-2 font-semibold"><CheckCircle2 className="size-4 text-[#0f7a43]" /> {t}</li>)}</ul>
               )}
+              {e && <p className="mt-4 text-xs text-muted-foreground">Este perfil lo maneja la empresa. ¿Trabajas en {d.nombre} y no reconoces a quien lo maneja? <Link to="/contacto" search={{ tipo: "perfil", empresa: d.slug }} hash="escribir" className="font-semibold underline">Avísanos</Link>.</p>}
             </Aparece>
 
             {marca && <MarcaEmpleadora m={marca} nombre={d.nombre} />}

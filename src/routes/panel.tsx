@@ -28,7 +28,7 @@ import { EstadoReclamo } from "@/components/panel/EstadoReclamo";
 import { Buscador, type Comando } from "@/components/admin/Buscador";
 import { useIndiceAtraccion } from "@/components/panel/Cabina";
 import { leerRespuestas } from "@/lib/preguntas";
-import { borrarReclamo, leerReclamo, MENSAJE_RECLAMO } from "@/lib/motivar-empresas";
+import { leerReclamo } from "@/lib/motivar-empresas";
 import { cargarVistas, type Vistas } from "@/lib/vistas";
 import { Titulo } from "@/components/panel/comun";
 import { supabase } from "@/integrations/supabase/client";
@@ -161,18 +161,7 @@ function Panel() {
     })();
   }, [navigate, cargarTodo]);
 
-  // Si llegó desde «Reclamar mi empresa» en un perfil, se manda la solicitud (una vez).
-  useEffect(() => {
-    if (!empresa?.id || !yo.dueno) return;
-    const r = leerReclamo();
-    if (!r) return;
-    void supabase.rpc("reclamar_empresa" as never, { p_slug: r.slug } as never).then(({ data, error }) => {
-      const k = error ? "" : String(data ?? "");
-      if (k !== "sin_empresa") borrarReclamo();
-      if (k === "ok") toast.success(`Solicitud enviada: perfil de ${r.nombre || "tu empresa"}`, { description: MENSAJE_RECLAMO["ok"], duration: 9000 });
-      else if (MENSAJE_RECLAMO[k]) toast.info(MENSAJE_RECLAMO[k]);
-    });
-  }, [empresa?.id, yo.dueno]);
+  // «Reclamar mi empresa»: el formulario con los datos de la persona sale en Inicio (EstadoReclamo).
 
   // Llegan solos: en vivo cuando se puede, y revisión cada 90 s por si acaso.
   useEffect(() => {
@@ -419,6 +408,10 @@ function CrearEmpresa({ uid, onListo, onSalir }: { uid: string; onListo: (e: Emp
   const crear = async (n: string, r: string, c: string, correo: string | null) => {
     setGuardando(true);
     let { data, error } = await supabase.from("empresas").insert({ owner_id: uid, nombre: n.trim(), rnc: r, verificada: false, contacto_nombre: c.trim() || null, contacto_email: correo }).select(CAMPOS_EMPRESA).single();
+    if (error && /empresas_rnc_u/.test(error.message)) {
+      setGuardando(false);
+      return void toast.error("Ese RNC ya tiene una cuenta en Enlace.", { description: "Pide a la persona que la registró que te invite en Panel → Equipo. Si no sabes quién es, escríbenos a info@enlacelaboralrd.com.", duration: 12000 });
+    }
     if (error && /duplicate|unique/i.test(error.message)) {
       // Ya se había creado (doble clic o se creó sola al entrar): se usa la que existe.
       ({ data, error } = await supabase.from("empresas").select(CAMPOS_EMPRESA).eq("owner_id", uid).single());

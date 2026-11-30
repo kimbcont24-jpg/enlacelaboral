@@ -43,7 +43,7 @@ export function ReclamaEmpresa({ slug, nombre, a, vacantes, puntaje, sello }: { 
         <div className="grid gap-2 md:w-60">
           <Link to="/auth" search={{ modo: "registro", empresa: nombre }} onClick={reclamar} className="btn-aplicar inline-flex h-12 items-center justify-center gap-2 rounded-full px-5">Reclamar mi empresa <ArrowRight className="size-4" /></Link>
           <Link to="/auth" onClick={reclamar} className="inline-flex h-11 items-center justify-center rounded-full border border-border bg-white px-5 text-sm font-bold hover:bg-secondary">Ya tengo cuenta</Link>
-          <p className="text-center text-[11px] text-muted-foreground">Gratis. Revisamos tu RNC y que trabajas en la empresa antes de unir el perfil.</p>
+          <p className="text-center text-[11px] text-muted-foreground">Gratis. Solo para dueños, gerencia, Gestión Humana o reclutamiento: te pediremos tu cargo, WhatsApp y, si tienes, tu correo de la empresa. Revisamos cada solicitud a mano.</p>
         </div>
       </div>
     </section>

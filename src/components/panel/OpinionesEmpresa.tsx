@@ -56,7 +56,7 @@ function Responder({ o, slug }: { o: Opinion; slug: string }) {
     setGuardando(true);
     const { error } = await supabase.rpc("responder_opinion" as never, { p_id: o.id, p_texto: texto } as never);
     setGuardando(false);
-    if (error) { toast.error("No se pudo guardar la respuesta."); return; }
+    if (error) { toast.error(error.message.startsWith("Podrás responder") ? error.message : "No se pudo guardar la respuesta.", error.message.startsWith("Podrás responder") ? { description: "Son 72 horas de espera después de unir el perfil, para que la empresa real pueda avisarnos si algo no cuadra." } : undefined); return; }
     toast.success(texto.trim() ? "Respuesta publicada" : "Respuesta quitada");
     setAbierto(false);
     void qc.invalidateQueries({ queryKey: ["opiniones", slug] });
