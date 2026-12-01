@@ -236,7 +236,7 @@ function respaldoGithub(): Promise<Vacante[]> {
 }
 
 /** Corta una espera larga: si la base no contesta en `ms`, se rinde y se usa el respaldo. */
-function conLimite<T>(p: PromiseLike<T>, ms: number): Promise<T> {
+export function conLimite<T>(p: PromiseLike<T>, ms: number): Promise<T> {
   return new Promise((ok, mal) => {
     const t = setTimeout(() => mal(new Error("La base de datos tardó demasiado")), ms);
     Promise.resolve(p).then((v) => { clearTimeout(t); ok(v); }, (e) => { clearTimeout(t); mal(e); });
@@ -245,8 +245,8 @@ function conLimite<T>(p: PromiseLike<T>, ms: number): Promise<T> {
 
 // Si la base ya falló hace poco en este navegador, no se vuelve a esperar por ella durante 10 minutos.
 const CAIDA = "el_base_caida";
-const baseCaida = () => { try { return Date.now() - Number(sessionStorage.getItem(CAIDA) ?? 0) < 10 * 60_000; } catch { return false; } };
-const marcarCaida = () => { try { sessionStorage.setItem(CAIDA, String(Date.now())); } catch { /* sin almacenamiento */ } };
+export const baseCaida = () => { try { return Date.now() - Number(sessionStorage.getItem(CAIDA) ?? 0) < 10 * 60_000; } catch { return false; } };
+export const marcarCaida = () => { try { sessionStorage.setItem(CAIDA, String(Date.now())); } catch { /* sin almacenamiento */ } };
 
 export async function fetchPublicadas(): Promise<Vacante[]> {
   if (!baseCaida()) {

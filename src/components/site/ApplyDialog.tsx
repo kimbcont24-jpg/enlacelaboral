@@ -17,7 +17,7 @@ import { cvCompleto, leerCV, textoCV, type CV } from "@/lib/cv";
 import { correoAplicacion, enlaceConMensaje, mensajeAplicacion, viaAplicar } from "@/lib/mensajes";
 import { usePostulaciones } from "@/lib/postulaciones";
 import { responder } from "@/lib/preguntas";
-import { enlaceAplicar, useVacantes, type Vacante } from "@/lib/vacantes";
+import { baseCaida, conLimite, enlaceAplicar, marcarCaida, useVacantes, type Vacante } from "@/lib/vacantes";
 
 /** Lo que la persona escribió la última vez: la próxima aplicación ya sale rellena. */
 const CLAVE_DATOS = "enlace-aplicante";
@@ -139,7 +139,23 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
     const cuerpo = [mensaje.trim(), cv && incluirCv ? `--- CV ---\n${textoCV(cv)}` : ""].filter(Boolean).join("\n\n");
     const idAplicacion = nuevaAplicacionId();
     const fila = { id: idAplicacion, vacante_id: job.id, nombre: nombre.trim(), contacto: contacto.trim(), mensaje: cuerpo || null, ...(preguntas.length ? { respuestas: responder(preguntas, resp) } : {}), ...(conAvisos && !contactoEsCorreo && !conCuenta && correoValido ? { correo_aviso: correoAviso.trim() } : {}) };
-    const { error: err } = await supabase.from("aplicaciones").insert(fila as never);
+    // Si la base principal (Lovable) no contesta, la aplicación se guarda en el respaldo (Supabase propio).
+    const deNegocio = /Ya aplicaste|Demasiadas|Mucho tráfico|ya no recibe|demasiado larga|Faltan/;
+    let err: { message: string } | null = null;
+    let porRespaldo = baseCaida();
+    let llegoRespaldo = false;
+    if (!porRespaldo) {
+      try { err = (await conLimite(supabase.from("aplicaciones").insert(fila as never), 8000)).error; }
+      catch { err = { message: "tiempo" }; }
+      if (err && !deNegocio.test(err.message)) { marcarCaida(); porRespaldo = true; err = null; }
+    }
+    if (porRespaldo) {
+      try {
+        const r = await fetch("/api/respaldo-aplicar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...fila, mensaje: cuerpo }) });
+        const j = (await r.json()) as { ok?: boolean; enviado?: boolean; error?: string };
+        if (j.ok) llegoRespaldo = j.enviado === true; else err = { message: j.error ?? "error" };
+      } catch { err = { message: "red" }; }
+    }
     if (err) {
       setError(/Ya aplicaste|Demasiadas|Mucho tráfico|ya no recibe|demasiado larga/.test(err.message) ? err.message.replace("Aplicación demasiado larga", "Tu mensaje es demasiado largo. Acórtalo un poco.") : "No pudimos enviar tus datos. Revisa tu internet e intenta de nuevo.");
       setEstado("listo");
@@ -147,6 +163,12 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
     }
     recordar();
     anotarAplicacion(idAplicacion);
+    if (porRespaldo) {
+      registrar(job, via.clave === "correo" ? "Aplicación desde Enlace Laboral" : "Formulario de Enlace Laboral");
+      setEntrega(llegoRespaldo ? "empresa" : "guardada");
+      setEstado("enviado");
+      return;
+    }
     void refrescarPush().catch(() => undefined);
     registrar(job, via.clave === "correo" ? "Aplicación desde Enlace Laboral" : "Formulario de Enlace Laboral");
     // Con correo de la empresa, además se lo mandamos desde aquí.

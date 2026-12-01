@@ -453,6 +453,72 @@ async function reclamoAvisos(request: Request): Promise<Response> {
   return json({ listos: avisos.length, enviados: enviados.length });
 }
 
+// ── Respaldo mientras la base de Lovable no responde ─────────────────────────────
+// Aplicaciones y vacantes de empresas se guardan en la base del CRM (Supabase propio) y se avisan por correo.
+// Las funciones de esa base validan los datos y frenan el abuso; las tablas están cerradas al público.
+const CRM_REST = "https://rdsjrvryaoufnsxjnnow.supabase.co/rest/v1/rpc";
+const CRM_PUB = "sb_publishable_nEbr1Ao31lHSJTCtoiQa8Q_bd-xl4qv";
+const crmRpc = (fn: string, body: unknown) => fetch(`${CRM_REST}/${fn}`, { method: "POST", headers: { apikey: CRM_PUB, "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(10_000) })
+  .catch((e: unknown) => { console.error("respaldo crm", fn, e); return new Response(JSON.stringify({ message: "" }), { status: 503 }); });
+const mensajeBase = async (r: Response) => { try { const j = (await r.json()) as { message?: string }; return j.message ?? ""; } catch { return ""; } };
+
+/** POST /api/respaldo-aplicar → guarda la aplicación en el respaldo y, si la vacante trae correo, se la manda a la empresa. */
+async function respaldoAplicar(request: Request): Promise<Response> {
+  const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  let b: { id?: string; vacante_id?: string; nombre?: string; contacto?: string; mensaje?: string; respuestas?: unknown; correo_aviso?: string };
+  try { b = (await request.json()) as typeof b; } catch { return json({ ok: false, error: "datos" }, 400); }
+  const id = String(b.id ?? ""), vac = String(b.vacante_id ?? "");
+  const nombre = String(b.nombre ?? "").trim().slice(0, 100), contacto = String(b.contacto ?? "").trim().slice(0, 150), mensaje = String(b.mensaje ?? "").trim().slice(0, 8000);
+  const uuid = /^[0-9a-f-]{36}$/i;
+  if (!uuid.test(id) || !uuid.test(vac) || nombre.length < 2 || contacto.length < 5) return json({ ok: false, error: "Revisa tu nombre y tu contacto." }, 400);
+  const ip = (request.headers.get("x-forwarded-for") ?? "local").split(",")[0]!.trim();
+  if (!pasaLimite(`rip:${ip}`, 10, 3600e3)) return json({ ok: false, error: "Demasiadas aplicaciones seguidas. Intenta más tarde." }, 429);
+
+  const r = await crmRpc("respaldo_aplicar", { p_id: id, p_vacante: vac, p_nombre: nombre, p_contacto: contacto, p_mensaje: mensaje || null, p_respuestas: b.respuestas ?? null, p_correo_aviso: b.correo_aviso ? String(b.correo_aviso).slice(0, 150) : null });
+  if (!r.ok) {
+    const m = await mensajeBase(r);
+    return json({ ok: false, error: /Ya aplicaste|Demasiadas|Mucho tráfico|ya no recibe|demasiado larga|Faltan/.test(m) ? m : "No pudimos enviar tus datos. Intenta de nuevo." }, r.status >= 500 ? 502 : 400);
+  }
+  const v = (await r.json()) as { titulo?: string; correo?: string | null };
+  const clave = process.env["RESEND_API_KEY"], desde = process.env["RESEND_FROM"];
+  if (!v.correo || !clave || !desde) return json({ ok: true, enviado: false });
+
+  const esCorreo = /^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(contacto);
+  const cuerpo = [
+    `Hola, ${nombre} aplicó a tu vacante «${v.titulo ?? "tu vacante"}» desde Enlace Laboral.`, "",
+    `Nombre: ${nombre}`, `Contacto: ${contacto}`, "",
+    mensaje || "(Sin mensaje adicional)", "", "—",
+    esCorreo ? "Puedes responder directamente a este correo para contactar al candidato." : "Contacta al candidato con los datos de arriba.",
+    `Vacante: ${SITIO}/vacantes/${vac}`,
+    "Enlace Laboral solo reenvía los datos que la persona escribió.",
+  ].join("\n");
+  try {
+    const e = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${clave}`, "content-type": "application/json" }, body: JSON.stringify({ from: desde, to: [v.correo], subject: `Nueva aplicación: ${v.titulo ?? "tu vacante"} — ${nombre}`, text: cuerpo, ...(esCorreo ? { reply_to: contacto } : {}) }) });
+    if (!e.ok) { console.error("respaldo-aplicar resend", e.status, await e.text().catch(() => "")); return json({ ok: true, enviado: false }); }
+  } catch (err) { console.error("respaldo-aplicar", err); return json({ ok: true, enviado: false }); }
+  await crmRpc("respaldo_marcar_enviada", { p_id: id }).catch(() => undefined);
+  return json({ ok: true, enviado: true });
+}
+
+/** POST /api/respaldo-borrador → guarda la vacante que envió una empresa y avisa a info@ para revisarla. */
+async function respaldoBorrador(request: Request): Promise<Response> {
+  const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  let b: Record<string, unknown>;
+  try { b = (await request.json()) as Record<string, unknown>; } catch { return json({ ok: false, error: "datos" }, 400); }
+  const t = (k: string, n: number) => String(b[k] ?? "").trim().slice(0, n);
+  const fila = { p_texto: t("texto", 20000), p_titulo: t("titulo", 200), p_empresa: t("empresa", 200), p_provincia: t("provincia", 80), p_contacto_nombre: t("contacto_nombre", 120), p_contacto_email: t("contacto_email", 150), p_contacto_telefono: t("contacto_telefono", 40) || null };
+  const ip = (request.headers.get("x-forwarded-for") ?? "local").split(",")[0]!.trim();
+  if (!pasaLimite(`rbo:${ip}`, 8, 3600e3)) return json({ ok: false, error: "Demasiados envíos seguidos. Intenta más tarde." }, 429);
+  const r = await crmRpc("respaldo_borrador", fila);
+  if (!r.ok) { const m = await mensajeBase(r); return json({ ok: false, error: m && !/function|permission|relation/i.test(m) ? m : "No se pudo enviar. Intenta otra vez en un momento." }, r.status >= 500 ? 502 : 400); }
+  const clave = process.env["RESEND_API_KEY"], desde = process.env["RESEND_FROM"];
+  if (clave && desde) {
+    const texto = [`Llegó una vacante de empresa (guardada en el respaldo porque la base de Lovable no respondió).`, "", `Empresa: ${fila.p_empresa}`, `Puesto: ${fila.p_titulo}`, `Contacto: ${fila.p_contacto_nombre} · ${fila.p_contacto_email}${fila.p_contacto_telefono ? ` · ${fila.p_contacto_telefono}` : ""}`, "", fila.p_texto].join("\n");
+    try { await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${clave}`, "content-type": "application/json" }, body: JSON.stringify({ from: desde, to: ["info@enlacelaboralrd.com"], subject: `Vacante por revisar: ${fila.p_titulo} — ${fila.p_empresa}`, text: texto, reply_to: fila.p_contacto_email }) }); } catch (err) { console.error("respaldo-borrador aviso", err); }
+  }
+  return json({ ok: true });
+}
+
 /** POST /api/aplicar → manda la aplicación al correo que la empresa puso en su vacante. Solo a ese correo. */
 async function aplicar(request: Request): Promise<Response> {
   const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -595,6 +661,8 @@ export default {
     if (url.pathname === "/api/aplicaciones-reenvio" || url.pathname === "/api/aplicaciones-reenvio/ejemplo") return aplicacionesReenvio(request, url);
     if (url.pathname === "/api/avisos-candidato" || url.pathname === "/api/avisos-candidato/ejemplo") return avisosCandidato(request, url);
     if (url.pathname === "/api/aplicar" && request.method === "POST") return aplicar(request);
+    if (url.pathname === "/api/respaldo-aplicar" && request.method === "POST") return respaldoAplicar(request);
+    if (url.pathname === "/api/respaldo-borrador" && request.method === "POST") return respaldoBorrador(request);
     if (url.pathname === "/api/reclamo-codigo" && request.method === "POST") return reclamoCodigo(request);
     if (url.pathname === "/api/reclamo-avisos" && request.method === "POST") return reclamoAvisos(request);
     if (url.pathname === "/api/crm-empresas" && request.method === "POST") return crmEmpresas(request);
