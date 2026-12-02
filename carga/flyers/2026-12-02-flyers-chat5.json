@@ -1,0 +1,33 @@
+[
+ {
+  "titulo": "Recepcionista / Servicio al Cliente",
+  "empresa": "Empresa (confidencial)",
+  "provincia": "Santo Domingo",
+  "area": "Servicio al Cliente",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Se busca recepcionista / servicio al cliente en Herrera, Santo Domingo Oeste. Salario RD$29,988. Funciones: atender visitantes, gestionar llamadas telefónicas, llamadas de seguimiento y encuestas NPS, y apoyo administrativo de recepción. Horario: lunes a viernes de 8:00 a. m. a 5:00 p. m. y sábados de 8:00 a. m. a 12:00 p. m.",
+  "requisitos": "Estudiante universitario | Responsable y puntual | Buena comunicación y trato al cliente | Manejo básico de computadora",
+  "salario": "RD$29,988",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "WhatsApp 809-754-8463",
+  "imagen": "https://enlace-rd.vercel.app/flyers/empresa-confidencial-recepcionista-servicio-cliente-herrera.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Analista Senior de Relaciones Laborales",
+  "empresa": "KFC",
+  "provincia": "Distrito Nacional",
+  "area": "Recursos Humanos",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "3+ años",
+  "descripcion": "KFC busca Analista Senior de Relaciones Laborales en C/Freddy Prestol Castillo, Santo Domingo, Distrito Nacional. Colocar en el título del correo «ANALISTA SENIOR DE RELACIONES LABORALES».",
+  "requisitos": "Licenciatura en Derecho (preferible), Psicología Industrial, Administración de Empresas, Gestión Humana o áreas afines | Mínimo 3 años en relaciones laborales y administración de personal, con experiencia comprobable en procesos disciplinarios y desvinculaciones | Deseable experiencia en empresas con múltiples sucursales y alta concentración de personal operativo | Conocimiento de legislación laboral dominicana, trámites ante el Ministerio de Trabajo, redacción de documentos laborales y seguros médicos | Manejo de proveedores, órdenes de compra, Excel intermedio y sistemas de Gestión Humana | Criterio analítico, resolución de conflictos, comunicación asertiva, confidencialidad y organización",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "RRHH@KENTUCKY.COM.DO · WhatsApp 809-890-2351",
+  "imagen": "https://enlace-rd.vercel.app/flyers/kfc-analista-senior-relaciones-laborales.jpg",
+  "redes": "si"
+ }
+]
