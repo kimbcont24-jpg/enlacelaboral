@@ -1,0 +1,32 @@
+[
+ {
+  "titulo": "Dependiente de Farmacia",
+  "area": "Ventas",
+  "descripcion": "Farmacias VIP busca dependientes para sus sucursales en Almirante, San Vicente, Sabana Perdida, Sabana Larga y Arroyo Hondo. Se valora experiencia con ARS, buen servicio al cliente, organización y compromiso.",
+  "requisitos": "Experiencia con ARS | Servicio al cliente | Organización | Compromiso",
+  "imagen": "https://enlace-rd.vercel.app/flyers/farmacias-vip-dependientes.jpg",
+  "empresa": "Farmacias VIP",
+  "provincia": "Santo Domingo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamiento@farmaciasvip.com",
+  "redes": "si"
+ },
+ {
+  "titulo": "Mensajero",
+  "area": "Logística",
+  "descripcion": "Farmacias VIP busca mensajeros para las zonas de Almirante, Sabana Perdida, Villa Mella, Nuñez, Monte Plata y Bávaro. Se requiere motor propio y documentos al día, conocer la zona, sentido de urgencia y responsabilidad.",
+  "requisitos": "Motor propio y documentos al día | Conocer la zona | Sentido de urgencia | Responsabilidad",
+  "imagen": "https://enlace-rd.vercel.app/flyers/farmacias-vip-mensajeros.jpg",
+  "empresa": "Farmacias VIP",
+  "provincia": "Santo Domingo",
+  "modalidad": "Campo",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamiento@farmaciasvip.com",
+  "redes": "si"
+ }
+]
