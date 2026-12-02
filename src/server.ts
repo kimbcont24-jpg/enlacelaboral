@@ -6,6 +6,7 @@ import webpush from "web-push";
 import { VAPID_PUBLICA } from "@/lib/vapid";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
+import { enviarCodigo } from "./lib/enviar-codigo.server";
 import { renderErrorPage } from "./lib/error-page";
 import { empresaIndexable, landingsArea, landingsColeccion, landingsProvincia, slug } from "./lib/empleos";
 import { imagenArticulo, imagenPortadaIG, imagenVacante, imagenVacanteIG } from "./lib/og";
@@ -660,6 +661,7 @@ export default {
     if (url.pathname === "/api/alertas-envio") return alertasEnvio(request, url);
     if (url.pathname === "/api/aplicaciones-reenvio" || url.pathname === "/api/aplicaciones-reenvio/ejemplo") return aplicacionesReenvio(request, url);
     if (url.pathname === "/api/avisos-candidato" || url.pathname === "/api/avisos-candidato/ejemplo") return avisosCandidato(request, url);
+    if (url.pathname === "/api/public/enviar-codigo" && (request.method === "POST" || request.method === "OPTIONS")) return enviarCodigo(request);
     if (url.pathname === "/api/aplicar" && request.method === "POST") return aplicar(request);
     if (url.pathname === "/api/respaldo-aplicar" && request.method === "POST") return respaldoAplicar(request);
     if (url.pathname === "/api/respaldo-borrador" && request.method === "POST") return respaldoBorrador(request);

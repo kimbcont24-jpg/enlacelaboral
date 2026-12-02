@@ -16,8 +16,8 @@ const EV_GUARDADAS = "enlace-guardados-cambio";
 const EV_POSTS = "enlace-postulaciones-cambio";
 export const EV_NUBE = "enlace-nube-estado";
 
-/** Envío propio con el diseño de Enlace (Resend), servido por el backend de Lovable con la llave de servicio. */
-const URL_CORREO = "https://enlace-rd.lovable.app/api/public/enviar-codigo";
+/** Envío propio con el diseño de Enlace (Resend), servido por el servidor del sitio con la llave de servicio. */
+const URL_CORREO = "/api/public/enviar-codigo";
 let ultimoConCodigo = false;
 /** ¿El último correo de acceso que enviamos trae código de números? */
 export const correoTraeCodigo = () => ultimoConCodigo;
