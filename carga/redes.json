@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-02T07:12:11.970Z",
+ "fecha": "2026-12-02T16:00:05.730Z",
  "vacantes": [
   {
    "id": "c3341a61-eab9-42be-8357-c69c6e508664",
@@ -15,19 +15,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/c3341a61-eab9-42be-8357-c69c6e508664.png"
   },
   {
-   "id": "997253c4-c0d8-4044-aebc-bfefe60d7512",
-   "titulo": "Jefe/a de Taller",
-   "empresa": "Empresa confidencial (taller automotriz)",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 143900,
-   "salario_max": null,
-   "creada": "2026-12-02T04:24:00.197172+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/997253c4-c0d8-4044-aebc-bfefe60d7512",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/997253c4-c0d8-4044-aebc-bfefe60d7512.png"
-  },
-  {
    "id": "68330c10-849c-4825-a410-f2a294ef6cbf",
    "titulo": "Auxiliar de Limpieza",
    "empresa": "Empresa confidencial",
@@ -39,6 +26,19 @@
    "creada": "2026-12-02T04:24:00.197172+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/68330c10-849c-4825-a410-f2a294ef6cbf",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/68330c10-849c-4825-a410-f2a294ef6cbf.png"
+  },
+  {
+   "id": "997253c4-c0d8-4044-aebc-bfefe60d7512",
+   "titulo": "Jefe/a de Taller",
+   "empresa": "Empresa confidencial (taller automotriz)",
+   "provincia": "La Altagracia (Punta Cana)",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 143900,
+   "salario_max": null,
+   "creada": "2026-12-02T04:24:00.197172+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/997253c4-c0d8-4044-aebc-bfefe60d7512",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/997253c4-c0d8-4044-aebc-bfefe60d7512.png"
   },
   {
    "id": "80d3e1bc-ec03-45f5-bda9-06aa3d5ccb60",
@@ -132,6 +132,84 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/3a380f51-61a1-4c9b-9544-21c6c8fda703.png"
   },
   {
+   "id": "177bb1cf-ec6f-48e7-92cf-5c245d78b0b0",
+   "titulo": "Supervisor de Instalaciones",
+   "empresa": "Camusat",
+   "provincia": "Santo Domingo",
+   "modalidad": "Campo",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-02T04:24:00.197172+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/177bb1cf-ec6f-48e7-92cf-5c245d78b0b0",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/177bb1cf-ec6f-48e7-92cf-5c245d78b0b0.png"
+  },
+  {
+   "id": "448596c3-6e61-42b4-9662-6fe11da8664e",
+   "titulo": "Soporte de Limpieza",
+   "empresa": "KleanPro (Grupo Rivera)",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Medio tiempo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-02T04:24:00.197172+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/448596c3-6e61-42b4-9662-6fe11da8664e",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/448596c3-6e61-42b4-9662-6fe11da8664e.png"
+  },
+  {
+   "id": "32cea0c0-8eda-4e37-aa94-ba3e38bbcde8",
+   "titulo": "Técnico Motorizado",
+   "empresa": "Camusat",
+   "provincia": "Santo Domingo",
+   "modalidad": "Campo",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-02T04:24:00.197172+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/32cea0c0-8eda-4e37-aa94-ba3e38bbcde8",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/32cea0c0-8eda-4e37-aa94-ba3e38bbcde8.png"
+  },
+  {
+   "id": "23e807e7-5563-4499-bc17-c1eb54fa8b43",
+   "titulo": "Técnico de Telecomunicaciones",
+   "empresa": "Camusat",
+   "provincia": "Santo Domingo",
+   "modalidad": "Campo",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-02T04:24:00.197172+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/23e807e7-5563-4499-bc17-c1eb54fa8b43",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/23e807e7-5563-4499-bc17-c1eb54fa8b43.png"
+  },
+  {
+   "id": "f305920a-8620-49ce-9698-d152bed3537d",
+   "titulo": "Mecánico",
+   "empresa": "Motor Plan",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-02T04:24:00.197172+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/f305920a-8620-49ce-9698-d152bed3537d",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/f305920a-8620-49ce-9698-d152bed3537d.png"
+  },
+  {
+   "id": "ebd7afeb-b7a6-4f2a-9072-5647170abce2",
+   "titulo": "Encargado/a de Estación",
+   "empresa": "Motor Plan",
+   "provincia": "Santiago",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-02T04:24:00.197172+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/ebd7afeb-b7a6-4f2a-9072-5647170abce2",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/ebd7afeb-b7a6-4f2a-9072-5647170abce2.png"
+  },
+  {
    "id": "a3326eb9-847c-41af-9d53-f5de3d3f44dc",
    "titulo": "Auxiliar de Servicios",
    "empresa": "Motor Plan",
@@ -195,6 +273,32 @@
    "creada": "2026-12-02T04:24:00.197172+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/29d5a63b-e604-4f6b-be6a-9065dc41b027",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/29d5a63b-e604-4f6b-be6a-9065dc41b027.png"
+  },
+  {
+   "id": "75dcd53a-1bf0-4b5f-9a66-8c1bbf2e123c",
+   "titulo": "Encargado(a) de Créditos y Cobros",
+   "empresa": "Agroluz",
+   "provincia": "La Vega",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-02T04:24:00.197172+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/75dcd53a-1bf0-4b5f-9a66-8c1bbf2e123c",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/75dcd53a-1bf0-4b5f-9a66-8c1bbf2e123c.png"
+  },
+  {
+   "id": "c416b673-182f-409c-b602-07c028f16bbf",
+   "titulo": "Comprador Local",
+   "empresa": "MC Ferretería",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-02T04:24:00.197172+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/c416b673-182f-409c-b602-07c028f16bbf",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/c416b673-182f-409c-b602-07c028f16bbf.png"
   },
   {
    "id": "9468a67b-b848-4534-843f-a56be2f11d9d",
@@ -314,112 +418,8 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/dbed5089-0b3c-4840-a6c0-d6cafce583f4.png"
   },
   {
-   "id": "75dcd53a-1bf0-4b5f-9a66-8c1bbf2e123c",
-   "titulo": "Encargado(a) de Créditos y Cobros",
-   "empresa": "Agroluz",
-   "provincia": "La Vega",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-02T04:24:00.197172+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/75dcd53a-1bf0-4b5f-9a66-8c1bbf2e123c",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/75dcd53a-1bf0-4b5f-9a66-8c1bbf2e123c.png"
-  },
-  {
-   "id": "c416b673-182f-409c-b602-07c028f16bbf",
-   "titulo": "Comprador Local",
-   "empresa": "MC Ferretería",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-02T04:24:00.197172+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/c416b673-182f-409c-b602-07c028f16bbf",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/c416b673-182f-409c-b602-07c028f16bbf.png"
-  },
-  {
-   "id": "177bb1cf-ec6f-48e7-92cf-5c245d78b0b0",
-   "titulo": "Supervisor de Instalaciones",
-   "empresa": "Camusat",
-   "provincia": "Santo Domingo",
-   "modalidad": "Campo",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-02T04:24:00.197172+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/177bb1cf-ec6f-48e7-92cf-5c245d78b0b0",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/177bb1cf-ec6f-48e7-92cf-5c245d78b0b0.png"
-  },
-  {
-   "id": "448596c3-6e61-42b4-9662-6fe11da8664e",
-   "titulo": "Soporte de Limpieza",
-   "empresa": "KleanPro (Grupo Rivera)",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Medio tiempo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-02T04:24:00.197172+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/448596c3-6e61-42b4-9662-6fe11da8664e",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/448596c3-6e61-42b4-9662-6fe11da8664e.png"
-  },
-  {
-   "id": "32cea0c0-8eda-4e37-aa94-ba3e38bbcde8",
-   "titulo": "Técnico Motorizado",
-   "empresa": "Camusat",
-   "provincia": "Santo Domingo",
-   "modalidad": "Campo",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-02T04:24:00.197172+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/32cea0c0-8eda-4e37-aa94-ba3e38bbcde8",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/32cea0c0-8eda-4e37-aa94-ba3e38bbcde8.png"
-  },
-  {
-   "id": "23e807e7-5563-4499-bc17-c1eb54fa8b43",
-   "titulo": "Técnico de Telecomunicaciones",
-   "empresa": "Camusat",
-   "provincia": "Santo Domingo",
-   "modalidad": "Campo",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-02T04:24:00.197172+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/23e807e7-5563-4499-bc17-c1eb54fa8b43",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/23e807e7-5563-4499-bc17-c1eb54fa8b43.png"
-  },
-  {
-   "id": "f305920a-8620-49ce-9698-d152bed3537d",
-   "titulo": "Mecánico",
-   "empresa": "Motor Plan",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-02T04:24:00.197172+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/f305920a-8620-49ce-9698-d152bed3537d",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/f305920a-8620-49ce-9698-d152bed3537d.png"
-  },
-  {
-   "id": "ebd7afeb-b7a6-4f2a-9072-5647170abce2",
-   "titulo": "Encargado/a de Estación",
-   "empresa": "Motor Plan",
-   "provincia": "Santiago",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-02T04:24:00.197172+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/ebd7afeb-b7a6-4f2a-9072-5647170abce2",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/ebd7afeb-b7a6-4f2a-9072-5647170abce2.png"
-  },
-  {
-   "id": "96387be2-3448-4a6f-a7de-7aaf76fe82be",
-   "titulo": "Valet de Spa",
+   "id": "978df3ec-699b-48b6-8eda-248aa74b6b18",
+   "titulo": "Barista",
    "empresa": "Moon Palace The Grand",
    "provincia": "La Altagracia (Punta Cana)",
    "modalidad": "Presencial",
@@ -427,12 +427,12 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-01T04:24:00.187962+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/96387be2-3448-4a6f-a7de-7aaf76fe82be",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/96387be2-3448-4a6f-a7de-7aaf76fe82be.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/978df3ec-699b-48b6-8eda-248aa74b6b18",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/978df3ec-699b-48b6-8eda-248aa74b6b18.png"
   },
   {
-   "id": "c5d5bda3-5899-4019-8fc6-b6eb4b9a8d7d",
-   "titulo": "Animador/a",
+   "id": "6b781d93-2298-43e2-903b-b8954773e617",
+   "titulo": "Cantinero/a",
    "empresa": "Moon Palace The Grand",
    "provincia": "La Altagracia (Punta Cana)",
    "modalidad": "Presencial",
@@ -440,8 +440,47 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-01T04:24:00.187962+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/c5d5bda3-5899-4019-8fc6-b6eb4b9a8d7d",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/c5d5bda3-5899-4019-8fc6-b6eb4b9a8d7d.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/6b781d93-2298-43e2-903b-b8954773e617",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/6b781d93-2298-43e2-903b-b8954773e617.png"
+  },
+  {
+   "id": "6148046b-5fa8-4fe7-9036-92e4be07bb75",
+   "titulo": "Disc Jockey de Eventos",
+   "empresa": "Moon Palace The Grand",
+   "provincia": "La Altagracia (Punta Cana)",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-01T04:24:00.187962+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/6148046b-5fa8-4fe7-9036-92e4be07bb75",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/6148046b-5fa8-4fe7-9036-92e4be07bb75.png"
+  },
+  {
+   "id": "e02330b3-790d-46a9-95b6-bfb587f3839f",
+   "titulo": "Especialista de Tecnología de Eventos",
+   "empresa": "Moon Palace The Grand",
+   "provincia": "La Altagracia (Punta Cana)",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-01T04:24:00.187962+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/e02330b3-790d-46a9-95b6-bfb587f3839f",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/e02330b3-790d-46a9-95b6-bfb587f3839f.png"
+  },
+  {
+   "id": "7d5b70c1-9114-4e41-b398-c9825d3ab3da",
+   "titulo": "Ingeniero de Iluminación L1",
+   "empresa": "Moon Palace The Grand",
+   "provincia": "La Altagracia (Punta Cana)",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-01T04:24:00.187962+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/7d5b70c1-9114-4e41-b398-c9825d3ab3da",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/7d5b70c1-9114-4e41-b398-c9825d3ab3da.png"
   },
   {
    "id": "db96d747-3a69-4aa2-929a-78e8c3df6fbd",
@@ -470,32 +509,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/a38c68cc-047e-4ae0-b915-e87c2f79da85.png"
   },
   {
-   "id": "978df3ec-699b-48b6-8eda-248aa74b6b18",
-   "titulo": "Barista",
-   "empresa": "Moon Palace The Grand",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-01T04:24:00.187962+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/978df3ec-699b-48b6-8eda-248aa74b6b18",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/978df3ec-699b-48b6-8eda-248aa74b6b18.png"
-  },
-  {
-   "id": "6148046b-5fa8-4fe7-9036-92e4be07bb75",
-   "titulo": "Disc Jockey de Eventos",
-   "empresa": "Moon Palace The Grand",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-01T04:24:00.187962+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/6148046b-5fa8-4fe7-9036-92e4be07bb75",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/6148046b-5fa8-4fe7-9036-92e4be07bb75.png"
-  },
-  {
    "id": "e04b3de1-bc1d-483a-aebc-1e35293472eb",
    "titulo": "Supervisor de Audiovisuales",
    "empresa": "Moon Palace The Grand",
@@ -507,6 +520,32 @@
    "creada": "2026-12-01T04:24:00.187962+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/e04b3de1-bc1d-483a-aebc-1e35293472eb",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/e04b3de1-bc1d-483a-aebc-1e35293472eb.png"
+  },
+  {
+   "id": "32bc6d61-5951-4e4c-b9be-28536a626c66",
+   "titulo": "Técnico de Audio A2",
+   "empresa": "Moon Palace The Grand",
+   "provincia": "La Altagracia (Punta Cana)",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-01T04:24:00.187962+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/32bc6d61-5951-4e4c-b9be-28536a626c66",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/32bc6d61-5951-4e4c-b9be-28536a626c66.png"
+  },
+  {
+   "id": "f2ab9e9b-c426-4508-909c-e87f97ef1c5a",
+   "titulo": "Técnico General AV In House",
+   "empresa": "Moon Palace The Grand",
+   "provincia": "La Altagracia (Punta Cana)",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-01T04:24:00.187962+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/f2ab9e9b-c426-4508-909c-e87f97ef1c5a",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/f2ab9e9b-c426-4508-909c-e87f97ef1c5a.png"
   },
   {
    "id": "e18f12ef-496f-4ea0-9fd5-34537c7bbf8e",
@@ -587,8 +626,8 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/d362edff-fac6-4c9d-a718-e984168fb487.png"
   },
   {
-   "id": "e02330b3-790d-46a9-95b6-bfb587f3839f",
-   "titulo": "Especialista de Tecnología de Eventos",
+   "id": "96387be2-3448-4a6f-a7de-7aaf76fe82be",
+   "titulo": "Valet de Spa",
    "empresa": "Moon Palace The Grand",
    "provincia": "La Altagracia (Punta Cana)",
    "modalidad": "Presencial",
@@ -596,12 +635,12 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-01T04:24:00.187962+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/e02330b3-790d-46a9-95b6-bfb587f3839f",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/e02330b3-790d-46a9-95b6-bfb587f3839f.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/96387be2-3448-4a6f-a7de-7aaf76fe82be",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/96387be2-3448-4a6f-a7de-7aaf76fe82be.png"
   },
   {
-   "id": "6b781d93-2298-43e2-903b-b8954773e617",
-   "titulo": "Cantinero/a",
+   "id": "c5d5bda3-5899-4019-8fc6-b6eb4b9a8d7d",
+   "titulo": "Animador/a",
    "empresa": "Moon Palace The Grand",
    "provincia": "La Altagracia (Punta Cana)",
    "modalidad": "Presencial",
@@ -609,60 +648,8 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-01T04:24:00.187962+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/6b781d93-2298-43e2-903b-b8954773e617",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/6b781d93-2298-43e2-903b-b8954773e617.png"
-  },
-  {
-   "id": "7d5b70c1-9114-4e41-b398-c9825d3ab3da",
-   "titulo": "Ingeniero de Iluminación L1",
-   "empresa": "Moon Palace The Grand",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-01T04:24:00.187962+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/7d5b70c1-9114-4e41-b398-c9825d3ab3da",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/7d5b70c1-9114-4e41-b398-c9825d3ab3da.png"
-  },
-  {
-   "id": "32bc6d61-5951-4e4c-b9be-28536a626c66",
-   "titulo": "Técnico de Audio A2",
-   "empresa": "Moon Palace The Grand",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-01T04:24:00.187962+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/32bc6d61-5951-4e4c-b9be-28536a626c66",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/32bc6d61-5951-4e4c-b9be-28536a626c66.png"
-  },
-  {
-   "id": "f2ab9e9b-c426-4508-909c-e87f97ef1c5a",
-   "titulo": "Técnico General AV In House",
-   "empresa": "Moon Palace The Grand",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-01T04:24:00.187962+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/f2ab9e9b-c426-4508-909c-e87f97ef1c5a",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/f2ab9e9b-c426-4508-909c-e87f97ef1c5a.png"
-  },
-  {
-   "id": "9cdb447d-b58b-4acb-8542-8ad2e73add59",
-   "titulo": "Programa de Pasantía (varias áreas)",
-   "empresa": "Bepensa Bebidas",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Pasantía",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-01T03:04:00.303081+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/9cdb447d-b58b-4acb-8542-8ad2e73add59",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/9cdb447d-b58b-4acb-8542-8ad2e73add59.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/c5d5bda3-5899-4019-8fc6-b6eb4b9a8d7d",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/c5d5bda3-5899-4019-8fc6-b6eb4b9a8d7d.png"
   },
   {
    "id": "3fed156c-87f4-4686-bd8b-d4108fcb3569",
@@ -691,6 +678,32 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/7c9b1fcc-7e6a-4f4f-a0fd-c6c03c70e4d6.png"
   },
   {
+   "id": "b1c76509-9c8a-4778-8525-c5f0405a6ee7",
+   "titulo": "Analista Financiero",
+   "empresa": "Ser Salud",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-01T03:04:00.303081+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/b1c76509-9c8a-4778-8525-c5f0405a6ee7",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/b1c76509-9c8a-4778-8525-c5f0405a6ee7.png"
+  },
+  {
+   "id": "9cdb447d-b58b-4acb-8542-8ad2e73add59",
+   "titulo": "Programa de Pasantía (varias áreas)",
+   "empresa": "Bepensa Bebidas",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Pasantía",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-01T03:04:00.303081+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/9cdb447d-b58b-4acb-8542-8ad2e73add59",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/9cdb447d-b58b-4acb-8542-8ad2e73add59.png"
+  },
+  {
    "id": "ea01fd3a-e74b-4b5c-ad93-fe00bca0b2a5",
    "titulo": "Auxiliar de Almacén (Temporal)",
    "empresa": "Dominican Fiesta Hotel",
@@ -715,19 +728,6 @@
    "creada": "2026-12-01T03:04:00.303081+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/8d6263d5-1340-460f-bfd8-18c8d6c777e6",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/8d6263d5-1340-460f-bfd8-18c8d6c777e6.png"
-  },
-  {
-   "id": "b1c76509-9c8a-4778-8525-c5f0405a6ee7",
-   "titulo": "Analista Financiero",
-   "empresa": "Ser Salud",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-01T03:04:00.303081+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/b1c76509-9c8a-4778-8525-c5f0405a6ee7",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/b1c76509-9c8a-4778-8525-c5f0405a6ee7.png"
   },
   {
    "id": "b25e775d-0a2a-4220-b2cf-b2c51a39f475",
@@ -756,6 +756,19 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/f56408d4-6fef-46be-bb6b-2f93f40c9d1f.png"
   },
   {
+   "id": "a1c26617-9a04-4d23-97dd-4a973591312e",
+   "titulo": "Encargado de Inventario",
+   "empresa": "Mamita Fast Group",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-01T00:44:00.182417+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/a1c26617-9a04-4d23-97dd-4a973591312e",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/a1c26617-9a04-4d23-97dd-4a973591312e.png"
+  },
+  {
    "id": "d35f8d10-c2ac-41e1-ad6e-0e8f9c5f14d8",
    "titulo": "Supervisor de Mantenimiento",
    "empresa": "Atlantic Packaging",
@@ -769,17 +782,17 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/d35f8d10-c2ac-41e1-ad6e-0e8f9c5f14d8.png"
   },
   {
-   "id": "799fda87-25ed-4626-9561-94af8dd8846f",
-   "titulo": "Vendedor de artículos ferreteros (Zona Este)",
-   "empresa": "Empresa suplidora de ferretería (confidencial)",
-   "provincia": "San Pedro de Macorís",
-   "modalidad": "Campo",
+   "id": "dbf4f8a3-b73a-4bd4-868e-0402fa43b875",
+   "titulo": "Supervisor de Restaurante",
+   "empresa": "KFC",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
    "tipo": "Tiempo completo",
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-01T00:44:00.182417+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/799fda87-25ed-4626-9561-94af8dd8846f",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/799fda87-25ed-4626-9561-94af8dd8846f.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/dbf4f8a3-b73a-4bd4-868e-0402fa43b875",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/dbf4f8a3-b73a-4bd4-868e-0402fa43b875.png"
   },
   {
    "id": "07dfe0e2-95b4-4894-a9b0-f055671e7429",
@@ -795,30 +808,17 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/07dfe0e2-95b4-4894-a9b0-f055671e7429.png"
   },
   {
-   "id": "a1c26617-9a04-4d23-97dd-4a973591312e",
-   "titulo": "Encargado de Inventario",
-   "empresa": "Mamita Fast Group",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
+   "id": "799fda87-25ed-4626-9561-94af8dd8846f",
+   "titulo": "Vendedor de artículos ferreteros (Zona Este)",
+   "empresa": "Empresa suplidora de ferretería (confidencial)",
+   "provincia": "San Pedro de Macorís",
+   "modalidad": "Campo",
    "tipo": "Tiempo completo",
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-01T00:44:00.182417+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/a1c26617-9a04-4d23-97dd-4a973591312e",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/a1c26617-9a04-4d23-97dd-4a973591312e.png"
-  },
-  {
-   "id": "dbf4f8a3-b73a-4bd4-868e-0402fa43b875",
-   "titulo": "Supervisor de Restaurante",
-   "empresa": "KFC",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-01T00:44:00.182417+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/dbf4f8a3-b73a-4bd4-868e-0402fa43b875",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/dbf4f8a3-b73a-4bd4-868e-0402fa43b875.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/799fda87-25ed-4626-9561-94af8dd8846f",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/799fda87-25ed-4626-9561-94af8dd8846f.png"
   },
   {
    "id": "d0522743-f6b1-420a-9b67-236d01478d06",
@@ -873,19 +873,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/0671f1bf-5465-4322-88d9-cfcb5f58940e.png"
   },
   {
-   "id": "ce95b379-afbe-432c-8828-1b461e5cf01f",
-   "titulo": "Cajera",
-   "empresa": "Bido Motors",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-30T21:04:00.19029+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/ce95b379-afbe-432c-8828-1b461e5cf01f",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/ce95b379-afbe-432c-8828-1b461e5cf01f.png"
-  },
-  {
    "id": "8c9865b8-934d-4518-8bcb-cf4767f9e48d",
    "titulo": "Asistente de Inventario",
    "empresa": "Empresa (confidencial)",
@@ -897,6 +884,19 @@
    "creada": "2026-11-30T21:04:00.19029+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/8c9865b8-934d-4518-8bcb-cf4767f9e48d",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/8c9865b8-934d-4518-8bcb-cf4767f9e48d.png"
+  },
+  {
+   "id": "ce95b379-afbe-432c-8828-1b461e5cf01f",
+   "titulo": "Cajera",
+   "empresa": "Bido Motors",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-11-30T21:04:00.19029+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/ce95b379-afbe-432c-8828-1b461e5cf01f",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/ce95b379-afbe-432c-8828-1b461e5cf01f.png"
   },
   {
    "id": "442c32c5-c51b-4e30-8959-7ddfe98c3034",
@@ -990,19 +990,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/263a25cc-8732-4002-bc49-7611129bad7a.png"
   },
   {
-   "id": "24c16027-0eb8-49a2-87b1-fd1af73d98e7",
-   "titulo": "Asistente de Arquitectura",
-   "empresa": "Empresa (confidencial)",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-30T20:58:16.695769+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/24c16027-0eb8-49a2-87b1-fd1af73d98e7",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/24c16027-0eb8-49a2-87b1-fd1af73d98e7.png"
-  },
-  {
    "id": "ea22dd82-a6df-401a-8f0e-a3c2fa1ea2ec",
    "titulo": "Técnico en Refrigeración (VRF, Chillers, AHU)",
    "empresa": "Electrocooling SRL",
@@ -1014,6 +1001,19 @@
    "creada": "2026-11-30T20:58:16.695769+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/ea22dd82-a6df-401a-8f0e-a3c2fa1ea2ec",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/ea22dd82-a6df-401a-8f0e-a3c2fa1ea2ec.png"
+  },
+  {
+   "id": "24c16027-0eb8-49a2-87b1-fd1af73d98e7",
+   "titulo": "Asistente de Arquitectura",
+   "empresa": "Empresa (confidencial)",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-11-30T20:58:16.695769+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/24c16027-0eb8-49a2-87b1-fd1af73d98e7",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/24c16027-0eb8-49a2-87b1-fd1af73d98e7.png"
   },
   {
    "id": "5aadda49-97a5-4e6b-84b2-4d330e057eb1",
@@ -1068,17 +1068,17 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/591b1127-483a-4237-8414-9022089b88ed.png"
   },
   {
-   "id": "2539336b-dd78-4d8e-a479-85c1ca738269",
-   "titulo": "Gerente",
-   "empresa": "YAO Asian Cuisine",
-   "provincia": "La Altagracia (Punta Cana)",
+   "id": "efae39ee-2a99-459c-9a5f-26473a829e4f",
+   "titulo": "Auxiliar de Ventas",
+   "empresa": "Miniso",
+   "provincia": "Santiago",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-11-30T17:44:00.20139+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/2539336b-dd78-4d8e-a479-85c1ca738269",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/2539336b-dd78-4d8e-a479-85c1ca738269.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/efae39ee-2a99-459c-9a5f-26473a829e4f",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/efae39ee-2a99-459c-9a5f-26473a829e4f.png"
   },
   {
    "id": "ad615c62-0b7c-4e37-a5ff-fe1bfa56641b",
@@ -1107,8 +1107,8 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/59fca962-a279-4472-8bb8-5301e484d3cd.png"
   },
   {
-   "id": "fabba46c-aad2-4c04-88ee-5df74c352525",
-   "titulo": "Sacador",
+   "id": "6adf54df-97b0-481c-85f3-4405337bf571",
+   "titulo": "Camarero",
    "empresa": "YAO Asian Cuisine",
    "provincia": "La Altagracia (Punta Cana)",
    "modalidad": "Presencial",
@@ -1116,21 +1116,21 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-11-30T17:44:00.20139+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/fabba46c-aad2-4c04-88ee-5df74c352525",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/fabba46c-aad2-4c04-88ee-5df74c352525.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/6adf54df-97b0-481c-85f3-4405337bf571",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/6adf54df-97b0-481c-85f3-4405337bf571.png"
   },
   {
-   "id": "d715e289-c73c-4ced-b696-381c5753ca97",
-   "titulo": "Sushero",
-   "empresa": "YAO Asian Cuisine",
-   "provincia": "La Altagracia (Punta Cana)",
+   "id": "8346d44b-7f6c-40e2-b823-58c8530b1941",
+   "titulo": "Asistente Administrativa con Gestión de Cobros",
+   "empresa": "CA Asesorías y Más",
+   "provincia": "Santo Domingo",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-11-30T17:44:00.20139+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/d715e289-c73c-4ced-b696-381c5753ca97",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/d715e289-c73c-4ced-b696-381c5753ca97.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/8346d44b-7f6c-40e2-b823-58c8530b1941",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/8346d44b-7f6c-40e2-b823-58c8530b1941.png"
   },
   {
    "id": "af78dbe0-1355-4dad-807f-31cc42d257f4",
@@ -1172,34 +1172,8 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/c3ded312-6bc4-4e2e-8ef7-a61dc525196c.png"
   },
   {
-   "id": "efae39ee-2a99-459c-9a5f-26473a829e4f",
-   "titulo": "Auxiliar de Ventas",
-   "empresa": "Miniso",
-   "provincia": "Santiago",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-30T17:44:00.20139+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/efae39ee-2a99-459c-9a5f-26473a829e4f",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/efae39ee-2a99-459c-9a5f-26473a829e4f.png"
-  },
-  {
-   "id": "8346d44b-7f6c-40e2-b823-58c8530b1941",
-   "titulo": "Asistente Administrativa con Gestión de Cobros",
-   "empresa": "CA Asesorías y Más",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-30T17:44:00.20139+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/8346d44b-7f6c-40e2-b823-58c8530b1941",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/8346d44b-7f6c-40e2-b823-58c8530b1941.png"
-  },
-  {
-   "id": "6adf54df-97b0-481c-85f3-4405337bf571",
-   "titulo": "Camarero",
+   "id": "fabba46c-aad2-4c04-88ee-5df74c352525",
+   "titulo": "Sacador",
    "empresa": "YAO Asian Cuisine",
    "provincia": "La Altagracia (Punta Cana)",
    "modalidad": "Presencial",
@@ -1207,34 +1181,34 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-11-30T17:44:00.20139+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/6adf54df-97b0-481c-85f3-4405337bf571",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/6adf54df-97b0-481c-85f3-4405337bf571.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/fabba46c-aad2-4c04-88ee-5df74c352525",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/fabba46c-aad2-4c04-88ee-5df74c352525.png"
   },
   {
-   "id": "4127c53f-1259-4303-8b23-30b030463a26",
-   "titulo": "Seguridad Interno",
-   "empresa": "Plascaribe",
-   "provincia": "Santo Domingo",
+   "id": "d715e289-c73c-4ced-b696-381c5753ca97",
+   "titulo": "Sushero",
+   "empresa": "YAO Asian Cuisine",
+   "provincia": "La Altagracia (Punta Cana)",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
    "salario_min": 0,
    "salario_max": null,
-   "creada": "2026-11-30T16:44:00.197801+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/4127c53f-1259-4303-8b23-30b030463a26",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/4127c53f-1259-4303-8b23-30b030463a26.png"
+   "creada": "2026-11-30T17:44:00.20139+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/d715e289-c73c-4ced-b696-381c5753ca97",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/d715e289-c73c-4ced-b696-381c5753ca97.png"
   },
   {
-   "id": "e6b2aa1f-d7c7-443f-98b1-be2d7e125673",
-   "titulo": "Coordinador/a de Mercadeo",
-   "empresa": "Reid",
-   "provincia": "Santo Domingo",
+   "id": "2539336b-dd78-4d8e-a479-85c1ca738269",
+   "titulo": "Gerente",
+   "empresa": "YAO Asian Cuisine",
+   "provincia": "La Altagracia (Punta Cana)",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
    "salario_min": 0,
    "salario_max": null,
-   "creada": "2026-11-30T16:44:00.197801+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/e6b2aa1f-d7c7-443f-98b1-be2d7e125673",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/e6b2aa1f-d7c7-443f-98b1-be2d7e125673.png"
+   "creada": "2026-11-30T17:44:00.20139+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/2539336b-dd78-4d8e-a479-85c1ca738269",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/2539336b-dd78-4d8e-a479-85c1ca738269.png"
   },
   {
    "id": "42824b6b-996c-4f7f-a04d-f039e863edc4",
@@ -1250,43 +1224,43 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/42824b6b-996c-4f7f-a04d-f039e863edc4.png"
   },
   {
-   "id": "a0042750-85c2-4112-ae04-a61a21e578cd",
-   "titulo": "Cobrador Motorizado",
-   "empresa": "Fundación Dominicana de Desarrollo (FDD)",
+   "id": "e6b2aa1f-d7c7-443f-98b1-be2d7e125673",
+   "titulo": "Coordinador/a de Mercadeo",
+   "empresa": "Reid",
    "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-11-30T16:44:00.197801+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/e6b2aa1f-d7c7-443f-98b1-be2d7e125673",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/e6b2aa1f-d7c7-443f-98b1-be2d7e125673.png"
+  },
+  {
+   "id": "4127c53f-1259-4303-8b23-30b030463a26",
+   "titulo": "Seguridad Interno",
+   "empresa": "Plascaribe",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-11-30T16:44:00.197801+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/4127c53f-1259-4303-8b23-30b030463a26",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/4127c53f-1259-4303-8b23-30b030463a26.png"
+  },
+  {
+   "id": "2599ff77-91dc-404e-b357-207fbe8807a1",
+   "titulo": "Oficial de Recuperación (Cobro)",
+   "empresa": "Fundación Dominicana de Desarrollo (FDD)",
+   "provincia": "La Vega",
    "modalidad": "Campo",
    "tipo": "Tiempo completo",
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-11-30T15:44:00.177082+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/a0042750-85c2-4112-ae04-a61a21e578cd",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/a0042750-85c2-4112-ae04-a61a21e578cd.png"
-  },
-  {
-   "id": "73cdbfd3-ae56-429f-beda-064284befee5",
-   "titulo": "Auxiliar de Operación y Mantenimiento",
-   "empresa": "POMA República Dominicana",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-30T15:44:00.177082+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/73cdbfd3-ae56-429f-beda-064284befee5",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/73cdbfd3-ae56-429f-beda-064284befee5.png"
-  },
-  {
-   "id": "6a24109d-bd76-4495-8e90-cffc0a8c7584",
-   "titulo": "Supervisor(a) de Operación y Mantenimiento",
-   "empresa": "POMA República Dominicana",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-30T15:44:00.177082+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/6a24109d-bd76-4495-8e90-cffc0a8c7584",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/6a24109d-bd76-4495-8e90-cffc0a8c7584.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/2599ff77-91dc-404e-b357-207fbe8807a1",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/2599ff77-91dc-404e-b357-207fbe8807a1.png"
   },
   {
    "id": "c1ba3b1f-dc3e-4529-a551-7521819f2090",
@@ -1315,6 +1289,19 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/f9efad1e-5278-4bbf-b55d-a34a45955673.png"
   },
   {
+   "id": "6a24109d-bd76-4495-8e90-cffc0a8c7584",
+   "titulo": "Supervisor(a) de Operación y Mantenimiento",
+   "empresa": "POMA República Dominicana",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-11-30T15:44:00.177082+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/6a24109d-bd76-4495-8e90-cffc0a8c7584",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/6a24109d-bd76-4495-8e90-cffc0a8c7584.png"
+  },
+  {
    "id": "930e80c1-048b-4323-9a56-31abb442aba0",
    "titulo": "Analista de Importación y Exportación",
    "empresa": "Cano Industrial",
@@ -1326,19 +1313,6 @@
    "creada": "2026-11-30T15:44:00.177082+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/930e80c1-048b-4323-9a56-31abb442aba0",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/930e80c1-048b-4323-9a56-31abb442aba0.png"
-  },
-  {
-   "id": "2599ff77-91dc-404e-b357-207fbe8807a1",
-   "titulo": "Oficial de Recuperación (Cobro)",
-   "empresa": "Fundación Dominicana de Desarrollo (FDD)",
-   "provincia": "La Vega",
-   "modalidad": "Campo",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-30T15:44:00.177082+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/2599ff77-91dc-404e-b357-207fbe8807a1",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/2599ff77-91dc-404e-b357-207fbe8807a1.png"
   },
   {
    "id": "ef64bfe3-218d-4c9c-8efb-9ac28b2ca4ec",
@@ -1354,43 +1328,30 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/ef64bfe3-218d-4c9c-8efb-9ac28b2ca4ec.png"
   },
   {
-   "id": "7a889bf0-470f-47f4-a3ab-4964286494d5",
-   "titulo": "Capitán de Bar",
-   "empresa": "PAM Hotels (Marriott Santo Domingo Piantini y Aloft Santo Domingo Piantini)",
-   "provincia": "Distrito Nacional",
+   "id": "73cdbfd3-ae56-429f-beda-064284befee5",
+   "titulo": "Auxiliar de Operación y Mantenimiento",
+   "empresa": "POMA República Dominicana",
+   "provincia": "Santo Domingo",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
    "salario_min": 0,
    "salario_max": null,
-   "creada": "2026-11-30T13:44:00.207305+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/7a889bf0-470f-47f4-a3ab-4964286494d5",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/7a889bf0-470f-47f4-a3ab-4964286494d5.png"
+   "creada": "2026-11-30T15:44:00.177082+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/73cdbfd3-ae56-429f-beda-064284befee5",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/73cdbfd3-ae56-429f-beda-064284befee5.png"
   },
   {
-   "id": "f020fda4-b17c-47fe-9bc1-293347a54925",
-   "titulo": "Subgerente de Seguridad",
-   "empresa": "PAM Hotels (Marriott Santo Domingo Piantini y Aloft Santo Domingo Piantini)",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
+   "id": "a0042750-85c2-4112-ae04-a61a21e578cd",
+   "titulo": "Cobrador Motorizado",
+   "empresa": "Fundación Dominicana de Desarrollo (FDD)",
+   "provincia": "Santo Domingo",
+   "modalidad": "Campo",
    "tipo": "Tiempo completo",
    "salario_min": 0,
    "salario_max": null,
-   "creada": "2026-11-30T13:44:00.207305+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/f020fda4-b17c-47fe-9bc1-293347a54925",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/f020fda4-b17c-47fe-9bc1-293347a54925.png"
-  },
-  {
-   "id": "03824ca8-288c-421d-b646-e9391a5ff89b",
-   "titulo": "Agente de Seguridad",
-   "empresa": "PAM Hotels (Marriott Santo Domingo Piantini y Aloft Santo Domingo Piantini)",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-30T13:44:00.207305+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/03824ca8-288c-421d-b646-e9391a5ff89b",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/03824ca8-288c-421d-b646-e9391a5ff89b.png"
+   "creada": "2026-11-30T15:44:00.177082+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/a0042750-85c2-4112-ae04-a61a21e578cd",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/a0042750-85c2-4112-ae04-a61a21e578cd.png"
   },
   {
    "id": "58b0034d-1fca-4e46-be44-d69f0d47b6fa",
@@ -1404,6 +1365,84 @@
    "creada": "2026-11-30T13:44:00.207305+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/58b0034d-1fca-4e46-be44-d69f0d47b6fa",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/58b0034d-1fca-4e46-be44-d69f0d47b6fa.png"
+  },
+  {
+   "id": "4a6b1b94-92b2-411c-a0ba-d205fbbc5e87",
+   "titulo": "Steward",
+   "empresa": "PAM Hotels (Marriott Santo Domingo Piantini y Aloft Santo Domingo Piantini)",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-11-30T13:44:00.207305+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/4a6b1b94-92b2-411c-a0ba-d205fbbc5e87",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/4a6b1b94-92b2-411c-a0ba-d205fbbc5e87.png"
+  },
+  {
+   "id": "201260fc-e2a5-465c-ac34-f521473bd12f",
+   "titulo": "Camarero / Cajero",
+   "empresa": "PAM Hotels (Marriott Santo Domingo Piantini y Aloft Santo Domingo Piantini)",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-11-30T13:44:00.207305+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/201260fc-e2a5-465c-ac34-f521473bd12f",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/201260fc-e2a5-465c-ac34-f521473bd12f.png"
+  },
+  {
+   "id": "eb58db7f-c0f2-4895-a781-28829e797d54",
+   "titulo": "Oficial de Limpieza Áreas Públicas",
+   "empresa": "PAM Hotels (Marriott Santo Domingo Piantini y Aloft Santo Domingo Piantini)",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-11-30T13:44:00.207305+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/eb58db7f-c0f2-4895-a781-28829e797d54",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/eb58db7f-c0f2-4895-a781-28829e797d54.png"
+  },
+  {
+   "id": "d0659430-fcf0-462d-8016-78d9a2021e6c",
+   "titulo": "Subgerente de Mantenimiento",
+   "empresa": "PAM Hotels (Marriott Santo Domingo Piantini y Aloft Santo Domingo Piantini)",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-11-30T13:44:00.207305+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/d0659430-fcf0-462d-8016-78d9a2021e6c",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/d0659430-fcf0-462d-8016-78d9a2021e6c.png"
+  },
+  {
+   "id": "a49f9e6a-b070-47ff-8974-4e9fa84daf40",
+   "titulo": "Gerente de Turno",
+   "empresa": "PAM Hotels (Marriott Santo Domingo Piantini y Aloft Santo Domingo Piantini)",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-11-30T13:44:00.207305+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/a49f9e6a-b070-47ff-8974-4e9fa84daf40",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/a49f9e6a-b070-47ff-8974-4e9fa84daf40.png"
+  },
+  {
+   "id": "ab608c07-14cb-4fef-a48d-b13d937c22d6",
+   "titulo": "Agente de Teléfonos",
+   "empresa": "PAM Hotels (Marriott Santo Domingo Piantini y Aloft Santo Domingo Piantini)",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-11-30T13:44:00.207305+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/ab608c07-14cb-4fef-a48d-b13d937c22d6",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/ab608c07-14cb-4fef-a48d-b13d937c22d6.png"
   },
   {
    "id": "4f80d8e0-fdbd-4f69-82e9-4fe04c5b18a5",
@@ -1432,8 +1471,8 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/31f9f1bb-b19e-47d4-aa0a-7f74c1364156.png"
   },
   {
-   "id": "b109c53e-585b-47eb-86a0-911360a45770",
-   "titulo": "Supervisor de Steward",
+   "id": "933beff3-7463-401d-b2f5-c327681f759e",
+   "titulo": "Chef de Partie",
    "empresa": "PAM Hotels (Marriott Santo Domingo Piantini y Aloft Santo Domingo Piantini)",
    "provincia": "Distrito Nacional",
    "modalidad": "Presencial",
@@ -1441,8 +1480,8 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-11-30T13:44:00.207305+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/b109c53e-585b-47eb-86a0-911360a45770",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/b109c53e-585b-47eb-86a0-911360a45770.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/933beff3-7463-401d-b2f5-c327681f759e",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/933beff3-7463-401d-b2f5-c327681f759e.png"
   },
   {
    "id": "aca0d2e7-6c9e-4153-abaa-da6117330e10",
@@ -1471,8 +1510,8 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/81ed7e47-9845-4984-948d-6b392e6e26c9.png"
   },
   {
-   "id": "21f98a58-f73f-417e-bbdc-e5bf9c613f40",
-   "titulo": "Electricista",
+   "id": "d31c9be6-7132-4dfb-91f9-3fd3332a3500",
+   "titulo": "Electromecánico",
    "empresa": "PAM Hotels (Marriott Santo Domingo Piantini y Aloft Santo Domingo Piantini)",
    "provincia": "Distrito Nacional",
    "modalidad": "Presencial",
@@ -1480,12 +1519,12 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-11-30T13:44:00.207305+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/21f98a58-f73f-417e-bbdc-e5bf9c613f40",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/21f98a58-f73f-417e-bbdc-e5bf9c613f40.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/d31c9be6-7132-4dfb-91f9-3fd3332a3500",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/d31c9be6-7132-4dfb-91f9-3fd3332a3500.png"
   },
   {
-   "id": "ab608c07-14cb-4fef-a48d-b13d937c22d6",
-   "titulo": "Agente de Teléfonos",
+   "id": "68fcb41b-8687-437d-9d0e-21956ffc4a8c",
+   "titulo": "Técnico Audiovisuales",
    "empresa": "PAM Hotels (Marriott Santo Domingo Piantini y Aloft Santo Domingo Piantini)",
    "provincia": "Distrito Nacional",
    "modalidad": "Presencial",
@@ -1493,12 +1532,12 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-11-30T13:44:00.207305+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/ab608c07-14cb-4fef-a48d-b13d937c22d6",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/ab608c07-14cb-4fef-a48d-b13d937c22d6.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/68fcb41b-8687-437d-9d0e-21956ffc4a8c",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/68fcb41b-8687-437d-9d0e-21956ffc4a8c.png"
   },
   {
-   "id": "a49f9e6a-b070-47ff-8974-4e9fa84daf40",
-   "titulo": "Gerente de Turno",
+   "id": "b109c53e-585b-47eb-86a0-911360a45770",
+   "titulo": "Supervisor de Steward",
    "empresa": "PAM Hotels (Marriott Santo Domingo Piantini y Aloft Santo Domingo Piantini)",
    "provincia": "Distrito Nacional",
    "modalidad": "Presencial",
@@ -1506,8 +1545,8 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-11-30T13:44:00.207305+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/a49f9e6a-b070-47ff-8974-4e9fa84daf40",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/a49f9e6a-b070-47ff-8974-4e9fa84daf40.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/b109c53e-585b-47eb-86a0-911360a45770",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/b109c53e-585b-47eb-86a0-911360a45770.png"
   },
   {
    "id": "416465cd-575f-4874-80c9-8372630f864a",
@@ -1521,45 +1560,6 @@
    "creada": "2026-11-30T13:44:00.207305+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/416465cd-575f-4874-80c9-8372630f864a",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/416465cd-575f-4874-80c9-8372630f864a.png"
-  },
-  {
-   "id": "54379949-5393-4b1d-aa0a-a5765cbb602f",
-   "titulo": "Bartender",
-   "empresa": "PAM Hotels (Marriott Santo Domingo Piantini y Aloft Santo Domingo Piantini)",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-30T13:44:00.207305+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/54379949-5393-4b1d-aa0a-a5765cbb602f",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/54379949-5393-4b1d-aa0a-a5765cbb602f.png"
-  },
-  {
-   "id": "99ffc9d4-88c5-4320-b301-9007c8e411b5",
-   "titulo": "Capitán de Restaurante",
-   "empresa": "PAM Hotels (Marriott Santo Domingo Piantini y Aloft Santo Domingo Piantini)",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-30T13:44:00.207305+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/99ffc9d4-88c5-4320-b301-9007c8e411b5",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/99ffc9d4-88c5-4320-b301-9007c8e411b5.png"
-  },
-  {
-   "id": "4a6b1b94-92b2-411c-a0ba-d205fbbc5e87",
-   "titulo": "Steward",
-   "empresa": "PAM Hotels (Marriott Santo Domingo Piantini y Aloft Santo Domingo Piantini)",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-11-30T13:44:00.207305+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/4a6b1b94-92b2-411c-a0ba-d205fbbc5e87",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/4a6b1b94-92b2-411c-a0ba-d205fbbc5e87.png"
   }
  ]
 }
