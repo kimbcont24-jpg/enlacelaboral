@@ -7,7 +7,9 @@ import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { provincias } from "@/lib/data";
-import { directorioEmpresas, letraDe, ordenar, pasaFiltro, sinAcentos, type FilaDirectorio } from "@/lib/directorio-empresas";
+import { directorioEmpresas, filasHistorial, letraDe, ordenar, pasaFiltro, sinAcentos, type FilaDirectorio, type FilaHistorial } from "@/lib/directorio-empresas";
+import { landingsArea } from "@/lib/empleos";
+import { supabase } from "@/integrations/supabase/client";
 import { fetchPublicadas, hace, SITIO } from "@/lib/vacantes";
 
 type Busqueda = { q?: string; area?: string; provincia?: string; f?: string; orden?: string; letra?: string };
@@ -29,12 +31,17 @@ export const Route = createFileRoute("/empresas-contratando")({
     letra: (() => { const l = str(s["letra"])?.toUpperCase(); return l && LETRAS.includes(l) ? l : undefined; })(),
   }),
   loader: async () => {
-    const jobs = await fetchPublicadas().catch(() => []);
-    const filas = directorioEmpresas(jobs);
-    return { filas, vacantes: filas.reduce((s, f) => s + f.vacantes, 0) };
+    const [jobs, historial] = await Promise.all([
+      fetchPublicadas().catch(() => []),
+      // Empresas que ya publicaron pero hoy no tienen vacantes en las listas. Si falla, el directorio sigue con las activas.
+      Promise.resolve(supabase.rpc("directorio_historial" as never)).then((r) => ((r as { data: FilaHistorial[] | null }).data ?? []), () => [] as FilaHistorial[]),
+    ]);
+    const activas = directorioEmpresas(jobs);
+    const filas = [...activas, ...filasHistorial(historial, activas)];
+    return { filas, abiertas: activas.length, vacantes: activas.reduce((s, f) => s + f.vacantes, 0) };
   },
   head: ({ loaderData }) => {
-    const n = loaderData?.filas.length ?? 0;
+    const n = loaderData?.abiertas ?? 0;
     const title = `${n ? `${n} empresas` : "Empresas"} contratando en República Dominicana | Enlace Laboral`;
     const desc = "Directorio de las empresas dominicanas con vacantes abiertas hoy en Enlace Laboral. Búscalas por nombre, letra, área o provincia.";
     return {
@@ -105,7 +112,7 @@ function Directorio() {
             <input value={texto} onChange={(e) => { setTexto(e.target.value); setVisibles(POR_PAGINA); }} placeholder="Nombre de la empresa o puesto" className="h-13 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground" type="search" autoComplete="off" enterKeyHint="search" />
             {texto && <button type="button" onClick={() => setTexto("")} aria-label="Borrar búsqueda" className="grid size-8 place-items-center rounded-full hover:bg-secondary"><X className="size-4" /></button>}
           </label>
-          <p className="mt-5 text-sm text-white/65"><strong className="text-white">{d.filas.length.toLocaleString("es-DO")}</strong> empresas · <strong className="text-white">{d.vacantes.toLocaleString("es-DO")}</strong> vacantes abiertas</p>
+          <p className="mt-5 text-sm text-white/65"><strong className="text-white">{d.filas.length.toLocaleString("es-DO")}</strong> empresas · <strong className="text-white">{d.abiertas.toLocaleString("es-DO")}</strong> contratando ahora · <strong className="text-white">{d.vacantes.toLocaleString("es-DO")}</strong> vacantes abiertas</p>
         </div>
       </section>
 
@@ -193,6 +200,7 @@ function Selector({ etiqueta, valor, onChange, opciones, todas }: { etiqueta: st
 }
 
 function Tarjeta({ f, i }: { f: FilaDirectorio; i: number }) {
+  if (!f.abierta) return <TarjetaSinVacantes f={f} i={i} />;
   const lugar = [f.provincias[0], f.areas[0]].filter(Boolean).join(" · ");
   const puestos = f.puestos.slice(0, 2).join(", ") + (f.vacantes > 2 && f.puestos.length ? "…" : "");
   return (
@@ -217,6 +225,32 @@ function Tarjeta({ f, i }: { f: FilaDirectorio; i: number }) {
           <span className="inline-flex items-center gap-1 font-semibold text-[#1557c4]">Ver vacantes <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" /></span>
         </div>
       </Link>
+    </li>
+  );
+}
+
+/** Empresa que ya publicó en Enlace, pero hoy no tiene vacantes abiertas. No muestra vacantes viejas. */
+function TarjetaSinVacantes({ f, i }: { f: FilaDirectorio; i: number }) {
+  const lugar = [f.provincias[0], f.areas[0]].filter(Boolean).join(" · ");
+  const area = f.areas.map((a) => landingsArea.find((l) => l.nombre === a)).find(Boolean);
+  return (
+    <li className="dir-entra min-w-0" style={{ "--d": `${Math.min(i, 12) * 30}ms` } as CSSProperties}>
+      <div className="flex h-full flex-col rounded-2xl bg-white/70 p-5 ring-1 ring-border">
+        <div className="flex items-center gap-3">
+          <EmpresaAvatar nombre={f.nombre} className="size-11 rounded-xl text-lg opacity-70" />
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate font-semibold leading-tight text-foreground/80">{f.nombre}</h3>
+            {lugar && <p className="mt-0.5 truncate text-sm text-muted-foreground">{lugar}</p>}
+          </div>
+        </div>
+        {f.puestos.length > 0 && <p className="mt-4 line-clamp-2 text-sm text-muted-foreground">Ha buscado: {f.puestos.slice(0, 2).join(", ")}</p>}
+        <div className="mt-auto flex items-center justify-between gap-2 pt-4 text-xs">
+          <span className="inline-flex items-center gap-1.5 text-muted-foreground"><span className="size-1.5 rounded-full bg-muted-foreground/40" />Sin vacantes abiertas ahora</span>
+          {area
+            ? <Link to="/empleos/$slug" params={{ slug: area.slug }} className="inline-flex items-center gap-1 font-semibold text-[#1557c4] hover:underline">Empleos parecidos <ArrowRight className="size-3.5" /></Link>
+            : <Link to="/vacantes" className="inline-flex items-center gap-1 font-semibold text-[#1557c4] hover:underline">Ver empleos <ArrowRight className="size-3.5" /></Link>}
+        </div>
+      </div>
     </li>
   );
 }

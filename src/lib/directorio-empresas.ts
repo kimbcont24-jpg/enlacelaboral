@@ -35,6 +35,8 @@ export type FilaDirectorio = {
   /** Consultora o reclutadora que publica para otras empresas. */
   recluta: boolean;
   puntaje: number;
+  /** false = publicó en Enlace, pero no tiene vacantes de los últimos 30 días («Sin vacantes abiertas ahora»). */
+  abierta: boolean;
   sello: Pick<Sello, "nivel" | "t" | "color" | "fondo" | "borde" | "siguiente"> | null;
 };
 
@@ -90,9 +92,36 @@ export function directorioEmpresas(jobs: Vacante[], ahora = Date.now()): FilaDir
       aliada: g.js.some((j) => FUENTES_ALIADAS.includes(j.fuente)),
       recluta: CONSULTORA.test(g.nombre),
       puntaje,
+      abierta: true,
       sello: sello ? { nivel: sello.nivel, t: sello.t, color: sello.color, fondo: sello.fondo, borde: sello.borde, siguiente: sello.siguiente } : null,
     } satisfies FilaDirectorio;
   });
+}
+
+/** Fila que devuelve la función `directorio_historial()` de la base. */
+export type FilaHistorial = { empresa: string; total: number; ultima: string; areas: string[] | null; provincias: string[] | null; puestos: string[] | null };
+
+/**
+ * Empresas que ya publicaron en Enlace pero hoy no tienen vacantes en las listas (más de 30 días o cerradas).
+ * Salen en el directorio como «Sin vacantes abiertas ahora», sin mostrar ninguna vacante vieja.
+ */
+export function filasHistorial(historial: FilaHistorial[], activas: FilaDirectorio[]): FilaDirectorio[] {
+  const ya = new Set(activas.map((f) => f.slug));
+  const filas: FilaDirectorio[] = [];
+  for (const h of historial) {
+    const nombre = h.empresa?.trim();
+    if (!nombre || nombre === "Empresa no indicada" || /confidencial/i.test(nombre)) continue;
+    const s = slug(nombre);
+    if (!s || ya.has(s)) continue;
+    ya.add(s);
+    filas.push({
+      slug: s, nombre, vacantes: 0, nuevas: 0, ultima: h.ultima,
+      areas: (h.areas ?? []).filter(Boolean), provincias: (h.provincias ?? []).map(provinciaCorta).filter((p) => p && !/^toda/i.test(p)),
+      puestos: (h.puestos ?? []).filter(Boolean), conSueldo: 0, topSueldo: 0, sinExperiencia: 0, remotas: 0,
+      sector: "privado", aliada: false, recluta: CONSULTORA.test(nombre), puntaje: 0, abierta: false, sello: null,
+    });
+  }
+  return filas;
 }
 
 export const FILTROS = [
