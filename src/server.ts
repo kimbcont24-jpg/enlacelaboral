@@ -661,6 +661,7 @@ export default {
     if (url.pathname === "/api/alertas-envio") return alertasEnvio(request, url);
     if (url.pathname === "/api/aplicaciones-reenvio" || url.pathname === "/api/aplicaciones-reenvio/ejemplo") return aplicacionesReenvio(request, url);
     if (url.pathname === "/api/avisos-candidato" || url.pathname === "/api/avisos-candidato/ejemplo") return avisosCandidato(request, url);
+    if (url.pathname === "/api/diag-env") { const ks = ["RESEND_API_KEY", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEY", "VAPID_PRIVADA", "TELEGRAM_BOT_TOKEN"]; const g = globalThis as unknown as { process?: { env?: Record<string, string | undefined> } }; return new Response(JSON.stringify({ processModule: Object.fromEntries(ks.map((k) => [k, !!process.env[k]])), global: Object.fromEntries(ks.map((k) => [k, !!g.process?.env?.[k]])), n: Object.keys(g.process?.env ?? {}).filter((k) => /SUPA|RESEND/.test(k)) }), { headers: { "content-type": "application/json", "cache-control": "no-store" } }); }
     if (url.pathname === "/api/public/enviar-codigo" && (request.method === "POST" || request.method === "OPTIONS")) return enviarCodigo(request);
     if (url.pathname === "/api/aplicar" && request.method === "POST") return aplicar(request);
     if (url.pathname === "/api/respaldo-aplicar" && request.method === "POST") return respaldoAplicar(request);
