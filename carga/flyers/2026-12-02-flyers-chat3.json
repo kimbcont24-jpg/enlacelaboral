@@ -1,0 +1,32 @@
+[
+ {
+  "titulo": "Técnico Motorizado",
+  "empresa": "Camusat",
+  "provincia": "Santo Domingo",
+  "area": "Operaciones",
+  "modalidad": "Campo",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Camusat busca técnico motorizado para su equipo en Santo Domingo Oeste. No requiere experiencia. Beneficios de ley, seguro de vida e incentivos por objetivos cumplidos. Disponibilidad de horario, incluidos fines de semana y feriados. Residir en Santo Domingo Oeste o Distrito Nacional.",
+  "requisitos": "Bachiller (deseable) | Saber conducir motor | Licencia de conducir categoría 1 al día | Buen manejo de internet, tablet o laptop | No estar laborando actualmente",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "gestionhumana.rdom@camusat.com · WhatsApp y llamadas (829) 279-7978",
+  "imagen": "https://enlace-rd.vercel.app/flyers/camusat-tecnico-motorizado.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Técnico de Telecomunicaciones",
+  "empresa": "Camusat",
+  "provincia": "Santo Domingo",
+  "area": "Operaciones",
+  "modalidad": "Campo",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Camusat busca técnico de telecomunicaciones para su equipo en Santo Domingo Oeste. No requiere experiencia. Beneficios de ley, seguro de vida e incentivos por objetivos cumplidos. Disponibilidad de horario, incluidos fines de semana y feriados. Residir en Santo Domingo Oeste o Distrito Nacional.",
+  "requisitos": "Bachiller (deseable) | Saber conducir vehículos mecánicos | Licencia de conducir categoría 2 sin restricciones | Buen manejo de internet, tablet o laptop | No estar laborando actualmente",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "gestionhumana.rdom@camusat.com · WhatsApp y llamadas (829) 279-7978",
+  "imagen": "https://enlace-rd.vercel.app/flyers/camusat-tecnico-telecomunicaciones.jpg",
+  "redes": "si"
+ }
+]
