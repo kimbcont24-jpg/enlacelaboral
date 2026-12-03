@@ -1,0 +1,47 @@
+[
+ {
+  "titulo": "Médico Sonografista",
+  "empresa": "Medipaz",
+  "provincia": "Santo Domingo",
+  "area": "Salud",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Medipaz, nuevo proyecto de salud en Villa Mella, Santo Domingo Norte, busca médicos para sonografía. Sueldo a discutir en la entrevista. Enviar CV por correo.",
+  "requisitos": "CV actualizado | Cédula | Carta de membresía del colegio médico | Título de médico general | Exequátur | Certificado de cursos y diplomados realizados",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "rrhhmedipazsrl@gmail.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/medipaz-sonografista-urgencias-consultas-especializadas.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Médico de Urgencias",
+  "empresa": "Medipaz",
+  "provincia": "Santo Domingo",
+  "area": "Salud",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Medipaz, nuevo proyecto de salud en Villa Mella, Santo Domingo Norte, busca médicos para el área de urgencias. Sueldo a discutir en la entrevista. Enviar CV por correo.",
+  "requisitos": "CV actualizado | Cédula | Carta de membresía del colegio médico | Título de médico general | Exequátur | Certificado de cursos y diplomados realizados",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "rrhhmedipazsrl@gmail.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/medipaz-sonografista-urgencias-consultas-especializadas.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Médico de Consultas Especializadas",
+  "empresa": "Medipaz",
+  "provincia": "Santo Domingo",
+  "area": "Salud",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Medipaz, nuevo proyecto de salud en Villa Mella, Santo Domingo Norte, busca médicos para consultas médicas especializadas. Sueldo a discutir en la entrevista. Enviar CV por correo.",
+  "requisitos": "CV actualizado | Cédula | Carta de membresía del colegio médico | Título de médico general | Exequátur | Certificado de cursos y diplomados realizados",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "rrhhmedipazsrl@gmail.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/medipaz-sonografista-urgencias-consultas-especializadas.jpg",
+  "redes": "si"
+ }
+]
