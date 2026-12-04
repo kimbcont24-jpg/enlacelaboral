@@ -86,12 +86,12 @@ function Home() {
   const mias = useMemo(() => [...afin.values()].sort((a, b) => b.puntos - a.puntos || b.job.creado.localeCompare(a.job.creado)).map((r) => r.job), [afin]);
   const personal = mias.length >= 3;
   // En la portada solo salen vacantes propias de Enlace; las de LinkedIn quedan en /vacantes, identificadas.
-  const recientes = cargandoLista ? iniciales : (personal ? mias : resultados).filter((j) => !esDeLinkedIn(j)).slice(0, 6);
+  const recientes = cargandoLista ? iniciales : (personal ? mias : resultados).filter((j) => !esDeLinkedIn(j)).slice(0, personal ? 6 : 12);
   // Quien ve «Para ti» también ve las vacantes normales de siempre (sin repetir las suyas).
   const generales = useMemo(() => {
     if (!personal || cargandoLista) return [];
     const ya = new Set(recientes.map((j) => j.id));
-    return resultados.filter((j) => !esDeLinkedIn(j) && !ya.has(j.id)).slice(0, 6);
+    return resultados.filter((j) => !esDeLinkedIn(j) && !ya.has(j.id)).slice(0, 12);
   }, [personal, cargandoLista, recientes, resultados]);
   // Numeración seguida: si el ranking (05) no sale, las secciones siguientes suben un número (antes quedaba 04 → 06).
   const r = useHayRanking() ? 1 : 0;
