@@ -87,6 +87,12 @@ function Home() {
   const personal = mias.length >= 3;
   // En la portada solo salen vacantes propias de Enlace; las de LinkedIn quedan en /vacantes, identificadas.
   const recientes = cargandoLista ? iniciales : (personal ? mias : resultados).filter((j) => !esDeLinkedIn(j)).slice(0, 6);
+  // Quien ve «Para ti» también ve las vacantes normales de siempre (sin repetir las suyas).
+  const generales = useMemo(() => {
+    if (!personal || cargandoLista) return [];
+    const ya = new Set(recientes.map((j) => j.id));
+    return resultados.filter((j) => !esDeLinkedIn(j) && !ya.has(j.id)).slice(0, 6);
+  }, [personal, cargandoLista, recientes, resultados]);
   // Numeración seguida: si el ranking (05) no sale, las secciones siguientes suben un número (antes quedaba 04 → 06).
   const r = useHayRanking() ? 1 : 0;
   const nombre = perfil?.nombre.trim().split(/\s+/)[0] ?? "";
@@ -142,6 +148,20 @@ function Home() {
           {!cargando && recientes.map((job) => (<VacanteTarjeta key={job.id} job={job} />))}
           {!cargando && recientes.length === 0 && (<div className="col-span-full rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">Estamos cargando nuevas vacantes. Vuelve pronto.</div>)}
         </div>
+        {generales.length > 0 && (
+          <div className="mt-12">
+            <div className="flex flex-wrap items-end justify-between gap-3 border-t border-border pt-8">
+              <div>
+                <h3 className="text-xl font-extrabold tracking-tight text-primary sm:text-2xl">Más empleos recientes</h3>
+                <p className="mt-1 text-sm text-muted-foreground">Otras vacantes nuevas en Enlace Laboral, por si te abre una puerta distinta.</p>
+              </div>
+              <Link to="/vacantes" className="inline-flex items-center gap-2 rounded-full border border-primary px-5 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-white">Ver todos los empleos <ArrowRight className="size-4" aria-hidden="true" /></Link>
+            </div>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {generales.map((job) => (<VacanteTarjeta key={job.id} job={job} />))}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* 2 · Sentirse incluido: el sello más humano de Enlace, justo después de ver vacantes */}
