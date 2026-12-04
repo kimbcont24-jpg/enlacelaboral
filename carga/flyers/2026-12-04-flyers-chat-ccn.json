@@ -1,0 +1,32 @@
+[
+ {
+  "empresa": "CCN (confidencial)",
+  "provincia": "Santo Domingo",
+  "area": "Mercadeo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "1-3 años",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "aplica-ccn013@ccn.net.do",
+  "redes": "si",
+  "titulo": "Visual Merchandiser",
+  "descripcion": "CCN busca un Visual Merchandiser para tiendas retail: montaje de exhibiciones, estilismo comercial y movilidad de mobiliario y accesorios. Ubicación por confirmar.",
+  "requisitos": "Estudios universitarios o técnicos en Diseño de Interiores, Mercadeo, Publicidad o áreas afines | Mínimo 1 año de experiencia en visual merchandising, estilismo comercial o montaje de exhibiciones en tiendas retail | Destreza manual para el montaje y movilidad de mobiliario/accesorios | Manejo básico de herramientas de instalación",
+  "imagen": "https://enlace-rd.vercel.app/flyers/ccn-visual-merchandiser.jpg"
+ },
+ {
+  "empresa": "CCN (confidencial)",
+  "provincia": "Santo Domingo",
+  "area": "Ventas",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "1-3 años",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "aplica-ccn013@ccn.net.do",
+  "redes": "si",
+  "titulo": "Auxiliar de Ventas",
+  "descripcion": "CCN busca un Auxiliar de Ventas. Ubicación por confirmar.",
+  "requisitos": "Estudiante universitario o técnico en Mercadeo, Administración de Empresas o carreras afines | Experiencia mínima de 1 año en posiciones similares de ventas | Orientación al logro, proactividad y capacidad para trabajar bajo presión",
+  "imagen": "https://enlace-rd.vercel.app/flyers/ccn-auxiliar-de-ventas.jpg"
+ }
+]
