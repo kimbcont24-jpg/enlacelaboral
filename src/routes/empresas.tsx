@@ -320,6 +320,7 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
   const cambiarPrincipal = (p: string) => setF((x) => ({ ...x, lugares: [p, ...x.lugares.slice(1).filter((l) => l !== p)] }));
   const [leyendo, setLeyendo] = useState<number | null>(null);
   const [leido, setLeido] = useState<string[] | null>(null);
+  const [conFlyer, setConFlyer] = useState(false);
   const entrada = useRef<HTMLInputElement>(null);
 
   /** Lee el flyer en el navegador de la empresa (la foto no se envía a ningún servidor) y llena el formulario. */
@@ -351,6 +352,7 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
         detalle,
       }));
       setLeido([b.titulo ? "el puesto" : "", b.empresa ? "la empresa" : "", b.provincia ? "la ubicación" : "", correo ? "el correo" : "", detalle ? "los detalles" : ""].filter(Boolean));
+      setConFlyer(true);
       toast.success("Leímos tu flyer. Revisa los datos antes de enviar.");
     } catch {
       toast.error("No pudimos leer esa imagen. Prueba con una foto más nítida o llena el formulario a mano.");
@@ -368,7 +370,7 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
     const malas = revisarDiscriminacion(`${f.titulo}\n${f.detalle}`);
     if (malas.length) return void toast.error(`Quita «${malas[0]!.frase}»: ${malas[0]!.motivo} En Enlace Laboral no se publican avisos que discriminan.`);
     setEnviando(true);
-    const texto = [`Puesto: ${f.titulo.trim()}`, `Empresa: ${f.empresa.trim()}`, `Ubicación: ${f.lugares.join(", ")}`, "", f.detalle.trim(), "", `Plan: ${plan}`, f.redes ? "Autoriza compartir en redes: sí" : "Autoriza compartir en redes: no", f.compromisos.length ? `Compromisos de inclusión: ${f.compromisos.join(", ")}` : ""].filter((l, i, a) => l !== "" || i < a.length - 1).join("\n");
+    const texto = [`Puesto: ${f.titulo.trim()}`, `Empresa: ${f.empresa.trim()}`, `Ubicación: ${f.lugares.join(", ")}`, "", f.detalle.trim(), "", `Plan: ${plan}`, f.redes ? "Autoriza compartir en redes: sí" : "Autoriza compartir en redes: no", ...(conFlyer ? ["Enviada con flyer: sí"] : []), f.compromisos.length ? `Compromisos de inclusión: ${f.compromisos.join(", ")}` : ""].filter((l, i, a) => l !== "" || i < a.length - 1).join("\n");
     const datos = { texto, titulo: f.titulo.trim(), empresa: f.empresa.trim(), provincia: f.lugares[0], contacto_nombre: f.contacto.trim(), contacto_email: f.correo.trim(), contacto_telefono: f.telefono.trim() || null };
     let error: { message: string } | null = null;
     let porRespaldo = baseCaida();

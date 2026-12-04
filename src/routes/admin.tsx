@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { COMPROMISOS } from "@/lib/inclusion";
-import { RefreshCw, ExternalLink, Eye, ImageUp, Inbox, Instagram, Share2, Star, Loader2, Pause, Pencil, Play, Save, Send, Trash2, Wand2, X, Settings, ToggleRight, Type, Palette, UserCog, History, Download, LayoutDashboard, Briefcase, SquarePen, ListChecks, FileSpreadsheet, ShieldAlert, Users, FileText, MessageSquareQuote, Building2, BadgeCheck, Sparkles, Mail, Megaphone, Rocket, Clapperboard, Newspaper } from "lucide-react";
+import { RefreshCw, ExternalLink, Eye, ImageIcon, ImageUp, Inbox, Instagram, Share2, Star, Loader2, Pause, Pencil, Play, Save, Send, Trash2, Wand2, X, Settings, ToggleRight, Type, Palette, UserCog, History, Download, LayoutDashboard, Briefcase, SquarePen, ListChecks, FileSpreadsheet, ShieldAlert, Users, FileText, MessageSquareQuote, Building2, BadgeCheck, Sparkles, Mail, Megaphone, Rocket, Clapperboard, Newspaper } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -19,6 +19,7 @@ import { Empresas } from "@/components/admin/Empresas";
 import { CLAVE_MARCA_VISTO, MarcaEmpleadora } from "@/components/admin/MarcaEmpleadora";
 import { CrmEmpresas } from "@/components/admin/CrmEmpresas";
 import { Aliadas } from "@/components/admin/Aliadas";
+import { FlyerVacante } from "@/components/admin/FlyerVacante";
 import { EspaciosMarcas } from "@/components/admin/EspaciosMarcas";
 import { Inicio } from "@/components/admin/Inicio";
 import { Buscador, type Comando } from "@/components/admin/Buscador";
@@ -205,7 +206,7 @@ function Admin() {
     {
       id: "empresas", label: "Empresas", icono: Building2, aviso: pedidosEmp + marcaNueva,
       items: [
-        { id: "aliadas", label: "Aliadas", desc: "Las empresas que publican contigo", icono: Star, pistas: "gracias instagram destacar" },
+        { id: "aliadas", label: "Empresas que publican", desc: "Con cuenta, por formulario o flyer · hacer flyers", icono: Star, pistas: "aliadas gracias instagram destacar flyer whatsapp canal registradas formulario" },
         { id: "empresas", label: "Cuentas de empresas", desc: "Verificar, planes y pedidos", icono: BadgeCheck, aviso: pedidosEmp, pistas: "verificar planes" },
         { id: "marcaemp", label: "Marca empleadora", desc: "Beneficios, fotos y cultura", icono: Sparkles, aviso: marcaNueva, pistas: "marca empleadora employer branding beneficios fotos cultura meta 10" },
         { id: "crm", label: "Motor de empresas", desc: "Correos para atraer empresas nuevas", icono: Mail, pistas: "crm prospeccion correos alianzas inclusivas" },
@@ -378,7 +379,8 @@ function revisionDe(r: Pick<BorradorRow, "datos">): { estado: string; motivo: st
 }
 
 function desdeBorradorRow(r: BorradorRow): Borrador {
-  const base = extraer(r.texto);
+  // Las líneas internas del formulario (plan, permiso de redes, flyer) no son parte de la vacante.
+  const base = extraer(r.texto.split("\n").filter((l) => !/^(Plan|Autoriza compartir en redes|Enviada con flyer|Compromisos de inclusi[oó]n):/i.test(l.trim())).join("\n"));
   const d = r.datos ?? {};
   const reqs = Array.isArray(d["requisitos"]) ? (d["requisitos"] as unknown[]).map(str).filter(Boolean).join("\n") : str(d["requisitos"]);
   // «revision» es la nota de la revisión de Claude, no datos de la vacante.
@@ -743,6 +745,7 @@ function MisVacantes({ onEditar }: { onEditar: (v: Vacante) => void }) {
     await refrescar();
   };
 
+  const [flyer, setFlyer] = useState<string | null>(null);
   const copiarHoy = async () => {
     const hoy = (items ?? []).filter((v) => v.estado === "publicada" && Date.now() - new Date(v.creado).getTime() < 864e5);
     if (!hoy.length) return void toast.error("Hoy no has publicado vacantes todavía.");
@@ -822,10 +825,11 @@ function MisVacantes({ onEditar }: { onEditar: (v: Vacante) => void }) {
         <div key={v.id} className={`rounded-2xl border bg-surface p-4 ${sel.includes(v.id) ? "border-primary" : "border-border"}`}>
           <p className="font-bold"><input type="checkbox" className="mr-2 size-4 align-middle" aria-label={`Elegir ${v.titulo}`} checked={sel.includes(v.id)} onChange={() => setSel((x) => (x.includes(v.id) ? x.filter((i) => i !== v.id) : [...x, v.id]))} />{v.titulo} {v.estado === "revision" ? <span className="ml-1 rounded-full bg-cta px-2 py-0.5 text-[10px] font-bold uppercase text-cta-foreground">Por aprobar (empresa)</span> : v.estado !== "publicada" && <span className="ml-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase text-muted-foreground">{v.estado === "cerrada" ? "Cerrada" : "Pausada"}</span>}{v.destacada && <span className="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">Destacada</span>}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">{v.empresa} · {v.provincia} · {v.salario} · {v.publicado} · Fuente: {v.fuente}</p>
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
             <button type="button" onClick={() => onEditar(v)} className={`${accion} border-primary text-primary`}><Pencil className="size-4" /> Editar</button>
             <button type="button" onClick={() => void alternar(v)} className={accion}>{v.estado === "publicada" ? <><Pause className="size-4" /> Pausar</> : <><Play className="size-4" /> {v.estado === "revision" ? "Aprobar" : "Publicar"}</>}</button>
             <button type="button" onClick={() => void destacar(v)} className={accion}><Star className={`size-4 ${v.destacada ? "fill-current" : ""}`} /> {v.destacada ? "Quitar" : "Destacar"}</button>
+            {v.estado === "publicada" && <button type="button" onClick={() => setFlyer(v.id)} className={`${accion} border-[#128c43] text-[#128c43]`}><ImageIcon className="size-4" /> Flyer</button>}
             <button type="button" onClick={() => void copiarWhatsApp(v)} className={accion}><Share2 className="size-4" /> WhatsApp</button>
             <a href={enlacePieza(v)} target="_blank" rel="noopener noreferrer" className={accion} title="Abre el generador de piezas con esta vacante cargada"><Instagram className="size-4" /> Instagram</a>
             <Link to="/vacantes/$id" params={{ id: v.id }} target="_blank" className={accion}><ExternalLink className="size-4" /> Ver</Link>
@@ -833,6 +837,7 @@ function MisVacantes({ onEditar }: { onEditar: (v: Vacante) => void }) {
           </div>
         </div>
       ))}
+      {flyer && <FlyerVacante vacanteId={flyer} onCerrar={() => setFlyer(null)} />}
     </div>
   );
 }
