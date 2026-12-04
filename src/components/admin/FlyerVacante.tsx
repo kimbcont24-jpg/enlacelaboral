@@ -1,92 +1,65 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Check, ClipboardCopy, Download, Loader2, Share2, Wand2, X } from "lucide-react";
 
-import { Flyer, type FlyerRef } from "@/components/flyers/Flyer";
+import { FlyerCanal, FORMATOS_CANAL, MODELOS_CANAL, type DatosCanal, type FlyerCanalRef, type FormatoCanal, type ModeloCanal } from "@/components/flyers/FlyerCanal";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  cssFuentes, DISENO_INICIAL, FORMATOS, FUENTES, GOOGLE_FONTS, imagenDeUrl, JORNADAS, MODALIDADES, PLANTILLAS, prepararDesdeVacante, slug,
-  type Datos, type Diseno, type FormatoId, type PlantillaId,
-} from "@/lib/flyers";
+import { imagenDeUrl, JORNADAS, MODALIDADES, prepararDesdeVacante, slug, type Datos } from "@/lib/flyers";
+import { cargarFuentesCanal, cssFuentesCanal } from "@/lib/fuentes-canal";
 import { compromisosDe } from "@/lib/inclusion";
 import { marcaDe } from "@/lib/motivar-empresas";
 import { rowToVacante, SELECT, SITIO, type Vacante, type VacanteRow } from "@/lib/vacantes";
 
 /**
- * Flyer rápido de una vacante, desde el panel de admin.
- * Pensado para el canal de WhatsApp: formato de estado (9:16) o cuadrado, el QR lleva a la vacante en Enlace
- * y el texto para el canal ya trae el enlace. Todo se arma en el navegador: no se guarda nada.
+ * Flyer de impacto de una vacante, desde el panel de admin.
+ * Siete modelos (ver FlyerCanal), tres tamaños, QR a la vacante en Enlace y texto listo para el canal.
+ * Todo se arma en el navegador: no se guarda nada.
  */
-
-const ESTILOS: { id: PlantillaId; nombre: string }[] = [
-  { id: "enlace", nombre: "Enlace" },
-  { id: "bloque", nombre: "Bloque" },
-  { id: "lateral", nombre: "Franja" },
-  { id: "industrial", nombre: "Industrial" },
-  { id: "suave", nombre: "Cercana" },
-  { id: "ticket", nombre: "Boleto" },
-  { id: "minimal", nombre: "Mínima" },
-  { id: "afiche", nombre: "Afiche" },
-];
-const TAMANOS: { id: FormatoId; nombre: string; uso: string }[] = [
-  { id: "historia", nombre: "Estado (9:16)", uso: "Estado y canal de WhatsApp" },
-  { id: "cuadrado", nombre: "Cuadrado", uso: "Canal, grupos y Facebook" },
-  { id: "post", nombre: "Vertical 4:5", uso: "Instagram y LinkedIn" },
-];
 
 const correoDe = (t: string) => /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/.exec(t)?.[0] ?? "";
 const telDe = (t: string) => /(?:\+?1[\s.-]?)?\(?8[024]9\)?[\s.-]?\d{3}[\s.-]?\d{4}/.exec(t)?.[0] ?? "";
+const enlaceDe = (id: string) => `${SITIO}/vacantes/${id}?utm_source=whatsapp&utm_medium=canal`;
+const miles = (n: number) => n.toLocaleString("en-US");
 
-/** El estilo que mejor le va según el área de la vacante. */
-function estiloPara(v: Vacante): PlantillaId {
+/** El modelo que mejor le va según el área de la vacante (se puede cambiar). */
+function modeloPara(v: Vacante): ModeloCanal {
   const t = `${v.area} ${v.titulo}`.toLowerCase();
-  if (/manufactur|almac|log[ií]stic|construcc|operari|mec[aá]nic|t[eé]cnic|chofer|mensajer/.test(t)) return "industrial";
-  if (/salud|enfermer|m[eé]dic|educa|docent|maestr/.test(t)) return "suave";
-  if (/restaurant|cocin|camarer|bar|tienda|cajer|ventas|vendedor/.test(t)) return "ticket";
-  return "enlace";
+  if (/gerent|director|jefe|coordinador|analista|financ|banc|contab/.test(t)) return "noche";
+  if (/manufactur|almac|log[ií]stic|construcc|operari|mec[aá]nic|t[eé]cnic|chofer|mensajer|seguridad/.test(t)) return "cinta";
+  if (/restaurant|cocin|camarer|bar|tienda|cajer|ventas|vendedor|promotor/.test(t)) return "sello";
+  if (/pasant|estudiant|trainee/.test(t)) return "boleto";
+  return "titular";
 }
 
-function datosDe(v: Vacante, extra: { tel?: string; beneficios?: string[] }): Datos {
-  const correo = correoDe(v.aplicar);
-  const tel = telDe(v.aplicar) || extra.tel || "";
+function datosDe(v: Vacante): DatosCanal {
   return {
     cabecera: "Estamos contratando",
     empresa: v.empresa === "Empresa no indicada" ? "" : v.empresa,
     logo: null,
-    foto: null,
     puesto: v.titulo,
     cantidad: "",
-    ubicacion: v.provincia,
-    modalidad: MODALIDADES.includes(v.modalidad) ? v.modalidad : "",
-    jornada: JORNADAS.includes(v.tipo) ? v.tipo : "",
-    horario: "",
-    salMin: v.salarioMin > 0 ? String(v.salarioMin) : "",
-    salMax: v.salarioMax && v.salarioMax > v.salarioMin ? String(v.salarioMax) : "",
-    periodo: "al mes",
-    beneficios: (extra.beneficios ?? []).slice(0, 4),
-    requisitos: v.requisitos.map((r) => r.trim()).filter(Boolean).slice(0, 5),
-    funciones: [],
-    compromisos: compromisosDe(v.categorias).map((c) => c.id),
-    correo,
-    whatsapp: tel,
-    // El QR y el enlace llevan a la vacante en Enlace: así aplican por la página y se cuenta la visita.
-    enlace: `${SITIO}/vacantes/${v.id}?utm_source=whatsapp&utm_medium=canal`,
-    extraAplicar: "",
-    fechaLimite: "",
+    lugar: v.provincia,
+    modalidad: v.modalidad,
+    tipo: v.tipo,
+    experiencia: v.experiencia,
+    salario: v.salarioMin > 0 ? `RD$${miles(v.salarioMin)}${v.salarioMax && v.salarioMax > v.salarioMin ? ` – ${miles(v.salarioMax)}` : ""}` : "",
+    requisitos: v.requisitos.map((r) => r.trim()).filter(Boolean).slice(0, 3),
+    qr: null,
+    sitio: "enlacelaboralrd.com",
   };
 }
 
 /** Texto para pegar en el canal de WhatsApp junto con la imagen. */
-export function textoCanal(v: Vacante): string {
-  const sal = v.salarioMin > 0 ? `RD$${v.salarioMin.toLocaleString("en-US")}${v.salarioMax && v.salarioMax > v.salarioMin ? ` – RD$${v.salarioMax.toLocaleString("en-US")}` : ""}` : "";
+export function textoCanal(v: Vacante, d?: Pick<DatosCanal, "puesto" | "cantidad">): string {
+  const sal = v.salarioMin > 0 ? `RD$${miles(v.salarioMin)}${v.salarioMax && v.salarioMax > v.salarioMin ? ` – RD$${miles(v.salarioMax)}` : ""}` : null;
   const empresa = v.empresa && v.empresa !== "Empresa no indicada" ? v.empresa : "";
   return [
-    `💼 *${v.titulo}*${empresa ? ` · ${empresa}` : ""}`,
+    `💼 *${d?.puesto || v.titulo}*${empresa ? ` · ${empresa}` : ""}${d?.cantidad ? ` (${d.cantidad})` : ""}`,
     `📍 ${[v.provincia, v.modalidad, v.tipo].filter(Boolean).join(" · ")}`,
-    sal ? `💰 ${sal}` : null,
+    sal ? `💰 ${sal} al mes` : null,
     v.requisitos.length ? `✅ ${v.requisitos.slice(0, 3).join("; ")}` : null,
     "",
-    `👉 Mira los detalles y aplica gratis aquí: ${SITIO}/vacantes/${v.id}?utm_source=whatsapp&utm_medium=canal`,
+    `👉 Mira los detalles y aplica gratis aquí: ${enlaceDe(v.id)}`,
     "",
     "Aplicar es gratis. Nunca pagues por un empleo.",
     "Enlace Laboral RD · enlacelaboralrd.com",
@@ -94,40 +67,47 @@ export function textoCanal(v: Vacante): string {
 }
 
 /** Vista a escala: el flyer se dibuja a tamaño real y se achica para que quepa. */
-function Escala({ ancho, alto, children }: { ancho: number; alto: number; children: ReactNode }) {
+function Escala({ ancho, alto, maxAlto, children, className = "" }: { ancho: number; alto: number; maxAlto: number; children: ReactNode; className?: string }) {
   const caja = useRef<HTMLDivElement>(null);
-  const [k, setK] = useState(0.25);
+  const [k, setK] = useState(0.2);
   useEffect(() => {
     const el = caja.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setK(Math.min(el.clientWidth / ancho, 560 / alto)));
+    const ro = new ResizeObserver(() => setK(Math.min(el.clientWidth / ancho, maxAlto / alto)));
     ro.observe(el);
     return () => ro.disconnect();
-  }, [ancho, alto]);
+  }, [ancho, alto, maxAlto]);
   return (
     <div ref={caja} className="flex w-full justify-center">
-      <div className="relative overflow-hidden rounded-xl shadow-lg" style={{ width: ancho * k, height: alto * k }}>
+      <div className={`relative overflow-hidden ${className}`} style={{ width: ancho * k, height: alto * k }}>
         <div style={{ width: ancho, height: alto, transform: `scale(${k})`, transformOrigin: "top left", position: "absolute", left: 0, top: 0 }}>{children}</div>
       </div>
     </div>
   );
 }
 
+const Miniatura = memo(function Miniatura({ d, modelo, formato, listo }: { d: DatosCanal; modelo: ModeloCanal; formato: FormatoCanal; listo: number }) {
+  return <Escala ancho={formato.w} alto={formato.h} maxAlto={formato.id === "historia" ? 190 : 150} className="rounded-lg"><FlyerCanal d={d} modelo={modelo} formato={formato} listo={listo} /></Escala>;
+});
+
 export function FlyerVacante({ vacanteId, onCerrar }: { vacanteId: string; onCerrar: () => void }) {
   const navegar = useNavigate();
-  const flyer = useRef<FlyerRef>(null);
+  const flyer = useRef<FlyerCanalRef>(null);
   const [v, setV] = useState<Vacante | null>(null);
-  const [d, setD] = useState<Datos | null>(null);
+  const [d, setD] = useState<DatosCanal | null>(null);
   const [error, setError] = useState("");
-  const [dis, setDis] = useState<Diseno>({ ...DISENO_INICIAL, plantilla: "enlace", formato: "historia", paleta: "marino", fuente: "moderna" });
-  const [qr, setQr] = useState<string | null>(null);
-  const [fl, setFl] = useState(0);
+  const [modelo, setModelo] = useState<ModeloCanal>("titular");
+  const [formatoId, setFormatoId] = useState<FormatoCanal["id"]>("historia");
+  const [listo, setListo] = useState(0);
   const [ocupado, setOcupado] = useState("");
   const [copiado, setCopiado] = useState(false);
   const [aviso, setAviso] = useState("");
-  const [logoUrl, setLogoUrl] = useState<string | undefined>();
+  const [extra, setExtra] = useState<{ logoUrl?: string; beneficios: string[]; tel: string }>({ beneficios: [], tel: "" });
 
-  // Cargar la vacante y, si la empresa tiene cuenta, su logo y beneficios.
+  // Letras del flyer (vienen con el sitio).
+  useEffect(() => { void cargarFuentesCanal().then(() => setListo((n) => n + 1)); void cssFuentesCanal().catch(() => {}); }, []);
+
+  // Cargar la vacante y, si la empresa tiene cuenta, su logo.
   useEffect(() => {
     let vivo = true;
     void (async () => {
@@ -146,50 +126,17 @@ export function FlyerVacante({ vacanteId, onCerrar }: { vacanteId: string; onCer
       }
       if (!vivo) return;
       setV(vac);
-      setD(datosDe(vac, { tel, beneficios: marca.beneficios }));
-      setLogoUrl(marca.logo);
-      setDis((x) => {
-        const p = estiloPara(vac);
-        const pl = PLANTILLAS.find((y) => y.id === p)!;
-        return { ...x, plantilla: p, paleta: p === "enlace" ? "marino" : pl.paleta, fuente: pl.fuente };
-      });
-      if (marca.logo) {
-        const logo = await imagenDeUrl(marca.logo, 900);
-        if (vivo && logo) setD((x) => (x ? { ...x, logo } : x));
-      }
+      setD(datosDe(vac));
+      setModelo(modeloPara(vac));
+      setExtra({ logoUrl: marca.logo, beneficios: marca.beneficios ?? [], tel });
+      const [qr, logo] = await Promise.all([
+        import("qrcode").then(({ default: QR }) => QR.toDataURL(enlaceDe(vac.id), { margin: 0, width: 560, errorCorrectionLevel: "M", color: { dark: "#0a2f5c", light: "#ffffff" } })).catch(() => null),
+        marca.logo ? imagenDeUrl(marca.logo, 700) : Promise.resolve(null),
+      ]);
+      if (vivo) setD((x) => (x ? { ...x, qr, logo } : x));
     })();
     return () => { vivo = false; };
   }, [vacanteId]);
-
-  // Fuentes del flyer (las mismas del generador público).
-  useEffect(() => {
-    if (!document.querySelector(`link[href="${GOOGLE_FONTS}"]`)) {
-      const l = document.createElement("link");
-      l.rel = "stylesheet";
-      l.href = GOOGLE_FONTS;
-      document.head.appendChild(l);
-    }
-    const sube = () => setFl((n) => n + 1);
-    void document.fonts?.ready.then(sube);
-    document.fonts?.addEventListener?.("loadingdone", sube);
-    return () => document.fonts?.removeEventListener?.("loadingdone", sube);
-  }, []);
-  const fuente = FUENTES.find((x) => x.id === dis.fuente) ?? FUENTES[0];
-  useEffect(() => {
-    void Promise.all([document.fonts?.load(`${fuente.peso} 60px "${fuente.titulo}"`), document.fonts?.load(`600 30px "${fuente.texto}"`), document.fonts?.load(`800 30px "${fuente.texto}"`)])
-      .then(() => setFl((n) => n + 1)).catch(() => {});
-    void cssFuentes(fuente).catch(() => {});
-  }, [fuente]);
-
-  // Código QR hacia la vacante.
-  const destino = d?.enlace ?? "";
-  useEffect(() => {
-    let vivo = true;
-    if (!destino) return;
-    void import("qrcode").then(({ default: QR }) => QR.toDataURL(destino, { margin: 0, width: 520, errorCorrectionLevel: "M", color: { dark: "#111111", light: "#ffffff" } }))
-      .then((u) => { if (vivo) setQr(u); }).catch(() => setQr(null));
-    return () => { vivo = false; };
-  }, [destino]);
 
   // Cerrar con Escape y no mover la página de atrás.
   useEffect(() => {
@@ -199,15 +146,19 @@ export function FlyerVacante({ vacanteId, onCerrar }: { vacanteId: string; onCer
     return () => { document.removeEventListener("keydown", tecla); document.body.style.overflow = ""; };
   }, [onCerrar]);
 
-  const formato = FORMATOS.find((x) => x.id === dis.formato) ?? FORMATOS[0];
-  const nombre = useMemo(() => `flyer-${slug(`${v?.titulo ?? "vacante"} ${v?.empresa ?? ""}`)}-${formato.id}.png`, [v, formato.id]);
+  const formato = FORMATOS_CANAL.find((f) => f.id === formatoId) ?? FORMATOS_CANAL[0]!;
+  const nombre = useMemo(() => `flyer-${slug(`${v?.titulo ?? "vacante"} ${v?.empresa ?? ""}`)}-${modelo}-${formato.id}.png`, [v, modelo, formato.id]);
+  // Las miniaturas se actualizan con calma para no trabar mientras se escribe.
+  const [dLento, setDLento] = useState<DatosCanal | null>(null);
+  useEffect(() => { const t = setTimeout(() => setDLento(d), 500); return () => clearTimeout(t); }, [d]);
 
   const generar = async (): Promise<string | null> => {
     const nodo = flyer.current?.nodo;
     if (!nodo) return null;
+    flyer.current?.ajustar();
     const { toPng } = await import("html-to-image");
-    const fontEmbedCSS = await cssFuentes(fuente).catch(() => undefined);
-    const opts = { pixelRatio: formato.escala, cacheBust: false, width: formato.w, height: formato.h, fontEmbedCSS, style: { transform: "none" } };
+    const fontEmbedCSS = await cssFuentesCanal().catch(() => undefined);
+    const opts = { pixelRatio: 1, cacheBust: false, width: formato.w, height: formato.h, fontEmbedCSS, style: { transform: "none" } };
     await toPng(nodo, opts).catch(() => null); // Safari necesita una primera pasada para cargar las imágenes
     return toPng(nodo, opts);
   };
@@ -237,7 +188,7 @@ export function FlyerVacante({ vacanteId, onCerrar }: { vacanteId: string; onCer
       if (!url) throw new Error();
       const blob = await (await fetch(url)).blob();
       const file = new File([blob], nombre, { type: "image/png" });
-      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text: textoCanal(v) });
+      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text: textoCanal(v, d ?? undefined) });
       else setAviso("Este navegador no permite compartir directo. Usa «Descargar».");
     } catch { /* la persona canceló */ }
     setOcupado("");
@@ -245,14 +196,21 @@ export function FlyerVacante({ vacanteId, onCerrar }: { vacanteId: string; onCer
 
   const copiar = async () => {
     if (!v) return;
-    try { await navigator.clipboard.writeText(textoCanal(v)); setCopiado(true); setTimeout(() => setCopiado(false), 2200); }
+    try { await navigator.clipboard.writeText(textoCanal(v, d ?? undefined)); setCopiado(true); setTimeout(() => setCopiado(false), 2200); }
     catch { setAviso("No se pudo copiar. Selecciona el texto y cópialo a mano."); }
   };
 
-  // Abrir el generador completo con todo ya lleno (más diseños, colores, foto, horario…).
+  // Abrir el generador clásico con todo ya lleno (más plantillas, colores, foto, horario…).
   const avanzado = () => {
     if (!v || !d) return;
-    prepararDesdeVacante({ vacante: v.titulo, logoUrl, datos: { ...d, logo: null, foto: null } });
+    const datos: Partial<Datos> = {
+      empresa: d.empresa, puesto: d.puesto, cantidad: d.cantidad, cabecera: d.cabecera, ubicacion: v.provincia,
+      modalidad: MODALIDADES.includes(v.modalidad) ? v.modalidad : "", jornada: JORNADAS.includes(v.tipo) ? v.tipo : "",
+      salMin: v.salarioMin > 0 ? String(v.salarioMin) : "", salMax: v.salarioMax && v.salarioMax > v.salarioMin ? String(v.salarioMax) : "", periodo: "al mes",
+      requisitos: d.requisitos, beneficios: extra.beneficios.slice(0, 4), compromisos: compromisosDe(v.categorias).map((c) => c.id),
+      correo: correoDe(v.aplicar), whatsapp: telDe(v.aplicar) || extra.tel, enlace: enlaceDe(v.id),
+    };
+    prepararDesdeVacante({ vacante: v.titulo, logoUrl: extra.logoUrl, datos });
     onCerrar();
     void navegar({ to: "/herramientas/generador-flyers" });
   };
@@ -261,85 +219,97 @@ export function FlyerVacante({ vacanteId, onCerrar }: { vacanteId: string; onCer
   useEffect(() => { setMovil("share" in navigator && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)); }, []);
 
   const chip = (on: boolean) => `inline-flex min-h-10 items-center rounded-full border px-3.5 text-sm font-semibold transition ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:border-primary"}`;
+  const campoCls = "mt-1 w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm font-normal outline-none focus:border-primary";
+  const listos = !!(d && v && listo);
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/50 sm:items-center sm:p-4" onClick={onCerrar}>
-      <div role="dialog" aria-modal="true" aria-label="Flyer para WhatsApp" className="max-h-[95dvh] w-full max-w-4xl overflow-y-auto rounded-t-3xl bg-surface p-5 sm:rounded-3xl sm:p-6" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 sm:items-center sm:p-4" onClick={onCerrar}>
+      <div role="dialog" aria-modal="true" aria-label="Flyer de la vacante" className="max-h-[96dvh] w-full max-w-6xl overflow-y-auto rounded-t-3xl bg-surface p-5 sm:rounded-3xl sm:p-6" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-lg font-extrabold">Flyer para el canal de WhatsApp</p>
+            <p className="text-lg font-extrabold">Flyer de la vacante</p>
             <p className="text-sm text-muted-foreground">{v ? `${v.titulo}${v.empresa && v.empresa !== "Empresa no indicada" ? ` · ${v.empresa}` : ""} · ${v.provincia}` : "Cargando la vacante…"}</p>
           </div>
           <button type="button" onClick={onCerrar} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted" aria-label="Cerrar"><X className="size-5" /></button>
         </div>
 
         {error && <p className="mt-6 rounded-xl bg-destructive/10 p-4 text-sm text-destructive">{error}</p>}
-        {!error && (!d || !v) && <div className="flex justify-center py-16"><Loader2 className="size-6 animate-spin text-primary" /></div>}
+        {!error && !listos && <div className="flex justify-center py-16"><Loader2 className="size-6 animate-spin text-primary" /></div>}
 
-        {d && v && (
-          <div className="mt-5 grid gap-6 md:grid-cols-[1fr_1.1fr]">
-            <div className="rounded-2xl bg-muted/40 p-3">
-              <Escala ancho={formato.w} alto={formato.h}>
-                <Flyer ref={flyer} d={d} dis={dis} qr={qr} fuentesListas={fl} />
-              </Escala>
-              <p className="mt-2 text-center text-xs text-muted-foreground">El código QR lleva a la vacante en Enlace Laboral.</p>
-            </div>
-
-            <div className="space-y-5">
-              <div>
-                <p className="text-sm font-bold">Tamaño</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {TAMANOS.map((t) => <button key={t.id} type="button" onClick={() => setDis((x) => ({ ...x, formato: t.id }))} className={chip(dis.formato === t.id)} title={t.uso}>{t.nombre}</button>)}
-                </div>
-              </div>
-              <div>
-                <p className="text-sm font-bold">Diseño</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {ESTILOS.map((e) => {
-                    const pl = PLANTILLAS.find((y) => y.id === e.id)!;
-                    return <button key={e.id} type="button" onClick={() => setDis((x) => ({ ...x, plantilla: e.id, paleta: e.id === "enlace" ? "marino" : pl.paleta, fuente: pl.fuente }))} className={chip(dis.plantilla === e.id)}>{e.nombre}</button>;
-                  })}
-                </div>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="text-sm font-bold">Encabezado
-                  <select value={d.cabecera} onChange={(e) => setD({ ...d, cabecera: e.target.value })} className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm font-normal">
-                    {["Estamos contratando", "Vacante disponible", "Oportunidad de empleo", "Te estamos buscando", "Únete a nuestro equipo", "Buscamos talento"].map((c) => <option key={c}>{c}</option>)}
-                  </select>
-                </label>
-                <label className="text-sm font-bold">Posiciones (opcional)
-                  <input value={d.cantidad} onChange={(e) => setD({ ...d, cantidad: e.target.value })} maxLength={30} placeholder="Ej.: 3 posiciones" className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm font-normal" />
-                </label>
-              </div>
-              {!d.empresa && <p className="rounded-xl bg-[#fdf3d7] p-3 text-xs font-semibold text-[#8a5a00]">Esta vacante no dice la empresa: el flyer sale sin nombre de empresa.</p>}
-
-              <div className="grid gap-2 sm:grid-cols-2">
-                <button type="button" onClick={() => void descargar()} disabled={!!ocupado} className="btn-aplicar inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-bold disabled:opacity-50">
-                  {ocupado === "png" ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />} {ocupado === "png" ? "Creando…" : "Descargar flyer"}
+        {listos && d && v && (
+          <>
+            {/* Galería de modelos con la vacante real */}
+            <div className="-mx-1 mt-5 flex gap-3 overflow-x-auto px-1 pb-2" role="radiogroup" aria-label="Modelo del flyer">
+              {MODELOS_CANAL.map((m) => (
+                <button key={m.id} type="button" role="radio" aria-checked={modelo === m.id} onClick={() => setModelo(m.id)}
+                  className={`group shrink-0 rounded-2xl border-2 p-2 text-left transition ${modelo === m.id ? "border-primary bg-primary/5 shadow-md" : "border-transparent hover:border-border"}`} style={{ width: formato.id === "historia" ? 128 : 160 }}>
+                  {dLento ? <Miniatura d={dLento} modelo={m.id} formato={formato} listo={listo} /> : <div className="aspect-[9/16] rounded-lg bg-muted" />}
+                  <p className="mt-2 flex items-center gap-1.5 text-sm font-bold">{modelo === m.id && <Check className="size-3.5 text-primary" />}{m.nombre}</p>
+                  <p className="text-[11px] leading-tight text-muted-foreground">{m.idea}</p>
                 </button>
-                {movil ? (
-                  <button type="button" onClick={() => void compartir()} disabled={!!ocupado} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#128c43] px-5 font-bold text-white disabled:opacity-50">
-                    {ocupado === "compartir" ? <Loader2 className="size-4 animate-spin" /> : <Share2 className="size-4" />} Compartir a WhatsApp
-                  </button>
-                ) : (
-                  <button type="button" onClick={() => void copiar()} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#128c43] px-5 font-bold text-[#128c43] hover:bg-[#128c43]/10">
-                    {copiado ? <Check className="size-4" /> : <ClipboardCopy className="size-4" />} {copiado ? "Texto copiado" : "Copiar texto del canal"}
-                  </button>
-                )}
-              </div>
-              {aviso && <p className="text-sm font-semibold text-success" role="status">{aviso}</p>}
-
-              <div className="rounded-2xl border border-border bg-background p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-bold">Texto para el canal</p>
-                  <button type="button" onClick={() => void copiar()} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">{copiado ? <Check className="size-4" /> : <ClipboardCopy className="size-4" />}{copiado ? "Copiado" : "Copiar"}</button>
-                </div>
-                <pre className="mt-2 max-h-44 overflow-y-auto whitespace-pre-wrap font-sans text-sm text-muted-foreground">{textoCanal(v)}</pre>
-              </div>
-
-              <button type="button" onClick={avanzado} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"><Wand2 className="size-4" /> Más opciones (colores, foto, horario, beneficios) en el generador completo</button>
+              ))}
             </div>
-          </div>
+
+            <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+              <div className="rounded-3xl bg-[repeating-conic-gradient(#eef1f6_0%_25%,#f7f8fb_0%_50%)] bg-[length:28px_28px] p-4">
+                <Escala ancho={formato.w} alto={formato.h} maxAlto={620} className="rounded-2xl shadow-[0_30px_60px_-20px_rgba(10,47,92,.45)]">
+                  <FlyerCanal ref={flyer} d={d} modelo={modelo} formato={formato} listo={listo} />
+                </Escala>
+                <p className="mt-3 text-center text-xs text-muted-foreground">El código QR lleva a esta vacante en Enlace Laboral.</p>
+              </div>
+
+              <div className="space-y-5">
+                <div>
+                  <p className="text-sm font-bold">Tamaño</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {FORMATOS_CANAL.map((f) => <button key={f.id} type="button" onClick={() => setFormatoId(f.id)} className={chip(formatoId === f.id)} title={f.uso}>{f.nombre}</button>)}
+                  </div>
+                  <p className="mt-1.5 text-xs text-muted-foreground">{formato.uso}</p>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="text-sm font-bold sm:col-span-2">Puesto en el flyer
+                    <input value={d.puesto} onChange={(e) => setD({ ...d, puesto: e.target.value })} maxLength={80} className={campoCls} />
+                  </label>
+                  <label className="text-sm font-bold">Encabezado
+                    <select value={d.cabecera} onChange={(e) => setD({ ...d, cabecera: e.target.value })} className={campoCls}>
+                      {["Estamos contratando", "Vacante disponible", "Oportunidad de empleo", "Te estamos buscando", "Únete al equipo", "Nueva vacante"].map((c) => <option key={c}>{c}</option>)}
+                    </select>
+                  </label>
+                  <label className="text-sm font-bold">Posiciones (opcional)
+                    <input value={d.cantidad} onChange={(e) => setD({ ...d, cantidad: e.target.value })} maxLength={30} placeholder="Ej.: 3 posiciones" className={campoCls} />
+                  </label>
+                </div>
+                {!d.empresa && <p className="rounded-xl bg-[#fdf3d7] p-3 text-xs font-semibold text-[#8a5a00]">Esta vacante no dice la empresa: el flyer sale sin nombre de empresa.</p>}
+
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <button type="button" onClick={() => void descargar()} disabled={!!ocupado} className="btn-aplicar inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-bold disabled:opacity-50">
+                    {ocupado === "png" ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />} {ocupado === "png" ? "Creando…" : "Descargar flyer"}
+                  </button>
+                  {movil ? (
+                    <button type="button" onClick={() => void compartir()} disabled={!!ocupado} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#128c43] px-5 font-bold text-white disabled:opacity-50">
+                      {ocupado === "compartir" ? <Loader2 className="size-4 animate-spin" /> : <Share2 className="size-4" />} Compartir a WhatsApp
+                    </button>
+                  ) : (
+                    <button type="button" onClick={() => void copiar()} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#128c43] px-5 font-bold text-[#128c43] hover:bg-[#128c43]/10">
+                      {copiado ? <Check className="size-4" /> : <ClipboardCopy className="size-4" />} {copiado ? "Texto copiado" : "Copiar texto del canal"}
+                    </button>
+                  )}
+                </div>
+                {aviso && <p className="text-sm font-semibold text-success" role="status">{aviso}</p>}
+
+                <div className="rounded-2xl border border-border bg-background p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-bold">Texto para el canal</p>
+                    <button type="button" onClick={() => void copiar()} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">{copiado ? <Check className="size-4" /> : <ClipboardCopy className="size-4" />}{copiado ? "Copiado" : "Copiar"}</button>
+                  </div>
+                  <pre className="mt-2 max-h-40 overflow-y-auto whitespace-pre-wrap font-sans text-sm text-muted-foreground">{textoCanal(v, d)}</pre>
+                </div>
+
+                <button type="button" onClick={avanzado} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"><Wand2 className="size-4" /> Usar el generador clásico (12 plantillas, colores, foto y horario)</button>
+              </div>
+            </div>
+          </>
         )}
       </div>
     </div>
