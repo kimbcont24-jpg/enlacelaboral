@@ -1,0 +1,214 @@
+{
+  "semana": "2026-12-07",
+  "estado": "pendiente",
+  "nota": "Semana 4 del feed editorial, propuesta por la tarea del viernes 4 dic. Temas de cierre de año (CV al día, compartires de diciembre, empleo temporal de temporada). Cada post trae «caption» (Instagram y Facebook) y «linkedin».",
+  "posts": [
+    {
+      "slug": "cierra-el-ano-con-tu-cv-al-dia",
+      "dia": "2026-12-07",
+      "paleta": "cielo",
+      "formato": "Carrusel",
+      "laminas": [
+        {
+          "tipo": "portada",
+          "kicker": "Fin de año",
+          "titulo": "Cierra el año con tu CV al día",
+          "resaltar": "tu CV al día",
+          "sub": "Lo que hiciste en 2026 se olvida rápido. Anótalo ahora."
+        },
+        {
+          "tipo": "punto",
+          "n": 1,
+          "titulo": "Haz tu lista de logros del año",
+          "texto": "Proyectos que terminaste, problemas que resolviste, cosas que mejoraste. Escríbelo aunque te parezca pequeño: en enero ya no lo recordarás igual."
+        },
+        {
+          "tipo": "punto",
+          "n": 2,
+          "titulo": "Ponle números cuando puedas",
+          "texto": "Cuántas personas atendías, cuántos pedidos manejabas, en cuánto tiempo entregabas. Un dato concreto se recuerda más que un adjetivo."
+        },
+        {
+          "tipo": "punto",
+          "n": 3,
+          "titulo": "Suma lo que aprendiste",
+          "texto": "Cursos, talleres, una herramienta nueva o una tarea que antes no sabías hacer. Aprender también es un logro."
+        },
+        {
+          "tipo": "punto",
+          "n": 4,
+          "titulo": "Quita lo que ya no suma",
+          "texto": "Datos viejos, funciones repetidas o información que no tiene que ver con lo que buscas. Un CV más corto y claro se lee mejor."
+        },
+        {
+          "tipo": "cierre",
+          "titulo": "Empieza enero con tu CV listo",
+          "texto": "Actualízalo gratis en enlacelaboralrd.com/cv"
+        }
+      ],
+      "caption": "Diciembre es el mejor mes para actualizar tu CV. Todavía recuerdas lo que hiciste este año 📄\n\n1️⃣ Haz tu lista de logros del año\n2️⃣ Ponle números cuando puedas\n3️⃣ Suma lo que aprendiste\n4️⃣ Quita lo que ya no suma\n\nDesde el lado de quien revisa CV: los que muestran logros concretos y recientes son los que nos hacen querer llamar.\n\nHazlo en minutos con el creador de CV gratis en enlacelaboralrd.com (enlace en la bio). Guarda este post para hacerlo esta semana 📌\n\n#EmpleoRD #CV #Currículum #EnlaceLaboral #FinDeAño",
+      "linkedin": "Al cerrar el año, casi nadie se sienta a anotar lo que logró. Y en enero, cuando toca actualizar el CV, los detalles ya se olvidaron.\n\nUna práctica sencilla para esta semana: haz una lista de lo que hiciste en 2026 (proyectos, mejoras, problemas resueltos, cosas que aprendiste) y ponle números donde puedas.\n\nDesde reclutamiento lo notamos: un CV con logros concretos y recientes cuenta una historia mucho más clara que una lista de funciones.\n\n#EmpleoRD #CV #DesarrolloProfesional"
+    },
+    {
+      "slug": "tu-valor-no-depende-de-esa-pregunta",
+      "dia": "2026-12-08",
+      "paleta": "crema",
+      "formato": "Frase",
+      "laminas": [
+        {
+          "tipo": "frase",
+          "texto": "Tu valor no depende de la respuesta a «¿y ya conseguiste trabajo?». Estás en proceso, y eso también es avanzar.",
+          "resaltar": "eso también es avanzar",
+          "firma": "Equipo Enlace Laboral"
+        }
+      ],
+      "caption": "Llegan los compartires de diciembre… y con ellos la pregunta: «¿Y ya conseguiste trabajo?» 😅\n\nSi estás buscando, esa pregunta puede pesar. Algunas ideas para llevarla mejor:\n💬 Ten una respuesta corta y tranquila: «Estoy en proceso, aplicando a puestos de ventas».\n🤝 Aprovecha: quien pregunta puede conocer una vacante. Di qué buscas.\n💙 Recuerda que buscar empleo es un proceso, no un fracaso.\n\nY si te toca preguntar a ti, hazlo con cariño: mejor un «¿te puedo ayudar en algo?».\n\nComparte esto con alguien que lo necesite leer esta semana.\n\n#EmpleoRD #BuscarEmpleo #BienestarLaboral #EnlaceLaboral #Diciembre",
+      "linkedin": "En diciembre, la pregunta «¿y ya conseguiste trabajo?» se repite en cada reunión familiar. Para quien está buscando empleo, puede sentirse como un examen.\n\nDos ideas sencillas: tener una respuesta breve y tranquila sobre lo que se busca, y convertir la pregunta en una oportunidad para que otros sepan cómo ayudar.\n\nY para quienes preguntan: un «¿te puedo ayudar en algo?» abre más puertas que un «¿todavía nada?».\n\n#EmpleoRD #BienestarLaboral #BuscarEmpleo"
+    },
+    {
+      "slug": "entrevista-virtual-sin-sustos",
+      "dia": "2026-12-09",
+      "paleta": "azul",
+      "formato": "Carrusel",
+      "laminas": [
+        {
+          "tipo": "portada",
+          "kicker": "Entrevistas",
+          "titulo": "Entrevista virtual: lo que se nota en la pantalla",
+          "resaltar": "lo que se nota",
+          "sub": "Detalles pequeños que hacen una gran diferencia."
+        },
+        {
+          "tipo": "punto",
+          "n": 1,
+          "titulo": "Prueba todo antes",
+          "texto": "Abre el enlace un día antes, revisa cámara, micrófono y conexión. Si es por una plataforma nueva, instálala con tiempo."
+        },
+        {
+          "tipo": "punto",
+          "n": 2,
+          "titulo": "Cuida lo que se ve detrás",
+          "texto": "Un fondo sencillo y ordenado, luz de frente y la cámara a la altura de los ojos. No necesitas un estudio, solo un espacio tranquilo."
+        },
+        {
+          "tipo": "punto",
+          "n": 3,
+          "titulo": "Mira a la cámara al hablar",
+          "texto": "Es la forma de «mirar a los ojos» en una videollamada. Ten tus notas cerca, pero no leas todo el tiempo."
+        },
+        {
+          "tipo": "punto",
+          "n": 4,
+          "titulo": "Ten un plan B",
+          "texto": "Guarda el número o el correo de quien te entrevista. Si se cae la conexión, escribe enseguida y con calma: pasa más de lo que crees."
+        },
+        {
+          "tipo": "cierre",
+          "titulo": "Preparado se nota, aunque sea por pantalla",
+          "texto": "Encuentra tu próxima entrevista en enlacelaboralrd.com"
+        }
+      ],
+      "caption": "Cada vez más primeras entrevistas son por videollamada. Y ahí también se nota la preparación 💻\n\n1️⃣ Prueba cámara, micrófono y conexión antes\n2️⃣ Cuida el fondo y la luz\n3️⃣ Mira a la cámara cuando hables\n4️⃣ Ten un plan B si se cae la llamada\n\nComo reclutadora te digo: un problema técnico no te descalifica. Lo que sí se nota es cómo lo manejas.\n\nGuarda este post para tu próxima entrevista virtual 📌 Vacantes reales en enlacelaboralrd.com (enlace en la bio).\n\n#EmpleoRD #EntrevistaDeTrabajo #EntrevistaVirtual #EnlaceLaboral #ConsejosDeEmpleo",
+      "linkedin": "Muchas primeras entrevistas ya son por videollamada, y la preparación cambia un poco.\n\nLo básico que recomendamos: probar la plataforma con tiempo, cuidar fondo y luz, mirar a la cámara al hablar y tener a mano un contacto por si falla la conexión.\n\nDesde el lado de quien entrevista: un fallo técnico no define a nadie. La calma y la forma de resolverlo dicen mucho más.\n\n#EmpleoRD #EntrevistaVirtual #Reclutamiento"
+    },
+    {
+      "slug": "mito-empleo-temporal-no-cuenta",
+      "dia": "2026-12-10",
+      "paleta": "oro",
+      "formato": "Mito o realidad",
+      "laminas": [
+        {
+          "tipo": "mito",
+          "mito": "Un empleo temporal de diciembre no cuenta para el CV.",
+          "realidad": "Sí cuenta. Atender clientes en temporada alta, trabajar bajo presión y cumplir horarios son habilidades que cualquier empresa valora. Ponlo y di qué lograste."
+        }
+      ],
+      "caption": "¿Trabajo temporal en diciembre? No lo escondas del CV 🎁\n\nTiendas, supermercados, almacenes y eventos contratan más en esta época. Y ese trabajo, aunque dure semanas, te deja experiencia real:\n✔️ Atención al cliente en días de mucho movimiento\n✔️ Trabajo en equipo y bajo presión\n✔️ Puntualidad y responsabilidad\n\nAl ponerlo en tu CV, escribe qué hacías y qué lograste, no solo el nombre del puesto.\n\n¿Has tenido un trabajo de temporada? Cuéntanos en comentarios 👇\n\n#EmpleoRD #EmpleoTemporal #CV #EnlaceLaboral #PrimerEmpleo",
+      "linkedin": "Un mito frecuente: «el trabajo temporal no cuenta».\n\nDesde reclutamiento vemos lo contrario. Un empleo de temporada alta muestra atención al cliente bajo presión, trabajo en equipo y responsabilidad con horarios exigentes.\n\nPara quienes buscan su primer empleo, puede ser una puerta de entrada valiosa. La clave es describirlo con lo que se hizo y se logró.\n\n#EmpleoRD #EmpleoTemporal #PrimerEmpleo"
+    },
+    {
+      "slug": "despues-de-la-entrevista",
+      "dia": "2026-12-11",
+      "paleta": "cielo",
+      "formato": "Carrusel",
+      "laminas": [
+        {
+          "tipo": "portada",
+          "kicker": "Seguimiento",
+          "titulo": "Qué hacer después de la entrevista",
+          "resaltar": "después",
+          "sub": "La entrevista terminó, pero tu proceso no."
+        },
+        {
+          "tipo": "punto",
+          "n": 1,
+          "titulo": "Anota cómo te fue",
+          "texto": "Ese mismo día, escribe qué te preguntaron, qué respondiste bien y qué te costó. Te servirá para esta y para las próximas entrevistas."
+        },
+        {
+          "tipo": "punto",
+          "n": 2,
+          "titulo": "Envía un mensaje de agradecimiento",
+          "texto": "Corto y amable, el mismo día o al siguiente: agradece el tiempo y repite en una línea por qué te interesa el puesto."
+        },
+        {
+          "tipo": "punto",
+          "n": 3,
+          "titulo": "Pregunta por los próximos pasos",
+          "texto": "Si no te dijeron cuándo responden, pregúntalo al final de la entrevista o en tu mensaje. Así sabrás cuándo dar seguimiento."
+        },
+        {
+          "tipo": "punto",
+          "n": 4,
+          "titulo": "Sigue aplicando mientras esperas",
+          "texto": "No pongas toda tu búsqueda en pausa por una sola vacante. Mantener otras opciones abiertas también baja la ansiedad."
+        },
+        {
+          "tipo": "cierre",
+          "titulo": "Un buen seguimiento también habla de ti",
+          "texto": "Sigue buscando en enlacelaboralrd.com"
+        }
+      ],
+      "caption": "Saliste de la entrevista… ¿y ahora qué? 🤔\n\n1️⃣ Anota cómo te fue ese mismo día\n2️⃣ Envía un mensaje corto de agradecimiento\n3️⃣ Pregunta por los próximos pasos\n4️⃣ Sigue aplicando mientras esperas\n\nDesde el lado de quien recluta: un mensaje de agradecimiento breve y respetuoso deja buena impresión. Escribir todos los días, no.\n\nGuarda este post y compártelo con alguien que tenga entrevista pronto 🙌 Más vacantes en enlacelaboralrd.com (enlace en la bio).\n\n#EmpleoRD #EntrevistaDeTrabajo #ConsejosDeEmpleo #EnlaceLaboral #BuscarEmpleo",
+      "linkedin": "La espera después de una entrevista suele ser la parte más difícil del proceso.\n\nTres hábitos que ayudan: anotar cómo fue la conversación, enviar un agradecimiento breve y preguntar cuáles son los próximos pasos para saber cuándo dar seguimiento.\n\nY uno más: no detener la búsqueda por una sola vacante. Tener otras opciones abiertas reduce la ansiedad y mejora las siguientes entrevistas.\n\n#EmpleoRD #Reclutamiento #BuscarEmpleo"
+    },
+    {
+      "slug": "habilidades-blandas-que-se-notan",
+      "dia": "2026-12-12",
+      "paleta": "crema",
+      "formato": "Lista",
+      "laminas": [
+        {
+          "tipo": "lista",
+          "titulo": "Habilidades blandas que se notan en una entrevista:",
+          "items": [
+            "Escuchar la pregunta completa antes de responder",
+            "Llegar a tiempo o avisar si hay un imprevisto",
+            "Reconocer un error y contar qué aprendiste",
+            "Hablar bien de tus antiguos compañeros",
+            "Explicar algo difícil con palabras sencillas",
+            "Preguntar cuando algo no está claro"
+          ]
+        }
+      ],
+      "caption": "Las habilidades blandas no se escriben solo en el CV: se demuestran en la entrevista ✨\n\nQuien entrevista se fija en cómo escuchas, cómo hablas de otros y cómo manejas lo que no salió bien. Eso dice mucho de cómo trabajarías en equipo.\n\nUn consejo práctico: prepara un ejemplo real para cada una. «Soy buen comunicador» convence menos que contar una situación concreta.\n\n¿Cuál de estas es tu fuerte? Cuéntanos en comentarios 👇 Y guarda la lista para tu próxima entrevista.\n\n#EmpleoRD #HabilidadesBlandas #EntrevistaDeTrabajo #EnlaceLaboral #TrabajoRD",
+      "linkedin": "Las habilidades blandas se ven más de lo que se dicen.\n\nEn una entrevista se notan en detalles: escuchar la pregunta completa, reconocer un error con lo aprendido, hablar con respeto de antiguos compañeros o explicar algo complejo de forma sencilla.\n\nNuestra recomendación para quienes buscan empleo: preparar un ejemplo real para cada habilidad que quieran mostrar.\n\n#EmpleoRD #HabilidadesBlandas #Reclutamiento"
+    },
+    {
+      "slug": "lo-que-aprendiste-tambien-cuenta",
+      "dia": "2026-12-13",
+      "paleta": "azul",
+      "formato": "Frase",
+      "laminas": [
+        {
+          "tipo": "frase",
+          "texto": "Lo que aprendiste este año también cuenta, aunque no venga con un título ni con un cargo nuevo.",
+          "resaltar": "también cuenta",
+          "firma": "Equipo Enlace Laboral"
+        }
+      ],
+      "caption": "Se acerca el fin de año y es fácil pensar: «este año no logré nada» 🌱\n\nAntes de decirlo, mira con calma:\n📚 ¿Qué aprendiste a hacer que antes no sabías?\n💪 ¿Qué situación difícil lograste manejar?\n🤝 ¿A quién ayudaste o quién te ayudó a crecer?\n\nNo todo avance viene con un título o un ascenso. A veces el avance es cómo enfrentas las cosas hoy.\n\nCuéntanos en comentarios una cosa que aprendiste este año 👇\n\n#EmpleoRD #CrecimientoPersonal #BienestarLaboral #EnlaceLaboral",
+      "linkedin": "Al cerrar el año, solemos medir el avance solo por títulos, cargos o cambios de empleo.\n\nPero también cuentan las habilidades nuevas, los problemas difíciles que se resolvieron y lo que se aprendió de otras personas.\n\nUna buena pregunta para esta semana: ¿qué sabes hacer hoy que no sabías hacer en enero?\n\n#EmpleoRD #DesarrolloProfesional #Aprendizaje"
+    }
+  ]
+}
