@@ -1,0 +1,47 @@
+[
+ {
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "titulo": "Chofer Cabezote",
+  "empresa": "Mardom Servicios Logísticos Integrados",
+  "provincia": "San Cristóbal",
+  "area": "Logística",
+  "experiencia": "1-3 años",
+  "aplicar": "Reclutamiento@mardom.com · Tel. 829-599-8382",
+  "descripcion": "Mardom busca Chofer Cabezote para Haina y Caucedo. Debe residir en zonas aledañas.",
+  "requisitos": "Bachiller | Mínimo 1 año de experiencia en el área | Licencia categoría 4 | Residir en zonas aledañas",
+  "imagen": "https://enlace-rd.vercel.app/flyers/mardom-chofer-cabezote-operador-multiequipos.jpg"
+ },
+ {
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "titulo": "Operador/a Multiequipos I",
+  "empresa": "Mardom Servicios Logísticos Integrados",
+  "provincia": "San Cristóbal",
+  "area": "Logística",
+  "experiencia": "1-3 años",
+  "aplicar": "Reclutamiento@mardom.com · Tel. 829-599-8382",
+  "descripcion": "Mardom busca Operador/a Multiequipos I solo para Haina. Debe residir en zonas aledañas.",
+  "requisitos": "Bachiller (deseable) | Mínimo 1 año operando mulas, guaguas o camiones rígidos | Licencia categoría 3 | Residir en zonas aledañas",
+  "imagen": "https://enlace-rd.vercel.app/flyers/mardom-chofer-cabezote-operador-multiequipos.jpg"
+ },
+ {
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "titulo": "Analista de Programación",
+  "empresa": "Grupo de Comunicaciones Corripio",
+  "provincia": "Santo Domingo",
+  "area": "Otros",
+  "experiencia": "Sin experiencia",
+  "aplicar": "reclutamiento.mediostv@corripio.com.do (asunto: Analista de Programación)",
+  "descripcion": "Grupo de Comunicaciones Corripio (Telecentro, Coral, Telesistema, HIJB, La Nota) busca un Analista de Programación en Santo Domingo. Presencial, lunes a viernes de 8:00 a. m. a 5:00 p. m.",
+  "requisitos": "Estudiante de término o graduado de Administración de Empresas, Publicidad, Comunicación o carreras afines | Conocimientos de los sistemas Arianna y/o Yumi",
+  "imagen": "https://enlace-rd.vercel.app/flyers/grupo-corripio-analista-programacion.jpg"
+ }
+]
