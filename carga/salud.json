@@ -1,18 +1,16 @@
 {
-  "fecha": "2026-12-04T18:18:11.496Z",
-  "publicadas": 3107,
-  "nuevas_24h": 43,
-  "nuevas_72h": 204,
-  "problemas": [
-    "Fuente «eaton» del robot falló: error: Error: 429 https://eaton.eightfold.ai/api/pcsx/search?domain=eaton.com&query=&location=Dominican%20Republic&start"
-  ],
+  "fecha": "2026-12-05T02:22:02.968Z",
+  "publicadas": 3131,
+  "nuevas_24h": 28,
+  "nuevas_72h": 228,
+  "problemas": [],
   "ok": [
     "https://enlacelaboralrd.com/ → 200",
     "https://enlacelaboralrd.com/vacantes → 200",
     "https://enlacelaboralrd.com/sitemap.xml → 200",
     "https://enlacelaboralrd.com/empleos/sector-publico → 200",
-    "3107 vacantes publicadas",
-    "43 vacantes nuevas en 24 h",
-    "Robot corrió hace 6 h"
+    "3131 vacantes publicadas",
+    "28 vacantes nuevas en 24 h",
+    "Robot corrió hace 1 h"
   ]
 }
