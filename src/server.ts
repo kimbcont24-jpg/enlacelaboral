@@ -396,37 +396,26 @@ async function avisosCandidato(request: Request, url: URL): Promise<Response> {
 async function observatorioApi(url: URL): Promise<Response> {
   const mes = url.searchParams.get("mes") ?? mesActual();
   if (!esMesValido(mes)) return new Response(JSON.stringify({ error: "mes" }), { status: 404, headers: { "content-type": "application/json" } });
-  const filasMes = async (m: string, conTexto: boolean): Promise<FilaObs[]> => {
+  // Una sola lectura por mes, con el texto del aviso (descripción y requisitos): de ahí salen el sueldo escrito y lo que piden.
+  const filasMes = async (m: string): Promise<FilaObs[]> => {
     const { desde, hasta } = rangoMes(m);
     const filtro = `estado=in.(publicada,cerrada)&created_at=gte.${encodeURIComponent(desde)}&created_at=lt.${encodeURIComponent(hasta)}`;
     const todas: FilaObs[] = [];
     for (let d = 0; d < 20_000; d += 1000) {
-      const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=id,titulo,area,provincia,tipo,experiencia,modalidad,salario_min,salario_max,created_at,etiquetas&${filtro}&order=id&offset=${d}&limit=1000`, { headers: { apikey: SB_KEY } });
+      const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=id,titulo,area,provincia,tipo,experiencia,modalidad,salario_min,salario_max,created_at,etiquetas,requisitos,descripcion&${filtro}&order=id&offset=${d}&limit=1000`, { headers: { apikey: SB_KEY } });
       if (!r.ok) throw new Error(`base ${r.status}`);
       const lote = (await r.json()) as FilaObs[];
       todas.push(...lote);
       if (lote.length < 1000) break;
-    }
-    if (conTexto) {
-      // La descripción solo de las que no traen el salario en su campo pero lo mencionan en el texto (como el radar salarial).
-      const desc = new Map<string, string>();
-      for (let d = 0; d < 20_000; d += 1000) {
-        const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=id,descripcion&${filtro}&or=(salario_min.is.null,salario_min.eq.0)&descripcion=ilike.*${encodeURIComponent("RD$")}*&order=id&offset=${d}&limit=1000`, { headers: { apikey: SB_KEY } });
-        if (!r.ok) break;
-        const lote = (await r.json()) as { id: string; descripcion: string }[];
-        for (const x of lote) desc.set(x.id, x.descripcion);
-        if (lote.length < 1000) break;
-      }
-      for (const f of todas) f.descripcion = desc.get(f.id) ?? null;
     }
     return todas;
   };
   try {
     const meses = mesesObservatorio();
     const previo = meses[meses.indexOf(mes) + 1];
-    const filas = await filasMes(mes, true);
+    const filas = await filasMes(mes);
     let anterior = null;
-    if (previo) { const a = calcularObservatorio(previo, await filasMes(previo, true), null); anterior = { mes: previo, total: a.total, pctSalario: a.pctSalario }; }
+    if (previo) { const a = calcularObservatorio(previo, await filasMes(previo), null); anterior = { mes: previo, total: a.total, pctSalario: a.pctSalario, mediana: a.mediana, empresas: a.empresas }; }
     const datos = calcularObservatorio(mes, filas, anterior);
     const seg = datos.enCurso ? 21_600 : 2_592_000;
     return new Response(JSON.stringify(datos), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=600", "vercel-cdn-cache-control": `public, s-maxage=${seg}, stale-while-revalidate=86400` } });
