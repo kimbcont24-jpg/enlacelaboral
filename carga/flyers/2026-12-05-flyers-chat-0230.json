@@ -1,0 +1,62 @@
+[
+ {
+  "provincia": "Santo Domingo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "titulo": "Animador(a) de biblioteca",
+  "empresa": "Fundación Abriendo Camino",
+  "area": "Otros",
+  "experiencia": "1-3 años",
+  "aplicar": "coordinacion.pedagogica@abriendocamino.org.do",
+  "descripcion": "Fundación Abriendo Camino busca una persona que convierta la biblioteca en un espacio de aprendizaje, creatividad y participación. Funciones: organizar clubes de lectura, cuentacuentos y talleres; acompañar a niños y niñas en sus tareas; promover sus derechos y participación; dinamizar la biblioteca y sus actividades comunitarias. Ubicación por confirmar.",
+  "requisitos": "Formación en Bibliotecología, Filosofía, Arte o áreas afines | Mínimo 2 años de experiencia | Manejo de Microsoft Office | Buenas habilidades de comunicación y trabajo en equipo",
+  "imagen": "https://enlace-rd.vercel.app/flyers/fundacion-abriendo-camino-animador-biblioteca.jpg"
+ },
+ {
+  "provincia": "Santo Domingo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "titulo": "Médico General - Médico en Medicina Familiar",
+  "empresa": "Ser Salud",
+  "area": "Salud",
+  "experiencia": "Sin experiencia",
+  "aplicar": "WhatsApp 849-455-4501",
+  "descripcion": "Ser Salud busca un Médico General con maestría en Medicina Familiar para contribuir al desarrollo y seguimiento de programas de gestión de riesgos en salud. Funciones: desarrollar protocolos y guías del programa; diseñar, coordinar y ejecutar actividades del Programa de Gestión de Riesgos en Salud; dar seguimiento al cumplimiento de protocolos y lineamientos; contribuir a la mejora continua. Horario: lunes a viernes 8:00 a. m. a 5:00 p. m. Contrato indefinido. Salario a discutir. Ubicación: Santo Domingo.",
+  "requisitos": "Doctor en Medicina | Maestría en Medicina Familiar | Exequátur vigente | Capacidad de planificación, organización y desarrollo de protocolos y programas de salud | Habilidades de comunicación, análisis y trabajo en equipo",
+  "imagen": "https://enlace-rd.vercel.app/flyers/ser-salud-medico-general-medicina-familiar.jpg"
+ },
+ {
+  "provincia": "San Cristóbal",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "titulo": "Médico General",
+  "empresa": "Centro Médico Constitución (CEMECO)",
+  "area": "Salud",
+  "experiencia": "Sin experiencia",
+  "aplicar": "info@cemeco.com.do · s.sierra@cemeco.com.do",
+  "descripcion": "El Centro Médico Constitución (CEMECO), en San Cristóbal, está contratando médico general para su equipo médico. Envía tu currículum por correo.",
+  "requisitos": "Título de médico (detalles en el flyer: envía tu currículum)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/cemeco-medico-general-medico-familiar.jpg"
+ },
+ {
+  "provincia": "San Cristóbal",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "titulo": "Médico Familiar",
+  "empresa": "Centro Médico Constitución (CEMECO)",
+  "area": "Salud",
+  "experiencia": "Sin experiencia",
+  "aplicar": "info@cemeco.com.do · s.sierra@cemeco.com.do",
+  "descripcion": "El Centro Médico Constitución (CEMECO), en San Cristóbal, está contratando médico familiar para su equipo médico. Envía tu currículum por correo.",
+  "requisitos": "Título de médico (detalles en el flyer: envía tu currículum)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/cemeco-medico-general-medico-familiar.jpg"
+ }
+]
