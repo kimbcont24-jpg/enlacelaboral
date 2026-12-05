@@ -1,3 +1,4 @@
+import { fechaLimite } from "@/lib/claridad";
 import { leerPreguntas, type Pregunta } from "@/lib/preguntas";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -34,6 +35,8 @@ export type Vacante = {
   aplicar: string;
   publicado: string;
   creado: string;
+  /** Última vez que se comprobó que sigue abierta (al publicarla, renovarla o con «Sigue abierta» del admin). */
+  verificada: string;
   estado: string;
   categorias: string[];
   destacada: boolean;
@@ -57,11 +60,12 @@ export type VacanteRow = {
   etiquetas: string[] | null;
   estado: string;
   created_at: string;
+  verificada_at?: string | null;
   destacada?: boolean | null;
   preguntas?: unknown;
 };
 
-export const SELECT = "id,titulo,area,provincia,modalidad,tipo,experiencia,salario_min,salario_max,descripcion,requisitos,etiquetas,estado,created_at,destacada,preguntas";
+export const SELECT = "id,titulo,area,provincia,modalidad,tipo,experiencia,salario_min,salario_max,descripcion,requisitos,etiquetas,estado,created_at,verificada_at,destacada,preguntas";
 
 /** Las empresas sin nombre («… (confidencial)», «Confidencial») se guardan todas igual. */
 export const empresaDe = (e?: string) => (!e || /^(…|\.\.\.)|^\s*(empresa\s+)?confidencial\s*$|\(confidencial\)\s*$|^\s*(tu|mi|nombre de (la|tu))\s+empresa\s*$/i.test(e.trim()) ? "Empresa no indicada" : e.trim());
@@ -153,6 +157,7 @@ export function rowToVacante(r: VacanteRow): Vacante {
     aplicar: meta["aplicar"] || "",
     publicado: hace(r.created_at),
     creado: r.created_at,
+    verificada: r.verificada_at && r.verificada_at > r.created_at ? r.verificada_at : r.created_at,
     estado: r.estado,
     categorias: tags,
     destacada: !!r.destacada,
@@ -252,11 +257,14 @@ export async function fetchPublicadas(): Promise<Vacante[]> {
   if (!baseCaida()) {
     try {
       const desdeBase = await conLimite(fetchPublicadasBase(), 4000);
-      if (desdeBase.length > 0) return desdeBase;
+      if (desdeBase.length > 0) return sinCerradas(desdeBase);
     } catch { marcarCaida(); /* la base no respondió: seguimos con el respaldo */ }
   }
-  return fetchRespaldo();
+  return sinCerradas(await fetchRespaldo());
 }
+
+/** Fuera de las listas las que ya pasaron la fecha límite que la propia vacante indica (su página sigue abierta con «Ya cerró»). */
+const sinCerradas = (lista: Vacante[]) => { const fuera = lista.filter((j) => { const f = fechaLimite(j); return f !== null && f.getTime() < Date.now(); }); return fuera.length ? lista.filter((j) => !fuera.includes(j)) : lista; };
 
 async function fetchPublicadasBase(): Promise<Vacante[]> {
   // Primero la copia de la CDN (rápida, comprimida y no gasta la base). Si falla, directo a la base.

@@ -7,7 +7,8 @@ import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { JobCard } from "@/components/site/JobCard";
 import { CONCURSA_GUIA, CONCURSA_URL, colecciones } from "@/lib/colecciones";
-import { descripcionLanding, empresaIndexable, empresasActivas, filtrarLanding, landingsArea, landingsProvincia, resolverLanding, tituloLanding } from "@/lib/empleos";
+import { DatosLanding } from "@/components/site/DatosLanding";
+import { combosActivos, descripcionLanding, empresaIndexable, empresasActivas, filtrarLanding, landingsArea, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, tituloLanding, type Landing } from "@/lib/empleos";
 import { fetchPublicadas, SITIO } from "@/lib/vacantes";
 
 export const Route = createFileRoute("/empleos/$slug")({
@@ -16,7 +17,9 @@ export const Route = createFileRoute("/empleos/$slug")({
     const landing = resolverLanding(params.slug, jobs);
     if (!landing) throw notFound();
     const lista = filtrarLanding(landing, jobs);
-    return { landing, lista, empresas: empresasActivas(jobs).slice(0, 12) };
+    // Combinaciones con vacantes suficientes ligadas a esta página: puesto → provincias, provincia → puestos.
+    const relacionados = landing.tipo === "puesto" || landing.tipo === "area" || landing.tipo === "provincia" ? combosActivos(jobs, landing).slice(0, 16) : landing.tipo === "combo" ? combosActivos(jobs, landing.provincia).filter((c) => c.landing.slug !== landing.slug).slice(0, 10) : [];
+    return { landing, lista, relacionados, empresas: empresasActivas(jobs).slice(0, 12) };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Página no encontrada | Enlace Laboral" }, { name: "robots", content: "noindex" }] };
@@ -24,28 +27,39 @@ export const Route = createFileRoute("/empleos/$slug")({
     const title = `${tituloLanding(landing)}${lista.length ? ` (${lista.length})` : ""} | Enlace Laboral`;
     const desc = descripcionLanding(landing, lista.length);
     return {
-      meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...(lista.length === 0 || (landing.tipo === "empresa" && !empresaIndexable(landing.nombre, lista.length)) ? [{ name: "robots", content: "noindex, follow" }] : [])],
+      meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...(lista.length === 0 || (landing.tipo === "empresa" && !empresaIndexable(landing.nombre, lista.length)) || ((landing.tipo === "combo" || landing.tipo === "puesto") && lista.length < MIN_VACANTES_COMBO) ? [{ name: "robots", content: "noindex, follow" }] : [])],
       links: [{ rel: "canonical", href: `${SITIO}/empleos/${landing.slug}` }],
+      scripts: [{ type: "application/ld+json", children: ldLanding(landing, lista) }],
     };
   },
   component: Empleos,
 });
 
 function Empleos() {
-  const { landing, lista, empresas } = Route.useLoaderData();
+  const { landing, lista, empresas, relacionados } = Route.useLoaderData();
   const titulo = tituloLanding(landing);
-  const area = landing.tipo === "area" ? landing.nombre : "";
-  const provincia = landing.tipo === "provincia" && landing.nombre !== "Remoto desde RD" ? landing.nombre : "";
+  const area = landing.tipo === "area" ? landing.nombre : landing.tipo === "combo" && landing.base.tipo === "area" ? landing.base.nombre : "";
+  const provincia = landing.tipo === "provincia" && landing.nombre !== "Remoto desde RD" ? landing.nombre : landing.tipo === "combo" ? landing.provincia.nombre : "";
+  const tituloRelacionados = landing.tipo === "provincia" ? `Puestos con más vacantes en ${nombreCorto(landing.nombre)}` : landing.tipo === "combo" ? `Otros empleos en ${nombreCorto(landing.provincia.nombre)}` : "Por provincia";
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
       <div className="mx-auto max-w-7xl px-6 pb-20 pt-10">
-        <nav aria-label="Ruta" className="text-sm text-muted-foreground"><Link to="/" className="hover:text-primary">Inicio</Link> › <Link to="/vacantes" className="hover:text-primary">Vacantes</Link> › <span className="text-foreground">{titulo}</span></nav>
+        <nav aria-label="Ruta" className="text-sm text-muted-foreground"><Link to="/" className="hover:text-primary">Inicio</Link> › <Link to="/vacantes" className="hover:text-primary">Vacantes</Link> › {landing.tipo === "combo" && <><Link to="/empleos/$slug" params={{ slug: landing.base.slug }} className="hover:text-primary">{tituloLanding(landing.base)}</Link> › </>}<span className="text-foreground">{titulo}</span></nav>
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight md:text-4xl">{titulo}</h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">{descripcionLanding(landing, lista.length)}</p>
         {landing.tipo === "empresa" && (
           <Link to="/empresa/$id" params={{ id: landing.slug }} className="mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-sm font-bold text-[#1557c4] hover:border-[#1d6ff2]">Ver perfil de {landing.nombre}: opiniones y calificaciones →</Link>
+        )}
+        {landing.tipo !== "empresa" && <DatosLanding lista={lista} mostrarProvincias={landing.tipo !== "provincia" && landing.tipo !== "combo"} />}
+        {relacionados.length > 0 && (
+          <nav aria-label={tituloRelacionados} className="mt-5">
+            <p className="text-sm font-bold">{tituloRelacionados}</p>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {relacionados.map(({ landing: l, total }) => <li key={l.slug}><Link to="/empleos/$slug" params={{ slug: l.slug }} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-sm font-medium hover:border-primary hover:text-primary">{l.tipo === "combo" ? (landing.tipo === "provincia" || landing.tipo === "combo" ? l.base.nombre : nombreCorto(l.provincia.nombre)) : l.nombre}<span className="text-xs text-muted-foreground">{total}</span></Link></li>)}
+            </ul>
+          </nav>
         )}
         {landing.slug === "sector-publico" && <><AlertaEstado jobs={lista} /><ComoAplicarEstado /><AlertaEstadoFlotante /></>}
 
@@ -85,6 +99,12 @@ function Empleos() {
                 {landingsArea.map((l) => <li key={l.slug}><Link to="/empleos/$slug" params={{ slug: l.slug }} className={`inline-block rounded-full border px-3 py-1 text-sm font-medium hover:border-primary hover:text-primary ${l.slug === landing.slug ? "border-primary bg-secondary text-primary" : "border-border"}`}>{l.nombre}</Link></li>)}
               </ul>
             </nav>
+            <nav className="rounded-2xl border border-border bg-surface p-5" aria-label="Empleos por puesto">
+              <p className="font-bold">Por puesto</p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {landingsPuesto.map((l) => <li key={l.slug}><Link to="/empleos/$slug" params={{ slug: l.slug }} className={`inline-block rounded-full border px-3 py-1 text-sm font-medium hover:border-primary hover:text-primary ${l.slug === landing.slug ? "border-primary bg-secondary text-primary" : "border-border"}`}>{l.nombre}</Link></li>)}
+              </ul>
+            </nav>
             {empresas.length > 0 && (
               <nav className="rounded-2xl border border-border bg-surface p-5" aria-label="Empresas que están contratando">
                 <p className="font-bold">Empresas contratando</p>
@@ -100,6 +120,16 @@ function Empleos() {
       <Footer />
     </div>
   );
+}
+
+/** Migas de pan e ItemList para Google: ayuda a que muestre la ruta y entienda que es una lista de empleos. */
+function ldLanding(landing: Landing, lista: { id: string; titulo: string }[]): string {
+  const url = `${SITIO}/empleos/${landing.slug}`;
+  const migas = [{ n: "Inicio", u: SITIO }, { n: "Vacantes", u: `${SITIO}/vacantes` }, ...(landing.tipo === "combo" ? [{ n: tituloLanding(landing.base), u: `${SITIO}/empleos/${landing.base.slug}` }] : []), { n: tituloLanding(landing), u: url }];
+  return JSON.stringify([
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: migas.map((m, i) => ({ "@type": "ListItem", position: i + 1, name: m.n, item: m.u })) },
+    ...(lista.length ? [{ "@context": "https://schema.org", "@type": "ItemList", name: tituloLanding(landing), numberOfItems: lista.length, itemListElement: lista.slice(0, 20).map((j, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITIO}/vacantes/${j.id}`, name: j.titulo })) }] : []),
+  ]).replace(/</g, "\\u003c");
 }
 
 /** Guía corta para entrar al Estado: casi todas las plazas se concursan por el portal Concursa del MAP. */

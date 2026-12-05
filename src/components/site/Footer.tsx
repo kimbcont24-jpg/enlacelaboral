@@ -66,6 +66,7 @@ export function Footer() {
           <p className="text-sm font-bold text-white">Herramientas gratis</p>
           <ul className="mt-2 grid grid-cols-2 gap-x-6 gap-y-0.5 text-sm text-white/65 md:mt-3 md:block md:space-y-2">
             <li><Link to="/salarios" className="block py-1.5 hover:text-white md:inline md:py-0">Radar salarial: cuánto pagan los puestos</Link></li>
+            <li><Link to="/observatorio" className="block py-1.5 hover:text-white md:inline md:py-0">Observatorio Laboral: el empleo mes a mes</Link></li>
             <li><Link to="/herramientas/regalia-pascual" className="block py-1.5 hover:text-white md:inline md:py-0">Calculadora de regalía pascual</Link></li>
             <li><Link to="/herramientas/salario-neto" className="block py-1.5 hover:text-white md:inline md:py-0">Calculadora de salario neto</Link></li>
             <li><Link to="/herramientas/liquidacion" className="block py-1.5 hover:text-white md:inline md:py-0">Calculadora de liquidación</Link></li>

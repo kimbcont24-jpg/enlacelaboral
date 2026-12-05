@@ -20,7 +20,7 @@ import { Footer } from "@/components/site/Footer";
 import { enlaceAplicar, fetchVacante, jobPostingLd, SITIO, useVacantes, type Vacante } from "@/lib/vacantes";
 import { claridad } from "@/lib/claridad";
 import { slug } from "@/lib/empleos";
-import { diasRestantes, esNueva, nivelDe, venceTexto, yaVencio } from "@/lib/claridad";
+import { cierreDe, diasRestantes, esNueva, nivelDe, venceTexto, verificacion, yaVencio } from "@/lib/claridad";
 import { BotonGuardar, ChipLinkedIn, ClaridadPill } from "@/components/site/JobCard";
 import { VacanteTarjeta } from "@/components/site/VacanteTarjeta";
 import { senalesEmpresa, useEmpresaPublica } from "@/lib/empresa-publica";
@@ -87,6 +87,23 @@ function comoAplicar(job: Vacante): { Icono: typeof Mail; texto: string } {
   if (e.href.startsWith("mailto:")) return { Icono: Mail, texto: "Envías tu CV al correo de la empresa." };
   if (e.href.includes("wa.me")) return { Icono: MessageCircle, texto: "Le escribes a la empresa por WhatsApp. Te abrimos el chat." };
   return { Icono: Link2, texto: "Sigues el enlace de la empresa para aplicar en su propio sitio." };
+}
+
+/** Cuándo se comprobó que sigue abierta y de dónde sale la fecha de cierre: así nadie aplica a ciegas a una vacante vieja. */
+function Confianza({ job }: { job: Vacante }) {
+  const v = verificacion(job);
+  const c = cierreDe(job);
+  return (
+    <div className="-mt-8 flex flex-wrap gap-2 text-sm" aria-label="Estado de la vacante">
+      <span title={v.quien} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-bold ring-1 ${v.fresca ? "bg-success/10 text-success ring-success/25" : "bg-[#fff8e1] text-[#6b4a00] ring-[#9a6b00]/25"}`}>
+        <BadgeCheck className="size-4" aria-hidden="true" /> {v.texto}
+      </span>
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 font-semibold text-muted-foreground ring-1 ring-border">
+        <CalendarClock className="size-4" aria-hidden="true" /> {c.deLaEmpresa ? "Fecha límite indicada por la empresa" : "La empresa no indicó fecha límite"}
+      </span>
+      {!v.fresca && <span className="w-full text-xs text-muted-foreground">Hace más de una semana que no se comprueba. Antes de ir en persona, confirma con la empresa que sigue abierta.</span>}
+    </div>
+  );
 }
 
 function Dato({ Icono, etiqueta, valor, alerta = false }: { Icono: typeof Mail; etiqueta: string; valor: string; alerta?: boolean }) {
@@ -309,8 +326,9 @@ function Detalle() {
             <Dato Icono={Layers} etiqueta="Área" valor={job.area} />
             <Dato Icono={TrendingUp} etiqueta="Nivel" valor={nivelDe(job)} />
             <Dato Icono={CalendarDays} etiqueta="Publicada" valor={fecha} />
-            <Dato Icono={CalendarClock} etiqueta="Vigencia" valor={venceTexto(job)} alerta={urgente} />
+            <Dato Icono={CalendarClock} etiqueta="Cierre" valor={venceTexto(job)} alerta={urgente} />
           </dl>
+          {!cerrada && <Confianza job={job} />}
 
           {(cuerpo.length > 0 || p.lista.length > 0 || p.notas.length > 0) && (
             <Seccion etiqueta="sec-sobre">

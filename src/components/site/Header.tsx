@@ -26,6 +26,7 @@ const nav = [
   { to: "/empleo-para-todos", label: "Empleo para todos", grupo: "Busca" },
   { to: "/empresas-claras", label: "Empresas que publican claro", grupo: "Busca" },
   { to: "/salarios", label: "Salarios", grupo: "Calcula" },
+  { to: "/observatorio", label: "Observatorio", grupo: "Calcula" },
   { to: "/herramientas", label: "Calculadoras y herramientas", grupo: "Calcula" },
   { to: "/recursos", label: "Consejos", grupo: "Aprende" },
   { to: "/blog", label: "Blog", grupo: "Aprende" },

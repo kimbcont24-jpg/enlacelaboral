@@ -5,7 +5,7 @@ import { BadgeCheck, Bookmark, Briefcase, Clock, MapPin, Monitor } from "lucide-
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { AdminAcciones } from "@/components/site/AdminAcciones";
 import { useApply } from "@/components/site/apply-context";
-import { claridad, diasRestantes, esNueva, nivelDe, venceTexto } from "@/lib/claridad";
+import { claridad, diasRestantes, esNueva, nivelDe, venceTexto, verificacion } from "@/lib/claridad";
 import { useGuardados } from "@/lib/guardados";
 import { viaAplicar } from "@/lib/mensajes";
 import { usePostulaciones } from "@/lib/postulaciones";
@@ -64,6 +64,13 @@ export function BotonGuardar({ id, grande = false }: { id: string; grande?: bool
   );
 }
 
+/** «Verificada hace 2 días»: solo si se comprobó en la última semana (en la ficha se ve siempre, con su detalle). */
+function Verificada({ job }: { job: Vacante }) {
+  const v = verificacion(job);
+  if (!v.fresca) return null;
+  return <span title={v.quien} className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-1 text-xs font-bold text-success"><BadgeCheck className="size-3.5" aria-hidden="true" />{v.corto}</span>;
+}
+
 export function JobCard({ job }: { job: Vacante }) {
   const aplicar = useApply();
   const nueva = esNueva(job);
@@ -112,6 +119,7 @@ export function JobCard({ job }: { job: Vacante }) {
       {resumen && <p className="mt-3 line-clamp-2 text-[15px] leading-relaxed text-muted-foreground">{resumen}</p>}
 
       <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
+        <Verificada job={job} />
         <ClaridadPill job={job} />
         <InclusionPills categorias={job.categorias} />
         <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-primary">{nivelDe(job)}</span>

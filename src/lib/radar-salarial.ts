@@ -183,7 +183,7 @@ export function porArea(obs: Observacion[]): FilaArea[] {
 
 // ---------- Datos ----------
 
-type Fila = { id: string; titulo: string; area: string; provincia: string; tipo: string; experiencia: string; salario_min: number; salario_max: number | null; created_at: string; descripcion?: string | null };
+export type Fila = { id: string; titulo: string; area: string; provincia: string; tipo: string; experiencia: string; salario_min: number; salario_max: number | null; created_at: string; descripcion?: string | null };
 
 const NUM = String.raw`(\d{1,3}(?:[,.]\d{3})+|\d{4,6})(?:\.\d{2})?`;
 const RE_TEXTO = new RegExp(String.raw`(?:salario|sueldo|pago|paga|ofrecemos)[^\n\d]{0,45}?(?:RD\$|DOP|\$)?\s*` + NUM + String.raw`(?:\s*(?:-|–|a|hasta|y)\s*(?:RD\$|\$)?\s*` + NUM + ")?", "i");

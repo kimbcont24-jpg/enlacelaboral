@@ -8,7 +8,8 @@ import { VAPID_PUBLICA } from "@/lib/vapid";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { enviarCodigo } from "./lib/enviar-codigo.server";
 import { renderErrorPage } from "./lib/error-page";
-import { empresaIndexable, landingsArea, landingsColeccion, landingsProvincia, slug } from "./lib/empleos";
+import { combosActivos, empresaIndexable, filtrarLanding, landingsArea, landingsColeccion, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, slug } from "./lib/empleos";
+import { calcularObservatorio, esMesValido, mesActual, mesesObservatorio, rangoMes, type FilaObs } from "./lib/observatorio";
 import { imagenArticulo, imagenPortadaIG, imagenVacante, imagenVacanteIG } from "./lib/og";
 import { categoria, minutosLectura } from "./lib/blog";
 import { empresaDe, leerMeta, SELECT as SELECT_VACANTES, SITIO, type VacanteRow } from "./lib/vacantes";
@@ -66,11 +67,11 @@ async function sitemap(): Promise<Response> {
   const origen = SITIO;
   const hoy = new Date().toISOString().slice(0, 10);
   const desde = new Date(Date.now() - 30 * 864e5).toISOString();
-  let filas: { id: string; created_at: string; etiquetas: string[] | null; provincia: string | null; area: string | null }[] = [];
+  let filas: { id: string; created_at: string; etiquetas: string[] | null; provincia: string | null; area: string | null; titulo: string | null }[] = [];
   try {
     // Supabase entrega máximo 1000 filas por pedido: se piden por lotes hasta tenerlas todas.
     for (let d = 0; d < 50_000; d += 1000) {
-      const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=id,created_at,etiquetas,provincia,area&estado=eq.publicada&created_at=gte.${encodeURIComponent(desde)}&order=created_at.desc,id.asc&offset=${d}&limit=1000`, { headers: { apikey: SB_KEY } });
+      const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=id,created_at,etiquetas,provincia,area,titulo&estado=eq.publicada&created_at=gte.${encodeURIComponent(desde)}&order=created_at.desc,id.asc&offset=${d}&limit=1000`, { headers: { apikey: SB_KEY } });
       if (!r.ok) break;
       const lote = (await r.json()) as typeof filas;
       filas.push(...lote);
@@ -100,7 +101,13 @@ async function sitemap(): Promise<Response> {
   const provConVacantes = new Set(filas.map((f) => f.provincia)); const areaConVacantes = new Set(filas.map((f) => f.area));
   const conVacantes = (l: { tipo: string; nombre: string }) => filas.length === 0 || (l.tipo === "provincia" ? l.nombre === "Remoto desde RD" || provConVacantes.has(l.nombre) : areaConVacantes.has(l.nombre));
   const landings = [...landingsColeccion.map((l) => l.slug), ...[...landingsProvincia, ...landingsArea].filter(conVacantes).map((l) => l.slug), ...empresas].filter(Boolean).map((s) => `<url><loc>${origen}/empleos/${s}</loc><lastmod>${hoy}</lastmod><changefreq>daily</changefreq></url>`);
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...fijas, ...blog, ...landings, ...vacantes].join("")}</urlset>`;
+  // Puestos (/empleos/chofer) y combinaciones (/empleos/chofer-en-santiago): solo con 3 vacantes o más.
+  const comoVacantes = filas.map((f) => ({ titulo: f.titulo ?? "", provincia: f.provincia ?? "", area: f.area ?? "", modalidad: "" })) as unknown as Parameters<typeof combosActivos>[0];
+  const puestos = landingsPuesto.filter((l) => filtrarLanding(l, comoVacantes).length >= MIN_VACANTES_COMBO).map((l) => l.slug);
+  const combos = combosActivos(comoVacantes).map((c) => c.landing.slug);
+  const masLandings = [...puestos, ...combos].map((s) => `<url><loc>${origen}/empleos/${s}</loc><lastmod>${hoy}</lastmod><changefreq>daily</changefreq></url>`);
+  const observatorio = [`<url><loc>${origen}/observatorio</loc><lastmod>${hoy}</lastmod><changefreq>weekly</changefreq></url>`, ...mesesObservatorio().map((m) => `<url><loc>${origen}/observatorio/${m}</loc><changefreq>monthly</changefreq></url>`)];
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...fijas, ...observatorio, ...blog, ...landings, ...masLandings, ...vacantes].join("")}</urlset>`;
   return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600", "vercel-cdn-cache-control": "public, s-maxage=3600, stale-while-revalidate=86400" } });
 }
 
@@ -382,6 +389,54 @@ async function avisosCandidato(request: Request, url: URL): Promise<Response> {
 }
 
 /**
+ * /api/observatorio?mes=AAAA-MM → los números del Observatorio Laboral de ese mes (4 dic 2026).
+ * Se calcula con las vacantes publicadas en el mes (abiertas o ya cerradas) y se guarda en la CDN:
+ * 6 horas el mes en curso y 30 días los meses cerrados. Así la base y Vercel casi no trabajan.
+ */
+async function observatorioApi(url: URL): Promise<Response> {
+  const mes = url.searchParams.get("mes") ?? mesActual();
+  if (!esMesValido(mes)) return new Response(JSON.stringify({ error: "mes" }), { status: 404, headers: { "content-type": "application/json" } });
+  const filasMes = async (m: string, conTexto: boolean): Promise<FilaObs[]> => {
+    const { desde, hasta } = rangoMes(m);
+    const filtro = `estado=in.(publicada,cerrada)&created_at=gte.${encodeURIComponent(desde)}&created_at=lt.${encodeURIComponent(hasta)}`;
+    const todas: FilaObs[] = [];
+    for (let d = 0; d < 20_000; d += 1000) {
+      const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=id,titulo,area,provincia,tipo,experiencia,modalidad,salario_min,salario_max,created_at,etiquetas&${filtro}&order=id&offset=${d}&limit=1000`, { headers: { apikey: SB_KEY } });
+      if (!r.ok) throw new Error(`base ${r.status}`);
+      const lote = (await r.json()) as FilaObs[];
+      todas.push(...lote);
+      if (lote.length < 1000) break;
+    }
+    if (conTexto) {
+      // La descripción solo de las que no traen el salario en su campo pero lo mencionan en el texto (como el radar salarial).
+      const desc = new Map<string, string>();
+      for (let d = 0; d < 20_000; d += 1000) {
+        const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=id,descripcion&${filtro}&or=(salario_min.is.null,salario_min.eq.0)&descripcion=ilike.*${encodeURIComponent("RD$")}*&order=id&offset=${d}&limit=1000`, { headers: { apikey: SB_KEY } });
+        if (!r.ok) break;
+        const lote = (await r.json()) as { id: string; descripcion: string }[];
+        for (const x of lote) desc.set(x.id, x.descripcion);
+        if (lote.length < 1000) break;
+      }
+      for (const f of todas) f.descripcion = desc.get(f.id) ?? null;
+    }
+    return todas;
+  };
+  try {
+    const meses = mesesObservatorio();
+    const previo = meses[meses.indexOf(mes) + 1];
+    const filas = await filasMes(mes, true);
+    let anterior = null;
+    if (previo) { const a = calcularObservatorio(previo, await filasMes(previo, true), null); anterior = { mes: previo, total: a.total, pctSalario: a.pctSalario }; }
+    const datos = calcularObservatorio(mes, filas, anterior);
+    const seg = datos.enCurso ? 21_600 : 2_592_000;
+    return new Response(JSON.stringify(datos), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=600", "vercel-cdn-cache-control": `public, s-maxage=${seg}, stale-while-revalidate=86400` } });
+  } catch (e) {
+    console.error("observatorio", e);
+    return new Response(JSON.stringify({ error: "base" }), { status: 503, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  }
+}
+
+/**
  * /api/vacantes-lista → la lista de vacantes abiertas (últimos 30 días), guardada 5 min en la CDN de Vercel.
  * Antes cada visita pedía ~3 MB a la base (y eso gasta créditos de Lovable Cloud); ahora la base contesta
  * una vez cada 5 minutos y la CDN entrega la copia comprimida a todos.
@@ -656,6 +711,7 @@ export default {
       return new Response("No encontrado", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store, max-age=0", "cdn-cache-control": "no-store", "vercel-cdn-cache-control": "no-store" } });
     }
     if (url.pathname === "/api/vacantes-lista") return vacantesLista();
+    if (url.pathname === "/api/observatorio") return observatorioApi(url);
     if (url.pathname === "/api/telegram") return telegram();
     if (url.pathname === "/api/gracias-empresas" || url.pathname === "/api/gracias-empresas/ejemplo") return graciasEmpresas(request, url);
     if (url.pathname === "/api/alertas-envio") return alertasEnvio(request, url);

@@ -37,6 +37,7 @@ import { AvisoExclusion } from "@/components/site/AvisoExclusion";
 import { EVENTO_PUBLICADA, avisarPublicada, filaDesde, miEmpresa } from "@/lib/publicar";
 import { aCsvUrl, tablaAVacantes } from "@/lib/csv";
 import { CANAL_WHATSAPP, SELECT, enlacePieza, rowToVacante, textoWhatsApp, type Vacante, type VacanteRow } from "@/lib/vacantes";
+import { venceTexto, verificacion } from "@/lib/claridad";
 
 export const Route = createFileRoute("/admin")({
   validateSearch: (s: Record<string, unknown>): { editar?: string } => ({ editar: typeof s["editar"] === "string" ? (s["editar"] as string) : undefined }),
@@ -814,6 +815,7 @@ function MisVacantes({ onEditar }: { onEditar: (v: Vacante) => void }) {
           <button type="button" disabled={trabajando} onClick={() => void enGrupo("pausadas", { estado: "pausada" }, "¿Pausar {n} vacantes? Dejan de verse en la página.")} className={accion}><Pause className="size-4" /> Pausar</button>
           <button type="button" disabled={trabajando} onClick={() => void enGrupo("publicadas", { estado: "publicada" })} className={accion}><Play className="size-4" /> Publicar</button>
           <button type="button" disabled={trabajando} onClick={() => void enGrupo("renovadas por 30 días más", { created_at: new Date().toISOString(), estado: "publicada" }, "¿Renovar {n} vacantes? Quedan como nuevas por 30 días.")} className={accion}><RefreshCw className="size-4" /> Renovar 30 días</button>
+          <button type="button" disabled={trabajando} onClick={() => void enGrupo("verificadas hoy (siguen abiertas)", { verificada_at: new Date().toISOString() })} className={`${accion} hover:border-success hover:text-success`} title="Comprobaste que siguen abiertas: dicen «Verificada hoy» sin renovarlas ni moverlas de lugar."><BadgeCheck className="size-4" /> Siguen abiertas</button>
           <button type="button" disabled={trabajando} onClick={() => void enGrupo("destacadas", { destacada: true })} className={accion}><Star className="size-4" /> Destacar</button>
           <button type="button" disabled={trabajando} onClick={() => void enGrupo("sin destacar", { destacada: false })} className={accion}>Quitar destacado</button>
           <button type="button" disabled={trabajando} onClick={() => void enGrupo("borradas", "borrar", "¿Borrar {n} vacantes? No se puede deshacer.")} className={`${accion} hover:border-destructive hover:text-destructive`}><Trash2 className="size-4" /> Borrar</button>
@@ -824,7 +826,7 @@ function MisVacantes({ onEditar }: { onEditar: (v: Vacante) => void }) {
       {lista.map((v) => (
         <div key={v.id} className={`rounded-2xl border bg-surface p-4 ${sel.includes(v.id) ? "border-primary" : "border-border"}`}>
           <p className="font-bold"><input type="checkbox" className="mr-2 size-4 align-middle" aria-label={`Elegir ${v.titulo}`} checked={sel.includes(v.id)} onChange={() => setSel((x) => (x.includes(v.id) ? x.filter((i) => i !== v.id) : [...x, v.id]))} />{v.titulo} {v.estado === "revision" ? <span className="ml-1 rounded-full bg-cta px-2 py-0.5 text-[10px] font-bold uppercase text-cta-foreground">Por aprobar (empresa)</span> : v.estado !== "publicada" && <span className="ml-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase text-muted-foreground">{v.estado === "cerrada" ? "Cerrada" : "Pausada"}</span>}{v.destacada && <span className="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">Destacada</span>}</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">{v.empresa} · {v.provincia} · {v.salario} · {v.publicado} · Fuente: {v.fuente}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{v.empresa} · {v.provincia} · {v.salario} · {v.publicado} · Fuente: {v.fuente} · <span className={verificacion(v).fresca ? "text-success" : "font-semibold text-[#9a6b00]"}>{verificacion(v).corto}</span> · {venceTexto(v)}</p>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
             <button type="button" onClick={() => onEditar(v)} className={`${accion} border-primary text-primary`}><Pencil className="size-4" /> Editar</button>
             <button type="button" onClick={() => void alternar(v)} className={accion}>{v.estado === "publicada" ? <><Pause className="size-4" /> Pausar</> : <><Play className="size-4" /> {v.estado === "revision" ? "Aprobar" : "Publicar"}</>}</button>
