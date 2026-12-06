@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { COMPROMISOS } from "@/lib/inclusion";
-import { RefreshCw, ExternalLink, Eye, ImageIcon, ImageUp, Inbox, Instagram, Share2, Star, Loader2, Pause, Pencil, Play, Save, Send, Trash2, Wand2, X, Settings, ToggleRight, Type, Palette, UserCog, History, Download, LayoutDashboard, Briefcase, SquarePen, ListChecks, FileSpreadsheet, ShieldAlert, Users, FileText, MessageSquareQuote, Building2, BadgeCheck, Sparkles, Mail, Megaphone, Rocket, Clapperboard, Newspaper } from "lucide-react";
+import { RefreshCw, ExternalLink, Eye, ImageIcon, ImageUp, Inbox, Instagram, Share2, Star, Loader2, Pause, Pencil, Play, Save, Send, Trash2, Wand2, X, Settings, ToggleRight, Type, Palette, UserCog, History, Download, LayoutDashboard, Briefcase, SquarePen, ListChecks, FileSpreadsheet, ShieldAlert, Users, FileText, MessageSquareQuote, Building2, BadgeCheck, Sparkles, Mail, Megaphone, Rocket, Clapperboard, Newspaper, PartyPopper } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -19,6 +19,7 @@ import { Empresas } from "@/components/admin/Empresas";
 import { CLAVE_MARCA_VISTO, MarcaEmpleadora } from "@/components/admin/MarcaEmpleadora";
 import { CrmEmpresas } from "@/components/admin/CrmEmpresas";
 import { Aliadas } from "@/components/admin/Aliadas";
+import { Contrataciones, contarContratacionesNuevas } from "@/components/admin/Contrataciones";
 import { FlyerVacante } from "@/components/admin/FlyerVacante";
 import { EspaciosMarcas } from "@/components/admin/EspaciosMarcas";
 import { Inicio } from "@/components/admin/Inicio";
@@ -66,6 +67,7 @@ function Admin() {
   const [pedidosEmp, setPedidosEmp] = useState(0);
   const [opinionesPend, setOpinionesPend] = useState(0);
   const [marcaNueva, setMarcaNueva] = useState(0);
+  const [contratNuevas, setContratNuevas] = useState(0);
   const [, setAplicacionesTot] = useState(0);
   const [buscar, setBuscar] = useState(false);
   const [avisos, setAvisos] = useState(false);
@@ -90,13 +92,16 @@ function Admin() {
       mk = ((ms ?? []) as unknown as { actualizada_at: string; propia: boolean; puntaje: number }[]).filter((x) => !x.propia && x.puntaje > 0 && x.actualizada_at > visto).length;
     } catch { /* sin rastreo */ }
     setMarcaNueva(mk);
-    const ahora = { borradores: count ?? 0, reportes: rep ?? 0, revision: rev ?? 0, pedidos: pe ?? 0, aplicaciones: apl ?? 0, opiniones: op, marca: mk };
+    let ct = 0;
+    try { ct = await contarContratacionesNuevas(); } catch { /* sin registro */ }
+    setContratNuevas(ct);
+    const ahora = { borradores: count ?? 0, reportes: rep ?? 0, revision: rev ?? 0, pedidos: pe ?? 0, aplicaciones: apl ?? 0, opiniones: op, marca: mk, contrataciones: ct };
     setPedidosEmp(ahora.pedidos); setOpinionesPend(op); setPendientes(ahora.borradores); setReportesNuevos(ahora.reportes); setPorAprobar(ahora.revision); setAplicacionesTot(ahora.aplicaciones);
     // Avisos en este dispositivo: solo cuando algo sube desde la última revisión
     const ant = previo.current;
     previo.current = ahora;
     if (!ant) return;
-    const textos: Record<keyof typeof ahora, [string, string]> = { aplicaciones: ["aplicación nueva", "aplicaciones nuevas"], reportes: ["reporte de vacante", "reportes de vacantes"], borradores: ["borrador por revisar", "borradores por revisar"], pedidos: ["pedido de empresa", "pedidos de empresas"], revision: ["vacante por aprobar", "vacantes por aprobar"], opiniones: ["opinión por moderar", "opiniones por moderar"], marca: ["empresa mejoró su marca empleadora", "empresas mejoraron su marca empleadora"] };
+    const textos: Record<keyof typeof ahora, [string, string]> = { aplicaciones: ["aplicación nueva", "aplicaciones nuevas"], reportes: ["reporte de vacante", "reportes de vacantes"], borradores: ["borrador por revisar", "borradores por revisar"], pedidos: ["pedido de empresa", "pedidos de empresas"], revision: ["vacante por aprobar", "vacantes por aprobar"], opiniones: ["opinión por moderar", "opiniones por moderar"], marca: ["empresa mejoró su marca empleadora", "empresas mejoraron su marca empleadora"], contrataciones: ["persona consiguió empleo", "personas consiguieron empleo"] };
     const nuevos = (Object.keys(ahora) as (keyof typeof ahora)[]).filter((k) => ahora[k] > ant[k]).map((k) => { const n = ahora[k] - ant[k]; return `${n} ${textos[k][n === 1 ? 0 : 1]}`; });
     if (!nuevos.length) return;
     toast.info(`Enlace Laboral: ${nuevos.join(" · ")}`);
@@ -113,7 +118,7 @@ function Admin() {
     return () => clearInterval(t);
   }, [estado, contar]);
 
-  const totalAvisos = pendientes + reportesNuevos + porAprobar + pedidosEmp + opinionesPend + marcaNueva;
+  const totalAvisos = pendientes + reportesNuevos + porAprobar + pedidosEmp + opinionesPend + marcaNueva + contratNuevas;
   useEffect(() => {
     document.title = `${totalAvisos ? `(${totalAvisos}) ` : ""}Administración | Enlace Laboral`;
   }, [totalAvisos]);
@@ -197,9 +202,10 @@ function Admin() {
       ],
     },
     {
-      id: "candidatos", label: "Candidatos", icono: Users, aviso: opinionesPend,
+      id: "candidatos", label: "Candidatos", icono: Users, aviso: opinionesPend + contratNuevas,
       items: [
         { id: "aplicaciones", label: "Aplicaciones", desc: "Quién aplicó y el reenvío a empresas", icono: Send, pistas: "candidatos postulaciones reenvio" },
+        { id: "contrataciones", label: "Contrataciones", desc: "Quién consiguió empleo por Enlace", icono: PartyPopper, aviso: contratNuevas, pistas: "contratados consiguio empleo trabajo exito historias testimonios colocaciones resultados impacto" },
         { id: "pedidos", label: "Pedidos de CV", desc: "Servicios que pidieron los candidatos", icono: FileText, pistas: "impulso cobros" },
         { id: "opiniones", label: "Opiniones", desc: "Reseñas de empresas por moderar", icono: MessageSquareQuote, aviso: opinionesPend, pistas: "reseñas moderar" },
       ],
@@ -234,6 +240,7 @@ function Admin() {
     ["Pedidos de empresas", pedidosEmp, "empresas"],
     ["Opiniones por moderar", opinionesPend, "opiniones"],
     ["Empresas que mejoraron su marca", marcaNueva, "marcaemp"],
+    ["Personas que consiguieron empleo", contratNuevas, "contrataciones"],
   ] as [string, number, Tab][]).filter(([, n]) => n > 0).map(([texto, n, ir]) => ({ texto, n, ir }));
 
   const comandos: Comando[] = [
@@ -276,6 +283,7 @@ function Admin() {
             {tab === "masiva" && <CargaMasiva />}
             {tab === "vacantes" && <MisVacantes onEditar={(v) => { setEditar(v); setTab("publicar"); window.scrollTo({ top: 0, behavior: "smooth" }); }} />}
             {tab === "aplicaciones" && <Aplicaciones />}
+            {tab === "contrataciones" && <Contrataciones onVisto={() => setContratNuevas(0)} />}
             {tab === "pedidos" && <Pedidos />}
             {tab === "reportes" && <Reportes onCambio={() => void contar()} />}
             {tab === "empresas" && <Empresas />}

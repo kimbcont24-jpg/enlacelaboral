@@ -27,6 +27,10 @@ export type Postulacion = {
   nota?: string;
   /** Cuándo cambió de estado por última vez. */
   cambio?: string;
+  /** Cuándo respondió «¿Cómo te fue?» por última vez. */
+  preguntado?: string;
+  /** Cuándo nos contó que la contrataron en esta vacante. */
+  contratado?: string;
 };
 
 const CLAVE = "enlace-postulaciones";
@@ -47,6 +51,20 @@ function guardar(l: Postulacion[]) {
 
 export const diasDesde = (fecha: string) => Math.max(0, Math.floor((Date.now() - new Date(fecha).getTime()) / 864e5));
 
+/** Días que esperamos antes de preguntar «¿Cómo te fue?». */
+export const DIAS_PREGUNTA = 7;
+/** Toca preguntar: a los 7 días una vez y, si sigue sin noticias, otra vez al mes. */
+export function tocaPreguntar(p: Postulacion): boolean {
+  if (p.contratado || p.estado !== "aplique") return false;
+  const d = diasDesde(p.fecha);
+  if (d < DIAS_PREGUNTA) return false;
+  return !p.preguntado || (d >= 30 && diasDesde(p.preguntado) >= 21);
+}
+/** La aplicación más reciente que espera respuesta a «¿Cómo te fue?» (para el aviso suave del sitio). */
+export function pendienteDePregunta(): Postulacion | null {
+  return leer().filter(tocaPreguntar).sort((a, b) => b.fecha.localeCompare(a.fecha))[0] ?? null;
+}
+
 export function usePostulaciones() {
   const [lista, setLista] = useState<Postulacion[]>([]);
   useEffect(() => {
@@ -62,7 +80,7 @@ export function usePostulaciones() {
     guardar([{ id: job.id, titulo: job.titulo, empresa: job.empresa, provincia: job.provincia, via, aplicar: job.aplicar, fecha: new Date().toISOString(), estado: "aplique" }, ...actual]);
   }, []);
   const cambiar = useCallback((id: string, estado: EstadoPost) => guardar(leer().map((p) => (p.id === id ? { ...p, estado, cambio: new Date().toISOString() } : p))), []);
-  const editar = useCallback((id: string, cambios: Partial<Pick<Postulacion, "entrevista" | "nota">>) => guardar(leer().map((p) => (p.id === id ? { ...p, ...cambios } : p))), []);
+  const editar = useCallback((id: string, cambios: Partial<Pick<Postulacion, "entrevista" | "nota" | "preguntado" | "contratado">>) => guardar(leer().map((p) => (p.id === id ? { ...p, ...cambios } : p))), []);
   const quitar = useCallback((id: string) => guardar(leer().filter((p) => p.id !== id)), []);
   return { lista, yaAplico: (id: string) => lista.some((p) => p.id === id), registrar, cambiar, editar, quitar };
 }

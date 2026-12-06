@@ -1,6 +1,6 @@
 import { PromoInsignias } from "@/components/insignias/Promo";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Bookmark, CalendarClock, CalendarPlus, Copy, Loader2, MessageCircle, Sparkles, StickyNote, Trash2 } from "lucide-react";
+import { Bookmark, CalendarClock, CalendarPlus, Copy, Loader2, MessageCircle, PartyPopper, Sparkles, StickyNote, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -16,10 +16,12 @@ import { EVENTO_CV_REMOTO, leerCV, progresoCV, type CV } from "@/lib/cv";
 import { useNube } from "@/lib/nube";
 import { useGuardados } from "@/lib/guardados";
 import { mensajeSeguimiento } from "@/lib/mensajes";
-import { ESTADOS, diasDesde, usePostulaciones, type EstadoPost, type Postulacion } from "@/lib/postulaciones";
+import { ESTADOS, diasDesde, tocaPreguntar, usePostulaciones, type EstadoPost, type Postulacion } from "@/lib/postulaciones";
 import { recomendar } from "@/lib/recomendar";
 import { enlaceAplicar, useVacantes } from "@/lib/vacantes";
 import { supabase } from "@/integrations/supabase/client";
+import { ConseguiEmpleoDialog } from "@/components/site/ConseguiEmpleo";
+import { guardarResultado } from "@/lib/contrataciones";
 
 /** Lo que la empresa hizo con cada aplicación (solo vacantes que la empresa maneja en su panel). */
 type EstadoEmpresa = { vacante_id: string; titulo: string; empresa: string; gestionada: boolean; enviada_empresa: boolean; creada: string; etapa: string; etapa_at: string | null; entrevista_at: string | null; entrevista_lugar: string | null };
@@ -223,6 +225,7 @@ function Aplicaciones({ posts, nombre, estados }: { posts: Postulacion[]; nombre
         })}
       </div>
       <ul className="space-y-3">{lista.map((p) => <Aplicacion key={p.id} p={p} nombre={nombre} empresa={estados.get(p.id)} />)}</ul>
+      <p className="mt-6 rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">¿Conseguiste empleo en otra vacante que no está en esta lista? <Link to="/consegui-empleo" className="font-bold text-[#1557c4] underline">Cuéntanos aquí</Link>.</p>
     </>
   );
 }
@@ -240,6 +243,15 @@ function Aplicacion({ p, nombre, empresa }: { p: Postulacion; nombre: string; em
   const msg = mensajeSeguimiento(p, nombre);
   const seguir = e?.href.startsWith("https://wa.me/") ? `${e.href}?text=${encodeURIComponent(msg)}` : e?.href.startsWith("mailto:") ? `${e.href}?subject=${encodeURIComponent(`Seguimiento: ${p.titulo}`)}&body=${encodeURIComponent(msg)}` : null;
   const sinRespuesta = p.estado === "aplique" && d >= 5 && !(empresa?.gestionada && empresa.etapa !== "nuevo");
+  const [celebrar, setCelebrar] = useState(false);
+  // A los 7 días preguntamos una vez; si sigue sin noticias, otra vez al mes.
+  const preguntar = tocaPreguntar(p);
+  const responder = (r: "sin_respuesta" | "entrevista") => {
+    editar(p.id, { preguntado: new Date().toISOString() });
+    if (r === "entrevista") cambiar(p.id, "entrevista");
+    void guardarResultado(p.id, r, d);
+    toast.success(r === "entrevista" ? "¡Bien! La movimos a Entrevista." : "Gracias por contarnos. Sigue aplicando: abajo tienes un mensaje de seguimiento.");
+  };
 
   return (
     <li className="rounded-2xl border border-border bg-surface p-4 sm:p-5" style={{ boxShadow: `inset 4px 0 0 ${estado.color}` }}>
@@ -252,6 +264,21 @@ function Aplicacion({ p, nombre, empresa }: { p: Postulacion; nombre: string; em
       </div>
 
       {empresa && <EstadoDeLaEmpresa e={empresa} p={p} />}
+
+      {p.contratado && <p className="mt-3 flex items-center gap-2 rounded-xl bg-success/[0.1] px-3 py-2.5 text-sm font-bold text-success"><PartyPopper className="size-4" aria-hidden="true" /> Conseguiste este empleo. ¡Felicidades!</p>}
+
+      {preguntar && (
+        <div className="mt-3 rounded-xl border border-[#ffd84d] bg-[#ffd84d]/20 p-3">
+          <p className="text-sm font-extrabold">¿Cómo te fue con esta aplicación?</p>
+          <p className="text-xs text-muted-foreground">Un toque. Tu respuesta es anónima y nos ayuda a saber qué empresas sí responden.</p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            <button type="button" onClick={() => responder("sin_respuesta")} className="rounded-lg border border-border bg-surface px-3 py-2 text-sm font-bold">No me han llamado</button>
+            <button type="button" onClick={() => responder("entrevista")} className="rounded-lg border border-border bg-surface px-3 py-2 text-sm font-bold text-[#8a5200]">Me entrevistaron</button>
+            <button type="button" onClick={() => setCelebrar(true)} className="rounded-lg bg-success px-3 py-2 text-sm font-bold text-white">¡Me contrataron!</button>
+          </div>
+        </div>
+      )}
+      {celebrar && <ConseguiEmpleoDialog vacante={{ id: p.id, titulo: p.titulo, empresa: p.empresa, aplicoAt: p.fecha }} momento="seguimiento" onCerrar={() => setCelebrar(false)} onListo={() => { const ahora = new Date().toISOString(); editar(p.id, { preguntado: ahora, contratado: ahora }); if (p.estado !== "oferta") cambiar(p.id, "oferta"); }} />}
 
       <div><div role="group" aria-label="Cómo va" className="mt-3 inline-flex flex-wrap gap-1 rounded-xl bg-background p-1">
         {ESTADOS.map((s) => (
@@ -269,6 +296,12 @@ function Aplicacion({ p, nombre, empresa }: { p: Postulacion; nombre: string; em
         </div>
       )}
       {p.estado === "oferta" && <p className="mt-3 rounded-xl bg-success/[0.08] p-3 text-sm text-success"><b>¡Felicidades!</b> Antes de aceptar, confirma el salario, el horario y que te inscriban en la TSS. <Link to="/herramientas/salario-neto" className="font-bold underline">Calcula cuánto te llega</Link>.</p>}
+      {p.estado === "oferta" && !p.contratado && (
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+          <span className="font-semibold">¿Ya aceptaste y es tu nuevo empleo?</span>
+          <button type="button" onClick={() => setCelebrar(true)} className="rounded-lg bg-success px-3 py-1.5 text-xs font-bold text-white">Sí, me contrataron</button>
+        </div>
+      )}
 
       {sinRespuesta && (
         <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-[#1d6ff2]/[0.07] px-3 py-2.5 text-sm">

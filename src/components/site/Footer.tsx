@@ -53,6 +53,7 @@ export function Footer() {
             <li><Link to="/vacantes" search={{ experiencia: "Sin experiencia" }} className="block py-1.5 hover:text-white md:inline md:py-0">Primer empleo</Link></li>
             <li><Link to="/vacantes" search={{ modalidad: "Remoto" }} className="block py-1.5 hover:text-white md:inline md:py-0">Trabajo desde casa</Link></li>
             <li><Link to="/guardadas" className="block py-1.5 hover:text-white md:inline md:py-0">Mi búsqueda</Link></li>
+            <li><Link to="/consegui-empleo" className="block py-1.5 font-semibold text-[#ffd84d] hover:text-white md:inline md:py-0">¿Conseguiste empleo? Cuéntanos</Link></li>
             <li><Link to="/empleo-para-todos" className="block py-1.5 hover:text-white md:inline md:py-0">Empleo para todas las personas</Link></li>
             <li><Link to="/jornadas" className="block py-1.5 hover:text-white md:inline md:py-0">Ferias de empleo</Link></li>
             <li><Link to="/alianzas" className="block py-1.5 hover:text-white md:inline md:py-0">Alianzas: universidades y fundaciones</Link></li>

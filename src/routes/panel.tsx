@@ -13,6 +13,8 @@ import { Inicio } from "@/components/panel/Inicio";
 import { Candidatos } from "@/components/panel/Candidatos";
 import { Ficha } from "@/components/panel/Ficha";
 import { Agendar } from "@/components/panel/Agendar";
+import { CierreVacante } from "@/components/panel/CierreVacante";
+import { guardarCierre, type CierreResultado } from "@/lib/contrataciones";
 import { Agenda } from "@/components/panel/Agenda";
 import { VacantesEmpresa } from "@/components/panel/VacantesEmpresa";
 import { PublicarEmpresa } from "@/components/panel/PublicarEmpresa";
@@ -66,6 +68,7 @@ function Panel() {
   const [filtro, setFiltro] = useState<{ vacante: string; etapa: Etapa | "" }>({ vacante: "", etapa: "" });
   const [base, setBase] = useState<{ v: Vacante | null; duplicar: boolean }>({ v: null, duplicar: false });
   const [agendando, setAgendando] = useState<Candidato | null>(null);
+  const [cerrando, setCerrando] = useState<Vacante | null>(null);
   const [avisos, setAvisos] = useState<NotificationPermission | "no">("no");
   const [buscar, setBuscar] = useState(false);
   useEffect(() => {
@@ -221,15 +224,17 @@ function Panel() {
     toast.success(`${c.nombre.split(" ")[0]} → ${etapaDe(etapa).label}`, avisable || auto ? { description: auto, ...(avisable ? { action: { label: "Escribirle yo", onClick: () => contactar({ ...c, etapa }, etapa) } } : {}), duration: 8000 } : undefined);
   }, [actualizar, contactar]);
 
-  const accionVacante = useCallback(async (v: Vacante, a: AccionVacante) => {
-    if (a === "cerrar" && !confirm(`¿Cerrar "${v.titulo}"? Deja de verse y no recibe más aplicaciones. Tus candidatos se quedan aquí.`)) return;
+  const accionVacante = useCallback(async (v: Vacante, a: AccionVacante, cierre?: { resultado: CierreResultado; cuantos: number }) => {
+    // Cerrar pregunta primero si se cubrió el puesto (ventana «Cerrar vacante»).
+    if (a === "cerrar" && !cierre) return void setCerrando(v);
     const vencida = diasRestantes(v) <= 0;
     const cambios = a === "pausar" ? { estado: "pausada" } : a === "cerrar" ? { estado: "cerrada" } : a === "renovar" || vencida ? { estado: "publicada", created_at: new Date().toISOString() } : { estado: "publicada" };
     const { data, error } = await supabase.from("vacantes").update(cambios).eq("id", v.id).select("estado").single();
     if (error) return void toast.error("No se pudo cambiar. Intenta otra vez.");
     const estado = (data as { estado: string } | null)?.estado;
+    if (a === "cerrar" && cierre) await guardarCierre(v.id, cierre.resultado, cierre.cuantos);
     if (estado === "rechazada") { toast.error("No se pudo publicar: no cumple las reglas de Enlace Laboral. Escríbenos a info@enlacelaboralrd.com si crees que es un error."); await cargarTodo(uid); return; }
-    toast.success(estado === "revision" ? "Enviada a revisión." : a === "pausar" ? "Pausada: ya no se ve en la página." : a === "cerrar" ? "Cerrada. ¡Felicidades por la contratación!" : a === "renovar" ? "Renovada: se ve 30 días más." : "Publicada otra vez.");
+    toast.success(estado === "revision" ? "Enviada a revisión." : a === "pausar" ? "Pausada: ya no se ve en la página." : a === "cerrar" ? (cierre?.resultado === "no_cubierta" ? "Cerrada. Cuando quieras, vuelve a publicarla." : "Cerrada. ¡Felicidades por la contratación!") : a === "renovar" ? "Renovada: se ve 30 días más." : "Publicada otra vez.");
     await cargarTodo(uid);
     await qc.invalidateQueries({ queryKey: ["vacantes"] });
   }, [uid, cargarTodo, qc]);
@@ -382,6 +387,7 @@ function Panel() {
         </nav>
 
         {abierto && <Ficha id={abierto.id} onCerrar={cerrarFicha} onOtro={abrir} />}
+        {cerrando && <CierreVacante vacante={cerrando} yaContratados={candidatos.filter((c) => c.vacante_id === cerrando.id && c.etapa === "contratado").length} onCerrar={() => setCerrando(null)} onConfirmar={async (resultado, cuantos) => { await accionVacante(cerrando, "cerrar", { resultado, cuantos }); setCerrando(null); }} />}
         {agendando && <Agendar c={candidatos.find((c) => c.id === agendando.id) ?? agendando} onCerrar={() => setAgendando(null)} />}
       </div>
     </PanelCtx.Provider>
