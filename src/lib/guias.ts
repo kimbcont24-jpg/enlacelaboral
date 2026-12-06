@@ -94,7 +94,7 @@ export const GUIAS: Guia[] = [
     ],
     ejemplo: { titulo: "Respuesta modelo", texto: "Soy técnica en contabilidad y llevo dos años como auxiliar en una ferretería, donde me encargo de la facturación y del cuadre diario. Allí bajé los errores de facturación con un control en Excel. Me interesa este puesto porque quiero crecer en el área contable de una empresa más grande." },
     error: "Contar tu vida desde la escuela o hablar de temas personales y familiares.",
-    accion: { t: "Practicar la entrevista", to: "/cv", search: { h: "entrevista" } },
+    accion: { t: "Prepararme para la entrevista", to: "/entrevista" },
   },
   {
     id: "responder-con-ejemplos", etapa: "entrevista", minutos: 2,
@@ -121,7 +121,7 @@ export const GUIAS: Guia[] = [
     ],
     ejemplo: { titulo: "Cómo decirlo", texto: "Según lo que he visto para este puesto, estoy en un rango de RD$30,000 a RD$35,000 brutos. Estoy abierta a conversarlo según los beneficios." },
     error: "Decir «lo que ustedes me quieran pagar». Te deja sin margen.",
-    accion: { t: "Calcular mi salario neto", to: "/herramientas/salario-neto" },
+    accion: { t: "Calcular mi rango de salario", to: "/entrevista", hash: "salario" },
   },
   {
     id: "preguntas-al-final", etapa: "entrevista", minutos: 1,

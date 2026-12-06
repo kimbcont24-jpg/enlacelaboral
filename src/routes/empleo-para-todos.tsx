@@ -55,7 +55,7 @@ const CAMINOS: Camino[] = [
     plan: [
       { t: "Descubre para qué eres bueno", d: "La Brújula del primer empleo: 12 preguntas, 3 minutos. Te dice qué áreas van contigo y qué puestos buscar sin experiencia.", link: { to: "/herramientas/brujula", t: "Hacer la Brújula" } },
       { t: "Haz tu CV en 5 minutos", d: "Cuenta lo que hiciste en la escuela, la iglesia, el deporte, el voluntariado o ayudando en el negocio familiar. Tiene ejemplos para quienes empiezan.", link: { to: "/cv", t: "Hacer mi CV gratis" } },
-      { t: "Practica la entrevista", d: "Te mostramos las preguntas que más hacen y cómo responderlas con tus propias palabras.", link: { to: "/cv", search: { h: "entrevista" }, t: "Practicar ahora" } },
+      { t: "Practica la entrevista", d: "Te mostramos las preguntas que más hacen y cómo responderlas con tus propias palabras.", link: { to: "/entrevista", t: "Practicar ahora" } },
       { t: "Aplica a varias esta semana", d: "Mientras más apliques, más rápido llega la primera llamada. Activa una alerta y te avisamos cuando salgan nuevas." },
     ],
     derechos: [
