@@ -382,7 +382,7 @@ export function Preparate({ r, o, nombre }: { r: Radiografia; o: OpinionesEmpres
       </ol>
       <div className="relative mt-5 flex flex-wrap gap-2">
         <button type="button" onClick={() => void copiar()} className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-white px-5 font-bold hover:bg-secondary"><Copy className="size-4" /> Copiar preguntas</button>
-        <Link to="/cv" search={{ h: "entrevista" }} className="btn-aplicar inline-flex h-11 items-center gap-2 rounded-full px-5"><Mic className="size-4" /> Practicar mi entrevista</Link>
+        <Link to="/entrevista" search={{ empresa: nombre }} className="btn-aplicar inline-flex h-11 items-center gap-2 rounded-full px-5"><Mic className="size-4" /> Practicar mi entrevista</Link>
       </div>
     </Aparece>
   );

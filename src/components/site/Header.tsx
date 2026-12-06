@@ -28,6 +28,7 @@ const nav = [
   { to: "/salarios", label: "Salarios", grupo: "Calcula" },
   { to: "/observatorio", label: "Observatorio", grupo: "Calcula" },
   { to: "/herramientas", label: "Calculadoras y herramientas", grupo: "Calcula" },
+  { to: "/entrevista", label: "Prepárate para tu entrevista", grupo: "Aprende" },
   { to: "/recursos", label: "Consejos", grupo: "Aprende" },
   { to: "/blog", label: "Blog", grupo: "Aprende" },
   { to: "/insignias", label: "Insignias", grupo: "Aprende" },

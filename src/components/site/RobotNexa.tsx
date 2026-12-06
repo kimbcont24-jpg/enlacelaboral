@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Building2, Calculator, FileText, Laptop, Lightbulb, MessageCircle, Search, ShieldCheck, Sparkles, UserRound, X } from "lucide-react";
+import { Building2, Calculator, FileText, Laptop, Lightbulb, MessageCircle, Mic, Search, ShieldCheck, Sparkles, UserRound, X } from "lucide-react";
 
 import { useTotalVacantes, CANAL_WHATSAPP } from "@/lib/vacantes";
 import { LOGO_BROCHE, LOGO_CABEZA, LOGO_CUERPO, LOGO_MALETIN, LOGO_VIEWBOX } from "@/components/site/logo-paths";
@@ -335,6 +335,7 @@ export function RobotNexa() {
     { el: <Link to="/vacantes" search={{ modalidad: "Remoto" }} onClick={cerrar} className={fila}><Laptop className={icono} aria-hidden="true" /> Trabajar desde casa</Link> },
     { el: <Link to="/descubrir" onClick={cerrar} className={fila}><Search className={icono} aria-hidden="true" /> Descubrir empleos deslizando</Link> },
     { el: <Link to="/cv" onClick={cerrar} className={fila}><FileText className={icono} aria-hidden="true" /> Crear mi CV gratis</Link> },
+    { el: <Link to="/entrevista" onClick={cerrar} className={fila}><Mic className={icono} aria-hidden="true" /> Prepararme para una entrevista</Link> },
     { el: <Link to="/herramientas/salario-neto" onClick={cerrar} className={fila}><Calculator className={icono} aria-hidden="true" /> Calcular cuánto me llega de sueldo</Link> },
     { el: <Link to="/empresas" onClick={cerrar} className={fila}><Building2 className={icono} aria-hidden="true" /> Publicar una vacante</Link> },
     { el: <Link to="/recursos" onClick={cerrar} className={fila}><Lightbulb className={icono} aria-hidden="true" /> Consejos para mi búsqueda</Link> },

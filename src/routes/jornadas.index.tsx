@@ -155,7 +155,7 @@ function Ferias() {
               [FileText, "Lleva varias copias de tu CV", "Impresas y actualizadas. Una por cada empresa que te interese.", "/cv", "Haz tu CV gratis"],
               [Clock, "Llega temprano", "Las filas crecen rápido. Llegar a primera hora te da más tiempo con cada empresa."],
               [Shirt, "Ve como irías a la entrevista", "Ropa limpia y cómoda, acorde al puesto. Puede que te entrevisten ahí mismo."],
-              [Briefcase, "Prepara tu presentación", "En un minuto: quién eres, qué sabes hacer y qué puesto buscas.", "/cv?h=entrevista", "Practicar entrevista"],
+              [Briefcase, "Prepara tu presentación", "En un minuto: quién eres, qué sabes hacer y qué puesto buscas.", "/entrevista", "Prepararme"],
             ].map(([I, t, d, href, cta]) => {
               const Icono = I as typeof Clock;
               return (
