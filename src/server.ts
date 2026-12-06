@@ -9,8 +9,8 @@ import { consumeLastCapturedError } from "./lib/error-capture";
 import { enviarCodigo } from "./lib/enviar-codigo.server";
 import { renderErrorPage } from "./lib/error-page";
 import { combosActivos, empresaIndexable, filtrarLanding, landingsArea, landingsColeccion, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, slug } from "./lib/empleos";
-import { calcularObservatorio, esMesValido, mesActual, mesesObservatorio, rangoMes, type FilaObs } from "./lib/observatorio";
-import { imagenArticulo, imagenPortadaIG, imagenVacante, imagenVacanteIG } from "./lib/og";
+import { NOMBRE_PUESTO, calcularObservatorio, esMesValido, mesActual, mesesObservatorio, nombreMes, rangoMes, type FilaObs, type Observatorio } from "./lib/observatorio";
+import { imagenArticulo, imagenObservatorio, imagenPortadaIG, imagenVacante, imagenVacanteIG } from "./lib/og";
 import { categoria, minutosLectura } from "./lib/blog";
 import { empresaDe, leerMeta, SELECT as SELECT_VACANTES, SITIO, type VacanteRow } from "./lib/vacantes";
 import { asuntoGracias, correoGracias, EJEMPLO_GRACIAS, type VacanteGracias } from "./lib/correo-gracias";
@@ -161,6 +161,30 @@ async function ogPortadaIG(ids: string, origen: string): Promise<Response> {
     return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=3600, s-maxage=86400" } });
   } catch (e) {
     console.error(e);
+    return imagenRespaldo(origen);
+  }
+}
+
+/**
+ * /og/observatorio/AAAA-MM.png (1200×630) y /og/observatorio/AAAA-MM-ig.png (1080×1350) → tarjeta del mes para compartir.
+ * Toma los números de /api/observatorio (ya guardados en la CDN), así no vuelve a leer la base.
+ */
+async function ogObservatorio(mes: string, vertical: boolean, origen: string): Promise<Response> {
+  if (!esMesValido(mes)) return new Response("No encontrado", { status: 404 });
+  try {
+    const r = await fetch(`${origen}/api/observatorio?mes=${mes}&v=2`);
+    if (!r.ok) return imagenRespaldo(origen);
+    const d = (await r.json()) as Observatorio;
+    if (!d.total) return imagenRespaldo(origen);
+    const n = (x: number) => x.toLocaleString("es-DO");
+    const png = await imagenObservatorio({
+      mes: nombreMes(mes), total: n(d.total), empresas: n(d.empresas), pctSalario: d.pctSalario, sueldo: d.mediana ? `RD$${n(d.mediana)}` : "Pocos datos",
+      provincias: (d.mapa ?? []).length, puestos: d.puestos.map((p) => NOMBRE_PUESTO[p.t] ?? p.t), provincia: (d.provincias[0]?.t ?? "").replace(/\s*\(.*?\)/, ""), bajoCanasta: d.alcance?.bajoCanasta ?? null,
+    }, origen, vertical);
+    const seg = d.enCurso ? 21_600 : 2_592_000;
+    return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=3600", "vercel-cdn-cache-control": `public, s-maxage=${seg}, stale-while-revalidate=86400` } });
+  } catch (e) {
+    console.error("og observatorio", e);
     return imagenRespaldo(origen);
   }
 }
@@ -396,37 +420,26 @@ async function avisosCandidato(request: Request, url: URL): Promise<Response> {
 async function observatorioApi(url: URL): Promise<Response> {
   const mes = url.searchParams.get("mes") ?? mesActual();
   if (!esMesValido(mes)) return new Response(JSON.stringify({ error: "mes" }), { status: 404, headers: { "content-type": "application/json" } });
-  const filasMes = async (m: string, conTexto: boolean): Promise<FilaObs[]> => {
+  // Una sola lectura por mes, con el texto del aviso (descripción y requisitos): de ahí salen el sueldo escrito y lo que piden.
+  const filasMes = async (m: string): Promise<FilaObs[]> => {
     const { desde, hasta } = rangoMes(m);
     const filtro = `estado=in.(publicada,cerrada)&created_at=gte.${encodeURIComponent(desde)}&created_at=lt.${encodeURIComponent(hasta)}`;
     const todas: FilaObs[] = [];
     for (let d = 0; d < 20_000; d += 1000) {
-      const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=id,titulo,area,provincia,tipo,experiencia,modalidad,salario_min,salario_max,created_at,etiquetas&${filtro}&order=id&offset=${d}&limit=1000`, { headers: { apikey: SB_KEY } });
+      const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=id,titulo,area,provincia,tipo,experiencia,modalidad,salario_min,salario_max,created_at,etiquetas,requisitos,descripcion&${filtro}&order=id&offset=${d}&limit=1000`, { headers: { apikey: SB_KEY } });
       if (!r.ok) throw new Error(`base ${r.status}`);
       const lote = (await r.json()) as FilaObs[];
       todas.push(...lote);
       if (lote.length < 1000) break;
-    }
-    if (conTexto) {
-      // La descripción solo de las que no traen el salario en su campo pero lo mencionan en el texto (como el radar salarial).
-      const desc = new Map<string, string>();
-      for (let d = 0; d < 20_000; d += 1000) {
-        const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=id,descripcion&${filtro}&or=(salario_min.is.null,salario_min.eq.0)&descripcion=ilike.*${encodeURIComponent("RD$")}*&order=id&offset=${d}&limit=1000`, { headers: { apikey: SB_KEY } });
-        if (!r.ok) break;
-        const lote = (await r.json()) as { id: string; descripcion: string }[];
-        for (const x of lote) desc.set(x.id, x.descripcion);
-        if (lote.length < 1000) break;
-      }
-      for (const f of todas) f.descripcion = desc.get(f.id) ?? null;
     }
     return todas;
   };
   try {
     const meses = mesesObservatorio();
     const previo = meses[meses.indexOf(mes) + 1];
-    const filas = await filasMes(mes, true);
+    const filas = await filasMes(mes);
     let anterior = null;
-    if (previo) { const a = calcularObservatorio(previo, await filasMes(previo, true), null); anterior = { mes: previo, total: a.total, pctSalario: a.pctSalario }; }
+    if (previo) { const a = calcularObservatorio(previo, await filasMes(previo), null); anterior = { mes: previo, total: a.total, pctSalario: a.pctSalario, mediana: a.mediana, empresas: a.empresas }; }
     const datos = calcularObservatorio(mes, filas, anterior);
     const seg = datos.enCurso ? 21_600 : 2_592_000;
     return new Response(JSON.stringify(datos), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=600", "vercel-cdn-cache-control": `public, s-maxage=${seg}, stale-while-revalidate=86400` } });
@@ -732,6 +745,8 @@ export default {
     if (url.pathname === "/og/ig/portada.png") return ogPortadaIG(url.searchParams.get("ids") ?? "", url.origin);
     const ogBlog = url.pathname.match(/^\/og\/blog\/([a-z0-9-]{1,90})\.png$/);
     if (ogBlog) return ogArticulo(ogBlog[1]!, url.origin);
+    const ogObs = url.pathname.match(/^\/og\/observatorio\/(\d{4}-\d{2})(-ig)?\.png$/);
+    if (ogObs) return ogObservatorio(ogObs[1]!, !!ogObs[2], url.origin);
     if (url.pathname === "/robots.txt") {
       return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /panel\nDisallow: /auth\nDisallow: /api/\n\nSitemap: ${SITIO}/sitemap.xml\n`, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=86400" } });
     }

@@ -282,3 +282,73 @@ export async function imagenArticulo(d: DatosArticulo, origen: string): Promise<
   const svg = await satori(modeloArticulo(d) as never, { width: 1200, height: 630, fonts: fuentes! });
   return new Resvg(svg, { fitTo: { mode: "width", value: 1200 } }).render().asPng();
 }
+
+/* ───────── Observatorio Laboral: tarjeta del mes ───────── */
+export type DatosObservatorio = { mes: string; total: string; empresas: string; pctSalario: number; sueldo: string; provincias: number; puestos: string[]; provincia: string; bajoCanasta: number | null };
+
+const AMARILLO = "#ffd84d";
+const puntos100 = (encendidos: number, lado: number, hueco: number) =>
+  h("div", { style: { width: lado * 10 + hueco * 9, flexWrap: "wrap", gap: hueco } },
+    ...Array.from({ length: 100 }, (_, i) => h("div", { style: { width: lado, height: lado, borderRadius: 99, background: i < encendidos ? AMARILLO : "rgba(255,255,255,0.16)" } })));
+
+const cajaObs = (valor: string, texto: string, resalta = false, ancho?: number) =>
+  h("div", { style: { flexDirection: "column", padding: "20px 26px", borderRadius: 24, background: resalta ? AMARILLO : "rgba(255,255,255,0.08)", border: resalta ? "none" : "2px solid rgba(255,255,255,0.14)", color: resalta ? NAVY : "#fff", ...(ancho ? { width: ancho } : { flex: 1 }) } },
+    h("div", { style: { fontSize: 44, fontWeight: 800, letterSpacing: -1 } }, valor),
+    h("div", { style: { fontSize: 21, fontWeight: 600, marginTop: 2, color: resalta ? NAVY : CIELO } }, texto));
+
+function modeloObservatorio(d: DatosObservatorio): Nodo {
+  return h("div", { style: { width: 1200, height: 630, flexDirection: "column", fontFamily: "Figtree", color: "#fff", background: "linear-gradient(135deg, #0d3a70 0%, #071f3d 100%)", position: "relative", overflow: "hidden" } },
+    h("div", { style: { position: "absolute", right: -220, top: -300, width: 620, height: 620, borderRadius: 999, background: "rgba(29,111,242,0.32)" } }),
+    h("div", { style: { position: "absolute", left: 0, top: 0, width: 14, height: 630, background: AMARILLO } }),
+    h("div", { style: { alignItems: "center", justifyContent: "space-between", padding: "40px 60px 0 72px" } },
+      h("div", { style: { alignItems: "center", gap: 12 } }, marca(50, "#ffffff", CIELO), nombre(31, "#fff", CIELO)),
+      h("div", { style: { padding: "9px 20px", borderRadius: 999, background: "rgba(255,255,255,0.12)", color: AMARILLO, fontSize: 19, fontWeight: 800, letterSpacing: 2.5 } }, `OBSERVATORIO LABORAL · ${d.mes.toUpperCase()}`)),
+    h("div", { style: { flex: 1, alignItems: "center", justifyContent: "space-between", padding: "0 60px 0 72px" } },
+      h("div", { style: { flexDirection: "column", maxWidth: 720 } },
+        h("div", { style: { alignItems: "baseline", gap: 14 } },
+          h("div", { style: { fontSize: 150, fontWeight: 800, color: AMARILLO, letterSpacing: -5, lineHeight: 1 } }, String(d.pctSalario)),
+          h("div", { style: { fontSize: 46, fontWeight: 800, color: AMARILLO } }, "de cada 100")),
+        h("div", { style: { fontSize: 44, fontWeight: 800, lineHeight: 1.1, letterSpacing: -1, marginTop: 6 } }, "vacantes dicen cuánto pagan"),
+        h("div", { style: { fontSize: 25, fontWeight: 600, color: CIELO, marginTop: 10 } }, "en República Dominicana")),
+      puntos100(d.pctSalario, 21, 8)),
+    h("div", { style: { gap: 16, padding: "0 60px 0 72px" } },
+      cajaObs(d.total, "vacantes publicadas"), cajaObs(d.empresas, "empresas contratando"), cajaObs(d.sueldo, "sueldo típico al mes", true)),
+    h("div", { style: { justifyContent: "space-between", padding: "18px 60px 30px 72px", fontSize: 21, fontWeight: 600, color: "rgba(255,255,255,0.75)" } },
+      h("div", {}, "Fuente: vacantes publicadas en Enlace Laboral RD"),
+      h("div", { style: { color: "#fff", fontWeight: 800 } }, "enlacelaboralrd.com/observatorio")),
+  );
+}
+
+function modeloObservatorioIG(d: DatosObservatorio): Nodo {
+  const linea = (n: string, t: string) => h("div", { style: { alignItems: "center", gap: 20, padding: "16px 0" } },
+    h("div", { style: { width: 52, height: 52, borderRadius: 16, background: AZUL, fontSize: 27, fontWeight: 800, alignItems: "center", justifyContent: "center", flexShrink: 0 } }, n),
+    h("div", { style: { fontSize: 32, fontWeight: 800, display: "block", lineClamp: 1, maxWidth: 820 } }, t));
+  return h("div", { style: { width: 1080, height: 1350, flexDirection: "column", fontFamily: "Figtree", color: "#fff", background: "linear-gradient(160deg, #0d3a70 0%, #061a35 100%)", position: "relative", overflow: "hidden" } },
+    h("div", { style: { position: "absolute", right: -260, top: -260, width: 700, height: 700, borderRadius: 999, background: "rgba(29,111,242,0.30)" } }),
+    h("div", { style: { alignItems: "center", justifyContent: "space-between", padding: "56px 64px 0" } },
+      h("div", { style: { alignItems: "center", gap: 14 } }, marca(58, "#ffffff", CIELO), nombre(36, "#fff", CIELO)),
+      h("div", { style: { padding: "10px 22px", borderRadius: 999, background: AMARILLO, color: NAVY, fontSize: 22, fontWeight: 800, letterSpacing: 2 } }, d.mes.toUpperCase())),
+    h("div", { style: { flexDirection: "column", padding: "52px 64px 0" } },
+      h("div", { style: { fontSize: 26, fontWeight: 800, color: AMARILLO, letterSpacing: 4 } }, "OBSERVATORIO LABORAL RD"),
+      h("div", { style: { alignItems: "center", justifyContent: "space-between", marginTop: 18 } },
+        h("div", { style: { flexDirection: "column" } },
+          h("div", { style: { alignItems: "baseline", gap: 14 } },
+            h("div", { style: { fontSize: 210, fontWeight: 800, color: AMARILLO, letterSpacing: -8, lineHeight: 1 } }, String(d.pctSalario)),
+            h("div", { style: { fontSize: 50, fontWeight: 800, color: AMARILLO } }, "de 100")),
+          h("div", { style: { fontSize: 50, fontWeight: 800, lineHeight: 1.08, letterSpacing: -1, maxWidth: 560 } }, "vacantes dicen cuánto pagan")),
+        puntos100(d.pctSalario, 26, 9))),
+    h("div", { style: { gap: 16, padding: "44px 64px 0" } }, cajaObs(d.total, "vacantes"), cajaObs(d.empresas, "empresas"), cajaObs(d.sueldo, "sueldo típico", true)),
+    h("div", { style: { flexDirection: "column", margin: "36px 64px 0", padding: "14px 34px", borderRadius: 30, background: "rgba(7,29,58,0.75)", border: "2px solid rgba(255,255,255,0.14)" } },
+      h("div", { style: { fontSize: 22, fontWeight: 800, color: CIELO, letterSpacing: 3, padding: "10px 0 2px" } }, "LO MÁS PEDIDO DEL MES"),
+      ...d.puestos.slice(0, 3).map((p, i) => linea(String(i + 1), p))),
+    h("div", { style: { flexDirection: "column", padding: "30px 64px 0", fontSize: 29, fontWeight: 600, color: "rgba(255,255,255,0.88)" } },
+      h("div", {}, `${d.provincias} provincias con vacantes. La primera: ${d.provincia}.`),
+      d.bajoCanasta !== null ? h("div", { style: { marginTop: 8 } }, `${d.bajoCanasta}% de los sueldos publicados no llega a la canasta familiar.`) : null),
+    h("div", { style: { marginTop: "auto", justifyContent: "space-between", alignItems: "center", padding: "0 64px 52px" } },
+      h("div", { style: { fontSize: 22, fontWeight: 600, color: "rgba(255,255,255,0.7)" } }, "Fuente: Enlace Laboral RD"),
+      h("div", { style: { padding: "14px 24px", borderRadius: 16, background: "#fff", color: NAVY, fontSize: 24, fontWeight: 800, flexShrink: 0 } }, "enlacelaboralrd.com/observatorio")),
+  );
+}
+
+export const imagenObservatorio = (d: DatosObservatorio, origen: string, vertical = false) =>
+  vertical ? render(modeloObservatorioIG(d), 1080, 1350, origen) : render(modeloObservatorio(d), 1200, 630, origen);
