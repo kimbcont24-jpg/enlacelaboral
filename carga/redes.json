@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-06T01:34:26.534Z",
+ "fecha": "2026-12-06T18:09:28.081Z",
  "vacantes": [
   {
    "id": "4ed3cf27-e104-4832-9f48-956c0342a033",
@@ -156,32 +156,6 @@
    "creada": "2026-12-03T20:24:00.357008+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/5ae64304-8a48-4e05-bfa3-27b20d55b45b",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/5ae64304-8a48-4e05-bfa3-27b20d55b45b.png"
-  },
-  {
-   "id": "4923839d-4210-41d0-8126-6dc445761ea8",
-   "titulo": "Asistente de Servicio al Cliente Temporal (Santiago)",
-   "empresa": "Hospifar",
-   "provincia": "Santiago",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 30988,
-   "salario_max": null,
-   "creada": "2026-12-03T17:24:00.240304+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/4923839d-4210-41d0-8126-6dc445761ea8",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/4923839d-4210-41d0-8126-6dc445761ea8.png"
-  },
-  {
-   "id": "89b9eefb-9ae2-48bf-b59b-e5e73827a98a",
-   "titulo": "Asistente de Producción",
-   "empresa": "Hospifar",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 33988,
-   "salario_max": null,
-   "creada": "2026-12-03T17:24:00.240304+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/89b9eefb-9ae2-48bf-b59b-e5e73827a98a",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/89b9eefb-9ae2-48bf-b59b-e5e73827a98a.png"
   },
   {
    "id": "8489043a-c74e-4172-af55-90b255c0495b",
@@ -1443,123 +1417,6 @@
    "creada": "2026-12-03T18:44:00.225485+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/7117280f-61cc-4775-9c3a-7ab0c096240a",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/7117280f-61cc-4775-9c3a-7ab0c096240a.png"
-  },
-  {
-   "id": "8c2b5f67-4e90-4d08-b500-d022f94aef7d",
-   "titulo": "Analista II de Gestión Humana",
-   "empresa": "Dominicana Compañía de Seguros",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T17:24:00.240304+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/8c2b5f67-4e90-4d08-b500-d022f94aef7d",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/8c2b5f67-4e90-4d08-b500-d022f94aef7d.png"
-  },
-  {
-   "id": "edf6544b-1135-4f57-8a2c-774c26b25062",
-   "titulo": "Ejecutivo de Negocios",
-   "empresa": "Dominicana Compañía de Seguros",
-   "provincia": "Santo Domingo",
-   "modalidad": "Campo",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T17:24:00.240304+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/edf6544b-1135-4f57-8a2c-774c26b25062",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/edf6544b-1135-4f57-8a2c-774c26b25062.png"
-  },
-  {
-   "id": "998d10b9-2898-4267-aaf7-b9ef91caf735",
-   "titulo": "Oficial de Ingresos/Caja",
-   "empresa": "Dominicana Compañía de Seguros",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T17:24:00.240304+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/998d10b9-2898-4267-aaf7-b9ef91caf735",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/998d10b9-2898-4267-aaf7-b9ef91caf735.png"
-  },
-  {
-   "id": "d84c8083-564d-4a0e-b9e3-d857189a3c8c",
-   "titulo": "Conserje",
-   "empresa": "Dominicana Compañía de Seguros",
-   "provincia": "La Romana",
-   "modalidad": "Presencial",
-   "tipo": "Medio tiempo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T17:24:00.240304+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/d84c8083-564d-4a0e-b9e3-d857189a3c8c",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/d84c8083-564d-4a0e-b9e3-d857189a3c8c.png"
-  },
-  {
-   "id": "93b32651-dbc7-408d-a1eb-eb8e9cef5a3c",
-   "titulo": "Paralegal",
-   "empresa": "Dominicana Compañía de Seguros",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T17:24:00.240304+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/93b32651-dbc7-408d-a1eb-eb8e9cef5a3c",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/93b32651-dbc7-408d-a1eb-eb8e9cef5a3c.png"
-  },
-  {
-   "id": "7d30138a-e33e-471e-8b2b-328c4b624f96",
-   "titulo": "Especialista de Marketing y Marca",
-   "empresa": "Dominicana Compañía de Seguros",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T17:24:00.240304+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/7d30138a-e33e-471e-8b2b-328c4b624f96",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/7d30138a-e33e-471e-8b2b-328c4b624f96.png"
-  },
-  {
-   "id": "50a73338-6f28-48fd-a5ec-64151c44b05a",
-   "titulo": "Analista I de Gestión Humana",
-   "empresa": "Dominicana Compañía de Seguros",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T17:24:00.240304+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/50a73338-6f28-48fd-a5ec-64151c44b05a",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/50a73338-6f28-48fd-a5ec-64151c44b05a.png"
-  },
-  {
-   "id": "aa2835c0-6489-4a88-965f-2ca382c29f6c",
-   "titulo": "Ejecutivo de Negocios",
-   "empresa": "Dominicana Compañía de Seguros",
-   "provincia": "Santiago",
-   "modalidad": "Campo",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T17:24:00.240304+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/aa2835c0-6489-4a88-965f-2ca382c29f6c",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/aa2835c0-6489-4a88-965f-2ca382c29f6c.png"
-  },
-  {
-   "id": "dd9d56ed-7e5b-479d-8db1-17afec350622",
-   "titulo": "Paralegal",
-   "empresa": "Dominicana Compañía de Seguros",
-   "provincia": "Santiago",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T17:24:00.240304+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/dd9d56ed-7e5b-479d-8db1-17afec350622",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/dd9d56ed-7e5b-479d-8db1-17afec350622.png"
   }
  ]
 }
