@@ -161,7 +161,7 @@ const CONDICIONES: Regla[] = [
   ["Disponibilidad de horario", /disponibilidad|horarios? rotativ|fines de semana|turnos/],
   ["Licencia de conducir", /licencia/],
   ["Vehículo o motor propio", /vehiculo propio|motor propio|motocicleta propia|transporte propio/],
-  ["Vivir en una zona", /residir|resident|vivir (en|cerca)|que viva/],
+  ["Vivir en una zona específica", /residir|resident|vivir (en|cerca)|que viva/],
 ];
 
 /** Lo que el aviso ofrece además del sueldo. */
@@ -298,7 +298,7 @@ function lecturas(d: Observatorio, filas: FilaObs[]): Record<Publico, string[]> 
   const sinExpArea = [...new Set(filas.map((f) => f.area))].map((a) => { const l = filas.filter((f) => f.area === a); return { a, n: l.filter((f) => f.experiencia === "Sin experiencia").length }; }).sort((x, y) => y.n - x.n)[0];
   if (sinExpArea && sinExpArea.n >= 5) c.push(`Si es tu primer empleo, mira primero ${sinExpArea.a}: es el área con más vacantes que aceptan personas sin experiencia (${sinExpArea.n}).`);
   if (d.saberSer[0]) c.push(`La habilidad humana más pedida es «${d.saberSer[0].t.toLowerCase()}» (${Math.round(d.saberSer[0].pct)}% de los avisos). Ponla en tu CV con un ejemplo real, no solo la palabra.`);
-  if (d.saberHacer[0]) c.push(`Lo técnico que más se repite: ${d.saberHacer.slice(0, 3).map((x) => x.t.toLowerCase()).join(", ")}. Si te falta uno, es el curso que más te rinde ahora.`);
+  if (d.saberHacer[0]) c.push(`Lo técnico que más se repite: ${d.saberHacer.slice(0, 3).map((x) => x.t).join(", ")}. Si te falta uno, es el curso que más te rinde ahora.`);
   if (d.ingles && d.ingles.con.mediana > d.ingles.sin.mediana) c.push(`Las vacantes que piden inglés publican un sueldo típico de ${pesos(d.ingles.con.mediana)}; las que no lo piden, ${pesos(d.ingles.sin.mediana)}.`);
   if (d.mediana) c.push(`Solo ${d.pctSalario}% dice el sueldo. Úsalo a tu favor: el sueldo típico publicado es ${pesos(d.mediana)} al mes; pregunta el rango desde la primera llamada.`);
   if (fuera) c.push(`Fuera de la capital, ${corta(fuera.t)} es donde más se contrata (${fuera.n.toLocaleString("es-DO")} vacantes).`);
