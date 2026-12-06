@@ -9,8 +9,8 @@ import { consumeLastCapturedError } from "./lib/error-capture";
 import { enviarCodigo } from "./lib/enviar-codigo.server";
 import { renderErrorPage } from "./lib/error-page";
 import { combosActivos, empresaIndexable, filtrarLanding, landingsArea, landingsColeccion, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, slug } from "./lib/empleos";
-import { calcularObservatorio, esMesValido, mesActual, mesesObservatorio, rangoMes, type FilaObs } from "./lib/observatorio";
-import { imagenArticulo, imagenPortadaIG, imagenVacante, imagenVacanteIG } from "./lib/og";
+import { NOMBRE_PUESTO, calcularObservatorio, esMesValido, mesActual, mesesObservatorio, nombreMes, rangoMes, type FilaObs, type Observatorio } from "./lib/observatorio";
+import { imagenArticulo, imagenObservatorio, imagenPortadaIG, imagenVacante, imagenVacanteIG } from "./lib/og";
 import { categoria, minutosLectura } from "./lib/blog";
 import { empresaDe, leerMeta, SELECT as SELECT_VACANTES, SITIO, type VacanteRow } from "./lib/vacantes";
 import { asuntoGracias, correoGracias, EJEMPLO_GRACIAS, type VacanteGracias } from "./lib/correo-gracias";
@@ -161,6 +161,30 @@ async function ogPortadaIG(ids: string, origen: string): Promise<Response> {
     return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=3600, s-maxage=86400" } });
   } catch (e) {
     console.error(e);
+    return imagenRespaldo(origen);
+  }
+}
+
+/**
+ * /og/observatorio/AAAA-MM.png (1200×630) y /og/observatorio/AAAA-MM-ig.png (1080×1350) → tarjeta del mes para compartir.
+ * Toma los números de /api/observatorio (ya guardados en la CDN), así no vuelve a leer la base.
+ */
+async function ogObservatorio(mes: string, vertical: boolean, origen: string): Promise<Response> {
+  if (!esMesValido(mes)) return new Response("No encontrado", { status: 404 });
+  try {
+    const r = await fetch(`${origen}/api/observatorio?mes=${mes}&v=2`);
+    if (!r.ok) return imagenRespaldo(origen);
+    const d = (await r.json()) as Observatorio;
+    if (!d.total) return imagenRespaldo(origen);
+    const n = (x: number) => x.toLocaleString("es-DO");
+    const png = await imagenObservatorio({
+      mes: nombreMes(mes), total: n(d.total), empresas: n(d.empresas), pctSalario: d.pctSalario, sueldo: d.mediana ? `RD$${n(d.mediana)}` : "Pocos datos",
+      provincias: (d.mapa ?? []).length, puestos: d.puestos.map((p) => NOMBRE_PUESTO[p.t] ?? p.t), provincia: (d.provincias[0]?.t ?? "").replace(/\s*\(.*?\)/, ""), bajoCanasta: d.alcance?.bajoCanasta ?? null,
+    }, origen, vertical);
+    const seg = d.enCurso ? 21_600 : 2_592_000;
+    return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=3600", "vercel-cdn-cache-control": `public, s-maxage=${seg}, stale-while-revalidate=86400` } });
+  } catch (e) {
+    console.error("og observatorio", e);
     return imagenRespaldo(origen);
   }
 }
@@ -721,6 +745,8 @@ export default {
     if (url.pathname === "/og/ig/portada.png") return ogPortadaIG(url.searchParams.get("ids") ?? "", url.origin);
     const ogBlog = url.pathname.match(/^\/og\/blog\/([a-z0-9-]{1,90})\.png$/);
     if (ogBlog) return ogArticulo(ogBlog[1]!, url.origin);
+    const ogObs = url.pathname.match(/^\/og\/observatorio\/(\d{4}-\d{2})(-ig)?\.png$/);
+    if (ogObs) return ogObservatorio(ogObs[1]!, !!ogObs[2], url.origin);
     if (url.pathname === "/robots.txt") {
       return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /panel\nDisallow: /auth\nDisallow: /api/\n\nSitemap: ${SITIO}/sitemap.xml\n`, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=86400" } });
     }

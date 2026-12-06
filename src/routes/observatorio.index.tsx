@@ -21,9 +21,9 @@ export const Route = createFileRoute("/observatorio/")({
     return { mes, datos };
   },
   head: ({ loaderData }) => {
-    const { titulo, desc } = headObservatorio(loaderData?.mes ?? mesPortada(), loaderData?.datos);
+    const { titulo, desc, imagen } = headObservatorio(loaderData?.mes ?? mesPortada(), loaderData?.datos);
     return {
-      meta: [{ title: titulo.replace(/ · .*? \|/, " |") }, { name: "description", content: desc }, { property: "og:title", content: "Observatorio Laboral RD · Enlace Laboral" }, { property: "og:description", content: desc }],
+      meta: [{ title: titulo.replace(/ · .*? \|/, " |") }, { name: "description", content: desc }, { property: "og:title", content: "Observatorio Laboral RD · Enlace Laboral" }, { property: "og:description", content: desc }, { property: "og:image", content: imagen }, { property: "og:image:width", content: "1200" }, { property: "og:image:height", content: "630" }, { name: "twitter:card", content: "summary_large_image" }, { name: "twitter:image", content: imagen }],
       links: [{ rel: "canonical", href: `${SITIO}/observatorio` }],
     };
   },
