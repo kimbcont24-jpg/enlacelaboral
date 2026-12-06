@@ -1,4 +1,5 @@
 import { EspacioMarca } from "@/components/site/EspacioMarca";
+import { InsigniaVacante } from "@/components/insignias/InsigniaVacante";
 import { CalificacionCorta } from "@/components/empresa/CalificacionCorta";
 import { palabras, relevancia } from "@/lib/buscar";
 import { viaAplicar } from "@/lib/mensajes";
@@ -306,6 +307,7 @@ function Detalle() {
                   <div className="flex-1"><BotonGuardar id={job.id} grande /></div>
                   <CompartirBoton job={job} className="h-11 flex-1" />
                 </div>
+                {!cerrada && <InsigniaVacante job={job} className="mt-4" />}
                 <div className="mt-5 border-t border-border pt-4"><Vigencia job={job} /></div>
               </div>
             </div>

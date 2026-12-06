@@ -14,6 +14,8 @@ import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { ContactoDirecto } from "@/components/site/ContactoDirecto";
 import { supabase } from "@/integrations/supabase/client";
 import { cvCompleto, leerCV, textoCV, type CV } from "@/lib/cv";
+import { InsigniaVacante } from "@/components/insignias/InsigniaVacante";
+import { esInsignia, textoInsignias } from "@/lib/insignias-datos";
 import { correoAplicacion, enlaceConMensaje, mensajeAplicacion, viaAplicar } from "@/lib/mensajes";
 import { usePostulaciones } from "@/lib/postulaciones";
 import { responder } from "@/lib/preguntas";
@@ -136,7 +138,9 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
     if (correoAviso.trim() && !correoValido && !contactoEsCorreo && !conCuenta) { setError("Revisa tu correo: parece que le falta algo (ej: nombre@gmail.com). O déjalo vacío."); return; }
     setEstado("enviando");
     setError(null);
-    const cuerpo = [mensaje.trim(), cv && incluirCv ? `--- CV ---\n${textoCV(cv)}` : ""].filter(Boolean).join("\n\n");
+    // Las insignias viajan siempre con la aplicación, aunque la persona no incluya su CV.
+    const soloInsignias = cv && !incluirCv ? textoInsignias((cv.insignias ?? []).filter(esInsignia)).trim() : "";
+    const cuerpo = [mensaje.trim(), soloInsignias, cv && incluirCv ? `--- CV ---\n${textoCV(cv)}` : ""].filter(Boolean).join("\n\n");
     const idAplicacion = nuevaAplicacionId();
     const fila = { id: idAplicacion, vacante_id: job.id, nombre: nombre.trim(), contacto: contacto.trim(), mensaje: cuerpo || null, ...(preguntas.length ? { respuestas: responder(preguntas, resp) } : {}), ...(conAvisos && !contactoEsCorreo && !conCuenta && correoValido ? { correo_aviso: correoAviso.trim() } : {}) };
     // Si la base principal (Lovable) no contesta, la aplicación se guarda en el respaldo (Supabase propio).
@@ -384,6 +388,8 @@ function Enviado({ job, via, entrega, parecidas, onClose, onAplicar, enlace, cor
       </div>
 
       <ActivarPerfilRapido className="mt-4" />
+
+      <InsigniaVacante job={job} momento="despues" onIr={onClose} className="mt-4" />
 
       <EspacioMarca espacio="aplicacion" area={job.area} className="mt-5" />
 

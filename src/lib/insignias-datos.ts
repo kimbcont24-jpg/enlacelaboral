@@ -69,3 +69,44 @@ export function textoInsignias(l: Insignia[]): string {
   if (!l.length) return "";
   return `\nHabilidades verificadas\n${l.map((i) => `• ${infoPrueba(i.prueba)?.nombre ?? i.prueba}: nivel ${NIVEL_TXT[i.nivel]} (verifícala en ${verificarUrl(i.ref)})`).join("\n")}`;
 }
+
+const plano = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/**
+ * Prueba que más le sirve a una vacante: el título pesa más que los requisitos.
+ * Devuelve null si nada del puesto se parece (mejor no invitar que invitar a algo que no viene al caso).
+ */
+export function pruebaParaVacante(v: { titulo: string; area?: string; requisitos?: string[] }): InfoPrueba | null {
+  const titulo = plano(v.titulo);
+  const resto = plano(`${v.area ?? ""} ${(v.requisitos ?? []).join(" ")}`);
+  let mejor: InfoPrueba | null = null;
+  let puntos = 0;
+  for (const p of PRUEBAS) {
+    const n = p.claves.reduce((s, c) => s + (titulo.includes(c) ? 3 : 0) + (resto.includes(c) ? 1 : 0), 0);
+    if (n > puntos) { mejor = p; puntos = n; }
+  }
+  return puntos >= 2 ? mejor : null;
+}
+
+const REF_EN_TEXTO = /\/insignias\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/gi;
+
+/** Referencias de insignias que vienen dentro de una aplicación (en el CV o en el mensaje). */
+export function refsEnTexto(t: string | null | undefined): string[] {
+  return [...new Set([...(t ?? "").matchAll(REF_EN_TEXTO)].map((m) => m[1]!.toLowerCase()))].slice(0, 8);
+}
+
+/** Vacante desde la que la persona fue a hacer una prueba, para llevarla de vuelta a aplicar. */
+const CLAVE_VAC = "enlace-insignia-vacante";
+export type VacanteOrigen = { id: string; titulo: string };
+export function recordarVacanteOrigen(v: VacanteOrigen) {
+  try { sessionStorage.setItem(CLAVE_VAC, JSON.stringify({ id: v.id, titulo: v.titulo.slice(0, 120) })); } catch { /* sin almacenamiento */ }
+}
+export function leerVacanteOrigen(): VacanteOrigen | null {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(CLAVE_VAC) ?? "null") as VacanteOrigen | null;
+    return v && typeof v.id === "string" && typeof v.titulo === "string" ? v : null;
+  } catch { return null; }
+}
+export function olvidarVacanteOrigen() {
+  try { sessionStorage.removeItem(CLAVE_VAC); } catch { /* sin almacenamiento */ }
+}

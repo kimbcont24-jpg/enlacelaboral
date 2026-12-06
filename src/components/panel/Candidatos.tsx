@@ -1,6 +1,6 @@
 import { cumple, textoRespuesta } from "@/lib/preguntas";
 import { useEffect, useMemo, useState } from "react";
-import { CalendarClock, Columns3, Download, List, MessageCircle, Search, X, Zap } from "lucide-react";
+import { BadgeCheck, CalendarClock, Columns3, Download, List, MessageCircle, Search, X, Zap } from "lucide-react";
 import { RevisionRapida } from "@/components/panel/RevisionRapida";
 import { toast } from "sonner";
 
@@ -8,8 +8,11 @@ import { usePanel } from "@/components/panel/contexto";
 import { btnLinea, Coincide, Filtro, Estrellas, EtapaPill, Persona, Titulo, Vacio } from "@/components/panel/comun";
 import { claveContacto, coincidencia, descargarCsv, ETAPAS, etapaDe, horaCorta, partirMensaje, type Candidato, type Etapa } from "@/lib/panel";
 import { hace } from "@/lib/vacantes";
+import { ChipInsignias } from "@/components/panel/InsigniasCandidato";
+import { insigniaDelPuesto, nombrePrueba, propias, useInsigniasVerificadas } from "@/lib/insignias-panel";
+import { NIVEL_TXT } from "@/lib/insignias-datos";
 
-type Orden = "recientes" | "coincidencia" | "puntaje" | "filtros";
+type Orden = "recientes" | "coincidencia" | "puntaje" | "filtros" | "insignias";
 
 export function Candidatos() {
   const p = usePanel();
@@ -23,6 +26,8 @@ export function Candidatos() {
   const [arrastrando, setArrastrando] = useState<string | null>(null);
   const [sobre, setSobre] = useState<Etapa | null>(null);
   const [rapida, setRapida] = useState(false);
+  const [soloInsignia, setSoloInsignia] = useState(false);
+  const insignias = useInsigniasVerificadas(p.candidatos);
   useEffect(() => { try { localStorage.setItem("panel-vista", vista); } catch { /* sin almacenamiento */ } }, [vista]);
 
   const { vacante: vacanteSel, etapa: etapaSel } = p.filtro;
@@ -38,9 +43,18 @@ export function Candidatos() {
     }));
   }, [p]);
 
-  const base = p.candidatos.filter((c) => (!vacanteSel || c.vacante_id === vacanteSel) && (!q || `${c.nombre} ${c.contacto} ${c.mensaje ?? ""} ${c.nota ?? ""}`.toLowerCase().includes(q.toLowerCase())));
+  // Peso de las insignias de una persona: la que pide la vacante vale más; Destacado más que Sólido.
+  const pesoInsignia = (c: Candidato) => {
+    const l = propias(insignias.get(c.id));
+    if (!l.length) return 0;
+    return (insigniaDelPuesto(l, p.vacante(c.vacante_id)) ? 10 : 0) + l.reduce((n, i) => n + (i.nivel === "destacado" ? 2 : 1), 0);
+  };
+  const conInsignia = p.candidatos.filter((c) => (!vacanteSel || c.vacante_id === vacanteSel) && propias(insignias.get(c.id)).length > 0).length;
+  const filtrarInsignia = soloInsignia && conInsignia > 0;
+  const base = p.candidatos.filter((c) => (!vacanteSel || c.vacante_id === vacanteSel) && (!filtrarInsignia || propias(insignias.get(c.id)).length > 0) && (!q || `${c.nombre} ${c.contacto} ${c.mensaje ?? ""} ${c.nota ?? ""}`.toLowerCase().includes(q.toLowerCase())));
   const ordenar = (xs: Candidato[]) => {
     if (orden === "filtros") { const r = (c: Candidato) => { const f = extra.get(c.id)?.f; return f ? f.ok / f.total : -1; }; return [...xs].sort((a, b) => r(b) - r(a) || b.created_at.localeCompare(a.created_at)); }
+    if (orden === "insignias") return [...xs].sort((a, b) => pesoInsignia(b) - pesoInsignia(a) || b.created_at.localeCompare(a.created_at));
     if (orden === "puntaje") return [...xs].sort((a, b) => (b.puntaje ?? 0) - (a.puntaje ?? 0) || b.created_at.localeCompare(a.created_at));
     if (orden === "coincidencia") { const r = (c: Candidato) => { const k = extra.get(c.id)?.k; return k ? k.ok.length / k.total : -1; }; return [...xs].sort((a, b) => r(b) - r(a)); }
     return xs;
@@ -49,8 +63,8 @@ export function Candidatos() {
   const nuevosSel = p.candidatos.filter((c) => c.etapa === "nuevo" && (!vacanteSel || c.vacante_id === vacanteSel)).length;
 
   const exportar = (cs: Candidato[]) => descargarCsv(`candidatos-${new Date().toISOString().slice(0, 10)}.csv`, [
-    ["Nombre", "Contacto", "Vacante", "Etapa", "Valoración", "Aplicó", "Entrevista", "Nota", "Respuestas", "Mensaje y CV"],
-    ...cs.map((c) => [c.nombre, c.contacto, p.puesto(c.vacante_id), etapaDe(c.etapa).corto, c.puntaje ?? "", new Date(c.created_at).toLocaleDateString("es-DO"), c.entrevista_at ? new Date(c.entrevista_at).toLocaleString("es-DO") : "", c.nota ?? "", (c.respuestas ?? []).map((r) => `${r.texto} ${textoRespuesta(r)}`).join(" | "), c.mensaje ?? ""]),
+    ["Nombre", "Contacto", "Vacante", "Etapa", "Valoración", "Insignias verificadas", "Aplicó", "Entrevista", "Nota", "Respuestas", "Mensaje y CV"],
+    ...cs.map((c) => [c.nombre, c.contacto, p.puesto(c.vacante_id), etapaDe(c.etapa).corto, c.puntaje ?? "", propias(insignias.get(c.id)).map((i) => `${nombrePrueba(i.prueba)} (${NIVEL_TXT[i.nivel]})`).join("; "), new Date(c.created_at).toLocaleDateString("es-DO"), c.entrevista_at ? new Date(c.entrevista_at).toLocaleString("es-DO") : "", c.nota ?? "", (c.respuestas ?? []).map((r) => `${r.texto} ${textoRespuesta(r)}`).join(" | "), c.mensaje ?? ""]),
   ]);
 
   const moverGrupo = async (etapa: Etapa) => {
@@ -107,9 +121,18 @@ export function Candidatos() {
           <option value="recientes">Más recientes</option>
           <option value="coincidencia">Más requisitos encontrados</option>
           {p.candidatos.some((c) => c.respuestas?.length) && <option value="filtros">Cumplen mis filtros primero</option>}
+          {conInsignia > 0 && <option value="insignias">Con insignia verificada primero</option>}
           <option value="puntaje">Mejor valorados</option>
         </select>
       </div>
+
+      {conInsignia > 0 && (
+        <button type="button" aria-pressed={filtrarInsignia} onClick={() => setSoloInsignia((v) => !v)}
+          className={`mt-3 inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold ${filtrarInsignia ? "border-[#5B39F9] bg-[#5B39F9] text-white" : "border-[#5B39F9]/40 bg-[#5B39F9]/5 text-[#3d22c9] hover:border-[#5B39F9]"}`}>
+          <BadgeCheck className="size-4" aria-hidden="true" /> Con insignia verificada
+          <span className={`rounded-full px-1.5 text-xs tabular-nums ${filtrarInsignia ? "bg-white/20" : "bg-[#5B39F9]/15"}`}>{conInsignia}</span>
+        </button>
+      )}
 
       {vista === "tablero" ? (
         <div className="-mx-4 mt-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
@@ -140,6 +163,7 @@ export function Candidatos() {
                               </span>
                             </span>
                             <span className="mt-2 flex flex-wrap items-center gap-1.5">
+                              <ChipInsignias lista={insignias.get(c.id)} delPuesto={!!insigniaDelPuesto(insignias.get(c.id), p.vacante(c.vacante_id))} />
                               {x?.f && <Filtro ok={x.f.ok} total={x.f.total} />}
                               {x?.k && <Coincide ok={x.k.ok.length} total={x.k.total} />}
                               <Estrellas valor={c.puntaje} />
@@ -195,6 +219,7 @@ export function Candidatos() {
                           <span className="flex flex-wrap items-center gap-2"><span className="truncate font-bold">{c.nombre}</span><EtapaPill etapa={c.etapa} /><Estrellas valor={c.puntaje} /></span>
                           <span className="block truncate text-xs text-muted-foreground">{p.puesto(c.vacante_id)} · {hace(c.created_at)}{x?.cv ? " · con CV" : ""}</span>
                         </span>
+                        <ChipInsignias lista={insignias.get(c.id)} delPuesto={!!insigniaDelPuesto(insignias.get(c.id), p.vacante(c.vacante_id))} />
                         {x?.f && <Filtro ok={x.f.ok} total={x.f.total} />}
                         {x?.k && <span className="hidden sm:inline"><Coincide ok={x.k.ok.length} total={x.k.total} /></span>}
                       </button>

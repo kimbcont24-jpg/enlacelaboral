@@ -9,7 +9,7 @@ import { MarcaEnlace, Medalla } from "@/components/insignias/Sello";
 import { leerCV } from "@/lib/cv";
 import {
   NIVEL_TXT, PERFILA, agregarPendiente, guardarInsignia, infoPrueba, leerPendientes, ordenarPorPuesto,
-  quitarPendiente, useInsignias, verificarUrl, type InfoPrueba, type Insignia, type Nivel, type PruebaInsignia,
+  leerVacanteOrigen, olvidarVacanteOrigen, quitarPendiente, useInsignias, verificarUrl, type InfoPrueba, type Insignia, type Nivel, type PruebaInsignia,
 } from "@/lib/insignias";
 import { consultarInsignias, insigniasActivas, pedirInsignia } from "@/lib/insignias.functions";
 import { SITIO } from "@/lib/vacantes";
@@ -17,8 +17,10 @@ import { SITIO } from "@/lib/vacantes";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const Route = createFileRoute("/insignias/")({
-  validateSearch: (s: Record<string, unknown>): { insignia?: string } =>
-    typeof s["insignia"] === "string" && UUID.test(s["insignia"]) ? { insignia: s["insignia"] } : {},
+  validateSearch: (s: Record<string, unknown>): { insignia?: string; prueba?: PruebaInsignia } => ({
+    ...(typeof s["insignia"] === "string" && UUID.test(s["insignia"]) ? { insignia: s["insignia"] } : {}),
+    ...(typeof s["prueba"] === "string" && infoPrueba(s["prueba"]) ? { prueba: s["prueba"] as PruebaInsignia } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Insignias de habilidades verificadas | Enlace Laboral" },
@@ -40,7 +42,7 @@ const FUENTE = { fontFamily: "Manrope, Figtree, ui-sans-serif, system-ui, sans-s
 type Resultado = { tipo: "ganada"; insignia: Insignia } | { tipo: "sin_nivel"; prueba: PruebaInsignia } | null;
 
 function PaginaInsignias() {
-  const { insignia: refRegreso } = Route.useSearch();
+  const { insignia: refRegreso, prueba: pruebaPedida } = Route.useSearch();
   const { ganadas, pendientes, listo } = useInsignias();
   const [activas, setActivas] = useState<boolean | null>(null);
   const [elegida, setElegida] = useState<InfoPrueba | null>(null);
@@ -92,6 +94,15 @@ function PaginaInsignias() {
     if (refRegreso) window.history.replaceState(null, "", "/insignias");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listo]);
+
+  // Viene desde una vacante («Este puesto pide…»): se abre esa prueba directo.
+  const abierta = useRef(false);
+  useEffect(() => {
+    if (!pruebaPedida || !listo || abierta.current || refRegreso) return;
+    abierta.current = true;
+    if (!pendientes.some((p) => p.prueba === pruebaPedida)) setElegida(infoPrueba(pruebaPedida));
+    document.getElementById("pruebas")?.scrollIntoView();
+  }, [pruebaPedida, listo, pendientes, refRegreso]);
 
   const orden = useMemo(() => ordenarPorPuesto(puesto), [puesto]);
   const ganada = (id: PruebaInsignia) => ganadas.find((g) => g.prueba === id);
@@ -181,7 +192,7 @@ function PaginaInsignias() {
                 ))}
               </div>
               {ganadas.length > 0 && (
-                <p className="mt-4 text-sm text-[#4b4680]">Tus insignias ya salen en <Link to="/cv" className="font-bold text-[#5B39F9] hover:underline">tu CV</Link> y cuando incluyes tu CV al aplicar.</p>
+                <p className="mt-4 text-sm text-[#4b4680]">Tus insignias ya salen en <Link to="/cv" className="font-bold text-[#5B39F9] hover:underline">tu CV</Link> y viajan con cada aplicación que haces desde Enlace, incluyas o no tu CV.</p>
               )}
             </div>
           </section>
@@ -323,6 +334,7 @@ function Resultado({ r, onCerrar, onOtra }: { r: NonNullable<Resultado>; onCerra
   const prueba = r.tipo === "ganada" ? r.insignia.prueba : r.prueba;
   const info = infoPrueba(prueba);
   const nivel: Nivel | undefined = r.tipo === "ganada" ? r.insignia.nivel : undefined;
+  const [origen] = useState(() => (typeof window !== "undefined" ? leerVacanteOrigen() : null));
   const compartir = r.tipo === "ganada"
     ? `https://wa.me/?text=${encodeURIComponent(`Gané mi insignia de ${info?.nombre} (nivel ${NIVEL_TXT[r.insignia.nivel]}) verificada en Enlace Laboral: ${verificarUrl(r.insignia.ref)}`)}`
     : "";
@@ -340,7 +352,15 @@ function Resultado({ r, onCerrar, onOtra }: { r: NonNullable<Resultado>; onCerra
               <h2 className="mt-5 text-3xl font-extrabold leading-tight">¡Ganaste tu insignia!</h2>
               <p className="mt-2 text-white/80"><b className="text-white">{info?.nombre}</b> · nivel <b className="text-[#f9c400]">{NIVEL_TXT[r.insignia.nivel]}</b>. Ya está en tu CV, verificada por Enlace Laboral.</p>
               <div className="mt-6 grid gap-2">
-                <Link to="/cv" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#f9c400] font-extrabold text-[#06004b] hover:bg-[#ffd21f]">Ver mi CV <ArrowRight className="size-5" /></Link>
+                {origen ? (
+                  <>
+                    <Link to="/vacantes/$id" params={{ id: origen.id }} onClick={olvidarVacanteOrigen} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#f9c400] px-5 py-2 font-extrabold leading-tight text-[#06004b] hover:bg-[#ffd21f]">Aplicar con mi insignia <ArrowRight className="size-5 shrink-0" /></Link>
+                    <p className="-mt-1 truncate text-xs text-white/70">{origen.titulo}</p>
+                    <Link to="/cv" className="inline-flex h-11 items-center justify-center gap-2 rounded-full border-[1.5px] border-white/60 font-bold hover:bg-white/10">Ver mi CV</Link>
+                  </>
+                ) : (
+                  <Link to="/cv" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#f9c400] font-extrabold text-[#06004b] hover:bg-[#ffd21f]">Ver mi CV <ArrowRight className="size-5" /></Link>
+                )}
                 <a href={compartir} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-white/60 font-bold hover:bg-white/10"><MessageCircle className="size-5" /> Compartir por WhatsApp</a>
                 <button type="button" onClick={onOtra} className="h-11 text-sm font-bold text-white/80 hover:text-white">Ganar otra insignia</button>
               </div>
@@ -352,7 +372,9 @@ function Resultado({ r, onCerrar, onOtra }: { r: NonNullable<Resultado>; onCerra
               <p className="mt-3 rounded-2xl bg-white/10 p-3 text-sm text-white/85">Lee cada situación hasta el final antes de responder y piensa qué haría la persona más profesional del equipo.</p>
               <div className="mt-6 grid gap-2">
                 <button type="button" onClick={onOtra} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#f9c400] font-extrabold text-[#06004b] hover:bg-[#ffd21f]">Probar otra insignia <ArrowRight className="size-5" /></button>
-                <Link to="/vacantes" className="h-11 pt-3 text-sm font-bold text-white/80 hover:text-white">Seguir buscando empleo</Link>
+                {origen
+                  ? <Link to="/vacantes/$id" params={{ id: origen.id }} onClick={olvidarVacanteOrigen} className="h-11 pt-3 text-sm font-bold text-white/80 hover:text-white">Volver a la vacante: puedes aplicar igual</Link>
+                  : <Link to="/vacantes" className="h-11 pt-3 text-sm font-bold text-white/80 hover:text-white">Seguir buscando empleo</Link>}
               </div>
             </>
           )}

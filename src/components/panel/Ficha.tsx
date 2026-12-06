@@ -1,10 +1,12 @@
 import { cumple, textoRespuesta } from "@/lib/preguntas";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { CalendarClock, CalendarPlus, Check, ChevronLeft, ChevronRight, Copy, Mail, MapPin, MessageCircle, Phone, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { usePanel } from "@/components/panel/contexto";
 import { Coincide, Estrellas, Filtro, EtapaPill, Persona } from "@/components/panel/comun";
+import { SeccionInsignias } from "@/components/panel/InsigniasCandidato";
+import { insigniaDelPuesto, useInsigniasVerificadas } from "@/lib/insignias-panel";
 import { claveContacto, coincidencia, correoDe, descargarIcs, enlaceGoogleCalendar, ETAPAS, fechaLarga, horaCorta, partirMensaje, telefono, type Candidato, type Etapa } from "@/lib/panel";
 import { hace } from "@/lib/vacantes";
 
@@ -13,6 +15,8 @@ export function Ficha({ id, onCerrar, onOtro }: { id: string; onCerrar: () => vo
   const c = p.candidatos.find((x) => x.id === id);
   const cerrar = useRef<HTMLButtonElement>(null);
   const [nota, setNota] = useState(c?.nota ?? "");
+  const soloEsta = useMemo(() => (c ? [c] : []), [c]);
+  const insignias = useInsigniasVerificadas(soloEsta).get(id);
 
   useEffect(() => { setNota(c?.nota ?? ""); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -121,6 +125,8 @@ export function Ficha({ id, onCerrar, onOtro }: { id: string; onCerrar: () => vo
               </ul>
             </section>
           )}
+
+          <SeccionInsignias lista={insignias} delPuesto={insigniaDelPuesto(insignias, v)} />
 
           {k && (
             <section className="px-5 pt-5" aria-label="Requisitos">
