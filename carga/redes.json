@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-06T18:09:28.081Z",
+ "fecha": "2026-12-07T01:48:40.496Z",
  "vacantes": [
   {
    "id": "4ed3cf27-e104-4832-9f48-956c0342a033",
@@ -145,17 +145,17 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/bf2411db-f0bd-461e-b458-565fb501cf8f.png"
   },
   {
-   "id": "5ae64304-8a48-4e05-bfa3-27b20d55b45b",
-   "titulo": "Técnico de Mantenimiento (mecánico industrial, mecánico o eléctrico automotriz)",
-   "empresa": "Empresa multinacional (confidencial)",
+   "id": "d9d32830-c0de-407d-877f-c75924aa5be0",
+   "titulo": "Asistente de Recursos Humanos",
+   "empresa": "Skyplast",
    "provincia": "Santo Domingo",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
-   "salario_min": 45000,
+   "salario_min": 0,
    "salario_max": null,
-   "creada": "2026-12-03T20:24:00.357008+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/5ae64304-8a48-4e05-bfa3-27b20d55b45b",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/5ae64304-8a48-4e05-bfa3-27b20d55b45b.png"
+   "creada": "2026-12-07T00:24:03.427089+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/d9d32830-c0de-407d-877f-c75924aa5be0",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/d9d32830-c0de-407d-877f-c75924aa5be0.png"
   },
   {
    "id": "8489043a-c74e-4172-af55-90b255c0495b",
@@ -600,32 +600,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/0965268c-bdb9-4bb2-9db0-e93e95fb2a63.png"
   },
   {
-   "id": "c4217c7b-7b8a-4a35-bf2d-50bb8cd1fcc1",
-   "titulo": "Encargado de Mantenimiento",
-   "empresa": "Empresa (confidencial)",
-   "provincia": "San Cristóbal",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-04T20:44:00.231896+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/c4217c7b-7b8a-4a35-bf2d-50bb8cd1fcc1",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/c4217c7b-7b8a-4a35-bf2d-50bb8cd1fcc1.png"
-  },
-  {
-   "id": "044903d6-678f-4c24-9241-14c4b6bd73bc",
-   "titulo": "Arquitecto",
-   "empresa": "Empresa (confidencial)",
-   "provincia": "San Cristóbal",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-04T20:44:00.231896+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/044903d6-678f-4c24-9241-14c4b6bd73bc",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/044903d6-678f-4c24-9241-14c4b6bd73bc.png"
-  },
-  {
    "id": "b6ca02b8-1b90-45db-9c92-8dbd3212509d",
    "titulo": "Conserje (contratación temporal)",
    "empresa": "Cmmdorg (confidencial)",
@@ -650,6 +624,32 @@
    "creada": "2026-12-04T20:44:00.231896+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/63401895-1e5b-4012-965c-7b2f1d224a48",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/63401895-1e5b-4012-965c-7b2f1d224a48.png"
+  },
+  {
+   "id": "c4217c7b-7b8a-4a35-bf2d-50bb8cd1fcc1",
+   "titulo": "Encargado de Mantenimiento",
+   "empresa": "Empresa (confidencial)",
+   "provincia": "San Cristóbal",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-04T20:44:00.231896+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/c4217c7b-7b8a-4a35-bf2d-50bb8cd1fcc1",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/c4217c7b-7b8a-4a35-bf2d-50bb8cd1fcc1.png"
+  },
+  {
+   "id": "044903d6-678f-4c24-9241-14c4b6bd73bc",
+   "titulo": "Arquitecto",
+   "empresa": "Empresa (confidencial)",
+   "provincia": "San Cristóbal",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-04T20:44:00.231896+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/044903d6-678f-4c24-9241-14c4b6bd73bc",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/044903d6-678f-4c24-9241-14c4b6bd73bc.png"
   },
   {
    "id": "0d1c4d7e-327a-4590-988e-9badf32d1beb",
@@ -834,19 +834,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/1363d834-2089-493e-8774-4154f55af4df.png"
   },
   {
-   "id": "aad8088b-48fe-41fc-9a8c-de3fdf829d0b",
-   "titulo": "Mecánico Diésel",
-   "empresa": "García y Llerandi",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-04T18:44:00.236837+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/aad8088b-48fe-41fc-9a8c-de3fdf829d0b",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/aad8088b-48fe-41fc-9a8c-de3fdf829d0b.png"
-  },
-  {
    "id": "aa180a5c-5437-4aed-aced-c8294ee72edb",
    "titulo": "Barbero / Estilista",
    "empresa": "The Hair Clinic of Santo Domingo",
@@ -871,6 +858,19 @@
    "creada": "2026-12-04T18:44:00.236837+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/679ffdd7-a411-43a4-a1c9-2d7b152c17da",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/679ffdd7-a411-43a4-a1c9-2d7b152c17da.png"
+  },
+  {
+   "id": "aad8088b-48fe-41fc-9a8c-de3fdf829d0b",
+   "titulo": "Mecánico Diésel",
+   "empresa": "García y Llerandi",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-04T18:44:00.236837+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/aad8088b-48fe-41fc-9a8c-de3fdf829d0b",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/aad8088b-48fe-41fc-9a8c-de3fdf829d0b.png"
   },
   {
    "id": "11c87369-123c-4d9b-b0ec-fd15e0931eb6",
@@ -1068,6 +1068,19 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/1b6dd60b-20fe-488b-8e49-f9bed28c53a6.png"
   },
   {
+   "id": "0876eae0-5595-403f-a56c-802b24c7687a",
+   "titulo": "Auxiliar Técnico de Mantenimiento Fotovoltaico",
+   "empresa": "Cynthia Yennifeet Bueno Cruz (publicación en LinkedIn)",
+   "provincia": "Santo Domingo",
+   "modalidad": "Campo",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-04T02:04:00.089209+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/0876eae0-5595-403f-a56c-802b24c7687a",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/0876eae0-5595-403f-a56c-802b24c7687a.png"
+  },
+  {
    "id": "ff112df7-4fc3-4ec9-8e75-8a3698378353",
    "titulo": "Coordinador(a) de Compras Internacionales",
    "empresa": "Cynthia Yennifeet Bueno Cruz (publicación en LinkedIn)",
@@ -1120,19 +1133,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/c5e54f23-818b-43e2-a118-eec776d10dd8.png"
   },
   {
-   "id": "0876eae0-5595-403f-a56c-802b24c7687a",
-   "titulo": "Auxiliar Técnico de Mantenimiento Fotovoltaico",
-   "empresa": "Cynthia Yennifeet Bueno Cruz (publicación en LinkedIn)",
-   "provincia": "Santo Domingo",
-   "modalidad": "Campo",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-04T02:04:00.089209+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/0876eae0-5595-403f-a56c-802b24c7687a",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/0876eae0-5595-403f-a56c-802b24c7687a.png"
-  },
-  {
    "id": "bee1c981-2af6-4eda-89bb-7056f34710ad",
    "titulo": "Pasantías universitarias (Jornada de Atracción de Talento Joven)",
    "empresa": "LAESA",
@@ -1144,279 +1144,6 @@
    "creada": "2026-12-04T01:58:23.63244+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/bee1c981-2af6-4eda-89bb-7056f34710ad",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/bee1c981-2af6-4eda-89bb-7056f34710ad.png"
-  },
-  {
-   "id": "9a9a922a-64b2-40a5-a175-fbd90ff68c34",
-   "titulo": "Chofer",
-   "empresa": "Tonos y Colores",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T21:44:00.215125+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/9a9a922a-64b2-40a5-a175-fbd90ff68c34",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/9a9a922a-64b2-40a5-a175-fbd90ff68c34.png"
-  },
-  {
-   "id": "c76b1914-d4ef-4768-bac7-32cf6cbd1705",
-   "titulo": "Guardalmacén",
-   "empresa": "Empresa de repuestos (confidencial)",
-   "provincia": "San Cristóbal",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T21:44:00.215125+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/c76b1914-d4ef-4768-bac7-32cf6cbd1705",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/c76b1914-d4ef-4768-bac7-32cf6cbd1705.png"
-  },
-  {
-   "id": "bfa0fc20-2464-48dc-80da-c28a06ea7e4e",
-   "titulo": "Guillotinista",
-   "empresa": "Empresa gráfica (confidencial)",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T21:44:00.215125+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/bfa0fc20-2464-48dc-80da-c28a06ea7e4e",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/bfa0fc20-2464-48dc-80da-c28a06ea7e4e.png"
-  },
-  {
-   "id": "8a95fb35-537d-4867-b109-0b2756917e85",
-   "titulo": "Auxiliar de Facturación y Cobros (Temporal)",
-   "empresa": "Grupo Rica",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T20:28:25.751442+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/8a95fb35-537d-4867-b109-0b2756917e85",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/8a95fb35-537d-4867-b109-0b2756917e85.png"
-  },
-  {
-   "id": "72a03ccf-582c-4699-adf6-3fd6a0731179",
-   "titulo": "Operador de Montacargas",
-   "empresa": "Grupo Rica",
-   "provincia": "Azua",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T20:28:25.751442+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/72a03ccf-582c-4699-adf6-3fd6a0731179",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/72a03ccf-582c-4699-adf6-3fd6a0731179.png"
-  },
-  {
-   "id": "9be37f4b-1591-4be9-a74e-69ab8af0efc1",
-   "titulo": "Encargado de Cuentas por Pagar",
-   "empresa": "Grupo Eulen",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T20:28:25.751442+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/9be37f4b-1591-4be9-a74e-69ab8af0efc1",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/9be37f4b-1591-4be9-a74e-69ab8af0efc1.png"
-  },
-  {
-   "id": "84234b0d-3607-4aac-aee8-c87c16f775ed",
-   "titulo": "Coordinador(a) de Mantenimiento Industrial",
-   "empresa": "Bepensa Dominicana",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T20:28:25.751442+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/84234b0d-3607-4aac-aee8-c87c16f775ed",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/84234b0d-3607-4aac-aee8-c87c16f775ed.png"
-  },
-  {
-   "id": "0faff16f-f853-41d1-8d59-8e074dbf1aed",
-   "titulo": "Coordinador de TI Comercial",
-   "empresa": "Cartel Publicidad Exterior",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T20:28:25.751442+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/0faff16f-f853-41d1-8d59-8e074dbf1aed",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/0faff16f-f853-41d1-8d59-8e074dbf1aed.png"
-  },
-  {
-   "id": "53e3b85b-7db8-47a8-9e15-e38ac55e50c4",
-   "titulo": "Coordinador de Control Interno y Auditoría Operativa",
-   "empresa": "Empresa (confidencial)",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T20:28:25.751442+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/53e3b85b-7db8-47a8-9e15-e38ac55e50c4",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/53e3b85b-7db8-47a8-9e15-e38ac55e50c4.png"
-  },
-  {
-   "id": "2a1ed978-fc26-4aa2-a2e9-2aad94fa91e8",
-   "titulo": "Analista de Control Operacional",
-   "empresa": "Grob Pharma",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T20:28:25.751442+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/2a1ed978-fc26-4aa2-a2e9-2aad94fa91e8",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/2a1ed978-fc26-4aa2-a2e9-2aad94fa91e8.png"
-  },
-  {
-   "id": "ddc31a59-ba00-4096-915e-75ed98a07491",
-   "titulo": "Encargado de Control Operacional",
-   "empresa": "Grob Pharma",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T20:28:25.751442+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/ddc31a59-ba00-4096-915e-75ed98a07491",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/ddc31a59-ba00-4096-915e-75ed98a07491.png"
-  },
-  {
-   "id": "7a1400c1-fedd-4e9d-aea7-28c975103411",
-   "titulo": "Coordinador de Operaciones",
-   "empresa": "DIF Servicios Logísticos",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T20:28:25.751442+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/7a1400c1-fedd-4e9d-aea7-28c975103411",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/7a1400c1-fedd-4e9d-aea7-28c975103411.png"
-  },
-  {
-   "id": "eca850d7-860f-4f8c-97b8-12c969e8fd20",
-   "titulo": "Especialista de Datos",
-   "empresa": "Empresa del sector bancario (confidencial)",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T20:28:25.751442+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/eca850d7-860f-4f8c-97b8-12c969e8fd20",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/eca850d7-860f-4f8c-97b8-12c969e8fd20.png"
-  },
-  {
-   "id": "acf7bc9f-2ffc-4256-abe8-de0903a12217",
-   "titulo": "Administrador de Obra",
-   "empresa": "Grupo Pedreira",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T20:28:25.751442+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/acf7bc9f-2ffc-4256-abe8-de0903a12217",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/acf7bc9f-2ffc-4256-abe8-de0903a12217.png"
-  },
-  {
-   "id": "2719f4c2-7ba8-4470-bcdb-403426c9bd15",
-   "titulo": "Oficial de Seguridad (obras de construcción)",
-   "empresa": "Grupo Pedreira",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T20:28:25.751442+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/2719f4c2-7ba8-4470-bcdb-403426c9bd15",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/2719f4c2-7ba8-4470-bcdb-403426c9bd15.png"
-  },
-  {
-   "id": "47366eeb-9bd3-489d-a880-e80ec71a78e9",
-   "titulo": "Encargado de Mantenimiento Eléctrico",
-   "empresa": "Empresa (confidencial)",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T20:28:25.751442+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/47366eeb-9bd3-489d-a880-e80ec71a78e9",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/47366eeb-9bd3-489d-a880-e80ec71a78e9.png"
-  },
-  {
-   "id": "965e0b87-db1b-4d9e-8b04-14ab337b76d4",
-   "titulo": "Analista de Proyectos de Climatización",
-   "empresa": "Cecomsa",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T20:28:25.751442+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/965e0b87-db1b-4d9e-8b04-14ab337b76d4",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/965e0b87-db1b-4d9e-8b04-14ab337b76d4.png"
-  },
-  {
-   "id": "e0ba9127-e7b1-4a6d-b6a9-efef4fcecb32",
-   "titulo": "Encargado/a de Medios de Pago Sr.",
-   "empresa": "Empresa del sector financiero (confidencial)",
-   "provincia": "Peravia (Baní)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T20:28:25.751442+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/e0ba9127-e7b1-4a6d-b6a9-efef4fcecb32",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/e0ba9127-e7b1-4a6d-b6a9-efef4fcecb32.png"
-  },
-  {
-   "id": "0cc6bbe2-5543-4a0b-88f3-8938439b33d7",
-   "titulo": "Oficial de Seguridad Física",
-   "empresa": "Empresa cliente (vía ATCH Outsourcing)",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T20:28:25.751442+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/0cc6bbe2-5543-4a0b-88f3-8938439b33d7",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/0cc6bbe2-5543-4a0b-88f3-8938439b33d7.png"
-  },
-  {
-   "id": "579d56f1-0339-4849-b7d8-386bd67c01af",
-   "titulo": "Cajera / Servicio al Cliente (centro educativo)",
-   "empresa": "Centro educativo (vía TalentosDO)",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T20:28:25.751442+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/579d56f1-0339-4849-b7d8-386bd67c01af",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/579d56f1-0339-4849-b7d8-386bd67c01af.png"
-  },
-  {
-   "id": "7117280f-61cc-4775-9c3a-7ab0c096240a",
-   "titulo": "Ingeniero de Datos",
-   "empresa": "Banco BACC",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-03T18:44:00.225485+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/7117280f-61cc-4775-9c3a-7ab0c096240a",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/7117280f-61cc-4775-9c3a-7ab0c096240a.png"
   }
  ]
 }
