@@ -15,7 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useControles } from "@/lib/controles";
 import { provincias } from "@/lib/data";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
-import { CORREO_INFO, baseCaida, conLimite, marcarCaida } from "@/lib/vacantes";
+import { CORREO_INFO, conLimite } from "@/lib/vacantes";
 
 export const Route = createFileRoute("/empresas")({
   head: () => ({ meta: [{ title: "Publica tu vacante gratis en 2 minutos | Enlace Laboral" }, { name: "description", content: "Publica tu vacante gratis en República Dominicana: sube el flyer, llena un formulario corto o envíala por correo. Sin crear cuenta. Con cuenta, manejas a tus candidatos en tu panel." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/empresas" }] }),
@@ -373,13 +373,13 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
     const texto = [`Puesto: ${f.titulo.trim()}`, `Empresa: ${f.empresa.trim()}`, `Ubicación: ${f.lugares.join(", ")}`, "", f.detalle.trim(), "", `Plan: ${plan}`, f.redes ? "Autoriza compartir en redes: sí" : "Autoriza compartir en redes: no", ...(conFlyer ? ["Enviada con flyer: sí"] : []), f.compromisos.length ? `Compromisos de inclusión: ${f.compromisos.join(", ")}` : ""].filter((l, i, a) => l !== "" || i < a.length - 1).join("\n");
     const datos = { texto, titulo: f.titulo.trim(), empresa: f.empresa.trim(), provincia: f.lugares[0], contacto_nombre: f.contacto.trim(), contacto_email: f.correo.trim(), contacto_telefono: f.telefono.trim() || null };
     let error: { message: string } | null = null;
-    let porRespaldo = baseCaida();
-    if (!porRespaldo) {
-      try { error = (await conLimite(supabase.from("borradores").insert({ origen: "empresa", ...datos, fuente: "Publicada por la empresa" }), 8000)).error; }
-      catch { error = { message: "tiempo" }; }
-      if (error && !error.message.includes("recepcion_pausada")) { marcarCaida(); porRespaldo = true; error = null; }
-    }
-    // Si la base principal (Lovable) no contesta, la vacante se guarda en el respaldo y nos llega por correo.
+    // Siempre se intenta la base primero. (Antes se saltaba si la lista de vacantes había tardado en este
+    // navegador: un celular lento mandaba la vacante al respaldo sin probar la base.)
+    let porRespaldo = false;
+    try { error = (await conLimite(supabase.from("borradores").insert({ origen: "empresa", ...datos, fuente: "Publicada por la empresa" }), 12000)).error; }
+    catch { error = { message: "tiempo" }; }
+    if (error && !error.message.includes("recepcion_pausada")) { porRespaldo = true; error = null; }
+    // Si el navegador no pudo guardar, el servidor lo intenta en la misma tabla; solo si la base está caída va al respaldo.
     if (porRespaldo) {
       try {
         const r = await fetch("/api/respaldo-borrador", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(datos) });

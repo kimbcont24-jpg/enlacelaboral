@@ -522,10 +522,33 @@ async function reclamoAvisos(request: Request): Promise<Response> {
   return json({ listos: avisos.length, enviados: enviados.length });
 }
 
-// ── Respaldo mientras la base de Lovable no responde ─────────────────────────────
-// Aplicaciones y vacantes de empresas se guardan en la base del CRM (Supabase propio) y se avisan por correo.
-// Las funciones de esa base validan los datos y frenan el abuso; las tablas están cerradas al público.
+// ── Respaldo cuando el navegador no logra guardar en la base ──────────────────────
+// Desde la mudanza (2 dic) la base del sitio y la del respaldo son la misma Supabase propia.
+// Antes de usar el respaldo, el servidor intenta guardar en la tabla real con la llave de servicio:
+// así la vacante o la aplicación aparece en el Admin y en el panel aunque el navegador haya fallado
+// (celular lento, red que corta). Las tablas respaldo_* quedan solo para una caída real de la base.
 const CRM_REST = "https://rdsjrvryaoufnsxjnnow.supabase.co/rest/v1/rpc";
+const llaveServicio = () => process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? process.env["SUPABASE_SECRET_KEY"];
+/** Inserta una fila en una tabla real con la llave de servicio. `regla` trae el mensaje si la base la rechazó por una regla propia (P0001). */
+async function guardarEnBase(tabla: string, fila: Record<string, unknown>): Promise<{ ok: boolean; regla?: string }> {
+  const llave = llaveServicio();
+  if (!llave || !SB_URL) return { ok: false };
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/${tabla}`, { method: "POST", headers: { apikey: llave, authorization: `Bearer ${llave}`, "content-type": "application/json", prefer: "return=minimal,resolution=ignore-duplicates" }, body: JSON.stringify(fila), signal: AbortSignal.timeout(8000) });
+    if (r.ok) return { ok: true };
+    const txt = await r.text().catch(() => "");
+    console.error("guardarEnBase", tabla, r.status, txt);
+    try { const j = JSON.parse(txt) as { code?: string; message?: string }; if (j.code === "P0001") return { ok: false, regla: j.message ?? "" }; } catch { /* sin detalle */ }
+    return { ok: false };
+  } catch (e) { console.error("guardarEnBase", tabla, e); return { ok: false }; }
+}
+/** Marca una fila del respaldo como ya pasada a la tabla real. */
+async function marcarPasado(tabla: "respaldo_aplicaciones" | "respaldo_borradores", id: string): Promise<void> {
+  const llave = llaveServicio();
+  if (!llave || !SB_URL) return;
+  const col = tabla === "respaldo_aplicaciones" ? "pasada_a_lovable" : "pasado_a_lovable";
+  await fetch(`${SB_URL}/rest/v1/${tabla}?id=eq.${id}`, { method: "PATCH", headers: { apikey: llave, authorization: `Bearer ${llave}`, "content-type": "application/json" }, body: JSON.stringify({ [col]: new Date().toISOString() }) }).catch(() => undefined);
+}
 const CRM_PUB = "sb_publishable_nEbr1Ao31lHSJTCtoiQa8Q_bd-xl4qv";
 const crmRpc = (fn: string, body: unknown) => fetch(`${CRM_REST}/${fn}`, { method: "POST", headers: { apikey: CRM_PUB, "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(10_000) })
   .catch((e: unknown) => { console.error("respaldo crm", fn, e); return new Response(JSON.stringify({ message: "" }), { status: 503 }); });
@@ -549,8 +572,13 @@ async function respaldoAplicar(request: Request): Promise<Response> {
     return json({ ok: false, error: /Ya aplicaste|Demasiadas|Mucho tráfico|ya no recibe|demasiado larga|Faltan/.test(m) ? m : "No pudimos enviar tus datos. Intenta de nuevo." }, r.status >= 500 ? 502 : 400);
   }
   const v = (await r.json()) as { titulo?: string; correo?: string | null };
+  // Copia en la tabla real (Admin, panel de la empresa, reenvío automático). Si ya se mandó por correo, va marcada como enviada.
+  const pasarABase = async (enviada: boolean) => {
+    const { ok } = await guardarEnBase("aplicaciones", { id, vacante_id: vac, nombre, contacto, mensaje: mensaje || null, respuestas: b.respuestas ?? null, correo_aviso: b.correo_aviso ? String(b.correo_aviso).slice(0, 150) : null, ...(enviada ? { enviada_at: new Date().toISOString() } : {}) });
+    if (ok) await marcarPasado("respaldo_aplicaciones", id);
+  };
   const clave = process.env["RESEND_API_KEY"], desde = process.env["RESEND_FROM"];
-  if (!v.correo || !clave || !desde) return json({ ok: true, enviado: false });
+  if (!v.correo || !clave || !desde) { await pasarABase(false); return json({ ok: true, enviado: false }); }
 
   const esCorreo = /^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(contacto);
   const cuerpo = [
@@ -563,9 +591,10 @@ async function respaldoAplicar(request: Request): Promise<Response> {
   ].join("\n");
   try {
     const e = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${clave}`, "content-type": "application/json" }, body: JSON.stringify({ from: desde, to: [v.correo], subject: `Nueva aplicación: ${v.titulo ?? "tu vacante"} — ${nombre}`, text: cuerpo, ...(esCorreo ? { reply_to: contacto } : {}) }) });
-    if (!e.ok) { console.error("respaldo-aplicar resend", e.status, await e.text().catch(() => "")); return json({ ok: true, enviado: false }); }
-  } catch (err) { console.error("respaldo-aplicar", err); return json({ ok: true, enviado: false }); }
+    if (!e.ok) { console.error("respaldo-aplicar resend", e.status, await e.text().catch(() => "")); await pasarABase(false); return json({ ok: true, enviado: false }); }
+  } catch (err) { console.error("respaldo-aplicar", err); await pasarABase(false); return json({ ok: true, enviado: false }); }
   await crmRpc("respaldo_marcar_enviada", { p_id: id }).catch(() => undefined);
+  await pasarABase(true);
   return json({ ok: true, enviado: true });
 }
 
@@ -578,11 +607,17 @@ async function respaldoBorrador(request: Request): Promise<Response> {
   const fila = { p_texto: t("texto", 20000), p_titulo: t("titulo", 200), p_empresa: t("empresa", 200), p_provincia: t("provincia", 80), p_contacto_nombre: t("contacto_nombre", 120), p_contacto_email: t("contacto_email", 150), p_contacto_telefono: t("contacto_telefono", 40) || null };
   const ip = (request.headers.get("x-forwarded-for") ?? "local").split(",")[0]!.trim();
   if (!pasaLimite(`rbo:${ip}`, 8, 3600e3)) return json({ ok: false, error: "Demasiados envíos seguidos. Intenta más tarde." }, 429);
+  if (fila.p_titulo.length < 2 || fila.p_texto.length < 30 || !/^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(fila.p_contacto_email)) return json({ ok: false, error: "Revisa el puesto, los detalles y el correo de contacto." }, 400);
+  // 1) Lo normal: directo a la tabla real de borradores (aparece en Admin → Borradores como cualquier otra).
+  const enBase = await guardarEnBase("borradores", { origen: "empresa", estado: "pendiente", fuente: "Publicada por la empresa", texto: fila.p_texto, titulo: fila.p_titulo, empresa: fila.p_empresa, provincia: fila.p_provincia, contacto_nombre: fila.p_contacto_nombre, contacto_email: fila.p_contacto_email, contacto_telefono: fila.p_contacto_telefono });
+  if (enBase.ok) return json({ ok: true });
+  if (enBase.regla !== undefined) return json({ ok: false, error: enBase.regla.includes("recepcion_pausada") ? "Por ahora no estamos recibiendo vacantes. Vuelve en unas horas." : "Hubo un error al procesar tu solicitud. Por favor, inténtalo más tarde." }, 400);
+  // 2) Solo si la base de verdad no responde: tabla de respaldo + aviso a info@.
   const r = await crmRpc("respaldo_borrador", fila);
   if (!r.ok) { const m = await mensajeBase(r); return json({ ok: false, error: m && !/function|permission|relation/i.test(m) ? m : "No se pudo enviar. Intenta otra vez en un momento." }, r.status >= 500 ? 502 : 400); }
   const clave = process.env["RESEND_API_KEY"], desde = process.env["RESEND_FROM"];
   if (clave && desde) {
-    const texto = [`Llegó una vacante de empresa (guardada en el respaldo porque la base de Lovable no respondió).`, "", `Empresa: ${fila.p_empresa}`, `Puesto: ${fila.p_titulo}`, `Contacto: ${fila.p_contacto_nombre} · ${fila.p_contacto_email}${fila.p_contacto_telefono ? ` · ${fila.p_contacto_telefono}` : ""}`, "", fila.p_texto].join("\n");
+    const texto = [`Llegó una vacante de empresa que NO se pudo guardar en Borradores (la base no respondió). Quedó en la tabla respaldo_borradores: hay que pasarla a mano.`, "", `Empresa: ${fila.p_empresa}`, `Puesto: ${fila.p_titulo}`, `Contacto: ${fila.p_contacto_nombre} · ${fila.p_contacto_email}${fila.p_contacto_telefono ? ` · ${fila.p_contacto_telefono}` : ""}`, "", fila.p_texto].join("\n");
     try { await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${clave}`, "content-type": "application/json" }, body: JSON.stringify({ from: desde, to: ["info@enlacelaboralrd.com"], subject: `Vacante por revisar: ${fila.p_titulo} — ${fila.p_empresa}`, text: texto, reply_to: fila.p_contacto_email }) }); } catch (err) { console.error("respaldo-borrador aviso", err); }
   }
   return json({ ok: true });

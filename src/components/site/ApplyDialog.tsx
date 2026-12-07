@@ -19,7 +19,7 @@ import { esInsignia, textoInsignias } from "@/lib/insignias-datos";
 import { correoAplicacion, enlaceConMensaje, mensajeAplicacion, viaAplicar } from "@/lib/mensajes";
 import { usePostulaciones } from "@/lib/postulaciones";
 import { responder } from "@/lib/preguntas";
-import { baseCaida, conLimite, enlaceAplicar, marcarCaida, useVacantes, type Vacante } from "@/lib/vacantes";
+import { conLimite, enlaceAplicar, useVacantes, type Vacante } from "@/lib/vacantes";
 
 /** Lo que la persona escribió la última vez: la próxima aplicación ya sale rellena. */
 const CLAVE_DATOS = "enlace-aplicante";
@@ -146,13 +146,12 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
     // Si la base principal (Lovable) no contesta, la aplicación se guarda en el respaldo (Supabase propio).
     const deNegocio = /Ya aplicaste|Demasiadas|Mucho tráfico|ya no recibe|demasiado larga|Faltan/;
     let err: { message: string } | null = null;
-    let porRespaldo = baseCaida();
+    // Siempre se intenta la base primero; el respaldo solo entra si este envío falló.
+    let porRespaldo = false;
     let llegoRespaldo = false;
-    if (!porRespaldo) {
-      try { err = (await conLimite(supabase.from("aplicaciones").insert(fila as never), 8000)).error; }
-      catch { err = { message: "tiempo" }; }
-      if (err && !deNegocio.test(err.message)) { marcarCaida(); porRespaldo = true; err = null; }
-    }
+    try { err = (await conLimite(supabase.from("aplicaciones").insert(fila as never), 12000)).error; }
+    catch { err = { message: "tiempo" }; }
+    if (err && !deNegocio.test(err.message)) { porRespaldo = true; err = null; }
     if (porRespaldo) {
       try {
         const r = await fetch("/api/respaldo-aplicar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...fila, mensaje: cuerpo }) });
