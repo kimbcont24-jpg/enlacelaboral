@@ -132,11 +132,11 @@ export function Empresas() {
   const marcar = async (s: S, estado: string) => {
     const { error } = await supabase.from("solicitudes_empresa").update({ estado }).eq("id", s.id);
     if (error) return void toast.error("No se pudo cambiar");
-    if (estado === "pagada" && s.tipo === "destacar" && s.vacante_id) await supabase.from("vacantes").update({ destacada: true }).eq("id", s.vacante_id);
+    if (estado === "pagada" && s.tipo === "destacar" && s.vacante_id) await supabase.from("vacantes").update({ destacada: true, destacada_hasta: new Date(Date.now() + 7 * 864e5).toISOString() }).eq("id", s.vacante_id);
     const emp = filas.find((x) => x.id === s.empresa_id);
     if (estado === "pagada" && s.tipo === "plan_empresa" && emp) await darPlan(emp, 1);
     if (estado === "pagada" && s.tipo === "prueba" && emp) await darPlan(emp, 0, 14);
-    if (estado !== "pagada" || s.tipo === "asistido" || s.tipo === "destacar") toast.success(estado === "pagada" ? (s.tipo === "destacar" ? "Pagada: vacante destacada." : "Marcada como cerrada.") : "Listo");
+    if (estado !== "pagada" || s.tipo === "asistido" || s.tipo === "destacar") toast.success(estado === "pagada" ? (s.tipo === "destacar" ? "Pagada: vacante destacada por 7 días." : "Marcada como cerrada.") : "Listo");
     await cargar();
   };
   useEffect(() => { void cargar(); }, [cargar]);

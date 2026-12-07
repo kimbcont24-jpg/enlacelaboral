@@ -201,9 +201,9 @@ export function Aliadas() {
   const destacar = async (a: Empresa, si: boolean) => {
     const ids = a.vacantes.filter((v) => v.estado === "publicada").map((v) => v.id);
     if (!ids.length) return void toast.error("No tiene vacantes publicadas ahora mismo.");
-    const { error } = await supabase.from("vacantes").update({ destacada: si }).in("id", ids);
+    const { error } = await supabase.from("vacantes").update({ destacada: si, destacada_hasta: null }).in("id", ids);
     if (error) return void toast.error("No se pudo cambiar");
-    toast.success(si ? `${a.nombre}: sus ${ids.length} vacante(s) salen destacadas en la página` : "Destacado quitado");
+    toast.success(si ? `${a.nombre}: sus ${ids.length} vacante(s) salen destacadas 15 días (se quitan solas)` : "Destacado quitado");
     await cargar();
   };
 

@@ -40,6 +40,8 @@ export type Vacante = {
   estado: string;
   categorias: string[];
   destacada: boolean;
+  /** Hasta cuándo sale destacada (ISO). Vacío si no está destacada. */
+  destacadaHasta?: string;
   redes?: boolean;
   imagen?: string;
   preguntas?: Pregunta[];
@@ -62,10 +64,11 @@ export type VacanteRow = {
   created_at: string;
   verificada_at?: string | null;
   destacada?: boolean | null;
+  destacada_hasta?: string | null;
   preguntas?: unknown;
 };
 
-export const SELECT = "id,titulo,area,provincia,modalidad,tipo,experiencia,salario_min,salario_max,descripcion,requisitos,etiquetas,estado,created_at,verificada_at,destacada,preguntas";
+export const SELECT = "id,titulo,area,provincia,modalidad,tipo,experiencia,salario_min,salario_max,descripcion,requisitos,etiquetas,estado,created_at,verificada_at,destacada,destacada_hasta,preguntas";
 
 /** Las empresas sin nombre («… (confidencial)», «Confidencial») se guardan todas igual. */
 export const empresaDe = (e?: string) => (!e || /^(…|\.\.\.)|^\s*(empresa\s+)?confidencial\s*$|\(confidencial\)\s*$|^\s*(tu|mi|nombre de (la|tu))\s+empresa\s*$/i.test(e.trim()) ? "Empresa no indicada" : e.trim());
@@ -160,7 +163,9 @@ export function rowToVacante(r: VacanteRow): Vacante {
     verificada: r.verificada_at && r.verificada_at > r.created_at ? r.verificada_at : r.created_at,
     estado: r.estado,
     categorias: tags,
-    destacada: !!r.destacada,
+    // Si ya pasó su fecha, no se trata como destacada aunque el robot de cada hora no la haya quitado todavía.
+    destacada: !!r.destacada && (!r.destacada_hasta || new Date(r.destacada_hasta).getTime() > Date.now()),
+    destacadaHasta: r.destacada && r.destacada_hasta ? r.destacada_hasta : undefined,
     redes: meta["redes"] === "si",
     imagen: meta["imagen"] || "",
     preguntas: leerPreguntas(r.preguntas),
