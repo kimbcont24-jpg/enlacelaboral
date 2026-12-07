@@ -7,6 +7,7 @@ import { Footer } from "@/components/site/Footer";
 import { AlertaForm } from "@/components/site/AlertaForm";
 import { LogoMarca } from "@/components/site/Logo";
 import { EnlaceAnimado } from "@/components/site/EnlaceAnimado";
+import { iniciarFx } from "@/lib/fx-pagina";
 import { provincias } from "@/lib/data";
 import { enCamino, revisarDiscriminacion } from "@/lib/inclusion";
 import { SITIO, useVacantes, type Vacante } from "@/lib/vacantes";
@@ -135,22 +136,10 @@ const CAMINOS: Camino[] = [
 const textoAviso = (j: Vacante) => `${j.titulo}\n${j.descripcion}\n${j.requisitos.join("\n")}`;
 const compartir = (c: Camino) => `https://wa.me/?text=${encodeURIComponent(`${c.titulo}: vacantes reales, un plan en 3 pasos y a quién acudir, gratis. Míralo en Enlace Laboral 👉 ${SITIO}/empleo-para-todos#${c.id}`)}`;
 const acento = (c: Camino) => ({ "--acento": c.color, "--suave": c.suave }) as CSSProperties;
-
-/** Aparece suavemente al bajar. Lo que ya se ve al cargar no se esconde nunca. */
-function Revela({ children, className = "", retraso = 0 }: { children: ReactNode; className?: string; retraso?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    if (el.getBoundingClientRect().top < window.innerHeight) return;
-    el.classList.add("ept-revela");
-    el.style.transitionDelay = `${retraso}ms`;
-    const o = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { el.classList.add("ept-visto"); o.disconnect(); } }, { rootMargin: "0px 0px -8% 0px" });
-    o.observe(el);
-    return () => o.disconnect();
-  }, [retraso]);
-  return <div ref={ref} className={className}>{children}</div>;
-}
+type Css = CSSProperties & Record<`--${string}`, string | number>;
+const PROHIBIDO = ["Edad", "Sexo", "Foto o CV con foto", "Estado civil o hijos", "Rasgos físicos", "«Buena presencia»", "Religión"];
+const CINTA = ["Sin pedir edad", "Sin pedir sexo", "Sin pedir foto", "Primer empleo", "Para estudiantes", "Horario flexible", "Empleo inclusivo", "Neurodivergencia", "Sin cobros por contratarte", "Vacantes reales"];
+const BRUJULA = "¿No sabes por dónde empezar? Usa la Brújula";
 
 /** Cuenta desde 0 hasta el número real (solo la primera vez). */
 function Cuenta({ n, sufijo = "" }: { n: number; sufijo?: string }) {
@@ -196,6 +185,14 @@ function Constelacion({ porCamino, cargando }: { porCamino: Record<Camino["id"],
   );
 }
 
+const CORTO: Record<Camino["id"], string> = { "primer-empleo": "Primer empleo", estudiantes: "Estudiantes", "horario-flexible": "Horario flexible", discapacidad: "Discapacidad", neurodivergencia: "Neurodivergencia" };
+const SECCIONES = [
+  { id: "buscador", t: "Buscador", c: "#1d6ff2", I: Search },
+  { id: "compromiso", t: "Compromiso", c: "#0a2f5c", I: ShieldCheck },
+  ...CAMINOS.map((c) => ({ id: c.id as string, t: CORTO[c.id], c: c.color, I: c.I })),
+  { id: "apoyo", t: "A quién acudir", c: "#b45309", I: Landmark },
+];
+
 function EmpleoParaTodos() {
   const { jobs, cargando } = useVacantes();
 
@@ -203,25 +200,44 @@ function EmpleoParaTodos() {
   const limpias = useMemo(() => jobs.filter((j) => revisarDiscriminacion(textoAviso(j)).length === 0).length, [jobs]);
   const nProvincias = useMemo(() => new Set(jobs.map((j) => j.provincia)).size, [jobs]);
   const pct = jobs.length ? Math.floor((limpias / jobs.length) * 100) : 0;
+  const raiz = useRef<HTMLDivElement>(null);
+  const barra = useRef<HTMLDivElement>(null);
+  const [activo, setActivo] = useState<string>(SECCIONES[0].id);
+  useEffect(() => (raiz.current ? iniciarFx(raiz.current) : undefined), []);
+  useEffect(() => {
+    const ver = () => {
+      let actual: string = SECCIONES[0].id;
+      for (const x of SECCIONES) { const el = document.getElementById(x.id); if (el && el.getBoundingClientRect().top < window.innerHeight * .42) actual = x.id; }
+      setActivo(actual);
+    };
+    ver();
+    window.addEventListener("scroll", ver, { passive: true });
+    return () => window.removeEventListener("scroll", ver);
+  }, []);
+  useEffect(() => {
+    const caja = barra.current; const el = caja?.querySelector<HTMLElement>('[aria-current="location"]');
+    if (caja && el && caja.scrollWidth > caja.clientWidth) caja.scrollTo({ left: el.offsetLeft - (caja.clientWidth - el.clientWidth) / 2, behavior: "smooth" });
+  }, [activo]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div ref={raiz} className="min-h-screen bg-[#06142a] text-foreground">
       <Header />
-      <header className="hero-dark px-4 pb-16 pt-10 sm:px-6 md:pb-24 md:pt-14">
-        <div aria-hidden="true" className="pointer-events-none absolute -left-24 top-24 size-72 rounded-full bg-[#7ee2a8]/15 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-20 bottom-0 size-80 rounded-full bg-[#ff9ccf]/10 blur-3xl" />
+      <header data-fx-stack-first data-fx-depth className="hero-dark px-4 pb-24 pt-10 sm:px-6 md:pb-28 md:pt-14">
+        <div aria-hidden="true" className="fx-blob pointer-events-none absolute -left-24 top-24 size-80 rounded-full bg-[#7ee2a8]/20 blur-[100px]" />
+        <div aria-hidden="true" className="fx-blob pointer-events-none absolute -right-20 bottom-0 size-96 rounded-full bg-[#ff9ccf]/15 blur-[110px] [animation-delay:-7s]" />
+        <div aria-hidden="true" className="fx-blob pointer-events-none absolute left-1/2 top-0 size-72 rounded-full bg-[#8ec1ff]/15 blur-[100px] [animation-delay:-12s]" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
-          <div className="entra">
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-white/90 ring-1 ring-white/15"><HeartHandshake className="size-4 text-[#7ee2a8]" aria-hidden="true" /> Cero discriminación</p>
-            <h1 className="mt-4 max-w-3xl text-balance font-display text-[2.1rem] font-extrabold leading-[1.08] tracking-tight md:text-[3rem]">
+          <div>
+            <p className="fx-up inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-white/90 ring-1 ring-white/15"><HeartHandshake className="size-4 text-[#7ee2a8]" aria-hidden="true" /> Cero discriminación</p>
+            <h1 className="fx-up mt-4 max-w-3xl [animation-delay:.1s] text-balance font-display text-[2.1rem] font-extrabold leading-[1.08] tracking-tight md:text-[3.4rem]">
               Empleo para <span className="bg-gradient-to-r from-[#7ee2a8] via-[#8ec1ff] to-[#ffb3d9] bg-clip-text text-transparent">todas las personas</span>
             </h1>
-            <p className="mt-4 max-w-xl text-lg text-white/85">Aquí nadie se queda fuera por su edad, su sexo, su apariencia o su historia. Te conectamos con vacantes reales y te acompañamos a dar el paso, sea tu primer empleo o el próximo.</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <a href="#buscador" className="btn-aplicar inline-flex h-12 items-center gap-2 rounded-xl px-6 text-base"><Search className="size-5" aria-hidden="true" /> Encontrar mi vacante</a>
-              <a href="#compromiso" className="vidrio inline-flex h-12 items-center gap-2 rounded-xl px-5 text-base font-bold text-white hover:bg-white/15"><ShieldCheck className="size-5" aria-hidden="true" /> Nuestro compromiso</a>
+            <p className="fx-up mt-4 max-w-xl text-lg text-white/85 [animation-delay:.2s]">Aquí nadie se queda fuera por su edad, su sexo, su apariencia o su historia. Te conectamos con vacantes reales y te acompañamos a dar el paso, sea tu primer empleo o el próximo.</p>
+            <div className="fx-up mt-6 flex flex-wrap gap-3 [animation-delay:.3s]">
+              <a href="#buscador" className="fx-btn btn-aplicar inline-flex h-12 items-center gap-2 rounded-xl px-6 text-base"><Search className="size-5" aria-hidden="true" /> Encontrar mi vacante</a>
+              <a href="#compromiso" className="fx-btn vidrio inline-flex h-12 items-center gap-2 rounded-xl px-5 text-base font-bold text-white hover:bg-white/15"><ShieldCheck className="size-5" aria-hidden="true" /> Nuestro compromiso</a>
             </div>
-            <dl className="mt-8 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
+            <dl className="fx-up mt-8 grid max-w-xl [animation-delay:.4s] grid-cols-2 gap-3 sm:grid-cols-4">
               {[
                 [jobs.length, "", "vacantes abiertas"],
                 [porCamino["primer-empleo"].length, "", "sin pedir experiencia"],
@@ -235,12 +251,12 @@ function EmpleoParaTodos() {
               ))}
             </dl>
           </div>
-          <div className="hidden lg:block"><Constelacion porCamino={porCamino} cargando={cargando} /></div>
+          <div className="fx-up hidden [animation-delay:.3s] lg:block"><div className="fx-depth-front"><Constelacion porCamino={porCamino} cargando={cargando} /></div></div>
         </div>
 
-        <nav aria-label="Elige tu camino" className="relative mx-auto mt-10 grid max-w-6xl grid-cols-2 gap-3 lg:grid-cols-5">
+        <nav aria-label="Elige tu camino" data-fx-seen className="fx-cards relative mx-auto mt-10 grid max-w-6xl grid-cols-2 gap-3 lg:grid-cols-5">
           {CAMINOS.map((c, i) => (
-            <a key={c.id} href={`#${c.id}`} style={{ ...acento(c), animationDelay: `${150 + i * 70}ms` }} className={`entra group relative overflow-hidden rounded-2xl bg-white/[0.07] p-4 last:col-span-2 lg:last:col-span-1 ring-1 ring-white/15 transition-all duration-300 hover:-translate-y-1 hover:bg-white/[0.13] hover:ring-white/30`}>
+            <a key={c.id} href={`#${c.id}`} style={{ ...acento(c), animationDelay: `${500 + i * 110}ms` }} className="fx-flip fx-tilt group relative overflow-hidden rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/15 backdrop-blur-sm last:col-span-2 hover:bg-white/[0.13] hover:ring-white/30 lg:last:col-span-1">
               <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1" style={{ background: c.color }} />
               <span className="grid size-10 place-items-center rounded-xl bg-white text-[var(--acento)] shadow-sm"><c.I className="size-5" aria-hidden="true" /></span>
               <p className="mt-3 text-[15px] font-extrabold leading-snug sm:text-base">{c.t}</p>
@@ -251,21 +267,47 @@ function EmpleoParaTodos() {
         </nav>
       </header>
 
-      <main className="ept-grano px-4 py-14 sm:px-6"><div className="mx-auto max-w-6xl space-y-20">
-        <Revela><Buscador porCamino={porCamino} cargando={cargando} /></Revela>
+      {/* Todo lo demás se monta sobre la portada */}
+      <div data-fx-stack className="relative z-10 rounded-t-[40px] bg-background">
+        <div className="fx-marquee rounded-t-[40px] bg-gradient-to-r from-[#7ee2a8] via-[#8ec1ff] to-[#ffb3d9] py-4 text-[#0a2f5c]" aria-label="Lo que defendemos">
+          <ul>
+            {[...CINTA, ...CINTA].map((t, i) => (
+              <li key={i} aria-hidden={i >= CINTA.length || undefined} className="flex shrink-0 items-center gap-3 px-4 text-[15px] font-extrabold md:text-base"><HeartHandshake className="size-4 shrink-0 opacity-60" aria-hidden="true" /> {t}</li>
+            ))}
+          </ul>
+        </div>
 
-        <Revela><BannerBrujula /></Revela>
+        <div className="sticky z-40 border-b border-border/70 bg-background/85 backdrop-blur-md" style={{ top: "var(--hdr, 64px)" }}>
+          <nav aria-label="Secciones de la página" className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-6">
+            <div ref={barra} className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {SECCIONES.map((x) => {
+                const on = activo === x.id;
+                return (
+                  <a key={x.id} href={`#${x.id}`} aria-current={on ? "location" : undefined} style={on ? { background: x.c } : undefined} className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold transition duration-300 ${on ? "text-white shadow-[0_8px_20px_-10px_rgba(10,47,92,.8)]" : "text-muted-foreground hover:bg-surface hover:text-foreground"}`}>
+                    <x.I className="size-4" style={on ? undefined : { color: x.c }} aria-hidden="true" /> {x.t}
+                  </a>
+                );
+              })}
+            </div>
+          </nav>
+          <div className="h-[3px]"><div data-fx-progreso className="h-full origin-left bg-gradient-to-r from-[#7ee2a8] via-[#8ec1ff] to-[#ffb3d9]" style={{ transform: "scaleX(0)" }} /></div>
+        </div>
 
-        <Revela>
-          <section id="compromiso" aria-labelledby="t-compromiso" className="scroll-mt-24 grid gap-6 rounded-[2rem] border border-border bg-surface p-6 shadow-[0_24px_48px_-36px_rgb(10_47_92/0.5)] sm:p-10 lg:grid-cols-[1fr_1.2fr]">
+      <main className="ept-grano px-4 py-16 sm:px-6"><div className="mx-auto max-w-6xl space-y-24">
+        <div data-scrub className="fx-tilt3d"><Buscador porCamino={porCamino} cargando={cargando} /></div>
+
+        <BannerBrujula />
+
+        <div>
+          <section id="compromiso" aria-labelledby="t-compromiso" className="fx-reveal scroll-mt-36 grid gap-6 rounded-[2rem] border border-border bg-surface p-6 shadow-[0_24px_48px_-36px_rgb(10_47_92/0.5)] sm:p-10 lg:grid-cols-[1fr_1.2fr]">
             <div>
               <span className="grid size-12 place-items-center rounded-2xl bg-primary text-primary-foreground"><Scale className="size-6" aria-hidden="true" /></span>
               <h2 id="t-compromiso" className="mt-4 font-display text-[1.7rem] font-extrabold leading-tight">Nuestro compromiso</h2>
               <p className="mt-3 text-muted-foreground">El Código de Trabajo dominicano (Principio VII) prohíbe excluir a una persona por su sexo, edad, raza, color, origen nacional o social, opinión política, militancia sindical o religión. Una empresa solo puede pedir lo que el puesto necesita de verdad.</p>
               <p className="mt-5 text-sm font-extrabold">En Enlace Laboral está prohibido pedir:</p>
-              <ul className="mt-2 flex flex-wrap gap-2">
-                {["Edad", "Sexo", "Foto o CV con foto", "Estado civil o hijos", "Rasgos físicos", "«Buena presencia»", "Religión"].map((t) => (
-                  <li key={t} className="inline-flex items-center gap-1.5 rounded-full border border-destructive/25 bg-destructive/[0.06] px-3 py-1 text-sm font-semibold text-destructive"><X className="size-3.5" aria-hidden="true" /> {t}</li>
+              <ul data-scrub className="fx-strike mt-3 flex flex-wrap gap-2" style={{ "--n": PROHIBIDO.length, "--tachado": "#c8102e" } as Css}>
+                {PROHIBIDO.map((t, i) => (
+                  <li key={t} style={{ "--i": i } as Css} className="inline-flex items-center gap-1.5 rounded-full border border-destructive/25 bg-destructive/[0.06] px-3 py-1.5 text-sm font-semibold text-destructive"><X className="ept-x size-3.5" aria-hidden="true" /> <span className="ent-viejo">{t}</span></li>
                 ))}
               </ul>
               {!cargando && jobs.length > 0 && (
@@ -279,16 +321,16 @@ function EmpleoParaTodos() {
               )}
             </div>
             <ul className="grid gap-3 sm:grid-cols-2">
-              {[
+              {([
                 [ShieldCheck, "Revisamos cada aviso", "Quitamos pedidos de edad, sexo, foto o estado civil de las vacantes que publicamos."],
                 [Flag, "Si un aviso lo pide, se frena", "El formulario detecta esas frases y no deja publicar hasta que se cambien. Si alguna se escapa, nos llega una alerta y la corregimos."],
                 [Sparkles, "Compromisos visibles", "Las empresas marcan «Primer empleo», «Inclusiva», «Para estudiantes» y «Horario flexible». Los ves en cada vacante."],
                 [Accessibility, "Página para todos", "Toca el botón de accesibilidad (abajo a la izquierda) para agrandar la letra o subir el contraste."],
-              ].map(([I, t, d]) => {
+              ] as const).map(([I, t, d], i) => {
                 const Icono = I as typeof Flag;
                 return (
-                  <li key={t as string} className="lift rounded-2xl border border-border bg-background p-4">
-                    <Icono className="size-5 text-primary" aria-hidden="true" />
+                  <li key={t as string} className="fx-reveal fx-wipe rounded-2xl border border-border bg-background p-4 transition-shadow hover:shadow-[0_20px_40px_-28px_rgba(10,47,92,.5)]" style={{ "--fx-d": `${i * 110}ms` } as Css}>
+                    <span className="ent-ico grid size-10 place-items-center rounded-xl bg-[#0a2f5c] text-[#ffd84d]"><Icono className="size-5" aria-hidden="true" /></span>
                     <p className="mt-2 font-bold">{t as string}</p>
                     <p className="mt-1 text-sm text-muted-foreground">{d as string}</p>
                   </li>
@@ -296,11 +338,11 @@ function EmpleoParaTodos() {
               })}
             </ul>
           </section>
-        </Revela>
+        </div>
 
         {CAMINOS.map((c, i) => <Seccion key={c.id} c={c} vacantes={porCamino[c.id]} cargando={cargando} invertido={i % 2 === 1} />)}
 
-        <Revela>
+        <div>
           <EnlaceAnimado className="rounded-[2rem]">
             <p className="mx-auto max-w-2xl text-balance font-display text-xl font-extrabold leading-snug sm:text-[1.6rem]">«Un empleo cambia una casa entera. Por eso aquí nadie se queda fuera por su edad, su sexo, su apariencia o su historia.»</p>
             <p className="mt-3 text-sm font-semibold text-white/80">Equipo Enlace Laboral</p>
@@ -308,43 +350,44 @@ function EmpleoParaTodos() {
               {CAMINOS.map((c) => <a key={c.id} href={`#${c.id}`} className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold ring-1 ring-white/25 backdrop-blur transition-colors hover:bg-white/25"><c.I className="size-4" aria-hidden="true" /> {c.titulo}</a>)}
             </div>
           </EnlaceAnimado>
-        </Revela>
+        </div>
 
-        <Revela>
-          <section aria-labelledby="t-apoyo">
-            <div className="flex items-end justify-between gap-4">
+        <div>
+          <section id="apoyo" aria-labelledby="t-apoyo" className="scroll-mt-36">
+            <div className="fx-reveal flex items-end justify-between gap-4">
               <div>
                 <h2 id="t-apoyo" className="flex items-center gap-2 font-display text-[1.7rem] font-extrabold"><Landmark className="size-7 text-primary" aria-hidden="true" /> A quién acudir</h2>
                 <p className="mt-1 text-muted-foreground">Instituciones públicas que te apoyan gratis, además de Enlace Laboral.</p>
               </div>
             </div>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {[INFOTEP, SENAE, CONADIS, OPORTUNIDAD].map((r, i) => <RecursoTarjeta key={r.n} r={r} color={["#0f7a43", "#1d6ff2", "#6d28d9", "#b45309"][i]!} />)}
+            <div data-scrub className="fx-deal mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[INFOTEP, SENAE, CONADIS, OPORTUNIDAD].map((r, i) => <div key={r.n} style={{ "--k": [1.5, .5, -.5, -1.5][i]!, zIndex: [1, 2, 2, 1][i] } as Css}><RecursoTarjeta r={r} color={["#0f7a43", "#1d6ff2", "#6d28d9", "#b45309"][i]!} /></div>)}
             </div>
           </section>
-        </Revela>
+        </div>
 
-        <Revela>
-          <section aria-labelledby="t-derechos" className="grid items-center gap-6 rounded-[2rem] bg-[#0a2f5c] p-6 text-white sm:p-10 md:grid-cols-[auto_1fr]">
-            <span className="grid size-16 place-items-center rounded-2xl bg-[#ffd84d] text-[#3d2f00]"><Flag className="size-8" aria-hidden="true" /></span>
-            <div>
+        <div>
+          <section data-scrub aria-labelledby="t-derechos" className="fx-zoom relative grid items-center gap-6 overflow-hidden bg-[#0a2f5c] p-6 text-white sm:p-10 md:grid-cols-[auto_1fr]">
+            <div aria-hidden="true" className="fx-blob pointer-events-none absolute -right-16 -top-20 size-72 rounded-full bg-[#1d6ff2]/40 blur-[90px]" />
+            <span className="fx-zoom-art relative grid size-16 place-items-center rounded-2xl bg-[#ffd84d] text-[#3d2f00]"><Flag className="size-8" aria-hidden="true" /></span>
+            <div className="fx-zoom-text relative">
               <h2 id="t-derechos" className="font-display text-[1.7rem] font-extrabold">¿Viste un aviso que excluye?</h2>
               <p className="mt-2 max-w-2xl text-white/85">Si una vacante en Enlace Laboral pide edad, sexo, foto, estado civil o algo que no tiene que ver con el trabajo, toca «Reportar» en la vacante y la revisamos. Para casos en tu trabajo, puedes orientarte en el <a href="https://mt.gob.do" target="_blank" rel="noopener noreferrer" className="font-bold underline underline-offset-4">Ministerio de Trabajo</a>.</p>
               <p className="mt-3 text-sm text-white/70">Recuerda: ninguna empresa seria te cobra por entrevistarte o contratarte.</p>
             </div>
           </section>
-        </Revela>
+        </div>
 
-        <Revela>
+        <div>
           <section aria-labelledby="t-aliados" className="grid gap-4 md:grid-cols-2">
-            <div className="lift relative overflow-hidden rounded-[2rem] border border-border bg-surface p-7">
+            <div className="fx-reveal fx-left fx-tilt relative overflow-hidden rounded-[2rem] border border-border bg-surface p-7">
               <span aria-hidden="true" className="absolute -right-8 -top-8 size-32 rounded-full bg-[#1d6ff2]/10" />
               <span className="relative grid size-12 place-items-center rounded-2xl bg-[#e8f0fe] text-[#1d6ff2]"><Building2 className="size-6" aria-hidden="true" /></span>
               <h2 id="t-aliados" className="relative mt-4 font-display text-xl font-extrabold">¿Eres empresa?</h2>
               <p className="relative mt-2 text-muted-foreground">Marca tus compromisos de inclusión al publicar: primer empleo, inclusiva, horario flexible o para estudiantes. Recuerda: aquí no se puede pedir edad, sexo ni foto. Las personas los ven en tu vacante y te encuentran aquí. Publicar es gratis.</p>
               <Link to="/empresas" className="relative mt-5 inline-flex items-center gap-1.5 font-bold text-primary">Publicar una vacante inclusiva <ArrowRight className="size-4" aria-hidden="true" /></Link>
             </div>
-            <div className="lift relative overflow-hidden rounded-[2rem] border border-border bg-surface p-7">
+            <div className="fx-reveal fx-right fx-tilt relative overflow-hidden rounded-[2rem] border border-border bg-surface p-7">
               <span aria-hidden="true" className="absolute -right-8 -top-8 size-32 rounded-full bg-[#0f7a43]/10" />
               <span className="relative grid size-12 place-items-center rounded-2xl bg-[#e6f5ec] text-[#0f7a43]"><GraduationCap className="size-6" aria-hidden="true" /></span>
               <h2 className="relative mt-4 font-display text-xl font-extrabold">¿Universidad, centro de formación o fundación?</h2>
@@ -352,10 +395,11 @@ function EmpleoParaTodos() {
               <Link to="/alianzas" className="relative mt-5 inline-flex items-center gap-1.5 font-bold text-primary">Unirme como aliado <ArrowRight className="size-4" aria-hidden="true" /></Link>
             </div>
           </section>
-        </Revela>
+        </div>
         <p className="text-xs text-muted-foreground">Información general, no asesoría legal. Las cifras se calculan en vivo con las vacantes publicadas en Enlace Laboral. Fuentes: Código de Trabajo de la República Dominicana (Principio VII); Ley 5-13 sobre discapacidad (cuotas reportadas por elDinero, enero 2026); Ministerio de Trabajo (Servicio Nacional de Empleo); Gabinete de Política Social (Oportunidad 14-24).</p>
       </div></main>
-      <Footer />
+      </div>
+      <div className="relative z-10"><Footer /></div>
     </div>
   );
 }
@@ -381,7 +425,7 @@ function Buscador({ porCamino, cargando }: { porCamino: Record<Camino["id"], Vac
   const c = CAMINOS.find((x) => x.id === camino)!;
   const lista = porCamino[camino].filter((j) => !provincia || j.provincia === provincia);
   return (
-    <section id="buscador" aria-labelledby="t-buscador" style={acento(c)} className="relative scroll-mt-24 overflow-hidden rounded-[2rem] border border-border bg-surface p-6 shadow-[0_30px_60px_-40px_rgb(10_47_92/0.55)] sm:p-10">
+    <section id="buscador" aria-labelledby="t-buscador" style={acento(c)} className="relative scroll-mt-36 overflow-hidden rounded-[2rem] border border-border bg-surface p-6 shadow-[0_30px_60px_-40px_rgb(10_47_92/0.55)] sm:p-10">
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 transition-colors duration-500" style={{ background: c.color }} />
       <span aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full opacity-60 blur-2xl transition-colors duration-500" style={{ background: c.suave }} />
       <div className="relative">
@@ -438,10 +482,10 @@ function Seccion({ c, vacantes, cargando, invertido }: { c: Camino; vacantes: Va
   const [verVac, setVerVac] = useState(false);
   const n = vacantes.length;
   return (
-    <section id={c.id} aria-labelledby={`t-${c.id}`} style={acento(c)} className="scroll-mt-24">
-      <Revela>
-        <div className="relative overflow-hidden rounded-[2rem] p-6 sm:p-10" style={{ background: `linear-gradient(${invertido ? "225deg" : "135deg"}, ${c.suave} 0%, var(--surface) 70%)` }}>
-          <c.I aria-hidden="true" className={`pointer-events-none absolute -bottom-10 size-56 opacity-[0.07] ${invertido ? "-left-6" : "-right-6"}`} style={{ color: c.color }} />
+    <section id={c.id} aria-labelledby={`t-${c.id}`} style={acento(c)} className="scroll-mt-36">
+      <div className={`fx-reveal ${invertido ? "fx-right" : "fx-left"}`}>
+        <div data-scrub className="relative overflow-hidden rounded-[2rem] p-6 sm:p-10" style={{ background: `linear-gradient(${invertido ? "225deg" : "135deg"}, ${c.suave} 0%, var(--surface) 70%)` }}>
+          <c.I aria-hidden="true" className={`ept-marca pointer-events-none absolute -bottom-10 size-64 opacity-[0.08] ${invertido ? "-left-6" : "-right-6"}`} style={{ color: c.color }} />
           <div className="relative grid gap-8 lg:grid-cols-[19rem_1fr]">
             <div>
               <span className="grid size-14 place-items-center rounded-2xl text-white shadow-lg" style={{ background: c.color, boxShadow: `0 14px 28px -12px ${c.color}` }}><c.I className="size-7" aria-hidden="true" /></span>
@@ -468,11 +512,11 @@ function Seccion({ c, vacantes, cargando, invertido }: { c: Camino; vacantes: Va
 
               <div>
                 <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.14em]" style={{ color: c.color }}>Tu plan en {c.plan.length} pasos</p>
-                <ol className={`relative grid gap-3 ${c.plan.length === 4 ? "sm:grid-cols-2" : "md:grid-cols-3"}`}>
+                <ol data-scrub="steps" className={`relative grid gap-3 ${c.plan.length === 4 ? "sm:grid-cols-2" : "md:grid-cols-3"}`} style={{ "--n": c.plan.length, "--c": c.color } as Css}>
                   <span aria-hidden="true" className={`absolute left-4 right-4 top-[1.6rem] hidden h-0.5 ${c.plan.length === 4 ? "" : "md:block"}`} style={{ background: `repeating-linear-gradient(90deg, ${c.color}55 0 8px, transparent 8px 14px)` }} />
                   {c.plan.map((p, i) => (
-                    <li key={p.t} className="lift relative flex flex-col rounded-2xl border border-border bg-surface p-4">
-                      <span className="relative grid size-9 place-items-center rounded-full text-sm font-extrabold text-white ring-4 ring-surface" style={{ background: c.color }} aria-hidden="true">{i + 1}</span>
+                    <li key={p.t} className="fx-step relative flex flex-col rounded-2xl border border-border bg-surface p-4" style={{ "--i": i } as Css}>
+                      <span className="ept-num relative grid size-9 place-items-center rounded-full text-sm font-extrabold text-white ring-4 ring-surface" aria-hidden="true">{i + 1}</span>
                       <p className="mt-3 font-extrabold leading-snug">{p.t}</p>
                       <p className="mt-1 flex-1 text-sm leading-relaxed text-muted-foreground">{p.d}</p>
                       {p.link && <Link to={p.link.to} search={p.link.search as never} className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold hover:underline" style={{ color: c.color }}><BookOpen className="size-4" aria-hidden="true" /> {p.link.t}</Link>}
@@ -514,7 +558,7 @@ function Seccion({ c, vacantes, cargando, invertido }: { c: Camino; vacantes: Va
             </div>
           </div>
         </div>
-      </Revela>
+      </div>
     </section>
   );
 }
@@ -545,10 +589,12 @@ function BannerBrujula() {
         <span className="brj-rosa grid size-20 place-items-center rounded-full bg-white/10 ring-1 ring-white/20"><Compass className="brj-aguja size-11 text-[#ffd84d]" aria-hidden="true" /></span>
         <div>
           <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#7ee2a8]">Nuevo · Para tu primer empleo</p>
-          <h2 id="t-brujula" className="mt-1 font-display text-[1.6rem] font-extrabold leading-tight sm:text-[1.9rem]">¿No sabes por dónde empezar? Usa la Brújula</h2>
+          <h2 id="t-brujula" data-scrub="steps" aria-label={BRUJULA} className="fx-words mt-1 font-display text-[1.6rem] font-extrabold leading-tight sm:text-[1.9rem]" style={{ "--n": BRUJULA.split(" ").length } as Css}>
+            {BRUJULA.split(" ").map((w, i, a) => <span key={i} aria-hidden="true" style={{ "--i": i } as Css} className={i >= a.length - 3 ? "text-[#ffd84d]" : undefined}>{w}{" "}</span>)}
+          </h2>
           <p className="mt-2 max-w-2xl text-white/85">12 preguntas sobre lo que te gusta y lo que haces bien. En 3 minutos te decimos qué áreas van contigo, qué puestos buscar sin experiencia, frases para tu CV y vacantes reales para ti.</p>
         </div>
-        <Link to="/herramientas/brujula" className="inline-flex h-13 items-center justify-center gap-2 rounded-xl bg-[#ffd84d] px-6 py-3.5 font-extrabold text-[#0a2f5c] shadow-[0_12px_24px_-12px_rgba(255,216,77,.9)] transition hover:-translate-y-0.5">Hacer la Brújula <ArrowRight className="size-4" aria-hidden="true" /></Link>
+        <Link to="/herramientas/brujula" className="fx-btn inline-flex h-13 items-center justify-center gap-2 rounded-xl bg-[#ffd84d] px-6 py-3.5 font-extrabold text-[#0a2f5c] shadow-[0_12px_24px_-12px_rgba(255,216,77,.9)] transition hover:-translate-y-0.5">Hacer la Brújula <ArrowRight className="size-4" aria-hidden="true" /></Link>
       </div>
     </section>
   );
