@@ -37,6 +37,13 @@ export type Destino = {
   urlEmpresas: string;
 };
 
+/**
+ * Gancho para reclutadores: un mensaje corto con su propio enlace (ej. «Mira una Ficha de Evidencia de ejemplo»).
+ * Rotan con las líneas por área en el listado y en la franja de reclutadores, para que no salga siempre lo mismo
+ * y para medir cuál provoca más entradas.
+ */
+export type Gancho = { id: string; titulo: string; boton: string; url: string };
+
 export type Marca = {
   id: string;
   nombre: string;
@@ -60,13 +67,16 @@ export type Marca = {
   prioridad: boolean;
   /** Mensajes y enlaces distintos según el área de la vacante (vacío = siempre el general). */
   destinos: Destino[];
+  /** Ganchos para reclutadores (vacío = solo las líneas por área). */
+  ganchos: Gancho[];
 };
 
-export type EspacioId = "aplicacion" | "listado" | "ficha" | "empresas" | "publicar" | "blog" | "pie";
+export type EspacioId = "aplicacion" | "listado" | "reclutador" | "ficha" | "empresas" | "publicar" | "blog" | "pie";
 
 export const ESPACIOS: { id: EspacioId; nombre: string; donde: string; publico: "candidatos" | "empresas" | "todos"; por: string }[] = [
   { id: "aplicacion", nombre: "Después de aplicar", donde: "Pantalla de «¡Aplicación enviada!»", publico: "candidatos", por: "El momento de más atención: la persona ya aplicó y queda esperando. Se le ofrece algo útil que hacer." },
-  { id: "listado", nombre: "Dentro del listado de vacantes", donde: "/vacantes, una tarjeta cada 10 vacantes", publico: "candidatos", por: "El lugar con más tráfico. Va con el mismo estilo de las vacantes y etiquetada." },
+  { id: "listado", nombre: "Dentro del listado de vacantes", donde: "/vacantes, después de la 5.ª vacante y luego cada 10", publico: "candidatos", por: "El lugar con más tráfico. Le habla primero a quien recluta (botón grande) y deja una segunda puerta para quien busca empleo. Alterna la línea del área con los ganchos." },
+  { id: "reclutador", nombre: "Franja para reclutadores", donde: "/vacantes, una línea encima del listado («¿Reclutas?»)", publico: "empresas", por: "Quien recluta también entra a mirar vacantes. Una sola línea que solo le habla a esa persona; se puede cerrar y no sale a quien ya dijo qué empleo busca." },
   { id: "ficha", nombre: "En cada vacante", donde: "Página de la vacante, después de «Antes de aplicar»", publico: "candidatos", por: "Cambia según el área de la vacante: mensaje para quien aplica y una segunda puerta para la empresa que contrata ese perfil." },
   { id: "empresas", nombre: "Página para empresas", donde: "/empresas, sección «Herramientas para tu equipo de Gestión Humana»", publico: "empresas", por: "Quien llega aquí recluta. Si la marca tiene líneas por área, salen todas para que elija el perfil que necesita." },
   { id: "publicar", nombre: "Al publicar una vacante", donde: "Panel de empresa, junto al formulario de publicar", publico: "empresas", por: "La empresa acaba de elegir el área del puesto: se le ofrece la línea de la marca que cubre justo ese perfil." },
@@ -128,19 +138,25 @@ export const NST_EJEMPLO: Marca = {
       botonEmpresas: "Hacer la radiografía", urlEmpresas: "https://www.neurostemtalent.com/diagnostico",
     },
   ],
+  ganchos: [
+    { id: "ficha", titulo: "No te mandamos una pila de CV: mira cómo llega un finalista evaluado, en una sola página", boton: "Ver ficha de ejemplo", url: "https://www.neurostemtalent.com/evidencia/ejemplo" },
+    { id: "garantia", titulo: "Si la persona contratada sale dentro de la garantía (60 o 90 días), repetimos la búsqueda", boton: "Ver cómo funciona", url: "https://www.neurostemtalent.com/soluciones/talent-acquisition" },
+  ],
 };
 
 export const marcasPorDefecto: ConfigMarcas = {
   activo: false,
   etiqueta: "Proyecto aliado",
-  espacios: { aplicacion: true, listado: true, ficha: true, empresas: true, publicar: true, blog: true, pie: true },
+  espacios: { aplicacion: true, listado: true, reclutador: true, ficha: true, empresas: true, publicar: true, blog: true, pie: true },
   marcas: [NST_EJEMPLO],
 };
 
 export const marcaVacia = (): Marca => ({
   id: "", nombre: "", frase: "", fraseEmpresas: "", boton: "Conocer más", url: "https://", logo: "",
-  color: "#0a2f5c", color2: "#1d6ff2", publico: "ambos", tipo: "propia", activa: true, hasta: "", areas: [], prioridad: false, destinos: [],
+  color: "#0a2f5c", color2: "#1d6ff2", publico: "ambos", tipo: "propia", activa: true, hasta: "", areas: [], prioridad: false, destinos: [], ganchos: [],
 });
+
+export const ganchoVacio = (): Gancho => ({ id: "", titulo: "", boton: "", url: "" });
 
 export const destinoVacio = (): Destino => ({ id: "", nombre: "", areas: [], frase: "", boton: "", url: "", fraseEmpresas: "", botonEmpresas: "", urlEmpresas: "" });
 
@@ -171,6 +187,23 @@ function limpiarDestinos(lista: unknown): Destino[] {
   return salida;
 }
 
+function limpiarGanchos(lista: unknown): Gancho[] {
+  if (!Array.isArray(lista)) return [];
+  const vistos = new Set<string>();
+  const salida: Gancho[] = [];
+  for (const x of lista as Partial<Gancho>[]) {
+    if (!x || typeof x !== "object") continue;
+    const titulo = txt(x.titulo, 120);
+    const url = txt(x.url, 400);
+    const id = slug(txt(x.id, 16) || titulo).slice(0, 12);
+    if (!titulo || !id || !esUrl(url) || vistos.has(id)) continue;
+    vistos.add(id);
+    salida.push({ id, titulo, boton: txt(x.boton, 30), url });
+    if (salida.length >= 4) break;
+  }
+  return salida;
+}
+
 function limpiarMarca(m: Partial<Marca>): Marca | null {
   const nombre = txt(m.nombre, 60);
   const url = txt(m.url, 400);
@@ -192,6 +225,7 @@ function limpiarMarca(m: Partial<Marca>): Marca | null {
     areas: listaAreas(m.areas),
     prioridad: m.prioridad === true,
     destinos: limpiarDestinos(m.destinos),
+    ganchos: limpiarGanchos(m.ganchos),
   };
 }
 
@@ -346,6 +380,57 @@ export function anuncioDe(m: Marca, espacio: EspacioId, area?: string): Anuncio 
     href: d.frase ? enlaceLinea(m, d, espacio, "candidatos") : enlaceCon(m, espacio),
     empresas: dosPuertas ? { frase: d.fraseEmpresas, boton: d.botonEmpresas || "Ver cómo", href: enlaceLinea(m, d, espacio, "empresas") } : null,
   };
+}
+
+/** Día corrido en hora de RD: con él rotan los ganchos, uno distinto para empezar cada día. */
+export const diaRD = () => Math.floor((Date.now() - 4 * 3600e3) / 864e5);
+
+/** Los clics de la puerta de empresas se cuentan aparte («…--emp») para saber cuántos son de reclutadores. */
+export const claveEmpresas = (clave: string) => `${clave}--emp`.slice(0, 40);
+
+export type AnuncioRecluta = {
+  /** Con esta clave se cuenta la vista. */
+  clave: string;
+  /** Con esta se cuenta el clic del botón principal (el de reclutadores). */
+  claveClic: string;
+  /** Texto pequeño de arriba: a quién le habla. */
+  para: string;
+  frase: string;
+  boton: string;
+  href: string;
+  /** Segunda puerta, para quien busca empleo (solo en la tarjeta del listado). */
+  candidatos: { clave: string; frase: string; boton: string; href: string } | null;
+};
+
+/**
+ * Lo que la marca le dice a quien recluta en /vacantes (tarjeta del listado y franja de arriba).
+ * `turno` alterna: en los turnos pares sale la línea del área; en los impares, un gancho.
+ * `base` corre la rotación de ganchos (cambia cada día y evita que la franja y la tarjeta digan lo mismo).
+ * Devuelve null si la marca no tiene nada para empresas (entonces se usa la tarjeta de siempre).
+ */
+export function anuncioRecluta(m: Marca, espacio: "listado" | "reclutador", area: string | undefined, turno: number, base = 0): AnuncioRecluta | null {
+  if (m.publico === "candidatos") return null;
+  const d = destinoDe(m, area);
+  const linea = d && d.fraseEmpresas ? d : null;
+  const ganchos = m.ganchos;
+  const candidatos = (): AnuncioRecluta["candidatos"] => {
+    if (espacio !== "listado" || m.publico !== "ambos") return null;
+    if (d && d.frase) return { clave: claveDe(m, d), frase: d.frase, boton: d.boton || m.boton, href: enlaceLinea(m, d, espacio, "candidatos") };
+    return m.frase ? { clave: m.id, frase: m.frase, boton: m.boton, href: enlaceCon(m, espacio) } : null;
+  };
+  // En el listado la tarjeta tiene dos puertas: el clic de reclutadores se cuenta aparte.
+  const deEmpresas = (clave: string) => (espacio === "listado" ? claveEmpresas(clave) : clave);
+  const usarGancho = ganchos.length > 0 && (!linea || Math.abs(turno) % 2 === 1);
+  if (usarGancho) {
+    const g = ganchos[(Math.abs(base) + Math.abs(turno)) % ganchos.length]!;
+    const clave = `${m.id}--g-${g.id}`.slice(0, 40);
+    return { clave, claveClic: clave, para: "¿Reclutas?", frase: g.titulo, boton: g.boton || m.boton, href: conSeguimiento(g.url, m.id, espacio, `gancho-${g.id}`), candidatos: candidatos() };
+  }
+  if (linea) {
+    return { clave: claveDe(m, linea), claveClic: deEmpresas(claveDe(m, linea)), para: `¿Reclutas? · ${linea.nombre}`, frase: linea.fraseEmpresas, boton: linea.botonEmpresas || m.boton, href: enlaceLinea(m, linea, espacio, "empresas"), candidatos: candidatos() };
+  }
+  if (!m.fraseEmpresas) return null;
+  return { clave: m.id, claveClic: deEmpresas(m.id), para: "¿Reclutas?", frase: m.fraseEmpresas, boton: m.boton, href: conSeguimiento(m.url, m.id, espacio, "empresas"), candidatos: candidatos() };
 }
 
 /* ---------- Contar vistas y clics ---------- */

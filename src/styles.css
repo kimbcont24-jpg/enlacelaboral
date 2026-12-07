@@ -604,7 +604,11 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 }
 .em-tarjeta { animation: em-entra .5s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes em-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .em-tarjeta { animation: none; } .em-boton:hover { transform: none; } }
+/* Tarjeta y franja para reclutadores (/vacantes) */
+.em-recluta-boton { transition: gap .2s, box-shadow .2s; box-shadow: 0 0 0 0 color-mix(in srgb, var(--mc2) 60%, transparent); }
+.em-recluta-boton:hover { gap: .6rem; box-shadow: 0 0 0 4px color-mix(in srgb, var(--mc2) 35%, transparent); }
+.em-franja { background: linear-gradient(90deg, color-mix(in srgb, var(--mc2) 9%, var(--surface, #fff)), var(--surface, #fff) 70%); }
+@media (prefers-reduced-motion: reduce) { .em-tarjeta { animation: none; } .em-boton:hover { transform: none; } .em-recluta-boton { transition: none; } }
 
 /* ===== Hilo de la portada (28 nov): mismo encabezado, mismo título y un solo acento ===== */
 :root { --capitulo-azul: #0a2f5c; }

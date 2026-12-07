@@ -4,11 +4,11 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Interruptor, Kpi, Tarjeta, campo, rotulo } from "@/components/admin/comun";
-import { TarjetaMarca, LogoMarca } from "@/components/site/EspacioMarca";
+import { TarjetaMarca, TarjetaRecluta, LogoMarca } from "@/components/site/EspacioMarca";
 import { areas } from "@/lib/data";
 import {
-  ESPACIOS, NST_EJEMPLO, destinoVacio, enPrueba, enlaceCon, marcaVacia, marcasPorDefecto, ponerPrueba, slug, useConfigMarcas, useGuardarMarcas, useMetricasMarcas, vigente,
-  type ConfigMarcas, type Destino, type Marca, type Publico, type TipoMarca,
+  ESPACIOS, NST_EJEMPLO, anuncioRecluta, destinoVacio, enPrueba, ganchoVacio, enlaceCon, marcaVacia, marcasPorDefecto, ponerPrueba, slug, useConfigMarcas, useGuardarMarcas, useMetricasMarcas, vigente,
+  type ConfigMarcas, type Destino, type Gancho, type Marca, type Publico, type TipoMarca,
 } from "@/lib/espacios-marcas";
 
 const PUBLICO: Record<Publico, string> = { candidatos: "Quienes buscan empleo", empresas: "Empresas y GH", ambos: "Ambos públicos" };
@@ -69,11 +69,17 @@ function Numeros({ config }: { config: ConfigMarcas }) {
   const filas = q.data ?? [];
   // Las líneas por área se cuentan como «marca--línea».
   const nombre = (id: string) => {
-    const [mid, lid] = id.split("--");
+    // «…--emp» son los clics de la puerta de empresas (reclutadores); «…--g-xxx» es un gancho.
+    const partes = id.split("--");
+    const emp = partes.length > 1 && partes[partes.length - 1] === "emp";
+    if (emp) partes.pop();
+    const [mid, lid] = partes;
+    const cola = emp ? " → clics de reclutadores" : "";
     const m = config.marcas.find((x) => x.id === mid);
     if (!m) return id;
-    if (!lid) return m.destinos.length ? `${m.nombre} · mensaje general` : m.nombre;
-    return `${m.nombre} · ${m.destinos.find((d) => d.id === lid)?.nombre ?? lid}`;
+    if (!lid) return (m.destinos.length ? `${m.nombre} · mensaje general` : m.nombre) + cola;
+    if (lid.startsWith("g-")) return `${m.nombre} · gancho «${m.ganchos.find((g) => g.id === lid.slice(2))?.boton || lid.slice(2)}»`;
+    return `${m.nombre} · ${m.destinos.find((d) => d.id === lid)?.nombre ?? lid}${cola}`;
   };
   const espacioNombre = (id: string) => ESPACIOS.find((e) => e.id === id)?.nombre ?? id;
   const sumar = (clave: "marca" | "espacio") => {
@@ -85,7 +91,7 @@ function Numeros({ config }: { config: ConfigMarcas }) {
   const c = filas.reduce((a, f) => a + f.clics, 0);
 
   return (
-    <Tarjeta titulo="Cómo les va" ayuda="Vistas: veces que la marca apareció en pantalla (una por visita). Clics: veces que alguien tocó el botón. Cada enlace lleva su seguimiento (utm_source=enlacelaboral) para verlo también en la analítica de cada marca.">
+    <Tarjeta titulo="Cómo les va" ayuda="Vistas: veces que la marca apareció en pantalla (una por visita). Clics: veces que alguien tocó el botón. Las filas «clics de reclutadores» son los toques en la puerta de empresas; no tienen vistas propias porque comparten la tarjeta. Cada enlace lleva su seguimiento (utm_source=enlacelaboral) para verlo también en la analítica de cada marca.">
       <div className="flex flex-wrap gap-2">
         {[7, 30, 90].map((d) => <Button key={d} size="sm" variant={dias === d ? "secondary" : "ghost"} onClick={() => setDias(d)}>{d} días</Button>)}
       </div>
@@ -167,10 +173,13 @@ function Editor({ inicial, existentes, onGuardar, onCerrar }: { inicial: Marca; 
   const esUrl = (u: string) => /^https?:\/\/\S+\.\S+/.test(u);
   const destinoOk = (d: Destino) => d.nombre.trim().length >= 2 && d.areas.length > 0 && (esUrl(d.url) || esUrl(d.urlEmpresas)) && (!d.url || esUrl(d.url)) && (!d.urlEmpresas || esUrl(d.urlEmpresas));
   const destinosOk = m.destinos.every(destinoOk);
+  const ganchoOk = (g: Gancho) => g.titulo.trim().length >= 8 && esUrl(g.url);
+  const ganchosOk = m.ganchos.every(ganchoOk);
+  const ponerGancho = (i: number, cambio: Partial<Gancho>) => poner("ganchos", m.ganchos.map((g, j) => (j === i ? { ...g, ...cambio } : g)));
   const ponerDestino = (i: number, cambio: Partial<Destino>) => poner("destinos", m.destinos.map((d, j) => (j === i ? { ...d, ...cambio } : d)));
   // Un área solo puede estar en una línea: al marcarla en una, se quita de las demás.
   const alternarArea = (i: number, a: string) => poner("destinos", m.destinos.map((d, j) => (j === i ? { ...d, areas: d.areas.includes(a) ? d.areas.filter((x) => x !== a) : [...d.areas, a] } : { ...d, areas: d.areas.filter((x) => x !== a) })));
-  const listo = m.nombre.trim().length >= 2 && urlOk && logoOk && (m.frase.trim() || m.fraseEmpresas.trim()) && !repetida && destinosOk;
+  const listo = m.nombre.trim().length >= 2 && urlOk && logoOk && (m.frase.trim() || m.fraseEmpresas.trim()) && !repetida && destinosOk && ganchosOk;
 
   const guardar = async () => {
     if (!listo) return;
@@ -182,7 +191,14 @@ function Editor({ inicial, existentes, onGuardar, onCerrar }: { inicial: Marca; 
       usados.add(did);
       return { ...d, id: did, nombre: d.nombre.trim(), frase: d.frase.trim(), boton: d.boton.trim(), url: d.url.trim(), fraseEmpresas: d.fraseEmpresas.trim(), botonEmpresas: d.botonEmpresas.trim(), urlEmpresas: d.urlEmpresas.trim() };
     });
-    const ok = await onGuardar({ ...m, id, nombre: m.nombre.trim(), frase: m.frase.trim(), fraseEmpresas: m.fraseEmpresas.trim(), boton: m.boton.trim() || "Conocer más", url: m.url.trim(), logo: m.logo.trim(), destinos });
+    const usadosG = new Set<string>();
+    const ganchos = m.ganchos.map((g) => {
+      let gid = g.id || slug(g.boton || g.titulo).slice(0, 12) || "gancho";
+      while (usadosG.has(gid)) gid = `${gid.slice(0, 10)}-${usadosG.size}`;
+      usadosG.add(gid);
+      return { id: gid, titulo: g.titulo.trim(), boton: g.boton.trim(), url: g.url.trim() };
+    });
+    const ok = await onGuardar({ ...m, ganchos, id, nombre: m.nombre.trim(), frase: m.frase.trim(), fraseEmpresas: m.fraseEmpresas.trim(), boton: m.boton.trim() || "Conocer más", url: m.url.trim(), logo: m.logo.trim(), destinos });
     setGuardando(false);
     if (ok) onCerrar();
   };
@@ -257,6 +273,21 @@ function Editor({ inicial, existentes, onGuardar, onCerrar }: { inicial: Marca; 
             </div>
             {m.destinos.length < 8 && <Button size="sm" variant="outline" className="mt-3" onClick={() => poner("destinos", [...m.destinos, destinoVacio()])}><Plus /> Agregar línea por área</Button>}
           </div>
+          <div className="rounded-2xl border border-border bg-muted/40 p-4 sm:col-span-2">
+            <p className="text-sm font-extrabold">Ganchos para reclutadores</p>
+            <p className="mt-1 text-xs text-muted-foreground">Mensajes cortos con su propio enlace (una muestra, una guía, una garantía). En /vacantes se alternan con las líneas por área para que no salga siempre lo mismo, y cada uno se cuenta aparte en «Cómo les va»: así ves cuál provoca más entradas. Funcionan mejor los que enseñan algo concreto que los que solo describen el servicio.</p>
+            <div className="mt-3 space-y-3">
+              {m.ganchos.map((g, i) => (
+                <div key={i} className={`grid gap-2 rounded-xl border bg-surface p-3 sm:grid-cols-[minmax(0,1fr)_11rem_auto] ${ganchoOk(g) ? "border-border" : "border-destructive/50"}`}>
+                  <input className={campo + " sm:col-span-3"} maxLength={120} value={g.titulo} onChange={(e) => ponerGancho(i, { titulo: e.target.value })} placeholder="Mensaje para quien recluta (máx. 120)" aria-label="Mensaje del gancho" />
+                  <input className={campo} value={g.url} onChange={(e) => ponerGancho(i, { url: e.target.value })} placeholder="https://… página a la que lleva" aria-label="Enlace del gancho" />
+                  <input className={campo} maxLength={30} value={g.boton} onChange={(e) => ponerGancho(i, { boton: e.target.value })} placeholder="Texto del botón" aria-label="Botón del gancho" />
+                  <Button size="sm" variant="ghost" className="self-end text-destructive" onClick={() => poner("ganchos", m.ganchos.filter((_, j) => j !== i))}><Trash2 /> Quitar</Button>
+                </div>
+              ))}
+            </div>
+            {m.ganchos.length < 4 && <Button size="sm" variant="outline" className="mt-3" onClick={() => poner("ganchos", [...m.ganchos, ganchoVacio()])}><Plus /> Agregar gancho</Button>}
+          </div>
           {repetida && <p className="text-sm text-destructive sm:col-span-2">Ya existe una marca con ese nombre.</p>}
           <div className="flex flex-wrap gap-2 sm:col-span-2">
             <Button disabled={!listo || guardando} onClick={() => void guardar()}><Save /> {nueva ? "Agregar marca" : "Guardar cambios"}</Button>
@@ -274,7 +305,13 @@ function Editor({ inicial, existentes, onGuardar, onCerrar }: { inicial: Marca; 
             )}
           </div>
           <div><p className="mb-1.5 text-xs font-semibold text-muted-foreground">En la vacante</p><TarjetaMarca marca={vista} espacio="ficha" area={areaVista || undefined} etiqueta="Proyecto aliado" variante="destacada" /></div>
-          <div><p className="mb-1.5 text-xs font-semibold text-muted-foreground">Dentro del listado de vacantes</p><TarjetaMarca marca={vista} espacio="listado" area={areaVista || undefined} etiqueta="Proyecto aliado" variante="fila" /></div>
+          <div className="space-y-2"><p className="mb-1.5 text-xs font-semibold text-muted-foreground">Dentro del listado de vacantes (alterna línea y ganchos)</p>
+            {(() => {
+              const vistos = new Set<string>();
+              const tarjetas = [0, 1, 3].map((t) => anuncioRecluta(vista, "listado", areaVista || undefined, t)).filter((a) => a && !vistos.has(a.clave) && vistos.add(a.clave));
+              return tarjetas.length ? tarjetas.map((a) => <TarjetaRecluta key={a!.clave} marca={vista} a={a!} etiqueta="Proyecto aliado" />) : <TarjetaMarca marca={vista} espacio="listado" area={areaVista || undefined} etiqueta="Proyecto aliado" variante="fila" />;
+            })()}
+          </div>
           <div><p className="mb-1.5 text-xs font-semibold text-muted-foreground">Al publicar una vacante (panel de empresa)</p><TarjetaMarca marca={vista} espacio="publicar" area={areaVista || undefined} etiqueta="Proyecto aliado" variante="fila" /></div>
           <div className="max-w-xs"><p className="mb-1.5 text-xs font-semibold text-muted-foreground">Página para empresas</p><TarjetaMarca marca={vista} espacio="empresas" etiqueta="Proyecto aliado" variante="tarjeta" /></div>
         </div>

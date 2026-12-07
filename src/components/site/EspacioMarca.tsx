@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowUpRight, Building2, Sparkles } from "lucide-react";
+import { ArrowUpRight, Building2, Sparkles, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import {
-  anuncioDe, candidatas, claveDe, elegirUna, enPrueba, enlaceCon, enlaceLinea, fraseDe, registrar, useConfigMarcas,
-  type Destino, type EspacioId, type Marca,
+  anuncioDe, anuncioRecluta, candidatas, claveDe, claveEmpresas, diaRD, elegirUna, enPrueba, enlaceCon, enlaceLinea, fraseDe, registrar, useConfigMarcas,
+  type AnuncioRecluta, type Destino, type EspacioId, type Marca,
 } from "@/lib/espacios-marcas";
 
 /** Lee la vista previa de la administradora solo en el navegador (evita diferencias con el servidor). */
@@ -19,6 +19,13 @@ function useSemilla(extra = 0) {
   const [s, setS] = useState(0);
   useEffect(() => { setS(Math.floor(Math.random() * 1000) + extra); }, [extra]);
   return s;
+}
+
+/** Día de hoy (solo en el navegador) para rotar los ganchos de reclutadores. */
+function useDia() {
+  const [d, setD] = useState(0);
+  useEffect(() => { setD(diaRD()); }, []);
+  return d;
 }
 
 /** Cuenta una vista cuando al menos la mitad del bloque entra en pantalla. */
@@ -67,6 +74,8 @@ export function TarjetaMarca({ marca, espacio, etiqueta, variante, area, onClic,
   const a = anuncioDe(marca, espacio, area);
   const { href, frase } = a;
   const clic = () => { registrar(a.clave, espacio, "clic"); onClic?.(); };
+  // La segunda puerta es de la empresa que contrata: se cuenta aparte para saber cuántos clics son de reclutadores.
+  const clicEmpresas = () => { registrar(claveEmpresas(a.clave), espacio, "clic"); onClic?.(); };
   const rel = marca.tipo === "patrocinada" ? "sponsored noopener noreferrer" : "noopener noreferrer";
   const antetitulo = espacio === "publicar" ? (a.linea ? `¿Necesitas apoyo para cubrir este puesto de ${area}?` : "¿Necesitas apoyo para cubrir este puesto?") : "";
 
@@ -79,7 +88,7 @@ export function TarjetaMarca({ marca, espacio, etiqueta, variante, area, onClic,
         <p className={cn("text-[15px] font-bold leading-snug text-foreground", antetitulo ? "mt-1" : "mt-2.5")}>{frase}</p>
         <a href={href} target="_blank" rel={rel} onClick={clic} className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[var(--mc)] hover:underline">{a.boton} <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" /></a>
         {a.empresas && (
-          <a href={a.empresas.href} target="_blank" rel={rel} onClick={clic} className="mt-3 flex items-start gap-2 border-t border-border pt-3 text-[13px] leading-snug text-muted-foreground hover:text-foreground">
+          <a href={a.empresas.href} target="_blank" rel={rel} onClick={clicEmpresas} className="mt-3 flex items-start gap-2 border-t border-border pt-3 text-[13px] leading-snug text-muted-foreground hover:text-foreground">
             <Building2 className="mt-0.5 size-4 shrink-0 text-[var(--mc)]" aria-hidden="true" />
             <span><span className="font-bold text-foreground">¿Tu empresa contrata este perfil?</span> {a.empresas.frase}. <span className="font-bold text-[var(--mc)]">{a.empresas.boton} →</span></span>
           </a>
@@ -114,7 +123,7 @@ export function TarjetaMarca({ marca, espacio, etiqueta, variante, area, onClic,
       <p className="relative mt-1 text-lg font-extrabold leading-snug sm:text-xl">{frase}</p>
       <a href={href} target="_blank" rel={rel} onClick={clic} className="relative mt-4 inline-flex h-11 items-center gap-1.5 rounded-xl bg-white px-4 text-sm font-bold text-[var(--mc)] transition hover:gap-2.5">{a.boton} <ArrowUpRight className="size-4" aria-hidden="true" /></a>
       {a.empresas && (
-        <a href={a.empresas.href} target="_blank" rel={rel} onClick={clic} className="relative mt-4 flex items-center gap-3 rounded-2xl bg-white/[0.08] p-3.5 ring-1 ring-white/15 transition hover:bg-white/[0.14]">
+        <a href={a.empresas.href} target="_blank" rel={rel} onClick={clicEmpresas} className="relative mt-4 flex items-center gap-3 rounded-2xl bg-white/[0.08] p-3.5 ring-1 ring-white/15 transition hover:bg-white/[0.14]">
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/10"><Building2 className="size-4" aria-hidden="true" /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-[11px] font-bold uppercase tracking-wider text-white/60">¿Tu empresa contrata este perfil?</span>
@@ -127,8 +136,99 @@ export function TarjetaMarca({ marca, espacio, etiqueta, variante, area, onClic,
   );
 }
 
+/**
+ * Tarjeta del listado que le habla primero a quien recluta: pregunta que lo identifica («¿Reclutas?»),
+ * un beneficio concreto y un botón grande. Debajo, una segunda puerta para quien busca empleo.
+ * Va en oscuro para que se distinga de las vacantes sin parecer una de ellas.
+ */
+export function TarjetaRecluta({ marca, a, etiqueta, refEl }: { marca: Marca; a: AnuncioRecluta; etiqueta: string; refEl?: React.Ref<HTMLElement> }) {
+  const rel = marca.tipo === "patrocinada" ? "sponsored noopener noreferrer" : "noopener noreferrer";
+  const c = a.candidatos;
+  return (
+    <aside ref={refEl as React.Ref<HTMLElement>} style={estilo(marca)} aria-label={`${etiqueta}: ${marca.nombre}`} className="em-tarjeta em-destacada group relative overflow-hidden rounded-2xl p-4 text-white sm:p-5">
+      <span aria-hidden="true" className="em-malla pointer-events-none absolute inset-0" />
+      <span aria-hidden="true" className="em-filete absolute inset-x-0 top-0 h-1" />
+      <div className="relative flex items-center justify-between gap-3">
+        <Etiqueta texto={etiqueta} className="bg-white/10 text-white/80" />
+        <span className="rounded-lg bg-white px-2 py-1"><LogoMarca marca={marca} className="h-6 max-w-[8.5rem]" /></span>
+      </div>
+      <p className="relative mt-3.5 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.14em] text-[color-mix(in_srgb,var(--mc2)_55%,#fff)]"><Building2 className="size-3.5" aria-hidden="true" />{a.para}</p>
+      <p className="relative mt-1.5 text-balance text-[1.05rem] font-extrabold leading-snug">{a.frase}</p>
+      <a href={a.href} target="_blank" rel={rel} onClick={() => registrar(a.claveClic, "listado", "clic")} className="em-recluta-boton relative mt-3.5 inline-flex h-11 items-center gap-1.5 rounded-xl bg-white px-4 text-sm font-extrabold text-[var(--mc)]">{a.boton} <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" /></a>
+      {c && (
+        <a href={c.href} target="_blank" rel={rel} onClick={() => registrar(c.clave, "listado", "clic")} className="relative mt-3.5 block border-t border-white/15 pt-3 text-[13px] leading-snug text-white/75 hover:text-white">
+          <span className="font-bold text-white">¿Buscas empleo?</span> {c.frase}. <span className="whitespace-nowrap font-bold text-white underline decoration-white/40 underline-offset-2">{c.boton} →</span>
+        </a>
+      )}
+    </aside>
+  );
+}
+
+/** Tarjeta del listado: si la marca tiene algo para reclutadores va esa; si no, la de siempre. */
+function EspacioListado({ area, indice, turno, className }: { area?: string; indice: number; turno?: number; className?: string }) {
+  const { config } = useConfigMarcas();
+  const prueba = usePrueba();
+  const semilla = useSemilla(indice);
+  const marca = elegirUna(candidatas(config, "listado", area, prueba), semilla, area);
+  const dia = useDia();
+  // Turno 0 en la primera tarjeta de la página, 1 en la segunda… así alternan línea y gancho.
+  // La franja de arriba usa el gancho del día; las tarjetas empiezan por el siguiente.
+  const a = marca ? anuncioRecluta(marca, "listado", area, turno ?? Math.floor(indice / 10), dia + 1) : null;
+  const ref = useVista(marca ? (a ? a.clave : anuncioDe(marca, "listado", area).clave) : null, "listado");
+  if (!marca) return null;
+  return (
+    <div className={className}>
+      {a ? <TarjetaRecluta marca={marca} a={a} etiqueta={config.etiqueta} refEl={ref} />
+        : <TarjetaMarca marca={marca} espacio="listado" area={area} etiqueta={config.etiqueta} variante="fila" refEl={ref} />}
+    </div>
+  );
+}
+
+const CLAVE_CERRADA = "enlace_franja_recluta";
+
+/**
+ * /vacantes: una sola línea encima del listado para quien recluta. Se puede cerrar (no vuelve en 14 días).
+ * `ocultar` la apaga para quien ya dijo qué empleo busca: esa persona no está reclutando.
+ */
+export function FranjaReclutador({ area, ocultar, className }: { area?: string; ocultar?: boolean; className?: string }) {
+  const { config } = useConfigMarcas();
+  const prueba = usePrueba();
+  const semilla = useSemilla();
+  const dia = useDia();
+  const [cerrada, setCerrada] = useState(true);
+  useEffect(() => {
+    try { setCerrada(Number(window.localStorage.getItem(CLAVE_CERRADA) ?? 0) > Date.now()); } catch { setCerrada(false); }
+  }, []);
+  const lista = candidatas(config, "reclutador", area, prueba);
+  const marca = elegirUna(lista, semilla, area);
+  // Con filtro de área sale la línea de esa área; sin filtro, el gancho del día.
+  const a = marca ? anuncioRecluta(marca, "reclutador", area, 0, dia) : null;
+  const visible = !!marca && !!a && !cerrada && !ocultar;
+  const ref = useVista(visible && a ? a.clave : null, "reclutador");
+  if (!visible || !marca || !a) return null;
+  const rel = marca.tipo === "patrocinada" ? "sponsored noopener noreferrer" : "noopener noreferrer";
+  const cerrar = () => { setCerrada(true); try { window.localStorage.setItem(CLAVE_CERRADA, String(Date.now() + 14 * 864e5)); } catch { /* sin almacenamiento */ } };
+  return (
+    <aside ref={ref as React.Ref<HTMLElement>} style={estilo(marca)} aria-label={`${config.etiqueta}: ${marca.nombre}`} className={cn("em-tarjeta em-franja relative flex items-center gap-3 overflow-hidden rounded-2xl border border-border bg-surface py-2.5 pl-4 pr-2", className)}>
+      <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-[linear-gradient(var(--mc),var(--mc2))]" />
+      <a href={a.href} target="_blank" rel={rel} onClick={() => registrar(a.claveClic, "reclutador", "clic")} className="group flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-snug">
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--mc)] px-2.5 py-1 text-xs font-extrabold text-white"><Building2 className="size-3.5" aria-hidden="true" />{a.para}</span>
+        <span className="min-w-0 flex-1 basis-56 font-semibold text-foreground">{a.frase}</span>
+        <span className="inline-flex shrink-0 items-center gap-1 font-extrabold text-[var(--mc)] group-hover:underline">{a.boton} <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" /></span>
+        <span className="shrink-0 text-[11px] font-semibold text-muted-foreground">{config.etiqueta} · {marca.nombre}</span>
+      </a>
+      <button type="button" onClick={cerrar} aria-label="Cerrar este aviso" className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground"><X className="size-4" aria-hidden="true" /></button>
+    </aside>
+  );
+}
+
 /** Un espacio con una sola marca (rota entre las que apliquen). Si no hay nada que mostrar, no ocupa lugar. */
-export function EspacioMarca({ espacio, area, indice = 0, className }: { espacio: Exclude<EspacioId, "empresas" | "pie">; area?: string; indice?: number; className?: string }) {
+export function EspacioMarca({ turno, ...props }: { espacio: Exclude<EspacioId, "empresas" | "pie" | "reclutador">; area?: string; indice?: number; /** Solo listado: qué número de tarjeta es (0, 1, 2…). */ turno?: number; className?: string }) {
+  if (props.espacio === "listado") return <EspacioListado area={props.area} indice={props.indice ?? 0} turno={turno} className={props.className} />;
+  return <EspacioGeneral {...props} />;
+}
+
+function EspacioGeneral({ espacio, area, indice = 0, className }: { espacio: Exclude<EspacioId, "empresas" | "pie" | "reclutador">; area?: string; indice?: number; className?: string }) {
   const { config } = useConfigMarcas();
   const prueba = usePrueba();
   const semilla = useSemilla(indice);
