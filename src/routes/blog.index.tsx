@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight, Clock, Feather, Linkedin, Search, X } from "l
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
+import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { Etiqueta, Tapa } from "@/components/blog/Tapa";
 import { BLOG, CATEGORIAS, linkedinDe, articulosPublicados, categoria, fechaLarga, fraseDe, minutosLectura, textoPlano, type Articulo, type Categoria } from "@/lib/blog";
 import { SITIO } from "@/lib/vacantes";
@@ -189,6 +190,7 @@ function BlogInicio() {
               <p className="font-display text-xl font-extrabold text-[#0a2f5c]">Recibe lo nuevo por WhatsApp</p>
               <p className="mt-2 mb-5 text-muted-foreground">Vacantes y artículos nuevos en el canal de Enlace Laboral.</p>
               <CanalWhatsApp variante="boton" />
+              <SigueInstagram variante="boton" className="mt-2" />
             </div>
           </section>
         </div>

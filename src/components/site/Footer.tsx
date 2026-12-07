@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Logo, LogoMarca } from "@/components/site/Logo";
 import { landingsArea, landingsProvincia } from "@/lib/empleos";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
+import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { RedesIconos } from "@/components/site/Redes";
 import { InstalarApp } from "@/components/site/InstalarApp";
 import { CORREO_EMPRESAS, CORREO_INFO } from "@/lib/vacantes";
@@ -18,7 +19,7 @@ export function Footer() {
         <div className="col-span-2 md:col-span-3 lg:col-span-1">
           <Logo invertido tamano="text-[26px]" />
           <p className="mt-4 max-w-xs text-sm text-white/70">Reunimos vacantes de empresas, portales e instituciones de República Dominicana. Aplicar siempre es gratis.</p>
-          <div className="mt-4 max-w-xs"><CanalWhatsApp variante="boton" /></div>
+          <div className="mt-4 max-w-xs"><CanalWhatsApp variante="boton" /><SigueInstagram variante="boton" className="mt-2" /></div>
           <div className="mt-5">
             <p className="text-sm font-bold text-white">Síguenos</p>
             <div className="mt-2"><RedesIconos /></div>

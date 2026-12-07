@@ -13,6 +13,7 @@ import { FiltrosRapidos, filtrarJobs, filtrosVacios, type Filtros } from "@/comp
 import { propiasPrimero, useVacantes } from "@/lib/vacantes";
 import { AlertaForm } from "@/components/site/AlertaForm";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
+import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { claridad, esClara } from "@/lib/claridad";
 import { tienePerfil, useAfinidades } from "@/lib/afinidad";
 import { palabras, relevancia } from "@/lib/buscar";
@@ -150,7 +151,7 @@ function Vacantes() {
             </div>
           )}
         </div>
-        <div className="mt-10 grid gap-4"><CanalWhatsApp /><AlertaForm areaInicial={filtros.area} provinciaInicial={filtros.provincia} /></div>
+        <div className="mt-10 grid gap-4"><CanalWhatsApp /><SigueInstagram /><AlertaForm areaInicial={filtros.area} provinciaInicial={filtros.provincia} /></div>
       </div>
       <Footer />
     </div>

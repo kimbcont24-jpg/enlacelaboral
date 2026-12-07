@@ -1,3 +1,4 @@
+import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import type React from "react";
@@ -242,6 +243,7 @@ function Home() {
 
       {/* 7 · Quedarse conectado */}
       <div className="pt-12 sm:pt-16"><RecibeVacantes n={6 + r} /></div>
+      <div className="mx-auto max-w-6xl px-4 pb-14 sm:px-6 sm:pb-16"><SigueInstagram /></div>
 
       <section className="cv-auto bg-surface py-14 sm:py-16">
         <div className="mx-auto max-w-[75rem] px-4 sm:px-6">

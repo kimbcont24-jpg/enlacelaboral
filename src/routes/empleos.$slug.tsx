@@ -3,6 +3,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { AlertaEstado, AlertaEstadoFlotante } from "@/components/site/AlertaEstado";
 import { AlertaForm } from "@/components/site/AlertaForm";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
+import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { JobCard } from "@/components/site/JobCard";
@@ -81,6 +82,7 @@ function Empleos() {
 
           <aside className="space-y-6 lg:col-span-4">
             <CanalWhatsApp variante="tarjeta" />
+            <SigueInstagram variante="tarjeta" />
             <nav className="rounded-2xl border border-border bg-surface p-5" aria-label="Empleos por tipo de oportunidad">
               <p className="font-bold">Por tipo de oportunidad</p>
               <ul className="mt-3 flex flex-wrap gap-2">

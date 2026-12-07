@@ -6,6 +6,7 @@ import { ApplyProvider } from "@/components/site/apply-context";
 import { EntradaLogo, scriptEntrada } from "@/components/site/EntradaLogo";
 import { RobotNexa } from "@/components/site/RobotNexa";
 import { AvisoSeguimiento } from "@/components/site/AvisoSeguimiento";
+import { AvisoInstagram } from "@/components/site/SigueInstagram";
 import { iniciarInstalable } from "@/components/site/InstalarApp";
 import { Accesibilidad } from "@/components/site/Accesibilidad";
 import { Header } from "@/components/site/Header";
@@ -135,6 +136,7 @@ function RootComponent() {
         <Outlet />
         <RobotNexa />
         <AvisoSeguimiento />
+        <AvisoInstagram />
         <Accesibilidad />
         <Toaster richColors position="top-center" />
       </ApplyProvider>

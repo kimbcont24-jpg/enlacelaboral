@@ -5,6 +5,7 @@ import { BadgeCheck, BellRing, Briefcase, Building2, CalendarDays, CalendarPlus,
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
+import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { MapaFerias } from "@/components/site/MapaFerias";
 import { AlertaFerias, BajaFerias } from "@/components/site/AlertaFerias";
 import { cuandoJornada, cuentaRegresiva, diaNum, enlaceMapa, faltan, icsJornada, mesCorto, OFICINAS_EMPLEO, organizadorDe, useJornadas, type Jornada } from "@/lib/jornadas";
@@ -204,7 +205,7 @@ function Ferias() {
           <div className="rounded-[2rem] border border-border bg-surface p-7">
             <p className="flex items-center gap-2 font-display text-xl font-extrabold"><MessageCircle className="size-6 text-[#178a45]" aria-hidden="true" /> Entérate primero</p>
             <p className="mt-2 text-muted-foreground">Avisamos de cada feria nueva en nuestro canal. ¿Viste una que no está aquí? Mándanos el flyer y la publicamos.</p>
-            <div className="mt-4"><CanalWhatsApp variante="boton" /></div>
+            <div className="mt-4"><CanalWhatsApp variante="boton" /><SigueInstagram variante="boton" className="mt-2" /></div>
           </div>
         </section>
       </div></main>

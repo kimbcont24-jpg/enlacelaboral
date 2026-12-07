@@ -1,3 +1,4 @@
+import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { GuardarNube } from "@/components/site/GuardarNube";
 import { ActivarPerfilRapido } from "@/components/site/EnlaceTalento";
 import { AvisosTelefono } from "@/components/site/AvisosTelefono";
@@ -385,6 +386,8 @@ function Enviado({ job, via, entrega, parecidas, onClose, onAplicar, enlace, cor
         {porEnlace && <AvisosTelefono compacto className="mt-4" />}
         <GuardarNube compacto seguimiento={porEnlace} correoInicial={correo} className="mt-4 text-left" />
       </div>
+
+      <SigueInstagram variante="aplicar" className="mt-4" />
 
       <ActivarPerfilRapido className="mt-4" />
 

@@ -4,6 +4,7 @@ import { Check, Link2, Share2 } from "lucide-react";
 
 import { AlertaForm } from "@/components/site/AlertaForm";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
+import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { FUENTES, VIGENCIA } from "@/lib/calculos";
@@ -59,7 +60,7 @@ export function PieCalculadora({ nota }: { nota?: string }) {
           <h2 className="text-xl font-extrabold">¿Buscas empleo?</h2>
           <p className="mt-2 text-muted-foreground">Mira vacantes reales, filtra las que traen salario y aplica gratis.</p>
           <Link to="/vacantes" className="btn-aplicar mt-4 inline-flex rounded-xl px-6 py-3">Ver vacantes</Link>
-          <div className="mt-3"><CanalWhatsApp variante="boton" /></div>
+          <div className="mt-3"><CanalWhatsApp variante="boton" /><SigueInstagram variante="boton" className="mt-2" /></div>
         </div>
         <AlertaForm compacta />
       </section>

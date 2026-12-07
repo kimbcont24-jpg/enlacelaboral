@@ -30,6 +30,7 @@ import { esSectorPublico } from "@/lib/colecciones";
 import { CompartirBoton } from "@/components/site/CompartirBoton";
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
+import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { ReportarVacante } from "@/components/site/ReportarVacante";
 import { registrarVista } from "@/lib/vistas";
 import { ContactoDirecto, tieneContactoDirecto } from "@/components/site/ContactoDirecto";
@@ -312,7 +313,7 @@ function Detalle() {
                 <div className="mt-5 border-t border-border pt-4"><Vigencia job={job} /></div>
               </div>
             </div>
-            <div className="mt-4 hidden lg:block"><CanalWhatsApp variante="boton" /></div>
+            <div className="mt-4 hidden space-y-2 lg:block"><CanalWhatsApp variante="boton" /><SigueInstagram variante="boton" /></div>
           </div>
         </aside>
 
@@ -397,7 +398,7 @@ function Detalle() {
 
           <EspacioMarca espacio="ficha" area={job.area} />
 
-          <div className="lg:hidden"><CanalWhatsApp variante="tarjeta" /></div>
+          <div className="space-y-3 lg:hidden"><CanalWhatsApp variante="tarjeta" /><SigueInstagram variante="tarjeta" /></div>
 
           <SobreEmpresa vacanteId={job.id} />
 
