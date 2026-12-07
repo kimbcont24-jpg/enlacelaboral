@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { CalendarPlus, ExternalLink, Home, Loader2, Search, Sparkles, Star, X } from "lucide-react";
+import { BadgeCheck, Building2, CalendarPlus, ChevronDown, ExternalLink, FileText, Home, Loader2, Search, Sparkles, Star, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { MAX_TARJETAS, esAliada, useGuardarPortada, usePortada } from "@/lib/portada";
-import { SELECT, rowToVacante, useVacantes, type Vacante, type VacanteRow } from "@/lib/vacantes";
+import { SELECT, empresaDe, leerMeta, rowToVacante, useVacantes, type Vacante, type VacanteRow } from "@/lib/vacantes";
 import { Tarjeta, campo } from "@/components/admin/comun";
 
 /**
@@ -23,6 +23,40 @@ const fecha = (iso: string) => new Date(iso).toLocaleDateString("es-DO", { weekd
 const quedan = (iso?: string) => (iso ? Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 864e5)) : 0);
 const enDias = (d: number, desde = Date.now()) => new Date(desde + d * 864e5).toISOString();
 
+// Empresas que publican solas: con cuenta (panel) o por el formulario «Publica aquí» de /empresas.
+const ADMIN_EMPRESA = "Enlace RD";
+const PRUEBA = /\(prueba\)|demo/i;
+const FUENTE_FORM = "Publicada por la empresa";
+/** Junta variantes del mismo nombre: «CSP Chillerservice Provide SRL» = «CSP Chiller Service Provide SRL», «LAESA» = «Laesa LTD». */
+const claveEmpresa = (n: string) => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "").replace(/(srl|sas|sa|ltd|eirl|inc)$/, "");
+type EmpresaSola = { clave: string; nombre: string; cuenta: boolean; verificada: boolean; vacantes: Vacante[] };
+
+async function cargarEmpresasSolas(): Promise<EmpresaSola[]> {
+  const { data: e } = await supabase.from("empresas").select("id,owner_id,nombre,verificada").limit(1000);
+  const cuentas = ((e ?? []) as { id: string; owner_id: string; nombre: string; verificada: boolean }[]).filter((x) => x.nombre && x.nombre.trim() !== ADMIN_EMPRESA && !PRUEBA.test(x.nombre));
+  const sel = `${SELECT},empresa_id`;
+  const [a, b] = await Promise.all([
+    cuentas.length ? supabase.from("vacantes").select(sel).eq("estado", "publicada").in("empresa_id", cuentas.map((c) => c.id)).limit(1000) : Promise.resolve({ data: [] }),
+    supabase.from("vacantes").select(sel).eq("estado", "publicada").contains("etiquetas", [`"m:fuente:${FUENTE_FORM}"`]).limit(1000),
+  ]);
+  const porId = new Map(cuentas.map((c) => [c.id, c]));
+  const grupos = new Map<string, EmpresaSola>();
+  const vistas = new Set<string>();
+  for (const r of [...((a.data ?? []) as unknown as (VacanteRow & { empresa_id: string | null })[]), ...((b.data ?? []) as unknown as (VacanteRow & { empresa_id: string | null })[])]) {
+    if (vistas.has(r.id)) continue;
+    vistas.add(r.id);
+    const c = r.empresa_id ? porId.get(r.empresa_id) : undefined;
+    const nombre = c ? c.nombre.trim() : empresaDe(leerMeta(r.etiquetas).meta["empresa"]) || "Empresa sin nombre";
+    const clave = claveEmpresa(nombre) || nombre;
+    const g = grupos.get(clave) ?? { clave, nombre, cuenta: false, verificada: false, vacantes: [] };
+    if (c) { g.cuenta = true; g.verificada ||= c.verificada; g.nombre = c.nombre.trim(); }
+    g.vacantes.push(rowToVacante(r));
+    grupos.set(clave, g);
+  }
+  const sinNombre = (g: EmpresaSola) => Number(g.nombre === "Empresa no indicada" || g.nombre === "Empresa sin nombre");
+  return [...grupos.values()].sort((x, y) => sinNombre(x) - sinNombre(y) || Number(y.cuenta) - Number(x.cuenta) || y.vacantes.length - x.vacantes.length || x.nombre.localeCompare(y.nombre, "es"));
+}
+
 export function Destacadas() {
   const qc = useQueryClient();
   const { jobs } = useVacantes();
@@ -32,11 +66,15 @@ export function Destacadas() {
   const [buscar, setBuscar] = useState("");
   const [dias, setDias] = useState<number>(15);
   const [ocupado, setOcupado] = useState<string | null>(null);
+  const [empresas, setEmpresas] = useState<EmpresaSola[] | null>(null);
+  const [abierta, setAbierta] = useState<string | null>(null);
+  const [filtroEmp, setFiltroEmp] = useState("");
 
   const cargar = useCallback(async () => {
     const { data, error } = await supabase.from("vacantes").select(SELECT).eq("destacada", true).eq("estado", "publicada").order("destacada_hasta", { ascending: true });
     if (error) toast.error("No se pudieron cargar las destacadas.");
     setLista(((data ?? []) as unknown as VacanteRow[]).map(rowToVacante).filter((v) => v.destacada));
+    setEmpresas(await cargarEmpresasSolas().catch(() => []));
   }, []);
   useEffect(() => void cargar(), [cargar]);
 
@@ -58,6 +96,19 @@ export function Destacadas() {
     return cambiar(v, { destacada: true, destacada_hasta: enDias(7, base) }, `7 días más: hasta el ${fecha(enDias(7, base))}.`);
   };
   const quitar = (v: Vacante) => cambiar(v, { destacada: false, destacada_hasta: null }, "Ya no está destacada.");
+
+  const enEmpresa = async (g: EmpresaSola, si: boolean) => {
+    const ids = g.vacantes.map((v) => v.id);
+    if (!ids.length) return;
+    setOcupado(g.clave);
+    const { error } = await supabase.from("vacantes").update(si ? { destacada: true, destacada_hasta: enDias(dias) } : { destacada: false, destacada_hasta: null }).in("id", ids);
+    if (!error && !si && config.fijas.some((x) => ids.includes(x))) await guardarPortada({ ...config, fijas: config.fijas.filter((x) => !ids.includes(x)) });
+    setOcupado(null);
+    if (error) return void toast.error("No se pudo guardar. Intenta otra vez.");
+    toast.success(si ? `${g.nombre}: ${ids.length} vacante${ids.length === 1 ? "" : "s"} destacada${ids.length === 1 ? "" : "s"} ${dias} días.` : `${g.nombre}: destacado quitado.`);
+    await cargar();
+    await qc.invalidateQueries({ queryKey: ["vacantes"] });
+  };
 
   const alInicio = async (v: Vacante) => {
     const esta = config.fijas.includes(v.id);
@@ -132,6 +183,62 @@ export function Destacadas() {
               {sugeridas.map((v) => filaVacante(v, <button type="button" disabled={ocupado !== null} onClick={() => void destacar(v)} className={boton}><Star className="size-4" /> Destacar {dias} días</button>))}
             </ul>
           </div>
+        )}
+      </Tarjeta>
+
+      <Tarjeta titulo="Empresas que publican solas" ayuda={`Registradas con cuenta o que publicaron por el formulario de /empresas. Toca «Destacar todas» o ábrela para elegir vacante por vacante. Se destacan por ${dias} días (cámbialo arriba).`}>
+        {!empresas ? (
+          <div className="flex justify-center py-6"><Loader2 className="size-5 animate-spin text-primary" /></div>
+        ) : empresas.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">Ahora mismo ninguna empresa registrada tiene vacantes publicadas.</p>
+        ) : (
+          <>
+            {empresas.length > 6 && <input value={filtroEmp} onChange={(e) => setFiltroEmp(e.target.value)} placeholder="Buscar empresa…" className={campo} />}
+            <ul className="mt-2 divide-y divide-border">
+              {empresas.filter((g) => !filtroEmp.trim() || g.clave.includes(claveEmpresa(filtroEmp))).map((g) => {
+                const dest = g.vacantes.filter((v) => v.destacada).length;
+                const todas = dest === g.vacantes.length;
+                const open = abierta === g.clave;
+                return (
+                  <li key={g.clave} className="py-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <button type="button" onClick={() => setAbierta(open ? null : g.clave)} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-expanded={open}>
+                        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Building2 className="size-5" /></span>
+                        <span className="min-w-0">
+                          <span className="flex flex-wrap items-center gap-1.5 font-bold">{g.nombre}
+                            {g.cuenta ? <span className="inline-flex items-center gap-1 rounded-full bg-success/12 px-2 py-0.5 text-[11px] font-bold text-success"><BadgeCheck className="size-3" />{g.verificada ? "Con cuenta · verificada" : "Con cuenta"}</span>
+                              : <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary"><FileText className="size-3" />Formulario</span>}
+                          </span>
+                          <span className="block text-xs text-muted-foreground">{g.vacantes.length} publicada{g.vacantes.length === 1 ? "" : "s"} · {dest ? `${dest} destacada${dest === 1 ? "" : "s"}` : "ninguna destacada"}</span>
+                        </span>
+                        <ChevronDown className={`ml-auto size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+                      </button>
+                      <div className="flex flex-wrap gap-2">
+                        {!todas && g.nombre !== "Empresa no indicada" && <button type="button" disabled={ocupado !== null} onClick={() => void enEmpresa(g, true)} className="btn-aplicar inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-sm">{ocupado === g.clave ? <Loader2 className="size-4 animate-spin" /> : <Star className="size-4" />} Destacar todas ({g.vacantes.length})</button>}
+                        {dest > 0 && <button type="button" disabled={ocupado !== null} onClick={() => void enEmpresa(g, false)} className={`${boton} hover:border-destructive hover:text-destructive`}><X className="size-4" /> Quitar a todas</button>}
+                      </div>
+                    </div>
+                    {open && (
+                      <ul className="mt-2 space-y-1 rounded-xl bg-secondary p-2">
+                        {g.vacantes.map((v) => (
+                          <li key={v.id}>
+                            <label className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-background">
+                              <input type="checkbox" className="size-5 accent-[#e8c22e]" checked={v.destacada} disabled={ocupado !== null} onChange={() => void (v.destacada ? quitar(v) : destacar(v))} />
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-sm font-semibold">{v.titulo}</span>
+                                <span className="block truncate text-xs text-muted-foreground">{[v.provincia, v.salario, v.destacada && v.destacadaHasta ? `destacada hasta el ${fecha(v.destacadaHasta)}` : ""].filter(Boolean).join(" · ")}</span>
+                              </span>
+                              {ocupado === v.id && <Loader2 className="size-4 animate-spin text-primary" />}
+                            </label>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         )}
       </Tarjeta>
 
