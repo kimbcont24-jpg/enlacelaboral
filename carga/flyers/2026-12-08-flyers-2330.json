@@ -1,0 +1,47 @@
+[
+ {
+  "titulo": "Gerente de Tienda – Santo Domingo Café Jarabacoa",
+  "empresa": "Santo Domingo Coffee Shop",
+  "provincia": "La Vega",
+  "area": "Hotelería y Turismo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "1-3 años",
+  "descripcion": "Administrar y coordinar las operaciones de la sucursal, asegurar el cumplimiento de estándares y procesos, y promover el trabajo en equipo para un servicio de calidad y la atención oportuna de consultas y reclamos de clientes. Ofrece: Salario base, propina de ley y propina diaria, plan de últimos gastos, subsidio de almuerzo, beneficios de ley y oportunidad de crecimiento interno a 1 año del ingreso.",
+  "requisitos": "Licenciatura, técnico o estudiante universitario de Hotelería y Turismo, Administración de Empresas o afines | Conocimiento de inventarios, costos, manejo de horarios y rotación de personal | Mínimo 2 años de experiencia en posiciones similares",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "vacantes@sdcs.com.do (asunto: Gerente de Tienda)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/santo-domingo-coffee-shop-gerente-tienda-jarabacoa.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Subgerente de Tienda – Santo Domingo Café Jarabacoa",
+  "empresa": "Santo Domingo Coffee Shop",
+  "provincia": "La Vega",
+  "area": "Hotelería y Turismo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "1-3 años",
+  "descripcion": "Coordinar y supervisar al personal y administrar los recursos de la tienda para cumplir los estándares y procesos, resolver a tiempo consultas y reclamos y lograr excelencia en el servicio al cliente. Ofrece: Salario base, propina de ley y propina diaria, plan de últimos gastos, subsidio de almuerzo, beneficios de ley y oportunidad de crecimiento interno a 1 año del ingreso.",
+  "requisitos": "Técnico o estudiante universitario de Hotelería y Turismo, Administración Hotelera o de Empresas, o afines | Formación en manipulación de alimentos y servicio a clientes | Liderazgo, comunicación y capacidad para trabajar bajo presión | Experiencia mínima de 1 año en servicio al cliente, eventos o posiciones similares",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "vacantes@sdcs.com.do (asunto: Subgerente de tienda)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/santo-domingo-coffee-shop-subgerente-tienda-jarabacoa.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Barista – Santo Domingo Café Jarabacoa",
+  "empresa": "Santo Domingo Coffee Shop",
+  "provincia": "La Vega",
+  "area": "Hotelería y Turismo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "1-3 años",
+  "descripcion": "Garantizar una experiencia memorable a los clientes mediante la preparación de bebidas de alta calidad y un servicio cercano, eficiente y orientado a la excelencia. Ofrece: Salario base, propina de ley y propina diaria, plan de últimos gastos, subsidio de almuerzo, beneficios de ley y oportunidad de crecimiento interno a 1 año del ingreso.",
+  "requisitos": "Bachiller o estudiante universitario de Hotelería y Turismo, Administración de Empresas o afines | Habilidades de atención al cliente | Disponibilidad para horarios rotativos, fines de semana y días feriados | Experiencia mínima de 1 año en posiciones similares",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "vacantes@sdcs.com.do (asunto: Barista)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/santo-domingo-coffee-shop-barista-jarabacoa.jpg",
+  "redes": "si"
+ }
+]
