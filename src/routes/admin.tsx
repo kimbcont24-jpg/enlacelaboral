@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { COMPROMISOS } from "@/lib/inclusion";
-import { RefreshCw, ExternalLink, Eye, ImageIcon, ImageUp, Inbox, Instagram, Share2, Star, Loader2, Pause, Pencil, Play, Save, Send, Trash2, Wand2, X, Settings, ToggleRight, Type, Palette, UserCog, History, Download, LayoutDashboard, Briefcase, SquarePen, ListChecks, FileSpreadsheet, ShieldAlert, Users, FileText, MessageSquareQuote, Building2, BadgeCheck, Sparkles, Mail, Megaphone, Rocket, Clapperboard, Newspaper, PartyPopper } from "lucide-react";
+import { RefreshCw, ExternalLink, Eye, ImageIcon, ImageUp, Inbox, Instagram, Share2, Star, Loader2, Pause, Pencil, Play, Save, Send, Trash2, Wand2, X, Settings, ToggleRight, Type, Palette, UserCog, History, Download, LayoutDashboard, Briefcase, SquarePen, ListChecks, FileSpreadsheet, ShieldAlert, Users, FileText, MessageSquareQuote, Building2, BadgeCheck, Sparkles, Mail, Megaphone, Rocket, Clapperboard, Newspaper, PartyPopper, Radar } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -19,6 +19,7 @@ import { Empresas } from "@/components/admin/Empresas";
 import { CLAVE_MARCA_VISTO, MarcaEmpleadora } from "@/components/admin/MarcaEmpleadora";
 import { CrmEmpresas } from "@/components/admin/CrmEmpresas";
 import { Aliadas } from "@/components/admin/Aliadas";
+import { RadarEmpresas } from "@/components/admin/RadarEmpresas";
 import { Destacadas } from "@/components/admin/Destacadas";
 import { Contrataciones, contarContratacionesNuevas } from "@/components/admin/Contrataciones";
 import { Insignias } from "@/components/admin/Insignias";
@@ -217,6 +218,7 @@ function Admin() {
     {
       id: "empresas", label: "Empresas", icono: Building2, aviso: pedidosEmp + marcaNueva,
       items: [
+        { id: "radar", label: "Radar de empresas", desc: "Todas las empresas: rankings, vistas, aplicaciones y si ya están registradas", icono: Radar, pistas: "radar ranking vistas aplicaciones registradas todas empresas top podio publicaciones oportunidades buscar existe cuenta verificada" },
         { id: "aliadas", label: "Empresas que publican", desc: "Con cuenta, por formulario o flyer · hacer flyers", icono: Star, pistas: "aliadas gracias instagram destacar flyer whatsapp canal registradas formulario" },
         { id: "empresas", label: "Cuentas de empresas", desc: "Verificar, planes y pedidos", icono: BadgeCheck, aviso: pedidosEmp, pistas: "verificar planes" },
         { id: "marcaemp", label: "Marca empleadora", desc: "Beneficios, fotos y cultura", icono: Sparkles, aviso: marcaNueva, pistas: "marca empleadora employer branding beneficios fotos cultura meta 10" },
@@ -295,6 +297,7 @@ function Admin() {
             {tab === "marcaemp" && <MarcaEmpleadora onVisto={() => setMarcaNueva(0)} />}
             {tab === "crm" && <CrmEmpresas />}
             {tab === "aliadas" && <Aliadas />}
+            {tab === "radar" && <RadarEmpresas onIr={ir} />}
             {tab === "destacadas" && <Destacadas />}
             {tab === "opiniones" && <Opiniones onCambio={() => void contar()} />}
             {tab === "control" && <Control />}
