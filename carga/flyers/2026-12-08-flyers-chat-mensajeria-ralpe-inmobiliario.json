@@ -1,0 +1,62 @@
+[
+ {
+  "titulo": "Abogado(a)",
+  "empresa": "Mensajería Nacional",
+  "provincia": "Santo Domingo",
+  "area": "Legal",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "1-3 años",
+  "descripcion": "Mensajería Nacional busca Abogado(a) con experiencia en el área inmobiliaria, hipotecaria y desembolso. Debe residir en el Distrito Nacional.",
+  "requisitos": "Residir en el Distrito Nacional | Ser licenciado(a) | Experiencia mínima de un año en el área inmobiliaria, hipotecaria y desembolso | Dominio del paquete Office",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "rrhh@mensajerianacional.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/mensajeria-nacional-abogado.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Agente de Call Center",
+  "empresa": "Mensajería Nacional",
+  "provincia": "Santo Domingo",
+  "area": "Atención al Cliente",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Mensajería Nacional busca Agentes de Call Center. Horario: lunes a viernes de 10:00 a.m. a 7:00 p.m. y sábados de 3:00 p.m. a 7:00 p.m. Debe residir en el Distrito Nacional.",
+  "requisitos": "Estudiante universitario de Administración de Empresas, Contabilidad, Mercadeo o carreras afines con la banca (obligatorio) | Residir en el Distrito Nacional | Capacidad para gestionar, organizar, planificar, atender y realizar tareas administrativas | Dominio del paquete Office | Manejo de servicio al cliente | Proactivo, buena expresión oral y escrita",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "rrhh@mensajerianacional.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/mensajeria-nacional-agentes-call-center.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Coordinador de Operaciones Digitales",
+  "empresa": "Ralpe & Asocs.",
+  "provincia": "Santo Domingo",
+  "area": "Tecnología",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Ralpe & Asocs. busca Coordinador de Operaciones Digitales (estudiante de Derecho, 1ro al 5to cuatrimestre) para dar soporte técnico a equipos, supervisar automatizaciones y flujos digitales, dar soporte en IA (ChatGPT y otras herramientas), gestionar publicaciones en redes sociales, apoyar campañas en Meta Ads, Google Ads y TikTok Ads y coordinar con el equipo de contenido. Ofrece capacitación continua en tecnología, IA y automatización, oportunidad de crecimiento dentro de la firma y salario competitivo. Centro de los Héroes, Distrito Nacional.",
+  "requisitos": "Estudiante de Derecho, 1ro al 5to cuatrimestre (obligatorio) | Conocimiento imprescindible en CRM | Dominio de ChatGPT | Conocimientos en marketing digital (Meta Ads, Google Ads, TikTok Ads) | Informática y automatización | Proactivo, organizado, con iniciativa y ganas de aprender",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "vacantes@ralpe.com.do (asunto: Coordinador Digital)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/ralpe-coordinador-operaciones-digitales.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Vendedor(a) para el Sector Inmobiliario",
+  "empresa": "Empresa inmobiliaria (confidencial)",
+  "provincia": "Santo Domingo",
+  "area": "Ventas",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Se busca Vendedor(a) para el sector inmobiliario en Santo Domingo Norte. Ofrece pago por comisiones, capacitación y crecimiento profesional.",
+  "requisitos": "Persona activa y proactiva | Buenas relaciones humanas | Orientación al cliente | Capacidad de trabajo en equipo | Deseo de crecer personal y laboralmente",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "Tel. 809-870-3666",
+  "imagen": "https://enlace-rd.vercel.app/flyers/empresa-confidencial-vendedor-inmobiliario-santo-domingo-norte.jpg",
+  "redes": "si"
+ }
+]
