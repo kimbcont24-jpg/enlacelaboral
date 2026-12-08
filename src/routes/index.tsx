@@ -2,7 +2,7 @@ import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import type React from "react";
-import { ArrowRight, BadgeCheck, Bell, Briefcase, Building2, Camera, FileText, HandCoins, MessagesSquare, Send, Sprout, ShieldCheck, Sparkles, UserRound, Wallet } from "lucide-react";
+import { ArrowRight, BadgeCheck, Bell, Building2, Camera, FileText, ShieldCheck, Sparkles, UserRound, Wallet } from "lucide-react";
 
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -11,7 +11,7 @@ import { RecibeVacantes } from "@/components/site/RecibeVacantes";
 import { ExploraEmpleos } from "@/components/site/ExploraEmpleos";
 import { Hero } from "@/components/site/Hero";
 import { FeriasConectadas } from "@/components/site/FeriasConectadas";
-import { consejosPortada } from "@/lib/guias";
+import { GuiasPortada } from "@/components/site/GuiasPortada";
 import { EmpleoParaTodosBanda } from "@/components/site/EmpleoParaTodosBanda";
 import { EmpresasClarasBanda, useHayRanking } from "@/components/site/EmpresasClarasBanda";
 import { EnlaceAnimado } from "@/components/site/EnlaceAnimado";
@@ -61,15 +61,6 @@ export const Route = createFileRoute("/")({
 
 const TODAS = "Toda República Dominicana";
 
-// Cada tema de guía con su ícono y su color: las tarjetas se escanean de un vistazo.
-const TEMA_GUIA: Record<string, { I: typeof FileText; c: string }> = {
-  CV: { I: FileText, c: "#1d6ff2" },
-  Aplicar: { I: Send, c: "#0ea5b7" },
-  Entrevista: { I: MessagesSquare, c: "#7c5cf0" },
-  Oferta: { I: HandCoins, c: "#0f7a43" },
-  "Primer empleo": { I: Sprout, c: "#e08a00" },
-  Salida: { I: Briefcase, c: "#64748b" },
-};
 
 function Home() {
   const navigate = useNavigate();
@@ -245,40 +236,7 @@ function Home() {
       <div className="pt-12 sm:pt-16"><RecibeVacantes n={6 + r} /></div>
       <div className="mx-auto max-w-6xl px-4 pb-14 sm:px-6 sm:pb-16"><SigueInstagram /></div>
 
-      <section className="cv-auto bg-surface py-14 sm:py-16">
-        <div className="mx-auto max-w-[75rem] px-4 sm:px-6">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <Capitulo n={7 + r}>Guías</Capitulo>
-              <h2 className="titulo-seccion mt-3">Consejos para tu búsqueda</h2>
-            </div>
-            <Link to="/recursos" className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary">Ver todos <ArrowRight className="size-4" aria-hidden="true" /></Link>
-          </div>
-          <figure className="mt-4 flex items-center gap-3 rounded-2xl bg-secondary px-4 py-3">
-            {/* Una cara real junto al consejo le da más credibilidad que un ícono de comillas. */}
-            <img src="/img/kimberly-contreras.jpg" alt="" width={44} height={44} loading="lazy" decoding="async" className="size-11 shrink-0 rounded-full object-cover ring-2 ring-white" />
-            <div>
-              <blockquote className="text-sm leading-relaxed">{t.especialista_cita}</blockquote>
-              <figcaption className="mt-1 text-xs text-muted-foreground">{t.especialista_firma}</figcaption>
-            </div>
-          </figure>
-        </div>
-        <div className="mx-auto mt-4 max-w-[75rem] snap-x snap-mandatory scroll-px-4 overflow-x-auto px-4 pb-2 sm:scroll-px-6 [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden">
-          <div className="grid auto-cols-[78%] grid-flow-col gap-3 sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-2 lg:grid-cols-4">
-            {consejosPortada.map((c) => (
-              <Link key={c.id} to="/recursos" hash={c.id} style={{ "--tema": (TEMA_GUIA[c.categoria] ?? TEMA_GUIA.CV!).c } as React.CSSProperties} className="relative flex snap-start flex-col overflow-hidden rounded-2xl border border-border bg-background p-4 pt-5 transition-colors hover:border-[var(--tema)]">
-                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[var(--tema)]" />
-                <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-                  {(() => { const T = (TEMA_GUIA[c.categoria] ?? TEMA_GUIA.CV!).I; return <span className="grid size-7 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--tema)_12%,transparent)] text-[var(--tema)]"><T className="size-4" aria-hidden="true" /></span>; })()}
-                  {c.categoria} · {c.minutos} min
-                </span>
-                <h3 className="mt-1.5 text-[15px] font-bold leading-snug">{c.titulo}</h3>
-                <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">{c.resumen}</p>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      <GuiasPortada n={7 + r} cita={t.especialista_cita} firma={t.especialista_firma} />
 
       <EnlaceAnimado ondas video="/video/apreton-1280.mp4">
         <p className="mx-auto max-w-2xl text-balance text-lg font-semibold leading-relaxed text-white/90 sm:text-xl">Detrás de cada vacante hay una persona que necesita una oportunidad y una empresa que necesita a alguien bueno. Nosotros hacemos el enlace, gratis y sin discriminación.</p>

@@ -879,3 +879,73 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 .ept-marca { transform: rotate(calc((1 - var(--p, 1)) * -25deg)) scale(calc(.8 + var(--p, 1) * .2)); }
 .fx-strike .ept-x { opacity: calc(.35 + var(--on) * .65); transform: scale(calc(.6 + var(--on) * .4)) rotate(calc((1 - var(--on)) * -90deg)); }
 @media (prefers-reduced-motion: reduce) { .fx-deal > *, .ept-num, .ept-marca, .fx-strike .ept-x { transform: none !important; opacity: 1 !important; } }
+
+/* =========================================================================
+   Portada · sección 08 «Guías» · 7 dic 2026 (catálogo de efectos de Kim)
+   Mismo alto que antes. Sin JS (.gp-anim) o con movimiento reducido todo se ve quieto y completo.
+   ========================================================================= */
+@property --gp-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes gp-giro { to { --gp-a: 360deg; } }
+@keyframes gp-trazo { from { stroke-dashoffset: 320; } to { stroke-dashoffset: 0; } }
+@keyframes gp-volteo { from { opacity: 0; transform: perspective(1000px) rotateX(-58deg) translateY(46px) scale(.96); } to { opacity: 1; transform: perspective(1000px) rotateX(0) translateY(0) scale(1); } }
+@keyframes gp-brillo { from { transform: translateX(-130%) skewX(-18deg); } to { transform: translateX(330%) skewX(-18deg); } }
+
+.gp-puntos { background-image: radial-gradient(rgb(10 47 92 / .13) 1px, transparent 1.4px); background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 80% at 50% 40%, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse 70% 80% at 50% 40%, #000 20%, transparent 75%); }
+
+/* Título: subrayado a mano */
+.gp-subrayado path { stroke-dasharray: 320; animation: gp-trazo 1.1s .35s cubic-bezier(.65,0,.25,1) both; }
+.gp-anim [data-gp-ver]:not(.is-seen) .gp-subrayado path { animation-play-state: paused; }
+.gp-vertodos { transition: background-color .3s, box-shadow .3s; }
+.gp-vertodos:hover { background: rgb(255 255 255 / .8); box-shadow: 0 10px 24px -14px rgb(10 47 92 / .5); }
+
+/* Cita: vidrio + aro de luz que gira + palabras que se encienden */
+.gp-cita { background: linear-gradient(110deg, rgb(232 238 246 / .92), rgb(255 255 255 / .75) 60%, rgb(240 235 255 / .8));
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .9), 0 18px 40px -30px rgb(10 47 92 / .55); }
+.gp-cita::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 30%; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .7), transparent); transform: translateX(-130%) skewX(-18deg); animation: gp-brillo 1.4s 1.3s ease-out both; }
+.gp-anim .gp-cita:not(.is-seen)::after { animation-play-state: paused; }
+.gp-comilla { color: transparent; background: linear-gradient(180deg, rgb(124 92 240 / .18), rgb(29 111 242 / .04)); -webkit-background-clip: text; background-clip: text; }
+.gp-aro { padding: 3px; }
+.gp-aro::before { content: ""; position: absolute; inset: 0; border-radius: 9999px;
+  background: conic-gradient(from var(--gp-a), #1d6ff2, #7c5cf0 30%, #e08a00 55%, #0ea5b7 78%, #1d6ff2); animation: gp-giro 4s linear infinite; }
+.gp-palabras > span { transition: opacity .5s ease, filter .5s ease, color .5s ease; transition-delay: calc(.25s + var(--i) * 45ms); }
+.gp-anim .gp-cita:not(.is-seen) .gp-palabras > span { opacity: .12; filter: blur(3px); }
+
+/* Tarjetas */
+.gp-carril { perspective: 1200px; }
+.gp-tarjeta { --rx: 0deg; --ry: 0deg; --ty: 0px;
+  box-shadow: inset 0 0 0 1px var(--border), 0 1px 2px rgb(10 47 92 / .04);
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--ty));
+  transition: transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s ease;
+  animation: gp-volteo .9s cubic-bezier(.2,.75,.2,1) backwards; transform-origin: 50% 0; }
+.gp-anim .gp-tarjetas:not(.is-seen) > .gp-tarjeta { animation-play-state: paused; }
+.gp-tarjeta:hover, .gp-tarjeta:focus-visible { --ty: -6px; transition-duration: .15s, .4s;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tema) 55%, transparent), 0 28px 48px -26px color-mix(in srgb, var(--tema) 60%, rgb(10 47 92)); }
+/* Foco de luz que sigue al cursor, del color del tema */
+.gp-tarjeta::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s;
+  background: radial-gradient(320px circle at var(--gx, 50%) var(--gy, 0%), color-mix(in srgb, var(--tema) 16%, transparent), transparent 55%); }
+.gp-tarjeta:hover::after { opacity: 1; }
+/* Barra de color que se convierte en un velo al pasar el cursor */
+.gp-barra { background: linear-gradient(90deg, var(--tema), color-mix(in srgb, var(--tema) 45%, #fff)); transform-origin: left; }
+.gp-tarjeta::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .45s;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tema) 9%, transparent), transparent 60%); }
+.gp-tarjeta:hover::before { opacity: 1; }
+.gp-anim .gp-tarjetas:not(.is-seen) .gp-barra { transform: scaleX(0); }
+.gp-barra { transition: transform .8s cubic-bezier(.65,0,.25,1) .5s; }
+/* Número grande de fondo */
+.gp-num { color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--tema) 22%, transparent);
+  transition: transform .5s cubic-bezier(.2,.7,.2,1), -webkit-text-stroke-color .4s, color .4s; }
+.gp-tarjeta:hover .gp-num { transform: translate(-6px, -8px) scale(1.06); color: color-mix(in srgb, var(--tema) 7%, transparent); -webkit-text-stroke-color: color-mix(in srgb, var(--tema) 45%, transparent); }
+/* Ícono y flecha */
+.gp-ico { background: color-mix(in srgb, var(--tema) 12%, transparent); color: var(--tema); transition: transform .45s cubic-bezier(.2,.8,.3,1.4), background-color .3s, color .3s, box-shadow .3s; }
+.gp-tarjeta:hover .gp-ico { transform: rotate(-10deg) scale(1.12); background: var(--tema); color: #fff; box-shadow: 0 0 0 5px color-mix(in srgb, var(--tema) 15%, transparent); }
+.gp-flecha { color: var(--tema); background: color-mix(in srgb, var(--tema) 10%, transparent); opacity: .55; transform: rotate(45deg) scale(.85);
+  transition: transform .45s cubic-bezier(.2,.8,.3,1.4), opacity .3s, background-color .3s, color .3s; }
+.gp-tarjeta:hover .gp-flecha, .gp-tarjeta:focus-visible .gp-flecha { opacity: 1; transform: none; background: var(--tema); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-subrayado path, .gp-cita::after, .gp-aro::before, .gp-tarjeta { animation: none !important; }
+  .gp-tarjeta, .gp-tarjeta:hover, .gp-num, .gp-ico, .gp-flecha { transform: none !important; }
+  .gp-palabras > span { opacity: 1 !important; filter: none !important; }
+}
