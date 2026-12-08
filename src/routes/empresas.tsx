@@ -1,4 +1,5 @@
 import { MarcasParaEmpresas } from "@/components/site/EspacioMarca";
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Consentimiento } from "@/components/site/Consentimiento";
 import { useRef, useState } from "react";
@@ -18,7 +19,7 @@ import { PAGOS_ACTIVOS } from "@/lib/pagos";
 import { CORREO_INFO, conLimite } from "@/lib/vacantes";
 
 export const Route = createFileRoute("/empresas")({
-  head: () => ({ meta: [{ title: "Publica tu vacante gratis en 2 minutos | Enlace Laboral" }, { name: "description", content: "Publica tu vacante gratis en República Dominicana: sube el flyer, llena un formulario corto o envíala por correo. Sin crear cuenta. Con cuenta, manejas a tus candidatos en tu panel." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/empresas" }] }),
+  head: () => ({ meta: [{ title: "Publica tu vacante gratis en 2 minutos | Enlace Laboral" }, { name: "description", content: "Publica tu vacante gratis en República Dominicana: sube el flyer, llena un formulario corto o envíala por correo. Sin crear cuenta. Con cuenta, manejas a tus candidatos en tu panel." }, ...metaImagen(imagenPagina("empresas"), "Publica tus vacantes gratis. Recibe las aplicaciones en tu correo.")], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/empresas" }] }),
   component: Empresas,
 });
 

@@ -8,7 +8,8 @@ import { VAPID_PUBLICA } from "@/lib/vapid";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { enviarCodigo } from "./lib/enviar-codigo.server";
 import { renderErrorPage } from "./lib/error-page";
-import { combosActivos, empresaIndexable, filtrarLanding, landingsArea, landingsColeccion, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, slug } from "./lib/empleos";
+import { combosActivos, empresaIndexable, filtrarLanding, landingsArea, landingsColeccion, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, slug, tituloLanding } from "./lib/empleos";
+import { area as ogArea, empresa as ogEmpresa, imagenPagina, provincia as ogProvincia } from "./lib/og-paginas";
 import { NOMBRE_PUESTO, calcularObservatorio, esMesValido, mesActual, mesesObservatorio, nombreMes, rangoMes, type FilaObs, type Observatorio } from "./lib/observatorio";
 import { imagenArticulo, imagenObservatorio, imagenPortadaIG, imagenVacante, imagenVacanteIG } from "./lib/og";
 import { categoria, minutosLectura } from "./lib/blog";
@@ -185,6 +186,37 @@ async function ogObservatorio(mes: string, vertical: boolean, origen: string): P
     return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=3600", "vercel-cdn-cache-control": `public, s-maxage=${seg}, stale-while-revalidate=86400` } });
   } catch (e) {
     console.error("og observatorio", e);
+    return imagenRespaldo(origen);
+  }
+}
+
+/**
+ * /og/empleos/<slug>.png → vista previa de las páginas /empleos/* (provincia, área, puesto, colección, combinación)
+ * y de las empresas (?n=<nombre>, solo si el nombre corresponde al slug). Diseños aprobados el 7 dic 2026.
+ */
+async function ogLanding(s: string, n: string, origen: string): Promise<Response> {
+  const l = resolverLanding(s, []);
+  let nodo;
+  if (l?.tipo === "provincia") {
+    const nc = nombreCorto(l.nombre);
+    nodo = l.nombre === "Remoto desde RD" ? ogProvincia("Empleos", "remotos desde RD", "Vacantes para trabajar desde casa, con información clara.") : ogProvincia("Empleos en", nc, `Vacantes disponibles en ${nc}, con información clara.`);
+  } else if (l?.tipo === "combo") {
+    const nc = nombreCorto(l.provincia.nombre);
+    nodo = ogProvincia(tituloLanding(l.base), `en ${nc}`, `Vacantes disponibles en ${nc}, con información clara.`);
+  } else if (l) {
+    const t = tituloLanding(l);
+    const m = t.match(/^(Empleos de|Empleos|Pasantías)\s+(.+)$/);
+    nodo = m ? ogArea(m[1]!, m[2]!.replace("en República Dominicana", "en RD")) : ogArea("Empleos", t);
+  } else {
+    const nombre = n.trim().slice(0, 80);
+    if (!nombre || slug(nombre) !== s) return imagenRespaldo(origen);
+    nodo = ogEmpresa(nombre);
+  }
+  try {
+    const png = await imagenPagina(nodo, origen);
+    return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=86400", "vercel-cdn-cache-control": "public, s-maxage=2592000, stale-while-revalidate=86400" } });
+  } catch (e) {
+    console.error("og empleos", e);
     return imagenRespaldo(origen);
   }
 }
@@ -780,6 +812,8 @@ export default {
     if (url.pathname === "/og/ig/portada.png") return ogPortadaIG(url.searchParams.get("ids") ?? "", url.origin);
     const ogBlog = url.pathname.match(/^\/og\/blog\/([a-z0-9-]{1,90})\.png$/);
     if (ogBlog) return ogArticulo(ogBlog[1]!, url.origin);
+    const ogEmp = url.pathname.match(/^\/og\/empleos\/([a-z0-9-]{1,120})\.png$/);
+    if (ogEmp) return ogLanding(ogEmp[1]!, url.searchParams.get("n") ?? "", url.origin);
     const ogObs = url.pathname.match(/^\/og\/observatorio\/(\d{4}-\d{2})(-ig)?\.png$/);
     if (ogObs) return ogObservatorio(ogObs[1]!, !!ogObs[2], url.origin);
     if (url.pathname === "/robots.txt") {

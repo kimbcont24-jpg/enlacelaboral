@@ -10,16 +10,18 @@ type Datos = { titulo: string; empresa: string; provincia: string; modalidad: st
 
 const NAVY = "#0a2f5c", AZUL = "#1d6ff2", VERDE = "#0f7a43", GRIS = "#5b6678", TINTA = "#14213a", CIELO = "#8ec1ff";
 
-let fuentes: { name: string; data: ArrayBuffer; weight: 600 | 800; style: "normal" }[] | null = null;
+let fuentes: { name: string; data: ArrayBuffer; weight: 600 | 800 | 900; style: "normal" }[] | null = null;
 let wasmListo: Promise<void> | null = null;
 
 async function preparar(origen: string) {
   if (!fuentes) {
-    const [f600, f800] = await Promise.all([fetch(`${origen}/og/figtree-600.woff`), fetch(`${origen}/og/figtree-800.woff`)]);
-    if (!f600.ok || !f800.ok) throw new Error("No se pudieron cargar las fuentes");
+    const [f600, f800, u900] = await Promise.all([fetch(`${origen}/og/figtree-600.woff`), fetch(`${origen}/og/figtree-800.woff`), fetch(`${origen}/og/unbounded-900.woff`)]);
+    if (!f600.ok || !f800.ok || !u900.ok) throw new Error("No se pudieron cargar las fuentes");
     fuentes = [
       { name: "Figtree", data: await f600.arrayBuffer(), weight: 600, style: "normal" },
       { name: "Figtree", data: await f800.arrayBuffer(), weight: 800, style: "normal" },
+      // Unbounded: titulares de las imágenes de páginas (og-paginas.ts).
+      { name: "Unbounded", data: await u900.arrayBuffer(), weight: 900, style: "normal" },
     ];
   }
   if (!wasmListo) {
@@ -28,8 +30,8 @@ async function preparar(origen: string) {
   await wasmListo;
 }
 
-type Nodo = { type: string; props: Record<string, unknown> };
-const h = (type: string, props: Record<string, unknown>, ...children: unknown[]): Nodo => {
+export type Nodo = { type: string; props: Record<string, unknown> };
+export const h = (type: string, props: Record<string, unknown>, ...children: unknown[]): Nodo => {
   const hijos = children.flat().filter((c) => c !== null && c !== false && c !== undefined);
   const style = type === "div" ? { display: "flex", ...((props["style"] as Record<string, unknown> | undefined) ?? {}) } : props["style"];
   return { type, props: { ...props, style, children: hijos.length === 0 ? undefined : hijos.length === 1 ? hijos[0] : hijos } };
@@ -233,7 +235,7 @@ function portadaIG(lista: Resumen[], fecha: string): Nodo {
   );
 }
 
-async function render(nodo: Nodo, w: number, alto: number, origen: string): Promise<Uint8Array> {
+export async function render(nodo: Nodo, w: number, alto: number, origen: string): Promise<Uint8Array> {
   await preparar(origen);
   const svg = await satori(nodo as never, { width: w, height: alto, fonts: fuentes!, loadAdditionalAsset: async (code: string, seg: string) => (code === "emoji" ? `data:image/svg+xml;base64,${btoa(await emoji(seg))}` : seg) });
   return new Resvg(svg, { fitTo: { mode: "width", value: w } }).render().asPng();

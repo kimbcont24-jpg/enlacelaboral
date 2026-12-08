@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { imagenLanding, metaImagen } from "@/lib/og-meta";
 
 import { AlertaEstado, AlertaEstadoFlotante } from "@/components/site/AlertaEstado";
 import { AlertaForm } from "@/components/site/AlertaForm";
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/empleos/$slug")({
     const title = `${tituloLanding(landing)}${lista.length ? ` (${lista.length})` : ""} | Enlace Laboral`;
     const desc = descripcionLanding(landing, lista.length);
     return {
-      meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...(lista.length === 0 || (landing.tipo === "empresa" && !empresaIndexable(landing.nombre, lista.length)) || ((landing.tipo === "combo" || landing.tipo === "puesto") && lista.length < MIN_VACANTES_COMBO) ? [{ name: "robots", content: "noindex, follow" }] : [])],
+      meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...metaImagen(imagenLanding(landing.slug, landing.tipo === "empresa" ? landing.nombre : undefined), tituloLanding(landing)), ...(lista.length === 0 || (landing.tipo === "empresa" && !empresaIndexable(landing.nombre, lista.length)) || ((landing.tipo === "combo" || landing.tipo === "puesto") && lista.length < MIN_VACANTES_COMBO) ? [{ name: "robots", content: "noindex, follow" }] : [])],
       links: [{ rel: "canonical", href: `${SITIO}/empleos/${landing.slug}` }],
       scripts: [{ type: "application/ld+json", children: ldLanding(landing, lista) }],
     };

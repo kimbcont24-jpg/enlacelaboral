@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, BadgeCheck, CheckCircle2, Clock, Loader2, MessageCircle, RotateCcw, ShieldCheck, Smartphone, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/insignias/")({
       { name: "description", content: "Demuestra lo que sabes hacer con una prueba corta y gratis: servicio al cliente, Excel y Word, ortografía o caja. Si logras el nivel, tu insignia verificada sale en tu CV." },
       { property: "og:title", content: "Demuestra lo que sabes hacer · Insignias verificadas por Enlace Laboral" },
       { property: "og:description", content: "Pruebas cortas y gratis desde el celular. Tu insignia sale en tu CV y la empresa la puede verificar." },
+      ...metaImagen(imagenPagina("insignias"), "Insignias de habilidades. Haz la prueba gratis y súmala a tu CV."),
     ],
     links: [
       { rel: "canonical", href: `${SITIO}/insignias` },

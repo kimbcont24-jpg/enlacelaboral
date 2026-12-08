@@ -1,4 +1,5 @@
 import { PromoInsignias } from "@/components/insignias/Promo";
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { palabras, relevancia } from "@/lib/buscar";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -34,6 +35,7 @@ export const Route = createFileRoute("/cv")({
       { name: "description", content: "Haz tu currículum gratis con ejemplos para tu puesto, revisor en vivo, 6 diseños y carta de presentación. Compáralo con una vacante real. Sin cuenta y sin marca de agua." },
       { property: "og:title", content: "Crea tu CV gratis | Enlace Laboral" },
       { property: "og:description", content: "Ejemplos para tu puesto, revisor en vivo, 6 diseños y carta de presentación. Gratis y sin marca de agua." },
+      ...metaImagen(imagenPagina("cv"), "Crea tu CV gratis. Llénalo en minutos y descárgalo en PDF."),
     ],
     links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/cv" }],
   }),

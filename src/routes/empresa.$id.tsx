@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { imagenLanding, metaImagen } from "@/lib/og-meta";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Award, BadgeCheck, Bell, BellRing, Briefcase, CheckCircle2, ChevronDown, Globe, MapPin, PenLine, Share2, ShieldCheck, Sparkles, Star, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -82,7 +83,7 @@ export const Route = createFileRoute("/empresa/$id")({
       itemReviewed: { "@type": "Organization", name: nombre }, ratingValue: g.promedio, ratingCount: g.total, bestRating: 5, worstRating: 1,
     } : null;
     return {
-      meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }],
+      meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...metaImagen(imagenLanding(slug, nombre), `${nombre} tiene vacantes abiertas`)],
       links: [{ rel: "canonical", href: `${SITIO}/empresa/${slug}` }],
       scripts: ld ? [{ type: "application/ld+json", children: JSON.stringify(ld) }] : [],
     };

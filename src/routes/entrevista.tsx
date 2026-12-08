@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/entrevista")({
       { name: "description", content: "Las preguntas que más hacen en las entrevistas en República Dominicana, cómo responderlas, cuánto pedir de salario según vacantes reales y cómo calmar los nervios. Gratis y sin registro." },
       { property: "og:title", content: "Prepárate para tu entrevista · Enlace Laboral" },
       { property: "og:description", content: "Qué te van a preguntar, cuánto pedir y cómo llegar con calma. Gratis, sin registro." },
+      ...metaImagen(imagenPagina("entrevista"), "Prepárate para tu entrevista. Preguntas frecuentes y cómo hablar de salario."),
     ],
     links: [{ rel: "canonical", href: `${SITIO}/entrevista` }],
   }),
