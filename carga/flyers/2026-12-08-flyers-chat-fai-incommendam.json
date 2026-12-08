@@ -1,0 +1,32 @@
+[
+ {
+  "titulo": "Gerente de Compras",
+  "empresa": "FAI Autos",
+  "provincia": "Santo Domingo",
+  "area": "Logística",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "FAI Autos busca un gerente o gerente de compras para Alma Rosa I, Santo Domingo Este. Funciones: compras estratégicas, negociación con proveedores y planificación de abastecimiento. Horario: lunes a viernes de 8:30 a. m. a 5:30 p. m. y sábados de 8:30 a. m. a 12:30 p. m.",
+  "requisitos": "Compras estratégicas | Negociación con proveedores | Planificación de abastecimiento | Disponibilidad lunes a viernes 8:30 a. m. a 5:30 p. m. y sábados 8:30 a. m. a 12:30 p. m.",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "oportunidades@faiautos.com (Asunto: Gerente de Compras)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/fai-autos-gerente-compras-alma-rosa.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Abogado Analista Senior",
+  "empresa": "Incommendam",
+  "provincia": "Santo Domingo",
+  "area": "Legal",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Incommendam busca un abogado o abogada analista senior encargado de la elaboración y revisión de documentos legales apegados a las disposiciones jurídicas aplicables y a la normativa interna de la empresa. Ubicación por confirmar. Ofrece salario competitivo y beneficios de ley.",
+  "requisitos": "Licenciatura en Derecho | Conocimiento de la normatividad y circulares | Derecho mercantil | Derecho corporativo | Derecho fiscal | Investigación jurídica",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "Talentos@incommendam.do",
+  "imagen": "https://enlace-rd.vercel.app/flyers/incommendam-abogado-analista-senior.jpg",
+  "redes": "si"
+ }
+]
