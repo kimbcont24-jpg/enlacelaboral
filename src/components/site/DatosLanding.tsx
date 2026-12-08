@@ -52,8 +52,9 @@ export function DatosLanding({ lista, mostrarProvincias }: { lista: Vacante[]; m
       </div>
       <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cifras.map(([v, t, n]) => (
-          <div key={t} className="rounded-2xl bg-secondary/60 p-4">
-            <dd className="font-display text-2xl font-bold tabular-nums text-primary">{v}</dd>
+          // Montos largos (RD$31,000) ocupan todo el ancho en el celular para no salirse del recuadro.
+          <div key={t} className={`min-w-0 rounded-2xl bg-secondary/60 p-4 ${v.length > 6 ? "col-span-2 lg:col-span-1" : ""}`}>
+            <dd className="font-display text-2xl font-bold tabular-nums text-primary [overflow-wrap:anywhere]">{v}</dd>
             <dt className="mt-0.5 text-sm font-semibold">{t}</dt>
             {n && <p className="mt-1 text-xs text-muted-foreground">{n}</p>}
           </div>

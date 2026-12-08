@@ -68,6 +68,10 @@
   body { background-color: var(--color-background); color: var(--color-foreground); font-family: var(--font-sans); }
   /* Celular: ninguna página puede correrse hacia los lados (clip no rompe los menús fijos/sticky). */
   html, body { overflow-x: clip; }
+  /* Un nombre, correo o enlace largo no puede ensanchar una columna más que la pantalla
+     (eso era lo que cortaba las tarjetas en el celular: el clip de arriba escondía el desborde). */
+  .grid > *, .truncate { min-width: 0; }
+  body { overflow-wrap: break-word; }
 }
 
 @utility lift {
