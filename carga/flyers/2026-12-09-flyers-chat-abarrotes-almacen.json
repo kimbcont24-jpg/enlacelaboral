@@ -1,0 +1,30 @@
+[
+  {
+    "titulo": "Encargado de Abarrotes",
+    "empresa": "Empresa (confidencial)",
+    "provincia": "Santo Domingo",
+    "area": "Ventas",
+    "modalidad": "Presencial",
+    "tipo": "Tiempo completo",
+    "experiencia": "Sin experiencia",
+    "descripcion": "Empresa en Santo Domingo busca profesionales con experiencia para el puesto de encargado de abarrotes. Para aplicar, enviar el CV al número indicado.",
+    "requisitos": "Experiencia en el área",
+    "fuente": "Publicación de la empresa",
+    "aplicar": "Tel. 809-877-8307",
+    "redes": "si"
+  },
+  {
+    "titulo": "Encargado de Almacén",
+    "empresa": "Empresa (confidencial)",
+    "provincia": "Santo Domingo",
+    "area": "Logística",
+    "modalidad": "Presencial",
+    "tipo": "Tiempo completo",
+    "experiencia": "Sin experiencia",
+    "descripcion": "Empresa en Santo Domingo busca profesionales con experiencia para el puesto de encargado de almacén. Para aplicar, enviar el CV al número indicado.",
+    "requisitos": "Experiencia en el área",
+    "fuente": "Publicación de la empresa",
+    "aplicar": "Tel. 809-877-8307",
+    "redes": "si"
+  }
+]
