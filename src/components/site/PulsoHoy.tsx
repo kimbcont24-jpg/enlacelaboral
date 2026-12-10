@@ -78,9 +78,11 @@ export function PulsoHoy({ jobs, className = "" }: { jobs: Vacante[]; className?
   const max = Math.max(1, ...c.dias);
   const fecha = new Date().toLocaleDateString("es-DO", { day: "numeric", month: "short", timeZone: "America/Santo_Domingo" }).replace(".", "");
   const num = "font-display text-xl font-extrabold leading-none tracking-tight tabular-nums sm:text-2xl lg:text-[2rem]";
-  const celda = "relative flex flex-col justify-center px-2 py-3 text-center lg:px-5 lg:py-4 lg:text-left";
+  // Cada cifra es un enlace: lleva a la lista de vacantes que la cifra cuenta.
+  const celda = "group relative flex flex-col justify-center px-2 py-3 text-center transition-colors hover:bg-cta/[.06] focus-visible:bg-cta/[.06] lg:px-5 lg:py-4 lg:text-left";
   const lab = "mt-1 text-[11px] font-bold leading-tight text-foreground sm:text-xs lg:mt-1.5 lg:text-[13px]";
-  const det = "mt-0.5 hidden text-[11px] text-muted-foreground lg:block";
+  const det = "mt-0.5 inline-flex items-center justify-center gap-0.5 text-[11px] font-bold text-[#1557c4] group-hover:underline lg:justify-start";
+  const flecha = <ArrowUpRight className="size-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />;
 
   return (
     <section ref={ref} aria-label="Pulso del empleo hoy" className={`relative z-10 -mt-9 px-4 sm:-mt-10 sm:px-6 md:-mt-12 ${className}`}>
@@ -98,14 +100,14 @@ export function PulsoHoy({ jobs, className = "" }: { jobs: Vacante[]; className?
 
           <div className="grid grid-cols-3 lg:contents">
             {/* Nuevas hoy */}
-            <div className={`${celda} border-r border-border`}>
+            <Link to="/vacantes" search={{ fecha: c.deHoy ? "hoy" : "ayer" }} aria-label={`Ver las ${c.nuevas} vacantes nuevas de ${c.deHoy ? "hoy" : "ayer"}`} className={`${celda} border-r border-border`}>
               <p className={`${num} text-primary`}>{fmt(nNuevas)}</p>
               <p className={lab}><span className="lg:hidden">{c.deHoy ? "nuevas hoy" : "nuevas ayer"}</span><span className="hidden lg:inline">{c.deHoy ? "vacantes nuevas hoy" : "vacantes nuevas ayer"}</span></p>
-              <p className={det}>de {fmt(c.total)} abiertas</p>
-            </div>
+              <p className={det}><span className="lg:hidden">Verlas</span><span className="hidden lg:inline">Ver las de {c.deHoy ? "hoy" : "ayer"}</span> {flecha}</p>
+            </Link>
 
             {/* 7 días + mini gráfica (solo en pantallas grandes) */}
-            <div className={`${celda} border-r border-border`}>
+            <Link to="/vacantes" search={{ fecha: "7" }} aria-label={`Ver las ${c.semana} vacantes nuevas de los últimos 7 días`} className={`${celda} border-r border-border`}>
               <div className="flex items-end justify-center gap-2 lg:justify-between">
                 <p className={`${num} text-primary`}>{fmt(nSemana)}</p>
                 <div className="hidden h-8 shrink-0 items-end gap-[3px] lg:flex" aria-hidden="true">
@@ -115,15 +117,15 @@ export function PulsoHoy({ jobs, className = "" }: { jobs: Vacante[]; className?
                 </div>
               </div>
               <p className={lab}><span className="lg:hidden">en 7 días</span><span className="hidden lg:inline">nuevas en 7 días</span></p>
-              <p className={det}>Llegan todos los días</p>
-            </div>
+              <p className={det}><span className="lg:hidden">Verlas</span><span className="hidden lg:inline">Ver las de la semana</span> {flecha}</p>
+            </Link>
 
             {/* Empresas */}
-            <div className={`${celda} lg:border-r lg:border-border`}>
+            <Link to="/empresas-contratando" aria-label={`Ver las ${c.empresas} empresas que están contratando`} className={`${celda} lg:border-r lg:border-border`}>
               <p className={`${num} text-primary`}>{fmt(nEmpresas)}</p>
               <p className={lab}><span className="lg:hidden">empresas</span><span className="hidden lg:inline">empresas contratando</span></p>
-              <p className={det}>en {c.provincias} provincias</p>
-            </div>
+              <p className={det}><span className="lg:hidden">Verlas</span><span className="hidden lg:inline">Ver quiénes contratan</span> {flecha}</p>
+            </Link>
 
             {/* Salario → radar: franja completa en el celular, casilla en pantallas grandes */}
             <Link to="/salarios" className="group col-span-3 flex items-center justify-between gap-3 border-t border-border bg-success/[.07] px-4 py-2.5 transition-colors hover:bg-success/[.13] lg:col-span-1 lg:flex-col lg:items-start lg:justify-center lg:gap-0 lg:border-t-0 lg:px-5 lg:py-4">

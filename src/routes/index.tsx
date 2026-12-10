@@ -18,9 +18,10 @@ import { EnlaceAnimado } from "@/components/site/EnlaceAnimado";
 import { RegaliaBanda } from "@/components/site/RegaliaBanda";
 import { filtrarJobs, filtrosVacios, type Filtros } from "@/components/site/Filtros";
 import { useContenido } from "@/lib/contenido";
-import { esDeLinkedIn, rowToVacante, SELECT, useVacantes, type Vacante, type VacanteRow } from "@/lib/vacantes";
+import { esDeLinkedIn, nuevasPorDia, rowToVacante, SELECT, useVacantes, type Vacante, type VacanteRow } from "@/lib/vacantes";
 import { supabase } from "@/integrations/supabase/client";
 import { PulsoHoy } from "@/components/site/PulsoHoy";
+import { NuevasHoy, NUEVAS_EN_PORTADA } from "@/components/site/NuevasHoy";
 import { Capitulo, Ola } from "@/components/site/Capitulo";
 import { useAfinidades } from "@/lib/afinidad";
 
@@ -78,13 +79,16 @@ function Home() {
   const mias = useMemo(() => [...afin.values()].sort((a, b) => b.puntos - a.puntos || b.job.creado.localeCompare(a.job.creado)).map((r) => r.job), [afin]);
   const personal = mias.length >= 3;
   // En la portada solo salen vacantes propias de Enlace; las de LinkedIn quedan en /vacantes, identificadas.
-  const recientes = cargandoLista ? iniciales : (personal ? mias : resultados).filter((j) => !esDeLinkedIn(j)).slice(0, personal ? 6 : 12);
+  // Las de hoy (o de ayer) tienen su propia fila arriba; «Empleos recientes» no repite las que ya salen ahí.
+  const delDia = useMemo(() => nuevasPorDia(jobs), [jobs]);
+  const enFila = useMemo(() => new Set((delDia.hoy.length ? delDia.hoy : delDia.ayer).slice(0, NUEVAS_EN_PORTADA).map((j) => j.id)), [delDia]);
+  const recientes = cargandoLista ? iniciales : personal ? mias.filter((j) => !esDeLinkedIn(j)).slice(0, 6) : resultados.filter((j) => !esDeLinkedIn(j) && !enFila.has(j.id)).slice(0, 12);
   // Quien ve «Para ti» también ve las vacantes normales de siempre (sin repetir las suyas).
   const generales = useMemo(() => {
     if (!personal || cargandoLista) return [];
     const ya = new Set(recientes.map((j) => j.id));
-    return resultados.filter((j) => !esDeLinkedIn(j) && !ya.has(j.id)).slice(0, 12);
-  }, [personal, cargandoLista, recientes, resultados]);
+    return resultados.filter((j) => !esDeLinkedIn(j) && !ya.has(j.id) && !enFila.has(j.id)).slice(0, 12);
+  }, [personal, cargandoLista, recientes, resultados, enFila]);
   // Numeración seguida: si el ranking (05) no sale, las secciones siguientes suben un número (antes quedaba 04 → 06).
   const r = useHayRanking() ? 1 : 0;
   const nombre = perfil?.nombre.trim().split(/\s+/)[0] ?? "";
@@ -116,13 +120,15 @@ function Home() {
 
       <PulsoHoy jobs={jobs} className="pb-6" />
 
+      {/* Lo recién publicado, antes que todo: la gente vuelve por lo nuevo */}
+      <NuevasHoy hoy={delDia.hoy} ayer={delDia.ayer} />
 
       <section className="mx-auto max-w-[75rem] px-4 pb-6 pt-12 sm:px-6 sm:pt-16">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <Capitulo n={1}>{personal ? "Para ti" : "Vacantes"}</Capitulo>
             <h2 className="titulo-seccion mt-3">{personal ? `${nombre ? `${nombre}, estas` : "Estas"} encajan contigo` : "Empleos recientes"}</h2>
-            <p className="mt-2 text-muted-foreground">{personal ? `${mias.length} vacantes se parecen a lo que buscas${perfil?.puesto.trim() ? ` (${perfil.puesto.trim()})` : ""}. Las más parecidas primero.` : "Las últimas vacantes publicadas en Enlace Laboral."}</p>
+            <p className="mt-2 text-muted-foreground">{personal ? `${mias.length} vacantes se parecen a lo que buscas${perfil?.puesto.trim() ? ` (${perfil.puesto.trim()})` : ""}. Las más parecidas primero.` : "Más vacantes publicadas en los últimos días en Enlace Laboral."}</p>
             {!personal && !cargando && <Link to="/guardadas" search={{ ver: "parati" }} className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline"><Sparkles className="size-4" /> Dinos qué buscas y te mostramos las tuyas</Link>}
           </div>
           <Link to="/vacantes" className="inline-flex items-center gap-2 rounded-full border border-primary px-5 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-white">{personal ? `Ver mis ${mias.length}` : "Ver todos los empleos"} <ArrowRight className="size-4" aria-hidden="true" /></Link>

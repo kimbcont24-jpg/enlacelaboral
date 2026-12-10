@@ -2,7 +2,7 @@ import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 
 import { esClara, NIVELES, nivelDe } from "@/lib/claridad";
-import type { Vacante } from "@/lib/vacantes";
+import { diaRD, type Vacante } from "@/lib/vacantes";
 import { COMPROMISOS, enCamino } from "@/lib/inclusion";
 import { palabras, relevancia } from "@/lib/buscar";
 import { areas, modalidades, nivelesExperiencia, provincias, rangosSalario, tiposEmpleo } from "@/lib/data";
@@ -11,7 +11,8 @@ export type Filtros = { area: string; provincia: string; salarioMin: string; mod
 
 export const filtrosVacios: Filtros = { area: "", provincia: "", salarioMin: "", modalidad: "", experiencia: "", tipo: "", fecha: "", conSalario: "", nivel: "" };
 
-const fechas = [{ value: "1", label: "Hoy" }, { value: "3", label: "Últimos 3 días" }, { value: "7", label: "Última semana" }];
+// «hoy» y «ayer» son días calendario de RD (igual que el pulso de la portada); 3 y 7 son días corridos.
+const fechas = [{ value: "hoy", label: "Hoy" }, { value: "ayer", label: "Ayer" }, { value: "3", label: "Últimos 3 días" }, { value: "7", label: "Última semana" }];
 
 function Chip({ activo, onClick, children }: { activo: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -38,7 +39,8 @@ export function FiltrosRapidos({ value, onChange, className = "" }: { value: Fil
   return (
     <div className={`flex flex-col gap-3 ${className}`}>
       <div className="-mx-4 flex items-center justify-start gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden" role="group" aria-label="Atajos">
-        <Chip activo={value.fecha === "1"} onClick={() => set("fecha")(value.fecha === "1" ? "" : "1")}>Publicadas hoy</Chip>
+        <Chip activo={value.fecha === "hoy"} onClick={() => set("fecha")(value.fecha === "hoy" ? "" : "hoy")}>Publicadas hoy</Chip>
+        <Chip activo={value.fecha === "ayer"} onClick={() => set("fecha")(value.fecha === "ayer" ? "" : "ayer")}>Ayer</Chip>
         <Chip activo={value.claras === "si"} onClick={() => set("claras")(value.claras === "si" ? "" : "si")}>Vacantes claras 6/6</Chip>
         <Chip activo={value.conSalario === "si"} onClick={() => set("conSalario")(value.conSalario === "si" ? "" : "si")}>Con salario visible</Chip>
         <Chip activo={value.nivel === "Primer empleo"} onClick={() => set("nivel")(value.nivel === "Primer empleo" ? "" : "Primer empleo")}>Primer empleo</Chip>
@@ -79,7 +81,8 @@ export function filtrarJobs<T extends { area: string; provincia: string; modalid
     if (f.conSalario && j.salarioMin <= 0) return false;
     if (f.claras && !esClara(j as unknown as Vacante)) return false;
     if (f.incl && !(f.incl === "todas" ? j.categorias.some((c) => c.startsWith("incl:")) : enCamino(j, f.incl))) return false;
-    if (f.fecha && Date.now() - new Date(j.creado).getTime() > Number(f.fecha) * 864e5) return false;
+    if (f.fecha === "hoy" || f.fecha === "ayer") { if (diaRD(j.creado) !== diaRD(Date.now() - (f.fecha === "ayer" ? 864e5 : 0))) return false; }
+    else if (f.fecha && Date.now() - new Date(j.creado).getTime() > Number(f.fecha) * 864e5) return false;
     return true;
   });
 }

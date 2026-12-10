@@ -418,6 +418,17 @@ export function esDeLinkedIn(job: Pick<Vacante, "fuente" | "fuenteUrl" | "aplica
   return /linkedin/i.test(job.fuente) || /linkedin\.com\/jobs/i.test(job.fuenteUrl) || /linkedin\.com\/jobs/i.test(job.aplicar);
 }
 
+/** Día (AAAA-MM-DD) en hora de RD (UTC-4). */
+export const diaRD = (d: Date | string | number) => new Date(new Date(d).getTime() - 4 * 3600e3).toISOString().slice(0, 10);
+
+/** Vacantes publicadas hoy y ayer (día calendario de RD), las más nuevas primero y las de LinkedIn al final. */
+export function nuevasPorDia<T extends Pick<Vacante, "fuente" | "fuenteUrl" | "aplicar" | "creado">>(jobs: T[]): { hoy: T[]; ayer: T[] } {
+  const dHoy = diaRD(Date.now());
+  const dAyer = diaRD(Date.now() - 864e5);
+  const orden = (l: T[]) => [...l].sort((a, b) => Number(esDeLinkedIn(a)) - Number(esDeLinkedIn(b)) || b.creado.localeCompare(a.creado));
+  return { hoy: orden(jobs.filter((j) => diaRD(j.creado) === dHoy)), ayer: orden(jobs.filter((j) => diaRD(j.creado) === dAyer)) };
+}
+
 /** Las propias primero: las `primeras` posiciones solo llevan vacantes que no son de LinkedIn; después entra una de LinkedIn cada `cada` propias. Si se acaban las propias, siguen las de LinkedIn. */
 export function propiasPrimero<T extends Pick<Vacante, "fuente" | "fuenteUrl" | "aplicar">>(lista: T[], primeras = 6, cada = 4): T[] {
   const propias = lista.filter((j) => !esDeLinkedIn(j));

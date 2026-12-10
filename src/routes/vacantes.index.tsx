@@ -19,12 +19,12 @@ import { claridad, esClara } from "@/lib/claridad";
 import { tienePerfil, useAfinidades } from "@/lib/afinidad";
 import { palabras, relevancia } from "@/lib/buscar";
 
-type Search = { q?: string; provincia?: string; area?: string; modalidad?: string; tipo?: string; experiencia?: string; salarioMin?: string; incl?: string };
+type Search = { q?: string; provincia?: string; area?: string; modalidad?: string; tipo?: string; experiencia?: string; salarioMin?: string; incl?: string; fecha?: string };
 
 const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 
 export const Route = createFileRoute("/vacantes/")({
-  validateSearch: (s: Record<string, unknown>): Search => ({ q: str(s["q"]), provincia: str(s["provincia"]), area: str(s["area"]), modalidad: str(s["modalidad"]), tipo: str(s["tipo"]), experiencia: str(s["experiencia"]), salarioMin: str(s["salarioMin"]), incl: str(s["incl"]) }),
+  validateSearch: (s: Record<string, unknown>): Search => ({ q: str(s["q"]), provincia: str(s["provincia"]), area: str(s["area"]), modalidad: str(s["modalidad"]), tipo: str(s["tipo"]), experiencia: str(s["experiencia"]), salarioMin: str(s["salarioMin"]), incl: str(s["incl"]), fecha: ["hoy", "ayer", "3", "7"].includes(String(s["fecha"])) ? String(s["fecha"]) : undefined }),
   head: () => ({ meta: [{ title: "Vacantes en República Dominicana | Enlace Laboral" }, { name: "description", content: "Busca vacantes en toda República Dominicana. Filtra por área, ubicación, salario y modalidad." }, ...metaImagen(imagenPagina("vacantes"), "Vacantes de empleo en RD. Vacantes nuevas todos los días en todo el país.")], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/vacantes" }] }),
   component: Vacantes,
 });
@@ -37,15 +37,15 @@ function Vacantes() {
   const { jobs, cargando, error, reintentar } = useVacantes();
   const [puesto, setPuesto] = useState(search.q ?? "");
   const [provinciaBuscador, setProvinciaBuscador] = useState(search.provincia ?? TODAS);
-  const [filtros, setFiltros] = useState<Filtros>({ ...filtrosVacios, area: search.area ?? "", provincia: search.provincia ?? "", modalidad: search.modalidad ?? "", tipo: search.tipo ?? "", experiencia: search.experiencia ?? "", salarioMin: search.salarioMin ?? "", incl: search.incl ?? "", fecha: "", conSalario: "" });
+  const [filtros, setFiltros] = useState<Filtros>({ ...filtrosVacios, area: search.area ?? "", provincia: search.provincia ?? "", modalidad: search.modalidad ?? "", tipo: search.tipo ?? "", experiencia: search.experiencia ?? "", salarioMin: search.salarioMin ?? "", incl: search.incl ?? "", fecha: search.fecha ?? "", conSalario: "" });
   const [orden, setOrden] = useState<"reciente" | "salario" | "claridad" | "parati">("reciente");
   const [query, setQuery] = useState(search.q ?? "");
   const [visibles, setVisibles] = useState(30);
   const [elegida, setElegida] = useState<string | null>(null);
 
   useEffect(() => {
-    setFiltros((f) => ({ ...f, area: search.area ?? f.area, provincia: search.provincia ?? f.provincia, modalidad: search.modalidad ?? f.modalidad, experiencia: search.experiencia ?? f.experiencia }));
-  }, [search.area, search.provincia, search.modalidad, search.experiencia]);
+    setFiltros((f) => ({ ...f, area: search.area ?? f.area, provincia: search.provincia ?? f.provincia, modalidad: search.modalidad ?? f.modalidad, experiencia: search.experiencia ?? f.experiencia, fecha: search.fecha ?? f.fecha }));
+  }, [search.area, search.provincia, search.modalidad, search.experiencia, search.fecha]);
   // Si la búsqueda cambia en la dirección (atrás/adelante, enlace de otra parte), la caja y los resultados la siguen.
   useEffect(() => { setQuery(search.q ?? ""); setPuesto(search.q ?? ""); }, [search.q]);
   // «Lo más buscado esta semana» (portada): cuenta la búsqueda, sin guardar quién buscó.
@@ -88,7 +88,7 @@ function Vacantes() {
     <div className="min-h-screen bg-background text-foreground">
       <Header />
       <div className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6 md:pt-10">
-        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Vacantes disponibles</h1>
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{filtros.fecha === "hoy" ? "Vacantes publicadas hoy" : filtros.fecha === "ayer" ? "Vacantes publicadas ayer" : filtros.fecha === "7" ? "Vacantes de los últimos 7 días" : "Vacantes disponibles"}</h1>
         <div className="mt-5"><SearchBar puesto={puesto} provincia={provinciaBuscador} onPuesto={setPuesto} onProvincia={setProvinciaBuscador} onSubmit={buscar} /></div>
         <FiltrosRapidos value={filtros} onChange={setFiltros} className="mt-4" />
         {!cargando && conPerfil && paraMi > 0 && (
@@ -142,6 +142,7 @@ function Vacantes() {
             <div className="rounded-2xl border border-dashed border-border p-8 text-center sm:p-12">
               <p className="font-bold">No encontramos vacantes{query ? ` de «${query}»` : ""} con esos filtros</p>
               <p className="mt-2 text-sm text-muted-foreground">Prueba con otra palabra (por ejemplo «ventas» en vez de «vendedor de tienda»), otra ubicación, o crea una alerta abajo y te avisamos cuando salga.</p>
+              {filtros.fecha === "hoy" && <button type="button" onClick={() => setFiltros((f) => ({ ...f, fecha: "ayer" }))} className="btn-aplicar mr-2 mt-5 rounded-xl px-5 py-3 text-sm">Ver las de ayer</button>}
               {hayFiltros && <button type="button" onClick={limpiar} className="btn-aplicar mt-5 rounded-xl px-5 py-3 text-sm">Ver todas las vacantes ({jobs.length})</button>}
               {sugeridas.length > 0 && (
                 <div className="mt-8 text-left">
