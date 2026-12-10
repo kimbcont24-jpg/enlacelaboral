@@ -1,0 +1,17 @@
+[
+ {
+  "titulo": "Docente de Robótica",
+  "empresa": "Colegio del Apostolado",
+  "provincia": "Distrito Nacional",
+  "area": "Educación",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "1-3 años",
+  "descripcion": "El Colegio del Apostolado busca Docente de Robótica para su comunidad educativa. Avenida Simón Bolívar #165, Santo Domingo. Ofrece oportunidades de desarrollo profesional y un ambiente de trabajo colaborativo.",
+  "requisitos": "Licenciatura en Educación mención Informática, Ingeniería Electrónica, Mecatrónica, Ciencias de la Computación o afín, con formación pedagógica | Mínimo 2 años de experiencia docente o en robótica educativa | Manejo de plataformas de robótica (LEGO Education, VEX, Arduino) y programación (Scratch, Python) | Creatividad, resolución de problemas, comunicación efectiva y trabajo colaborativo",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "rrhh@colegiodelapostolado.edu.do · Tel. (809) 687-2188",
+  "imagen": "https://enlace-rd.vercel.app/flyers/colegio-apostolado-docente-robotica.jpg",
+  "redes": "si"
+ }
+]
