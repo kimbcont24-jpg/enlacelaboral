@@ -1,8 +1,8 @@
 {
-  "fecha": "2026-12-10T23:22:12.082Z",
-  "total": 506,
-  "revisadas": 65,
-  "sin_contacto": 65,
+  "fecha": "2026-12-10T23:23:39.797Z",
+  "total": 565,
+  "revisadas": 123,
+  "sin_contacto": 123,
   "regla": "todas; las que traen correo o WhatsApp se aplican desde Enlace Laboral",
   "resumen": {
     "nst": 0,
@@ -12,6 +12,6 @@
     "citi": 1,
     "medtronic": "error: Error: 429 https://medtronic.wd1.myworkdayjobs.com/wday/cxs/medtronic/MedtronicCareers/jobs",
     "baxter": 2,
-    "eaton": "error: Error: 429 https://eaton.eightfold.ai/api/pcsx/search?domain=eaton.com&query=&location=Dominican%20Republic&start=10&sor"
+    "eaton": 58
   }
 }
