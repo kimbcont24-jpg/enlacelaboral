@@ -486,6 +486,23 @@ async function observatorioApi(url: URL): Promise<Response> {
  * Antes cada visita pedía ~3 MB a la base (y eso gasta créditos de Lovable Cloud); ahora la base contesta
  * una vez cada 5 minutos y la CDN entrega la copia comprimida a todos.
  */
+/** Enlace corto de «Avisos a reclutadores»: /e/<codigo> lleva a la vacante y cuenta el clic (no cuenta robots que arman vistas previas). */
+async function avisoCorto(request: Request, codigo: string): Promise<Response> {
+  const sin = { "cache-control": "no-store", "cdn-cache-control": "no-store", "vercel-cdn-cache-control": "no-store" };
+  if (!/^[a-f0-9]{7}$/.test(codigo)) return new Response(null, { status: 302, headers: { location: `${SITIO}/vacantes`, ...sin } });
+  const h = { apikey: SB_KEY, "content-type": "application/json" };
+  let id: string | null = null;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/aviso_destino`, { method: "POST", headers: h, body: JSON.stringify({ p_codigo: codigo }) });
+    if (r.ok) id = (await r.json()) as string | null;
+  } catch { /* sin base: a las vacantes */ }
+  const ua = request.headers.get("user-agent") ?? "";
+  if (id && !/bot|crawler|spider|preview|facebookexternalhit|slack|whatsapp|telegram|embedly|linkedin/i.test(ua)) {
+    try { await fetch(`${SB_URL}/rest/v1/rpc/aviso_evento`, { method: "POST", headers: h, body: JSON.stringify({ p_codigo: codigo, p_tipo: "vacante" }) }); } catch { /* sin conteo */ }
+  }
+  return new Response(null, { status: 302, headers: { location: id ? `${SITIO}/vacantes/${id}` : `${SITIO}/vacantes`, ...sin } });
+}
+
 async function vacantesLista(): Promise<Response> {
   const desde = new Date(Date.now() - 30 * 864e5).toISOString();
   const filas: unknown[] = [];
@@ -790,6 +807,7 @@ export default {
     if (url.pathname.startsWith("/assets/")) {
       return new Response("No encontrado", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store, max-age=0", "cdn-cache-control": "no-store", "vercel-cdn-cache-control": "no-store" } });
     }
+    if (url.pathname.startsWith("/e/") && (request.method === "GET" || request.method === "HEAD")) return avisoCorto(request, url.pathname.slice(3).replace(/\/$/, ""));
     if (url.pathname === "/api/vacantes-lista") return vacantesLista();
     if (url.pathname === "/api/observatorio") return observatorioApi(url);
     if (url.pathname === "/api/telegram") return telegram();

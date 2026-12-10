@@ -174,6 +174,13 @@ function Detalle() {
 
   // Cuenta una vista por persona y sesión, para que la empresa vea cuánta gente vio su vacante.
   useEffect(() => registrarVista(job.id, job.estado), [job.id, job.estado]);
+  // Llegó desde el comentario de «Avisos a reclutadores» (?av=<codigo>): se cuenta el clic.
+  useEffect(() => {
+    try {
+      const av = new URLSearchParams(window.location.search).get("av");
+      if (av && /^[a-f0-9]{7}$/.test(av)) void (supabase.rpc as unknown as (f: string, a: Record<string, unknown>) => Promise<unknown>)("aviso_evento", { p_codigo: av, p_tipo: "vacante" });
+    } catch { /* sin rastreo */ }
+  }, [job.id]);
 
   // La barra de abajo (celular) aparece solo cuando el botón grande ya no se ve.
   const botonRef = useRef<HTMLDivElement>(null);

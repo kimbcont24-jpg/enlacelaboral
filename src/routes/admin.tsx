@@ -20,6 +20,7 @@ import { CLAVE_MARCA_VISTO, MarcaEmpleadora } from "@/components/admin/MarcaEmpl
 import { CrmEmpresas } from "@/components/admin/CrmEmpresas";
 import { Aliadas } from "@/components/admin/Aliadas";
 import { RadarEmpresas } from "@/components/admin/RadarEmpresas";
+import { AvisosReclutadores } from "@/components/admin/AvisosReclutadores";
 import { Destacadas } from "@/components/admin/Destacadas";
 import { Contrataciones, contarContratacionesNuevas } from "@/components/admin/Contrataciones";
 import { Insignias } from "@/components/admin/Insignias";
@@ -71,6 +72,7 @@ function Admin() {
   const [opinionesPend, setOpinionesPend] = useState(0);
   const [marcaNueva, setMarcaNueva] = useState(0);
   const [contratNuevas, setContratNuevas] = useState(0);
+  const [avisosRec, setAvisosRec] = useState(0);
   const [, setAplicacionesTot] = useState(0);
   const [buscar, setBuscar] = useState(false);
   const [avisos, setAvisos] = useState(false);
@@ -98,6 +100,7 @@ function Admin() {
     let ct = 0;
     try { ct = await contarContratacionesNuevas(); } catch { /* sin registro */ }
     setContratNuevas(ct);
+    try { const { data: ar } = await supabase.rpc("avisos_pendientes" as never); setAvisosRec(Number(ar ?? 0)); } catch { /* sin avisos */ }
     const ahora = { borradores: count ?? 0, reportes: rep ?? 0, revision: rev ?? 0, pedidos: pe ?? 0, aplicaciones: apl ?? 0, opiniones: op, marca: mk, contrataciones: ct };
     setPedidosEmp(ahora.pedidos); setOpinionesPend(op); setPendientes(ahora.borradores); setReportesNuevos(ahora.reportes); setPorAprobar(ahora.revision); setAplicacionesTot(ahora.aplicaciones);
     // Avisos en este dispositivo: solo cuando algo sube desde la última revisión
@@ -227,8 +230,9 @@ function Admin() {
       ],
     },
     {
-      id: "crecer", label: "Crecer", icono: Rocket,
+      id: "crecer", label: "Crecer", icono: Rocket, aviso: avisosRec,
       items: [
+        { id: "avisosrec", label: "Avisos a reclutadores", desc: "Avisa con un toque a quien publicó en LinkedIn: que te siga, publique y reclame su empresa", icono: Megaphone, aviso: avisosRec, pistas: "linkedin reclutadores avisar comentar mensaje conexion seguir pagina publicar reclamar empresa muro publicacion" },
         { id: "estudio", label: "Estudio viral", desc: "Piezas para Instagram y WhatsApp", icono: Clapperboard, pistas: "instagram carrusel redes whatsapp" },
         { id: "blog", label: "Blog", desc: "Escribir y publicar artículos", icono: Newspaper, pistas: "articulos escribir" },
       ],
@@ -247,6 +251,7 @@ function Admin() {
     ["Opiniones por moderar", opinionesPend, "opiniones"],
     ["Empresas que mejoraron su marca", marcaNueva, "marcaemp"],
     ["Personas que consiguieron empleo", contratNuevas, "contrataciones"],
+    ["Reclutadores por avisar en LinkedIn", avisosRec, "avisosrec"],
   ] as [string, number, Tab][]).filter(([, n]) => n > 0).map(([texto, n, ir]) => ({ texto, n, ir }));
 
   const comandos: Comando[] = [
@@ -298,6 +303,7 @@ function Admin() {
             {tab === "crm" && <CrmEmpresas />}
             {tab === "aliadas" && <Aliadas />}
             {tab === "radar" && <RadarEmpresas onIr={ir} />}
+            {tab === "avisosrec" && <AvisosReclutadores />}
             {tab === "destacadas" && <Destacadas />}
             {tab === "opiniones" && <Opiniones onCambio={() => void contar()} />}
             {tab === "control" && <Control />}
