@@ -107,7 +107,7 @@ export function PulsoHoy({ jobs, className = "" }: { jobs: Vacante[]; className?
             </Link>
 
             {/* 7 días + mini gráfica (solo en pantallas grandes) */}
-            <Link to="/vacantes" search={{ fecha: "7" }} aria-label={`Ver las ${c.semana} vacantes nuevas de los últimos 7 días`} className={`${celda} border-r border-border`}>
+            <Link to="/vacantes" search={{ fecha: "semana" }} aria-label={`Ver las ${c.semana} vacantes nuevas de los últimos 7 días`} className={`${celda} border-r border-border`}>
               <div className="flex items-end justify-center gap-2 lg:justify-between">
                 <p className={`${num} text-primary`}>{fmt(nSemana)}</p>
                 <div className="hidden h-8 shrink-0 items-end gap-[3px] lg:flex" aria-hidden="true">

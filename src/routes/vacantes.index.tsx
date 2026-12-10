@@ -24,12 +24,14 @@ type Search = { q?: string; provincia?: string; area?: string; modalidad?: strin
 const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 
 export const Route = createFileRoute("/vacantes/")({
-  validateSearch: (s: Record<string, unknown>): Search => ({ q: str(s["q"]), provincia: str(s["provincia"]), area: str(s["area"]), modalidad: str(s["modalidad"]), tipo: str(s["tipo"]), experiencia: str(s["experiencia"]), salarioMin: str(s["salarioMin"]), incl: str(s["incl"]), fecha: ["hoy", "ayer", "3", "7"].includes(String(s["fecha"])) ? String(s["fecha"]) : undefined }),
+  validateSearch: (s: Record<string, unknown>): Search => ({ q: str(s["q"]), provincia: str(s["provincia"]), area: str(s["area"]), modalidad: str(s["modalidad"]), tipo: str(s["tipo"]), experiencia: str(s["experiencia"]), salarioMin: str(s["salarioMin"]), incl: str(s["incl"]), fecha: ["hoy", "ayer", "semana"].includes(String(s["fecha"])) ? String(s["fecha"]) : undefined }),
   head: () => ({ meta: [{ title: "Vacantes en República Dominicana | Enlace Laboral" }, { name: "description", content: "Busca vacantes en toda República Dominicana. Filtra por área, ubicación, salario y modalidad." }, ...metaImagen(imagenPagina("vacantes"), "Vacantes de empleo en RD. Vacantes nuevas todos los días en todo el país.")], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/vacantes" }] }),
   component: Vacantes,
 });
 
 const TODAS = "Toda República Dominicana";
+// En la dirección se escribe «semana» (un «7» suelto se vería como %227%22); el filtro usa 7 días.
+const fechaFiltro = (f?: string) => (f === "semana" ? "7" : f);
 
 function Vacantes() {
   const search = Route.useSearch();
@@ -37,14 +39,14 @@ function Vacantes() {
   const { jobs, cargando, error, reintentar } = useVacantes();
   const [puesto, setPuesto] = useState(search.q ?? "");
   const [provinciaBuscador, setProvinciaBuscador] = useState(search.provincia ?? TODAS);
-  const [filtros, setFiltros] = useState<Filtros>({ ...filtrosVacios, area: search.area ?? "", provincia: search.provincia ?? "", modalidad: search.modalidad ?? "", tipo: search.tipo ?? "", experiencia: search.experiencia ?? "", salarioMin: search.salarioMin ?? "", incl: search.incl ?? "", fecha: search.fecha ?? "", conSalario: "" });
+  const [filtros, setFiltros] = useState<Filtros>({ ...filtrosVacios, area: search.area ?? "", provincia: search.provincia ?? "", modalidad: search.modalidad ?? "", tipo: search.tipo ?? "", experiencia: search.experiencia ?? "", salarioMin: search.salarioMin ?? "", incl: search.incl ?? "", fecha: fechaFiltro(search.fecha) ?? "", conSalario: "" });
   const [orden, setOrden] = useState<"reciente" | "salario" | "claridad" | "parati">("reciente");
   const [query, setQuery] = useState(search.q ?? "");
   const [visibles, setVisibles] = useState(30);
   const [elegida, setElegida] = useState<string | null>(null);
 
   useEffect(() => {
-    setFiltros((f) => ({ ...f, area: search.area ?? f.area, provincia: search.provincia ?? f.provincia, modalidad: search.modalidad ?? f.modalidad, experiencia: search.experiencia ?? f.experiencia, fecha: search.fecha ?? f.fecha }));
+    setFiltros((f) => ({ ...f, area: search.area ?? f.area, provincia: search.provincia ?? f.provincia, modalidad: search.modalidad ?? f.modalidad, experiencia: search.experiencia ?? f.experiencia, fecha: fechaFiltro(search.fecha) ?? f.fecha }));
   }, [search.area, search.provincia, search.modalidad, search.experiencia, search.fecha]);
   // Si la búsqueda cambia en la dirección (atrás/adelante, enlace de otra parte), la caja y los resultados la siguen.
   useEffect(() => { setQuery(search.q ?? ""); setPuesto(search.q ?? ""); }, [search.q]);
