@@ -1,0 +1,32 @@
+[
+ {
+  "titulo": "Encargada de Administración",
+  "empresa": "Colegio Ohana",
+  "provincia": "Santo Domingo",
+  "area": "Administración",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Colegio Ohana busca una Encargada de Administración en Lucerna, Santo Domingo Este, de lunes a viernes a tiempo completo. Atenderá a los clientes del centro educativo, dará seguimiento a los procesos y brindará atención personalizada.",
+  "requisitos": "Que le gusten los niños | Excelente ortografía y redacción | Manejo de plataformas digitales y paquete de Office | Dominio de sistema de facturación",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "rrhhcolegioohana@gmail.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/colegio-ohana-encargada-administracion-lucerna.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Operador de Montacargas / Despachador y Chofer de Camión Híbrido",
+  "empresa": "Plaza de la Cerámica (PDC)",
+  "provincia": "Santo Domingo",
+  "area": "Logística",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Plaza de la Cerámica busca Operador de Montacargas / Despachador y Chofer de Camión Híbrido en la Ave. Jacobo Majluta, Santo Domingo Norte. Se pide persona responsable, puntual, servicial, con disponibilidad y experiencia en el área. El CV se lleva en persona.",
+  "requisitos": "Experiencia en el área | Responsable y puntual | Servicial | Disponibilidad",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "Llevar CV en persona · Tel. 829-222-6553",
+  "imagen": "https://enlace-rd.vercel.app/flyers/plaza-de-la-ceramica-montacargas-despachador-chofer.jpg",
+  "redes": "si"
+ }
+]
