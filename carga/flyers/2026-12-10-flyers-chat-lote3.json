@@ -1,0 +1,47 @@
+[
+ {
+  "titulo": "Asistente de Aduanas",
+  "empresa": "Henríquez Soluciones Logísticas",
+  "provincia": "Santo Domingo",
+  "area": "Logística",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "1-3 años",
+  "descripcion": "Henríquez Soluciones Logísticas busca un/a Asistente de Aduanas (Caucedo) para dar apoyo en el proceso de documentación y la gestión de formularios aduaneros. Ubicación: Caucedo (ubicación por confirmar).",
+  "requisitos": "Estudiante universitario, preferiblemente de Lic. en Administración, Contabilidad o Psicología Industrial | Curso Básico de Aduanas (CAPGEFI) obligatorio | Mínimo 1 año de experiencia en posiciones similares",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamiento@henriquez.com.do (indicar el nombre de la vacante en el asunto)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/henriquez-asistente-aduanas-caucedo.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Operador I Nocturno",
+  "empresa": "Agua Crystal",
+  "provincia": "Santo Domingo",
+  "area": "Producción",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Agua Crystal busca un Operador I Nocturno para operar el llenado, etiquetado y empaque de botellas, cuidando la calidad y los estándares de producción, reportando fallas y haciendo mantenimiento preventivo menor. Salario publicado en el flyer: RD$33,500, con horas extras, capacitación continua y estabilidad laboral. Ubicación por confirmar.",
+  "requisitos": "Manejo de máquinas de llenado y etiquetado | Capacidad para identificar y resolver problemas operativos básicos | Lectura e interpretación de manuales técnicos",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "e.rosario@aguacrystal.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/agua-crystal-operador-i-nocturno.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Operador III Botellitas Nocturno",
+  "empresa": "Agua Crystal",
+  "provincia": "Santo Domingo",
+  "area": "Producción",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Agua Crystal busca un Operador III Botellitas Nocturno para supervisar, operar y garantizar el funcionamiento de las líneas de producción, en especial llenado y embotellado de agua, cuidando calidad, eficiencia y normas de seguridad y medio ambiente. Salario publicado en el flyer: RD$30,000, con horas extras y beneficios de ley. Ubicación por confirmar.",
+  "requisitos": "Conocimiento avanzado en operación de máquinas embotelladoras y llenadoras | Manejo de controles automatizados (PLC) | Principios básicos de mecánica, electricidad y neumática | Normativas de inocuidad alimentaria (HACCP, GMP) | Técnicas de mantenimiento preventivo y correctivo",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "e.rosario@aguacrystal.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/agua-crystal-operador-iii-botellitas-nocturno.jpg",
+  "redes": "si"
+ }
+]
