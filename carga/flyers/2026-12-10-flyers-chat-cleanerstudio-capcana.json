@@ -1,0 +1,47 @@
+[
+  {
+    "titulo": "Gerente de Talento Humano",
+    "empresa": "Cleanerstudio",
+    "provincia": "Santo Domingo",
+    "area": "Recursos Humanos",
+    "modalidad": "Presencial",
+    "tipo": "Tiempo completo",
+    "experiencia": "Sin experiencia",
+    "descripcion": "Cleanerstudio busca un/a Gerente de Talento Humano con liderazgo, visión estratégica y experiencia en gestión de equipos, desarrollo organizacional y dirección de procesos de Talento Humano. Ubicación por confirmar.",
+    "requisitos": "Liderazgo | Visión estratégica | Experiencia en gestión de equipos | Experiencia en desarrollo organizacional | Experiencia en dirección de procesos de Talento Humano",
+    "fuente": "Flyer de la empresa",
+    "aplicar": "empleo@cleanerstudio.do",
+    "imagen": "https://enlace-rd.vercel.app/flyers/cleanerstudio-gerente-talento-humano.jpg",
+    "redes": "si"
+  },
+  {
+    "titulo": "Coordinador/a de Adquisición de Talento",
+    "empresa": "Capcana",
+    "provincia": "La Altagracia (Punta Cana)",
+    "area": "Recursos Humanos",
+    "modalidad": "Presencial",
+    "tipo": "Tiempo completo",
+    "experiencia": "1-3 años",
+    "descripcion": "Capcana busca un/a Coordinador/a de Adquisición de Talento, responsable de planificar, coordinar y gestionar los procesos de atracción y selección de talento, desarrollando estrategias de reclutamiento y dando seguimiento a los indicadores de gestión. Anexar CV y colocar en el asunto el nombre de la vacante.",
+    "requisitos": "Licenciatura en Psicología, Administración de Empresas o áreas afines | Experiencia mínima de 2 años en reclutamiento y selección de personal | Experiencia en selección de perfiles especializados y gerenciales | Dominio de entrevistas por competencias y evaluaciones psicométricas | Manejo de indicadores de gestión y herramientas de reclutamiento | Capacidad de liderazgo, pensamiento analítico y planificación | Comunicación efectiva, autonomía y orientación a resultados",
+    "fuente": "Flyer de la empresa",
+    "aplicar": "talentos@capcana.com",
+    "imagen": "https://enlace-rd.vercel.app/flyers/capcana-coordinador-adquisicion-talento.jpg",
+    "redes": "si"
+  },
+  {
+    "titulo": "Analista de Adquisición de Talento",
+    "empresa": "Capcana",
+    "provincia": "La Altagracia (Punta Cana)",
+    "area": "Recursos Humanos",
+    "modalidad": "Presencial",
+    "tipo": "Tiempo completo",
+    "experiencia": "1-3 años",
+    "descripcion": "Capcana busca un/a Analista de Adquisición de Talento, responsable de ejecutar procesos de reclutamiento y selección de personal, incluyendo búsqueda, preselección y evaluación de candidatos, coordinación de entrevistas y seguimiento de los procesos de contratación. Anexar CV y colocar en el asunto el nombre de la vacante.",
+    "requisitos": "Licenciatura en Psicología, Administración de Empresas, Gestión Humana o áreas afines | Experiencia mínima de 1 año en reclutamiento y selección de personal | Experiencia en búsqueda activa, preselección y entrevistas de candidatos | Manejo de plataformas de empleo y herramientas de reclutamiento | Manejo de Microsoft Office, especialmente Excel | Organización, comunicación efectiva y atención al detalle | Proactividad, capacidad de resolución de problemas y orientación al servicio",
+    "fuente": "Flyer de la empresa",
+    "aplicar": "talentos@capcana.com",
+    "imagen": "https://enlace-rd.vercel.app/flyers/capcana-analista-adquisicion-talento.jpg",
+    "redes": "si"
+  }
+]
