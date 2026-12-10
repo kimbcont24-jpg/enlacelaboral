@@ -1,0 +1,17 @@
+[
+  {
+    "titulo": "Agente de Call Center",
+    "empresa": "Empresa (confidencial)",
+    "provincia": "Santo Domingo",
+    "area": "Servicio al Cliente",
+    "modalidad": "Presencial",
+    "tipo": "Tiempo completo",
+    "experiencia": "Sin experiencia",
+    "descripcion": "Se necesitan empleados para call center, dirigido a personas que viven en Santo Domingo Este y sectores aledaños. Disponibilidad inmediata. Los detalles los da el departamento de reclutamiento cuando llaman al candidato.",
+    "requisitos": "Cédula dominicana | Disponibilidad inmediata | Ser estudiante universitario | Servicio al cliente",
+    "fuente": "Flyer de la empresa",
+    "aplicar": "Tel. 809-881-0950",
+    "imagen": "https://enlace-rd.vercel.app/flyers/empresa-confidencial-call-center-sde.jpg",
+    "redes": "si"
+  }
+]
