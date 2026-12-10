@@ -1,0 +1,32 @@
+[
+ {
+  "titulo": "Auxiliar de Almacén",
+  "empresa": "Cecomsa",
+  "provincia": "Santo Domingo",
+  "area": "Logística",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Cecomsa busca un/a Auxiliar de Almacén en Santo Domingo para recibir y clasificar mercancía, escanear y registrar seriales en el sistema, colocar seriales de garantía y labels, recolectar artículos según requisición, apoyar el despacho de transferencias y mantener el orden del área. Horario: lunes a viernes de 8:00 a. m. a 6:00 p. m. y sábados rotativos de 9:00 a. m. a 2:00 p. m.",
+  "requisitos": "Estudiante de Logística, Administración o carreras afines | Experiencia en almacén o manejo de mercancía (deseable) | Manejo de escáner y registro en sistema | Disponibilidad para trabajo físico",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamiento@cecomsa.com (asunto: Nombre del puesto – Santo Domingo)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/cecomsa-auxiliar-almacen-cajera-santo-domingo.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Cajera",
+  "empresa": "Cecomsa",
+  "provincia": "Santo Domingo",
+  "area": "Contabilidad y Finanzas",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "1-3 años",
+  "descripcion": "Cecomsa busca una Cajera en Santo Domingo para el cuadre de efectivo y tarjetas de crédito, la custodia del fondo de caja según política, la facturación de ventas al contado, la gestión de anulaciones y el archivo de facturas. Horario: lunes a viernes de 8:00 a. m. a 6:00 p. m. y sábados rotativos de 9:00 a. m. a 2:00 p. m.",
+  "requisitos": "Estudiante de Contabilidad o Finanzas | Mínimo 1 año de experiencia en caja | Manejo de efectivo, tarjetas y facturación | Detección de billetes falsos",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamiento@cecomsa.com (asunto: Nombre del puesto – Santo Domingo)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/cecomsa-auxiliar-almacen-cajera-santo-domingo.jpg",
+  "redes": "si"
+ }
+]
