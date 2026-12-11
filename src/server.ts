@@ -368,7 +368,10 @@ async function alertasCron(request: Request, url: URL): Promise<Response> {
   const secreto = process.env["CRON_SECRET"];
   if (!secreto || request.headers.get("authorization") !== `Bearer ${secreto}`) return json({ error: "no autorizado" }, 401);
   const clave = process.env["ALERTAS_CLAVE"] ?? "";
-  const resend = process.env["RESEND_API_KEY"], brevo = process.env["BREVO_API_KEY"];
+  const resend = process.env["RESEND_API_KEY"]?.trim();
+  // Una llave mal pegada (con saltos de línea o texto extra) no se usa: así no se rompe la corrida de Resend.
+  const brevoCruda = process.env["BREVO_API_KEY"]?.trim() ?? "";
+  const brevo = /^xkeysib-[A-Za-z0-9-]+$/.test(brevoCruda) ? brevoCruda : undefined;
   if (!clave) return json({ error: "falta ALERTAS_CLAVE" }, 500);
   const h = { apikey: SB_KEY, authorization: `Bearer ${SB_KEY}`, "content-type": "application/json" };
   const rpc = async (fn: string, body: unknown) => {
