@@ -1,21 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type React from "react";
-import { useMemo, useState } from "react";
-import { ArrowRight, ArrowUpRight, Clock, Feather, Linkedin, Search, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Brain, Clock, Feather, FileText, Linkedin, Mail, Search, Sparkles, X } from "lucide-react";
 
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
 import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { Etiqueta, Tapa } from "@/components/blog/Tapa";
-import { BLOG, CATEGORIAS, linkedinDe, articulosPublicados, categoria, fechaLarga, fraseDe, minutosLectura, textoPlano, type Articulo, type Categoria } from "@/lib/blog";
+import { BLOG, CATEGORIAS, linkedinDe, fotoDe, articulosPublicados, categoria, fechaLarga, fraseDe, minutosLectura, textoPlano, type Articulo, type Categoria } from "@/lib/blog";
 import { SITIO } from "@/lib/vacantes";
 
 export const Route = createFileRoute("/blog/")({
   loader: async () => ({ articulos: await articulosPublicados() }),
   head: () => ({
     meta: [
-      { title: `${BLOG.nombre} · Blog de empleo y Gestión Humana en RD | Enlace Laboral` },
+      { title: `${BLOG.nombre} · Blog de empleabilidad y Gestión Humana en RD | Enlace Laboral` },
       { name: "description", content: BLOG.descripcion },
       { property: "og:title", content: `${BLOG.nombre} · ${BLOG.lema}` },
       { property: "og:description", content: BLOG.descripcion },
@@ -27,7 +27,118 @@ export const Route = createFileRoute("/blog/")({
   component: BlogInicio,
 });
 
+const AUTORA = "Kimberly Contreras";
 const sinTildes = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const dosCifras = (n: number) => String(n).padStart(2, "0");
+
+/* Manifiesto: cada palabra se enciende al bajar. Las marcadas con * salen en celeste. */
+const MANIFIESTO = "Buscar empleo no debería sentirse como *adivinar. Detrás de cada vacante hay un proceso con reglas que casi nadie explica. Aquí te lo cuento *desde *adentro: con *psicología, con *datos y sin promesas vacías.";
+
+const PILARES = [
+  { Icono: BookOpen, t: "Desde adentro", d: "Diez años del otro lado de la mesa, leyendo CV, entrevistando y decidiendo. Te cuento lo que pasa cuando tú no estás en la sala." },
+  { Icono: Brain, t: "Con mirada psicológica", d: "La espera, el rechazo y la ansiedad también son parte de la búsqueda. Entenderlos te ayuda a seguir con la cabeza clara." },
+  { Icono: FileText, t: "Con fuentes", d: "Cada dato lleva su investigación citada. Nada de estadísticas inventadas ni frases motivacionales vacías." },
+];
+
+/* ─────────────── Efectos (sin librerías) ─────────────── */
+function useEfectos(raiz: React.RefObject<HTMLDivElement | null>, hero: React.RefObject<HTMLElement | null>, monta: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const root = raiz.current;
+    if (!root) return;
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const limpiar: (() => void)[] = [];
+
+    // Números que cuentan
+    root.querySelectorAll<HTMLElement>("[data-cuenta]").forEach((el) => {
+      const meta = Number(el.dataset.cuenta);
+      if (quieto || !meta) { el.textContent = String(meta); return; }
+      el.textContent = "0";
+      const io = new IntersectionObserver(([e]) => {
+        if (!e?.isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now();
+        const paso = (t: number) => { const k = Math.min(1, (t - t0) / 1500); el.textContent = String(Math.round(meta * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(paso); };
+        setTimeout(() => requestAnimationFrame(paso), 700);
+      });
+      io.observe(el);
+      limpiar.push(() => io.disconnect());
+    });
+
+    if (quieto) {
+      root.querySelectorAll<HTMLElement>("[data-scrub]").forEach((el) => el.style.setProperty("--p", "1"));
+      return () => limpiar.forEach((f) => f());
+    }
+
+    // Aparecer al bajar
+    root.classList.add("eb-anim");
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px", threshold: 0.06 });
+    root.querySelectorAll("[data-eb]:not(.is-in), .eb-rejilla:not(.is-in)").forEach((el) => io.observe(el));
+    limpiar.push(() => io.disconnect());
+
+    // Motor de scroll (--p de 0 a 1) + portada pegada
+    const scrubs = [...root.querySelectorAll<HTMLElement>("[data-scrub]")];
+    const h = hero.current;
+    const m = monta.current;
+    let raf = 0;
+    const dibujar = () => {
+      raf = 0;
+      const vh = innerHeight;
+      for (const el of scrubs) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -vh || r.top > vh * 2) continue;
+        const p = el.dataset.scrub === "pasos" ? (vh * 0.85 - r.top) / (r.height * 0.9 + vh * 0.15) : (vh - r.top) / (vh * 0.7);
+        el.style.setProperty("--p", Math.max(0, Math.min(1, p)).toFixed(3));
+      }
+      if (h && m) {
+        const k = Math.max(0, Math.min(1, (vh - m.getBoundingClientRect().top) / vh));
+        h.style.setProperty("--eb-tapa", k.toFixed(3));
+        h.style.transform = k ? `scale(${(1 - k * 0.07).toFixed(4)})` : "";
+      }
+    };
+    const pedir = () => { if (!raf) raf = requestAnimationFrame(dibujar); };
+    const colocar = () => {
+      if (h) { h.style.position = "sticky"; h.style.top = `${Math.min(0, innerHeight - h.offsetHeight)}px`; }
+      dibujar();
+    };
+    colocar();
+    const ro = h ? new ResizeObserver(colocar) : null;
+    if (h && ro) ro.observe(h);
+    addEventListener("scroll", pedir, { passive: true });
+    addEventListener("resize", colocar);
+    limpiar.push(() => { removeEventListener("scroll", pedir); removeEventListener("resize", colocar); ro?.disconnect(); cancelAnimationFrame(raf); if (h) { h.style.position = ""; h.style.top = ""; h.style.transform = ""; } });
+
+    return () => limpiar.forEach((f) => f());
+  }, [raiz, hero, monta]);
+}
+
+/* Tarjeta que se inclina con el cursor */
+const inclinar = (e: React.PointerEvent<HTMLElement>) => {
+  if (e.pointerType !== "mouse") return;
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width;
+  const y = (e.clientY - r.top) / r.height;
+  el.style.setProperty("--ry", `${(x - 0.5) * 8}deg`);
+  el.style.setProperty("--rx", `${(0.5 - y) * 8}deg`);
+  el.style.setProperty("--gx", `${x * 100}%`);
+  el.style.setProperty("--gy", `${y * 100}%`);
+};
+const soltar = (e: React.PointerEvent<HTMLElement>) => { e.currentTarget.style.setProperty("--rx", "0deg"); e.currentTarget.style.setProperty("--ry", "0deg"); };
+
+/* ─────────────── Piezas ─────────────── */
+/* `degrade`: cada letra toma un tono, de blanco a celeste (el texto con background-clip no se pinta en letras animadas). */
+function Letras({ texto, desde = 0, degrade = false }: { texto: string; desde?: number; degrade?: boolean }) {
+  const letras = [...texto];
+  return (
+    <span aria-hidden="true" className="eb-palabra">
+      {letras.map((l, i) => {
+        const k = letras.length > 1 ? i / (letras.length - 1) : 0;
+        const color = degrade ? `color-mix(in srgb, #5aa0ff ${Math.round(k * 100)}%, #ffffff)` : undefined;
+        return <span key={i} className="eb-letra" style={{ "--i": desde + i, color } as React.CSSProperties}>{l}</span>;
+      })}
+    </span>
+  );
+}
 
 function Meta({ a, claro = false }: { a: Articulo; claro?: boolean }) {
   return (
@@ -41,24 +152,39 @@ function Meta({ a, claro = false }: { a: Articulo; claro?: boolean }) {
   );
 }
 
-function Tarjeta({ a, i }: { a: Articulo; i: number }) {
+function Tarjeta({ a, n, ancha = false }: { a: Articulo; n: number; ancha?: boolean }) {
   return (
-    <Link to="/blog/$slug" params={{ slug: a.slug }} className="group blog-entra flex flex-col overflow-hidden rounded-[1.75rem] border border-border bg-surface transition hover:-translate-y-1 hover:border-transparent hover:shadow-[0_30px_60px_-36px_rgb(10_47_92/0.55)]" style={{ animationDelay: `${Math.min(i, 6) * 60}ms` }}>
-      <Tapa titulo={a.titulo} cat={a.categoria} portada={a.portada} frase={fraseDe(a.contenido)} variante={i} className="aspect-[16/10] transition duration-500 group-hover:scale-[1.015]" />
-      <div className="flex flex-1 flex-col p-5 md:p-6">
+    <Link
+      to="/blog/$slug"
+      params={{ slug: a.slug }}
+      onPointerMove={inclinar}
+      onPointerLeave={soltar}
+      className={`eb-inclina group relative flex overflow-hidden rounded-[1.75rem] bg-white ring-1 ring-[#0a2f5c]/10 ${ancha ? "flex-col md:col-span-2 md:flex-row" : "flex-col"}`}
+    >
+      <Tapa titulo={a.titulo} cat={a.categoria} portada={a.portada} frase={fraseDe(a.contenido)} variante={n} grande={ancha} className={ancha ? "aspect-[16/10] md:aspect-auto md:w-[55%]" : "aspect-[16/10]"} />
+      <div className={`relative flex flex-1 flex-col ${ancha ? "p-6 md:p-9" : "p-5 md:p-6"}`}>
+        <span aria-hidden="true" className="eb-serif absolute right-5 top-2 text-[3.4rem] italic leading-none text-[#0a2f5c]/[0.08] md:right-6">{dosCifras(n)}</span>
         <Etiqueta cat={a.categoria} className="self-start" />
-        <h3 className="mt-3 text-balance text-[1.28rem] font-extrabold leading-snug tracking-tight text-[#0a2f5c] group-hover:text-[#1557c4]">{a.titulo}</h3>
-        {a.bajada && <p className="mt-2 line-clamp-3 text-[15px] leading-relaxed text-muted-foreground">{textoPlano(a.bajada)}</p>}
-        <div className="mt-auto pt-5"><Meta a={a} /></div>
+        <h3 className={`mt-4 text-balance font-extrabold leading-snug tracking-tight text-[#0a2f5c] group-hover:text-[#1557c4] ${ancha ? "font-display text-[1.55rem] md:text-[2rem] md:leading-[1.12]" : "text-[1.28rem]"}`}>{a.titulo}</h3>
+        {a.bajada && <p className={`mt-3 text-muted-foreground ${ancha ? "eb-serif text-[1.3rem] italic leading-snug text-[#33445c]" : "line-clamp-3 text-[15px] leading-relaxed"}`}>{textoPlano(a.bajada)}</p>}
+        <div className="mt-auto flex items-end justify-between gap-3 pt-6">
+          <Meta a={a} />
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#0a2f5c] text-white transition duration-300 group-hover:rotate-45 group-hover:bg-[#1d6ff2]"><ArrowUpRight className="size-4" /></span>
+        </div>
       </div>
     </Link>
   );
 }
 
+/* ─────────────── Página ─────────────── */
 function BlogInicio() {
   const { articulos } = Route.useLoaderData();
   const [tema, setTema] = useState<Categoria | "todos">("todos");
   const [q, setQ] = useState("");
+  const raiz = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const montaRef = useRef<HTMLElement>(null);
+  useEfectos(raiz, heroRef, montaRef);
 
   const portada = useMemo(() => articulos.find((a) => a.destacado) ?? articulos[0], [articulos]);
   const lista = useMemo(() => {
@@ -68,64 +194,155 @@ function BlogInicio() {
   const filtrando = tema !== "todos" || !!q.trim();
   const resto = filtrando ? lista : lista.filter((a) => a.id !== portada?.id);
   const conteo = (c: Categoria) => articulos.filter((a) => a.categoria === c).length;
+  const temasConArticulos = new Set(articulos.map((a) => a.categoria)).size;
+  const palabras = MANIFIESTO.split(" ");
+  const foto = fotoDe(AUTORA);
+  const linkedin = linkedinDe(AUTORA);
+
+  const irALista = () => document.getElementById("articulos")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div ref={raiz} className="min-h-screen bg-[#040d1f] text-foreground">
       <Header />
 
-      {/* Portada */}
-      <header className="relative isolate overflow-hidden bg-[#06162e] px-4 pb-16 pt-12 text-white sm:px-6 md:pb-24 md:pt-16">
+      {/* 1 · PORTADA: el título se escribe solo y los renglones se dibujan */}
+      <header ref={heroRef} className="eb-hero relative isolate z-[1] flex min-h-[calc(100svh-64px)] flex-col justify-center overflow-hidden bg-[#040d1f] px-4 pb-28 pt-14 text-white sm:px-6 md:pt-16">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -left-40 top-10 size-[34rem] rounded-full bg-[#1d6ff2]/25 blur-[120px]" />
-          <div className="absolute -right-32 -top-20 size-[28rem] rounded-full bg-[#6d28d9]/20 blur-[120px]" />
-          {/* renglones de libreta */}
-          <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "repeating-linear-gradient(180deg, transparent 0 46px, #8ec1ff 46px 47px)" }} />
+          <div className="eb-mancha absolute -left-40 top-0 size-[40rem] rounded-full bg-[#1d6ff2]/25 blur-[130px]" />
+          <div className="eb-mancha absolute -right-40 bottom-[-10rem] size-[36rem] rounded-full bg-[#6d28d9]/22 blur-[130px]" style={{ animationDelay: "-7s" }} />
+          {Array.from({ length: 16 }, (_, i) => <span key={i} className="eb-renglon" style={{ top: `${4 + i * 6.2}%`, animationDelay: `${i * 70}ms` }} />)}
+          <span className="absolute bottom-0 left-[7%] top-0 w-px bg-[#ff6b8b]/20" />
+          <span className="eb-serif absolute -right-6 -top-24 select-none text-[30rem] italic leading-none text-white/[0.035] md:text-[44rem]">“</span>
         </div>
-        <div className="mx-auto grid max-w-7xl items-end gap-10 lg:grid-cols-[1.05fr_1fr]">
-          <div className="blog-entra">
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-white/90 ring-1 ring-white/15"><Feather className="size-4 text-[#8ec1ff]" aria-hidden="true" /> {BLOG.lema}</p>
-            <h1 className="mt-6 font-display text-[3.4rem] font-extrabold leading-[0.92] tracking-[-0.03em] sm:text-[4.6rem] md:text-[6rem]">
-              Entre<br />
-              <span className="relative inline-block">
-                líneas
-                <span aria-hidden="true" className="absolute -bottom-5 left-0 right-0 flex flex-col gap-1.5 md:-bottom-7 md:gap-2">
-                  <span className="h-[5px] w-full rounded-full bg-[#1d6ff2] md:h-[7px]" />
-                  <span className="h-[5px] w-2/3 rounded-full bg-[#8ec1ff] md:h-[7px]" />
-                </span>
-              </span>
-            </h1>
-            <p className="mt-10 max-w-xl text-lg leading-relaxed text-white/80 md:text-xl">Lo que pasa detrás de una vacante, contado desde Gestión Humana. Reclutamiento por dentro, la parte emocional de buscar trabajo, tus derechos en RD y la tecnología que está cambiando la forma de contratar.</p>
-            <label className="mt-8 flex max-w-lg items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 text-[#0a2f5c] shadow-[0_20px_50px_-20px_rgb(0_0_0/0.6)]">
-              <Search className="size-5 shrink-0 text-[#5b6b80]" aria-hidden="true" />
-              <span className="sr-only">Buscar en el blog</span>
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Busca: entrevista, rechazo, salario, IA…" className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[#5b6b80]" />
-              {q && <button type="button" onClick={() => setQ("")} aria-label="Borrar búsqueda"><X className="size-4" /></button>}
-            </label>
-          </div>
 
-          {portada && !filtrando && (
-            <Link to="/blog/$slug" params={{ slug: portada.slug }} className="group blog-entra relative block overflow-hidden rounded-[2rem] ring-1 ring-white/15 shadow-[0_40px_90px_-40px_rgb(0_0_0/0.85)]" style={{ animationDelay: "120ms" }}>
-              <Tapa titulo={portada.titulo} cat={portada.categoria} portada={portada.portada} conTexto variante={1} className="aspect-[4/5] transition duration-700 group-hover:scale-[1.02] sm:aspect-[5/4] lg:aspect-[4/5] xl:aspect-[5/5]" />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#06162e] via-[#06162e]/80 to-transparent p-6 pt-24 md:p-8 md:pt-32">
-                <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#8ec1ff]">Para leer hoy</p>
-                <Etiqueta cat={portada.categoria} claro className="mt-3" />
-                <h2 className="mt-3 text-balance font-display text-[1.6rem] font-extrabold leading-[1.1] tracking-tight md:text-[2.1rem]">{portada.titulo}</h2>
-                {portada.bajada && <p className="mt-3 line-clamp-2 text-white/80">{textoPlano(portada.bajada)}</p>}
-                <div className="mt-4 flex items-center justify-between gap-3"><Meta a={portada} claro /><span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-[#0a2f5c] transition group-hover:rotate-45"><ArrowUpRight className="size-5" /></span></div>
-              </div>
-            </Link>
-          )}
+        <div className="mx-auto w-full max-w-7xl">
+          <p className="eb-sube flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-white/75" style={{ animationDelay: ".05s" }}>
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 font-semibold text-white ring-1 ring-white/15"><Feather className="size-4 text-[#8ec1ff]" aria-hidden="true" /> {BLOG.lema}</span>
+            <span className="hidden h-px w-10 bg-white/30 sm:block" aria-hidden="true" />
+            <span>Escribe <strong className="font-semibold text-white">{AUTORA}</strong>, especialista en empleabilidad</span>
+          </p>
+
+          <h1 aria-label={BLOG.nombre} className="mt-8 leading-[0.86] tracking-[-0.04em] md:mt-10">
+            <span className="block font-display text-[clamp(3.6rem,13vw,11.5rem)] font-extrabold"><Letras texto="Entre" /></span>
+            <span className="relative mt-1 block pl-[8vw] md:pl-[14vw]">
+              <span className="eb-serif text-[clamp(4.4rem,16vw,14.5rem)] italic"><Letras texto="líneas" desde={5} degrade /></span>
+              <svg aria-hidden="true" viewBox="0 0 600 60" fill="none" className="eb-trazo absolute -bottom-2 left-[8vw] w-[min(78vw,640px)] md:left-[14vw]">
+                <path pathLength={1} d="M6 34 C 120 14, 260 12, 420 24 S 570 40, 594 22" stroke="#1d6ff2" strokeWidth="9" strokeLinecap="round" />
+                <path pathLength={1} d="M40 52 C 160 38, 300 38, 430 46" stroke="#8ec1ff" strokeWidth="6" strokeLinecap="round" />
+              </svg>
+            </span>
+          </h1>
+
+          <div className="mt-12 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-end">
+            <div className="eb-sube" style={{ animationDelay: "1.1s" }}>
+              <p className="eb-serif max-w-2xl text-[1.65rem] italic leading-[1.25] text-white/90 md:text-[2.1rem]">Lo que nadie te explica de buscar empleo en República Dominicana, contado por quien está del otro lado de la mesa.</p>
+              <label className="mt-8 flex max-w-xl items-center gap-3 rounded-2xl bg-white/95 px-4 py-3.5 text-[#0a2f5c] shadow-[0_24px_60px_-20px_rgb(0_0_0/0.7)] ring-4 ring-white/10">
+                <Search className="size-5 shrink-0 text-[#5b6b80]" aria-hidden="true" />
+                <span className="sr-only">Buscar en el blog</span>
+                <input value={q} onChange={(e) => { setQ(e.target.value); if (e.target.value.length === 1) irALista(); }} placeholder="Busca: entrevista, rechazo, salario, IA…" className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[#5b6b80]" />
+                {q && <button type="button" onClick={() => setQ("")} aria-label="Borrar búsqueda"><X className="size-4" /></button>}
+              </label>
+            </div>
+
+            <dl className="eb-sube grid grid-cols-3 divide-x divide-white/15 rounded-3xl bg-white/[0.06] py-5 ring-1 ring-white/10 backdrop-blur-sm" style={{ animationDelay: "1.3s" }}>
+              {[
+                { n: 10, t: "años en Gestión Humana" },
+                { n: articulos.length, t: articulos.length === 1 ? "artículo publicado" : "artículos publicados" },
+                { n: temasConArticulos || CATEGORIAS.length, t: temasConArticulos ? "temas abiertos" : "temas" },
+              ].map((d) => (
+                <div key={d.t} className="px-3 text-center md:px-5">
+                  <dd className="font-display text-[2.2rem] font-extrabold leading-none text-white md:text-[3rem]"><span data-cuenta={d.n}>{d.n}</span></dd>
+                  <dt className="mt-2 text-[12px] leading-tight text-white/65 md:text-sm">{d.t}</dt>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
+
+        <button type="button" onClick={irALista} className="absolute bottom-14 left-1/2 hidden xl:bottom-10 -translate-x-1/2 flex-col items-center gap-2 text-[11px] font-bold uppercase tracking-[0.25em] text-white/55 hover:text-white md:flex">
+          Baja y lee
+          <span className="relative h-10 w-px overflow-hidden bg-white/15"><span className="eb-pista absolute inset-0 bg-[#8ec1ff]" /></span>
+        </button>
       </header>
 
-      {/* Temas */}
-      <nav aria-label="Temas del blog" className="sticky top-16 z-20 border-b border-border bg-background/90 backdrop-blur">
+      {/* 2 · DESTACADO: se monta sobre la portada y la tapa se levanta */}
+      <section ref={montaRef} className="eb-monta eb-papel relative z-[2] px-4 pb-20 pt-16 sm:px-6 md:pb-28 md:pt-24">
+        <div className="mx-auto max-w-7xl">
+          {portada && !filtrando ? (
+            <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+              <div data-scrub className="eb-levanta">
+                <Link to="/blog/$slug" params={{ slug: portada.slug }} className="group relative block overflow-hidden rounded-[2rem] shadow-[0_50px_100px_-45px_rgb(6_22_46/0.8)] ring-1 ring-[#0a2f5c]/10">
+                  <Tapa titulo={portada.titulo} cat={portada.categoria} portada={portada.portada} frase={fraseDe(portada.contenido)} grande variante={1} className="aspect-[4/5] transition duration-700 group-hover:scale-[1.02] sm:aspect-[5/4] lg:aspect-[4/5]" />
+                  <span className="absolute left-5 top-5 rounded-full bg-white px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#0a2f5c] shadow-lg">Para leer hoy</span>
+                </Link>
+              </div>
+              <div data-eb="der">
+                <p className="flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.25em] text-[#1d6ff2]"><span className="h-px w-10 bg-[#1d6ff2]" aria-hidden="true" />El artículo de portada</p>
+                <Etiqueta cat={portada.categoria} className="mt-6" />
+                <h2 className="mt-4 text-balance font-display text-[2.1rem] font-extrabold leading-[1.05] tracking-[-0.02em] text-[#0a2f5c] md:text-[3.3rem]">{portada.titulo}</h2>
+                {portada.bajada && <p className="eb-serif mt-5 text-[1.5rem] italic leading-snug text-[#33445c] md:text-[1.8rem]">{textoPlano(portada.bajada)}</p>}
+                <div className="mt-7 flex items-center gap-3">
+                  {fotoDe(portada.autor) ? <img src={fotoDe(portada.autor)!} alt="" width={48} height={48} className="size-12 rounded-full object-cover ring-2 ring-[#1d6ff2]" /> : <span className="grid size-12 place-items-center rounded-full bg-[#0a2f5c] text-sm font-bold text-white">EL</span>}
+                  <Meta a={portada} />
+                </div>
+                <Link to="/blog/$slug" params={{ slug: portada.slug }} className="fx-btn mt-8 inline-flex h-13 items-center gap-2 rounded-2xl bg-[#0a2f5c] px-7 py-4 text-base font-bold text-white hover:bg-[#1557c4]">
+                  Leer el artículo <ArrowRight className="size-5" />
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div data-eb className="text-center">
+              <p className="text-xs font-extrabold uppercase tracking-[0.25em] text-[#1d6ff2]">Buscando en {BLOG.nombre}</p>
+              <p className="eb-serif mt-3 text-[2rem] italic text-[#0a2f5c]">Tus resultados están justo abajo.</p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 3 · MANIFIESTO: las palabras se encienden al bajar; los pilares levantan su cortina */}
+      <section className="relative z-[2] overflow-hidden bg-[#0a2f5c] px-4 py-24 text-white sm:px-6 md:py-36">
+        <span aria-hidden="true" className="pointer-events-none absolute -left-20 top-10 size-[30rem] rounded-full bg-[#1d6ff2]/30 blur-[140px]" />
+        <div className="relative mx-auto max-w-6xl">
+          <p className="flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.25em] text-[#8ec1ff]"><Sparkles className="size-4" aria-hidden="true" />Por qué existe este blog</p>
+          <h2 data-scrub="pasos" aria-label={MANIFIESTO.replaceAll("*", "")} className="eb-palabras eb-serif mt-8 text-[2.3rem] leading-[1.15] md:text-[4.2rem] md:leading-[1.08]" style={{ "--n": palabras.length } as React.CSSProperties}>
+            {palabras.map((w, i) => (
+              <span key={i} aria-hidden="true" className={w.startsWith("*") ? "eb-clave italic" : undefined} style={{ "--i": i } as React.CSSProperties}>{w.replace("*", "")}{" "}</span>
+            ))}
+          </h2>
+          <div className="mt-16 grid gap-5 md:mt-24 md:grid-cols-3">
+            {PILARES.map(({ Icono, t, d }, i) => (
+              <article key={t} data-eb className="eb-cortina rounded-[1.75rem] bg-white/[0.06] p-7 ring-1 ring-white/10 md:p-8" style={{ "--d": `${i * 140}ms` } as React.CSSProperties}>
+                <span className="grid size-12 place-items-center rounded-2xl bg-[#1d6ff2] shadow-lg shadow-[#1d6ff2]/30"><Icono className="size-6" aria-hidden="true" /></span>
+                <h3 className="mt-6 font-display text-xl font-extrabold">{t}</h3>
+                <p className="mt-3 leading-relaxed text-white/75">{d}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4 · TEMAS: cinta que corre + filtros fijos */}
+      <section id="articulos" aria-label="Temas del blog" className="eb-papel relative z-[2] scroll-mt-16 pt-16 md:pt-20">
+        <div className="eb-cinta" aria-hidden="true">
+          <ul className="py-2">
+            {[...CATEGORIAS, ...CATEGORIAS].map((c, i) => (
+              <li key={i} className="flex shrink-0 items-center gap-6 pr-6 font-display text-[2.6rem] font-extrabold tracking-tight md:text-[4.5rem]">
+                <span className={i % 2 ? "eb-hueco" : "text-[#0a2f5c]"}>{c.t}</span>
+                <span className="size-3 rounded-full md:size-4" style={{ background: c.color }} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <div className="relative z-[2]">
+      <nav aria-label="Filtrar por tema" className="eb-papel sticky top-16 z-20 border-b border-[#0a2f5c]/10 backdrop-blur">
         <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3 sm:px-6 [scrollbar-width:none]">
-          <button type="button" aria-pressed={tema === "todos"} onClick={() => setTema("todos")} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold transition ${tema === "todos" ? "bg-[#0a2f5c] text-white" : "bg-surface ring-1 ring-border hover:ring-[#1d6ff2]"}`}>Todo</button>
+          <button type="button" aria-pressed={tema === "todos"} onClick={() => setTema("todos")} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold transition ${tema === "todos" ? "bg-[#0a2f5c] text-white" : "bg-white ring-1 ring-border hover:ring-[#1d6ff2]"}`}>Todo</button>
           {CATEGORIAS.map((c) => {
             const activo = tema === c.id;
             return (
-              <button key={c.id} type="button" aria-pressed={activo} onClick={() => setTema(activo ? "todos" : c.id)} className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition ${activo ? "text-white" : "bg-surface ring-1 ring-border hover:ring-[var(--c)]"}`} style={{ "--c": c.color, ...(activo ? { background: c.color } : {}) } as React.CSSProperties}>
+              <button key={c.id} type="button" aria-pressed={activo} onClick={() => setTema(activo ? "todos" : c.id)} className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition ${activo ? "text-white" : "bg-white ring-1 ring-border hover:ring-[var(--c)]"}`} style={{ "--c": c.color, ...(activo ? { background: c.color } : {}) } as React.CSSProperties}>
                 <span className="size-2 rounded-full" style={{ background: activo ? "#fff" : c.color }} />{c.t}{conteo(c.id) > 0 && <span className={`text-xs ${activo ? "text-white/80" : "text-muted-foreground"}`}>{conteo(c.id)}</span>}
               </button>
             );
@@ -133,10 +350,11 @@ function BlogInicio() {
         </div>
       </nav>
 
-      <main className="px-4 pb-20 pt-10 sm:px-6 md:pt-14">
+      {/* 5 · ARTÍCULOS: tarjetas que se voltean al entrar y se inclinan con el cursor */}
+      <main className="eb-papel relative z-[2] px-4 pb-24 pt-12 sm:px-6 md:pt-16">
         <div className="mx-auto max-w-7xl">
           {articulos.length === 0 ? (
-            <div className="mx-auto max-w-xl rounded-[2rem] border border-dashed border-border bg-surface p-10 text-center">
+            <div className="mx-auto max-w-xl rounded-[2rem] border border-dashed border-border bg-white p-10 text-center">
               <Feather className="mx-auto size-10 text-[#1d6ff2]" aria-hidden="true" />
               <h2 className="mt-4 font-display text-2xl font-extrabold text-[#0a2f5c]">Los primeros artículos vienen en camino</h2>
               <p className="mt-2 text-muted-foreground">Mientras tanto, revisa las guías cortas para tu búsqueda de empleo.</p>
@@ -144,58 +362,106 @@ function BlogInicio() {
             </div>
           ) : (
             <>
-              <div className="flex flex-wrap items-end justify-between gap-3">
+              <div data-eb className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#1d6ff2]">{filtrando ? "Resultados" : "Lo más reciente"}</p>
-                  <h2 className="mt-1 font-display text-[1.8rem] font-extrabold tracking-tight text-[#0a2f5c] md:text-[2.3rem]">{tema !== "todos" ? categoria(tema).t : q.trim() ? `«${q.trim()}»` : "Para leer con calma"}</h2>
+                  <p className="text-xs font-extrabold uppercase tracking-[0.25em] text-[#1d6ff2]">{filtrando ? "Resultados" : "Lo más reciente"}</p>
+                  <h2 className="mt-2 font-display text-[2rem] font-extrabold tracking-tight text-[#0a2f5c] md:text-[2.8rem]">
+                    {tema !== "todos" ? categoria(tema).t : q.trim() ? `«${q.trim()}»` : <>Para leer <span className="eb-serif font-normal italic text-[#1d6ff2]">con calma</span></>}
+                  </h2>
                   {tema !== "todos" && <p className="mt-1 text-muted-foreground">{categoria(tema).d}</p>}
                 </div>
                 <p className="text-sm text-muted-foreground">{lista.length} {lista.length === 1 ? "artículo" : "artículos"}</p>
               </div>
               {resto.length === 0 ? (
-                <p className="mt-10 rounded-2xl bg-surface p-8 text-center text-muted-foreground ring-1 ring-border">{filtrando ? "No hay artículos con esa búsqueda todavía." : "Por ahora solo está el artículo de portada. Pronto habrá más."}</p>
+                <p className="mt-10 rounded-2xl bg-white p-8 text-center text-muted-foreground ring-1 ring-border">{filtrando ? "No hay artículos con esa búsqueda todavía." : "Por ahora solo está el artículo de portada. Pronto habrá más."}</p>
               ) : (
-                <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{resto.map((a, i) => <Tarjeta key={a.id} a={a} i={i} />)}</div>
+                <div key={`${tema}-${q}`} className="eb-rejilla mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {resto.map((a, i) => (
+                    <div key={a.id} className={i === 0 && resto.length > 2 ? "md:col-span-2 flex" : "flex"} style={{ "--k": Math.min(i, 6) } as React.CSSProperties}>
+                      <Tarjeta a={a} n={i + 1} ancha={i === 0 && resto.length > 2} />
+                    </div>
+                  ))}
+                </div>
               )}
             </>
           )}
+        </div>
+      </main>
+      </div>
 
-          {/* Quién escribe */}
-          <section aria-labelledby="quien" className="relative mt-20 overflow-hidden rounded-[2rem] bg-[#0a2f5c] p-8 text-white md:p-12">
-            <span aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-16 h-64 w-96 rounded-[999px] border-[40px] border-white/[0.05]" />
-            <div className="relative grid gap-8 md:grid-cols-[auto_1fr] md:items-center">
-              <span className="relative size-24 rounded-full bg-gradient-to-br from-[#1d6ff2] to-[#8ec1ff] p-[3px] shadow-xl shadow-black/30 md:size-28">
-                <img src="/img/kimberly-contreras.jpg" alt="Kimberly Contreras" width={224} height={224} loading="lazy" className="size-full rounded-full object-cover  ring-4 ring-[#0a2f5c]" />
-                <span aria-hidden="true" className="absolute -bottom-1 -right-1 grid size-8 place-items-center rounded-full bg-[#0a66c2] text-white ring-4 ring-[#0a2f5c]"><Linkedin className="size-3.5" /></span>
-              </span>
-              <div>
-                <p id="quien" className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#8ec1ff]">Quién escribe</p>
-                <p className="mt-2 font-display text-[1.6rem] font-extrabold leading-tight md:text-[2rem]">Kimberly Contreras</p>
-                <p className="mt-3 max-w-3xl text-lg leading-relaxed text-white/80">Psicóloga organizacional con diez años en Gestión Humana, en reclutamiento y selección de puestos operativos hasta gerenciales. Escribe aquí sobre lo que ve todos los días del otro lado del proceso, y sobre cómo los datos y la IA pueden ayudar sin quitarle el lugar al criterio humano.</p>
-                <a href={linkedinDe("Kimberly Contreras")!} target="_blank" rel="noopener noreferrer me" className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-[#0a2f5c] hover:bg-[#e8eef6]">
+      {/* 6 · QUIÉN ESCRIBE: la autora entra por los lados, con un aro de luz */}
+      <section aria-labelledby="quien" className="relative z-[2] overflow-hidden bg-[#040d1f] px-4 py-24 text-white sm:px-6 md:py-32">
+        <span aria-hidden="true" className="eb-serif pointer-events-none absolute -bottom-40 -left-10 select-none text-[26rem] italic leading-none text-white/[0.03]">K</span>
+        <span aria-hidden="true" className="pointer-events-none absolute right-0 top-0 size-[34rem] rounded-full bg-[#6d28d9]/20 blur-[140px]" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <div data-eb="izq" className="flex flex-col items-center text-center lg:items-start lg:text-left">
+            <span className="eb-aro relative rounded-full p-[4px] shadow-[0_30px_80px_-20px_rgb(29_111_242/0.6)]">
+              {foto
+                ? <img src={foto} alt={AUTORA} width={320} height={320} loading="lazy" className="size-44 rounded-full object-cover ring-[6px] ring-[#040d1f] md:size-52" />
+                : <span className="grid size-44 place-items-center rounded-full bg-[#0a2f5c] font-display text-4xl font-extrabold ring-[6px] ring-[#040d1f]">KC</span>}
+              <span aria-hidden="true" className="absolute bottom-3 right-3 grid size-10 place-items-center rounded-full bg-[#0a66c2] ring-4 ring-[#040d1f]"><Linkedin className="size-4" /></span>
+            </span>
+            <p className="eb-serif mt-8 text-[2.6rem] italic leading-none text-white md:text-[3.2rem]">{AUTORA}</p>
+            <p className="mt-3 text-sm font-bold uppercase tracking-[0.2em] text-[#8ec1ff]">Especialista en empleabilidad</p>
+          </div>
+
+          <div data-eb="der">
+            <p id="quien" className="flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.25em] text-[#8ec1ff]"><span className="h-px w-10 bg-[#8ec1ff]" aria-hidden="true" />Quién escribe</p>
+            <h2 className="mt-5 text-balance font-display text-[1.9rem] font-extrabold leading-[1.1] tracking-tight md:text-[2.7rem]">Psicóloga organizacional. Diez años decidiendo quién pasa a la siguiente etapa.</h2>
+            <p className="mt-6 text-lg leading-relaxed text-white/75">Escribo sobre lo que veo todos los días del otro lado del proceso: cómo se lee un CV en segundos, qué se busca en una entrevista, por qué a veces nadie responde. También sobre cómo los datos y la IA pueden ayudar sin quitarle el lugar al criterio humano.</p>
+            <ul className="mt-8 grid gap-3">
+              {[
+                "Diez años en Gestión Humana, en distintos sectores y empresas del país",
+                "Reclutamiento y selección, de puestos operativos a gerenciales",
+                "Maestría en Dirección de Personas y People Analytics con IA (en curso)",
+              ].map((t, i) => (
+                <li key={t} className="flex items-start gap-4 rounded-2xl bg-white/[0.05] px-5 py-4 ring-1 ring-white/10">
+                  <span className="eb-serif text-[1.6rem] italic leading-none text-[#8ec1ff]">{dosCifras(i + 1)}</span>
+                  <span className="pt-0.5 text-white/85">{t}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-9 flex flex-wrap gap-3">
+              {linkedin && (
+                <a href={linkedin} target="_blank" rel="noopener noreferrer me" className="fx-btn inline-flex h-12 items-center gap-2 rounded-2xl bg-white px-6 text-sm font-bold text-[#0a2f5c] hover:bg-[#e8eef6]">
                   <Linkedin className="size-4 text-[#0a66c2]" /> Sígueme en LinkedIn
                 </a>
+              )}
+              <a href="mailto:info@enlacelaboralrd.com?subject=Pregunta%20para%20Entre%20l%C3%ADneas" className="inline-flex h-12 items-center gap-2 rounded-2xl px-6 text-sm font-bold text-white ring-1 ring-white/25 hover:bg-white/10">
+                <Mail className="size-4" /> Propón un tema
+              </a>
+            </div>
+            <p className="mt-3 text-sm text-white/55">Tu pregunta sobre la búsqueda de empleo puede ser el próximo artículo.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* 7 · CIERRE: el bloque se abre al llegar */}
+      <section className="eb-papel relative z-[2] px-4 py-20 sm:px-6 md:py-28">
+        <div data-scrub className="eb-zoom relative mx-auto max-w-6xl overflow-hidden bg-gradient-to-br from-[#0a2f5c] via-[#123e78] to-[#1d6ff2] px-6 py-14 text-white shadow-[0_50px_100px_-50px_rgb(10_47_92/0.9)] md:px-14 md:py-20">
+          <span aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-[28rem] rounded-[999px] border-[44px] border-white/[0.07]" />
+          <div className="eb-zoom-texto relative grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-[0.25em] text-[#8ec1ff]">Del artículo a la acción</p>
+              <h2 className="mt-4 text-balance font-display text-[2rem] font-extrabold leading-[1.08] md:text-[3rem]">Leer te prepara. <span className="eb-serif font-normal italic text-[#d6e8ff]">Aplicar te mueve.</span></h2>
+              <p className="mt-5 max-w-xl text-lg text-white/80">Vacantes revisadas, con salario cuando la empresa lo comparte. Aplicar es gratis, y puedes armar tu CV aquí mismo.</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link to="/vacantes" className="fx-btn inline-flex h-12 items-center gap-2 rounded-2xl bg-white px-6 text-sm font-bold text-[#0a2f5c]">Ver vacantes <ArrowRight className="size-4" /></Link>
+                <Link to="/cv" className="inline-flex h-12 items-center gap-2 rounded-2xl px-6 text-sm font-bold text-white ring-1 ring-white/30 hover:bg-white/10">Crear mi CV gratis</Link>
               </div>
             </div>
-          </section>
-
-          {/* Cierre */}
-          <section className="mt-8 grid gap-6 md:grid-cols-2">
-            <div className="rounded-[2rem] border border-border bg-surface p-8">
-              <p className="font-display text-xl font-extrabold text-[#0a2f5c]">¿Ya estás buscando?</p>
-              <p className="mt-2 text-muted-foreground">Vacantes revisadas, con salario cuando la empresa lo comparte. Aplicar es gratis.</p>
-              <Link to="/vacantes" className="btn-aplicar mt-5 inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm">Ver vacantes <ArrowRight className="size-4" /></Link>
-            </div>
-            <div className="rounded-[2rem] border border-border bg-surface p-8">
-              <p className="font-display text-xl font-extrabold text-[#0a2f5c]">Recibe lo nuevo por WhatsApp</p>
-              <p className="mt-2 mb-5 text-muted-foreground">Vacantes y artículos nuevos en el canal de Enlace Laboral.</p>
+            <div className="rounded-[1.75rem] bg-white/10 p-7 ring-1 ring-white/15 backdrop-blur">
+              <p className="font-display text-lg font-extrabold">Recibe lo nuevo sin buscarlo</p>
+              <p className="mb-5 mt-2 text-white/75">Vacantes y artículos nuevos en el canal de Enlace Laboral.</p>
               <CanalWhatsApp variante="boton" />
               <SigueInstagram variante="boton" className="mt-2" />
             </div>
-          </section>
+          </div>
         </div>
-      </main>
-      <Footer />
+        <p className="mx-auto mt-10 flex max-w-6xl items-center justify-center gap-2 text-sm text-muted-foreground"><ArrowDown className="size-4 rotate-180" aria-hidden="true" /><button type="button" onClick={() => scrollTo({ top: 0, behavior: "smooth" })} className="font-semibold hover:text-[#0a2f5c]">Volver arriba</button></p>
+      </section>
+
+      <div className="relative z-[2] bg-background"><Footer /></div>
     </div>
   );
 }
