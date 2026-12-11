@@ -6,7 +6,7 @@ import { areas, provincias } from "@/lib/data";
 
 const campo = "w-full min-w-0 rounded-xl border border-input bg-surface px-3.5 py-3 text-base text-foreground outline-none focus:border-primary";
 
-/** Suscripción a alertas de empleo por correo. Cada mañana llegan las vacantes nuevas que coinciden. */
+/** Suscripción a alertas de empleo por correo. Varias veces por semana llega un resumen con las vacantes nuevas que coinciden (11 dic 2026: reparto por la capacidad gratis de envío). */
 export function AlertaForm({ areaInicial = "", provinciaInicial = "", compacta = false }: { areaInicial?: string; provinciaInicial?: string; compacta?: boolean }) {
   const [email, setEmail] = useState("");
   const [area, setArea] = useState(areaInicial);
@@ -27,7 +27,7 @@ export function AlertaForm({ areaInicial = "", provinciaInicial = "", compacta =
         <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
         <div>
           <p className="font-bold">¡Listo! Te avisaremos por correo.</p>
-          <p className="mt-1 text-sm text-muted-foreground">Cada mañana recibirás las vacantes nuevas de {area || "todas las áreas"} en {provincia || "todo el país"}. Puedes darte de baja desde cualquier correo.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Varias veces por semana te llegará un resumen con las vacantes nuevas de {area || "todas las áreas"} en {provincia || "todo el país"}. Puedes darte de baja desde cualquier correo.</p>
           <button type="button" onClick={() => { setEstado(""); setEmail(""); }} className="mt-2 text-sm font-semibold text-primary underline">Crear otra alerta</button>
         </div>
       </div>
@@ -41,7 +41,7 @@ export function AlertaForm({ areaInicial = "", provinciaInicial = "", compacta =
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-cta text-white shadow-[0_8px_16px_-8px_rgba(29,111,242,.8)]"><BellRing className="size-5" aria-hidden="true" /></span>
           <div>
             <h2 className="text-xl font-extrabold tracking-tight md:text-2xl">Recibe empleos en tu correo</h2>
-            <p className="mt-1 text-muted-foreground">Te avisamos cada mañana cuando salga una vacante para ti. Gratis y sin cuenta.</p>
+            <p className="mt-1 text-muted-foreground">Varias veces por semana te mandamos las vacantes nuevas para ti, en un solo correo. Gratis y sin cuenta.</p>
           </div>
         </div>
       )}

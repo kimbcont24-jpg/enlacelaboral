@@ -349,6 +349,114 @@ async function alertasEnvio(request: Request, url: URL): Promise<Response> {
 }
 
 /**
+ * /api/alertas-cron → alertas de empleo enviadas por el propio sitio, sin Claude ni Zapier (11 dic 2026).
+ * La llama Vercel Cron cada mañana (vercel.json) con «Authorization: Bearer CRON_SECRET».
+ * Reparto gratis (Kim: «no gastaré ni un peso»):
+ *   1) Resend (plan gratis: 100/día y 3,000/mes, compartidos con códigos de acceso y aplicaciones):
+ *      se usa solo lo que sobra, dejando siempre margen para los códigos y las aplicaciones del día.
+ *   2) Brevo (plan gratis: 300/día) si existe BREVO_API_KEY. Hasta BREVO_DIARIO (por defecto 250).
+ *   3) Lo que quede lo toma la tarea de la tarde por Zoho (info@).
+ * La base decide a quién le toca (Estado primero, luego quien lleva más tiempo sin recibir).
+ */
+const RESEND_DIA = 100, RESEND_MES = 3000;
+const RESEND_RESERVA_DIA = 45;   // margen diario para códigos, aplicaciones y avisos (pico real ≈ 40)
+const RESEND_RESERVA_MES = 1000; // margen mensual para lo mismo (promedio real ≈ 25/día)
+const RESEND_ALERTAS_MAX = 55;   // tope de alertas por Resend en una corrida
+
+async function alertasCron(request: Request, url: URL): Promise<Response> {
+  const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  const secreto = process.env["CRON_SECRET"];
+  if (!secreto || request.headers.get("authorization") !== `Bearer ${secreto}`) return json({ error: "no autorizado" }, 401);
+  const clave = process.env["ALERTAS_CLAVE"] ?? "";
+  const resend = process.env["RESEND_API_KEY"], brevo = process.env["BREVO_API_KEY"];
+  if (!clave) return json({ error: "falta ALERTAS_CLAVE" }, 500);
+  const h = { apikey: SB_KEY, authorization: `Bearer ${SB_KEY}`, "content-type": "application/json" };
+  const rpc = async (fn: string, body: unknown) => {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: "POST", headers: h, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error(`${fn}: ${r.status} ${(await r.text()).slice(0, 200)}`);
+    const t = await r.text();
+    return t ? JSON.parse(t) : null;
+  };
+  const espera = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+  const DESDE = "Enlace Laboral RD <info@enlacelaboralrd.com>";
+  const baja = (html: string) => html.match(/https:\/\/enlacelaboralrd\.com\/baja\?t=[0-9a-f]+/i)?.[0];
+  const cabeceras = (html: string): Record<string, string> => {
+    const b = baja(html);
+    return b ? { "List-Unsubscribe": `<${b}>` } : {};
+  };
+  type Grupo = { email: string; alerta_ids: string[]; asunto: string; html: string; total: number };
+  const resumen = { resend: 0, brevo: 0, errores: [] as string[], presupuesto: { resend: 0, brevo: 0 } };
+  const prueba = url.searchParams.get("prueba") === "1"; // solo calcula el presupuesto, no envía
+
+  try {
+    const uso = (await rpc("alertas_canal_uso", { p_clave: clave })) as { resend_hoy: number; resend_mes: number; brevo_hoy: number; codigos_hoy: number; aplicaciones_hoy: number };
+    // Estimado de lo que Resend ya mandó hoy por otras cosas: cada código = 1, cada aplicación ≈ 2 (empresa + aviso).
+    const otrosHoy = uso.codigos_hoy + uso.aplicaciones_hoy * 2;
+    const libreDia = RESEND_DIA - RESEND_RESERVA_DIA - otrosHoy - uso.resend_hoy;
+    const libreMes = RESEND_MES - RESEND_RESERVA_MES - uso.resend_mes;
+    resumen.presupuesto.resend = resend ? Math.max(0, Math.min(RESEND_ALERTAS_MAX, libreDia, libreMes)) : 0;
+    const brevoDia = Number(process.env["BREVO_DIARIO"] ?? 250) || 250;
+    resumen.presupuesto.brevo = brevo ? Math.max(0, Math.min(brevoDia, 290) - uso.brevo_hoy) : 0;
+    if (prueba) return json({ ok: true, prueba: true, uso, ...resumen });
+
+    // 1) Resend: lotes de hasta 15 personas, un solo pedido por lote (API «batch»).
+    let quedan = resumen.presupuesto.resend;
+    while (resend && quedan > 0) {
+      const lote = (await rpc("alertas_envio", { p_clave: clave, p_max: Math.min(15, quedan) })) as Grupo[];
+      if (!lote.length) break;
+      const buenos = lote.filter((g) => g.html.trimEnd().endsWith("</html>"));
+      if (buenos.length) {
+        const r = await fetch("https://api.resend.com/emails/batch", {
+          method: "POST",
+          headers: { authorization: `Bearer ${resend}`, "content-type": "application/json" },
+          body: JSON.stringify(buenos.map((g) => ({ from: DESDE, to: [g.email], subject: g.asunto, html: g.html, reply_to: "info@enlacelaboralrd.com", headers: cabeceras(g.html) }))),
+        });
+        if (!r.ok) { resumen.errores.push(`resend ${r.status}: ${(await r.text()).slice(0, 200)}`); break; }
+      }
+      // Se marcan también los de HTML cortado (raro) para que no traben la fila.
+      await rpc("alertas_envio_marcar", { p_clave: clave, p_ids: lote.flatMap((g) => g.alerta_ids) });
+      await rpc("alertas_canal_registrar", { p_clave: clave, p_canal: "resend", p_n: buenos.length });
+      resumen.resend += buenos.length;
+      quedan -= lote.length;
+      if (lote.length < Math.min(15, quedan + lote.length)) break; // no había más
+      await espera(700); // Resend gratis: máx. 2 pedidos por segundo
+    }
+
+    // 2) Brevo (si Kim lo conectó): un pedido por lote de 15 («messageVersions»: cada persona con su correo).
+    quedan = resumen.presupuesto.brevo;
+    while (brevo && quedan > 0) {
+      const pedir = Math.min(15, quedan);
+      const lote = (await rpc("alertas_envio", { p_clave: clave, p_max: pedir })) as Grupo[];
+      if (!lote.length) break;
+      const buenos = lote.filter((g) => g.html.trimEnd().endsWith("</html>"));
+      if (buenos.length) {
+        const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+          method: "POST",
+          headers: { "api-key": brevo, "content-type": "application/json", accept: "application/json" },
+          body: JSON.stringify({
+            sender: { name: "Enlace Laboral RD", email: "info@enlacelaboralrd.com" },
+            replyTo: { email: "info@enlacelaboralrd.com" },
+            subject: buenos[0]!.asunto, htmlContent: buenos[0]!.html,
+            messageVersions: buenos.map((g) => ({ to: [{ email: g.email }], subject: g.asunto, htmlContent: g.html, headers: cabeceras(g.html) })),
+          }),
+        });
+        if (!r.ok) { resumen.errores.push(`brevo ${r.status}: ${(await r.text()).slice(0, 200)}`); break; }
+      }
+      await rpc("alertas_envio_marcar", { p_clave: clave, p_ids: lote.flatMap((g) => g.alerta_ids) });
+      if (buenos.length) await rpc("alertas_canal_registrar", { p_clave: clave, p_canal: "brevo", p_n: buenos.length });
+      resumen.brevo += buenos.length;
+      quedan -= lote.length;
+      if (lote.length < pedir) break;
+      await espera(400);
+    }
+  } catch (e) {
+    resumen.errores.push(String(e).slice(0, 300));
+  }
+  console.log("alertas-cron", JSON.stringify(resumen));
+  return json({ ok: resumen.errores.length === 0, ...resumen });
+}
+
+/**
  * /api/aplicaciones-reenvio → «Nueva aplicación» a la empresa (28 nov 2026). Para vacantes que cargó Enlace (la empresa
  * no tiene panel): la aplicación hecha «aquí mismo» se le envía al correo de la vacante desde info@ (Zoho, tarea programada).
  * GET ?clave=…&n=1 → aplicaciones listas (una por correo, con asunto, HTML y responder_a). La clave la valida la base.
@@ -813,6 +921,7 @@ export default {
     if (url.pathname === "/api/telegram") return telegram();
     if (url.pathname === "/api/gracias-empresas" || url.pathname === "/api/gracias-empresas/ejemplo") return graciasEmpresas(request, url);
     if (url.pathname === "/api/alertas-envio") return alertasEnvio(request, url);
+    if (url.pathname === "/api/alertas-cron") return alertasCron(request, url);
     if (url.pathname === "/api/aplicaciones-reenvio" || url.pathname === "/api/aplicaciones-reenvio/ejemplo") return aplicacionesReenvio(request, url);
     if (url.pathname === "/api/avisos-candidato" || url.pathname === "/api/avisos-candidato/ejemplo") return avisosCandidato(request, url);
     if (url.pathname === "/api/public/enviar-codigo" && (request.method === "POST" || request.method === "OPTIONS")) return enviarCodigo(request);

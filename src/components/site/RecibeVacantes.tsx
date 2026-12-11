@@ -45,7 +45,7 @@ export function RecibeVacantes({ n = 7 }: { n?: number }) {
             </div>
           ) : (
             <>
-              <p className="mb-3 text-sm text-muted-foreground">Cada mañana, solo las vacantes de tu área y tu provincia.</p>
+              <p className="mb-3 text-sm text-muted-foreground">Varias veces por semana, solo las vacantes de tu área y tu provincia.</p>
               <AlertaForm compacta />
             </>
           )}

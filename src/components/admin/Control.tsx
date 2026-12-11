@@ -20,7 +20,7 @@ const AUTOMATIZACIONES: Auto[] = [
   { clave: "ctl_hojas", nombre: "Hojas de Google", cuando: "Todos los días, 6:30 a. m.", que: "Actualiza, agrega y cierra vacantes según las hojas conectadas.", ultima: "hojas", n8n: "8hpXDNFr979z33es" },
   { clave: "ctl_redes", nombre: "Compartir en Telegram", cuando: "Cada 15 min", que: "Publica solo las vacantes cuya empresa autorizó compartirlas. Falta conectar el canal.", ultima: "redes", n8n: "leER6yTad6KZqdFG" },
   { nombre: "Correo → borradores", cuando: "Cada hora", que: "Convierte los correos recibidos en borradores para revisar.", ultima: "correo" },
-  { nombre: "Alertas a suscriptores", cuando: "Todos los días, 8 a. m.", que: "Envía las vacantes nuevas a quienes crearon una alerta.", ultima: "alertas" },
+  { nombre: "Alertas a suscriptores", cuando: "Todos los días: 8:52 a. m. (el sitio, por Resend/Brevo) y 3:47 p. m. (Zoho)", que: "Envía las vacantes nuevas a quienes crearon una alerta: Estado el mismo día; los demás, un resumen cada 2 o 3 días.", ultima: "alertas" },
   { nombre: "Piezas diarias (Instagram y WhatsApp)", cuando: "Todos los días, 7:30 a. m.", que: "Te manda las imágenes y textos de las vacantes nuevas. Solo llega si hubo nuevas.", ultima: null, n8n: "QhRsBPKHTFPyz5sx" },
 ];
 
