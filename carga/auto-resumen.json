@@ -1,6 +1,6 @@
 {
-  "fecha": "2026-12-11T03:31:57.405Z",
-  "total": 580,
+  "fecha": "2026-12-11T03:40:21.062Z",
+  "total": 583,
   "revisadas": 122,
   "sin_contacto": 122,
   "regla": "todas; las que traen correo o WhatsApp se aplican desde Enlace Laboral",
@@ -10,8 +10,8 @@
     "alorica": 11,
     "marriott": 51,
     "citi": 1,
-    "medtronic": "error: Error: 429 https://medtronic.wd1.myworkdayjobs.com/wday/cxs/medtronic/MedtronicCareers/jobs",
-    "baxter": 2,
-    "eaton": "error: Error: 429 https://eaton.eightfold.ai/api/pcsx/search?domain=eaton.com&query=&location=Dominican%20Republic&start=0&sort"
+    "medtronic": 2,
+    "baxter": "error: Error: 403 https://jobs.baxter.com/en/location/provincia-de-san-cristobal-dominican-republic-jobs/152-33592/3508796-3493",
+    "eaton": 57
   }
 }
