@@ -1050,6 +1050,7 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 @media (prefers-reduced-motion: reduce) {
   .dir-latido, .dir-subraya path, .dir-ejemplo, .dir-busca, .dir-tarjeta:hover::after { animation: none !important; }
   .dir-tarjeta:hover, .dir-tarjeta:focus-within { transform: none; }
+}
 
 /* ── Blog «Entre líneas» · versión majestuosa (dic 2026) ──
    Un efecto distinto por sección: portada que se escribe sola, destacado que se monta encima,
