@@ -3,6 +3,7 @@
 @import "tw-animate-css";
 @import "@fontsource/instrument-serif/latin-400.css";
 @import "@fontsource/instrument-serif/latin-400-italic.css";
+@import "@fontsource/caveat/latin-600.css";
 
 @theme inline {
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
@@ -957,7 +958,11 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
    Un efecto distinto por sección: portada que se escribe sola, destacado que se monta encima,
    manifiesto que se enciende, cinta de temas, tarjetas que se voltean, autora que entra por los lados y cierre que se abre. */
 .eb-serif { font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -.01em; }
-.eb-papel { background-color: #f6f4ef; }
+.eb-papel { background-color: #faf9ff; background-image: linear-gradient(rgb(157 80 250 / .07) 1px, transparent 1px); background-size: 100% 2.25rem; }
+.eb-mano { font-family: "Caveat", "Comic Sans MS", cursive; font-weight: 600; letter-spacing: 0; }
+.eb-cosmos { background: radial-gradient(60rem 40rem at 85% 10%, rgb(157 80 250 / .38), transparent 60%), radial-gradient(50rem 36rem at 5% 95%, rgb(34 199 219 / .2), transparent 60%), linear-gradient(160deg, #0b082c, #0d0520 55%, #2e0650); }
+.eb-sticker { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; padding: .4rem .8rem; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; box-shadow: 0 8px 18px -10px rgb(30 10 60 / .6); outline: 2px solid #fff; rotate: var(--r, -3deg); transition: rotate .3s; }
+.eb-sticker:hover { rotate: 0deg; }
 
 /* Portada: letras que suben desde una ranura */
 @keyframes eb-letra { from { transform: translateY(105%) rotate(6deg); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -970,7 +975,7 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 .eb-trazo path:nth-child(2) { animation-delay: 1.35s; }
 /* renglones de libreta que se dibujan */
 @keyframes eb-renglon { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.eb-renglon { position: absolute; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgb(142 193 255 / .16) 12%, rgb(142 193 255 / .16) 88%, transparent); transform-origin: left; animation: eb-renglon 1.6s cubic-bezier(.19,1,.22,1) both; }
+.eb-renglon { position: absolute; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgb(204 156 255 / .14) 12%, rgb(204 156 255 / .14) 88%, transparent); transform-origin: left; animation: eb-renglon 1.6s cubic-bezier(.19,1,.22,1) both; }
 @keyframes eb-sube { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
 .eb-sube { animation: eb-sube 1s cubic-bezier(.19,1,.22,1) both; }
 @keyframes eb-deriva { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(-6%,8%) scale(1.12); } 66% { transform: translate(5%,-4%) scale(.95); } }
@@ -980,8 +985,8 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 
 /* Portada pegada: el destacado se monta encima (una sola vez en la página) */
 .eb-hero { transform-origin: 50% 100%; will-change: transform; }
-.eb-hero::after { content: ""; position: absolute; inset: 0; z-index: 30; pointer-events: none; background: #020814; opacity: calc(var(--eb-tapa, 0) * .55); }
-.eb-monta { border-radius: 44px 44px 0 0; margin-top: -44px; box-shadow: 0 -30px 60px -30px rgb(2 8 20 / .55); }
+.eb-hero::after { content: ""; position: absolute; inset: 0; z-index: 30; pointer-events: none; background: #0d0520; opacity: calc(var(--eb-tapa, 0) * .55); }
+.eb-monta { border-radius: 44px 44px 0 0; margin-top: -44px; box-shadow: 0 -30px 60px -30px rgb(13 5 32 / .55); }
 
 /* Aparecer al bajar (solo cuando el script ya marcó la página) */
 .eb-anim [data-eb] { opacity: 0; transform: translateY(40px); transition: opacity 1s cubic-bezier(.2,.7,.2,1), transform 1s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
@@ -997,11 +1002,11 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 
 /* Manifiesto: palabras que se encienden con el scroll */
 .eb-palabras > span { opacity: clamp(.14, calc(var(--p, 1) * (var(--n) + 4) - var(--i)), 1); transition: opacity .15s linear; }
-.eb-palabras > span.eb-clave { color: #8ec1ff; }
+.eb-palabras > span.eb-clave { color: #cc9cff; }
 /* Pilares: cortina que se levanta */
 .eb-cortina { position: relative; overflow: hidden; }
 .eb-anim .eb-cortina[data-eb] { opacity: 1; transform: none; }
-.eb-anim .eb-cortina[data-eb]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #1d6ff2, #0a2f5c); transform-origin: 50% 0; transition: transform 1s cubic-bezier(.7,0,.2,1) calc(var(--d, 0ms) * 1.5); }
+.eb-anim .eb-cortina[data-eb]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #8a35e0, #1b0b33); transform-origin: 50% 0; transition: transform 1s cubic-bezier(.7,0,.2,1) calc(var(--d, 0ms) * 1.5); }
 .eb-anim .eb-cortina[data-eb].is-in::after { transform: scaleY(0); }
 
 /* Cinta de temas */
@@ -1009,7 +1014,7 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 .eb-cinta { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 .eb-cinta > ul { display: flex; width: max-content; animation: eb-cinta 48s linear infinite; }
 .eb-cinta:hover > ul { animation-play-state: paused; }
-.eb-hueco { -webkit-text-stroke: 1.5px #0a2f5c; color: transparent; }
+.eb-hueco { -webkit-text-stroke: 1.5px #1b0b33; color: transparent; }
 
 /* Tarjetas: volteo al entrar + inclinación con brillo */
 @keyframes eb-volteo { from { opacity: 0; transform: perspective(1000px) rotateX(-50deg) translateY(50px); } to { opacity: 1; transform: none; } }
@@ -1017,14 +1022,14 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 .eb-anim .eb-rejilla > * { opacity: 0; }
 .eb-anim .eb-rejilla.is-in > * { animation: eb-volteo .9s cubic-bezier(.2,.75,.2,1) both; animation-delay: calc(var(--k, 0) * 90ms); }
 .eb-inclina { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px)); transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease; }
-.eb-inclina:hover { --ty: -6px; box-shadow: 0 34px 70px -34px rgb(10 47 92 / .6); transition-duration: .12s, .35s; }
-.eb-inclina::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), rgb(29 111 242 / .14), transparent 45%); transition: opacity .3s; }
+.eb-inclina:hover { --ty: -6px; box-shadow: 0 34px 70px -34px rgb(46 6 80 / .6); transition-duration: .12s, .35s; }
+.eb-inclina::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), rgb(138 53 224 / .14), transparent 45%); transition: opacity .3s; }
 .eb-inclina:hover::after { opacity: 1; }
 
 /* Autora: aro de luz que gira alrededor de la foto */
 @property --eb-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes eb-giro { to { --eb-a: 360deg; } }
-.eb-aro { background: conic-gradient(from var(--eb-a), #8ec1ff, #1d6ff2 30%, #6d28d9 55%, #1d6ff2 75%, #8ec1ff); animation: eb-giro 6s linear infinite; }
+.eb-aro { background: conic-gradient(from var(--eb-a), #cc9cff, #8a35e0 30%, #6d28d9 55%, #8a35e0 75%, #cc9cff); animation: eb-giro 6s linear infinite; }
 
 /* Cierre que se abre */
 .eb-zoom { transform: scale(calc(.82 + var(--p, 1) * .18)); border-radius: calc(110px - var(--p, 1) * 78px); }

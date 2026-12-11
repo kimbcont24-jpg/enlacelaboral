@@ -29,11 +29,11 @@ export function fotoDe(autor?: string | null): string | null {
 export type Categoria = "reclutamiento" | "mente" | "carrera" | "derechos" | "empresas" | "ia";
 
 export const CATEGORIAS: { id: Categoria; t: string; d: string; color: string }[] = [
-  { id: "reclutamiento", t: "Reclutamiento por dentro", d: "Lo que pasa del otro lado del proceso", color: "#1d6ff2" },
-  { id: "mente", t: "Mente y empleo", d: "Ansiedad, rechazo, motivación y decisiones", color: "#6d28d9" },
+  { id: "reclutamiento", t: "Reclutamiento por dentro", d: "Lo que pasa del otro lado del proceso", color: "#8a35e0" },
+  { id: "mente", t: "Mente y empleo", d: "Ansiedad, rechazo, motivación y decisiones", color: "#c026d3" },
   { id: "carrera", t: "Tu carrera", d: "Crecer, cambiar y negociar", color: "#0e7490" },
   { id: "derechos", t: "Derechos y dinero", d: "Código de Trabajo, salario y prestaciones", color: "#0f7a43" },
-  { id: "empresas", t: "Para empresas", d: "Contratar mejor y retener talento", color: "#0a2f5c" },
+  { id: "empresas", t: "Para empresas", d: "Contratar mejor y retener talento", color: "#2e0650" },
   { id: "ia", t: "IA y trabajo", d: "Tecnología útil, con criterio humano", color: "#be185d" },
 ];
 
