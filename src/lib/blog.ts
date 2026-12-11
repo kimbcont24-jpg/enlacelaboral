@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 export const BLOG = {
   nombre: "Entre líneas",
   lema: "El blog de Enlace Laboral",
-  descripcion: "Lo que pasa detrás de una vacante, contado desde Gestión Humana: reclutamiento por dentro, mente y empleo, derechos laborales en RD y cómo la tecnología está cambiando la forma de contratar.",
+  descripcion: "Artículos para buscar empleo en República Dominicana: reclutamiento, entrevistas, salario, derechos laborales e IA en el trabajo. Escribe Kimberly Contreras, psicóloga organizacional.",
 };
 
 /** Perfiles de autoras/es del blog. El botón de LinkedIn solo sale en artículos firmados por estas personas. */
@@ -29,12 +29,12 @@ export function fotoDe(autor?: string | null): string | null {
 export type Categoria = "reclutamiento" | "mente" | "carrera" | "derechos" | "empresas" | "ia";
 
 export const CATEGORIAS: { id: Categoria; t: string; d: string; color: string }[] = [
-  { id: "reclutamiento", t: "Reclutamiento por dentro", d: "Lo que pasa del otro lado del proceso", color: "#8a35e0" },
+  { id: "reclutamiento", t: "Reclutamiento por dentro", d: "Cómo se selecciona al personal", color: "#8a35e0" },
   { id: "mente", t: "Mente y empleo", d: "Ansiedad, rechazo, motivación y decisiones", color: "#c026d3" },
   { id: "carrera", t: "Tu carrera", d: "Crecer, cambiar y negociar", color: "#0e7490" },
   { id: "derechos", t: "Derechos y dinero", d: "Código de Trabajo, salario y prestaciones", color: "#0f7a43" },
   { id: "empresas", t: "Para empresas", d: "Contratar mejor y retener talento", color: "#2e0650" },
-  { id: "ia", t: "IA y trabajo", d: "Tecnología útil, con criterio humano", color: "#be185d" },
+  { id: "ia", t: "IA y trabajo", d: "Cómo se usa la IA en el empleo", color: "#be185d" },
 ];
 
 export const categoria = (id: string) => CATEGORIAS.find((c) => c.id === id) ?? CATEGORIAS[0]!;

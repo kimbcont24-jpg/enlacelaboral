@@ -172,7 +172,7 @@ function Lector() {
       {/* Siguiente paso */}
       <section className="px-4 sm:px-6">
         <div className="mx-auto grid max-w-6xl gap-4 overflow-hidden rounded-[2rem] bg-[#0a2f5c] p-8 text-white md:grid-cols-[1fr_auto_auto] md:items-center md:p-10">
-          <div><p className="font-display text-2xl font-extrabold">Del artículo a la acción</p><p className="mt-1 text-white/75">Vacantes revisadas en todo el país y un CV gratis que puedes armar en minutos.</p></div>
+          <div><p className="font-display text-2xl font-extrabold">¿Estás buscando empleo?</p><p className="mt-1 text-white/75">Mira las vacantes publicadas y crea tu CV gratis.</p></div>
           <Link to="/vacantes" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white px-5 font-bold text-[#0a2f5c] hover:bg-[#e8eef6]">Ver vacantes <ArrowRight className="size-4" /></Link>
           <Link to="/cv" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 font-bold ring-1 ring-white/30 hover:bg-white/10"><FileText className="size-4" /> Armar mi CV</Link>
         </div>

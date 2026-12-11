@@ -32,12 +32,12 @@ const sinTildes = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLo
 const dosCifras = (n: number) => String(n).padStart(2, "0");
 
 /* Manifiesto: cada palabra se enciende al bajar. Las marcadas con * salen en celeste. */
-const MANIFIESTO = "Buscar empleo no debería sentirse como *adivinar. Detrás de cada vacante hay un proceso con reglas que casi nadie explica. Aquí te lo cuento *desde *adentro: con *psicología, con *datos y sin promesas vacías.";
+const MANIFIESTO = "Aquí explico cómo funciona un proceso de selección en República Dominicana. Qué se revisa en tu *CV, qué se evalúa en la *entrevista, cuánto se paga en cada puesto y cuáles son tus *derechos según el Código de Trabajo.";
 
 const PILARES = [
-  { Icono: BookOpen, t: "Desde adentro", d: "Diez años del otro lado de la mesa, leyendo CV, entrevistando y decidiendo. Te cuento lo que pasa cuando tú no estás en la sala." },
-  { Icono: Brain, t: "Con mirada psicológica", d: "La espera, el rechazo y la ansiedad también son parte de la búsqueda. Entenderlos te ayuda a seguir con la cabeza clara." },
-  { Icono: FileText, t: "Con fuentes", d: "Cada dato lleva su investigación citada. Nada de estadísticas inventadas ni frases motivacionales vacías." },
+  { Icono: BookOpen, t: "Reclutamiento", d: "Cómo se revisa un CV, a quién se llama a entrevista y qué pasa después." },
+  { Icono: Brain, t: "Psicología", d: "La espera, el rechazo y la ansiedad de buscar empleo, explicados desde la psicología." },
+  { Icono: FileText, t: "Datos con fuente", d: "Cada dato lleva la investigación de donde sale, citada al final del artículo." },
 ];
 
 /* ─────────────── Efectos (sin librerías) ─────────────── */
@@ -219,13 +219,13 @@ function BlogInicio() {
           <p className="eb-sube flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-white/75" style={{ animationDelay: ".05s" }}>
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 font-semibold text-white ring-1 ring-white/15"><Feather className="size-4 text-[#cc9cff]" aria-hidden="true" /> {BLOG.lema}</span>
             <span className="hidden h-px w-10 bg-white/30 sm:block" aria-hidden="true" />
-            <span>Escribe <strong className="font-semibold text-white">{AUTORA}</strong>, especialista en empleabilidad</span>
+            <span>Escribe <strong className="font-semibold text-white">{AUTORA}</strong></span>
           </p>
 
           <h1 aria-label={BLOG.nombre} className="mt-8 leading-[0.86] tracking-[-0.04em] md:mt-10">
             <span className="block font-display text-[clamp(3.6rem,13vw,11.5rem)] font-extrabold"><Letras texto="Entre" /></span>
             <span className="relative mt-1 block pl-[8vw] md:pl-[14vw]">
-              <span aria-hidden="true" className="eb-mano eb-sube absolute -top-2 right-0 hidden rotate-[-6deg] text-[2rem] leading-none text-[#e4f35b] lg:block" style={{ animationDelay: "1.6s" }}>escrito desde<br />Gestión Humana ✦</span>
+              <span aria-hidden="true" className="eb-mano eb-sube absolute -top-2 right-0 hidden rotate-[-6deg] text-[2rem] leading-none text-[#e4f35b] lg:block" style={{ animationDelay: "1.6s" }}>notas de Kim ✦</span>
               <span className="eb-serif text-[clamp(4.4rem,16vw,14.5rem)] italic"><Letras texto="líneas" desde={5} degrade /></span>
               <svg aria-hidden="true" viewBox="0 0 600 60" fill="none" className="eb-trazo absolute -bottom-2 left-[8vw] w-[min(78vw,640px)] md:left-[14vw]">
                 <path pathLength={1} d="M6 34 C 120 14, 260 12, 420 24 S 570 40, 594 22" stroke="#8a35e0" strokeWidth="9" strokeLinecap="round" />
@@ -236,7 +236,7 @@ function BlogInicio() {
 
           <div className="mt-12 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-end">
             <div className="eb-sube" style={{ animationDelay: "1.1s" }}>
-              <p className="eb-serif max-w-2xl text-[1.65rem] italic leading-[1.25] text-white/90 md:text-[2.1rem]">Lo que nadie te explica de buscar empleo en República Dominicana, contado por quien está del otro lado de la mesa.</p>
+              <p className="eb-serif max-w-2xl text-[1.65rem] italic leading-[1.25] text-white/90 md:text-[2.1rem]">Consejos para buscar empleo en República Dominicana: CV, entrevistas, salario y derechos laborales. Los escribo desde mi trabajo en reclutamiento.</p>
               <label className="mt-8 flex max-w-xl items-center gap-3 rounded-2xl bg-white/95 px-4 py-3.5 text-[#1b0b33] shadow-[0_24px_60px_-20px_rgb(0_0_0/0.7)] ring-4 ring-white/10">
                 <Search className="size-5 shrink-0 text-[#6b6280]" aria-hidden="true" />
                 <span className="sr-only">Buscar en el blog</span>
@@ -245,10 +245,9 @@ function BlogInicio() {
               </label>
             </div>
 
-            <dl className="eb-sube grid grid-cols-3 divide-x divide-white/15 rounded-3xl bg-white/[0.06] py-5 ring-1 ring-white/10 backdrop-blur-sm" style={{ animationDelay: "1.3s" }}>
+            <dl className="eb-sube grid grid-cols-2 divide-x divide-white/15 rounded-3xl bg-white/[0.06] py-5 ring-1 ring-white/10 backdrop-blur-sm" style={{ animationDelay: "1.3s" }}>
               {[
-                { n: 10, t: "años en Gestión Humana" },
-                { n: articulos.length, t: articulos.length === 1 ? "artículo publicado" : "artículos publicados" },
+                                { n: articulos.length, t: articulos.length === 1 ? "artículo publicado" : "artículos publicados" },
                 { n: temasConArticulos || CATEGORIAS.length, t: temasConArticulos ? "temas abiertos" : "temas" },
               ].map((d) => (
                 <div key={d.t} className="px-3 text-center md:px-5">
@@ -261,7 +260,7 @@ function BlogInicio() {
         </div>
 
         <button type="button" onClick={irALista} className="absolute bottom-14 left-1/2 hidden xl:bottom-10 -translate-x-1/2 flex-col items-center gap-2 text-[11px] font-bold uppercase tracking-[0.25em] text-white/55 hover:text-white md:flex">
-          Baja y lee
+          Ver artículos
           <span className="relative h-10 w-px overflow-hidden bg-white/15"><span className="eb-pista absolute inset-0 bg-[#cc9cff]" /></span>
         </button>
       </header>
@@ -278,7 +277,7 @@ function BlogInicio() {
                 </Link>
               </div>
               <div data-eb="der">
-                <p className="eb-mano text-[2rem] leading-none text-[#8a35e0]">El artículo de portada ↓</p>
+                <p className="eb-mano text-[2rem] leading-none text-[#8a35e0]">Recomendado ↓</p>
                 <div className="mt-6 flex flex-wrap items-center gap-2.5">
                   <Etiqueta cat={portada.categoria} />
                   {portada.publicado_at && Date.now() - new Date(portada.publicado_at).getTime() < 15 * 864e5 && <span className="eb-sticker bg-[#e4f35b] text-[#1b0b33]" style={{ "--r": "-6deg" } as React.CSSProperties}>Nueva</span>}
@@ -299,7 +298,7 @@ function BlogInicio() {
           ) : (
             <div data-eb className="text-center">
               <p className="text-xs font-extrabold uppercase tracking-[0.25em] text-[#8a35e0]">Buscando en {BLOG.nombre}</p>
-              <p className="eb-serif mt-3 text-[2rem] italic text-[#1b0b33]">Tus resultados están justo abajo.</p>
+              <p className="eb-serif mt-3 text-[2rem] italic text-[#1b0b33]">Los resultados están abajo.</p>
             </div>
           )}
         </div>
@@ -309,7 +308,7 @@ function BlogInicio() {
       <section className="relative z-[2] overflow-hidden eb-cosmos px-4 py-24 text-white sm:px-6 md:py-36">
         <span aria-hidden="true" className="pointer-events-none absolute -left-20 top-10 size-[30rem] rounded-full bg-[#8a35e0]/30 blur-[140px]" />
         <div className="relative mx-auto max-w-6xl">
-          <p className="flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.25em] text-[#cc9cff]"><Sparkles className="size-4" aria-hidden="true" />Por qué existe este blog</p>
+          <p className="flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.25em] text-[#cc9cff]"><Sparkles className="size-4" aria-hidden="true" />Para qué es este blog</p>
           <h2 data-scrub="pasos" aria-label={MANIFIESTO.replaceAll("*", "")} className="eb-palabras eb-serif mt-8 text-[2.3rem] leading-[1.15] md:text-[4.2rem] md:leading-[1.08]" style={{ "--n": palabras.length } as React.CSSProperties}>
             {palabras.map((w, i) => (
               <span key={i} aria-hidden="true" className={w.startsWith("*") ? "eb-clave italic" : undefined} style={{ "--i": i } as React.CSSProperties}>{w.replace("*", "")}{" "}</span>
@@ -372,7 +371,7 @@ function BlogInicio() {
                 <div>
                   <p className="text-xs font-extrabold uppercase tracking-[0.25em] text-[#8a35e0]">{filtrando ? "Resultados" : "Lo más reciente"}</p>
                   <h2 className="mt-2 font-display text-[2rem] font-extrabold tracking-tight text-[#1b0b33] md:text-[2.8rem]">
-                    {tema !== "todos" ? categoria(tema).t : q.trim() ? `«${q.trim()}»` : <>Para leer <span className="eb-serif font-normal italic text-[#8a35e0]">con calma</span></>}
+                    {tema !== "todos" ? categoria(tema).t : q.trim() ? `«${q.trim()}»` : "Artículos"}
                   </h2>
                   {tema !== "todos" && <p className="mt-1 text-muted-foreground">{categoria(tema).d}</p>}
                 </div>
@@ -396,53 +395,25 @@ function BlogInicio() {
       </div>
 
       {/* 6 · QUIÉN ESCRIBE: la autora entra por los lados, con un aro de luz */}
-      <section aria-labelledby="quien" className="relative z-[2] overflow-hidden bg-gradient-to-br from-[#2e0650] via-[#1b0b33] to-[#0d0520] px-4 py-24 text-white sm:px-6 md:py-32">
-        <span aria-hidden="true" className="eb-serif pointer-events-none absolute -bottom-40 -left-10 select-none text-[26rem] italic leading-none text-white/[0.03]">K</span>
-        <span aria-hidden="true" className="pointer-events-none absolute right-0 top-0 size-[34rem] rounded-full bg-[#6d28d9]/20 blur-[140px]" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <div data-eb="izq" className="flex flex-col items-center text-center lg:items-start lg:text-left">
-            <span className="eb-aro relative rounded-full p-[4px] shadow-[0_30px_80px_-20px_rgb(138_53_224/0.6)]">
-              {foto
-                ? <img src={foto} alt={AUTORA} width={320} height={320} loading="lazy" className="size-44 rounded-full object-cover ring-[6px] ring-[#0d0520] md:size-52" />
-                : <span className="grid size-44 place-items-center rounded-full bg-[#1b0b33] font-display text-4xl font-extrabold ring-[6px] ring-[#0d0520]">KC</span>}
-              <span aria-hidden="true" className="absolute bottom-3 right-3 grid size-10 place-items-center rounded-full bg-[#0a66c2] ring-4 ring-[#0d0520]"><Linkedin className="size-4" /></span>
-            </span>
-            <p className="eb-serif mt-8 text-[2.6rem] italic leading-none text-white md:text-[3.2rem]">{AUTORA}</p>
-            <p className="mt-3 text-sm font-bold uppercase tracking-[0.2em] text-[#cc9cff]">Especialista en empleabilidad</p>
-            <div className="mt-6 flex flex-wrap justify-center gap-2.5 lg:justify-start">
-              <span className="eb-sticker bg-[#ff9fd6] text-[#1b0b33]" style={{ "--r": "-4deg" } as React.CSSProperties}>Psicología org.</span>
-              <span className="eb-sticker bg-white text-[#1b0b33]" style={{ "--r": "3deg" } as React.CSSProperties}>Santo Domingo</span>
-              <span className="eb-sticker bg-[#e4f35b] text-[#1b0b33]" style={{ "--r": "-2deg" } as React.CSSProperties}>People Analytics</span>
-            </div>
-          </div>
-
-          <div data-eb="der">
-            <p id="quien" className="flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.25em] text-[#cc9cff]"><span className="h-px w-10 bg-[#cc9cff]" aria-hidden="true" />Quién escribe</p>
-            <h2 className="mt-5 text-balance font-display text-[1.9rem] font-extrabold leading-[1.1] tracking-tight md:text-[2.7rem]">Psicóloga organizacional. Diez años decidiendo quién pasa a la siguiente etapa.</h2>
-            <p className="mt-6 text-lg leading-relaxed text-white/75">Escribo sobre lo que veo todos los días del otro lado del proceso: cómo se lee un CV en segundos, qué se busca en una entrevista, por qué a veces nadie responde. También sobre cómo los datos y la IA pueden ayudar sin quitarle el lugar al criterio humano.</p>
-            <ul className="mt-8 grid gap-3">
-              {[
-                "Diez años en Gestión Humana, en distintos sectores y empresas del país",
-                "Reclutamiento y selección, de puestos operativos a gerenciales",
-                "Maestría en Dirección de Personas y People Analytics con IA (en curso)",
-              ].map((t, i) => (
-                <li key={t} className="flex items-start gap-4 rounded-2xl bg-white/[0.05] px-5 py-4 ring-1 ring-white/10">
-                  <span className="eb-serif text-[1.6rem] italic leading-none text-[#cc9cff]">{dosCifras(i + 1)}</span>
-                  <span className="pt-0.5 text-white/85">{t}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-9 flex flex-wrap gap-3">
+      <section aria-labelledby="quien" className="eb-papel relative z-[2] px-4 py-16 sm:px-6 md:py-20">
+        <div data-eb className="mx-auto flex max-w-3xl flex-col items-center gap-6 rounded-[2rem] bg-white p-8 text-center ring-1 ring-[#1b0b33]/10 sm:flex-row sm:text-left md:p-10">
+          {foto
+            ? <img src={foto} alt={AUTORA} width={112} height={112} loading="lazy" className="size-24 shrink-0 rounded-full object-cover ring-4 ring-[#e9deff]" />
+            : <span className="grid size-24 shrink-0 place-items-center rounded-full bg-[#1b0b33] font-display text-2xl font-extrabold text-white">KC</span>}
+          <div>
+            <p id="quien" className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#8a35e0]">Quién escribe</p>
+            <p className="mt-2 font-display text-2xl font-extrabold text-[#1b0b33]">{AUTORA}</p>
+            <p className="mt-2 text-muted-foreground">Psicóloga organizacional. Trabajo en reclutamiento y selección y aquí comparto lo que aprendo.</p>
+            <div className="mt-5 flex flex-wrap justify-center gap-3 sm:justify-start">
               {linkedin && (
-                <a href={linkedin} target="_blank" rel="noopener noreferrer me" className="fx-btn inline-flex h-12 items-center gap-2 rounded-2xl bg-white px-6 text-sm font-bold text-[#1b0b33] hover:bg-[#f3ecff]">
-                  <Linkedin className="size-4 text-[#0a66c2]" /> Sígueme en LinkedIn
+                <a href={linkedin} target="_blank" rel="noopener noreferrer me" className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#1b0b33] px-5 text-sm font-bold text-white hover:bg-[#2e0650]">
+                  <Linkedin className="size-4" /> Sígueme en LinkedIn
                 </a>
               )}
-              <a href="mailto:info@enlacelaboralrd.com?subject=Pregunta%20para%20Entre%20l%C3%ADneas" className="inline-flex h-12 items-center gap-2 rounded-2xl px-6 text-sm font-bold text-white ring-1 ring-white/25 hover:bg-white/10">
-                <Mail className="size-4" /> Propón un tema
+              <a href="mailto:info@enlacelaboralrd.com?subject=Pregunta%20para%20Entre%20l%C3%ADneas" className="inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-bold text-[#1b0b33] ring-1 ring-[#1b0b33]/20 hover:bg-[#f3ecff]">
+                <Mail className="size-4" /> Envía tu pregunta
               </a>
             </div>
-            <p className="mt-3 text-sm text-white/55">Tu pregunta sobre la búsqueda de empleo puede ser el próximo artículo.</p>
           </div>
         </div>
       </section>
@@ -453,17 +424,17 @@ function BlogInicio() {
           <span aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-[28rem] rounded-[999px] border-[44px] border-white/[0.07]" />
           <div className="eb-zoom-texto relative grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-center">
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-[0.25em] text-[#cc9cff]">Del artículo a la acción</p>
-              <h2 className="mt-4 text-balance font-display text-[2rem] font-extrabold leading-[1.08] md:text-[3rem]">Leer te prepara. <span className="eb-serif font-normal italic text-[#e9deff]">Aplicar te mueve.</span></h2>
-              <p className="mt-5 max-w-xl text-lg text-white/80">Vacantes revisadas, con salario cuando la empresa lo comparte. Aplicar es gratis, y puedes armar tu CV aquí mismo.</p>
+              <p className="text-xs font-extrabold uppercase tracking-[0.25em] text-[#cc9cff]">Vacantes</p>
+              <h2 className="mt-4 text-balance font-display text-[2rem] font-extrabold leading-[1.08] md:text-[3rem]">¿Estás buscando empleo?</h2>
+              <p className="mt-5 max-w-xl text-lg text-white/80">Mira las vacantes publicadas en Enlace Laboral. Aplicar es gratis y puedes crear tu CV aquí.</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link to="/vacantes" className="fx-btn inline-flex h-12 items-center gap-2 rounded-2xl bg-white px-6 text-sm font-bold text-[#1b0b33]">Ver vacantes <ArrowRight className="size-4" /></Link>
                 <Link to="/cv" className="inline-flex h-12 items-center gap-2 rounded-2xl px-6 text-sm font-bold text-white ring-1 ring-white/30 hover:bg-white/10">Crear mi CV gratis</Link>
               </div>
             </div>
             <div className="rounded-[1.75rem] bg-white/10 p-7 ring-1 ring-white/15 backdrop-blur">
-              <p className="font-display text-lg font-extrabold">Recibe lo nuevo sin buscarlo</p>
-              <p className="mb-5 mt-2 text-white/75">Vacantes y artículos nuevos en el canal de Enlace Laboral.</p>
+              <p className="font-display text-lg font-extrabold">Recibe vacantes por WhatsApp</p>
+              <p className="mb-5 mt-2 text-white/75">Te avisamos cuando salen vacantes y artículos nuevos.</p>
               <CanalWhatsApp variante="boton" />
               <SigueInstagram variante="boton" className="mt-2" />
             </div>
