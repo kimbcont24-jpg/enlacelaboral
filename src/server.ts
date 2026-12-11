@@ -385,7 +385,7 @@ async function alertasCron(request: Request, url: URL): Promise<Response> {
     return b ? { "List-Unsubscribe": `<${b}>` } : {};
   };
   type Grupo = { email: string; alerta_ids: string[]; asunto: string; html: string; total: number };
-  const resumen = { resend: 0, brevo: 0, errores: [] as string[], presupuesto: { resend: 0, brevo: 0 } };
+  const resumen = { ferias: 0, resend: 0, brevo: 0, errores: [] as string[], presupuesto: { resend: 0, brevo: 0 } };
   const prueba = url.searchParams.get("prueba") === "1"; // solo calcula el presupuesto, no envía
 
   try {
@@ -399,8 +399,27 @@ async function alertasCron(request: Request, url: URL): Promise<Response> {
     resumen.presupuesto.brevo = brevo ? Math.max(0, Math.min(brevoDia, 290) - uso.brevo_hoy) : 0;
     if (prueba) return json({ ok: true, prueba: true, uso, ...resumen });
 
-    // 1) Resend: lotes de hasta 15 personas, un solo pedido por lote (API «batch»).
+    // 0) Ferias de empleo (promesa de /jornadas): pocas, van primero y salen del mismo presupuesto.
     let quedan = resumen.presupuesto.resend;
+    if (resend && quedan > 0) {
+      const ferias = (await rpc("ferias_envio", { p_clave: clave, p_max: Math.min(30, quedan) })) as { sus_id: string; email: string; asunto: string; html: string }[];
+      if (ferias.length) {
+        const r = await fetch("https://api.resend.com/emails/batch", {
+          method: "POST",
+          headers: { authorization: `Bearer ${resend}`, "content-type": "application/json" },
+          body: JSON.stringify(ferias.map((g) => ({ from: DESDE, to: [g.email], subject: g.asunto, html: g.html, reply_to: "info@enlacelaboralrd.com" }))),
+        });
+        if (r.ok) {
+          await rpc("ferias_envio_marcar", { p_clave: clave, p_ids: ferias.map((g) => g.sus_id) });
+          await rpc("alertas_canal_registrar", { p_clave: clave, p_canal: "resend", p_n: ferias.length });
+          resumen.ferias = ferias.length;
+          quedan -= ferias.length;
+          await espera(700);
+        } else resumen.errores.push(`ferias resend ${r.status}: ${(await r.text()).slice(0, 200)}`);
+      }
+    }
+
+    // 1) Resend: lotes de hasta 15 personas, un solo pedido por lote (API «batch»).
     while (resend && quedan > 0) {
       const lote = (await rpc("alertas_envio", { p_clave: clave, p_max: Math.min(15, quedan) })) as Grupo[];
       if (!lote.length) break;
