@@ -1,0 +1,50 @@
+[
+ {
+  "titulo": "Ejecutivo/a de Ventas Vehículos Comerciales",
+  "empresa": "Equimax",
+  "provincia": "Santiago",
+  "area": "Ventas",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "1-3 años",
+  "descripcion": "Equimax busca Ejecutivo/a de Ventas de Vehículos Comerciales para la Zona Norte. Objetivo: Generar y desarrollar oportunidades de negocios mediante la adquisición de nuevos clientes y la gestión de relaciones comerciales existentes, para lograr el crecimiento y la rentabilidad de la empresa.",
+  "requisitos": "Ingeniería Industrial, Administración, Mercadeo o carreras afines | 2 años de experiencia en ventas de vehículos | Conocimientos en procesos de ventas, prospección de clientes e indicadores de gestión",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "talento@equimax.com.do (enviar CV y portafolio; poner el nombre de la vacante en el asunto)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/equimax-ejecutivo-ventas-vehiculos-comerciales.jpg",
+  "redes": "si",
+  "fuente_url": "https://enlace-rd.vercel.app/flyers/equimax-ejecutivo-ventas-vehiculos-comerciales.jpg"
+ },
+ {
+  "titulo": "Ejecutivo/a de Ventas Montacargas",
+  "empresa": "Equimax",
+  "provincia": "Santo Domingo",
+  "area": "Ventas",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "1-3 años",
+  "descripcion": "Equimax busca Ejecutivo/a de Ventas de Montacargas para Santo Domingo, Zona Este y Zona Norte. Marcas: Bobcat y Clark. Objetivo: Generar y desarrollar oportunidades de negocios mediante la adquisición de nuevos clientes y la gestión de relaciones comerciales existentes, para lograr el crecimiento y la rentabilidad de la empresa.",
+  "requisitos": "Ingeniería Industrial, Mecánica, Mercadeo o carreras afines | 2 años de experiencia en ventas de montacargas | Conocimientos en procesos de ventas, prospección de clientes e indicadores de gestión | Marcas a trabajar: Bobcat y Clark",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "talento@equimax.com.do (enviar CV y portafolio; poner el nombre de la vacante en el asunto)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/equimax-ejecutivo-ventas-montacargas.jpg",
+  "redes": "si",
+  "fuente_url": "https://enlace-rd.vercel.app/flyers/equimax-ejecutivo-ventas-montacargas.jpg"
+ },
+ {
+  "titulo": "Ejecutivo/a de Ventas Agrícola",
+  "empresa": "Equimax",
+  "provincia": "Santiago",
+  "area": "Ventas",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "1-3 años",
+  "descripcion": "Equimax busca Ejecutivo/a de Ventas Agrícola para la Zona Norte. Marcas: Massey Ferguson y Kubota. Objetivo: Generar y desarrollar oportunidades de negocios mediante la adquisición de nuevos clientes y la gestión de relaciones comerciales existentes, para lograr el crecimiento y la rentabilidad de la empresa.",
+  "requisitos": "Formación en Ingeniería Agronómica | Mínimo 2 años de experiencia en ventas | Experiencia en ventas de equipos (deseable) | Marcas a trabajar: Massey Ferguson y Kubota",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "talento@equimax.com.do (enviar CV y portafolio; poner el nombre de la vacante en el asunto)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/equimax-ejecutivo-ventas-agricola.jpg",
+  "redes": "si",
+  "fuente_url": "https://enlace-rd.vercel.app/flyers/equimax-ejecutivo-ventas-agricola.jpg"
+ }
+]
