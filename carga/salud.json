@@ -1,16 +1,19 @@
 {
-  "fecha": "2026-12-10T08:47:18.975Z",
-  "publicadas": 3559,
-  "nuevas_24h": 128,
-  "nuevas_72h": 395,
-  "problemas": [],
+  "fecha": "2026-12-11T02:51:22.179Z",
+  "publicadas": 3635,
+  "nuevas_24h": 77,
+  "nuevas_72h": 350,
+  "problemas": [
+    "Fuente «medtronic» del robot falló: error: Error: 429 https://medtronic.wd1.myworkdayjobs.com/wday/cxs/medtronic/MedtronicCareers/jobs",
+    "Fuente «baxter» del robot falló: error: Error: 403 https://jobs.baxter.com/en/location/provincia-de-san-cristobal-dominican-republic-jobs/152-33592/35087"
+  ],
   "ok": [
     "https://enlacelaboralrd.com/ → 200",
     "https://enlacelaboralrd.com/vacantes → 200",
     "https://enlacelaboralrd.com/sitemap.xml → 200",
     "https://enlacelaboralrd.com/empleos/sector-publico → 200",
-    "3559 vacantes publicadas",
-    "128 vacantes nuevas en 24 h",
+    "3635 vacantes publicadas",
+    "77 vacantes nuevas en 24 h",
     "Robot corrió hace 1 h"
   ]
 }
