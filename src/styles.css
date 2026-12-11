@@ -949,3 +949,102 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
   .gp-tarjeta, .gp-tarjeta:hover, .gp-num, .gp-ico, .gp-flecha { transform: none !important; }
   .gp-palabras > span { opacity: 1 !important; filter: none !important; }
 }
+
+/* =========================================================================
+   Empresas claras (/empresas-claras) · 10 dic 2026 · un efecto por sección
+   Sin JS o con movimiento reducido todo se ve quieto y completo.
+   ========================================================================= */
+@property --ec-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes ec-giro { to { --ec-a: 360deg; } }
+@keyframes ec-brilla { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes ec-rayos { to { transform: rotate(360deg); } }
+@keyframes ec-corona { 0%, 100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(8deg) translateY(-4px); } }
+@keyframes ec-fila { from { opacity: 0; transform: translateX(60px); } to { opacity: 1; transform: none; } }
+
+/* Portada */
+.ec-oro { color: transparent; background: linear-gradient(100deg, #ffd84d 20%, #fff6cc 40%, #f5a700 60%, #ffd84d 80%) 0 0 / 200% 100%;
+  -webkit-background-clip: text; background-clip: text; animation: ec-brilla 6s linear infinite; }
+.ec-rayos::before { content: ""; position: absolute; left: 72%; top: 45%; width: 140vmax; height: 140vmax; translate: -50% -50%; opacity: .07;
+  background: repeating-conic-gradient(from 0deg, #fff 0deg 6deg, transparent 6deg 18deg); animation: ec-rayos 90s linear infinite;
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 45%); mask-image: radial-gradient(circle, #000 0%, transparent 45%); }
+.ec-medalla { background: radial-gradient(circle at 32% 28%, #fff8d6, #ffd84d 45%, #f5a700 75%, #b97800);
+  box-shadow: 0 30px 60px -24px rgb(0 0 0 / .65), inset 0 -10px 24px rgb(140 80 0 / .35), inset 0 8px 18px rgb(255 255 255 / .6); }
+.ec-dato { transition: background-color .3s, transform .3s; }
+.ec-dato:hover { background: rgb(255 255 255 / .14); transform: translateY(-3px); }
+
+/* Podio: las tarjetas bajan y los pedestales suben con el scroll */
+.ec-puesto { --on: clamp(0, calc((var(--p, 1) * 3.4 - (3 - var(--k)) * .6) * 1.3), 1); }
+.ec-podio .ec-tarjeta { opacity: clamp(0, calc(var(--on) * 1.6), 1); transform: translateY(calc((1 - var(--on)) * -50px)) scale(calc(.92 + var(--on) * .08)); }
+.ec-podio .ec-tarjeta.fx-tilt:hover { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px); }
+.ec-pedestal { transform-origin: 50% 100%; transform: scaleY(var(--on)); box-shadow: inset 0 2px 0 rgb(255 255 255 / .4); }
+.ec-primero { box-shadow: 0 30px 70px -30px rgb(245 167 0 / .8); }
+.ec-primero::before { content: ""; position: absolute; inset: 0; padding: 3px; border-radius: inherit; pointer-events: none; z-index: 1;
+  background: conic-gradient(from var(--ec-a), #ffd84d, #1d6ff2 30%, #f5a700 55%, #1d6ff2 78%, #ffd84d);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: ec-giro 5s linear infinite; }
+.ec-corona { animation: ec-corona 3s ease-in-out infinite; z-index: 2; }
+
+/* Ranking: filas que entran una tras otra + barras que se llenan */
+.ec-filas > li { animation: ec-fila .6s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 55ms); }
+.ec-filas .ec-barra { transform-origin: left; animation: fx-bar 1.1s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(.3s + var(--i, 0) * 55ms); }
+.fx-anim .ec-filas:not(.is-seen) > li, .fx-anim .ec-filas:not(.is-seen) .ec-barra { animation-play-state: paused; }
+.ec-fila { position: relative; transition: background-color .25s, padding-left .3s cubic-bezier(.2,.7,.2,1); }
+.ec-fila::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #f5a700; transform: scaleY(0); transition: transform .3s; }
+.ec-fila:hover { background: #f7f9fd; padding-left: 1.4rem; }
+.ec-fila:hover::before { transform: scaleY(1); }
+
+/* Cómo lo medimos: cada dato se marca con el scroll */
+.ec-crit { --on: clamp(0, calc((var(--p, 1) * (var(--n) + .8) - var(--i)) * 1.6), 1);
+  opacity: calc(.45 + var(--on) * .55); transform: translateX(calc((1 - var(--on)) * 24px));
+  box-shadow: 0 18px 36px -26px rgb(15 122 67 / calc(var(--on) * .6)); }
+.ec-crit-ico { background: color-mix(in srgb, #0f7a43 calc(var(--on) * 100%), #c9d3e3); transform: scale(calc(.7 + var(--on) * .3)) rotate(calc((1 - var(--on)) * -90deg)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ec-oro, .ec-rayos::before, .ec-primero::before, .ec-corona, .ec-filas > li, .ec-filas .ec-barra { animation: none !important; }
+  .ec-podio .ec-tarjeta, .ec-pedestal, .ec-crit, .ec-crit-ico { transform: none !important; opacity: 1 !important; }
+}
+@keyframes ec-baja { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+.ec-baja { animation: ec-baja 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ec-baja { animation: none; } }
+
+/* =========================================================================
+   Directorio «Empresas contratando» (/empresas-contratando) · 10 dic 2026
+   Un efecto por sección. Sin JS o con movimiento reducido todo se ve quieto.
+   ========================================================================= */
+@keyframes dir-ejemplo { from { opacity: 0; transform: translateY(70%); } to { opacity: 1; transform: none; } }
+@keyframes dir-latido { 75%, 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes dir-trazo { from { stroke-dashoffset: 320; } to { stroke-dashoffset: 0; } }
+@keyframes dir-respira { 0%, 100% { box-shadow: 0 24px 60px -20px rgb(0 0 0 / .55), 0 0 0 0 rgb(255 216 77 / .0); } 50% { box-shadow: 0 24px 60px -20px rgb(0 0 0 / .55), 0 0 0 6px rgb(255 216 77 / .18); } }
+
+.dir-rejilla { opacity: .09; background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px); background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000, transparent 75%); mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000, transparent 75%); }
+.dir-latido { animation: dir-latido 1.8s cubic-bezier(0,0,.2,1) infinite; }
+.dir-subraya path { stroke-dasharray: 320; animation: dir-trazo 1.1s .7s cubic-bezier(.65,0,.25,1) both; }
+.dir-ejemplo { display: inline-block; animation: dir-ejemplo .45s cubic-bezier(.2,.7,.2,1) both; }
+.dir-busca { animation-name: fx-up, dir-respira; animation-duration: .9s, 3.6s; animation-delay: .3s, 1.5s; animation-iteration-count: 1, infinite; animation-fill-mode: both, none; animation-timing-function: cubic-bezier(.2,.7,.2,1), ease-in-out;
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / .55); transition: box-shadow .3s; }
+.dir-busca:focus-within { animation-play-state: running, paused; box-shadow: 0 24px 60px -20px rgb(0 0 0 / .55), 0 0 0 5px rgb(255 216 77 / .55) !important; }
+.fx-marquee > ul.dir-reversa { animation-direction: reverse; animation-duration: 70s; }
+
+/* Banda de color de cada empresa (su mismo color del avatar) */
+.dir-banda { background:
+  radial-gradient(circle at 85% -40%, rgb(255 255 255 / .35), transparent 55%),
+  radial-gradient(rgb(255 255 255 / .16) 1px, transparent 1.4px) 0 0 / 12px 12px,
+  linear-gradient(120deg, var(--c), color-mix(in srgb, var(--c) 55%, #1d6ff2)); transition: filter .4s; }
+
+/* Tarjetas del directorio */
+.dir-tarjeta { transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease; }
+.dir-tarjeta:hover, .dir-tarjeta:focus-within { transform: translateY(-5px); box-shadow: 0 26px 50px -28px color-mix(in srgb, var(--c) 70%, #0a2f5c), inset 0 0 0 1.5px color-mix(in srgb, var(--c) 45%, transparent); }
+.dir-tarjeta:hover .dir-banda { filter: saturate(1.3) brightness(1.08); }
+.dir-tarjeta::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 35%; pointer-events: none; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .5), transparent); transform: translateX(-130%) skewX(-18deg); }
+.dir-tarjeta:hover::after { animation: fx-shine .9s ease; }
+
+/* Razones para empresas (cartas que se reparten) */
+.dir-razon { box-shadow: 0 24px 48px -34px rgb(10 47 92 / .55); transition: box-shadow .3s; }
+.dir-razon::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); }
+.dir-razon:hover { box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--c) 60%, #0a2f5c); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dir-latido, .dir-subraya path, .dir-ejemplo, .dir-busca, .dir-tarjeta:hover::after { animation: none !important; }
+  .dir-tarjeta:hover, .dir-tarjeta:focus-within { transform: none; }
+}
