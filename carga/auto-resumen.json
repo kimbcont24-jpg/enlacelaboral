@@ -1,8 +1,8 @@
 {
-  "fecha": "2026-12-11T03:31:15.634Z",
-  "total": 524,
-  "revisadas": 71,
-  "sin_contacto": 71,
+  "fecha": "2026-12-11T03:31:42.733Z",
+  "total": 577,
+  "revisadas": 122,
+  "sin_contacto": 122,
   "regla": "todas; las que traen correo o WhatsApp se aplican desde Enlace Laboral",
   "resumen": {
     "nst": 0,
