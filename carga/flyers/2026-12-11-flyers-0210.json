@@ -1,0 +1,34 @@
+[
+ {
+  "titulo": "Conserje",
+  "empresa": "Empresa (confidencial)",
+  "provincia": "Distrito Nacional",
+  "area": "Servicios Generales y Limpieza",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Se busca Conserje para realizar labores de limpieza y mantenimiento general de las instalaciones de la empresa, contribuyendo a mantener un ambiente limpio, ordenado y seguro para todo el personal. Horario: lunes a viernes, de 9:00 a. m. a 6:00 p. m. Ubicación: sector La Castellana, Distrito Nacional. La empresa no aparece en el flyer.",
+  "requisitos": "Experiencia previa en labores de limpieza (deseable) | Responsabilidad y puntualidad | Actitud de servicio y trabajo en equipo",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "Tel. 809-362-3329",
+  "imagen": "https://enlace-rd.vercel.app/flyers/conserje-confidencial-la-castellana.jpg",
+  "redes": "si",
+  "fuente_url": "https://enlace-rd.vercel.app/flyers/conserje-confidencial-la-castellana.jpg"
+ },
+ {
+  "titulo": "Auxiliar de Reclutamiento y Selección",
+  "empresa": "TotalEnergies",
+  "provincia": "Santo Domingo",
+  "area": "Recursos Humanos",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "TotalEnergies, compañía multinacional líder en el sector energético, busca Auxiliar de Reclutamiento y Selección en Santo Domingo. Responsabilidades: buscar y preseleccionar candidatos según los perfiles; realizar filtros telefónicos y validar referencias laborales; coordinar entrevistas y dar seguimiento; participar en ferias de empleo y actividades de atracción de talento; mantener actualizadas las bases de datos; gestionar la documentación de contratación e ingreso; apoyar logística, inducción y bienvenida; generar reportes y dar soporte administrativo.",
+  "requisitos": "Estudiante de Psicología Industrial o carreras afines | Conocimiento en el área de Gestión Humana | Manejo intermedio de herramientas Office | Competencias: orientación a resultados, planificación y organización, proactividad, autonomía, análisis de datos, vocación de servicio, buenas relaciones interpersonales",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "empleos.do@totalenergies.com (enviar CV con el nombre de la posición)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/totalenergies-auxiliar-reclutamiento-seleccion.jpg",
+  "redes": "si",
+  "fuente_url": "https://enlace-rd.vercel.app/flyers/totalenergies-auxiliar-reclutamiento-seleccion.jpg"
+ }
+]
