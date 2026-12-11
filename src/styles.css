@@ -1140,3 +1140,14 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
   .eb-anim .eb-cortina[data-eb]::after { display: none; }
   .eb-inclina { transform: none !important; }
 }
+
+/* ===== Descubrir (/descubrir) ===== */
+@keyframes carta-entra { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+.carta-entra { animation: carta-entra .45s var(--ease-out-expo) both; }
+@keyframes aviso-sube { 0% { opacity: 0; transform: translate(-50%, 8px) scale(.94); } 12%, 85% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -6px); } }
+.aviso-sube { animation: aviso-sube 2.6s var(--ease-out-expo) both; }
+@keyframes razon-entra { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+.razon-entra { animation: razon-entra .4s var(--ease-out-expo) both; }
+@keyframes anillo-llena { from { stroke-dashoffset: var(--anillo-c); } }
+.anillo-llena { animation: anillo-llena .9s var(--ease-out-expo) .1s both; }
+@media (prefers-reduced-motion: reduce) { .carta-entra, .aviso-sube, .razon-entra, .anillo-llena { animation: none; } }
