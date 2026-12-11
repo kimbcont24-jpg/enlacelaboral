@@ -1,0 +1,70 @@
+{
+  "semana": "2026-12-14",
+  "estado": "pendiente",
+  "nota": "Propuesta del community manager. Kim aprueba por correo («APROBADO»); el publicador diario solo publica semanas con estado «aprobada».",
+  "posts": [
+    {
+      "slug": "espacio-vacio-en-tu-cv", "dia": "2026-12-14", "paleta": "oro", "formato": "Carrusel",
+      "laminas": [
+        { "tipo": "portada", "kicker": "Tu CV", "titulo": "Cómo explicar un tiempo sin trabajar en tu CV", "resaltar": "tiempo sin trabajar", "sub": "Un espacio en blanco no te descalifica. Callarlo o esconderlo, a veces sí." },
+        { "tipo": "punto", "n": 1, "titulo": "Dilo sin pedir perdón", "texto": "«Me dediqué al cuidado de mi familia», «estuve estudiando», «tuve un proceso de salud». Una frase corta y tranquila basta. No tienes que dar detalles privados." },
+        { "tipo": "punto", "n": 2, "titulo": "Cuenta qué hiciste en ese tiempo", "texto": "Cursos, trabajos por cuenta propia, voluntariado, apoyo en un negocio familiar. Todo eso es experiencia y se puede poner en el CV." },
+        { "tipo": "punto", "n": 3, "titulo": "Lleva la conversación al presente", "texto": "Cierra con lo que buscas hoy: «Ahora estoy lista para volver al área administrativa y esto es lo que puedo aportar»." },
+        { "tipo": "punto", "n": 4, "titulo": "No inventes fechas", "texto": "Estirar un trabajo anterior para tapar el espacio se descubre con una llamada de referencia. La honestidad siempre pesa más." },
+        { "tipo": "cierre", "titulo": "Tu historia completa también tiene valor", "texto": "Actualiza tu CV gratis en enlacelaboralrd.com/cv" }
+      ],
+      "caption": "¿Pasaste un tiempo sin trabajar y te da miedo que te pregunten por eso? 🤔\n\nDesde el lado de quien revisa CV: lo que preocupa no es el espacio, es no entender qué pasó. Una explicación breve y tranquila resuelve la duda.\n\n1️⃣ Dilo sin pedir perdón y sin dar detalles privados\n2️⃣ Cuenta qué hiciste en ese tiempo: cursos, proyectos, apoyo familiar\n3️⃣ Lleva la conversación a lo que buscas hoy\n4️⃣ Nunca inventes fechas\n\nGuarda este post para tu próxima entrevista 📌 y compártelo con quien está volviendo al mercado laboral.\n\n#EmpleoRD #CurriculumVitae #BuscarEmpleo #EnlaceLaboral #TrabajoRD",
+      "linkedin": "Un tiempo sin trabajar no debería ser motivo de vergüenza en un proceso de selección.\n\nDesde reclutamiento, lo que genera dudas no es el espacio en el CV, sino no entender qué pasó. Una explicación breve (cuidado de familia, estudios, salud, emprendimiento), lo que se hizo en ese tiempo y lo que la persona busca hoy suelen bastar.\n\nY para quienes entrevistamos: preguntar con respeto y sin juzgar también es parte de un proceso justo.\n\n#EmpleoRD #Reclutamiento #CurriculumVitae"
+    },
+    {
+      "slug": "tu-ritmo-no-es-una-carrera", "dia": "2026-12-15", "paleta": "cielo", "formato": "Frase",
+      "laminas": [{ "tipo": "frase", "texto": "Compararte con el camino de otros solo te quita energía. Tu búsqueda tiene su propio ritmo, y también llega.", "resaltar": "tiene su propio ritmo", "firma": "Equipo Enlace Laboral" }],
+      "caption": "En diciembre las redes se llenan de «nuevo puesto», «me ascendieron», «cerré el año con todo» 🎉\n\nSi estás buscando empleo, eso puede doler un poco. Y es normal.\n\nAlgunas ideas para cuidar tu mente:\n📵 Si una publicación te desanima, toma distancia un rato.\n📝 Compárate con tu versión de hace unos meses, no con la de otros.\n✅ Anota un avance de esta semana, aunque sea pequeño.\n\nLo que ves en redes es el resultado, no el proceso completo.\n\nComparte esto con alguien que lo necesite hoy 💙\n\n#EmpleoRD #BienestarLaboral #BuscarEmpleo #EnlaceLaboral #SaludMental",
+      "linkedin": "En esta época abundan las publicaciones de logros profesionales. Para quien está buscando empleo, pueden pesar más de lo que parece.\n\nUna idea sencilla: compararse con la propia versión de hace unos meses y no con el camino de otros. Lo que vemos en redes suele ser el resultado, no el proceso.\n\nCelebrar a otros y cuidar el propio ritmo pueden ir juntos.\n\n#EmpleoRD #BienestarLaboral #BuscarEmpleo"
+    },
+    {
+      "slug": "mito-foto-obligatoria-en-el-cv", "dia": "2026-12-16", "paleta": "crema", "formato": "Mito o realidad",
+      "laminas": [{ "tipo": "mito", "mito": "Si mi CV no tiene foto, no me van a llamar.", "realidad": "La foto no es obligatoria. Lo que hace que te llamen es que se entienda rápido qué sabes hacer y qué has logrado. Si la pones, que sea sencilla y profesional." }],
+      "caption": "¿Foto en el CV: sí o no? Es una de las preguntas que más nos hacen 📸\n\nComo reclutadora te lo digo: lo primero que leo es el puesto, la experiencia y los logros. La foto no decide si te llaman.\n\nSi decides ponerla:\n✔️ De frente, con buena luz y fondo claro.\n✔️ Sin filtros, sin lentes oscuros y sin otras personas.\n✔️ Pequeña, que no le quite espacio a tu experiencia.\n\nY si la vacante pide foto de forma explícita, inclúyela. Si no, tú decides.\n\n¿Tu CV tiene foto? Cuéntanos en comentarios 👇\n\n#EmpleoRD #CurriculumVitae #ConsejosDeEmpleo #EnlaceLaboral",
+      "linkedin": "Una duda frecuente entre quienes buscan empleo: ¿la foto en el CV es obligatoria?\n\nNo lo es. En una primera revisión pesan más el puesto, la experiencia y los logros. Si la persona decide incluirla, mejor sencilla y profesional.\n\nPara los equipos de selección, también es una invitación a revisar que la decisión de llamar a alguien dependa de lo que sabe hacer.\n\n#EmpleoRD #Reclutamiento #CurriculumVitae"
+    },
+    {
+      "slug": "tu-primera-semana-en-el-trabajo", "dia": "2026-12-17", "paleta": "azul", "formato": "Carrusel",
+      "laminas": [
+        { "tipo": "portada", "kicker": "Nuevo empleo", "titulo": "¿Empiezas en enero? Tu primera semana", "resaltar": "Tu primera semana", "sub": "Lo que te ayuda a entrar con calma y a dejar buena impresión." },
+        { "tipo": "punto", "n": 1, "titulo": "Pregunta sin miedo", "texto": "Nadie espera que lo sepas todo el primer día. Preguntar a tiempo muestra interés y evita errores. Anota las respuestas para no repetir la misma duda." },
+        { "tipo": "punto", "n": 2, "titulo": "Aprende los nombres", "texto": "Haz una lista con nombres y funciones de tu equipo. Saludar a alguien por su nombre crea confianza más rápido de lo que imaginas." },
+        { "tipo": "punto", "n": 3, "titulo": "Observa antes de proponer cambios", "texto": "Entiende primero cómo y por qué se hacen las cosas. Tus ideas tendrán más fuerza cuando conozcas el contexto." },
+        { "tipo": "punto", "n": 4, "titulo": "Dale nombre a la inseguridad", "texto": "Sentir que «no das la talla» al principio es muy común. Es parte de adaptarte, no una prueba de que no mereces el puesto." },
+        { "tipo": "cierre", "titulo": "Un buen comienzo se construye con paciencia", "texto": "Más consejos y vacantes en enlacelaboralrd.com" }
+      ],
+      "caption": "¿Conseguiste empleo y empiezas en enero? ¡Felicidades! 🎉\n\nLa primera semana pone nervioso a cualquiera. Aquí van cuatro ideas para vivirla mejor:\n\n1️⃣ Pregunta sin miedo y anota las respuestas\n2️⃣ Aprende los nombres de tu equipo\n3️⃣ Observa antes de proponer cambios\n4️⃣ Si sientes que «no das la talla», recuerda que es parte de adaptarte\n\nDesde la psicología: la inseguridad del inicio baja cuando te das permiso de estar aprendiendo.\n\nEtiqueta a alguien que empieza trabajo nuevo pronto 👇 y guarda el post.\n\n#EmpleoRD #NuevoEmpleo #PrimerEmpleo #EnlaceLaboral #TrabajoRD",
+      "linkedin": "Muchas personas comienzan un nuevo empleo en enero. La primera semana marca el tono de la adaptación.\n\nCuatro ideas que suelen ayudar: preguntar sin miedo y tomar nota, aprender los nombres del equipo, observar antes de proponer cambios y reconocer que sentirse inseguro al inicio es normal.\n\nPara los líderes: un buen recibimiento y una persona de referencia en la primera semana hacen una gran diferencia.\n\n#EmpleoRD #Onboarding #NuevoEmpleo"
+    },
+    {
+      "slug": "diez-minutos-al-dia-en-diciembre", "dia": "2026-12-18", "paleta": "oro", "formato": "Lista",
+      "laminas": [{ "tipo": "lista", "titulo": "10 minutos al día para no frenar tu búsqueda en diciembre:", "items": ["Lunes: revisa vacantes nuevas de tu área", "Martes: ajusta tu CV a una vacante", "Miércoles: escribe a un contacto que te pueda orientar", "Jueves: practica en voz alta «háblame de ti»", "Viernes: da seguimiento a tus aplicaciones", "Fin de semana: descansa sin culpa"] }],
+      "caption": "En diciembre todo se pone más lento… pero hay empresas que siguen contratando 🎄\n\nNo necesitas horas. Con 10 minutos al día mantienes el ritmo y llegas a enero con ventaja.\n\nY si trabajas: la regalía pascual se paga a más tardar el 20 de diciembre. Si tienes dudas sobre la tuya, calcúlala gratis en nuestras herramientas.\n\nGuarda esta lista y pégala donde la veas cada mañana 📌\n\nVacantes nuevas todos los días en enlacelaboralrd.com (enlace en la bio).\n\n#EmpleoRD #BuscarEmpleo #Diciembre #EnlaceLaboral #TrabajoRD",
+      "linkedin": "En diciembre la búsqueda de empleo suele frenarse, aunque muchas empresas siguen reclutando para enero.\n\nUna propuesta sencilla: 10 minutos al día. Revisar vacantes, ajustar el CV, escribir a un contacto, practicar la presentación y dar seguimiento. Y descansar sin culpa el fin de semana.\n\nLa constancia pequeña suele rendir más que el esfuerzo grande y aislado.\n\n#EmpleoRD #BuscarEmpleo #Empleabilidad"
+    },
+    {
+      "slug": "descansar-tambien-es-avanzar", "dia": "2026-12-19", "paleta": "cielo", "formato": "Frase",
+      "laminas": [{ "tipo": "frase", "texto": "Descansar no es rendirse. Es recargar para volver a intentarlo con la cabeza clara y el corazón tranquilo.", "resaltar": "Descansar no es rendirse", "firma": "Equipo Enlace Laboral" }],
+      "caption": "Este fin de semana, date permiso de parar un poco 💙\n\nBuscar empleo, trabajar, cerrar el año… todo eso cansa. Y una mente agotada se ve en la entrevista: cuesta concentrarse y se nota la ansiedad.\n\nIdeas para descansar de verdad:\n🌿 Desconéctate de los portales de empleo un día completo.\n👨‍👩‍👧 Comparte con personas que te hagan sentir bien.\n😴 Duerme a tus horas, aunque sea diciembre.\n\nEl lunes vuelves con más energía. Las oportunidades siguen aquí.\n\nComparte este mensaje con alguien que necesita una pausa.\n\n#EmpleoRD #BienestarLaboral #SaludMental #EnlaceLaboral",
+      "linkedin": "Descansar también es parte de una búsqueda de empleo sostenible.\n\nEl agotamiento se nota en las entrevistas: cuesta concentrarse y la ansiedad pesa más. Una pausa real, sin culpa, ayuda a volver con más claridad.\n\nEn estas fechas, cuidar la energía también es una decisión profesional.\n\n#EmpleoRD #BienestarLaboral #SaludMental"
+    },
+    {
+      "slug": "cuatro-preguntas-para-cerrar-tu-ano", "dia": "2026-12-20", "paleta": "crema", "formato": "Carrusel",
+      "laminas": [
+        { "tipo": "portada", "kicker": "Cierre de año", "titulo": "4 preguntas para cerrar tu año laboral", "resaltar": "cerrar tu año laboral", "sub": "Antes de hacer metas para 2027, mira lo que viviste en 2026." },
+        { "tipo": "punto", "n": 1, "titulo": "¿Qué aprendí este año?", "texto": "Una herramienta, una habilidad, algo sobre ti. Lo que aprendiste también es avance, aunque no tenga título ni certificado." },
+        { "tipo": "punto", "n": 2, "titulo": "¿De qué me siento orgulloso?", "texto": "Piensa en un logro concreto. Escríbelo con detalles: te servirá para tu CV y para tu próxima entrevista." },
+        { "tipo": "punto", "n": 3, "titulo": "¿Qué me quitó energía?", "texto": "Un horario, un tipo de tarea, un ambiente. Saberlo te ayuda a elegir mejor a qué vacantes aplicar." },
+        { "tipo": "punto", "n": 4, "titulo": "¿Qué quiero diferente en 2027?", "texto": "Elige una sola cosa, clara y posible. Una meta concreta se cumple más que una lista larga." },
+        { "tipo": "cierre", "titulo": "Tu próximo paso empieza con claridad", "texto": "Explora vacantes reales en enlacelaboralrd.com" }
+      ],
+      "caption": "Antes de escribir tus metas para 2027, haz una pausa y mira hacia atrás ✨\n\nDesde la psicología, reflexionar sobre lo vivido te ayuda a decidir mejor lo que viene. Estas cuatro preguntas te ayudan:\n\n1️⃣ ¿Qué aprendí este año?\n2️⃣ ¿De qué me siento orgulloso?\n3️⃣ ¿Qué me quitó energía?\n4️⃣ ¿Qué quiero diferente en 2027?\n\nTómate 15 minutos, una libreta y un café ☕ Tus respuestas son el mejor punto de partida para tu búsqueda o tu crecimiento.\n\nGuarda el post y cuéntanos: ¿qué aprendiste tú en 2026? 👇\n\n#EmpleoRD #Metas2027 #DesarrolloProfesional #EnlaceLaboral #TrabajoRD",
+      "linkedin": "Antes de definir metas para 2027, vale la pena mirar el año que termina.\n\nCuatro preguntas útiles: ¿qué aprendí?, ¿de qué me siento orgulloso?, ¿qué me quitó energía? y ¿qué quiero diferente el próximo año?\n\nLa reflexión le da dirección a las metas. Y una meta clara y posible suele cumplirse más que una lista larga.\n\n#EmpleoRD #DesarrolloProfesional #Metas2027"
+    }
+  ]
+}
