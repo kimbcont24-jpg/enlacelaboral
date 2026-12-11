@@ -1,17 +1,17 @@
 {
-  "fecha": "2026-12-11T00:18:42.031Z",
-  "total": 565,
-  "revisadas": 130,
-  "sin_contacto": 130,
+  "fecha": "2026-12-11T02:19:06.633Z",
+  "total": 547,
+  "revisadas": 110,
+  "sin_contacto": 110,
   "regla": "todas; las que traen correo o WhatsApp se aplican desde Enlace Laboral",
   "resumen": {
     "nst": 0,
     "map": 0,
     "alorica": 11,
-    "marriott": 51,
+    "marriott": 41,
     "citi": 1,
-    "medtronic": 8,
-    "baxter": 2,
+    "medtronic": "error: Error: 429 https://medtronic.wd1.myworkdayjobs.com/wday/cxs/medtronic/MedtronicCareers/jobs",
+    "baxter": "error: Error: 403 https://jobs.baxter.com/en/location/provincia-de-san-cristobal-dominican-republic-jobs/152-33592/3508796-3493",
     "eaton": 57
   }
 }
