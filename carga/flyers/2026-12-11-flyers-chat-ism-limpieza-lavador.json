@@ -1,0 +1,34 @@
+[
+ {
+  "empresa": "Industrias San Miguel",
+  "provincia": "Santo Domingo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "esthefany.almanzar@ism.global · WhatsApp 829-679-5884",
+  "imagen": "https://enlace-rd.vercel.app/flyers/industrias-san-miguel-auxiliar-limpieza-lavador.jpg",
+  "redes": "si",
+  "titulo": "Auxiliar de Limpieza",
+  "area": "Servicios Generales y Limpieza",
+  "descripcion": "Industrias San Miguel busca Auxiliar de Limpieza en Santo Domingo Este. Se pide experiencia en el área, sin indicar años.",
+  "requisitos": "Certificado de Bachiller | Experiencia en el área",
+  "fuente_url": "https://enlace-rd.vercel.app/flyers/industrias-san-miguel-auxiliar-limpieza-lavador.jpg#auxiliar-de-limpieza"
+ },
+ {
+  "empresa": "Industrias San Miguel",
+  "provincia": "Santo Domingo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "esthefany.almanzar@ism.global · WhatsApp 829-679-5884",
+  "imagen": "https://enlace-rd.vercel.app/flyers/industrias-san-miguel-auxiliar-limpieza-lavador.jpg",
+  "redes": "si",
+  "titulo": "Lavador de Vehículos",
+  "area": "Operaciones",
+  "descripcion": "Industrias San Miguel busca Lavador de Vehículos en Santo Domingo Este. Se pide experiencia en el área, sin indicar años, y disponibilidad para viajar a otras provincias.",
+  "requisitos": "Certificado de Bachiller | Experiencia en el área | Licencia de conducir categoría 2 | Disponibilidad para viajar a otras provincias",
+  "fuente_url": "https://enlace-rd.vercel.app/flyers/industrias-san-miguel-auxiliar-limpieza-lavador.jpg#lavador-de-vehiculos"
+ }
+]
