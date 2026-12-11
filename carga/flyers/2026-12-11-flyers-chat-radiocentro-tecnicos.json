@@ -1,0 +1,34 @@
+[
+ {
+  "titulo": "Técnico de Servicios a Domicilio (Línea Blanca y Refrigeración)",
+  "empresa": "Radiocentro",
+  "provincia": "Santo Domingo",
+  "area": "Operaciones",
+  "modalidad": "Campo",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Radiocentro busca técnico de servicios a domicilio para línea blanca y refrigeración. Diagnosticará y reparará equipos en el domicilio del cliente y completará reportes técnicos de servicio. Ubicación por confirmar.",
+  "requisitos": "Bachiller culminado | De 6 meses a 1 año de experiencia en reparación de equipos de línea blanca | Experiencia con refrigeración, neveras, estufas, lavadoras, aires acondicionados, freezers y botelleros | Licencia de conducir vigente | Disponibilidad para realizar servicios a domicilio",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamientorc@radiocentro.com.do · Asunto: Técnico de Servicios a Domicilio",
+  "imagen": "https://enlace-rd.vercel.app/flyers/radiocentro-tecnico-servicios-domicilio.jpg",
+  "redes": "si",
+  "fuente_url": "https://enlace-rd.vercel.app/flyers/radiocentro-tecnico-servicios-domicilio.jpg"
+ },
+ {
+  "titulo": "Técnico de Audio y Televisión",
+  "empresa": "Radiocentro",
+  "provincia": "Santo Domingo",
+  "area": "Operaciones",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Radiocentro busca técnico de audio y televisión para reparación de equipos de audio y video. Diagnosticará y reparará bocinas y barras de sonido, fallas de audio en televisores y tarjetas electrónicas. Ubicación por confirmar.",
+  "requisitos": "Bachiller o técnico | Mínimo 6 meses de experiencia en reparación de equipos electrónicos",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamientorc@radiocentro.com.do · Asunto: Técnico de Audio y Televisión",
+  "imagen": "https://enlace-rd.vercel.app/flyers/radiocentro-tecnico-audio-television.jpg",
+  "redes": "si",
+  "fuente_url": "https://enlace-rd.vercel.app/flyers/radiocentro-tecnico-audio-television.jpg"
+ }
+]
