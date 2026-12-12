@@ -18,6 +18,10 @@ export type Hallazgo = { frase: string; motivo: string };
 
 // Código de Trabajo, Principio VII: se prohíbe la discriminación por sexo, edad, raza, color, ascendencia nacional,
 // origen social, opinión política, militancia sindical o creencia religiosa. Aquí se marcan las formas más comunes en avisos.
+/** Rasgos del cuerpo. Se marca solo lo que habla de la persona, nunca la palabra suelta «peso». */
+export const RASGOS_FISICOS =
+  /\b(?:estatura|complexi[óo]n|tez|color\s+de\s+piel|contextura(?:\s+(?:delgada|media|atl[ée]tica|gruesa))?|sobrepeso|delgad[oa]s?|esbelt[oa]s?)\b|\b(?:buen|bajo)\s+peso\b|\bpeso\s+(?:adecuado|ideal|proporcional|acorde|saludable|normal|corporal|controlado)\b|\b(?:estatura|altura|talla)\s+y\s+peso\b|\bpeso\s+y\s+(?:estatura|altura|talla)\b|\b(?:talla|altura)\s+(?:m[íi]nima|m[áa]xima|de\s+\d)|\btalla\s+(?:peque[ñn]a|mediana|grande|small|medium|s|m|xs)\b/gi;
+
 const REGLAS: { re: RegExp; motivo: string }[] = [
   { re: /\b(?:edad|edades)\s*(?:de|entre|:)?\s*\d{2}\s*(?:a|y|-|–|hasta)\s*\d{2}\b/gi, motivo: "Pide un rango de edad." },
   { re: /\b(?:entre|de)\s+\d{2}\s*(?:a|y|-|–)\s*\d{2}\s+años(?!\s+de\s+experiencia)/gi, motivo: "Pide un rango de edad." },
@@ -31,8 +35,9 @@ const REGLAS: { re: RegExp; motivo: string }[] = [
   { re: /\bbuena\s+presencia\b/gi, motivo: "«Buena presencia» suele usarse para excluir por apariencia." },
   { re: /\b(?:foto|fotograf[íi]a)\s+(?:reciente|actual|tipo carnet|de rostro|de cuerpo)/gi, motivo: "Pide foto: no hace falta para decidir." },
   { re: /\b(?:estado civil|solter[oa]s?|casad[oa]s?|sin hijos)\b/gi, motivo: "Pregunta por estado civil o hijos." },
-  // «peso» solo cuando habla del cuerpo: «cargar peso» o «peso de hasta 25 kg» es una exigencia real del puesto (28 nov 2026).
-  { re: /\b(?:estatura|talla|complexi[óo]n|tez|color de piel)\b|(?<!\b(?:cargar|levantar|mover|manejar|soportar|cargue|levante|carga|cargas|con)\s+(?:de\s+|el\s+|mucho\s+|algo\s+de\s+)?)\bpeso\b(?!\s+(?:de\s+(?:hasta\s+)?\d|m[áa]ximo|\d|pesado|de\s+(?:cajas|mercanc[íi]a|carga|materiales|equipos)))/gi, motivo: "Pide rasgos físicos que no son del trabajo." },
+  // «peso» y «talla» solo cuando hablan del cuerpo de la persona. «Llevarlos al peso» (la báscula), «cargar peso»,
+  // «peso de hasta 25 kg» o «talla del uniforme» son del trabajo y pasan (28 nov y 11 dic 2026).
+  { re: RASGOS_FISICOS, motivo: "Pide rasgos físicos que no son del trabajo." },
   { re: /\b(?:religi[óo]n|cristian[oa]|cat[óo]lic[oa]|evang[ée]lic[oa])\b/gi, motivo: "Pide una creencia religiosa." },
   { re: /\b(?:sin\s+discapacidad|sin\s+limitaciones\s+f[íi]sicas|perfecto\s+estado\s+de\s+salud)\b/gi, motivo: "Excluye a personas con discapacidad." },
   { re: /\bsin\s+(?:autismo|tdah|trastornos?\s+(?:mentales|psicol[óo]gicos|de\s+aprendizaje)|condiciones\s+(?:mentales|psicol[óo]gicas))\b/gi, motivo: "Excluye a personas neurodivergentes o con condiciones de salud mental." },
