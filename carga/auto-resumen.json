@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-12T03:13:43.191Z",
+  "fecha": "2026-12-12T10:04:45.540Z",
   "total": 541,
   "revisadas": 117,
   "sin_contacto": 117,
@@ -8,10 +8,10 @@
     "nst": 0,
     "map": 0,
     "alorica": 11,
-    "marriott": 51,
+    "marriott": 53,
     "citi": 1,
     "medtronic": "error: Error: 429 https://medtronic.wd1.myworkdayjobs.com/wday/cxs/medtronic/MedtronicCareers/jobs",
     "baxter": 0,
-    "eaton": 54
+    "eaton": 52
   }
 }
