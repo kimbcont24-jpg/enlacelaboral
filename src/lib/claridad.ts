@@ -103,12 +103,5 @@ export function verificacion(job: Pick<Vacante, "creado" | "fuente"> & Partial<P
   };
 }
 
-export const NIVELES = ["Primer empleo", "Operativo / técnico", "Profesional", "Gerencial"] as const;
-/** Nivel aproximado, deducido del título y la experiencia pedida. No es un dato que la empresa haya declarado. */
-export function nivelDe(job: Pick<Vacante, "titulo" | "experiencia">): (typeof NIVELES)[number] {
-  const t = job.titulo.toLowerCase();
-  if (/gerente|director|directora|jefe|jefa|encargad|head of|líder|lider|coordinador|coordinadora|supervisor|supervisora/.test(t)) return "Gerencial";
-  if (job.experiencia === "Sin experiencia") return "Primer empleo";
-  if (/t[eé]cnic|operari|operador|auxiliar|ayudante|mensajer|chofer|conductor|repartidor|cajer|vendedor|promotor|almacen|empacador|despachador|montacargas|estibador|seguridad|vigilan|guardi[aá]n|limpieza|conserje|camarist|camarer|pasiller|houseman|steward|botones|ama de llaves|lavander|jardiner|pintor|carpinter|plomer|alba[nñ]il|mec[aá]nic|electricist|soldador|cociner|panader|reposter|carnicer|mesero|mesera|bartender|barista|asistente|recepcion|digitador|teleoperador|agente de (servicio|call|ventas)|personal de/.test(t)) return "Operativo / técnico";
-  return "Profesional";
-}
+/** Nivel del puesto (directivo, gerencial, … pasantía): ver lib/clasificacion. */
+export { NIVELES, nivelDe } from "@/lib/clasificacion";

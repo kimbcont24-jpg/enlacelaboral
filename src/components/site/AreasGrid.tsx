@@ -1,11 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { Boxes, Briefcase, Calculator, Factory, HeartPulse, Hotel, Laptop, Headphones, Settings, TrendingUp, Users } from "lucide-react";
+import { IconoGenerico, iconosArea } from "@/components/site/iconos-clasificacion";
 
 import { areas } from "@/lib/data";
 import { slug } from "@/lib/empleos";
 import type { Vacante } from "@/lib/vacantes";
 
-const iconos: Record<string, typeof Briefcase> = { "Administración": Briefcase, "Recursos Humanos": Users, Ventas: TrendingUp, "Tecnología": Laptop, Operaciones: Settings, "Contabilidad y Finanzas": Calculator, "Producción": Factory, "Logística": Boxes, "Servicio al Cliente": Headphones, Salud: HeartPulse, "Hotelería y Turismo": Hotel };
 
 export function AreasGrid({ jobs }: { jobs: Vacante[] }) {
   return (
@@ -16,7 +15,7 @@ export function AreasGrid({ jobs }: { jobs: Vacante[] }) {
         <p className="mt-1 text-sm text-muted-foreground">Elige tu área y mira las vacantes disponibles.</p>
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {areas.map((area) => {
-            const Icono = iconos[area] ?? Briefcase;
+            const Icono = iconosArea[area] ?? IconoGenerico;
             const total = jobs.filter((j) => j.area === area).length;
             return (
               <Link key={area} to="/empleos/$slug" params={{ slug: slug(area) }} className="lift flex items-center gap-3 rounded-2xl border border-border bg-background p-4 hover:border-primary/40">

@@ -79,7 +79,7 @@ function Alianzas() {
     vacantes: jobs.length,
     provincias: new Set(jobs.map((j) => j.provincia)).size,
     empresas: new Set(jobs.map((j) => j.empresa).filter((e) => e && !/no indicada/i.test(e))).size,
-    inicio: jobs.filter((j) => nivelDe(j) === "Primer empleo" || j.tipo === "Pasantía").length,
+    inicio: jobs.filter((j) => j.experiencia === "Sin experiencia" || nivelDe(j) === "Pasantía").length,
   }), [jobs]);
   const [perfil, setPerfil] = useState<Tipo>("universidad");
   const [interes, setInteres] = useState<string[]>([]);

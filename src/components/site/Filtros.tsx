@@ -56,7 +56,7 @@ export function FiltrosRapidos({ value, onChange, className = "" }: { value: Fil
       <Select label="Ubicación" value={value.provincia} onChange={set("provincia")} options={provincias.slice(1).map((p) => ({ value: p, label: p }))} />
       <Select label="Salario" value={value.salarioMin} onChange={set("salarioMin")} options={rangosSalario.map((r) => ({ value: String(r.min), label: r.label }))} />
       <Select label="Modalidad" value={value.modalidad} onChange={set("modalidad")} options={modalidades.map((m) => ({ value: m, label: m }))} />
-      <Select label="Nivel profesional" value={value.nivel} onChange={set("nivel")} options={NIVELES.map((n) => ({ value: n, label: n }))} />
+      <Select label="Nivel del puesto" value={value.nivel} onChange={set("nivel")} options={NIVELES.map((n) => ({ value: n, label: n }))} />
       <Select label="Experiencia" value={value.experiencia} onChange={set("experiencia")} options={nivelesExperiencia.map((n) => ({ value: n, label: n }))} />
       <Select label="Tipo de empleo" value={value.tipo} onChange={set("tipo")} options={tiposEmpleo.map((t) => ({ value: t, label: t }))} />
       <Select label="Inclusión" value={value.incl ?? ""} onChange={set("incl")} options={[{ value: "todas", label: "Cualquier compromiso de inclusión" }, ...COMPROMISOS.map((c) => ({ value: c.id, label: c.t }))]} />
@@ -75,7 +75,9 @@ export function filtrarJobs<T extends { area: string; provincia: string; modalid
     if (f.provincia && j.provincia !== f.provincia) return false;
     if (f.modalidad && j.modalidad !== f.modalidad) return false;
     if (f.experiencia && j.experiencia !== f.experiencia) return false;
-    if (f.nivel && nivelDe(j) !== f.nivel && !(f.nivel === "Primer empleo" && j.categorias.includes("incl:primer-empleo"))) return false;
+    // «Primer empleo» es un atajo (sin experiencia, pasantías o marcada así), no un nivel del puesto.
+    if (f.nivel === "Primer empleo") { if (j.experiencia !== "Sin experiencia" && !j.categorias.includes("incl:primer-empleo") && nivelDe(j) !== "Pasantía") return false; }
+    else if (f.nivel && nivelDe(j) !== f.nivel) return false;
     if (f.tipo && j.tipo !== f.tipo) return false;
     if (f.salarioMin && j.salarioMin < Number(f.salarioMin)) return false;
     if (f.conSalario && j.salarioMin <= 0) return false;

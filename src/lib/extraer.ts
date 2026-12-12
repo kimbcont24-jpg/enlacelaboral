@@ -1,3 +1,4 @@
+import { areaPorTitulo } from "@/lib/clasificacion";
 export type Borrador = {
   redes?: boolean;
   compromisos?: string[];
@@ -141,19 +142,6 @@ const lugares: [RegExp, string][] = [
 /** Lugares reales que el sitio todavía no tiene como provincia: se avisa para que elijan a mano. */
 const OTROS_LUGARES = /\b(la vega|moca|bonao|monse[ñn]or nouel|ban[ií]|peravia|san juan|barahona|azua|monte ?cristi|saman[aá]|nagua|cot[uú]i|sanchez ram[ií]rez|monte plata|hato mayor|el seibo|dajab[oó]n|mao\b|valverde|jarabacoa|constanza|ocoa|pedernales|independencia|neiba|bahoruco|hermanas mirabal|salcedo|tenares|santiago rodr[ií]guez|puerto plata|higuey)\b/i;
 
-const areasClave: [RegExp, string][] = [
-  [/desarroll|programad|software|sistemas|\bredes\b|soporte t[eé]cnico|analista de datos|\bIT\b|inform[aá]tic|data ?lab|ux|ui\b|devops|ciberseg/i, "Tecnología"],
-  [/contab|finanz|auditor|tesorer|cr[eé]dito|cobros|cobrador|facturaci[oó]n|banc[oa]|cajero de banco/i, "Contabilidad y Finanzas"],
-  [/recursos humanos|\bRRHH\b|reclut|talento humano|n[oó]mina/i, "Recursos Humanos"],
-  [/enfermer|m[eé]dic|farmac|odont|bioan[aá]lis|cl[ií]nica|hospital|paramedic|terapeut|laboratorista/i, "Salud"],
-  [/hotel|resort|turis|camarer|bartender|barista|cocin|chef|mesero|mesera|restaurante|cafeter|panader|hostess|botones|ama de llaves/i, "Hotelería y Turismo"],
-  [/servicio al cliente|call center|atenci[oó]n al cliente|cajer|telemercade|telemarketing|agente de (llamadas|ventas|servicio)/i, "Servicio al Cliente"],
-  [/venta|vendedor|comercial|marketing|mercadeo|mercaderista|promotor|ejecutiv[oa] de cuentas|asesor comercial/i, "Ventas"],
-  [/log[ií]stic|almac[eé]n|almacenista|chofer|conductor|despach|mensajer|inventario|repartidor|motoconcho|montacarg|transporte|distribuci/i, "Logística"],
-  [/producci[oó]n|operari[oa]|manufactur|planta|ensambl|zona franca|costurer|empacador|empaque|maquinista/i, "Producción"],
-  [/operacion|mantenimiento|t[eé]cnico|electricista|mec[aá]nic|plomero|alba[ñn]il|soldador|pintor|carpinter|seguridad|vigilante|guardi[aá]n|conserje|limpieza|jardiner|construcci/i, "Operaciones"],
-  [/administrativ|secretari|recepcionista|archivista|digitador|oficina|asistente (de|del) (gerencia|direcci)|auxiliar de oficina/i, "Administración"],
-];
 
 const POSICION = /\b(cajer[oa]s?|vendedor(?:a|es|as)?|auxiliar(?:es)?|asistente(?:s)?|analista(?:s)?|gerente(?:s)?|supervisor(?:a|es|as)?|encargad[oa]s?|coordinador(?:a|es|as)?|operari[oa]s?|t[eé]cnic[oa]s?|mec[aá]nic[oa]s?|electricista(?:s)?|chofer(?:es)?|conductor(?:a|es|as)?|mensajer[oa]s?|repartidor(?:a|es|as)?|recepcionista(?:s)?|secretari[oa]s?|contador(?:a|es|as)?|enfermer[oa]s?|m[eé]dic[oa]s?|doctor(?:a|es|as)?|odont[oó]log[oa]s?|cociner[oa]s?|chef|mesero(?:a|s|as)?|camarer[oa]s?|bartender(?:s)?|barista(?:s)?|guardi[aá]n(?:es)?|vigilante(?:s)?|almacenista(?:s)?|despachador(?:a|es|as)?|promotor(?:a|es|as)?|agente(?:s)?|ejecutiv[oa]s?|representante(?:s)?|desarrollador(?:a|es|as)?|programador(?:a|es|as)?|dise[ñn]ador(?:a|es|as)?|abogad[oa]s?|ingenier[oa]s?|arquitect[oa]s?|maestr[oa]s?|profesor(?:a|es|as)?|docente(?:s)?|conserje(?:s)?|ayudante(?:s)?|obrer[oa]s?|alba[ñn]il(?:es)?|plomer[oa]s?|pintor(?:a|es|as)?|soldador(?:a|es)?|carpintero(?:s)?|costurer[oa]s?|panader[oa]s?|barber[oa]s?|estilista(?:s)?|manicurista(?:s)?|cobrador(?:a|es|as)?|digitador(?:a|es|as)?|archivista(?:s)?|mercaderista(?:s)?|director(?:a|es|as)?|jef[ea]s?|pasante(?:s)?|practicante(?:s)?|instructor(?:a|es|as)?|entrenador(?:a|es|as)?|cuidador(?:a|es|as)?|ni[ñn]era(?:s)?|jardiner[oa]s?|lavador(?:a|es|as)?|montacarguista(?:s)?|inspector(?:a|es|as)?|facilitador(?:a|es|as)?|gestor(?:a|es|as)?|consultor(?:a|es|as)?|redactor(?:a|es|as)?|editor(?:a|es|as)?|fot[oó]graf[oa]s?|community manager|telemercader(?:s)?|empacador(?:a|es|as)?|personal de [a-záéíóúñ]+|dependiente(?:s)?|anfitri[oó]n|anfitriona|hostess|farmac[eé]utic[oa]s?|bioanalista(?:s)?|nutricionista(?:s)?|psic[oó]log[oa]s?|trabajador(?:a|es|as)? social|motorista(?:s)?|motoconchista(?:s)?|ayudante|oficial|tesorer[oa]s?|auditor(?:a|es|as)?|reclutador(?:a|es|as)?|especialista(?:s)?|l[ií]der|soporte|devops|full ?stack|front ?end|back ?end|junior|senior|operador(?:a|es|as)?|oficinista(?:s)?|tapicer[oa]s?|ebanista(?:s)?|herrer[oa]s?|cerrajer[oa]s?|lavaplatos|fregador(?:a|es)?|peluquer[oa]s?|instalador(?:a|es|as)?|reparador(?:a|es|as)?|fumigador(?:a|es|as)?|piloto(?:s)?|cuadrilla|customer (?:service|support)|representative|agent|assistant|manager|specialist|engineer|developer|accountant|sales|bartender|waiter|driver)\b/i;
 
@@ -415,10 +403,9 @@ export function leer(texto: string): Lectura {
   b.experiencia = ex.v;
   if (!ex.seguro) dudas.push("experiencia");
 
-  let area = "";
-  for (const [re, a] of areasClave) if (!area && re.test(b.titulo)) area = a;
-  if (area === "Administración" && /hotel|resort|turismo/i.test(t)) area = "Hotelería y Turismo";
-  for (const [re, a] of areasClave) if (!area && re.test(t)) area = a;
+  // Mismas reglas que la base de datos (lib/clasificacion). Si el título no alcanza, se prueba con la primera línea del texto.
+  let area = areaPorTitulo(b.titulo);
+  if (!area) area = areaPorTitulo(t.split("\n").slice(0, 3).join(" "));
   if (area) b.area = area;
   else dudas.push("area");
 
@@ -478,8 +465,7 @@ export function leer(texto: string): Lectura {
       ? varias.map((titulo) => {
           const lineaPuesto = lineas.find((l) => quitaVineta(l).toLowerCase().startsWith(titulo.toLowerCase().slice(0, 12)));
           const s = lineaPuesto ? leerSalario(lineaPuesto) : { min: "", max: "", aviso: "" };
-          let areaP = "";
-          for (const [re, a] of areasClave) if (!areaP && re.test(titulo)) areaP = a;
+          const areaP = areaPorTitulo(titulo);
           return { ...b, titulo, requisitos: "", descripcion: b.descripcion && !/^Funciones:|^Beneficios:/.test(b.descripcion) ? "" : b.descripcion, salarioMin: s.min || (varias.length === 1 ? b.salarioMin : ""), salarioMax: s.max, area: areaP || b.area };
         })
       : [];

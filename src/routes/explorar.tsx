@@ -6,6 +6,7 @@ import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { colecciones } from "@/lib/colecciones";
 import { areas, nivelesExperiencia } from "@/lib/data";
+import { NIVELES_INFO, nivelDe } from "@/lib/clasificacion";
 import { empresasActivas, slug } from "@/lib/empleos";
 import { fetchPublicadas, SITIO, type Vacante } from "@/lib/vacantes";
 import { cn } from "@/lib/utils";
@@ -27,10 +28,11 @@ export const Route = createFileRoute("/explorar")({
 /* ───────── Datos ───────── */
 
 type Grupo = { key: string; nombre: string; slug: string | null; jobs: Vacante[] };
-type Lente = "area" | "oportunidad" | "provincia" | "nivel";
+type Lente = "area" | "puesto" | "oportunidad" | "provincia" | "nivel";
 
 const LENTES: { id: Lente; label: string; pregunta: string }[] = [
   { id: "area", label: "Área", pregunta: "¿Qué áreas están contratando más?" },
+  { id: "puesto", label: "Nivel del puesto", pregunta: "¿De qué nivel son los puestos que se buscan?" },
   { id: "oportunidad", label: "Tipo de oportunidad", pregunta: "¿Qué clase de oportunidad buscas?" },
   { id: "provincia", label: "Provincia", pregunta: "¿Dónde está el empleo?" },
   { id: "nivel", label: "Experiencia", pregunta: "¿Cuánta experiencia piden?" },
@@ -41,6 +43,7 @@ const slugProv = (p: string) => slug(p.replace(/\s*\(.*?\)\s*/g, "").replace("Re
 
 function agrupar(jobs: Vacante[], lente: Lente): Grupo[] {
   if (lente === "area") return areas.map((a) => ({ key: a, nombre: a, slug: slug(a), jobs: jobs.filter((j) => j.area === a) }));
+  if (lente === "puesto") return NIVELES_INFO.map((n) => ({ key: n.slug, nombre: n.seccion, slug: n.slug, jobs: jobs.filter((j) => nivelDe(j) === n.nivel) }));
   if (lente === "oportunidad") return colecciones.map((c) => ({ key: c.id, nombre: c.nombre, slug: c.slug, jobs: jobs.filter(c.enColeccion) }));
   if (lente === "nivel") return nivelesExperiencia.map((n) => ({ key: n, nombre: n, slug: n === "Sin experiencia" ? "sin-experiencia" : null, jobs: jobs.filter((j) => j.experiencia === n) }));
   const m = new Map<string, { p: string; l: Vacante[] }>();
@@ -258,8 +261,8 @@ function Explorar() {
       <section className="px-4 py-14 sm:px-6" aria-labelledby="indice-titulo">
         <div className="mx-auto max-w-6xl">
           <h2 id="indice-titulo" className="text-xl font-extrabold tracking-tight sm:text-2xl">Todas las clasificaciones</h2>
-          <div className="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-            {(["oportunidad", "area", "provincia"] as const).map((l) => (
+          <div className="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+            {(["oportunidad", "puesto", "area", "provincia"] as const).map((l) => (
               <div key={l}>
                 <p className="border-b border-border pb-2 text-xs font-extrabold uppercase tracking-wider text-muted-foreground">{LENTES.find((x) => x.id === l)!.label}</p>
                 <ul className="mt-1">

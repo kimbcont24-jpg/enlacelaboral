@@ -1,3 +1,5 @@
+import { NOMBRES_AREA } from "@/lib/clasificacion";
+
 export const provincias = [
   "Toda República Dominicana",
   "Distrito Nacional",
@@ -35,7 +37,8 @@ export const provincias = [
   "Remoto desde RD",
 ];
 
-export const areas = ["Administración", "Recursos Humanos", "Ventas", "Tecnología", "Operaciones", "Contabilidad y Finanzas", "Producción", "Logística", "Servicio al Cliente", "Salud", "Hotelería y Turismo"] as const;
+/** 21 áreas (12 dic 2026). Las reglas y la descripción de cada una están en lib/clasificacion. */
+export const areas: readonly string[] = NOMBRES_AREA;
 
 export const modalidades = ["Presencial", "Híbrido", "Remoto", "Campo"] as const;
 

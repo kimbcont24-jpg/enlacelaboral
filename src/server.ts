@@ -8,7 +8,7 @@ import { VAPID_PUBLICA } from "@/lib/vapid";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { enviarCodigo } from "./lib/enviar-codigo.server";
 import { renderErrorPage } from "./lib/error-page";
-import { combosActivos, empresaIndexable, filtrarLanding, landingsArea, landingsColeccion, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, slug, tituloLanding } from "./lib/empleos";
+import { combosActivos, empresaIndexable, filtrarLanding, landingsArea, landingsColeccion, landingsNivel, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, slug, tituloLanding } from "./lib/empleos";
 import { area as ogArea, empresa as ogEmpresa, imagenPagina, provincia as ogProvincia } from "./lib/og-paginas";
 import { NOMBRE_PUESTO, calcularObservatorio, esMesValido, mesActual, mesesObservatorio, nombreMes, rangoMes, type FilaObs, type Observatorio } from "./lib/observatorio";
 import { imagenArticulo, imagenObservatorio, imagenPortadaIG, imagenVacante, imagenVacanteIG } from "./lib/og";
@@ -104,9 +104,11 @@ async function sitemap(): Promise<Response> {
   const landings = [...landingsColeccion.map((l) => l.slug), ...[...landingsProvincia, ...landingsArea].filter(conVacantes).map((l) => l.slug), ...empresas].filter(Boolean).map((s) => `<url><loc>${origen}/empleos/${s}</loc><lastmod>${hoy}</lastmod><changefreq>daily</changefreq></url>`);
   // Puestos (/empleos/chofer) y combinaciones (/empleos/chofer-en-santiago): solo con 3 vacantes o más.
   const comoVacantes = filas.map((f) => ({ titulo: f.titulo ?? "", provincia: f.provincia ?? "", area: f.area ?? "", modalidad: "" })) as unknown as Parameters<typeof combosActivos>[0];
+  const niveles = landingsNivel.filter((l) => filtrarLanding(l, comoVacantes).length >= MIN_VACANTES_COMBO).map((l) => l.slug);
   const puestos = landingsPuesto.filter((l) => filtrarLanding(l, comoVacantes).length >= MIN_VACANTES_COMBO).map((l) => l.slug);
   const combos = combosActivos(comoVacantes).map((c) => c.landing.slug);
-  const masLandings = [...puestos, ...combos].map((s) => `<url><loc>${origen}/empleos/${s}</loc><lastmod>${hoy}</lastmod><changefreq>daily</changefreq></url>`);
+  const yaEstan = new Set(landings.map((u) => u.slice(u.indexOf("/empleos/") + 9, u.indexOf("</loc>"))));
+  const masLandings = [...new Set([...niveles, ...puestos, ...combos])].filter((s) => !yaEstan.has(s)).map((s) => `<url><loc>${origen}/empleos/${s}</loc><lastmod>${hoy}</lastmod><changefreq>daily</changefreq></url>`);
   const observatorio = [`<url><loc>${origen}/observatorio</loc><lastmod>${hoy}</lastmod><changefreq>weekly</changefreq></url>`, ...mesesObservatorio().map((m) => `<url><loc>${origen}/observatorio/${m}</loc><changefreq>monthly</changefreq></url>`)];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...fijas, ...observatorio, ...blog, ...landings, ...masLandings, ...vacantes].join("")}</urlset>`;
   return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600", "vercel-cdn-cache-control": "public, s-maxage=3600, stale-while-revalidate=86400" } });

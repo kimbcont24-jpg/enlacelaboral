@@ -10,7 +10,7 @@ import { Header } from "@/components/site/Header";
 import { JobCard } from "@/components/site/JobCard";
 import { CONCURSA_GUIA, CONCURSA_URL, colecciones } from "@/lib/colecciones";
 import { DatosLanding } from "@/components/site/DatosLanding";
-import { combosActivos, descripcionLanding, empresaIndexable, empresasActivas, filtrarLanding, landingsArea, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, tituloLanding, type Landing } from "@/lib/empleos";
+import { combosActivos, descripcionLanding, empresaIndexable, empresasActivas, filtrarLanding, landingsArea, landingsNivel, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, tituloLanding, type Landing } from "@/lib/empleos";
 import { fetchPublicadas, SITIO } from "@/lib/vacantes";
 
 export const Route = createFileRoute("/empleos/$slug")({
@@ -94,6 +94,12 @@ function Empleos() {
               <p className="font-bold">Por provincia</p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {landingsProvincia.map((l) => <li key={l.slug}><Link to="/empleos/$slug" params={{ slug: l.slug }} className={`inline-block rounded-full border px-3 py-1 text-sm font-medium hover:border-primary hover:text-primary ${l.slug === landing.slug ? "border-primary bg-secondary text-primary" : "border-border"}`}>{l.nombre.replace(/\s*\(.*?\)/, "").replace("Remoto desde RD", "Desde casa")}</Link></li>)}
+              </ul>
+            </nav>
+            <nav className="rounded-2xl border border-border bg-surface p-5" aria-label="Empleos por nivel del puesto">
+              <p className="font-bold">Por nivel del puesto</p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {[...landingsNivel, { slug: "pasantia", nombre: "Pasantías y trainee" }].map((l) => <li key={l.slug}><Link to="/empleos/$slug" params={{ slug: l.slug }} className={`inline-block rounded-full border px-3 py-1 text-sm font-medium hover:border-primary hover:text-primary ${l.slug === landing.slug ? "border-primary bg-secondary text-primary" : "border-border"}`}>{l.nombre}</Link></li>)}
               </ul>
             </nav>
             <nav className="rounded-2xl border border-border bg-surface p-5" aria-label="Empleos por área">

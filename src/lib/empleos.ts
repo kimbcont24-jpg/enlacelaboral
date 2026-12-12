@@ -2,13 +2,14 @@ import { areas, provincias } from "@/lib/data";
 import { coleccionPorSlug, colecciones } from "@/lib/colecciones";
 import { esDelPuesto, PUESTOS, puestoPorSlug } from "@/lib/puestos";
 import type { Vacante } from "@/lib/vacantes";
+import { NIVELES_INFO, nivelDe, nivelPorSlug } from "@/lib/clasificacion";
 
 /**
  * Páginas de empleos por provincia, área y empresa: /empleos/santiago, /empleos/ventas, /empleos/claro.
  * Sirven para que Google indexe "empleos en Santiago" y para que cada empresa tenga su página.
  */
 export type Landing =
-  | { tipo: "provincia" | "area" | "empresa" | "coleccion" | "puesto"; nombre: string; slug: string }
+  | { tipo: "provincia" | "area" | "empresa" | "coleccion" | "puesto" | "nivel"; nombre: string; slug: string }
   /** Combinación área o puesto + provincia: /empleos/chofer-en-santiago, /empleos/ventas-en-la-romana. */
   | { tipo: "combo"; nombre: string; slug: string; base: Landing; provincia: Landing };
 
@@ -29,6 +30,8 @@ export const landingsArea: Landing[] = areas.map((a) => ({ tipo: "area", nombre:
 /** Colecciones con página propia (sector público, zonas francas, sin experiencia…). «Remoto» ya tenía la suya. */
 /** Familias de puesto: /empleos/chofer, /empleos/call-center… (ver lib/puestos). */
 export const landingsPuesto: Landing[] = PUESTOS.map((p) => ({ tipo: "puesto", nombre: p.nombre, slug: p.slug }));
+/** Nivel del puesto: /empleos/directivos, /empleos/gerenciales… (Pasantía usa la página /empleos/pasantia que ya existía). */
+export const landingsNivel: Landing[] = NIVELES_INFO.filter((n) => n.nivel !== "Pasantía").map((n) => ({ tipo: "nivel", nombre: n.seccion, slug: n.slug }));
 export const landingsColeccion: Landing[] = colecciones.filter((c) => c.landingNueva).map((c) => ({ tipo: "coleccion", nombre: c.nombre, slug: c.slug }));
 
 export function landingEmpresa(empresa: string): Landing {
@@ -37,7 +40,7 @@ export function landingEmpresa(empresa: string): Landing {
 
 /** Resuelve un slug contra provincias, áreas y, por último, las empresas presentes en las vacantes. */
 export function resolverLanding(s: string, jobs: Vacante[]): Landing | null {
-  const fija = [...landingsColeccion, ...landingsProvincia, ...landingsArea, ...landingsPuesto].find((l) => l.slug === s);
+  const fija = [...landingsColeccion, ...landingsProvincia, ...landingsArea, ...landingsNivel, ...landingsPuesto].find((l) => l.slug === s);
   if (fija) return fija;
   const combo = resolverCombo(s);
   if (combo) return combo;
@@ -86,6 +89,7 @@ export function filtrarLanding(l: Landing, jobs: Vacante[]): Vacante[] {
   if (l.tipo === "puesto") { const p = puestoPorSlug(l.slug); return p ? jobs.filter((j) => esDelPuesto(p, j.titulo)) : []; }
   if (l.tipo === "provincia") return jobs.filter((j) => j.provincia === l.nombre || (l.nombre === "Remoto desde RD" && j.modalidad === "Remoto"));
   if (l.tipo === "area") return jobs.filter((j) => j.area === l.nombre);
+  if (l.tipo === "nivel") { const n = nivelPorSlug(l.slug); return n ? jobs.filter((j) => nivelDe(j) === n.nivel) : []; }
   if (l.tipo === "coleccion") { const c = coleccionPorSlug(l.slug); return c ? jobs.filter(c.enColeccion) : []; }
   return jobs.filter((j) => j.empresa === l.nombre);
 }
@@ -95,6 +99,7 @@ export function tituloLanding(l: Landing): string {
   if (l.tipo === "puesto") return l.slug === "pasantia" ? "Pasantías en República Dominicana" : `Empleos de ${(puestoPorSlug(l.slug)?.plural ?? l.nombre).toLowerCase().replace(/^./, (c) => c)}`;
   if (l.tipo === "provincia") return l.nombre === "Remoto desde RD" ? "Empleos remotos desde República Dominicana" : `Empleos en ${nombreCorto(l.nombre)}`;
   if (l.tipo === "area") return `Empleos de ${l.nombre}`;
+  if (l.tipo === "nivel") return ({ directivos: "Empleos directivos y de alta dirección", gerenciales: "Empleos gerenciales", "supervision-y-coordinacion": "Empleos de supervisión y coordinación", profesionales: "Empleos para profesionales y especialistas", "tecnicos-y-oficios": "Empleos técnicos y de oficios", asistenciales: "Empleos asistenciales y administrativos", operativos: "Empleos operativos y de servicio" } as Record<string, string>)[l.slug] ?? `Empleos: ${l.nombre}`;
   if (l.tipo === "coleccion") return ({ "sector-publico": "Empleos en el sector público", "zonas-francas": "Empleos en zonas francas", "sin-experiencia": "Empleos sin experiencia", "con-salario-visible": "Empleos con salario visible", "empleos-bilingues": "Empleos bilingües" } as Record<string, string>)[l.slug] ?? `Empleos: ${l.nombre}`;
   return `Vacantes en ${l.nombre}`;
 }
@@ -105,6 +110,7 @@ export function descripcionLanding(l: Landing, n: number): string {
   if (l.tipo === "puesto") return `${cuantas} para ${(puestoPorSlug(l.slug)?.plural ?? l.nombre).toLowerCase()} en República Dominicana en los últimos 30 días. Mira sueldos, provincias y empresas que contratan. Aplica gratis.`;
   if (l.tipo === "provincia") return `${cuantas} ${l.nombre === "Remoto desde RD" ? "para trabajar desde casa" : `en ${nombreCorto(l.nombre)}`} en los últimos 30 días. Con salario visible cuando la empresa lo indica y aplicación gratis.`;
   if (l.tipo === "area") return `${cuantas} de ${l.nombre} en República Dominicana en los últimos 30 días. Aplica gratis, sin cuenta.`;
+  if (l.tipo === "nivel") { const n = nivelPorSlug(l.slug); return `${cuantas} de nivel ${l.nombre.toLowerCase()} en República Dominicana en los últimos 30 días${n ? `: ${n.ejemplos.toLowerCase()}` : ""}. Aplica gratis.`; }
   if (l.tipo === "coleccion") return `${cuantas} en los últimos 30 días. ${coleccionPorSlug(l.slug)?.frase ?? ""} Aplica gratis, sin cuenta.`;
   return `${cuantas} de ${l.nombre} en Enlace Laboral. Información clara y aplicación directa.`;
 }
