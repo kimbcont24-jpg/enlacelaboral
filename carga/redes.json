@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-12T02:47:14.218Z",
+ "fecha": "2026-12-12T10:28:53.017Z",
  "vacantes": [
   {
    "id": "6c182594-5a13-41e8-aae7-87ec54b53dad",
@@ -249,19 +249,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/c0622dd7-f5a8-4964-ba36-fbdf4e9f20b8.png"
   },
   {
-   "id": "6f8d0191-a6fa-4b2a-81bd-1ba10607aca1",
-   "titulo": "Ingeniero Residente de Obra",
-   "empresa": "Hireline (para empresa del sector construcción)",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 90000,
-   "salario_max": null,
-   "creada": "2026-12-10T02:04:00.093589+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/6f8d0191-a6fa-4b2a-81bd-1ba10607aca1",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/6f8d0191-a6fa-4b2a-81bd-1ba10607aca1.png"
-  },
-  {
    "id": "05b748eb-4307-4adc-a798-3ae07a8b400e",
    "titulo": "Auditor(a) Médico(a)",
    "empresa": "Clínica Abreu",
@@ -286,6 +273,19 @@
    "creada": "2026-12-10T02:04:00.093589+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/b8f5aea2-5f49-4472-8b94-1696582ef5d5",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/b8f5aea2-5f49-4472-8b94-1696582ef5d5.png"
+  },
+  {
+   "id": "6f8d0191-a6fa-4b2a-81bd-1ba10607aca1",
+   "titulo": "Ingeniero Residente de Obra",
+   "empresa": "Hireline (para empresa del sector construcción)",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 90000,
+   "salario_max": null,
+   "creada": "2026-12-10T02:04:00.093589+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/6f8d0191-a6fa-4b2a-81bd-1ba10607aca1",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/6f8d0191-a6fa-4b2a-81bd-1ba10607aca1.png"
   },
   {
    "id": "f23741c1-c8fb-4e63-895e-c72763ac1f79",
@@ -574,19 +574,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/1296e747-670b-41e4-829e-debdb1b5d583.png"
   },
   {
-   "id": "abe06bed-84ea-4ec3-bdb8-9e6a1a2ee0b0",
-   "titulo": "Supervisor de Ventas Consumo Masivo",
-   "empresa": "Planeta Azul",
-   "provincia": "Duarte (San Francisco)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-12T01:04:00.250272+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/abe06bed-84ea-4ec3-bdb8-9e6a1a2ee0b0",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/abe06bed-84ea-4ec3-bdb8-9e6a1a2ee0b0.png"
-  },
-  {
    "id": "ca9a714f-e993-4479-98c8-fd311802cbcc",
    "titulo": "Ingeniero Industrial (Seguridad y Salud Ocupacional)",
    "empresa": "Empresa (confidencial)",
@@ -598,6 +585,19 @@
    "creada": "2026-12-12T01:04:00.250272+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/ca9a714f-e993-4479-98c8-fd311802cbcc",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/ca9a714f-e993-4479-98c8-fd311802cbcc.png"
+  },
+  {
+   "id": "abe06bed-84ea-4ec3-bdb8-9e6a1a2ee0b0",
+   "titulo": "Supervisor de Ventas Consumo Masivo",
+   "empresa": "Planeta Azul",
+   "provincia": "Duarte (San Francisco)",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-12T01:04:00.250272+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/abe06bed-84ea-4ec3-bdb8-9e6a1a2ee0b0",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/abe06bed-84ea-4ec3-bdb8-9e6a1a2ee0b0.png"
   },
   {
    "id": "ff262ff8-6a0b-4ace-920e-465da4a7f06f",
@@ -1380,19 +1380,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/2129b259-2ba0-4afa-83c4-b3eb434c5e6a.png"
   },
   {
-   "id": "46301641-f3af-46c4-83ef-397f8f74ebc1",
-   "titulo": "Auxiliar de Reclutamiento y Selección",
-   "empresa": "TotalEnergies",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-11T02:24:00.248588+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/46301641-f3af-46c4-83ef-397f8f74ebc1",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/46301641-f3af-46c4-83ef-397f8f74ebc1.png"
-  },
-  {
    "id": "fd5ab7c5-3055-44b7-babc-3690e502e6c4",
    "titulo": "Conserje",
    "empresa": "Empresa (confidencial)",
@@ -1404,6 +1391,19 @@
    "creada": "2026-12-11T02:24:00.248588+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/fd5ab7c5-3055-44b7-babc-3690e502e6c4",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/fd5ab7c5-3055-44b7-babc-3690e502e6c4.png"
+  },
+  {
+   "id": "46301641-f3af-46c4-83ef-397f8f74ebc1",
+   "titulo": "Auxiliar de Reclutamiento y Selección",
+   "empresa": "TotalEnergies",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-11T02:24:00.248588+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/46301641-f3af-46c4-83ef-397f8f74ebc1",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/46301641-f3af-46c4-83ef-397f8f74ebc1.png"
   },
   {
    "id": "0d3ef2cf-dbf2-46e4-8c73-2888d958d752",
