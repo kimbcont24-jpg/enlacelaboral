@@ -8,8 +8,14 @@ export const BLOG = {
 };
 
 /** Perfiles de autoras/es del blog. El botón de LinkedIn solo sale en artículos firmados por estas personas. */
-export const AUTORES: Record<string, { linkedin: string; foto?: string }> = {
-  "kimberly contreras": { linkedin: "https://www.linkedin.com/in/kimberlycontreras", foto: "/img/kimberly-contreras.jpg" },
+export const AUTORES: Record<string, { linkedin: string; foto?: string; id?: string; perfiles?: string[] }> = {
+  "kimberly contreras": {
+    linkedin: "https://www.linkedin.com/in/kimberlycontreras",
+    foto: "/img/kimberly-contreras.jpg",
+    // Misma identidad que su sitio personal (solo para Google): une sus artículos con ella, NST y Enlace.
+    id: "https://kimberlycontreras.vercel.app/#persona",
+    perfiles: ["https://www.linkedin.com/in/kimberlycontreras", "https://kimberlycontreras.vercel.app/", "https://www.neurostemtalent.com/nosotros/kimberly-contreras"],
+  },
 };
 
 function perfilDe(autor?: string | null) {
@@ -20,6 +26,12 @@ function perfilDe(autor?: string | null) {
 
 export function linkedinDe(autor?: string | null): string | null {
   return perfilDe(autor)?.linkedin ?? null;
+}
+
+/** Identidad única (@id) y perfiles de la autora para los datos estructurados de Google. */
+export function identidadDe(autor?: string | null): { id?: string; perfiles: string[] } {
+  const p = perfilDe(autor);
+  return { id: p?.id, perfiles: p?.perfiles ?? (p?.linkedin ? [p.linkedin] : []) };
 }
 
 export function fotoDe(autor?: string | null): string | null {

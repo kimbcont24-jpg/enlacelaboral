@@ -31,13 +31,29 @@ const MARCA_LD = JSON.stringify({
       logo: "https://enlacelaboralrd.com/icon-512.png",
       description: "Plataforma dominicana de empleo que conecta a personas que buscan trabajo con empresas de República Dominicana.",
       areaServed: { "@type": "Country", name: "República Dominicana" },
-      founder: { "@type": "Person", "@id": "https://kimberlycontreras.vercel.app/#persona", name: "Kimberly Mariel Contreras Liriano", alternateName: "Kimberly Contreras", url: "https://kimberlycontreras.vercel.app/sobre-kimberly-contreras" },
+      // Fundadora: solo para Google (no se muestra en la página). Mismo @id, foto y perfiles que su sitio personal,
+      // para que Google una Enlace Laboral, Neuro STEM Talent y a Kimberly como una sola red.
+      founder: {
+        "@type": "Person",
+        "@id": "https://kimberlycontreras.vercel.app/#persona",
+        name: "Kimberly Mariel Contreras Liriano",
+        alternateName: ["Kimberly Contreras", "Kimberly Contreras Liriano"],
+        jobTitle: "Psicóloga organizacional",
+        url: "https://kimberlycontreras.vercel.app/sobre-kimberly-contreras",
+        image: "https://kimberlycontreras.vercel.app/img/kimberly-portrait.jpg",
+        sameAs: [
+          "https://kimberlycontreras.vercel.app/",
+          "https://www.linkedin.com/in/kimberlycontreras",
+          "https://www.neurostemtalent.com/nosotros/kimberly-contreras",
+        ],
+        worksFor: { "@type": "Organization", name: "Neuro STEM Talent", url: "https://www.neurostemtalent.com/" },
+      },
       email: "info@enlacelaboralrd.com",
       contactPoint: [
         { "@type": "ContactPoint", contactType: "customer support", email: "info@enlacelaboralrd.com", areaServed: "DO", availableLanguage: "es" },
         { "@type": "ContactPoint", contactType: "sales", email: "empresas@enlacelaboralrd.com", areaServed: "DO", availableLanguage: "es" },
       ],
-      sameAs: ["https://www.instagram.com/enlacelaboralrd", "https://t.me/enlacelaboral", "https://whatsapp.com/channel/0029Vb7GW0UKLaHf3idEm62D"],
+      sameAs: ["https://www.linkedin.com/company/enlacelaboralrd", "https://www.facebook.com/109048674048597", "https://www.instagram.com/enlacelaboralrd", "https://t.me/enlacelaboral", "https://whatsapp.com/channel/0029Vb7GW0UKLaHf3idEm62D"],
     },
     {
       "@type": "WebSite",

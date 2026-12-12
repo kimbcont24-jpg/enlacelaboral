@@ -8,7 +8,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { Contenido } from "@/components/blog/Contenido";
 import { Etiqueta, Tapa } from "@/components/blog/Tapa";
-import { BLOG, analizar, fotoDe, linkedinDe, articuloPorSlug, articulosPublicados, categoria, fechaLarga, fraseDe, minutosLectura, textoPlano, type Articulo } from "@/lib/blog";
+import { BLOG, analizar, fotoDe, linkedinDe, identidadDe, articuloPorSlug, articulosPublicados, categoria, fechaLarga, fraseDe, minutosLectura, textoPlano, type Articulo } from "@/lib/blog";
 import { SITIO } from "@/lib/vacantes";
 
 export const Route = createFileRoute("/blog/$slug")({
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/blog/$slug")({
     const ld = JSON.stringify({
       "@context": "https://schema.org", "@type": "BlogPosting", headline: a.titulo, description: desc, image: img,
       datePublished: a.publicado_at, dateModified: a.updated_at, inLanguage: "es-DO", mainEntityOfPage: url,
-      author: { "@type": "Person", name: a.autor, ...(linkedinDe(a.autor) ? { sameAs: [linkedinDe(a.autor)] } : {}), ...(fotoDe(a.autor) ? { image: `${SITIO}${fotoDe(a.autor)}` } : {}) }, publisher: { "@type": "Organization", name: "Enlace Laboral", url: SITIO },
+      author: { "@type": "Person", ...(identidadDe(a.autor).id ? { "@id": identidadDe(a.autor).id } : {}), name: a.autor, ...(identidadDe(a.autor).perfiles.length ? { sameAs: identidadDe(a.autor).perfiles } : {}), ...(fotoDe(a.autor) ? { image: `${SITIO}${fotoDe(a.autor)}` } : {}) }, publisher: { "@type": "Organization", name: "Enlace Laboral", url: SITIO },
     });
     return {
       meta: [
