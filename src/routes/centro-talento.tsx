@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   AlarmClock, ArrowLeft, Bell, BellOff, Bot, Building2, CheckCircle2, Circle, ClipboardList, Clock3, ExternalLink, Eye, Flame,
-  Loader2, MessageCircle, NotebookPen, PhoneCall, RefreshCw, Send, ShieldCheck, Sparkles, Users, X,
+  Loader2, MessageCircle, Moon, NotebookPen, PhoneCall, RefreshCw, Send, ShieldCheck, Sparkles, Sun, Users, X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -40,6 +40,9 @@ function Centro() {
   const [abierta, setAbierta] = useState("");
   const [filtroAgente, setFiltroAgente] = useState("");
   const [alertas, setAlertas] = useState(false);
+  const [tema, setTema] = useState<Tema>("claro");
+  useEffect(() => setTema(leerTema()), []);
+  const cambiarTema = () => setTema((x) => { const n: Tema = x === "claro" ? "oscuro" : "claro"; try { localStorage.setItem("centro-tema", n); } catch { /* nada */ } return n; });
   const previo = useRef<{ nuevas: number; si: number } | null>(null);
 
   useEffect(() => {
@@ -109,8 +112,8 @@ function Centro() {
   const activos = useMemo(() => banco.filter((p) => p.estado === "activo"), [banco]);
   const vivos = activos.filter((p) => vigente(p.ultimo_si)).length;
 
-  if (acceso === "cargando") return <Fondo><Loader2 className="mx-auto mt-40 size-8 animate-spin text-[#c4b5fd]" /></Fondo>;
-  if (acceso === "no") return <Fondo><div className="mx-auto max-w-md py-40 text-center"><h1 className="text-2xl font-extrabold">Solo para el equipo de Enlace</h1><Link to="/" className="mt-4 inline-block text-[#c4b5fd] underline">Volver al sitio</Link></div></Fondo>;
+  if (acceso === "cargando") return <Fondo tema={tema}><Loader2 className="mx-auto mt-40 size-8 animate-spin text-[var(--c-acento)]" /></Fondo>;
+  if (acceso === "no") return <Fondo tema={tema}><div className="mx-auto max-w-md py-40 text-center"><h1 className="text-2xl font-extrabold">Solo para el equipo de Enlace</h1><Link to="/" className="mt-4 inline-block text-[var(--c-acento)] underline">Volver al sitio</Link></div></Fondo>;
 
   const lista = (ternas ?? []).filter((t) => !filtroAgente || t.agente === filtroAgente);
   const activas = (ternas ?? []).filter((t) => t.estado === "nueva" || t.estado === "armando");
@@ -130,19 +133,20 @@ function Centro() {
   const terna = ternas?.find((t) => t.id === abierta);
 
   return (
-    <Fondo>
+    <Fondo tema={tema}>
       {/* Barra superior */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#050f22]/80 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-[var(--c-borde)] bg-[var(--c-barra)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
-          <Link to="/admin" className="grid size-9 place-items-center rounded-xl bg-white/5 hover:bg-white/10" aria-label="Volver al admin"><ArrowLeft className="size-4" /></Link>
+          <Link to="/admin" className="grid size-9 place-items-center rounded-xl bg-[var(--c-card)] hover:bg-[var(--c-card2)]" aria-label="Volver al admin"><ArrowLeft className="size-4" /></Link>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#c4b5fd]">Enlace Laboral</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[var(--c-acento)]">Enlace Laboral</p>
             <h1 className="font-display text-lg font-extrabold leading-tight sm:text-xl">Centro de Talento Listo</h1>
           </div>
-          {!TALENTO_LISTO_ACTIVO && <span className="hidden rounded-full bg-[#ffd84d]/15 px-3 py-1 text-xs font-bold text-[#ffd84d] sm:inline">Oculto al público hasta enero</span>}
-          <a href="/talento-listo?vista=1" target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-white/5 px-3 text-xs font-semibold hover:bg-white/10"><Eye className="size-3.5" /> Página</a>
-          <button type="button" onClick={() => void alternarAlertas()} className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold ${alertas ? "bg-[#a78bfa] text-[#1e1048]" : "bg-white/5 hover:bg-white/10"}`}>{alertas ? <Bell className="size-3.5" /> : <BellOff className="size-3.5" />} Alertas</button>
-          <button type="button" onClick={() => void cargar()} className="grid size-9 place-items-center rounded-xl bg-white/5 hover:bg-white/10" aria-label="Recargar"><RefreshCw className="size-4" /></button>
+          {!TALENTO_LISTO_ACTIVO && <span className="hidden rounded-full bg-[var(--c-amar-bg)] px-3 py-1 text-xs font-bold text-[var(--c-amar)] sm:inline">Oculto al público hasta enero</span>}
+          <a href="/talento-listo?vista=1" target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--c-card)] px-3 text-xs font-semibold hover:bg-[var(--c-card2)]"><Eye className="size-3.5" /> Página</a>
+          <button type="button" onClick={cambiarTema} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--c-card)] px-3 text-xs font-semibold ring-1 ring-[var(--c-borde)] hover:bg-[var(--c-card2)]" aria-label={tema === "claro" ? "Cambiar a fondo oscuro" : "Cambiar a fondo blanco"}>{tema === "claro" ? <Moon className="size-3.5" /> : <Sun className="size-3.5" />} {tema === "claro" ? "Oscuro" : "Blanco"}</button>
+          <button type="button" onClick={() => void alternarAlertas()} className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold ${alertas ? "bg-[#a78bfa] text-[#1e1048]" : "bg-[var(--c-card)] hover:bg-[var(--c-card2)]"}`}>{alertas ? <Bell className="size-3.5" /> : <BellOff className="size-3.5" />} Alertas</button>
+          <button type="button" onClick={() => void cargar()} className="grid size-9 place-items-center rounded-xl bg-[var(--c-card)] hover:bg-[var(--c-card2)]" aria-label="Recargar"><RefreshCw className="size-4" /></button>
         </div>
       </header>
 
@@ -161,11 +165,11 @@ function Centro() {
         <section>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#c4b5fd]">Tu equipo</p>
+              <p className="text-xs font-bold uppercase tracking-[0.25em] text-[var(--c-acento)]">Tu equipo</p>
               <h2 className="mt-1 text-2xl font-extrabold">Agentes de reclutamiento</h2>
-              <p className="mt-1 max-w-2xl text-sm text-white/60">Cada agente toma los pedidos de su sector, propone a quién invitar, escribe los mensajes con su estilo y te dice qué toca. Tú supervisas, llamas y decides.</p>
+              <p className="mt-1 max-w-2xl text-sm text-[var(--c-suave)]">Cada agente toma los pedidos de su sector, propone a quién invitar, escribe los mensajes con su estilo y te dice qué toca. Tú supervisas, llamas y decides.</p>
             </div>
-            {filtroAgente && <button type="button" onClick={() => setFiltroAgente("")} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-white/10 px-3 text-xs font-semibold"><X className="size-3.5" /> Ver todos los pedidos</button>}
+            {filtroAgente && <button type="button" onClick={() => setFiltroAgente("")} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--c-card2)] px-3 text-xs font-semibold"><X className="size-3.5" /> Ver todos los pedidos</button>}
           </div>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
             {AGENTES.map((ag) => {
@@ -181,21 +185,21 @@ function Centro() {
               })() : "Disponible para nuevos pedidos";
               const sel = filtroAgente === ag.id;
               return (
-                <button key={ag.id} type="button" onClick={() => setFiltroAgente(sel ? "" : ag.id)} className={`group relative overflow-hidden rounded-3xl border p-5 text-left transition ${sel ? "border-white/40 bg-white/[0.09]" : "border-white/10 bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.07]"}`}>
-                  <span className="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full opacity-30 blur-3xl" style={{ background: ag.de }} aria-hidden="true" />
+                <button key={ag.id} type="button" onClick={() => setFiltroAgente(sel ? "" : ag.id)} className={`group relative overflow-hidden rounded-3xl border p-5 text-left transition ${sel ? "border-[var(--c-borde2)] bg-[var(--c-card2)]" : "border-[var(--c-borde)] bg-[var(--c-card)] hover:border-[var(--c-borde2)] hover:bg-[var(--c-card2)]"}`}>
+                  <span className={`pointer-events-none absolute -right-10 -top-10 size-36 rounded-full blur-3xl ${tema === "claro" ? "opacity-20" : "opacity-30"}`} style={{ background: ag.de }} aria-hidden="true" />
                   <div className="flex items-center gap-3">
                     <Avatar ag={ag} activo={act.length > 0} />
                     <div className="min-w-0">
                       <p className="text-lg font-extrabold leading-tight">{ag.nombre}</p>
-                      <p className="text-xs font-semibold" style={{ color: ag.acento }}>{ag.rol}</p>
+                      <p className="text-xs font-semibold" style={{ color: tema === "claro" ? ag.a : ag.acento }}>{ag.rol}</p>
                     </div>
                   </div>
-                  <p className="mt-3 text-xs text-white/60">{ag.sector}</p>
+                  <p className="mt-3 text-xs text-[var(--c-suave)]">{ag.sector}</p>
                   <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                     <Mini v={act.length} t="activos" /><Mini v={susInv.filter((i) => i.en_terna).length} t="en listas" /><Mini v={inv ? `${Math.round((si / inv) * 100)}%` : "—"} t="dicen sí" />
                   </div>
-                  <p className="mt-4 flex items-start gap-1.5 rounded-xl bg-black/20 p-2.5 text-[12px] leading-snug text-white/80"><Bot className="mt-0.5 size-3.5 shrink-0" style={{ color: ag.acento }} /> <span>{ahora}</span></p>
-                  <p className="mt-3 text-[11px] italic text-white/45">«{ag.frase}» · Tono: {ag.tono.toLowerCase()}</p>
+                  <p className="mt-4 flex items-start gap-1.5 rounded-xl bg-[var(--c-hundido)] p-2.5 text-[12px] leading-snug text-[var(--c-suave)]"><Bot className="mt-0.5 size-3.5 shrink-0" style={{ color: tema === "claro" ? ag.a : ag.acento }} /> <span>{ahora}</span></p>
+                  <p className="mt-3 text-[11px] italic text-[var(--c-tenue)]">«{ag.frase}» · Tono: {ag.tono.toLowerCase()}</p>
                 </button>
               );
             })}
@@ -207,22 +211,22 @@ function Centro() {
           <section>
             <div className="flex items-end justify-between">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#c4b5fd]">Tablero</p>
+                <p className="text-xs font-bold uppercase tracking-[0.25em] text-[var(--c-acento)]">Tablero</p>
                 <h2 className="mt-1 text-2xl font-extrabold">Pedidos {filtroAgente ? `de ${agentePorId(filtroAgente)?.nombre}` : ""}</h2>
               </div>
             </div>
-            {!ternas ? <Loader2 className="mt-8 size-6 animate-spin text-[#c4b5fd]" /> : (
+            {!ternas ? <Loader2 className="mt-8 size-6 animate-spin text-[var(--c-acento)]" /> : (
               <div className="mt-5 grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
                 {COLUMNAS.map((c) => {
                   const items = lista.filter(c.filtro);
                   return (
-                    <div key={c.id} className="rounded-3xl border border-white/10 bg-white/[0.03] p-3">
+                    <div key={c.id} className="rounded-3xl border border-[var(--c-borde)] bg-[var(--c-card)] p-3">
                       <div className="flex items-center justify-between px-2 py-1">
-                        <p className="font-extrabold">{c.t} <span className="ml-1 rounded-full bg-white/10 px-2 py-0.5 text-xs">{items.length}</span></p>
+                        <p className="font-extrabold">{c.t} <span className="ml-1 rounded-full bg-[var(--c-card2)] px-2 py-0.5 text-xs">{items.length}</span></p>
                       </div>
-                      <p className="px-2 text-[11px] text-white/45">{c.d}</p>
+                      <p className="px-2 text-[11px] text-[var(--c-tenue)]">{c.d}</p>
                       <div className="mt-3 space-y-3">
-                        {!items.length && <p className="rounded-2xl border border-dashed border-white/10 p-4 text-center text-xs text-white/40">Vacío</p>}
+                        {!items.length && <p className="rounded-2xl border border-dashed border-[var(--c-borde)] p-4 text-center text-xs text-[var(--c-tenue)]">Vacío</p>}
                         {items.map((t) => <Tarjeta key={t.id} t={t} invs={invs.filter((i) => i.terna_id === t.id)} onAbrir={() => setAbierta(t.id)} />)}
                       </div>
                     </div>
@@ -231,25 +235,25 @@ function Centro() {
               </div>
             )}
             {ternas && !ternas.length && (
-              <div className="mt-6 rounded-3xl border border-white/10 bg-white/[0.04] p-8 text-center">
-                <Bot className="mx-auto size-10 text-[#c4b5fd]" />
+              <div className="mt-6 rounded-3xl border border-[var(--c-borde)] bg-[var(--c-card)] p-8 text-center">
+                <Bot className="mx-auto size-10 text-[var(--c-acento)]" />
                 <p className="mt-3 text-lg font-extrabold">Tu equipo está listo y esperando el primer pedido</p>
-                <p className="mx-auto mt-1 max-w-md text-sm text-white/60">Cuando una empresa pida candidatos en /talento-listo, el agente de su sector lo toma solo y aparece aquí.</p>
+                <p className="mx-auto mt-1 max-w-md text-sm text-[var(--c-suave)]">Cuando una empresa pida candidatos en /talento-listo, el agente de su sector lo toma solo y aparece aquí.</p>
               </div>
             )}
           </section>
 
           {/* Hoy toca + banco vivo */}
           <aside className="space-y-6">
-            <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-5">
-              <p className="flex items-center gap-2 font-extrabold"><ClipboardList className="size-5 text-[#c4b5fd]" /> Hoy toca</p>
-              {!tareas.length ? <p className="mt-3 text-sm text-white/55">Nada urgente. Tu equipo está al día.</p> : (
+            <div className="rounded-3xl border border-[var(--c-borde)] bg-[var(--c-card)] p-5">
+              <p className="flex items-center gap-2 font-extrabold"><ClipboardList className="size-5 text-[var(--c-acento)]" /> Hoy toca</p>
+              {!tareas.length ? <p className="mt-3 text-sm text-[var(--c-suave)]">Nada urgente. Tu equipo está al día.</p> : (
                 <ul className="mt-3 space-y-2">
                   {tareas.map(({ t, ag, p }) => (
                     <li key={`${t.id}-${p.id}`}>
-                      <button type="button" onClick={() => setAbierta(t.id)} className="flex w-full items-start gap-2.5 rounded-2xl bg-black/20 p-3 text-left hover:bg-black/30">
+                      <button type="button" onClick={() => setAbierta(t.id)} className="flex w-full items-start gap-2.5 rounded-2xl bg-[var(--c-hundido)] p-3 text-left hover:bg-[var(--c-hundido)]">
                         <Avatar ag={ag} chico />
-                        <span className="min-w-0 flex-1 text-sm"><span className={p.urgente ? "font-bold text-[#fca5a5]" : "font-semibold"}>{p.texto}</span><span className="block truncate text-xs text-white/50">{t.puesto} · {t.empresa}</span></span>
+                        <span className="min-w-0 flex-1 text-sm"><span className={p.urgente ? "font-bold text-[var(--c-urg)]" : "font-semibold"}>{p.texto}</span><span className="block truncate text-xs text-[var(--c-suave)]">{t.puesto} · {t.empresa}</span></span>
                       </button>
                     </li>
                   ))}
@@ -279,21 +283,21 @@ function Tarjeta({ t, invs, onAbrir }: { t: Terna; invs: Invitacion[]; onAbrir: 
   const enCurso = t.estado === "nueva" || t.estado === "armando";
   const diaSeg = t.enviada_at ? Math.floor(dias(t.enviada_at)) : 0;
   return (
-    <button type="button" onClick={onAbrir} className="block w-full rounded-2xl border border-white/10 bg-[#0b1d3d] p-4 text-left shadow-lg transition hover:-translate-y-0.5 hover:border-white/30">
+    <button type="button" onClick={onAbrir} className="block w-full rounded-2xl border border-[var(--c-borde)] bg-[var(--c-tarjeta)] p-4 text-left shadow-lg transition hover:-translate-y-0.5 hover:border-[var(--c-borde2)]">
       <div className="flex items-start justify-between gap-2">
         <p className="font-extrabold leading-tight">{t.puesto}</p>
         {ag && <Avatar ag={ag} chico />}
       </div>
-      <p className="mt-0.5 flex items-center gap-1 text-xs text-white/55"><Building2 className="size-3" /> {t.empresa} · {t.provincia}</p>
+      <p className="mt-0.5 flex items-center gap-1 text-xs text-[var(--c-suave)]"><Building2 className="size-3" /> {t.empresa} · {t.provincia}</p>
       <div className="mt-3">
-        <div className="flex justify-between text-[11px] text-white/55"><span>{enLista}/{t.cantidad} en lista · {si} sí</span>{t.gratis && <span className="font-bold text-[#ffd84d]">1.er pedido</span>}</div>
-        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full" style={{ width: `${Math.min(100, (enLista / t.cantidad) * 100)}%`, background: ag ? `linear-gradient(90deg, ${ag.acento}, ${ag.de})` : "#a78bfa" }} /></div>
+        <div className="flex justify-between text-[11px] text-[var(--c-suave)]"><span>{enLista}/{t.cantidad} en lista · {si} sí</span>{t.gratis && <span className="font-bold text-[var(--c-amar)]">1.er pedido</span>}</div>
+        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--c-card2)]"><div className="h-full rounded-full" style={{ width: `${Math.min(100, (enLista / t.cantidad) * 100)}%`, background: ag ? `linear-gradient(90deg, ${ag.acento}, ${ag.de})` : "#a78bfa" }} /></div>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px]">
         <span className={`rounded-full px-2 py-0.5 font-bold ${ESTADO_TERNA[t.estado][1]}`}>{ESTADO_TERNA[t.estado][0]}</span>
-        {enCurso && <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-bold ${quedan < 12 ? "bg-[#7f1d1d] text-[#fecaca]" : "bg-white/10"}`}><Clock3 className="size-3" /> {quedan > 0 ? `${quedan} h` : "vencido"}</span>}
-        {t.estado === "enviada" && <span className="rounded-full bg-white/10 px-2 py-0.5 font-bold">día {diaSeg} de 15</span>}
-        {!t.verificada && enCurso && <span className="rounded-full bg-[#ffd84d]/15 px-2 py-0.5 font-bold text-[#ffd84d]">RNC sin verificar</span>}
+        {enCurso && <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-bold ${quedan < 12 ? "bg-[var(--c-urg-bg)] text-[var(--c-urg)]" : "bg-[var(--c-card2)]"}`}><Clock3 className="size-3" /> {quedan > 0 ? `${quedan} h` : "vencido"}</span>}
+        {t.estado === "enviada" && <span className="rounded-full bg-[var(--c-card2)] px-2 py-0.5 font-bold">día {diaSeg} de 15</span>}
+        {!t.verificada && enCurso && <span className="rounded-full bg-[var(--c-amar-bg)] px-2 py-0.5 font-bold text-[var(--c-amar)]">RNC sin verificar</span>}
       </div>
     </button>
   );
@@ -316,31 +320,31 @@ function PanelPedido({ t, banco, invs, onGuardar, onCambio, onCerrar }: { t: Ter
   return (
     <div>
       {/* Cabecera con el agente */}
-      <div className="relative overflow-hidden rounded-3xl p-5 text-white" style={{ background: `linear-gradient(135deg, ${ag.a}, #050f22 75%)` }}>
-        <button type="button" onClick={onCerrar} className="absolute right-3 top-3 grid size-9 place-items-center rounded-xl bg-black/20 hover:bg-black/40" aria-label="Cerrar"><X className="size-4" /></button>
+      <div className="relative overflow-hidden rounded-3xl p-5 text-[var(--c-texto)]" style={{ ...TEMAS.oscuro.vars, background: `linear-gradient(135deg, ${ag.a}, #050f22 75%)` } as React.CSSProperties}>
+        <button type="button" onClick={onCerrar} className="absolute right-3 top-3 grid size-9 place-items-center rounded-xl bg-[var(--c-hundido)] hover:bg-[var(--c-hundido)]" aria-label="Cerrar"><X className="size-4" /></button>
         <div className="flex items-center gap-4">
           <Avatar ag={ag} activo grande />
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/70">Lo lleva {ag.nombre} · {ag.rol}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--c-suave)]">Lo lleva {ag.nombre} · {ag.rol}</p>
             <h2 className="mt-1 text-2xl font-extrabold leading-tight">{t.puesto}</h2>
-            <p className="text-sm text-white/75">{t.empresa} · {t.provincia} · {t.cantidad} candidatos · {t.tipo}</p>
+            <p className="text-sm text-[var(--c-suave)]">{t.empresa} · {t.provincia} · {t.cantidad} candidatos · {t.tipo}</p>
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-          <label className="inline-flex items-center gap-2 rounded-xl bg-black/25 px-3 py-1.5">Agente:
+          <label className="inline-flex items-center gap-2 rounded-xl bg-[var(--c-hundido)] px-3 py-1.5">Agente:
             <select className="bg-transparent font-bold outline-none" value={ag.id} onChange={(e) => { const n = agentePorId(e.target.value)!; void onGuardar({ agente: n.id }, `Pedido reasignado a ${n.nombre}.`); }}>
               {AGENTES.map((a) => <option key={a.id} value={a.id} className="text-black">{a.nombre} · {a.sector}</option>)}
             </select>
           </label>
-          <span className="rounded-xl bg-black/25 px-3 py-1.5">Pedido {haceDesde(t.created_at)}</span>
-          <a href={enlaceTerna(t.token)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-xl bg-black/25 px-3 py-1.5 hover:bg-black/40"><ExternalLink className="size-3" /> Lo que ve la empresa</a>
-          {t.contacto_whatsapp && <a href={waLink(t.contacto_whatsapp, `Hola, ${nombre}. Le escribe ${ag.nombre}, ${ag.rol.toLowerCase()} virtual del equipo de reclutadores de Enlace Laboral. Recibimos su pedido de ${t.cantidad} candidatos para ${t.puesto}. Para afinar la búsqueda: ¿qué es lo que no puede faltar y en qué horario trabajarían? En ${HORAS_PROMESA} horas tiene su lista.\n\n${firma(ag)}`)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-xl bg-[#25D366] px-3 py-1.5 font-bold"><MessageCircle className="size-3" /> Primer contacto con la empresa</a>}
+          <span className="rounded-xl bg-[var(--c-hundido)] px-3 py-1.5">Pedido {haceDesde(t.created_at)}</span>
+          <a href={enlaceTerna(t.token)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-xl bg-[var(--c-hundido)] px-3 py-1.5 hover:bg-[var(--c-hundido)]"><ExternalLink className="size-3" /> Lo que ve la empresa</a>
+          {t.contacto_whatsapp && <a href={waLink(t.contacto_whatsapp, `Hola, ${nombre}. Le escribe ${ag.nombre}, ${ag.rol.toLowerCase()} virtual del equipo de reclutadores de Enlace Laboral. Recibimos su pedido de ${t.cantidad} candidatos para ${t.puesto}. Para afinar la búsqueda: ¿qué es lo que no puede faltar y en qué horario trabajarían? En ${HORAS_PROMESA} horas tiene su lista.\n\n${firma(ag)}`)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-xl bg-[#25D366] text-white px-3 py-1.5 font-bold"><MessageCircle className="size-3" /> Primer contacto con la empresa</a>}
         </div>
       </div>
 
-      <div className="mt-4 flex gap-1 rounded-2xl bg-white/5 p-1 text-sm font-bold">
-        <button type="button" onClick={() => setVista("plan")} className={`flex-1 rounded-xl py-2 ${vista === "plan" ? "bg-white text-[#050f22]" : "text-white/70"}`}>Plan del agente</button>
-        <button type="button" onClick={() => setVista("candidatos")} className={`flex-1 rounded-xl py-2 ${vista === "candidatos" ? "bg-white text-[#050f22]" : "text-white/70"}`}>Candidatos e invitaciones</button>
+      <div className="mt-4 flex gap-1 rounded-2xl bg-[var(--c-card)] p-1 text-sm font-bold">
+        <button type="button" onClick={() => setVista("plan")} className={`flex-1 rounded-xl py-2 ${vista === "plan" ? "bg-[var(--c-inv)] text-[var(--c-inv-t)]" : "text-[var(--c-suave)]"}`}>Plan del agente</button>
+        <button type="button" onClick={() => setVista("candidatos")} className={`flex-1 rounded-xl py-2 ${vista === "candidatos" ? "bg-[var(--c-inv)] text-[var(--c-inv-t)]" : "text-[var(--c-suave)]"}`}>Candidatos e invitaciones</button>
       </div>
 
       {vista === "plan" ? (
@@ -349,12 +353,12 @@ function PanelPedido({ t, banco, invs, onGuardar, onCambio, onCerrar }: { t: Ter
             <ul className="space-y-2">
               {plan.map((p) => (
                 <li key={p.id} className="flex items-start gap-2.5 text-sm">
-                  {p.hecho ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#86efac]" /> : <Circle className={`mt-0.5 size-4 shrink-0 ${p.urgente ? "text-[#fca5a5]" : "text-white/40"}`} />}
-                  <span className={p.hecho ? "text-white/45 line-through" : p.urgente ? "font-bold text-[#fecaca]" : ""}>{p.texto}</span>
+                  {p.hecho ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[var(--c-ok)]" /> : <Circle className={`mt-0.5 size-4 shrink-0 ${p.urgente ? "text-[var(--c-urg)]" : "text-[var(--c-tenue)]"}`} />}
+                  <span className={p.hecho ? "text-[var(--c-tenue)] line-through" : p.urgente ? "font-bold text-[var(--c-urg)]" : ""}>{p.texto}</span>
                 </li>
               ))}
             </ul>
-            {(t.estado === "nueva" || t.estado === "armando") && <button type="button" onClick={() => setVista("candidatos")} className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[#050f22]"><Send className="size-4" /> Ir a invitar y armar la lista</button>}
+            {(t.estado === "nueva" || t.estado === "armando") && <button type="button" onClick={() => setVista("candidatos")} className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--c-inv)] px-4 text-sm font-bold text-[var(--c-inv-t)]"><Send className="size-4" /> Ir a invitar y armar la lista</button>}
           </Caja>
 
           {(t.estado === "enviada" || t.estado === "cerrada") && (
@@ -363,11 +367,11 @@ function PanelPedido({ t, banco, invs, onGuardar, onCambio, onCerrar }: { t: Ter
                 {SEGUIMIENTOS.map((s) => {
                   const hecho = t.seguimientos?.[s.id];
                   return (
-                    <li key={s.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-black/20 p-3 text-sm">
-                      {hecho ? <CheckCircle2 className="size-4 text-[#86efac]" /> : <Circle className="size-4 text-white/40" />}
-                      <span className="min-w-0 flex-1 font-semibold">{s.t}{hecho ? <span className="ml-1 text-xs font-normal text-white/50">· {haceDesde(hecho)}</span> : null}</span>
-                      {t.contacto_whatsapp && <a href={waLink(t.contacto_whatsapp, msjSeg[s.id]!)} target="_blank" rel="noreferrer" onClick={() => { if (!hecho) void onGuardar({ seguimientos: { ...(t.seguimientos ?? {}), [s.id]: new Date().toISOString() } }, `Seguimiento enviado: ${s.t}.`); }} className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#25D366] px-2.5 text-xs font-bold"><MessageCircle className="size-3" /> WhatsApp</a>}
-                      {!t.contacto_whatsapp && !hecho && <button type="button" onClick={() => void onGuardar({ seguimientos: { ...(t.seguimientos ?? {}), [s.id]: new Date().toISOString() } }, `Seguimiento hecho: ${s.t}.`)} className="h-8 rounded-lg bg-white/10 px-2.5 text-xs font-bold">Marcar hecho</button>}
+                    <li key={s.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-[var(--c-hundido)] p-3 text-sm">
+                      {hecho ? <CheckCircle2 className="size-4 text-[var(--c-ok)]" /> : <Circle className="size-4 text-[var(--c-tenue)]" />}
+                      <span className="min-w-0 flex-1 font-semibold">{s.t}{hecho ? <span className="ml-1 text-xs font-normal text-[var(--c-suave)]">· {haceDesde(hecho)}</span> : null}</span>
+                      {t.contacto_whatsapp && <a href={waLink(t.contacto_whatsapp, msjSeg[s.id]!)} target="_blank" rel="noreferrer" onClick={() => { if (!hecho) void onGuardar({ seguimientos: { ...(t.seguimientos ?? {}), [s.id]: new Date().toISOString() } }, `Seguimiento enviado: ${s.t}.`); }} className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#25D366] text-white px-2.5 text-xs font-bold"><MessageCircle className="size-3" /> WhatsApp</a>}
+                      {!t.contacto_whatsapp && !hecho && <button type="button" onClick={() => void onGuardar({ seguimientos: { ...(t.seguimientos ?? {}), [s.id]: new Date().toISOString() } }, `Seguimiento hecho: ${s.t}.`)} className="h-8 rounded-lg bg-[var(--c-card2)] px-2.5 text-xs font-bold">Marcar hecho</button>}
                     </li>
                   );
                 })}
@@ -376,20 +380,20 @@ function PanelPedido({ t, banco, invs, onGuardar, onCambio, onCerrar }: { t: Ter
           )}
 
           <Caja titulo={`Guion de llamada de ${ag.nombre}`} I={PhoneCall}>
-            <p className="text-xs text-white/55">Para la llamada de 3 minutos con cada persona que dijo que sí. Anota lo que responda en «Candidatos».</p>
+            <p className="text-xs text-[var(--c-suave)]">Para la llamada de 3 minutos con cada persona que dijo que sí. Anota lo que responda en «Candidatos».</p>
             <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm">{guion.map((g) => <li key={g}>{g}</li>)}</ol>
           </Caja>
 
           <Caja titulo="Bitácora" I={NotebookPen}>
             <div className="flex gap-2">
-              <input className="h-10 flex-1 rounded-xl border border-white/15 bg-black/20 px-3 text-sm outline-none focus:border-[#c4b5fd]" value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Anota algo del pedido (lo ve solo el equipo)" maxLength={300} onKeyDown={(e) => { if (e.key === "Enter" && nota.trim()) { void onGuardar({}, nota.trim()); setNota(""); } }} />
-              <button type="button" disabled={!nota.trim()} onClick={() => { void onGuardar({}, nota.trim()); setNota(""); }} className="h-10 rounded-xl bg-white px-4 text-sm font-bold text-[#050f22] disabled:opacity-40">Anotar</button>
+              <input className="h-10 flex-1 rounded-xl border border-[var(--c-borde)] bg-[var(--c-hundido)] px-3 text-sm outline-none focus:border-[var(--c-acento)]" value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Anota algo del pedido (lo ve solo el equipo)" maxLength={300} onKeyDown={(e) => { if (e.key === "Enter" && nota.trim()) { void onGuardar({}, nota.trim()); setNota(""); } }} />
+              <button type="button" disabled={!nota.trim()} onClick={() => { void onGuardar({}, nota.trim()); setNota(""); }} className="h-10 rounded-xl bg-[var(--c-inv)] px-4 text-sm font-bold text-[var(--c-inv-t)] disabled:opacity-40">Anotar</button>
             </div>
             <ul className="mt-3 space-y-2">
               {[...(t.bitacora ?? [])].reverse().slice(0, 20).map((b, i) => (
-                <li key={`${b.at}-${i}`} className="text-sm"><span className="font-semibold">{b.quien ?? "Equipo"}</span> <span className="text-xs text-white/45">· {haceDesde(b.at)}</span><p className="text-white/75">{b.texto}</p></li>
+                <li key={`${b.at}-${i}`} className="text-sm"><span className="font-semibold">{b.quien ?? "Equipo"}</span> <span className="text-xs text-[var(--c-tenue)]">· {haceDesde(b.at)}</span><p className="text-[var(--c-suave)]">{b.texto}</p></li>
               ))}
-              {!(t.bitacora ?? []).length && <li className="text-sm text-white/45">Sin notas todavía.</li>}
+              {!(t.bitacora ?? []).length && <li className="text-sm text-[var(--c-tenue)]">Sin notas todavía.</li>}
             </ul>
           </Caja>
         </div>
@@ -407,22 +411,22 @@ function BancoVivo({ banco, onCambio }: { banco: Persona[]; onCambio: (id: strin
   const vivos = banco.filter((p) => vigente(p.ultimo_si)).length;
   const pct = banco.length ? Math.round((vivos / banco.length) * 100) : 0;
   return (
-    <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-5">
-      <p className="flex items-center gap-2 font-extrabold"><ShieldCheck className="size-5 text-[#86efac]" /> Banco vivo</p>
+    <div className="rounded-3xl border border-[var(--c-borde)] bg-[var(--c-card)] p-5">
+      <p className="flex items-center gap-2 font-extrabold"><ShieldCheck className="size-5 text-[var(--c-ok)]" /> Banco vivo</p>
       <div className="mt-4 flex items-center gap-4">
-        <div className="relative size-20 shrink-0 rounded-full" style={{ background: `conic-gradient(#86efac ${pct * 3.6}deg, rgb(255 255 255 / .08) 0)` }}>
-          <div className="absolute inset-2 grid place-items-center rounded-full bg-[#071330] text-lg font-extrabold">{pct}%</div>
+        <div className="relative size-20 shrink-0 rounded-full" style={{ background: `conic-gradient(#86efac ${pct * 3.6}deg, var(--c-card2) 0)` }}>
+          <div className="absolute inset-2 grid place-items-center rounded-full bg-[var(--c-cajon)] text-lg font-extrabold">{pct}%</div>
         </div>
-        <p className="text-sm text-white/70"><b className="text-white">{vivos}</b> de {banco.length} activos confirmaron en 30 días. Eso es lo que prometemos a las empresas: gente que sigue buscando.</p>
+        <p className="text-sm text-[var(--c-suave)]"><b className="text-[var(--c-texto)]">{vivos}</b> de {banco.length} activos confirmaron en 30 días. Eso es lo que prometemos a las empresas: gente que sigue buscando.</p>
       </div>
       {porConfirmar.length > 0 && (
         <>
-          <p className="mt-4 text-xs font-bold uppercase tracking-widest text-white/50">Preguntar «¿sigues buscando?» ({porConfirmar.length})</p>
+          <p className="mt-4 text-xs font-bold uppercase tracking-widest text-[var(--c-suave)]">Preguntar «¿sigues buscando?» ({porConfirmar.length})</p>
           <ul className="mt-2 max-h-72 space-y-1.5 overflow-auto pr-1">
             {porConfirmar.slice(0, 40).map((p) => (
               <li key={p.id} className="flex items-center gap-2 text-sm">
-                <span className="min-w-0 flex-1 truncate">{p.nombre} <span className="text-white/45">· {p.puesto}</span></span>
-                {p.whatsapp && <a href={waLink(p.whatsapp, msjSigues(p))} target="_blank" rel="noreferrer" onClick={() => { const iso = new Date().toISOString(); void supabase.from("banco_elegibles" as never).update({ sigues_preguntado_at: iso } as never).eq("id", p.id); onCambio(p.id, iso); }} className="inline-flex h-7 items-center rounded-lg bg-[#25D366] px-2 text-xs font-bold"><MessageCircle className="size-3" /></a>}
+                <span className="min-w-0 flex-1 truncate">{p.nombre} <span className="text-[var(--c-tenue)]">· {p.puesto}</span></span>
+                {p.whatsapp && <a href={waLink(p.whatsapp, msjSigues(p))} target="_blank" rel="noreferrer" onClick={() => { const iso = new Date().toISOString(); void supabase.from("banco_elegibles" as never).update({ sigues_preguntado_at: iso } as never).eq("id", p.id); onCambio(p.id, iso); }} className="inline-flex h-7 items-center rounded-lg bg-[#25D366] text-white px-2 text-xs font-bold"><MessageCircle className="size-3" /></a>}
               </li>
             ))}
           </ul>
@@ -446,16 +450,16 @@ function Avatar({ ag, activo, chico, grande }: { ag: Agente; activo?: boolean; c
 
 function Cifra({ t, v, I, nota }: { t: string; v: React.ReactNode; I: typeof Flame; nota?: string }) {
   return (
-    <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-4">
-      <p className="flex items-center gap-1.5 text-xs font-semibold text-white/60"><I className="size-3.5 text-[#c4b5fd]" /> {t}</p>
+    <div className="rounded-3xl border border-[var(--c-borde)] bg-gradient-to-br from-[var(--c-card2)] to-[var(--c-card)] p-4">
+      <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--c-suave)]"><I className="size-3.5 text-[var(--c-acento)]" /> {t}</p>
       <p className="mt-2 font-display text-3xl font-extrabold tabular-nums">{v}</p>
-      {nota && <p className="mt-0.5 text-[11px] text-white/45">{nota}</p>}
+      {nota && <p className="mt-0.5 text-[11px] text-[var(--c-tenue)]">{nota}</p>}
     </div>
   );
 }
-const Mini = ({ v, t }: { v: React.ReactNode; t: string }) => <div className="rounded-xl bg-black/20 py-2"><p className="text-lg font-extrabold leading-none">{v}</p><p className="mt-1 text-[10px] text-white/50">{t}</p></div>;
+const Mini = ({ v, t }: { v: React.ReactNode; t: string }) => <div className="rounded-xl bg-[var(--c-hundido)] py-2"><p className="text-lg font-extrabold leading-none">{v}</p><p className="mt-1 text-[10px] text-[var(--c-suave)]">{t}</p></div>;
 const Caja = ({ titulo, I, children }: { titulo: string; I: typeof Flame; children: React.ReactNode }) => (
-  <section className="rounded-3xl border border-white/10 bg-white/[0.04] p-5"><p className="mb-3 flex items-center gap-2 font-extrabold"><I className="size-4 text-[#c4b5fd]" /> {titulo}</p>{children}</section>
+  <section className="rounded-3xl border border-[var(--c-borde)] bg-[var(--c-card)] p-5"><p className="mb-3 flex items-center gap-2 font-extrabold"><I className="size-4 text-[var(--c-acento)]" /> {titulo}</p>{children}</section>
 );
 
 function Cajon({ children, onCerrar }: { children: React.ReactNode; onCerrar: () => void }) {
@@ -467,14 +471,38 @@ function Cajon({ children, onCerrar }: { children: React.ReactNode; onCerrar: ()
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true">
       <button type="button" className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onCerrar} aria-label="Cerrar" />
-      <div className="tl-cajon relative h-full w-full max-w-3xl overflow-y-auto border-l border-white/10 bg-[#071330] p-4 text-white shadow-2xl sm:p-6">{children}</div>
+      <div className="tl-cajon relative h-full w-full max-w-3xl overflow-y-auto border-l border-[var(--c-borde)] bg-[var(--c-cajon)] p-4 text-[var(--c-texto)] shadow-2xl sm:p-6">{children}</div>
     </div>
   );
 }
 
-function Fondo({ children }: { children: React.ReactNode }) {
+const TEMAS = {
+  oscuro: {
+    fondo: "radial-gradient(1200px 600px at 85% -10%, rgb(167 139 250 / .18), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgb(29 111 242 / .18), transparent 60%), #050f22",
+    vars: {
+      "--c-texto": "#ffffff", "--c-suave": "rgb(255 255 255 / .65)", "--c-tenue": "rgb(255 255 255 / .45)", "--c-card": "rgb(255 255 255 / .04)", "--c-card2": "rgb(255 255 255 / .08)",
+      "--c-borde": "rgb(255 255 255 / .1)", "--c-borde2": "rgb(255 255 255 / .3)", "--c-hundido": "rgb(0 0 0 / .22)", "--c-tarjeta": "#0b1d3d", "--c-cajon": "#071330",
+      "--c-barra": "rgb(5 15 34 / .8)", "--c-acento": "#c4b5fd", "--c-urg": "#fca5a5", "--c-urg-bg": "#7f1d1d", "--c-ok": "#86efac", "--c-amar": "#ffd84d",
+      "--c-amar-bg": "rgb(255 216 77 / .15)", "--c-inv": "#ffffff", "--c-inv-t": "#050f22",
+    },
+  },
+  claro: {
+    fondo: "radial-gradient(1200px 600px at 85% -10%, rgb(167 139 250 / .16), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgb(29 111 242 / .08), transparent 60%), #f7f6fb",
+    vars: {
+      "--c-texto": "#0f172a", "--c-suave": "#475569", "--c-tenue": "#64748b", "--c-card": "#ffffff", "--c-card2": "#f5f3ff",
+      "--c-borde": "#e6e3ef", "--c-borde2": "#c4b5fd", "--c-hundido": "#f4f2f9", "--c-tarjeta": "#ffffff", "--c-cajon": "#fbfaff",
+      "--c-barra": "rgb(255 255 255 / .85)", "--c-acento": "#6d28d9", "--c-urg": "#b91c1c", "--c-urg-bg": "#fee2e2", "--c-ok": "#16a34a", "--c-amar": "#a16207",
+      "--c-amar-bg": "#fef3c7", "--c-inv": "#0f172a", "--c-inv-t": "#ffffff",
+    },
+  },
+} as const;
+export type Tema = keyof typeof TEMAS;
+const leerTema = (): Tema => { try { return localStorage.getItem("centro-tema") === "oscuro" ? "oscuro" : "claro"; } catch { return "claro"; } };
+
+function Fondo({ children, tema = "claro" }: { children: React.ReactNode; tema?: Tema }) {
+  const t = TEMAS[tema];
   return (
-    <div className="min-h-screen text-white" style={{ background: "radial-gradient(1200px 600px at 85% -10%, rgb(167 139 250 / .18), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgb(29 111 242 / .18), transparent 60%), #050f22" }}>
+    <div className={`centro-${tema} min-h-screen text-[var(--c-texto)]`} style={{ ...t.vars, background: t.fondo } as React.CSSProperties}>
       {children}
     </div>
   );
