@@ -1,0 +1,32 @@
+[
+ {
+  "titulo": "Encargado(a) de Planificación de Proyectos",
+  "empresa": "Vistana Constructora",
+  "provincia": "Distrito Nacional",
+  "area": "Operaciones",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Vistana Constructora busca un(a) encargado(a) de planificación de proyectos para su oficina en Santo Domingo (George Washington). Trabajo de lunes a viernes. Elaborará y dará seguimiento a cronogramas de obra, controlará avances y coordinará con las áreas involucradas para ejecutar a tiempo.",
+  "requisitos": "Ingeniería Civil, Arquitectura o carreras afines | Experiencia en planificación y control de proyectos de construcción | Manejo de herramientas de planificación (MS Project, Primavera, Excel)",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "rr.hh@vistana.com.do (asunto: Encargado de Planificación de Proyectos)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/vistana-planificacion-proyectos.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Electricista A",
+  "empresa": "EGE Haina",
+  "provincia": "Barahona",
+  "area": "Producción",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "1-3 años",
+  "descripcion": "EGE Haina busca un(a) electricista A para Barahona. Ejecutará los programas de mantenimiento eléctrico de los equipos e instalaciones de la planta, según los procedimientos técnicos y las normas de seguridad y medio ambiente de la empresa, para asegurar la continuidad de las operaciones. Recepción de CVs hasta el viernes 18 de diciembre de 2026.",
+  "requisitos": "Graduado(a) universitario(a) en Ingeniería Eléctrica | 2 a 4 años de experiencia en posiciones iguales o similares | Dominio avanzado de controles eléctricos y electricidad industrial | Interpretar planos eléctricos, diagramas de control y lógica de procesos | Manejo avanzado de instrumentos de medición eléctrica | Conocimientos de equipos eléctricos industriales | Nociones de instrumentación, procedimientos y equipos de seguridad | Paquete de Office | Disponibilidad para residir o trasladarse a Barahona | Inglés técnico básico",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "ghumana@egehaina.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/ege-haina-electricista-barahona.jpg",
+  "redes": "si"
+ }
+]
