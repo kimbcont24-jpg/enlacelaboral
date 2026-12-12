@@ -25,7 +25,8 @@ const str = (v: unknown, max = 80) => (typeof v === "string" && v.trim() ? v.tri
 export const Route = createFileRoute("/entrevista")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     q: str(s["q"]),
-    rol: typeof s["rol"] === "string" && ROLES.some((r) => r.id === s["rol"]) ? (s["rol"] as string) : undefined,
+    // Solo se revisa la forma aquí (un rol que no exista se ignora en la página) para no cargar la lista de roles en todo el sitio.
+    rol: typeof s["rol"] === "string" && /^[a-z0-9-]{1,40}$/.test(s["rol"]) ? s["rol"] : undefined,
     empresa: str(s["empresa"], 100),
   }),
   head: () => ({

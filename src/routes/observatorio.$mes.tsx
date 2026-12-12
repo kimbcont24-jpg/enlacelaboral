@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 
-import { VistaObservatorio, headObservatorio } from "@/components/observatorio/VistaObservatorio";
+import { VistaObservatorio } from "@/components/observatorio/VistaObservatorio";
+import { headObservatorio } from "@/lib/observatorio-head";
 import { esMesValido, fetchObservatorio } from "@/lib/observatorio";
 import { SITIO } from "@/lib/vacantes";
 

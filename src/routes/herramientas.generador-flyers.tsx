@@ -5,11 +5,12 @@ import {
 } from "lucide-react";
 
 import { Flyer, type FlyerRef } from "@/components/flyers/Flyer";
+import { GOOGLE_FONTS } from "@/lib/flyers-fuentes";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { COMPROMISOS, type Compromiso } from "@/lib/inclusion";
 import {
-  BENEFICIOS, CABECERAS, coloresDelLogo, contraste, cssFuentes, DATOS_EJEMPLO, destinoQR, DISENO_INICIAL, FORMATOS, FUENTES, GOOGLE_FONTS, JORNADAS, leerImagen,
+  BENEFICIOS, CABECERAS, coloresDelLogo, contraste, cssFuentes, DATOS_EJEMPLO, destinoQR, DISENO_INICIAL, FORMATOS, FUENTES, JORNADAS, leerImagen,
   imagenDeUrl, MODALIDADES, paletaDe, tomarDesdeVacante, PALETAS, PERIODOS, PLANTILLAS, slug, TEXTURAS, textoAlternativo, textoPublicacion, UBICACIONES,
   type Datos, type Diseno, type Mostrar, type PlantillaId,
 } from "@/lib/flyers";

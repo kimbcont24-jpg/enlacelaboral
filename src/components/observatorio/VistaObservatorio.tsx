@@ -10,13 +10,7 @@ import { Header } from "@/components/site/Header";
 import { NOMBRE_PUESTO, fetchObservatorio, mesesObservatorio, nombreMes, type Observatorio, type Publico } from "@/lib/observatorio";
 import { SITIO } from "@/lib/vacantes";
 
-export function headObservatorio(mes: string, d: Observatorio | null | undefined) {
-  const titulo = `Observatorio Laboral RD · ${nombreMes(mes)} | Enlace Laboral`;
-  const desc = d && d.total
-    ? `${num(d.total)} vacantes publicadas en ${nombreMes(mes)}: solo el ${d.pctSalario}% dice cuánto paga. Mapa por provincia, puestos más pedidos, sueldos frente a la canasta familiar y lo que piden las empresas en República Dominicana.`
-    : `Lo que dicen las vacantes publicadas en República Dominicana en ${nombreMes(mes)}: provincias, puestos, sueldos y transparencia salarial.`;
-  return { titulo, desc, imagen: `${SITIO}/og/observatorio/${mes}.png` };
-}
+export { headObservatorio } from "@/lib/observatorio-head";
 
 /** Una copia vieja guardada puede venir sin los campos nuevos: se completan vacíos para que nada falle. */
 function completar(d: Observatorio): Observatorio {
