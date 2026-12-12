@@ -13,6 +13,7 @@ import { Hero } from "@/components/site/Hero";
 import { FeriasConectadas } from "@/components/site/FeriasConectadas";
 import { GuiasPortada } from "@/components/site/GuiasPortada";
 import { EmpleoParaTodosBanda } from "@/components/site/EmpleoParaTodosBanda";
+import { InvitaBanco } from "@/components/site/InvitaBanco";
 import { EmpresasClarasBanda, useHayRanking } from "@/components/site/EmpresasClarasBanda";
 import { EnlaceAnimado } from "@/components/site/EnlaceAnimado";
 import { RegaliaBanda } from "@/components/site/RegaliaBanda";
@@ -163,6 +164,7 @@ function Home() {
       </section>
 
       {/* 2 · Sentirse incluido: el sello más humano de Enlace, justo después de ver vacantes */}
+      <InvitaBanco origen="portada" grande className="pb-10" />
       <EmpleoParaTodosBanda />
 
       {/* 3 · Explorar: Estado + áreas y provincias */}

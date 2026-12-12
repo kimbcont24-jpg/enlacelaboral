@@ -20,7 +20,7 @@ function Privacidad() {
         { I: BadgeCheck, t: "Solo los ve la empresa a la que aplicas", d: "Las demás empresas no ven tu aplicación." },
         { I: Trash2, t: "Puedes pedir que los borremos", d: "Cuando quieras, con el formulario al final de esta página." },
       ]}
-      indice={[["que", "Qué datos guardamos"], ["para", "Para qué los usamos"], ["quien", "Quién los ve"], ["donde", "Dónde y por cuánto tiempo"], ["derechos", "Tus derechos"], ["empresas", "Reglas para empresas"], ["pedir", "Ver, corregir o borrar"]]}>
+      indice={[["que", "Qué datos guardamos"], ["para", "Para qué los usamos"], ["quien", "Quién los ve"], ["donde", "Dónde y por cuánto tiempo"], ["banco", "Banco de Talento"], ["derechos", "Tus derechos"], ["empresas", "Reglas para empresas"], ["pedir", "Ver, corregir o borrar"]]}>
 
           <Bloque id="que" titulo="Qué datos guardamos">
             <p><strong>Si buscas empleo y aplicas sin cuenta:</strong> tu nombre, tu WhatsApp o correo, el mensaje que escribas, las respuestas a las preguntas de la empresa y, si tú lo eliges, tu CV en texto.</p>
@@ -34,19 +34,29 @@ function Privacidad() {
           <Bloque id="para" titulo="Para qué los usamos">
             <p>Solo para conectar a personas que buscan empleo con empresas que contratan: enviar tu aplicación a la empresa, que la empresa pueda contactarte, mostrarte tu seguimiento y avisarte de vacantes si lo pides.</p>
             <p>Revisamos a las empresas (su RNC o cédula) para proteger a los candidatos de estafas. <strong>Ninguna empresa puede cobrarte por aplicar o por un empleo.</strong> Si alguien te pide dinero, avísanos.</p>
+            <p>Si te inscribes en el <a href="#banco" className="font-semibold text-primary underline">Banco de Talento</a>, también para recomendar tu perfil a empresas verificadas (ver abajo).</p>
             <p>No vendemos ni alquilamos tus datos a nadie.</p>
           </Bloque>
 
           <Bloque id="quien" titulo="Quién los ve">
             <p><strong>La empresa a la que aplicas</strong> ve tu nombre, tu contacto, tu mensaje, tus respuestas y tu CV si lo incluiste. Solo esa empresa, no las demás.</p>
             <p><strong>El equipo de Enlace Laboral</strong> puede verlos para dar soporte y evitar abusos.</p>
-            <p><strong>Proveedores que nos dan el servicio:</strong> la base de datos y el alojamiento de la página. Ellos guardan la información, pero no la usan para nada propio.</p>
+            <p><strong>Empresas verificadas, si estás en el Banco de Talento:</strong> ven tu perfil sin tu contacto. Tu contacto solo va a la empresa cuya oportunidad aceptes.</p>
+            <p><strong>Proveedores que nos dan el servicio:</strong> la base de datos y el alojamiento de la página, que pueden estar fuera de República Dominicana. Ellos guardan la información, pero no la usan para nada propio.</p>
             <p>Si aplicas por WhatsApp o por correo directo a la empresa, ese mensaje va de ti a la empresa y Enlace Laboral no lo guarda.</p>
           </Bloque>
 
           <Bloque id="donde" titulo="Dónde se guardan y por cuánto tiempo">
             <p>En servidores seguros de proveedores de nube, con conexión cifrada. Cada empresa solo puede ver las aplicaciones de sus propias vacantes.</p>
             <p>Guardamos tus datos mientras sean útiles para el proceso de selección o mientras tengas tu cuenta. Puedes pedir que los borremos en cualquier momento.</p>
+          </Bloque>
+
+          <Bloque id="banco" titulo="Banco de Talento">
+            <p><strong>Qué es:</strong> un registro voluntario, con o sin cuenta, para que Enlace Laboral recomiende tu perfil a empresas verificadas que buscan personal. Algunas de esas empresas usan servicios de pago de Enlace Laboral (por ejemplo, para recibir perfiles recomendados). <strong>Para ti es gratis siempre.</strong></p>
+            <p><strong>Qué guardamos:</strong> tu nombre, tu WhatsApp o correo, el puesto y área que buscas, tu provincia y lo que tú decidas agregar (experiencia, estudios, habilidades, disponibilidad, LinkedIn). También la fecha y el texto del permiso que aceptaste.</p>
+            <p><strong>Qué ve la empresa:</strong> tu primer nombre con la inicial del apellido y tu perfil profesional. <strong>No ve tu teléfono ni tu correo.</strong> Te escribimos primero con la oportunidad concreta, y solo si nos dices que sí le compartimos tu contacto a esa empresa.</p>
+            <p><strong>Cuánto tiempo:</strong> mientras sigas inscrito. Si pasan 12 meses sin que renueves tu interés, pausamos tu inscripción para no recomendarte si ya no buscas.</p>
+            <p><strong>Cómo salir:</strong> con el enlace privado que te damos al inscribirte (o en <Link to="/banco-de-talento" className="font-semibold text-primary underline">la página del Banco de Talento</Link> desde el mismo teléfono o con tu cuenta) puedes pausar o borrar tus datos al instante. También puedes pedirlo con el formulario de abajo.</p>
           </Bloque>
 
           <Bloque id="derechos" titulo="Tus derechos">

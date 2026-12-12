@@ -8,7 +8,7 @@ import { PAGINAS_LEGALES, type RutaLegal } from "@/lib/legal";
 
 export { PAGINAS_LEGALES };
 
-export const LEGAL_ACTUALIZADO = "8 de noviembre de 2026";
+export const LEGAL_ACTUALIZADO = "12 de diciembre de 2026";
 
 type Punto = { I: LucideIcon; t: string; d: string };
 

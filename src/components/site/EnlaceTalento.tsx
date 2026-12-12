@@ -8,6 +8,7 @@ import { cvCompleto, leerCV, textoCV } from "@/lib/cv";
 import { useNube } from "@/lib/nube";
 import { usePostulaciones } from "@/lib/postulaciones";
 import { useVacantes } from "@/lib/vacantes";
+import { InvitaBanco } from "@/components/site/InvitaBanco";
 
 const pesos = (n: number) => `RD$${n.toLocaleString("es-DO")}`;
 
@@ -42,7 +43,8 @@ export function EnlaceTalento() {
         <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#1d6ff2]/10 text-[#1557c4]"><Link2 className="size-5" /></span>
         <div className="min-w-0">
           <p className="font-extrabold">Deja que las empresas te encuentren</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">Guarda tu CV con tu correo (arriba) y activa tu perfil. Las empresas te invitan a sus vacantes y tú decides si aplicas. Tu teléfono y correo no se muestran.</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">Entra al Banco de Talento sin crear cuenta: te recomendamos a empresas verificadas y tú decides. Tu teléfono y correo no se muestran.</p>
+          <a href="/banco-de-talento?o=mi-busqueda" className="btn-aplicar mt-3 inline-flex h-10 items-center rounded-xl px-4 text-sm">Entrar al Banco de Talento</a>
         </div>
       </section>
     );
@@ -127,6 +129,7 @@ export function ActivarPerfilRapido({ className = "" }: { className?: string }) 
   const [visible, setVisible] = useState<boolean | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const conCuenta = !!nube.correo && !nube.empresa;
+  const sinCuenta = nube.listo && !nube.correo && !nube.empresa;
   useEffect(() => {
     if (!conCuenta) return;
     void (async () => {
@@ -137,6 +140,7 @@ export function ActivarPerfilRapido({ className = "" }: { className?: string }) 
       setVisible(!!(data as { visible?: boolean } | null)?.visible);
     })();
   }, [conCuenta]);
+  if (sinCuenta) return <InvitaBanco origen="aplicar" className={className} />;
   if (!conCuenta || visible !== false) return null;
   const cv = leerCV();
   const listo = cvCompleto(cv) && !!cv?.puesto.trim();

@@ -25,6 +25,7 @@ import { AvisosReclutadores } from "@/components/admin/AvisosReclutadores";
 import { Destacadas } from "@/components/admin/Destacadas";
 import { Contrataciones, contarContratacionesNuevas } from "@/components/admin/Contrataciones";
 import { Insignias } from "@/components/admin/Insignias";
+import { BancoTalento } from "@/components/admin/BancoTalento";
 import { FlyerVacante } from "@/components/admin/FlyerVacante";
 import { EspaciosMarcas } from "@/components/admin/EspaciosMarcas";
 import { Inicio } from "@/components/admin/Inicio";
@@ -212,6 +213,7 @@ function Admin() {
     {
       id: "candidatos", label: "Candidatos", icono: Users, aviso: opinionesPend + contratNuevas,
       items: [
+        { id: "banco", label: "Banco de Talento", desc: "Inscritos, meta de 1,000 y perfiles para empresas", icono: Users, pistas: "banco elegibles talento inscritos meta perfiles recomendar empresas premium candidatos" },
         { id: "aplicaciones", label: "Aplicaciones", desc: "Quién aplicó y el reenvío a empresas", icono: Send, pistas: "candidatos postulaciones reenvio" },
         { id: "contrataciones", label: "Contrataciones", desc: "Quién consiguió empleo por Enlace", icono: PartyPopper, aviso: contratNuevas, pistas: "contratados consiguio empleo trabajo exito historias testimonios colocaciones resultados impacto" },
         { id: "insignias", label: "Insignias", desc: "Pruebas, resultados y preguntas a ajustar", icono: BadgeCheck, pistas: "pruebas habilidades competencias resultados banco preguntas perfila verificadas nivel" },
@@ -297,6 +299,7 @@ function Admin() {
             {tab === "aplicaciones" && <Aplicaciones />}
             {tab === "contrataciones" && <Contrataciones onVisto={() => setContratNuevas(0)} />}
             {tab === "insignias" && <Insignias />}
+            {tab === "banco" && <BancoTalento />}
             {tab === "pedidos" && <Pedidos />}
             {tab === "reportes" && <Reportes onCambio={() => void contar()} />}
             {tab === "empresas" && <Empresas />}
