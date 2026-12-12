@@ -1,4 +1,5 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { InvitaBanco } from "@/components/site/InvitaBanco";
 import { TALENTO_LISTO_ACTIVO } from "@/lib/talento-listo-flag";
 
 import { Logo, LogoMarca } from "@/components/site/Logo";
@@ -11,8 +12,16 @@ import { CORREO_EMPRESAS, CORREO_INFO } from "@/lib/vacantes";
 import { PAGINAS_LEGALES } from "@/lib/legal";
 import { FranjaMarcas } from "@/components/site/EspacioMarca";
 
+/** Páginas donde la banda del Banco de Talento no va (ya lo tienen o no es para candidatos). */
+const SIN_BANDA = [/^\/$/, /^\/banco-de-talento/, /^\/admin/, /^\/panel/, /^\/auth/, /^\/empresas(\/|$)/, /^\/talento-listo/, /^\/terna/];
+
 export function Footer() {
+  const ruta = useRouterState({ select: (s) => s.location.pathname });
+  const banda = !SIN_BANDA.some((r) => r.test(ruta));
+  const origen = `pie-${ruta.split("/")[1] || "inicio"}`.slice(0, 40);
   return (
+    <>
+    {banda && <div className="bg-background pb-10 pt-4"><InvitaBanco origen={origen} grande /></div>}
     <footer className="relative overflow-hidden bg-[#07213f] px-4 pb-28 pt-14 sm:pb-10 text-white sm:px-6">
       <LogoMarca invertido className="pointer-events-none absolute -bottom-16 -right-24 h-60 w-auto opacity-[0.05] sm:h-72" />
       <FranjaMarcas />
@@ -86,5 +95,6 @@ export function Footer() {
       </div>
       <p className="relative mx-auto mt-10 flex max-w-7xl pl-12 sm:pl-14 sm:pr-24 flex-wrap justify-between gap-2 border-t border-white/10 pt-6 text-xs text-white/50"><span>© 2026 Enlace Laboral. Hecho en República Dominicana.</span><span className="flex flex-wrap gap-x-4 gap-y-1"><Link to="/legal" className="font-semibold inline-block py-1.5 sm:py-0 text-white/80 hover:text-white">Confianza y legal</Link>{PAGINAS_LEGALES.map((p) => <Link key={p.to} to={p.to} className="font-semibold inline-block py-1.5 sm:py-0 hover:text-white">{p.t}</Link>)}</span></p>
     </footer>
+    </>
   );
 }

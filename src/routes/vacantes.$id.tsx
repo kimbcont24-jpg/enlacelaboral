@@ -30,6 +30,7 @@ import { esSectorPublico } from "@/lib/colecciones";
 import { CompartirBoton } from "@/components/site/CompartirBoton";
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
+import { InvitaBanco } from "@/components/site/InvitaBanco";
 import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { ReportarVacante } from "@/components/site/ReportarVacante";
 import { registrarVista } from "@/lib/vistas";
@@ -408,6 +409,8 @@ function Detalle() {
           <div className="space-y-3 lg:hidden"><CanalWhatsApp variante="tarjeta" /><SigueInstagram variante="tarjeta" /></div>
 
           <SobreEmpresa vacanteId={job.id} />
+
+          <InvitaBanco origen="vacante" />
 
           {similares.length > 0 && (
             <section>

@@ -5,7 +5,7 @@ import { AvisoGlobal } from "@/components/site/AvisoGlobal";
 import { Logo } from "@/components/site/Logo";
 import { useEsAdmin } from "@/components/site/AdminAcciones";
 import { useGuardados } from "@/lib/guardados";
-import { ArrowRight, Bookmark, ChevronDown, Menu, Search, X } from "lucide-react";
+import { ArrowRight, Bookmark, ChevronDown, Menu, Search, Sparkles, X } from "lucide-react";
 import { useTotalVacantes } from "@/lib/vacantes";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,6 +21,7 @@ const nav = [
   { to: "/alianzas", label: "Alianzas" },
   { to: "/jornadas", label: "Ferias de empleo", corto: "Ferias" },
   // «Más», en tres grupos para escanear de un vistazo (29 nov 2026): Busca · Calcula · Aprende.
+  { to: "/banco-de-talento", label: "Banco de Talento", grupo: "Busca" },
   { to: "/descubrir", label: "Descubrir deslizando", grupo: "Busca" },
   { to: "/explorar", label: "Mapa del empleo", grupo: "Busca" },
   { to: "/empleo-para-todos", label: "Empleo para todos", grupo: "Busca" },
@@ -118,12 +119,12 @@ export function Header() {
           )
         ))}
         <details className="group relative">
-          <summary className="flex cursor-pointer list-none items-center gap-1 rounded-full px-2.5 py-2 transition-colors hover:bg-secondary hover:text-primary [&::-webkit-details-marker]:hidden">Más <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" /></summary>
+          <summary className="flex cursor-pointer list-none items-center gap-1 rounded-full px-2.5 py-2 transition-colors hover:bg-secondary hover:text-primary [&::-webkit-details-marker]:hidden">Más <span aria-hidden="true" className="size-1.5 rounded-full bg-[#ff5c8a]" /><ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" /></summary>
           <div className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-border bg-surface py-1.5 shadow-xl">
             {GRUPOS.map((g, i) => (
               <div key={g} className={i ? "mt-1 border-t border-border pt-1" : ""}>
                 <p className="px-4 pb-0.5 pt-2 text-[10px] font-extrabold uppercase tracking-[.14em] text-muted-foreground">{g}</p>
-                {nav.filter((item) => item.grupo === g).map((item) => <Link key={item.to} to={item.to} onClick={(e) => (e.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open")} className="block px-4 py-2 hover:bg-secondary hover:text-primary" activeProps={{ className: "text-primary" }}>{item.label}</Link>)}
+                {nav.filter((item) => item.grupo === g).map((item) => <Link key={item.to} to={item.to} onClick={(e) => (e.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open")} className="block px-4 py-2 hover:bg-secondary hover:text-primary" activeProps={{ className: "text-primary" }}>{item.label}{item.to === "/banco-de-talento" && <span className="ml-2 rounded-full bg-[#ffd84d] px-1.5 py-0.5 align-[1px] text-[10px] font-extrabold uppercase text-[#071a3d]">Nuevo</span>}</Link>)}
               </div>
             ))}
           </div>
@@ -156,6 +157,7 @@ export function Header() {
         <>
           <div id="menu-movil" className="menu-baja absolute inset-x-0 top-full z-50 border-b border-border bg-surface px-4 pb-5 pt-2 shadow-xl sm:px-6 lg:hidden">
             <Link to="/guardadas" onClick={() => setMenu(false)} className="mb-2 flex items-center gap-3 rounded-xl bg-secondary px-4 py-3 font-bold text-primary"><Bookmark className="size-4" /> Mi búsqueda <span className="ml-auto text-xs font-semibold text-muted-foreground">guardadas y aplicaciones</span></Link>
+            <a href="/banco-de-talento?o=menu" onClick={() => setMenu(false)} className="mb-2 flex items-center gap-3 rounded-xl bg-[#ffd84d] px-4 py-3 font-extrabold text-[#071a3d]"><Sparkles className="size-4 shrink-0" aria-hidden="true" /> <span className="whitespace-nowrap">Banco de Talento</span> <span className="ml-auto rounded-full bg-[#071a3d] px-2 py-0.5 text-[11px] font-bold text-[#ffd84d]">Gratis · 1 min</span></a>
             <ul className="grid grid-cols-2 gap-1.5">
               {nav.filter((item) => !item.grupo).map((item) => (
                 <li key={item.to}>{item.to === "/vacantes" ? (
