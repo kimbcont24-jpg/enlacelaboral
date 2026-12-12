@@ -1,0 +1,32 @@
+[
+ {
+  "titulo": "Encargado(a) de Contabilidad",
+  "empresa": "Arias Repuestos y Más",
+  "provincia": "Distrito Nacional",
+  "area": "Contabilidad y Finanzas",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "1-3 años",
+  "descripcion": "Arias Repuestos y Más busca un(a) encargado(a) de contabilidad para su equipo. Horario de lunes a viernes, de 8:00 a. m. a 6:00 p. m. Preferible residir en Santo Domingo, D. N. o zonas aledañas. Salario publicado en el flyer: RD$35,000 a RD$50,000 mensuales, según experiencia.",
+  "requisitos": "Contador(a) con más de 2 años de experiencia | Gestión administrativa y contable/financiera | Análisis e interpretación financiera | Pensamiento crítico y estratégico | Comunicación directa y orientación a resultados",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "rrhh@arias.do · WhatsApp (849) 440-9417 (asunto: Encargado(a) de Contabilidad)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/arias-encargado-contabilidad.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Soporte Técnico IT",
+  "empresa": "Casa de España",
+  "provincia": "Santo Domingo",
+  "area": "Tecnología",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "1-3 años",
+  "descripcion": "Casa de España busca un(a) técnico(a) de soporte IT para gestionar incidencias y solicitudes de servicio, dar mantenimiento a equipos y apoyar la operación tecnológica. Horario rotativo. Ubicación por confirmar.",
+  "requisitos": "Estudiante de término de Ingeniería en Sistemas o carreras afines | Mínimo 1 año de experiencia en función similar | Gestión de incidencias y solicitudes de servicios | Conocimientos básicos de seguridad informática | Manejo de Microsoft 365 | Mantenimiento preventivo y correctivo de computadoras | Instalación y configuración de software y sistemas operativos | Mantenimiento y soporte de hardware y UPS 1 kVA | Comunicación efectiva y trabajo en equipo",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "talentos@casadeespana.com.do (asunto: Soporte Técnico IT)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/casa-de-espana-soporte-tecnico-it.jpg",
+  "redes": "si"
+ }
+]
