@@ -1,8 +1,8 @@
 {
-  "fecha": "2026-12-11T21:18:20.536Z",
-  "total": 622,
-  "revisadas": 127,
-  "sin_contacto": 127,
+  "fecha": "2026-12-12T00:54:17.676Z",
+  "total": 540,
+  "revisadas": 117,
+  "sin_contacto": 117,
   "regla": "todas; las que traen correo o WhatsApp se aplican desde Enlace Laboral",
   "resumen": {
     "nst": 0,
@@ -10,7 +10,7 @@
     "alorica": 11,
     "marriott": 51,
     "citi": 1,
-    "medtronic": 10,
+    "medtronic": "error: Error: 429 https://medtronic.wd1.myworkdayjobs.com/wday/cxs/medtronic/MedtronicCareers/jobs",
     "baxter": 0,
     "eaton": 54
   }
