@@ -74,8 +74,8 @@ function Pagina() {
         {resultado === "si" && (
           <div className="py-10 text-center">
             <span className="tl-si mx-auto grid size-20 place-items-center rounded-full bg-[#dcfce7] text-[#166534]"><PartyPopper className="size-10" /></span>
-            <h1 className="mt-5 text-3xl font-extrabold">¡Listo! Tu perfil va en camino</h1>
-            <p className="mx-auto mt-3 max-w-md text-muted-foreground">Se lo enviamos a la empresa junto con tu contacto. Si te escogen, te escriben directamente. Mantén tu WhatsApp a mano y responde rápido: eso causa muy buena impresión.</p>
+            <h1 className="mt-5 text-3xl font-extrabold">¡Listo! Ya estás en la selección</h1>
+            <p className="mx-auto mt-3 max-w-md text-muted-foreground">Alguien de nuestro equipo de reclutadores puede escribirte o llamarte para confirmar cuándo puedes empezar y cuánto aspiras a ganar. Después le presentamos tu perfil a la empresa y, si te escogen, te contactan directamente. Mantén tu WhatsApp a mano y responde rápido: eso causa muy buena impresión.</p>
             <div className="mx-auto mt-7 max-w-md rounded-3xl border border-border bg-surface p-5 text-left">
               <p className="font-extrabold">Mientras tanto, prepárate</p>
               <ul className="mt-3 space-y-2 text-sm">

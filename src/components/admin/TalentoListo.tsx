@@ -18,7 +18,7 @@ type Terna = {
   id: string; created_at: string; token: string; empresa: string; rnc: string | null; contacto_nombre: string; contacto_correo: string | null;
   contacto_whatsapp: string | null; puesto: string; area: string; provincia: string; nivel: string | null; salario: string | null;
   modalidad: string | null; horario: string | null; requisitos: string | null; cantidad: number; tipo: string; confidencial: boolean;
-  gratis: boolean; verificada: boolean; estado: "nueva" | "armando" | "enviada" | "cerrada" | "descartada"; enviada_at: string | null; nota_interna: string | null;
+  gratis: boolean; verificada: boolean; estado: "nueva" | "armando" | "enviada" | "cerrada" | "descartada"; enviada_at: string | null; nota_interna: string | null; reclutador: string | null;
 };
 type Persona = {
   id: string; created_at: string; nombre: string; correo: string | null; whatsapp: string | null; provincia: string; area: string; puesto: string;
@@ -28,6 +28,7 @@ type Persona = {
 type Invitacion = {
   id: string; terna_id: string; banco_id: string; token: string; estado: "pendiente" | "si" | "no" | "sin_respuesta"; invitado_at: string | null;
   respondio_at: string | null; en_terna: boolean; nota: string | null; puntaje: number | null; resultado: string | null;
+  verificado: boolean; expectativa: string | null; disponible_desde: string | null;
 };
 
 const ESTADO_TERNA: Record<Terna["estado"], [string, string]> = {
@@ -53,10 +54,10 @@ function ajuste(p: Persona, t: Terna): { puntos: number; razones: string[] } {
 }
 
 const msjInvitacion = (p: Persona, t: Terna, inv: Invitacion) =>
-  `Hola, ${p.nombre.split(" ")[0]}. Te escribe Enlace Laboral porque estás en nuestro Banco de Talento.\n\nUna empresa${t.confidencial ? "" : ` (${t.empresa})`} busca *${t.puesto}* en ${t.provincia}${t.salario ? `, salario ${t.salario}` : ""}.\n\n¿Te interesa? Mira los detalles y responde con un toque aquí:\n${enlaceOportunidad(inv.token)}\n\nSi no te interesa, no compartimos nada. Nunca te cobramos.`;
+  `Hola, ${p.nombre.split(" ")[0]}. Te escribe el equipo de reclutadores de Enlace Laboral porque estás en nuestro Banco de Talento.\n\nUna empresa${t.confidencial ? "" : ` (${t.empresa})`} busca *${t.puesto}* en ${t.provincia}${t.salario ? `, salario ${t.salario}` : ""}.\n\n¿Te interesa? Mira los detalles y responde con un toque aquí:\n${enlaceOportunidad(inv.token)}\n\nSi no te interesa, no compartimos nada. Nunca te cobramos.`;
 
 const msjEmpresa = (t: Terna, n: number) =>
-  `Hola, ${t.contacto_nombre.split(" ")[0]}. Le escribe Enlace Laboral: su terna de Talento Listo para *${t.puesto}* está lista. Son ${n} ${n === 1 ? "persona que ya dijo" : "personas que ya dijeron"} que sí a su oportunidad, con su contacto y el porqué encajan:\n\n${enlaceTerna(t.token)}\n\nLe recomendamos escribirles hoy. Si ninguna le sirve, nos dice y armamos otra sin costo.`;
+  `Hola, ${t.contacto_nombre.split(" ")[0]}. Le escribe Enlace Laboral: sus candidatos de Talento Listo para *${t.puesto}* están listos. Son ${n} ${n === 1 ? "persona que ya dijo" : "personas que ya dijeron"} que sí a su oportunidad, confirmadas por nuestro equipo, con su contacto, expectativa salarial y el porqué encajan:\n\n${enlaceTerna(t.token)}\n\nLe recomendamos escribirles hoy. Si alguien ya no está disponible, me avisa y lo reemplazamos sin costo (15 días).${t.reclutador ? `\n\n${t.reclutador} · Equipo de reclutadores de Enlace Laboral` : ""}`;
 
 const msjSigues = (p: Persona) =>
   `Hola, ${p.nombre.split(" ")[0]}. Te escribe Enlace Laboral. Estás en nuestro Banco de Talento como ${p.puesto}. ¿Sigues buscando empleo? Responde con un toque aquí y te seguimos tomando en cuenta:\n${enlaceSigues(p.token)}`;
@@ -107,7 +108,7 @@ export function TalentoListo({ onCambio }: { onCambio?: () => void }) {
         <Kpi titulo="Contrataciones" valor={contratados} tono={contratados ? "bien" : "normal"} nota="Meta enero: 3" />
       </div>
 
-      <Tarjeta titulo="Pedidos de ternas" ayuda={`Promesa: terna en ${HORAS_PROMESA} horas. Abre un pedido para ver los sugeridos del banco, invitar por WhatsApp y enviarla.`}>
+      <Tarjeta titulo="Pedidos de Talento Listo" ayuda={`Promesa: terna en ${HORAS_PROMESA} horas. Abre un pedido para ver los sugeridos del banco, invitar por WhatsApp y enviarla.`}>
         <div className="flex justify-end"><button type="button" onClick={() => void cargar()} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-semibold hover:border-primary"><RefreshCw className="size-3.5" /> Recargar</button></div>
         {!ternas ? <Loader2 className="mx-auto mt-4 size-6 animate-spin text-primary" /> : !ternas.length ? (
           <p className="mt-2 text-sm text-muted-foreground">Todavía no hay pedidos. Comparte <a href="/talento-listo" target="_blank" rel="noreferrer" className="font-semibold text-primary">enlacelaboralrd.com/talento-listo</a> con las empresas que ya reciben aplicaciones de Enlace.</p>
@@ -122,7 +123,7 @@ export function TalentoListo({ onCambio }: { onCambio?: () => void }) {
                   <button type="button" onClick={() => setAbierta(t.id)} className="flex w-full flex-wrap items-center gap-3 py-3 text-left hover:bg-secondary/40">
                     <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${ESTADO_TERNA[t.estado][1]}`}>{ESTADO_TERNA[t.estado][0]}</span>
                     <span className="min-w-0 flex-1"><b>{t.puesto}</b> <span className="text-muted-foreground">· {t.empresa} · {t.provincia}</span></span>
-                    <span className="text-xs text-muted-foreground">{mias.filter((i) => i.estado === "si").length} sí / {mias.filter((i) => i.invitado_at).length} invitados</span>
+                    <span className="text-xs text-muted-foreground">{mias.filter((i) => i.en_terna).length}/{t.cantidad} en lista · {mias.filter((i) => i.estado === "si").length} sí · {mias.filter((i) => i.invitado_at).length} invitados</span>
                     <span className={`text-xs font-semibold ${tarde ? "text-destructive" : "text-muted-foreground"}`}>{haceDesde(t.created_at)}{tarde ? " · ¡se acaba el plazo!" : ""}</span>
                   </button>
                 </li>
@@ -230,6 +231,10 @@ function DetalleTerna({ t, banco, invs, onVolver, onCambio }: { t: Terna; banco:
             <p className="text-muted-foreground">Pedido {haceDesde(t.created_at)}</p>
           </div>
         </div>
+        <div className="mt-4 grid gap-3 border-t border-border pt-4 sm:grid-cols-2">
+          <label className="text-sm"><span className="font-semibold">Reclutador asignado</span> <span className="text-muted-foreground">(lo ve la empresa)</span><input className={campo} defaultValue={t.reclutador ?? ""} placeholder="Ej.: Equipo Enlace · Kimberly" maxLength={80} onBlur={(e) => { const v = e.target.value.trim(); if (v !== (t.reclutador ?? "")) void actualizarTerna({ reclutador: v || null }); }} /></label>
+          <label className="text-sm"><span className="font-semibold">Nota interna</span> <span className="text-muted-foreground">(solo tú)</span><input className={campo} defaultValue={t.nota_interna ?? ""} placeholder="Ej.: llamé el lunes; quiere gente de SDE" maxLength={400} onBlur={(e) => { const v = e.target.value.trim(); if (v !== (t.nota_interna ?? "")) void actualizarTerna({ nota_interna: v || null }); }} /></label>
+        </div>
         <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-4">
           <button type="button" onClick={() => void actualizarTerna({ verificada: !t.verificada })} className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold ${t.verificada ? "border-success bg-success text-white" : "border-border hover:border-success"}`}><BadgeCheck className="size-3.5" /> {t.verificada ? "Empresa verificada" : "Marcar verificada (RNC revisado)"}</button>
           {t.estado !== "descartada" && t.estado !== "enviada" && <button type="button" onClick={() => void actualizarTerna({ estado: "descartada" })} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-semibold text-muted-foreground hover:text-destructive"><X className="size-3.5" /> Descartar pedido</button>}
@@ -237,7 +242,7 @@ function DetalleTerna({ t, banco, invs, onVolver, onCambio }: { t: Terna; banco:
         </div>
       </Tarjeta>
 
-      <Tarjeta titulo={`Invitados (${invs.length})`} ayuda="1) Toca «Enviar por WhatsApp». 2) Su respuesta llega sola (se recarga cada minuto). 3) A quien dijo que sí, escríbele por qué encaja y márcala para la terna.">
+      <Tarjeta titulo={`Invitados (${invs.length}) · pedido: ${t.cantidad} candidatos`} ayuda="1) Toca «Enviar por WhatsApp». 2) Su respuesta llega sola (se recarga cada minuto). 3) A quien dijo que sí: llámala o escríbele 3 minutos (interés, cuándo empieza, cuánto aspira, cómo llega), marca «hablé con la persona», anota y escribe por qué encaja. 4) Inclúyela en la lista.">
         {!invs.length ? <p className="text-sm text-muted-foreground">Todavía no invitas a nadie. Escoge abajo de los sugeridos.</p> : (
           <ul className="divide-y divide-border">
             {invs.map((inv) => {
@@ -258,6 +263,13 @@ function DetalleTerna({ t, banco, invs, onVolver, onCambio }: { t: Terna; banco:
                     {inv.estado === "pendiente" && <button type="button" onClick={() => { void navigator.clipboard?.writeText(enlaceOportunidad(inv.token)); toast.success("Enlace copiado."); }} className="h-9 rounded-lg px-2 text-muted-foreground hover:text-foreground" aria-label="Copiar enlace"><Copy className="size-3.5" /></button>}
                   </div>
                   {inv.estado === "si" && (
+                    <div className="mt-2 grid gap-2 rounded-xl border border-border p-3 sm:grid-cols-[auto_1fr_1fr]">
+                      <button type="button" onClick={() => void marcarInv(inv, { verificado: !inv.verificado })} className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-bold ${inv.verificado ? "border-[#1e40af] bg-[#1e40af] text-white" : "border-border hover:border-[#1e40af]"}`}><Check className="size-3.5" /> {inv.verificado ? "Hablé con la persona" : "Marcar: hablé con la persona"}</button>
+                      <input className={`${campo} mt-0`} defaultValue={inv.expectativa ?? ""} placeholder="Aspira a ganar (ej. RD$25,000)" maxLength={60} onBlur={(e) => { const v = e.target.value.trim(); if (v !== (inv.expectativa ?? "")) void marcarInv(inv, { expectativa: v || null }); }} />
+                      <input className={`${campo} mt-0`} defaultValue={inv.disponible_desde ?? ""} placeholder="Puede empezar (ej. inmediato, 15 días)" maxLength={60} onBlur={(e) => { const v = e.target.value.trim(); if (v !== (inv.disponible_desde ?? "")) void marcarInv(inv, { disponible_desde: v || null }); }} />
+                    </div>
+                  )}
+                  {inv.estado === "si" && (
                     <div className="mt-2 grid gap-2 rounded-xl bg-secondary/50 p-3 sm:grid-cols-[1fr_auto]">
                       <textarea className={`${campo} mt-0 min-h-16`} placeholder="Por qué encaja (lo ve la empresa). Ej.: 3 años en recepción de hotel, inglés fluido, vive a 10 minutos." value={notas[inv.id] ?? inv.nota ?? ""} onChange={(e) => setNotas((x) => ({ ...x, [inv.id]: e.target.value }))} onBlur={() => { const v = (notas[inv.id] ?? "").trim(); if (notas[inv.id] !== undefined && v !== (inv.nota ?? "")) void marcarInv(inv, { nota: v || null }); }} maxLength={600} />
                       <button type="button" onClick={() => void marcarInv(inv, { en_terna: !inv.en_terna, nota: (notas[inv.id] ?? inv.nota ?? "").trim() || null })} className={`inline-flex h-10 items-center justify-center gap-1.5 self-start rounded-lg border px-3 text-xs font-bold ${inv.en_terna ? "border-success bg-success text-white" : "border-border bg-background hover:border-success"}`}>{inv.en_terna ? <><Check className="size-3.5" /> En la terna</> : "Incluir en la terna"}</button>
@@ -270,7 +282,7 @@ function DetalleTerna({ t, banco, invs, onVolver, onCambio }: { t: Terna; banco:
         )}
         {(t.estado === "armando" || t.estado === "nueva") && invs.some((i) => i.estado === "si") && (
           <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border-2 border-[#1d6ff2] p-4">
-            <p className="flex-1 text-sm"><b>{enTerna.length} de {t.cantidad}</b> personas en la terna. {enTerna.length < t.cantidad ? "Puedes enviarla así o invitar a más." : "¡Completa!"}</p>
+            <p className="flex-1 text-sm"><b>{enTerna.length} de {t.cantidad}</b> personas en la lista · {enTerna.filter((i) => i.verificado).length} confirmadas por llamada. {enTerna.length < t.cantidad ? "Puedes enviarla así o invitar a más." : "¡Completa!"}</p>
             <button type="button" disabled={ocupado === "enviar"} onClick={() => void enviar()} className="btn-aplicar inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm">{ocupado === "enviar" ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Enviar terna a la empresa</button>
           </div>
         )}
@@ -287,7 +299,7 @@ function DetalleTerna({ t, banco, invs, onVolver, onCambio }: { t: Terna; banco:
       </Tarjeta>
 
       {t.estado !== "enviada" && t.estado !== "cerrada" && t.estado !== "descartada" && (
-        <Tarjeta titulo="Sugeridos del Banco de Talento" ayuda="Ordenados por ajuste al pedido: área, lugar, palabras del puesto, si confirmó hace poco y disponibilidad. Invita a unas 2 veces la cantidad pedida: no todos responden.">
+        <Tarjeta titulo="Sugeridos del Banco de Talento" ayuda={`Ordenados por ajuste al pedido: área, lugar, palabras del puesto, si confirmó hace poco y disponibilidad. Para ${t.cantidad} candidatos invita a unas ${t.cantidad * 2} personas: no todos responden.`}>
           <input className={campo} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre, puesto o habilidad (muestra todo el banco)" />
           {!sugeridos.length ? <p className="mt-3 text-sm text-muted-foreground">No hay personas que encajen en el banco. Idea: lanza un llamado en redes para este puesto con el enlace enlacelaboralrd.com/banco-de-talento?o=llamado y vuelve aquí.</p> : (
             <ul className="mt-3 divide-y divide-border">

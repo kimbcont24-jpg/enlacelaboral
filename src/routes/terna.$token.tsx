@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BadgeCheck, Briefcase, Check, CheckCircle2, Clock3, GraduationCap, Linkedin, Loader2, Mail, MapPin, MessageCircle, Search, Sparkles, UserCheck } from "lucide-react";
+import { BadgeCheck, Banknote, Briefcase, Check, CheckCircle2, Clock3, GraduationCap, Linkedin, Loader2, Mail, MapPin, MessageCircle, PhoneCall, Search, Sparkles, UserCheck, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -8,14 +8,14 @@ import { Header } from "@/components/site/Header";
 import { HORAS_PROMESA, experienciaTexto, marcarResultado, verTerna, waLink, type CandidatoTerna, type VistaTerna } from "@/lib/talento-listo";
 
 export const Route = createFileRoute("/terna/$token")({
-  head: () => ({ meta: [{ title: "Tu terna | Talento Listo · Enlace Laboral" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [{ title: "Tus candidatos | Talento Listo · Enlace Laboral" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: Terna,
 });
 
 const ETAPAS = [
   { id: "nueva", t: "Pedido recibido", I: CheckCircle2 },
-  { id: "armando", t: "Preguntando a candidatos", I: Search },
-  { id: "enviada", t: "Terna lista", I: UserCheck },
+  { id: "armando", t: "Tu reclutador está conversando", I: Search },
+  { id: "enviada", t: "Candidatos listos", I: UserCheck },
 ] as const;
 
 function Terna() {
@@ -31,7 +31,7 @@ function Terna() {
   }, [token]);
 
   if (v === undefined) return <Marco><Loader2 className="mx-auto mt-24 size-8 animate-spin text-primary" aria-label="Cargando" /></Marco>;
-  if (v === null) return <Marco><div className="mx-auto max-w-lg py-24 text-center"><h1 className="text-2xl font-extrabold">Este enlace no es válido</h1><p className="mt-2 text-muted-foreground">Revisa que esté completo o escríbenos a info@enlacelaboralrd.com.</p><Link to="/talento-listo" className="btn-aplicar mt-6 inline-flex h-11 items-center rounded-xl px-5">Pedir una terna</Link></div></Marco>;
+  if (v === null) return <Marco><div className="mx-auto max-w-lg py-24 text-center"><h1 className="text-2xl font-extrabold">Este enlace no es válido</h1><p className="mt-2 text-muted-foreground">Revisa que esté completo o escríbenos a info@enlacelaboralrd.com.</p><Link to="/talento-listo" search={{ vista: "1" }} className="btn-aplicar mt-6 inline-flex h-11 items-center rounded-xl px-5">Pedir candidatos</Link></div></Marco>;
 
   const lista = v.estado === "enviada" || v.estado === "cerrada";
   const paso = lista ? 2 : v.estado === "armando" ? 1 : 0;
@@ -43,7 +43,7 @@ function Terna() {
         <div className="relative mx-auto max-w-4xl">
           <p className="text-xs font-bold uppercase tracking-widest text-[#8EC1FF]">Talento Listo · {v.empresa}</p>
           <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight md:text-4xl">{v.puesto}</h1>
-          <p className="mt-2 inline-flex flex-wrap items-center gap-x-4 gap-y-1 text-white/80"><span className="inline-flex items-center gap-1.5"><MapPin className="size-4" /> {v.provincia}</span><span className="inline-flex items-center gap-1.5"><Briefcase className="size-4" /> {v.area}</span>{v.gratis && <span className="rounded-full bg-[#ffd84d] px-2.5 py-0.5 text-xs font-extrabold text-[#071A33]">Primera terna · gratis</span>}</p>
+          <p className="mt-2 inline-flex flex-wrap items-center gap-x-4 gap-y-1 text-white/80"><span className="inline-flex items-center gap-1.5"><MapPin className="size-4" /> {v.provincia}</span><span className="inline-flex items-center gap-1.5"><Briefcase className="size-4" /> {v.area}</span><span className="inline-flex items-center gap-1.5"><Users className="size-4" /> {v.cantidad} candidatos</span>{v.gratis && <span className="rounded-full bg-[#ffd84d] px-2.5 py-0.5 text-xs font-extrabold text-[#071A33]">Primer pedido</span>}</p>
 
           <ol className="mt-8 grid grid-cols-3 gap-2">
             {ETAPAS.map((e, i) => (
@@ -60,23 +60,29 @@ function Terna() {
         {!lista && v.estado !== "descartada" && (
           <div className="rounded-3xl border border-border bg-surface p-6 text-center">
             <Clock3 className="mx-auto size-9 text-primary" />
-            <h2 className="mt-3 text-xl font-extrabold">{v.estado === "armando" ? "Estamos preguntando a los candidatos" : "Ya recibimos tu pedido"}</h2>
+            <h2 className="mt-3 text-xl font-extrabold">{v.estado === "armando" ? "Tu reclutador está conversando con candidatos" : "Ya recibimos tu pedido"}</h2>
             <p className="mx-auto mt-2 max-w-lg text-muted-foreground">
               {v.estado === "armando"
-                ? `Invitamos a ${v.invitados} ${v.invitados === 1 ? "persona" : "personas"} del Banco de Talento y ${v.interesados === 1 ? "1 ya dijo" : `${v.interesados} ya dijeron`} que sí. Te avisamos en cuanto tu terna esté lista.`
-                : "Estamos revisando el banco para encontrar a las personas que mejor encajan con tu puesto."}
+                ? `Le presentamos tu oportunidad a ${v.invitados} ${v.invitados === 1 ? "persona" : "personas"} y ${v.interesados === 1 ? "1 ya dijo" : `${v.interesados} ya dijeron`} que sí. Te avisamos en cuanto tus ${v.cantidad} candidatos estén listos.`
+                : "Tu reclutador te escribe en las próximas 24 horas para afinar los detalles y empezar la búsqueda."}
             </p>
+            {v.estado === "armando" && (
+              <div className="mx-auto mt-5 max-w-sm">
+                <div className="flex justify-between text-xs font-semibold text-muted-foreground"><span>Candidatos listos</span><span>{Math.min(v.interesados, v.cantidad)} de {v.cantidad}</span></div>
+                <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-secondary"><div className="h-full rounded-full bg-[#1d6ff2] transition-all" style={{ width: `${Math.min(100, (v.interesados / v.cantidad) * 100)}%` }} /></div>
+              </div>
+            )}
             {horas > 0 && <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-1.5 text-sm font-semibold">Tiempo prometido: quedan {horas} h</p>}
             <p className="mt-4 text-xs text-muted-foreground">Esta página se actualiza sola. Guárdala: es tu enlace privado.</p>
           </div>
         )}
-        {v.estado === "descartada" && <p className="rounded-3xl border border-border bg-surface p-6 text-center text-muted-foreground">Este pedido se cerró. Si todavía necesitas candidatos, <Link to="/talento-listo" className="font-bold text-primary">pide una terna nueva</Link>.</p>}
+        {v.estado === "descartada" && <p className="rounded-3xl border border-border bg-surface p-6 text-center text-muted-foreground">Este pedido se cerró. Si todavía necesitas candidatos, escríbenos a info@enlacelaboralrd.com.</p>}
 
         {lista && (
           <>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="eyebrow">Tu terna</p>
+                <p className="eyebrow">Tus candidatos listos{v.reclutador ? ` · Reclutador: ${v.reclutador}` : ""}</p>
                 <h2 className="mt-1 text-2xl font-extrabold">{v.candidatos.length} {v.candidatos.length === 1 ? "persona lista" : "personas listas"} para {v.puesto}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{v.candidatos.length === 1 ? "Confirmó que le interesa tu oportunidad. Escríbele hoy" : "Todas confirmaron que les interesa tu oportunidad. Escríbeles hoy"}: la rapidez marca la diferencia.</p>
               </div>
@@ -84,7 +90,7 @@ function Terna() {
             <div className="mt-6 space-y-4">{v.candidatos.map((c, i) => <Ficha key={c.id} c={c} i={i} token={token} puesto={v.puesto} empresa={v.empresa} />)}</div>
             <div className="mt-8 rounded-3xl bg-secondary/60 p-5 text-sm">
               <p className="font-extrabold">Cuéntanos cómo te fue</p>
-              <p className="mt-1 text-muted-foreground">Marca en cada ficha si la entrevistaste o la contrataste. Así mejoramos tus próximas ternas. Si nadie te sirvió, responde nuestro mensaje y armamos otra sin costo (garantía).</p>
+              <p className="mt-1 text-muted-foreground">Marca en cada ficha si la entrevistaste o la contrataste. <b className="text-foreground">Reemplazos por 15 días:</b> si alguien ya no está disponible cuando lo llamas, escríbele a tu reclutador y lo reemplazamos sin costo. Si nadie te sirvió, armamos una lista nueva, una vez.</p>
             </div>
             <p className="mt-6 flex items-start gap-2 text-xs text-muted-foreground"><BadgeCheck className="mt-0.5 size-4 shrink-0" /> Estos datos se comparten con permiso de cada persona y solo para este proceso de selección (Ley 172-13). No los compartas con terceros.</p>
           </>
@@ -113,6 +119,7 @@ function Ficha({ c, i, token, puesto, empresa }: { c: CandidatoTerna; i: number;
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-lg font-extrabold">{c.nombre}</h3>
             <span className="inline-flex items-center gap-1 rounded-full bg-[#dcfce7] px-2 py-0.5 text-[11px] font-extrabold text-[#166534]"><Check className="size-3" /> Le interesa</span>
+            {c.verificado && <span className="inline-flex items-center gap-1 rounded-full bg-[#dbeafe] px-2 py-0.5 text-[11px] font-extrabold text-[#1e40af]"><PhoneCall className="size-3" /> Confirmado por reclutador</span>}
             {res === "contratado" && <span className="rounded-full bg-[#ffd84d] px-2 py-0.5 text-[11px] font-extrabold text-[#071A33]">Contratada</span>}
           </div>
           <p className="text-sm text-muted-foreground">{c.puesto} · {c.area}{c.nivel ? ` · ${c.nivel}` : ""}</p>
@@ -120,7 +127,8 @@ function Ficha({ c, i, token, puesto, empresa }: { c: CandidatoTerna; i: number;
             <li className="inline-flex items-center gap-1.5"><MapPin className="size-4 text-muted-foreground" /> {c.provincia}{c.movilidad ? " · puede moverse" : ""}</li>
             {c.experiencia && <li className="inline-flex items-center gap-1.5"><Briefcase className="size-4 text-muted-foreground" /> {experienciaTexto(c.experiencia)}</li>}
             {c.estudios && <li className="inline-flex items-center gap-1.5"><GraduationCap className="size-4 text-muted-foreground" /> {c.estudios}</li>}
-            {c.disponibilidad && <li className="inline-flex items-center gap-1.5"><Clock3 className="size-4 text-muted-foreground" /> {c.disponibilidad}</li>}
+            {(c.disponible_desde || c.disponibilidad) && <li className="inline-flex items-center gap-1.5"><Clock3 className="size-4 text-muted-foreground" /> Empieza: {c.disponible_desde || c.disponibilidad}</li>}
+            {c.expectativa && <li className="inline-flex items-center gap-1.5"><Banknote className="size-4 text-muted-foreground" /> Aspira: {c.expectativa}</li>}
           </ul>
         </div>
       </div>

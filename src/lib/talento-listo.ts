@@ -16,7 +16,24 @@ export { TALENTO_LISTO_ACTIVO } from "@/lib/talento-listo-flag";
 
 export const SITIO = "https://enlacelaboralrd.com";
 export const HORAS_PROMESA = 72;
-export const PRECIO_OPERATIVA = 1500;
+
+/**
+ * Paquetes (12 dic 2026, noche): Kim pidió subir cantidades, p. ej. 10 candidatos listos para operativos.
+ * Precio por persona baja con el volumen (anclaje: «RD$290 por candidato listo»). Precios más ITBIS, por confirmar con el contador.
+ */
+export type Paquete = { id: string; tipo: "operativa" | "profesional"; cantidad: number; precio: number; nombre: string; para: string; destacado?: boolean };
+export const PAQUETES: Paquete[] = [
+  { id: "op5", tipo: "operativa", cantidad: 5, precio: 1500, nombre: "Arranque", para: "Una plaza o reemplazo puntual" },
+  { id: "op10", tipo: "operativa", cantidad: 10, precio: 2900, nombre: "Equipo", para: "Lo más pedido: varias plazas o para escoger con calma", destacado: true },
+  { id: "op20", tipo: "operativa", cantidad: 20, precio: 4900, nombre: "Volumen", para: "Aperturas, temporada alta, call centers y zonas francas" },
+  { id: "pro5", tipo: "profesional", cantidad: 5, precio: 3500, nombre: "Profesional", para: "Técnicos, supervisores y profesionales" },
+];
+export const CANTIDADES = { operativa: [5, 10, 20], profesional: [3, 5] } as const;
+export const GRATIS_HASTA = { operativa: 5, profesional: 3 } as const;
+export const precioDe = (tipo: "operativa" | "profesional", cantidad: number) =>
+  PAQUETES.find((p) => p.tipo === tipo && p.cantidad >= cantidad)?.precio ?? PAQUETES.filter((p) => p.tipo === tipo).at(-1)!.precio;
+/** Compatibilidad con lo anterior. */
+export const PRECIO_OPERATIVA = 2900;
 export const PRECIO_PROFESIONAL = 3500;
 
 export type PedidoTerna = {
@@ -27,7 +44,7 @@ export type PedidoTerna = {
 
 export const pedidoVacio: PedidoTerna = {
   empresa: "", rnc: "", contacto: "", correo: "", whatsapp: "", puesto: "", area: "", provincia: "", nivel: "",
-  salario: "", modalidad: "", horario: "", requisitos: "", cantidad: 3, tipo: "operativa", confidencial: false,
+  salario: "", modalidad: "", horario: "", requisitos: "", cantidad: 10, tipo: "operativa", confidencial: false,
 };
 
 export async function solicitarTerna(p: PedidoTerna, origen: string): Promise<{ ok: true; token: string } | { ok: false; error: string }> {
@@ -44,12 +61,14 @@ export type CandidatoTerna = {
   estudios: string | null; habilidades: string | null; disponibilidad: string | null; modalidad: string | null; movilidad: boolean | null;
   resumen: string | null; linkedin: string | null; whatsapp: string | null; correo: string | null; nota: string | null;
   resultado: "entrevista" | "contratado" | "no_encaja" | null; respondio: string | null;
+  /** El equipo de reclutadores habló con la persona y confirmó disponibilidad e interés. */
+  verificado?: boolean; expectativa?: string | null; disponible_desde?: string | null;
 };
 
 export type VistaTerna = {
   empresa: string; puesto: string; area: string; provincia: string; cantidad: number; tipo: "operativa" | "profesional";
   gratis: boolean; estado: "nueva" | "armando" | "enviada" | "cerrada" | "descartada"; creada: string; enviada: string | null;
-  invitados: number; interesados: number; candidatos: CandidatoTerna[];
+  invitados: number; interesados: number; verificados?: number; reclutador?: string | null; candidatos: CandidatoTerna[];
 };
 
 export async function verTerna(token: string): Promise<VistaTerna | null> {
