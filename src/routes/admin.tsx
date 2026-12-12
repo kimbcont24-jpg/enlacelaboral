@@ -15,6 +15,7 @@ import { Apariencia } from "@/components/admin/Apariencia";
 import { Blog } from "@/components/admin/Blog";
 import { DesdeFotos } from "@/components/admin/DesdeFotos";
 import { Control } from "@/components/admin/Control";
+import { CorreosEnviados } from "@/components/admin/CorreosEnviados";
 import { Empresas } from "@/components/admin/Empresas";
 import { CLAVE_MARCA_VISTO, MarcaEmpleadora } from "@/components/admin/MarcaEmpleadora";
 import { CrmEmpresas } from "@/components/admin/CrmEmpresas";
@@ -195,7 +196,7 @@ function Admin() {
     ],
   };
   const areasMenu: AreaMenu[] = [
-    { id: "inicio", label: "Hoy", icono: LayoutDashboard, items: [{ id: "inicio", label: "Resumen de hoy", icono: LayoutDashboard, pistas: "inicio centro de mando indicadores metas salud tablero dashboard" }] },
+    { id: "inicio", label: "Hoy", icono: LayoutDashboard, items: [{ id: "inicio", label: "Resumen de hoy", icono: LayoutDashboard, pistas: "inicio centro de mando indicadores metas salud tablero dashboard" }, { id: "correos", label: "Correos enviados", desc: "Lo que sale por Brevo, Resend y Zoho", icono: Mail, pistas: "correos emails alertas enviados brevo resend zoho envios" }] },
     {
       id: "vacantes", label: "Vacantes", icono: Briefcase, aviso: pendientes + reportesNuevos + porAprobar,
       items: [
@@ -307,6 +308,7 @@ function Admin() {
             {tab === "destacadas" && <Destacadas />}
             {tab === "opiniones" && <Opiniones onCambio={() => void contar()} />}
             {tab === "control" && <Control />}
+            {tab === "correos" && <CorreosEnviados />}
             {tab === "marcas" && <EspaciosMarcas />}
             {tab === "actividad" && <Actividad />}
             {tab === "usuarios" && <Usuarios uid={uid} />}

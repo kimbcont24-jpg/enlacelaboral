@@ -381,6 +381,11 @@ async function alertasCron(request: Request, url: URL): Promise<Response> {
     return t ? JSON.parse(t) : null;
   };
   const espera = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+  // Panel «Correos enviados»: si el registro falla, el envío sigue igual.
+  const registrar = async (filas: { canal: string; tipo: string; destinatario: string; asunto: string }[]) => {
+    if (!filas.length) return;
+    try { await rpc("correos_registrar", { p_clave: clave, p_filas: filas }); } catch (e) { console.error("correos_registrar", e); }
+  };
   const DESDE = "Enlace Laboral RD <info@enlacelaboralrd.com>";
   const baja = (html: string) => html.match(/https:\/\/enlacelaboralrd\.com\/baja\?t=[0-9a-f]+/i)?.[0];
   const cabeceras = (html: string): Record<string, string> => {
@@ -415,6 +420,7 @@ async function alertasCron(request: Request, url: URL): Promise<Response> {
         if (r.ok) {
           await rpc("ferias_envio_marcar", { p_clave: clave, p_ids: ferias.map((g) => g.sus_id) });
           await rpc("alertas_canal_registrar", { p_clave: clave, p_canal: "resend", p_n: ferias.length });
+          await registrar(ferias.map((g) => ({ canal: "resend", tipo: "feria", destinatario: g.email, asunto: g.asunto })));
           resumen.ferias = ferias.length;
           quedan -= ferias.length;
           await espera(700);
@@ -436,8 +442,9 @@ async function alertasCron(request: Request, url: URL): Promise<Response> {
         if (!r.ok) { resumen.errores.push(`resend ${r.status}: ${(await r.text()).slice(0, 200)}`); break; }
       }
       // Se marcan también los de HTML cortado (raro) para que no traben la fila.
-      await rpc("alertas_envio_marcar", { p_clave: clave, p_ids: lote.flatMap((g) => g.alerta_ids) });
+      await rpc("alertas_envio_marcar_sitio", { p_clave: clave, p_ids: lote.flatMap((g) => g.alerta_ids) });
       await rpc("alertas_canal_registrar", { p_clave: clave, p_canal: "resend", p_n: buenos.length });
+      await registrar(buenos.map((g) => ({ canal: "resend", tipo: "alerta", destinatario: g.email, asunto: g.asunto })));
       resumen.resend += buenos.length;
       quedan -= lote.length;
       if (lote.length < Math.min(15, quedan + lote.length)) break; // no había más
@@ -464,8 +471,9 @@ async function alertasCron(request: Request, url: URL): Promise<Response> {
         });
         if (!r.ok) { resumen.errores.push(`brevo ${r.status}: ${(await r.text()).slice(0, 200)}`); break; }
       }
-      await rpc("alertas_envio_marcar", { p_clave: clave, p_ids: lote.flatMap((g) => g.alerta_ids) });
+      await rpc("alertas_envio_marcar_sitio", { p_clave: clave, p_ids: lote.flatMap((g) => g.alerta_ids) });
       if (buenos.length) await rpc("alertas_canal_registrar", { p_clave: clave, p_canal: "brevo", p_n: buenos.length });
+      await registrar(buenos.map((g) => ({ canal: "brevo", tipo: "alerta", destinatario: g.email, asunto: g.asunto })));
       resumen.brevo += buenos.length;
       quedan -= lote.length;
       if (lote.length < pedir) break;
