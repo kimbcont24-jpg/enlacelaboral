@@ -37,18 +37,7 @@ export function EnlaceTalento() {
 
   if (!nube.listo || nube.empresa) return null;
 
-  if (!conCuenta) {
-    return (
-      <section className="mb-6 flex items-start gap-4 rounded-2xl border border-border bg-surface p-5">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#1d6ff2]/10 text-[#1557c4]"><Link2 className="size-5" /></span>
-        <div className="min-w-0">
-          <p className="font-extrabold">Deja que las empresas te encuentren</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">Entra al Banco de Talento sin crear cuenta: te recomendamos a empresas verificadas y tú decides. Tu teléfono y correo no se muestran.</p>
-          <a href="/banco-de-talento?o=mi-busqueda" className="btn-aplicar mt-3 inline-flex h-10 items-center rounded-xl px-4 text-sm">Entrar al Banco de Talento</a>
-        </div>
-      </section>
-    );
-  }
+  if (!conCuenta) return <InvitaBanco origen="mi-busqueda" className="mb-6" />;
 
   const cambiar = async (v: boolean) => {
     const cv = leerCV();
@@ -84,6 +73,7 @@ export function EnlaceTalento() {
 
   return (
     <section className="mb-6 space-y-3">
+      <InvitaBanco origen="mi-busqueda" />
       {pendientes.map((i) => (
         <div key={i.id} className="overflow-hidden rounded-2xl border-2 border-[#1d6ff2] bg-surface">
           <div className="flex items-center gap-2 bg-[#1d6ff2] px-5 py-2 text-sm font-bold text-white"><Send className="size-4" /> Una empresa te invita a aplicar</div>

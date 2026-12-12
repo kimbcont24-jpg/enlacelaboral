@@ -1,11 +1,12 @@
-import { Check, Copy, Loader2, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowRight, Briefcase, Check, Copy, Loader2, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import {
   BANCO_ALERTAS, BANCO_CONSENTIMIENTO, DISPONIBILIDAD, ESTUDIOS, EXPERIENCIAS, MODALIDAD,
-  enlacePrivado, fichaVacia, inscribirBanco, type FichaBanco,
+  enlacePrivado, fichaVacia, inscribirBanco, vacantesQueEncajan, type FichaBanco,
 } from "@/lib/banco";
+import { useVacantes } from "@/lib/vacantes";
 import { NIVELES_INFO } from "@/lib/clasificacion";
 import { leerCV } from "@/lib/cv";
 import { areas, provincias } from "@/lib/data";
@@ -74,7 +75,7 @@ export function FormBanco({ origen, onListo }: { origen: string; onListo?: (toke
     );
   }
 
-  if (token) return <Listo token={token} />;
+  if (token) return <Listo token={token} ficha={f} />;
 
   if (paso === 1) {
     return (
@@ -148,14 +149,14 @@ export function FormBanco({ origen, onListo }: { origen: string; onListo?: (toke
   );
 }
 
-function Listo({ token }: { token: string }) {
+function Listo({ token, ficha }: { token: string; ficha: FichaBanco }) {
   const enlace = enlacePrivado(token);
   const invitar = `¡Entré al Banco de Talento de Enlace Laboral! Es gratis: te recomiendan a empresas verificadas y tu contacto no se muestra. Inscríbete en 1 minuto: https://enlacelaboralrd.com/banco-de-talento?o=amigo`;
   return (
     <div className="text-center">
       <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-success/12 text-success"><Check className="size-8" /></span>
       <h2 className="mt-3 text-2xl font-extrabold">¡Ya eres parte del Banco de Talento!</h2>
-      <p className="mt-2 text-muted-foreground">Cuando una empresa verificada busque un perfil como el tuyo, te escribimos para preguntarte si te interesa. Tú decides siempre.</p>
+      <p className="mt-2 text-muted-foreground">Las empresas verificadas ya pueden encontrar tu perfil (sin tu contacto). Cuando una te pida, lo verás en tu enlace privado y te avisamos por WhatsApp. Tú decides siempre.</p>
       <div className="mt-5 rounded-2xl border border-border bg-secondary/40 p-4 text-left">
         <p className="text-sm font-bold">Guarda tu enlace privado</p>
         <p className="text-xs text-muted-foreground">Con él puedes ver, pausar o borrar tu inscripción. No lo compartas.</p>
@@ -165,7 +166,31 @@ function Listo({ token }: { token: string }) {
         </div>
       </div>
       <a href={`https://wa.me/?text=${encodeURIComponent(invitar)}`} target="_blank" rel="noreferrer" className="mt-5 inline-flex h-12 items-center gap-2 rounded-xl bg-[#25D366] px-5 text-sm font-bold text-white hover:opacity-90"><MessageCircle className="size-5" /> Invita a alguien que esté buscando</a>
-      <p className="mt-4 text-sm"><a href="/vacantes" className="font-bold text-[#1557c4] underline">Mientras tanto, mira las vacantes de hoy</a></p>
+      <div className="mt-6 text-left"><VacantesParaTi ficha={ficha} titulo="Mientras una empresa te pide, aplica a estas" /></div>
+    </div>
+  );
+}
+
+/** Vacantes abiertas hoy que encajan con la ficha (área, puesto y lugar). Conecta el banco con lo que ya hay en la página. */
+export function VacantesParaTi({ ficha, titulo = "Vacantes que encajan contigo hoy" }: { ficha: { area: string; provincia: string; puesto: string }; titulo?: string }) {
+  const { jobs, cargando } = useVacantes();
+  if (cargando) return null;
+  const lista = vacantesQueEncajan(jobs, ficha);
+  if (!lista.length) return null;
+  const pesos = (n: number) => `RD$${n.toLocaleString("es-DO")}`;
+  return (
+    <div>
+      <p className="flex items-center justify-between gap-2"><span className="font-extrabold">{titulo}</span><span className="rounded-full bg-[#1d6ff2]/10 px-2.5 py-0.5 text-xs font-bold text-[#1557c4]">{lista.length}</span></p>
+      <ul className="mt-2 divide-y divide-border rounded-2xl border border-border">
+        {lista.slice(0, 5).map((j) => (
+          <li key={j.id}><a href={`/vacantes/${j.id}`} className="flex items-center gap-3 p-3 hover:bg-secondary/50">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-secondary"><Briefcase className="size-4 text-[#1557c4]" /></span>
+            <span className="min-w-0 flex-1"><span className="block truncate text-sm font-bold">{j.titulo}</span><span className="flex items-center gap-1 truncate text-xs text-muted-foreground">{j.empresa} · <MapPin className="size-3" />{j.provincia}{j.salarioMin > 0 ? ` · ${pesos(j.salarioMin)}` : ""}</span></span>
+            <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
+          </a></li>
+        ))}
+      </ul>
+      {lista.length > 5 && <a href={`/vacantes?area=${encodeURIComponent(ficha.area)}`} className="mt-2 inline-block text-sm font-bold text-[#1557c4] underline">Ver las {lista.length}</a>}
     </div>
   );
 }

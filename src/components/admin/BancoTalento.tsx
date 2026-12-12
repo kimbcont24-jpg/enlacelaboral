@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
-import { BANCO_META, EXPERIENCIAS } from "@/lib/banco";
+import { BANCO_META, EXPERIENCIAS, enlacePrivado } from "@/lib/banco";
 import { areas, provincias } from "@/lib/data";
 import { Kpi, Tarjeta, campo } from "./comun";
 
@@ -11,8 +11,17 @@ type Fila = {
   id: string; created_at: string; nombre: string; correo: string | null; whatsapp: string | null; provincia: string; area: string;
   puesto: string; nivel: string | null; experiencia: string | null; estudios: string | null; habilidades: string | null;
   disponibilidad: string | null; modalidad: string | null; movilidad: boolean | null; resumen: string | null; linkedin: string | null;
-  origen: string | null; acepta_alertas: boolean; estado: "activo" | "oculto" | "colocado"; user_id: string | null;
+  origen: string | null; acepta_alertas: boolean; estado: "activo" | "oculto" | "colocado"; user_id: string | null; token: string;
 };
+
+type Solicitud = {
+  id: string; created_at: string; estado: string; avisada_at: string | null; mensaje: string | null;
+  banco_elegibles: { nombre: string; whatsapp: string | null; correo: string | null; token: string } | null;
+  vacantes: { titulo: string; provincia: string } | null; empresas: { nombre: string } | null;
+};
+
+const avisoOportunidad = (s: Solicitud) =>
+  `Hola, ${s.banco_elegibles?.nombre.split(" ")[0] ?? ""}. Te escribimos de Enlace Laboral: ${s.empresas?.nombre ?? "una empresa verificada"} pidió tu perfil del Banco de Talento para «${s.vacantes?.titulo ?? "una vacante"}». Mira la oportunidad y dinos SÍ o NO con un toque aquí: ${enlacePrivado(s.banco_elegibles?.token ?? "")} . Si no te interesa, no compartimos nada.`;
 
 const exp = (v: string | null) => EXPERIENCIAS.find((x) => x.v === v)?.t ?? "";
 
@@ -33,7 +42,7 @@ function perfilAnonimo(f: Fila) {
 }
 
 const preguntaSi = (f: Fila) =>
-  `Hola, ${f.nombre.split(" ")[0]}. Te escribimos de Enlace Laboral porque estás en nuestro Banco de Talento. Una empresa verificada busca: [PUESTO] en [LUGAR], salario [SALARIO]. ¿Te interesa que le pasemos tu perfil y tu contacto? Responde SÍ o NO. Si no te interesa, no compartimos nada.`;
+  `Hola, ${f.nombre.split(" ")[0]}. Te escribimos de Enlace Laboral porque estás en nuestro Banco de Talento. Una empresa verificada busca: [PUESTO] en [LUGAR], salario [SALARIO]. ¿Te interesa que le pasemos tu perfil y tu contacto? Responde SÍ o NO. Si no te interesa, no compartimos nada. Tu enlace privado: ${enlacePrivado(f.token)}`;
 
 export function BancoTalento() {
   const [filas, setFilas] = useState<Fila[] | null>(null);
@@ -43,6 +52,7 @@ export function BancoTalento() {
   const [prov, setProv] = useState("");
   const [estado, setEstado] = useState("activo");
   const [abierta, setAbierta] = useState("");
+  const [sols, setSols] = useState<Solicitud[]>([]);
 
   const cargar = useCallback(async () => {
     setFilas(null);
@@ -50,6 +60,8 @@ export function BancoTalento() {
       supabase.from("banco_elegibles" as never).select("*").order("created_at", { ascending: false }).limit(5000),
       supabase.from("candidatos").select("user_id", { count: "exact", head: true }).eq("visible", true),
     ]);
+    const { data: s } = await supabase.from("banco_solicitudes" as never).select("id,created_at,estado,avisada_at,mensaje,banco_elegibles(nombre,whatsapp,correo,token),vacantes(titulo,provincia),empresas(nombre)").order("created_at", { ascending: false }).limit(300);
+    setSols((s ?? []) as unknown as Solicitud[]);
     if (error) { toast.error("No se pudo cargar el banco."); setFilas([]); return; }
     setFilas((data ?? []) as unknown as Fila[]);
     setVisibles(count ?? 0);
@@ -97,6 +109,32 @@ export function BancoTalento() {
         <Kpi titulo="Piden alertas" valor={filas?.filter((f) => f.acepta_alertas).length ?? "…"} />
       </div>
       <div className="h-3 overflow-hidden rounded-full bg-secondary"><div className="h-full rounded-full bg-[#1d6ff2]" style={{ width: `${Math.min(100, (total / BANCO_META) * 100)}%` }} /></div>
+
+      <Tarjeta titulo="Solicitudes de empresas (doble sí)" ayuda="Cuando una empresa verificada pide un perfil, la persona lo ve en su enlace privado y responde sí o no. Si no ha entrado, avísale por WhatsApp con un toque: el mensaje ya trae su enlace.">
+        <div className="mb-3 grid grid-cols-3 gap-2 text-center text-sm">
+          <div className="rounded-xl bg-secondary p-2"><p className="text-xl font-extrabold">{sols.filter((x) => x.estado === "pendiente").length}</p><p className="text-xs text-muted-foreground">Esperando su sí</p></div>
+          <div className="rounded-xl bg-success/10 p-2"><p className="text-xl font-extrabold text-success">{sols.filter((x) => x.estado === "aceptada").length}</p><p className="text-xs text-muted-foreground">Conexiones hechas</p></div>
+          <div className="rounded-xl bg-secondary p-2"><p className="text-xl font-extrabold">{sols.length ? Math.round((sols.filter((x) => x.estado === "aceptada").length / sols.length) * 100) : 0}%</p><p className="text-xs text-muted-foreground">Dicen que sí</p></div>
+        </div>
+        {sols.length === 0 ? <p className="text-sm text-muted-foreground">Todavía ninguna empresa ha pedido perfiles.</p> : (
+          <ul className="divide-y divide-border text-sm">
+            {sols.slice(0, 40).map((x) => (
+              <li key={x.id} className="flex flex-wrap items-center gap-2 py-2">
+                <span className="min-w-0 flex-1"><b>{x.banco_elegibles?.nombre ?? "—"}</b> · {x.vacantes?.titulo} <span className="text-muted-foreground">({x.empresas?.nombre}) · {new Date(x.created_at).toLocaleDateString("es-DO")}</span></span>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${x.estado === "aceptada" ? "bg-success/12 text-success" : x.estado === "pendiente" ? "bg-[#1d6ff2]/10 text-[#1557c4]" : "bg-muted text-muted-foreground"}`}>{x.estado === "pendiente" ? (x.avisada_at ? "Avisada" : "Pendiente") : x.estado === "aceptada" ? "Dijo que sí" : x.estado === "rechazada" ? "Dijo que no" : "Vencida"}</span>
+                {x.estado === "pendiente" && x.banco_elegibles?.whatsapp && (
+                  <a href={`https://wa.me/${x.banco_elegibles.whatsapp}?text=${encodeURIComponent(avisoOportunidad(x))}`} target="_blank" rel="noreferrer"
+                    onClick={() => { void supabase.from("banco_solicitudes" as never).update({ avisada_at: new Date().toISOString() } as never).eq("id", x.id); setSols((l) => l.map((y) => (y.id === x.id ? { ...y, avisada_at: new Date().toISOString() } : y))); }}
+                    className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#25D366] px-2.5 text-xs font-bold text-white"><MessageCircle className="size-3.5" /> Avisarle</a>
+                )}
+                {x.estado === "pendiente" && !x.banco_elegibles?.whatsapp && x.banco_elegibles?.correo && (
+                  <button type="button" onClick={() => copiar(avisoOportunidad(x), "Mensaje copiado. Envíalo a " + x.banco_elegibles?.correo)} className="inline-flex h-8 items-center gap-1 rounded-lg border border-border px-2.5 text-xs font-semibold"><Copy className="size-3.5" /> Copiar aviso</button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Tarjeta>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Tarjeta titulo="Por área (activos)">{porArea.length ? <ul className="space-y-1 text-sm">{porArea.map(([a, n]) => <li key={a} className="flex justify-between"><span>{a}</span><b>{n}</b></li>)}</ul> : <p className="text-sm text-muted-foreground">Todavía nadie.</p>}</Tarjeta>

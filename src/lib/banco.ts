@@ -82,3 +82,56 @@ export async function totalBanco(): Promise<number | null> {
 }
 
 export const enlacePrivado = (token: string) => `https://enlacelaboralrd.com/banco-de-talento?t=${token}`;
+
+// ── Doble sí: solicitudes de empresas ──────────────────────────────────────────────────────────
+
+export type Oportunidad = {
+  id: string; estado: "pendiente" | "aceptada" | "rechazada" | "vencida"; creada: string; mensaje: string | null;
+  empresa: string; verificada: boolean; vacante_id: string; titulo: string; provincia: string; modalidad: string;
+  salario_min: number | null; salario_max: number | null;
+};
+
+export async function misOportunidades(token: string): Promise<Oportunidad[]> {
+  const { data } = await supabase.rpc("banco_mis_solicitudes" as never, { p_token: token || null } as never);
+  return (data as Oportunidad[] | null) ?? [];
+}
+
+export async function responderOportunidad(token: string, id: string, acepta: boolean): Promise<string> {
+  const { data, error } = await supabase.rpc("banco_responder" as never, { p_token: token || null, p_solicitud: id, p_acepta: acepta } as never);
+  return error ? "error" : String(data);
+}
+
+export type ResumenBanco = { total: number; conectados: number; areas: { area: string; n: number }[] };
+export async function resumenBanco(): Promise<ResumenBanco | null> {
+  const { data, error } = await supabase.rpc("banco_resumen" as never);
+  return error ? null : (data as ResumenBanco);
+}
+
+export type PerfilBanco = {
+  id: string; nombre: string; puesto: string; area: string; nivel: string | null; provincia: string; experiencia: string | null;
+  estudios: string | null; habilidades: string | null; disponibilidad: string | null; modalidad: string | null; movilidad: boolean | null;
+  resumen: string | null; desde: string; coincide: number | null; solicitud: string | null;
+};
+
+export async function buscarEnBanco(q: string, provincia: string, area: string, vacante: string) {
+  return supabase.rpc("banco_buscar" as never, { p_q: q.trim() || null, p_provincia: provincia || null, p_area: area || null, p_vacante: vacante || null } as never) as unknown as Promise<{ data: PerfilBanco[] | null; error: { message: string } | null }>;
+}
+
+export async function solicitarPerfil(elegible: string, vacante: string, mensaje: string) {
+  const { error } = await supabase.rpc("banco_solicitar" as never, { p_elegible: elegible, p_vacante: vacante, p_mensaje: mensaje } as never);
+  return error?.message ?? null;
+}
+
+export const textoExperiencia = (v: string | null) => EXPERIENCIAS.find((x) => x.v === v)?.t ?? "";
+
+/** Normaliza para comparar provincias y áreas sin tildes. */
+const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+/** Vacantes publicadas que encajan con la ficha: misma área y (misma provincia, remotas o todo el país). Primero las de su puesto. */
+export function vacantesQueEncajan<T extends { area: string; provincia: string; titulo: string; modalidad: string }>(jobs: T[], f: { area: string; provincia: string; puesto: string }): T[] {
+  const palabras = norm(f.puesto).split(/[^a-zñü]+/).filter((w) => w.length > 3);
+  const prov = norm(f.provincia).split(" (")[0];
+  const lugar = (j: T) => { const p = norm(j.provincia); return p.includes(prov) || p.includes("toda") || p.includes("remoto") || norm(j.modalidad) === "remoto"; };
+  const puntos = (j: T) => (palabras.some((w) => norm(j.titulo).includes(w)) ? 2 : 0) + (j.area === f.area ? 1 : 0);
+  return jobs.filter((j) => lugar(j) && puntos(j) > 0).sort((a, b) => puntos(b) - puntos(a));
+}

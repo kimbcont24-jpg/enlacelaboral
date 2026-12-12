@@ -3,6 +3,7 @@ import { PAGOS_ACTIVOS } from "@/lib/pagos";
 import { Briefcase, Car, Clock, GraduationCap, Languages, Link2, Loader2, MapPin, Search, Send, ShieldCheck, X } from "lucide-react";
 import { toast } from "sonner";
 
+import { BancoEmpresa } from "@/components/panel/BancoEmpresa";
 import { usePanel } from "@/components/panel/contexto";
 import { campoPanel, Persona, Titulo } from "@/components/panel/comun";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,6 +23,7 @@ export function Talento() {
   const [lista, setLista] = useState<Perfil[] | null>(null);
   const [enviadas, setEnviadas] = useState<Enviada[]>([]);
   const [invitar, setInvitar] = useState<Perfil | null>(null);
+  const [vista, setVista] = useState<"banco" | "cuentas">("banco");
   const sinVerificar = !p.empresa.verificada;
   const abiertas = p.vacantes.filter((v) => estadoVacante(v).id === "activa");
   const inicioMes = new Date(); inicioMes.setDate(1); inicioMes.setHours(0, 0, 0, 0);
@@ -55,9 +57,27 @@ export function Talento() {
     );
   }
 
+  const pestanas = (
+    <div className="mb-5 inline-flex rounded-xl border border-border bg-surface p-1 text-sm font-bold" role="tablist">
+      <button type="button" role="tab" aria-selected={vista === "banco"} onClick={() => setVista("banco")} className={`rounded-lg px-4 py-2 ${vista === "banco" ? "bg-[#0a2f5c] text-white" : "text-muted-foreground"}`}>Banco de Talento</button>
+      <button type="button" role="tab" aria-selected={vista === "cuentas"} onClick={() => setVista("cuentas")} className={`rounded-lg px-4 py-2 ${vista === "cuentas" ? "bg-[#0a2f5c] text-white" : "text-muted-foreground"}`}>Perfiles con CV</button>
+    </div>
+  );
+
+  if (vista === "banco") {
+    return (
+      <>
+        <Titulo titulo="Buscar talento" sub="Personas que pidieron que las empresas las encuentren. Pide su perfil y ellas deciden." />
+        {pestanas}
+        <BancoEmpresa />
+      </>
+    );
+  }
+
   return (
     <>
       <Titulo titulo="Buscar talento" sub="Personas que pidieron que las empresas las encuentren. Invítalas a tu vacante y ellas deciden si aplican." />
+      {pestanas}
 
       <section className="mb-5 grid gap-3 sm:grid-cols-3">
         <div className="flex items-start gap-3 rounded-2xl bg-[#0a2f5c] p-4 text-white sm:col-span-2">

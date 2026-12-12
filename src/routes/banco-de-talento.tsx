@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BadgeCheck, Handshake, Loader2, Pause, Play, ShieldCheck, Trash2, Users } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowRight, BadgeCheck, Building2, Check, Handshake, Loader2, MapPin, Pause, Play, ShieldCheck, Sparkles, Trash2, TrendingUp, Users, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { FormBanco } from "@/components/site/FormBanco";
+import { FormBanco, VacantesParaTi } from "@/components/site/FormBanco";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
-import { miFicha, salirBanco, totalBanco, type MiFicha } from "@/lib/banco";
+import { miFicha, misOportunidades, responderOportunidad, resumenBanco, salirBanco, type MiFicha, type Oportunidad, type ResumenBanco } from "@/lib/banco";
+import { useVacantes } from "@/lib/vacantes";
 
 export const Route = createFileRoute("/banco-de-talento")({
   validateSearch: (s: Record<string, unknown>): { t?: string; o?: string } => ({
@@ -15,10 +16,10 @@ export const Route = createFileRoute("/banco-de-talento")({
   }),
   head: () => ({
     meta: [
-      { title: "Banco de Talento: deja que las empresas te encuentren | Enlace Laboral" },
-      { name: "description", content: "Inscríbete gratis en 1 minuto. Enlace Laboral recomienda tu perfil a empresas verificadas de República Dominicana. Tu teléfono y tu correo no se muestran: tú decides a qué oportunidad dices que sí." },
+      { title: "Banco de Talento: que las empresas te busquen a ti | Enlace Laboral" },
+      { name: "description", content: "Inscríbete gratis en 1 minuto. Las empresas verificadas de República Dominicana buscan en el Banco de Talento de Enlace Laboral y piden los perfiles que encajan. Tú decides: tu contacto solo se comparte si dices que sí." },
       { property: "og:title", content: "Banco de Talento de Enlace Laboral" },
-      { property: "og:description", content: "Gratis. Te recomendamos a empresas verificadas y tú decides. Inscríbete en 1 minuto." },
+      { property: "og:description", content: "Gratis. Las empresas verificadas te encuentran y tú decides. Inscríbete en 1 minuto." },
     ],
     links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/banco-de-talento" }],
   }),
@@ -26,42 +27,75 @@ export const Route = createFileRoute("/banco-de-talento")({
 });
 
 const BENEFICIOS = [
-  { icono: Handshake, t: "Te recomendamos nosotros", d: "Cuando una empresa verificada busca un perfil como el tuyo, te tomamos en cuenta sin que tengas que estar pendiente de cada vacante." },
-  { icono: ShieldCheck, t: "Tu contacto, protegido", d: "Las empresas ven tu experiencia, no tu teléfono ni tu correo. Solo los compartimos cuando tú dices que sí a una oportunidad." },
+  { icono: Handshake, t: "Las empresas llegan a ti", d: "Las empresas verificadas buscan en el banco y piden los perfiles que encajan con su vacante. No tienes que estar pendiente de cada anuncio." },
+  { icono: ShieldCheck, t: "Doble sí: nada sin tu permiso", d: "La empresa ve tu experiencia, no tu teléfono ni tu correo. Te mostramos la oportunidad y solo si dices que sí le llega tu contacto." },
   { icono: BadgeCheck, t: "Solo empresas verificadas", d: "Revisamos el RNC de cada empresa. Nada de ofertas dudosas ni cobros: nunca pagues por un empleo." },
 ];
 
 const PASOS = [
-  "Te inscribes en 1 minuto, con o sin cuenta.",
-  "Una empresa verificada busca un perfil como el tuyo.",
-  "Te escribimos con la oportunidad: puesto, empresa y salario cuando lo hay.",
-  "Si te interesa, dices que sí y le pasamos tu perfil completo. Si no, nada pasa.",
+  { t: "Te inscribes", d: "1 minuto, con o sin cuenta. Gratis siempre." },
+  { t: "Una empresa te pide", d: "Ve tu perfil sin contacto y te solicita para su vacante." },
+  { t: "Tú decides", d: "Ves empresa, puesto y salario. Dices sí o no con un toque." },
+  { t: "Te contactan", d: "Si dijiste que sí, tu perfil llega directo a la empresa." },
 ];
 
 function Pagina() {
   const { t, o } = Route.useSearch();
   const [ficha, setFicha] = useState<MiFicha | null | undefined>(undefined);
-  const [total, setTotal] = useState<number | null>(null);
+  const [resumen, setResumen] = useState<ResumenBanco | null>(null);
+  const { jobs } = useVacantes();
 
-  useEffect(() => { void miFicha(t).then(setFicha); void totalBanco().then(setTotal); }, [t]);
+  useEffect(() => { void miFicha(t).then(setFicha); void resumenBanco().then(setResumen); }, [t]);
+
+  // Demanda real de hoy: áreas con más vacantes publicadas ahora mismo.
+  const demanda = useMemo(() => {
+    const m = new Map<string, number>();
+    jobs.forEach((j) => j.area && m.set(j.area, (m.get(j.area) ?? 0) + 1));
+    return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+  }, [jobs]);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
-      <header className="hero-dark px-4 pb-10 pt-10 sm:px-6 md:pt-14">
-        <div className="relative mx-auto max-w-3xl">
+      <header className="hero-dark px-4 pb-12 pt-10 sm:px-6 md:pt-14">
+        <div className="relative mx-auto max-w-5xl">
           <p className="text-sm font-bold text-[#ffd84d]">Gratis · 1 minuto · Tú decides</p>
-          <h1 className="mt-1 font-display text-[2rem] font-extrabold leading-tight tracking-tight md:text-[2.8rem]">Deja que las empresas te encuentren</h1>
-          <p className="mt-3 max-w-2xl text-white/85">Entra al Banco de Talento de Enlace Laboral. Recomendamos tu perfil a empresas verificadas que están contratando, y tú decides a qué oportunidad le dices que sí.</p>
-          {total !== null && total >= 25 && (
-            <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold"><Users className="size-4" /> {total.toLocaleString("es-DO")} personas ya forman parte</p>
-          )}
+          <h1 className="mt-1 max-w-3xl text-balance font-display text-[2.1rem] font-extrabold leading-[1.05] tracking-tight md:text-[3.2rem]">Que las empresas te busquen a ti</h1>
+          <p className="mt-3 max-w-2xl text-lg text-white/85">El Banco de Talento de Enlace Laboral conecta tu perfil con empresas verificadas que están contratando. Ellas te encuentran, tú decides.</p>
+          <div className="mt-6 grid max-w-3xl grid-cols-3 gap-2 sm:gap-3">
+            <Dato valor={jobs.length ? jobs.length.toLocaleString("es-DO") : "…"} t="vacantes abiertas hoy" />
+            <Dato valor={resumen && resumen.total >= 25 ? resumen.total.toLocaleString("es-DO") : "Nuevo"} t={resumen && resumen.total >= 25 ? "personas en el banco" : "sé de los primeros"} />
+            <Dato valor="RD$0" t="para ti, siempre" />
+          </div>
         </div>
       </header>
 
       <main className="px-4 pb-20 pt-8 sm:px-6">
-        <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[1fr_1.1fr]">
+        <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[1fr_1.15fr]">
           <section className="order-2 space-y-6 lg:order-1">
+            {demanda.length > 0 && (
+              <div className="rounded-2xl border border-border bg-surface p-5">
+                <p className="flex items-center gap-2 font-extrabold"><TrendingUp className="size-5 text-[#1557c4]" /> Lo que más buscan las empresas hoy</p>
+                <ul className="mt-3 space-y-2">
+                  {demanda.map(([a, n]) => (
+                    <li key={a}>
+                      <div className="flex justify-between text-sm"><span className="font-semibold">{a}</span><span className="tabular-nums text-muted-foreground">{n} vacantes</span></div>
+                      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-secondary"><div className="h-full rounded-full bg-[#1d6ff2]" style={{ width: `${(n / demanda[0][1]) * 100}%` }} /></div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="rounded-2xl border border-border bg-surface p-5">
+              <p className="font-extrabold">Así funciona el doble sí</p>
+              <ol className="mt-4 grid gap-3 sm:grid-cols-2">
+                {PASOS.map((p, i) => (
+                  <li key={p.t} className="flex gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#ffd84d] text-sm font-extrabold text-[#071A33]">{i + 1}</span><span><b className="block text-sm">{p.t}</b><span className="text-sm text-muted-foreground">{p.d}</span></span></li>
+                ))}
+              </ol>
+            </div>
+
             <div className="grid gap-3">
               {BENEFICIOS.map((b) => (
                 <div key={b.t} className="flex gap-3 rounded-2xl border border-border bg-surface p-4">
@@ -70,26 +104,19 @@ function Pagina() {
                 </div>
               ))}
             </div>
-            <div className="rounded-2xl border border-border bg-surface p-5">
-              <p className="font-extrabold">Así funciona</p>
-              <ol className="mt-3 space-y-2">
-                {PASOS.map((p, i) => (
-                  <li key={p} className="flex gap-3 text-sm"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#ffd84d] text-xs font-extrabold text-[#071A33]">{i + 1}</span>{p}</li>
-                ))}
-              </ol>
-            </div>
+
             <div className="rounded-2xl border border-border bg-surface p-5 text-sm text-muted-foreground">
               <p className="font-extrabold text-foreground">Lo que nunca hacemos</p>
               <ul className="mt-2 list-disc space-y-1 pl-5">
                 <li>Cobrarte por recomendarte o por conseguirte empleo.</li>
-                <li>Darle tu teléfono o tu correo a una empresa sin tu permiso.</li>
+                <li>Darle tu teléfono o tu correo a una empresa sin tu sí.</li>
                 <li>Pedirte cédula, foto, edad, estado civil o religión.</li>
               </ul>
             </div>
           </section>
 
           <section className="order-1 lg:order-2">
-            <div className="rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-7">
+            <div className="rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-7 lg:sticky lg:top-24">
               {ficha === undefined ? <Loader2 className="mx-auto size-6 animate-spin text-primary" />
                 : ficha ? <MiInscripcion ficha={ficha} onCambio={setFicha} />
                 : <FormBanco origen={o ?? "pagina"} />}
@@ -102,8 +129,23 @@ function Pagina() {
   );
 }
 
+function Dato({ valor, t }: { valor: string; t: string }) {
+  return (
+    <div className="rounded-2xl bg-white/10 p-3 backdrop-blur sm:p-4">
+      <p className="font-display text-xl font-extrabold tabular-nums sm:text-3xl">{valor}</p>
+      <p className="text-xs text-white/75 sm:text-sm">{t}</p>
+    </div>
+  );
+}
+
+const pesos = (n: number) => `RD$${n.toLocaleString("es-DO")}`;
+
 function MiInscripcion({ ficha, onCambio }: { ficha: MiFicha; onCambio: (f: MiFicha | null) => void }) {
   const [ocupado, setOcupado] = useState("");
+  const [ops, setOps] = useState<Oportunidad[] | null>(null);
+  const cargar = () => void misOportunidades(ficha.token).then(setOps);
+  useEffect(cargar, [ficha.token]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const accion = async (a: "ocultar" | "activar" | "borrar") => {
     if (a === "borrar" && !window.confirm("¿Borrar tu inscripción? Se eliminan todos tus datos del Banco de Talento. No se puede deshacer.")) return;
     setOcupado(a);
@@ -112,22 +154,71 @@ function MiInscripcion({ ficha, onCambio }: { ficha: MiFicha; onCambio: (f: MiFi
     if (!ok) return void toast.error("No se pudo. Intenta otra vez.");
     if (a === "borrar") { toast.success("Listo. Borramos tus datos del Banco de Talento."); return onCambio(null); }
     onCambio({ ...ficha, estado: a === "ocultar" ? "oculto" : "activo" });
-    toast.success(a === "ocultar" ? "Pausamos tu inscripción. No te recomendaremos hasta que la actives." : "¡Activa otra vez! Te tomamos en cuenta de nuevo.");
+    toast.success(a === "ocultar" ? "Pausamos tu inscripción. Ninguna empresa te verá hasta que la actives." : "¡Activa otra vez! Las empresas pueden encontrarte.");
   };
+
+  const responder = async (o: Oportunidad, si: boolean) => {
+    setOcupado(o.id);
+    const r = await responderOportunidad(ficha.token, o.id, si);
+    setOcupado("");
+    if (r === "aceptada") toast.success(`¡Listo! ${o.empresa} ya tiene tu perfil y tu contacto. Mucho éxito.`);
+    else if (r === "rechazada") toast.success("Entendido. No compartimos nada con esa empresa.");
+    else if (r === "vencida") toast.error("Esa vacante ya se cerró. Seguiremos tomándote en cuenta.");
+    else toast.error("No se pudo responder. Intenta otra vez.");
+    cargar();
+  };
+
   const activo = ficha.estado === "activo";
+  const pendientes = ops?.filter((o) => o.estado === "pendiente") ?? [];
+  const pasadas = ops?.filter((o) => o.estado !== "pendiente") ?? [];
+
   return (
-    <div>
-      <p className="text-xs font-bold uppercase tracking-wide text-[#1557c4]">Tu inscripción</p>
-      <h2 className="mt-1 text-2xl font-extrabold">{ficha.nombre.split(" ")[0]}, {activo ? "estás en el Banco de Talento" : "tu inscripción está en pausa"}</h2>
-      <p className="mt-2 text-sm text-muted-foreground">{ficha.puesto} · {ficha.area} · {ficha.provincia}. Desde el {new Date(ficha.creado).toLocaleDateString("es-DO", { day: "numeric", month: "long", year: "numeric" })}.</p>
-      <p className="mt-3 text-sm">{activo ? "Cuando una empresa verificada busque un perfil como el tuyo, te escribimos para preguntarte si te interesa." : "Mientras esté en pausa no te recomendamos a ninguna empresa."}</p>
-      <div className="mt-5 flex flex-wrap gap-2">
-        {activo
-          ? <button type="button" disabled={!!ocupado} onClick={() => void accion("ocultar")} className="inline-flex h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold hover:border-primary">{ocupado === "ocultar" ? <Loader2 className="size-4 animate-spin" /> : <Pause className="size-4" />} Pausar</button>
-          : <button type="button" disabled={!!ocupado} onClick={() => void accion("activar")} className="btn-aplicar inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm">{ocupado === "activar" ? <Loader2 className="size-4 animate-spin" /> : <Play className="size-4" />} Activar otra vez</button>}
-        <button type="button" disabled={!!ocupado} onClick={() => void accion("borrar")} className="inline-flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-muted-foreground hover:text-destructive">{ocupado === "borrar" ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />} Borrar mis datos</button>
+    <div className="space-y-6">
+      <div>
+        <p className="text-xs font-bold uppercase tracking-wide text-[#1557c4]">Tu lugar en el Banco de Talento</p>
+        <h2 className="mt-1 text-2xl font-extrabold">{ficha.nombre.split(" ")[0]}, {activo ? "las empresas pueden encontrarte" : "tu inscripción está en pausa"}</h2>
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground"><span className="font-semibold text-foreground">{ficha.puesto}</span> · {ficha.area} · <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" />{ficha.provincia}</span></p>
       </div>
-      <p className="mt-5 text-xs text-muted-foreground">¿Cambió tu búsqueda? Borra tu inscripción y vuelve a hacerla con tus datos nuevos, o escríbenos a info@enlacelaboralrd.com.</p>
+
+      {ops === null ? <Loader2 className="size-5 animate-spin text-primary" /> : pendientes.length > 0 ? (
+        <div className="space-y-3">
+          {pendientes.map((o) => (
+            <div key={o.id} className="overflow-hidden rounded-2xl border-2 border-[#1d6ff2]">
+              <p className="flex items-center gap-2 bg-[#1d6ff2] px-4 py-2 text-sm font-bold text-white"><Sparkles className="size-4" /> Una empresa quiere tu perfil</p>
+              <div className="p-4">
+                <p className="text-lg font-extrabold leading-tight">{o.titulo}</p>
+                <p className="inline-flex items-center gap-1 text-sm font-semibold"><Building2 className="size-4 text-[#1557c4]" />{o.empresa}{o.verificada && <BadgeCheck className="size-4 text-success" aria-label="Empresa verificada" />}</p>
+                <p className="text-sm text-muted-foreground">{o.provincia}{o.modalidad ? ` · ${o.modalidad}` : ""}{o.salario_min ? ` · ${pesos(o.salario_min)}${o.salario_max ? ` – ${pesos(o.salario_max)}` : ""}` : ""}</p>
+                {o.mensaje && <p className="mt-2 rounded-xl bg-secondary/70 p-3 text-sm">«{o.mensaje}»</p>}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button type="button" disabled={!!ocupado} onClick={() => void responder(o, true)} className="btn-aplicar inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm">{ocupado === o.id ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} Sí, me interesa</button>
+                  <a href={`/vacantes/${o.vacante_id}`} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center rounded-xl border border-border px-4 text-sm font-semibold hover:border-primary">Ver la vacante</a>
+                  <button type="button" disabled={!!ocupado} onClick={() => void responder(o, false)} className="inline-flex h-11 items-center gap-1 rounded-xl px-3 text-sm font-semibold text-muted-foreground hover:text-foreground"><X className="size-4" /> No, gracias</button>
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground">Si dices que sí, le enviamos tu perfil con tu WhatsApp o correo. Nunca pagues por un empleo.</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : activo ? (
+        <p className="flex items-start gap-2 rounded-2xl bg-success/10 p-4 text-sm"><Users className="mt-0.5 size-4 shrink-0 text-success" /> Tu perfil está activo. Cuando una empresa verificada te pida, la oportunidad aparece aquí. Guarda tu enlace privado o vuelve desde este mismo teléfono.</p>
+      ) : null}
+
+      {pasadas.length > 0 && (
+        <ul className="space-y-1 text-sm">
+          {pasadas.slice(0, 5).map((o) => <li key={o.id} className="flex justify-between gap-2"><span className="truncate">{o.titulo} · {o.empresa}</span><span className={o.estado === "aceptada" ? "font-semibold text-success" : "text-muted-foreground"}>{o.estado === "aceptada" ? "Dijiste que sí" : o.estado === "rechazada" ? "No te interesó" : "Cerró"}</span></li>)}
+        </ul>
+      )}
+
+      <VacantesParaTi ficha={ficha} />
+
+      <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+        {activo
+          ? <button type="button" disabled={!!ocupado} onClick={() => void accion("ocultar")} className="inline-flex h-10 items-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold hover:border-primary">{ocupado === "ocultar" ? <Loader2 className="size-4 animate-spin" /> : <Pause className="size-4" />} Pausar</button>
+          : <button type="button" disabled={!!ocupado} onClick={() => void accion("activar")} className="btn-aplicar inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm">{ocupado === "activar" ? <Loader2 className="size-4 animate-spin" /> : <Play className="size-4" />} Activar otra vez</button>}
+        <button type="button" disabled={!!ocupado} onClick={() => void accion("borrar")} className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-muted-foreground hover:text-destructive">{ocupado === "borrar" ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />} Borrar mis datos</button>
+        <a href="/insignias" className="inline-flex h-10 items-center gap-1 rounded-xl px-3 text-sm font-semibold text-[#1557c4]">Destaca con una insignia <ArrowRight className="size-4" /></a>
+      </div>
     </div>
   );
 }
