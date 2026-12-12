@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import {
-  HORAS_PROMESA, diasDesde, enlaceOportunidad, enlaceSigues, enlaceTerna, experienciaTexto, vigente, waLink,
+  HORAS_PROMESA, TALENTO_LISTO_ACTIVO, diasDesde, enlaceOportunidad, enlaceSigues, enlaceTerna, experienciaTexto, vigente, waLink,
 } from "@/lib/talento-listo";
 import { Kpi, Tarjeta, campo, haceDesde } from "./comun";
 
@@ -95,6 +95,9 @@ export function TalentoListo({ onCambio }: { onCambio?: () => void }) {
 
   return (
     <div className="space-y-5">
+      {!TALENTO_LISTO_ACTIVO && (
+        <p className="rounded-2xl border border-[#ffd84d] bg-[#fff8db] p-4 text-sm text-[#5c4300]"><b>Oculto al público hasta enero.</b> La página muestra «Muy pronto» y no aparece en el sitio ni en los correos. Tú puedes verla completa en <a href="/talento-listo?vista=1" target="_blank" rel="noreferrer" className="font-bold underline">/talento-listo?vista=1</a> y todo este panel funciona para ir preparando. Para lanzarlo se cambia <code>TALENTO_LISTO_ACTIVO</code> a <code>true</code> en <code>src/lib/talento-listo-flag.ts</code>.</p>
+      )}
       <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Kpi titulo="Banco vivo" valor={vivos} nota={`de ${activos.length} activos · confirmaron en 30 días`} tono={vivos ? "bien" : "ojo"} />
         <Kpi titulo="Por confirmar" valor={porConfirmar.length} nota="Preguntar «¿sigues buscando?»" tono={porConfirmar.length ? "ojo" : "normal"} />

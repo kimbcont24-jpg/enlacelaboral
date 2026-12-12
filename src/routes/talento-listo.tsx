@@ -11,11 +11,12 @@ import { Header } from "@/components/site/Header";
 import { NIVELES_INFO } from "@/lib/clasificacion";
 import { areas, provincias } from "@/lib/data";
 import {
-  HORAS_PROMESA, PRECIO_OPERATIVA, PRECIO_PROFESIONAL, enlaceTerna, pedidoVacio, rd, solicitarTerna, type PedidoTerna,
+  HORAS_PROMESA, PRECIO_OPERATIVA, TALENTO_LISTO_ACTIVO, PRECIO_PROFESIONAL, enlaceTerna, pedidoVacio, rd, solicitarTerna, type PedidoTerna,
 } from "@/lib/talento-listo";
 
 export const Route = createFileRoute("/talento-listo")({
-  validateSearch: (s: Record<string, unknown>): { o?: string; puesto?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { o?: string; puesto?: string; vista?: string } => ({
+    vista: s["vista"] != null ? String(s["vista"]) : undefined,
     o: typeof s["o"] === "string" ? (s["o"] as string).slice(0, 40) : undefined,
     puesto: typeof s["puesto"] === "string" ? (s["puesto"] as string).slice(0, 120) : undefined,
   }),
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/talento-listo")({
       { property: "og:description", content: "Candidatos que ya dijeron que sí, en 72 horas. La primera terna es gratis." },
     ],
     links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/talento-listo" }],
+    ...(TALENTO_LISTO_ACTIVO ? {} : { meta: [{ title: "Talento Listo · Muy pronto | Enlace Laboral" }, { name: "robots", content: "noindex, nofollow" }] }),
   }),
   component: TalentoListo,
 });
@@ -55,7 +57,8 @@ const PREGUNTAS = [
 ];
 
 function TalentoListo() {
-  const { o, puesto } = Route.useSearch();
+  const { o, puesto, vista } = Route.useSearch();
+  if (!TALENTO_LISTO_ACTIVO && vista !== "1") return <MuyPronto />;
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
@@ -322,5 +325,26 @@ function FormTerna({ origen, puestoInicial }: { origen: string; puestoInicial: s
       </button>
       <p className="mt-3 text-center text-xs text-muted-foreground">Te respondemos en {HORAS_PROMESA} horas o menos. Sin tarjeta, sin contrato.</p>
     </form>
+  );
+}
+
+/** Mientras Talento Listo está apagado (se lanza en enero 2027): la página no se ofrece al público. */
+function MuyPronto() {
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <Header />
+      <main className="hero-dark px-4 py-24 text-center sm:px-6">
+        <div className="relative mx-auto max-w-xl">
+          <p className="inline-flex items-center gap-2 rounded-full bg-[#ffd84d] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#071A33]"><Sparkles className="size-3.5" /> Muy pronto</p>
+          <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight md:text-4xl">Estamos preparando algo para las empresas</h1>
+          <p className="mt-3 text-white/80">Mientras tanto, publica tus vacantes gratis y recibe las aplicaciones en tu correo o en tu panel.</p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link to="/empresas" className="btn-aplicar inline-flex h-12 items-center gap-2 rounded-2xl px-6">Publicar una vacante <ArrowRight className="size-4" /></Link>
+            <Link to="/banco-de-talento" className="inline-flex h-12 items-center rounded-2xl border border-white/30 px-5 font-semibold text-white hover:bg-white/10">Buscas empleo</Link>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
   );
 }

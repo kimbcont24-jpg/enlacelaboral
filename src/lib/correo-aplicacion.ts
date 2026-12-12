@@ -8,6 +8,8 @@
 //  · Honestidad: si llega con atraso, se dice y se pide disculpas (no se esconde la fecha real).
 //  · Reciprocidad suave: al final, publicar gratis y recibirlas en un panel. Sin presión.
 
+import { TALENTO_LISTO_ACTIVO } from "@/lib/talento-listo-flag";
+
 export type AplicacionReenvio = {
   id: string;
   vacante_id: string;
@@ -104,13 +106,16 @@ export function correoAplicacion(a: AplicacionReenvio): string {
     <p style="margin:22px 0 0 0;"><a href="${utm(`${SITIO}/vacantes/${a.vacante_id}`, "ver_vacante")}" style="display:inline-block;padding:12px 20px;border-radius:12px;background:${AZUL};${F}font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;">Ver la vacante en Enlace Laboral</a></p>
   </td></tr>
   <tr><td style="padding:22px 28px 26px 28px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-radius:14px;background:${NOCHE};"><tr><td style="padding:18px 20px;">
+    ${TALENTO_LISTO_ACTIVO ? `    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-radius:14px;background:${NOCHE};"><tr><td style="padding:18px 20px;">
       <p style="margin:0 0 4px 0;${F}font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#ffd84d;">Nuevo · Talento Listo</p>
       <p style="margin:0;${F}font-size:16px;line-height:1.45;font-weight:700;color:#ffffff;">${(a.enviadas_mes ?? 1) > 1 ? `Este mes les hicimos llegar ${a.enviadas_mes} candidatos.` : "Este es uno de los candidatos que les hacemos llegar."} ¿Necesitan más?</p>
       <p style="margin:6px 0 14px 0;${F}font-size:13px;line-height:1.55;color:#c9dcf5;">Díganos el puesto y en 72 horas les enviamos de 3 a 5 personas que ya dijeron que sí a su oportunidad, con su contacto y el porqué encajan. La primera terna es gratis.</p>
       <a href="${utm(`${SITIO}/talento-listo?o=correo&puesto=${encodeURIComponent(a.titulo)}`, "talento_listo")}" style="display:inline-block;padding:11px 18px;border-radius:10px;background:#ffd84d;${F}font-size:14px;font-weight:800;color:${NOCHE};text-decoration:none;">Pedir mi terna gratis</a>
     </td></tr></table>
-    <p style="margin:12px 0 0 0;${F}font-size:13px;line-height:1.6;color:#33465f;">¿Prefieren recibir las aplicaciones en un panel? Publicar en Enlace Laboral es gratis. <a href="${utm(`${SITIO}/empresas`, "panel")}" style="color:${AZUL2};font-weight:700;text-decoration:none;">Conocer el panel →</a></p>
+    <p style="margin:12px 0 0 0;${F}font-size:13px;line-height:1.6;color:#33465f;">¿Prefieren recibir las aplicaciones en un panel? Publicar en Enlace Laboral es gratis. <a href="${utm(`${SITIO}/empresas`, "panel")}" style="color:${AZUL2};font-weight:700;text-decoration:none;">Conocer el panel →</a></p>` : `<p style="margin:0;padding:14px 16px;border-radius:12px;background:#f0f6ff;${F}font-size:13px;line-height:1.6;color:#33465f;">
+      <strong style="color:${AZUL};">¿Contratan seguido?</strong> Publicar en Enlace Laboral es gratis. Con una cuenta de empresa reciben las aplicaciones en un panel, las ordenan por etapa y les escriben por WhatsApp con un toque.
+      <a href="${utm(`${SITIO}/empresas`, "panel")}" style="color:${AZUL2};font-weight:700;text-decoration:none;">Conocer el panel →</a>
+    </p>`}
     <p style="margin:16px 0 0 0;${F}font-size:12px;line-height:1.6;color:#7a879a;">Enlace Laboral solo reenvía los datos que la persona escribió al aplicar. Nunca cobramos a los candidatos y publicar vacantes es gratis. Si esta vacante ya no está abierta, respóndanos y la cerramos.<br>Equipo de Empleo · Enlace Laboral RD · <a href="${SITIO}" style="color:#7a879a;">enlacelaboralrd.com</a></p>
   </td></tr>
 </table>

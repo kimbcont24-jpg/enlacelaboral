@@ -12,6 +12,8 @@ import { EXPERIENCIAS } from "@/lib/banco";
  *    porque buscar empleo sin noticias desgasta y hace abandonar.
  */
 
+export { TALENTO_LISTO_ACTIVO } from "@/lib/talento-listo-flag";
+
 export const SITIO = "https://enlacelaboralrd.com";
 export const HORAS_PROMESA = 72;
 export const PRECIO_OPERATIVA = 1500;

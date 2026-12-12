@@ -10,7 +10,7 @@ import { Header } from "@/components/site/Header";
 import { miFicha, misOportunidades, responderOportunidad, resumenBanco, salirBanco, type MiFicha, type Oportunidad, type ResumenBanco } from "@/lib/banco";
 import { iniciarFx } from "@/lib/fx-pagina";
 import { useVacantes } from "@/lib/vacantes";
-import { seguirBuscando, vigente } from "@/lib/talento-listo";
+import { TALENTO_LISTO_ACTIVO, seguirBuscando, vigente } from "@/lib/talento-listo";
 
 type Css = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -230,10 +230,10 @@ function Pagina() {
               <div className="max-w-2xl">
                 <p className="text-sm font-extrabold uppercase tracking-widest text-[#ffd84d]">¿Eres empresa?</p>
                 <h2 id="t-empresas" className="mt-1 font-display text-[1.9rem] font-extrabold leading-tight md:text-[2.4rem]">Talento que ya dijo «me interesa»</h2>
-                <p className="mt-2 text-white/80">Busca en el banco desde tu panel y pide los perfiles que encajan, o pide una terna: te enviamos de 3 a 5 personas que ya dijeron que sí, en 72 horas (la primera es gratis). Solo te llegan personas que aceptaron tu oportunidad.</p>
+                <p className="mt-2 text-white/80">{TALENTO_LISTO_ACTIVO ? "Busca en el banco desde tu panel y pide los perfiles que encajan, o pide una terna: te enviamos de 3 a 5 personas que ya dijeron que sí, en 72 horas (la primera es gratis). Solo te llegan personas que aceptaron tu oportunidad." : "Busca en el banco desde tu panel y pide los perfiles que encajan. Solo te llegan personas que aceptaron tu oportunidad."}</p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <a href="/talento-listo?o=banco" className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-[#ffd84d] px-5 font-bold text-[#0a2f5c]"><Sparkles className="size-5" aria-hidden="true" /> Candidatos listos en 72 h</a>
+                {TALENTO_LISTO_ACTIVO && <a href="/talento-listo?o=banco" className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-[#ffd84d] px-5 font-bold text-[#0a2f5c]"><Sparkles className="size-5" aria-hidden="true" /> Candidatos listos en 72 h</a>}
                 <a href="/panel?s=talento" className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-white/15 px-5 font-bold text-white ring-1 ring-white/25"><Building2 className="size-5" aria-hidden="true" /> Buscar talento</a>
               </div>
             </div>
