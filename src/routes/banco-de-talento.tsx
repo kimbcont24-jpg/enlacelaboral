@@ -45,17 +45,20 @@ const FOTO = {
 /** Foto por área para la cinta (si el área no está, se reparte una genérica). */
 const FOTO_AREA: Record<string, string> = {
   "Hotelería y Turismo": "photo-1556741533-6e6a62bd8b49",
-  "Logística": "photo-1742844019488-12a9356a7ace",
-  "Operaciones": "photo-1742203100124-097602ba52cd",
+  "Logística": "photo-1742203100124-097602ba52cd",
+  "Operaciones": "photo-1770510067230-1059f0776b3a",
   "Servicio al Cliente": "photo-1573496357865-c4c50f4b51f3",
   "Ventas": "photo-1611432579402-7037e3e2c1e4",
   "Contabilidad y Finanzas": "photo-1543269664-56d93c1b41a6",
   "Tecnología": "photo-1724654814389-0c9f67517cc3",
   "Recursos Humanos": "photo-1653669486397-b802144ae64a",
   "Administración": "photo-1573496782432-8690d8148c46",
-  "Gastronomía": "photo-1697898109582-40f15c65f174",
+  "Gastronomía y Restaurantes": "photo-1697898109582-40f15c65f174",
+  "Producción": "photo-1742844019488-12a9356a7ace",
+  "Mantenimiento y Técnicos": "photo-1742203100124-097602ba52cd",
+  "Mercadeo y Comunicación": "photo-1758691737646-79dbce8e25fb",
 };
-const FOTO_EXTRA = ["photo-1770510067230-1059f0776b3a", "photo-1758691737646-79dbce8e25fb", "photo-1656473031960-7401a4ae3f0e", "photo-1796849489379-c32e44c98b44"];
+const FOTO_EXTRA = ["photo-1656473031960-7401a4ae3f0e", "photo-1796849489379-c32e44c98b44", "photo-1583123810408-23e7b5d1af9f", "photo-1508002366005-75a695ee2d17"];
 const COLORES = ["#1d6ff2", "#ffd84d", "#ff5c8a", "#0f9d58", "#7c5cff", "#ff8a1d"];
 
 const PROBLEMAS = [
