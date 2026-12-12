@@ -55,7 +55,11 @@ export async function inscribirBanco(f: FichaBanco, alertas: boolean, origen: st
   return { ok: true, token: String(data) };
 }
 
-export type MiFicha = { nombre: string; puesto: string; area: string; provincia: string; estado: "activo" | "oculto" | "colocado"; acepta_alertas: boolean; creado: string; token: string };
+export type MiFicha = {
+  nombre: string; puesto: string; area: string; provincia: string; estado: "activo" | "oculto" | "colocado"; acepta_alertas: boolean; creado: string; token: string;
+  /** Última vez que confirmó que sigue buscando (Talento Listo: vigente = 30 días). */
+  ultimo_si?: string; considerado?: number; interesado?: number;
+};
 
 /** Con enlace privado (t) o, si no hay, con lo guardado en este equipo o la cuenta. */
 export async function miFicha(t?: string): Promise<MiFicha | null> {

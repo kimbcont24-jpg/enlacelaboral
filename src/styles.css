@@ -1172,3 +1172,14 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 .rc-mas { transition: transform .4s cubic-bezier(.2,.7,.2,1), background-color .3s; }
 .rc-guia[data-open="true"] .rc-mas { transform: rotate(45deg); background: #ffd84d; color: #0a2f5c; }
 @media (prefers-reduced-motion: reduce) { .rc-paso, .rc-nodo { opacity: 1 !important; transform: none !important; } .rc-linea > span { transform: none !important; } }
+
+/* ===== Talento Listo (12 dic 2026) ===== */
+@keyframes tl-ficha { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes tl-si { 0% { opacity: 0; transform: scale(.4); } 70% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes tl-trazo { from { background-size: 0% .14em; } to { background-size: 100% .14em; } }
+@keyframes tl-pulso { 0%, 100% { box-shadow: 0 0 0 0 rgb(29 111 242 / .45); } 50% { box-shadow: 0 0 0 10px rgb(29 111 242 / 0); } }
+.tl-ficha { animation: tl-ficha .7s var(--ease-out-expo) both; }
+.tl-si { animation: tl-si .55s var(--ease-out-expo) both; }
+.tl-subrayado { color: #ffd84d; background-image: linear-gradient(#ffd84d, #ffd84d); background-repeat: no-repeat; background-position: 0 96%; background-size: 100% .14em; animation: tl-trazo .9s .4s var(--ease-out-expo) both; }
+.tl-pulso { animation: tl-pulso 2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .tl-ficha, .tl-si, .tl-subrayado, .tl-pulso { animation: none; } }

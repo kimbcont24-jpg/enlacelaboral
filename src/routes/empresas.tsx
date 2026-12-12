@@ -129,6 +129,19 @@ function Empresas() {
         </div>
       </header>
 
+      {/* 1.3 Talento Listo (12 dic 2026): candidatos que ya dijeron que sí, en 72 horas */}
+      <section className="px-4 pt-8 sm:px-6">
+        <a href="/talento-listo?o=empresas" className="lift mx-auto flex max-w-6xl flex-wrap items-center gap-4 rounded-3xl bg-[#071A33] p-5 text-white sm:p-6">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#ffd84d] text-[#071A33]"><Sparkles className="size-6" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-bold uppercase tracking-widest text-[#ffd84d]">Nuevo · Talento Listo</span>
+            <span className="mt-0.5 block text-lg font-extrabold">¿No quieres esperar aplicaciones? Te enviamos candidatos que ya dijeron que sí, en 72 horas.</span>
+            <span className="mt-0.5 block text-sm text-white/75">De 3 a 5 personas con su contacto y el porqué encajan. La primera terna es gratis.</span>
+          </span>
+          <span className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-extrabold text-[#071A33]">Pedir mi terna <ArrowRight className="size-4" /></span>
+        </a>
+      </section>
+
       {/* 1.4 Reconocimiento: el ranking «Empresa que publica claro» a la vista (pedido de Kim, 28 nov) */}
       <EmpresasClarasBanda />
 

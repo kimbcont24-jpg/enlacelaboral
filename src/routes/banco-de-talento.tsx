@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, BadgeCheck, Building2, Check, Handshake, Loader2, MapPin, Pause, Play, ShieldCheck, Sparkles, Trash2, TrendingUp, Users, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, Building2, Check, Eye, Handshake, Loader2, MapPin, Pause, Play, RefreshCw, ShieldCheck, Sparkles, ThumbsUp, Trash2, TrendingUp, Users, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -8,6 +8,7 @@ import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { miFicha, misOportunidades, responderOportunidad, resumenBanco, salirBanco, type MiFicha, type Oportunidad, type ResumenBanco } from "@/lib/banco";
 import { useVacantes } from "@/lib/vacantes";
+import { seguirBuscando, vigente } from "@/lib/talento-listo";
 
 export const Route = createFileRoute("/banco-de-talento")({
   validateSearch: (s: Record<string, unknown>): { t?: string; o?: string } => ({
@@ -113,6 +114,11 @@ function Pagina() {
                 <li>Pedirte cédula, foto, edad, estado civil o religión.</li>
               </ul>
             </div>
+            <a href="/talento-listo?o=banco" className="lift block rounded-2xl bg-[#071A33] p-5 text-white">
+              <p className="text-xs font-bold uppercase tracking-widest text-[#ffd84d]">¿Eres empresa?</p>
+              <p className="mt-1 font-extrabold">Pide candidatos listos en 72 horas</p>
+              <p className="mt-1 text-sm text-white/75">Te enviamos de 3 a 5 personas de este banco que ya dijeron que sí a tu oportunidad. La primera terna es gratis. →</p>
+            </a>
           </section>
 
           <section className="order-1 lg:order-2">
@@ -179,6 +185,19 @@ function MiInscripcion({ ficha, onCambio }: { ficha: MiFicha; onCambio: (f: MiFi
         <h2 className="mt-1 text-2xl font-extrabold">{ficha.nombre.split(" ")[0]}, {activo ? "las empresas pueden encontrarte" : "tu inscripción está en pausa"}</h2>
         <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground"><span className="font-semibold text-foreground">{ficha.puesto}</span> · {ficha.area} · <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" />{ficha.provincia}</span></p>
       </div>
+
+      {activo && (
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-2xl bg-secondary/60 p-3"><p className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground"><Eye className="size-3.5" /> Te consideramos</p><p className="mt-1 text-2xl font-extrabold">{ficha.considerado ?? 0} <span className="text-sm font-semibold text-muted-foreground">{(ficha.considerado ?? 0) === 1 ? "vez" : "veces"}</span></p></div>
+          <div className="rounded-2xl bg-secondary/60 p-3"><p className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground"><ThumbsUp className="size-3.5" /> Dijiste que sí</p><p className="mt-1 text-2xl font-extrabold">{ficha.interesado ?? 0}</p></div>
+        </div>
+      )}
+      {activo && ficha.ultimo_si && !vigente(ficha.ultimo_si) && (
+        <div className="rounded-2xl border border-[#ffd84d] bg-[#fff8db] p-4 text-sm text-[#5c4300]">
+          <p className="font-bold">¿Sigues buscando? Confírmalo para que te sigamos recomendando.</p>
+          <button type="button" disabled={!!ocupado} onClick={async () => { setOcupado("sigo"); const r = await seguirBuscando(ficha.token, "sigo"); setOcupado(""); if (r === "error" || r === "no_existe") return void toast.error("No se pudo. Intenta otra vez."); onCambio({ ...ficha, ultimo_si: new Date().toISOString() }); toast.success("¡Listo! Te seguimos tomando en cuenta."); }} className="btn-aplicar mt-3 inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm">{ocupado === "sigo" ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} Sí, sigo buscando</button>
+        </div>
+      )}
 
       {ops === null ? <Loader2 className="size-5 animate-spin text-primary" /> : pendientes.length > 0 ? (
         <div className="space-y-3">

@@ -26,6 +26,7 @@ import { Destacadas } from "@/components/admin/Destacadas";
 import { Contrataciones, contarContratacionesNuevas } from "@/components/admin/Contrataciones";
 import { Insignias } from "@/components/admin/Insignias";
 import { BancoTalento } from "@/components/admin/BancoTalento";
+import { TalentoListo } from "@/components/admin/TalentoListo";
 import { FlyerVacante } from "@/components/admin/FlyerVacante";
 import { EspaciosMarcas } from "@/components/admin/EspaciosMarcas";
 import { Inicio } from "@/components/admin/Inicio";
@@ -75,6 +76,7 @@ function Admin() {
   const [marcaNueva, setMarcaNueva] = useState(0);
   const [contratNuevas, setContratNuevas] = useState(0);
   const [avisosRec, setAvisosRec] = useState(0);
+  const [ternasAviso, setTernasAviso] = useState(0);
   const [, setAplicacionesTot] = useState(0);
   const [buscar, setBuscar] = useState(false);
   const [avisos, setAvisos] = useState(false);
@@ -103,13 +105,23 @@ function Admin() {
     try { ct = await contarContratacionesNuevas(); } catch { /* sin registro */ }
     setContratNuevas(ct);
     try { const { data: ar } = await supabase.rpc("avisos_pendientes" as never); setAvisosRec(Number(ar ?? 0)); } catch { /* sin avisos */ }
-    const ahora = { borradores: count ?? 0, reportes: rep ?? 0, revision: rev ?? 0, pedidos: pe ?? 0, aplicaciones: apl ?? 0, opiniones: op, marca: mk, contrataciones: ct };
+    // Talento Listo: pedidos de ternas nuevos + personas que dijeron «sí» y esperan entrar a su terna.
+    let tn = 0; let ts = 0;
+    try {
+      const [a, b] = await Promise.all([
+        supabase.from("ternas" as never).select("id", { count: "exact", head: true }).eq("estado", "nueva"),
+        supabase.from("terna_invitaciones" as never).select("id", { count: "exact", head: true }).eq("estado", "si").eq("en_terna", false),
+      ]);
+      tn = a.count ?? 0; ts = b.count ?? 0;
+    } catch { /* sin ternas */ }
+    setTernasAviso(tn + ts);
+    const ahora = { borradores: count ?? 0, reportes: rep ?? 0, revision: rev ?? 0, pedidos: pe ?? 0, aplicaciones: apl ?? 0, opiniones: op, marca: mk, contrataciones: ct, ternas: tn, si: ts };
     setPedidosEmp(ahora.pedidos); setOpinionesPend(op); setPendientes(ahora.borradores); setReportesNuevos(ahora.reportes); setPorAprobar(ahora.revision); setAplicacionesTot(ahora.aplicaciones);
     // Avisos en este dispositivo: solo cuando algo sube desde la última revisión
     const ant = previo.current;
     previo.current = ahora;
     if (!ant) return;
-    const textos: Record<keyof typeof ahora, [string, string]> = { aplicaciones: ["aplicación nueva", "aplicaciones nuevas"], reportes: ["reporte de vacante", "reportes de vacantes"], borradores: ["borrador por revisar", "borradores por revisar"], pedidos: ["pedido de empresa", "pedidos de empresas"], revision: ["vacante por aprobar", "vacantes por aprobar"], opiniones: ["opinión por moderar", "opiniones por moderar"], marca: ["empresa mejoró su marca empleadora", "empresas mejoraron su marca empleadora"], contrataciones: ["persona consiguió empleo", "personas consiguieron empleo"] };
+    const textos: Record<keyof typeof ahora, [string, string]> = { aplicaciones: ["aplicación nueva", "aplicaciones nuevas"], reportes: ["reporte de vacante", "reportes de vacantes"], borradores: ["borrador por revisar", "borradores por revisar"], pedidos: ["pedido de empresa", "pedidos de empresas"], revision: ["vacante por aprobar", "vacantes por aprobar"], opiniones: ["opinión por moderar", "opiniones por moderar"], marca: ["empresa mejoró su marca empleadora", "empresas mejoraron su marca empleadora"], contrataciones: ["persona consiguió empleo", "personas consiguieron empleo"], ternas: ["pedido de terna (Talento Listo)", "pedidos de ternas (Talento Listo)"], si: ["candidato dijo que sí a una terna", "candidatos dijeron que sí a una terna"] };
     const nuevos = (Object.keys(ahora) as (keyof typeof ahora)[]).filter((k) => ahora[k] > ant[k]).map((k) => { const n = ahora[k] - ant[k]; return `${n} ${textos[k][n === 1 ? 0 : 1]}`; });
     if (!nuevos.length) return;
     toast.info(`Enlace Laboral: ${nuevos.join(" · ")}`);
@@ -126,7 +138,7 @@ function Admin() {
     return () => clearInterval(t);
   }, [estado, contar]);
 
-  const totalAvisos = pendientes + reportesNuevos + porAprobar + pedidosEmp + opinionesPend + marcaNueva + contratNuevas;
+  const totalAvisos = pendientes + reportesNuevos + porAprobar + pedidosEmp + opinionesPend + marcaNueva + contratNuevas + ternasAviso;
   useEffect(() => {
     document.title = `${totalAvisos ? `(${totalAvisos}) ` : ""}Administración | Enlace Laboral`;
   }, [totalAvisos]);
@@ -211,8 +223,9 @@ function Admin() {
       ],
     },
     {
-      id: "candidatos", label: "Candidatos", icono: Users, aviso: opinionesPend + contratNuevas,
+      id: "candidatos", label: "Candidatos", icono: Users, aviso: opinionesPend + contratNuevas + ternasAviso,
       items: [
+        { id: "talento", label: "Talento Listo", desc: "Ternas para empresas: invitar, recibir el sí y enviar", icono: Sparkles, aviso: ternasAviso, pistas: "talento listo terna ternas candidatos listos empresas pedido invitar whatsapp si sigues buscando banco vivo" },
         { id: "banco", label: "Banco de Talento", desc: "Inscritos, meta de 1,000 y perfiles para empresas", icono: Users, pistas: "banco elegibles talento inscritos meta perfiles recomendar empresas premium candidatos" },
         { id: "aplicaciones", label: "Aplicaciones", desc: "Quién aplicó y el reenvío a empresas", icono: Send, pistas: "candidatos postulaciones reenvio" },
         { id: "contrataciones", label: "Contrataciones", desc: "Quién consiguió empleo por Enlace", icono: PartyPopper, aviso: contratNuevas, pistas: "contratados consiguio empleo trabajo exito historias testimonios colocaciones resultados impacto" },
@@ -254,6 +267,7 @@ function Admin() {
     ["Opiniones por moderar", opinionesPend, "opiniones"],
     ["Empresas que mejoraron su marca", marcaNueva, "marcaemp"],
     ["Personas que consiguieron empleo", contratNuevas, "contrataciones"],
+    ["Talento Listo: ternas y respuestas por atender", ternasAviso, "talento"],
     ["Reclutadores por avisar en LinkedIn", avisosRec, "avisosrec"],
   ] as [string, number, Tab][]).filter(([, n]) => n > 0).map(([texto, n, ir]) => ({ texto, n, ir }));
 
@@ -300,6 +314,7 @@ function Admin() {
             {tab === "contrataciones" && <Contrataciones onVisto={() => setContratNuevas(0)} />}
             {tab === "insignias" && <Insignias />}
             {tab === "banco" && <BancoTalento />}
+            {tab === "talento" && <TalentoListo onCambio={() => void contar()} />}
             {tab === "pedidos" && <Pedidos />}
             {tab === "reportes" && <Reportes onCambio={() => void contar()} />}
             {tab === "empresas" && <Empresas />}
