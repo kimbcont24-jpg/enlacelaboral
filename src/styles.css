@@ -1201,3 +1201,40 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 @keyframes tl-cajon { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 .tl-cajon { animation: tl-cajon .45s var(--ease-out-expo) both; }
 @media (prefers-reduced-motion: reduce) { .tl-cajon { animation: none; } }
+/* --- Banco de Talento v3 (ideas de Hrider y Enlazar) --- */
+@keyframes bt-respira { 0%,100% { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; } 50% { border-radius: 58% 42% 38% 62% / 55% 38% 62% 45%; } }
+@keyframes bt-trazo { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes bt-sello { 0% { opacity: 0; transform: translateX(-50%) scale(2.3) rotate(-35deg); } 60% { opacity: 1; transform: translateX(-50%) scale(.9) rotate(6deg); } 100% { opacity: 1; transform: translateX(-50%) scale(1) rotate(0); } }
+@keyframes bt-flota { 0%,100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+/* Mancha amarilla que respira detrás de la foto (Hrider) */
+.bt-mancha { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; animation: bt-respira 12s ease-in-out infinite; transform-origin: center; rotate: -6deg; }
+.bt-mancha-foto { border-radius: 46% 54% 50% 50% / 40% 40% 60% 60%; box-shadow: 0 40px 80px -40px rgb(0 0 0 / .8); }
+/* Trazos a mano que se dibujan solos */
+.bt-dibuja, .bt-trazo path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: bt-trazo 1.1s cubic-bezier(.65,0,.35,1) .9s forwards; }
+.bt-trazo path { animation-delay: .55s; }
+/* Cinta de fotos (Enlazar): más lenta para que se lean */
+.bt-cinta > ul { animation-duration: 70s; }
+/* X roja que se estampa al aparecer la tarjeta (Enlazar) */
+.bt-x { transform: translateX(-50%); }
+.fx-anim .bt-x-tarjeta .bt-x { opacity: 0; }
+.fx-anim .bt-x-tarjeta.is-in .bt-x { animation: bt-sello .65s cubic-bezier(.2,.9,.3,1.2) calc(var(--fx-d, 0ms) + .35s) both; }
+/* Título cinético con fotos entre las palabras (Hrider) */
+.bt-cinetico { font-size: clamp(2.2rem, 6.4vw, 5rem); }
+.bt-foto-linea { position: relative; display: inline-block; width: 1.05em; height: 1.05em; margin: 0 .12em; vertical-align: -.2em; }
+.bt-foto-linea img { width: 100%; height: 100%; border-radius: 9999px; object-fit: cover; border: .06em solid #fff; box-shadow: 0 .15em .35em -.12em rgb(7 26 61 / .5); }
+.bt-foto-linea svg { position: absolute; inset: -.14em; width: calc(100% + .28em); height: calc(100% + .28em); pointer-events: none; }
+/* Flecha en zigzag que se dibuja con el scroll */
+.bt-zigzag path { stroke-dashoffset: calc((1 - var(--p, 1)) * 1000); }
+.bt-zigzag path { stroke-dasharray: 1000; }
+/* Foto sobre recuadro amarillo con etiquetas flotando (Enlazar) */
+.bt-recorte { filter: drop-shadow(0 30px 30px rgb(7 26 61 / .25)); }
+.bt-chip { animation: bt-flota 5s ease-in-out infinite; animation-delay: calc(var(--k) * -2.4s); }
+/* Tarjetas montadas sobre una franja oscura (Hrider) */
+.bt-franja { background: linear-gradient(#071a3d 0 58%, transparent 58%); }
+/* Etiquetas que llegan volando a la foto, con el scroll */
+.bt-vuela { transform: translateX(calc((1 - var(--p, 1)) * var(--k) * 140px)) rotate(calc((1 - var(--p, 1)) * var(--k) * 10deg)); opacity: clamp(0, calc(var(--p, 1) * 2 - .3), 1); }
+@media (prefers-reduced-motion: reduce) {
+  .bt-mancha, .bt-chip, .bt-dibuja, .bt-trazo path, .fx-anim .bt-x-tarjeta.is-in .bt-x { animation: none !important; }
+  .bt-dibuja, .bt-trazo path { stroke-dashoffset: 0; }
+  .fx-anim .bt-x-tarjeta .bt-x { opacity: 1; }
+}
