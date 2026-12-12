@@ -271,13 +271,22 @@ export async function fetchPublicadas(): Promise<Vacante[]> {
 /** Fuera de las listas las que ya pasaron la fecha límite que la propia vacante indica (su página sigue abierta con «Ya cerró»). */
 const sinCerradas = (lista: Vacante[]) => { const fuera = lista.filter((j) => { const f = fechaLimite(j); return f !== null && f.getTime() < Date.now(); }); return fuera.length ? lista.filter((j) => !fuera.includes(j)) : lista; };
 
-async function fetchPublicadasBase(): Promise<Vacante[]> {
+// 11 dic 2026 · Supabase avisó que se pasó el egress del plan gratis (5 GB). Causa: en el SERVIDOR la ruta relativa
+// "/api/vacantes-lista" no existe (fetch falla), así que cada página que carga la lista (empleos/…, empresa/…, explorar,
+// empresas-contratando, empresas-claras) bajaba de la base ~2,500 vacantes con todo su texto, miles de veces al día
+// (sobre todo cuando Google recorre el sitio). Ahora el servidor usa la copia de la CDN con la dirección completa
+// y la guarda 5 minutos en memoria. La base solo se toca si la CDN falla.
+const EN_SERVIDOR = typeof window === "undefined";
+const MEMORIA_MS = 5 * 60_000;
+let listaServidor: { hasta: number; filas: Promise<VacanteRow[]> } | null = null;
+
+async function filasPublicadas(): Promise<VacanteRow[]> {
   // Primero la copia de la CDN (rápida, comprimida y no gasta la base). Si falla, directo a la base.
   try {
-    const r = await fetch("/api/vacantes-lista");
+    const r = await fetch(`${EN_SERVIDOR ? SITIO : ""}/api/vacantes-lista`);
     if (r.ok) {
       const filas = (await r.json()) as VacanteRow[];
-      if (Array.isArray(filas) && filas.length) return filas.map(rowToVacante);
+      if (Array.isArray(filas) && filas.length) return filas;
     }
   } catch { /* seguimos con la base */ }
   const desde = new Date(Date.now() - 30 * 864e5).toISOString();
@@ -285,7 +294,18 @@ async function fetchPublicadasBase(): Promise<Vacante[]> {
   const filas = await todasLasFilas((a, b) =>
     supabase.from("vacantes").select(SELECT, { count: "exact" }).eq("estado", "publicada").gte("created_at", desde).order("destacada", { ascending: false }).order("created_at", { ascending: false }).order("id").range(a, b),
   );
-  return (filas as unknown as VacanteRow[]).map(rowToVacante);
+  return filas as unknown as VacanteRow[];
+}
+
+async function fetchPublicadasBase(): Promise<Vacante[]> {
+  if (!EN_SERVIDOR) return (await filasPublicadas()).map(rowToVacante);
+  if (!listaServidor || listaServidor.hasta < Date.now()) {
+    const filas = filasPublicadas();
+    const entrada = { hasta: Date.now() + MEMORIA_MS, filas };
+    listaServidor = entrada;
+    filas.catch(() => { if (listaServidor === entrada) listaServidor = null; });
+  }
+  return (await listaServidor.filas).map(rowToVacante);
 }
 
 export async function fetchVacante(id: string): Promise<Vacante | null> {

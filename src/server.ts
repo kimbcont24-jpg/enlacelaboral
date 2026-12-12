@@ -633,7 +633,13 @@ async function avisoCorto(request: Request, codigo: string): Promise<Response> {
   return new Response(null, { status: 302, headers: { location: id ? `${SITIO}/vacantes/${id}` : `${SITIO}/vacantes`, ...sin } });
 }
 
+// Copia en memoria de la función (11 dic 2026): si la CDN no la tiene en una región, no se vuelve a pedir a la base
+// mientras la función siga viva. Junto con la CDN, la base contesta pocas veces por hora.
+let listaMemoria: { hasta: number; json: string } | null = null;
+
 async function vacantesLista(): Promise<Response> {
+  const cabeceras = { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=60", "vercel-cdn-cache-control": "public, s-maxage=600, stale-while-revalidate=3600" };
+  if (listaMemoria && listaMemoria.hasta > Date.now()) return new Response(listaMemoria.json, { headers: cabeceras });
   const desde = new Date(Date.now() - 30 * 864e5).toISOString();
   const filas: unknown[] = [];
   try {
@@ -649,7 +655,9 @@ async function vacantesLista(): Promise<Response> {
     return new Response(JSON.stringify({ error: "base" }), { status: 503, headers: { "content-type": "application/json", "cache-control": "no-store" } });
   }
   if (!filas.length) return new Response("[]", { status: 503, headers: { "content-type": "application/json", "cache-control": "no-store" } });
-  return new Response(JSON.stringify(filas), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=60", "vercel-cdn-cache-control": "public, s-maxage=300, stale-while-revalidate=3600" } });
+  const json = JSON.stringify(filas);
+  listaMemoria = { hasta: Date.now() + 5 * 60_000, json };
+  return new Response(json, { headers: cabeceras });
 }
 
 /**
