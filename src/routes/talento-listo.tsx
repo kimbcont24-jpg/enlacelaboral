@@ -14,6 +14,7 @@ import {
   CANTIDADES, GRATIS_HASTA, HORAS_PROMESA, PAQUETES, TALENTO_LISTO_ACTIVO, enlaceTerna, pedidoVacio, precioDe, rd, solicitarTerna,
   type PedidoTerna,
 } from "@/lib/talento-listo";
+import { AGENTES } from "@/lib/agentes";
 
 export const Route = createFileRoute("/talento-listo")({
   validateSearch: (s: Record<string, unknown>): { o?: string; puesto?: string; vista?: string } => ({
@@ -64,7 +65,7 @@ const FICHA = [
 ];
 
 const PREGUNTAS = [
-  { q: "¿Quién busca a los candidatos?", a: "Un equipo de reclutadores de Enlace Laboral con experiencia en Gestión Humana en República Dominicana. No es un sistema que reenvía CV: son personas que hablan con cada candidato antes de presentártelo." },
+  { q: "¿Quién busca a los candidatos?", a: "Un equipo de reclutadores de Enlace Laboral con experiencia en Gestión Humana en República Dominicana, apoyado por agentes virtuales especializados por sector (hospitalidad, comercial, operaciones, oficina y perfiles técnicos). Los agentes ordenan el banco y preparan mensajes; las personas hablan con cada candidato y deciden a quién presentarte." },
   { q: "¿De dónde salen los candidatos?", a: "Del Banco de Talento de Enlace Laboral (personas que se inscribieron para que las recomendemos) y de la comunidad de Enlace, que busca empleo en el sitio, en WhatsApp, Telegram e Instagram. Cada 30 días le preguntamos al banco si sigue buscando, así que no recibes gente que ya consiguió trabajo." },
   { q: "¿Cómo sé que de verdad les interesa?", a: "Antes de incluir a alguien en tu lista, el equipo le presenta tu oportunidad (puesto, lugar y salario si lo compartes) y confirma que le interesa, cuándo puede empezar y cuánto aspira a ganar. Por eso su contacto viene incluido." },
   { q: "¿Por qué 10 candidatos y no 3?", a: "En puestos operativos no todos llegan a la entrevista ni aceptan al final. Con 10 personas confirmadas puedes entrevistar en un solo día y cubrir varias plazas a la vez. Para aperturas o temporada alta hay paquetes de 20." },
@@ -156,15 +157,19 @@ function TalentoListo() {
           <div className="grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
             <div>
               <p className="eyebrow">Un equipo trabajando para ti</p>
-              <h2 className="mt-2 text-3xl font-extrabold tracking-tight md:text-4xl">No es un robot que te reenvía CV. Son reclutadores.</h2>
-              <p className="mt-4 text-lg text-muted-foreground">Detrás de cada lista hay un equipo de Gestión Humana que conoce el mercado laboral dominicano, habla con cada candidato y responde por la calidad de lo que te entrega.</p>
-              <div className="mt-6 flex items-center gap-3 rounded-2xl border border-border bg-surface p-4">
-                <span className="flex -space-x-3" aria-hidden="true">
-                  {["from-[#1d6ff2] to-[#0a2f5c]", "from-[#7c5cff] to-[#3b2a8f]", "from-[#14b8a6] to-[#0f5f57]"].map((g, i) => (
-                    <span key={g} className={`grid size-11 place-items-center rounded-full bg-gradient-to-br ${g} text-white ring-4 ring-surface`}>{[<Headphones key="a" className="size-5" />, <PhoneCall key="b" className="size-5" />, <Brain key="c" className="size-5" />][i]}</span>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight md:text-4xl">No es un sistema que te reenvía CV. Es un equipo de reclutadores.</h2>
+              <p className="mt-4 text-lg text-muted-foreground">Detrás de cada lista hay un equipo de Gestión Humana que conoce el mercado laboral dominicano, habla con cada candidato y responde por la calidad de lo que te entrega. Lo apoyan agentes virtuales especializados por sector, que hacen lo repetitivo para que las personas se dediquen a conversar y decidir.</p>
+              <div className="mt-6 rounded-2xl border border-border bg-surface p-4">
+                <p className="text-sm"><b>Tu reclutador asignado y el agente de tu sector</b> te acompañan desde el pedido hasta que cubres la plaza, por WhatsApp.</p>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {AGENTES.map((ag) => (
+                    <li key={ag.id} className="inline-flex items-center gap-2 rounded-full border border-border bg-background py-1 pl-1 pr-3 text-xs">
+                      <span className="grid size-7 place-items-center rounded-full text-[11px] font-extrabold text-white" style={{ background: `radial-gradient(circle at 30% 25%, ${ag.acento}, ${ag.de} 45%, ${ag.a})` }}>{ag.nombre[0]}</span>
+                      <span><b>{ag.nombre}</b> <span className="text-muted-foreground">· {ag.sector.split(",")[0]}</span></span>
+                    </li>
                   ))}
-                </span>
-                <p className="text-sm"><b>Tu reclutador asignado</b> te acompaña desde el pedido hasta que cubres la plaza, por WhatsApp.</p>
+                </ul>
+                <p className="mt-2 text-[11px] text-muted-foreground">Agentes virtuales con supervisión humana. Las decisiones las toman personas.</p>
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">

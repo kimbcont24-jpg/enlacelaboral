@@ -1,0 +1,481 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import {
+  AlarmClock, ArrowLeft, Bell, BellOff, Bot, Building2, CheckCircle2, Circle, ClipboardList, Clock3, ExternalLink, Eye, Flame,
+  Loader2, MessageCircle, NotebookPen, PhoneCall, RefreshCw, Send, ShieldCheck, Sparkles, Users, X,
+} from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
+
+import { DetalleTerna, ESTADO_TERNA, msjSigues, type Invitacion, type Persona, type Terna } from "@/components/admin/TalentoListo";
+import { haceDesde } from "@/components/admin/comun";
+import { supabase } from "@/integrations/supabase/client";
+import { AGENTES, PREGUNTAS_COMUNES, SEGUIMIENTOS, agentePorId, asignarAgente, firma, planDelAgente, type Agente } from "@/lib/agentes";
+import { HORAS_PROMESA, TALENTO_LISTO_ACTIVO, enlaceTerna, vigente, waLink } from "@/lib/talento-listo";
+
+/**
+ * Centro de Talento Listo (12 dic 2026). Página aparte del admin para gestionar todo el servicio:
+ * el equipo de agentes virtuales (inspirado en neurocadem.com), el tablero de pedidos, lo que toca hoy,
+ * el seguimiento de 15 días con cada empresa y el banco vivo. Solo para administradoras.
+ */
+export const Route = createFileRoute("/centro-talento")({
+  head: () => ({ meta: [{ title: "Centro de Talento Listo | Enlace Laboral" }, { name: "robots", content: "noindex, nofollow" }] }),
+  component: Centro,
+});
+
+type Columna = { id: string; t: string; d: string; filtro: (t: Terna) => boolean };
+const dias = (iso: string | null) => (iso ? (Date.now() - new Date(iso).getTime()) / 864e5 : 0);
+const COLUMNAS: Columna[] = [
+  { id: "nueva", t: "Nuevos", d: "Asignar y verificar", filtro: (t) => t.estado === "nueva" },
+  { id: "armando", t: "Conversando", d: "Invitar, llamar, armar la lista", filtro: (t) => t.estado === "armando" },
+  { id: "enviada", t: "Entregados", d: "Seguimiento de 15 días", filtro: (t) => t.estado === "enviada" && dias(t.enviada_at) <= 16 },
+  { id: "cerrada", t: "Cerrados", d: "Resultado y aprendizaje", filtro: (t) => t.estado === "cerrada" || t.estado === "descartada" || (t.estado === "enviada" && dias(t.enviada_at) > 16) },
+];
+
+function Centro() {
+  const navigate = useNavigate();
+  const [acceso, setAcceso] = useState<"cargando" | "si" | "no">("cargando");
+  const [ternas, setTernas] = useState<Terna[] | null>(null);
+  const [banco, setBanco] = useState<Persona[]>([]);
+  const [invs, setInvs] = useState<Invitacion[]>([]);
+  const [abierta, setAbierta] = useState("");
+  const [filtroAgente, setFiltroAgente] = useState("");
+  const [alertas, setAlertas] = useState(false);
+  const previo = useRef<{ nuevas: number; si: number } | null>(null);
+
+  useEffect(() => {
+    void (async () => {
+      const { data } = await supabase.auth.getUser();
+      if (!data.user) return void navigate({ to: "/auth" });
+      const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id).eq("role", "admin");
+      setAcceso(roles && roles.length ? "si" : "no");
+    })();
+    try { setAlertas(localStorage.getItem("centro-alertas") === "1" && typeof Notification !== "undefined" && Notification.permission === "granted"); } catch { /* nada */ }
+  }, [navigate]);
+
+  const cargar = useCallback(async () => {
+    const [t, b, i] = await Promise.all([
+      supabase.from("ternas" as never).select("*").order("created_at", { ascending: false }).limit(500),
+      supabase.from("banco_elegibles" as never).select("id,created_at,nombre,correo,whatsapp,provincia,area,puesto,nivel,experiencia,estudios,habilidades,disponibilidad,modalidad,movilidad,resumen,estado,ultimo_si,token,sigues_preguntado_at").limit(5000),
+      supabase.from("terna_invitaciones" as never).select("*").order("created_at").limit(10000),
+    ]);
+    if (t.error) { toast.error("No se pudo cargar el centro."); setTernas([]); return; }
+    let lista = (t.data ?? []) as unknown as Terna[];
+    // Asignación automática: cada pedido sin agente recibe al especialista de su sector.
+    const sinAgente = lista.filter((x) => !x.agente);
+    if (sinAgente.length) {
+      await Promise.all(sinAgente.map((x) => {
+        const ag = asignarAgente(x.area, x.tipo);
+        const bit = [...(x.bitacora ?? []), { at: new Date().toISOString(), quien: ag.nombre, texto: `${ag.nombre} tomó el pedido (sector: ${ag.sector}).` }];
+        return supabase.from("ternas" as never).update({ agente: ag.id, bitacora: bit } as never).eq("id", x.id);
+      }));
+      lista = lista.map((x) => (x.agente ? x : { ...x, agente: asignarAgente(x.area, x.tipo).id }));
+    }
+    setTernas(lista);
+    setBanco((b.data ?? []) as unknown as Persona[]);
+    const iv = (i.data ?? []) as unknown as Invitacion[];
+    setInvs(iv);
+    // Alertas: pedidos nuevos y personas que dijeron sí desde la última revisión.
+    const ahora = { nuevas: lista.filter((x) => x.estado === "nueva").length, si: iv.filter((x) => x.estado === "si" && !x.en_terna).length };
+    const ant = previo.current; previo.current = ahora;
+    if (ant) {
+      const m: string[] = [];
+      if (ahora.nuevas > ant.nuevas) m.push(`${ahora.nuevas - ant.nuevas} pedido(s) nuevo(s)`);
+      if (ahora.si > ant.si) m.push(`${ahora.si - ant.si} candidato(s) dijeron que sí`);
+      if (m.length) {
+        toast.info(`Talento Listo: ${m.join(" · ")}`);
+        try { if (localStorage.getItem("centro-alertas") === "1" && Notification.permission === "granted") new Notification("Talento Listo", { body: m.join("\n"), icon: "/favicon.ico", tag: "centro-talento" }); } catch { /* sin permiso */ }
+      }
+    }
+  }, []);
+  useEffect(() => { if (acceso !== "si") return; void cargar(); const x = setInterval(() => void cargar(), 60_000); return () => clearInterval(x); }, [acceso, cargar]);
+
+  const alternarAlertas = async () => {
+    if (alertas) { try { localStorage.setItem("centro-alertas", "0"); } catch { /* nada */ } setAlertas(false); return; }
+    if (typeof Notification === "undefined") return void toast.error("Este navegador no permite avisos.");
+    const p = await Notification.requestPermission();
+    if (p !== "granted") return void toast.error("Sin permiso para avisos.");
+    try { localStorage.setItem("centro-alertas", "1"); } catch { /* nada */ }
+    setAlertas(true); toast.success("Te avisaremos de pedidos nuevos y de cada «sí».");
+  };
+
+  const guardarTerna = async (t: Terna, cambios: Partial<Terna>, nota?: string) => {
+    const ag = agentePorId(cambios.agente ?? t.agente);
+    const bitacora = nota ? [...(t.bitacora ?? []), { at: new Date().toISOString(), quien: ag?.nombre ?? "Equipo", texto: nota }] : t.bitacora;
+    const { error } = await supabase.from("ternas" as never).update({ ...cambios, ...(nota ? { bitacora } : {}), updated_at: new Date().toISOString() } as never).eq("id", t.id);
+    if (error) { toast.error("No se pudo guardar."); return; }
+    setTernas((x) => x?.map((y) => (y.id === t.id ? { ...y, ...cambios, ...(nota ? { bitacora } : {}) } : y)) ?? null);
+  };
+
+  const activos = useMemo(() => banco.filter((p) => p.estado === "activo"), [banco]);
+  const vivos = activos.filter((p) => vigente(p.ultimo_si)).length;
+
+  if (acceso === "cargando") return <Fondo><Loader2 className="mx-auto mt-40 size-8 animate-spin text-[#c4b5fd]" /></Fondo>;
+  if (acceso === "no") return <Fondo><div className="mx-auto max-w-md py-40 text-center"><h1 className="text-2xl font-extrabold">Solo para el equipo de Enlace</h1><Link to="/" className="mt-4 inline-block text-[#c4b5fd] underline">Volver al sitio</Link></div></Fondo>;
+
+  const lista = (ternas ?? []).filter((t) => !filtroAgente || t.agente === filtroAgente);
+  const activas = (ternas ?? []).filter((t) => t.estado === "nueva" || t.estado === "armando");
+  const entregadas = (ternas ?? []).filter((t) => t.estado === "enviada" || t.estado === "cerrada");
+  const enListas = invs.filter((i) => i.en_terna).length;
+  const invitadas = invs.filter((i) => i.invitado_at).length;
+  const tasaSi = invitadas ? Math.round((invs.filter((i) => i.estado === "si").length / invitadas) * 100) : 0;
+  const contratados = invs.filter((i) => i.resultado === "contratado").length;
+  const aTiempo = entregadas.filter((t) => t.enviada_at && (new Date(t.enviada_at).getTime() - new Date(t.created_at).getTime()) / 36e5 <= HORAS_PROMESA).length;
+
+  const tareas = (ternas ?? []).flatMap((t) => {
+    const ag = agentePorId(t.agente) ?? AGENTES[2]!;
+    return planDelAgente(t, invs.filter((i) => i.terna_id === t.id)).filter((p) => !p.hecho && (p.urgente || ["enviar", "recordar", "llamar", "rnc"].includes(p.id) || p.id.startsWith("d")))
+      .map((p) => ({ t, ag, p }));
+  }).sort((a, b) => Number(!!b.p.urgente) - Number(!!a.p.urgente)).slice(0, 12);
+
+  const terna = ternas?.find((t) => t.id === abierta);
+
+  return (
+    <Fondo>
+      {/* Barra superior */}
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#050f22]/80 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
+          <Link to="/admin" className="grid size-9 place-items-center rounded-xl bg-white/5 hover:bg-white/10" aria-label="Volver al admin"><ArrowLeft className="size-4" /></Link>
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#c4b5fd]">Enlace Laboral</p>
+            <h1 className="font-display text-lg font-extrabold leading-tight sm:text-xl">Centro de Talento Listo</h1>
+          </div>
+          {!TALENTO_LISTO_ACTIVO && <span className="hidden rounded-full bg-[#ffd84d]/15 px-3 py-1 text-xs font-bold text-[#ffd84d] sm:inline">Oculto al público hasta enero</span>}
+          <a href="/talento-listo?vista=1" target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-white/5 px-3 text-xs font-semibold hover:bg-white/10"><Eye className="size-3.5" /> Página</a>
+          <button type="button" onClick={() => void alternarAlertas()} className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold ${alertas ? "bg-[#a78bfa] text-[#1e1048]" : "bg-white/5 hover:bg-white/10"}`}>{alertas ? <Bell className="size-3.5" /> : <BellOff className="size-3.5" />} Alertas</button>
+          <button type="button" onClick={() => void cargar()} className="grid size-9 place-items-center rounded-xl bg-white/5 hover:bg-white/10" aria-label="Recargar"><RefreshCw className="size-4" /></button>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-[1500px] space-y-8 px-4 py-8 sm:px-6">
+        {/* Cifras */}
+        <section className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          <Cifra t="Pedidos activos" v={activas.length} I={Flame} />
+          <Cifra t="Candidatos en listas" v={enListas} I={Users} />
+          <Cifra t="Dicen que sí" v={`${tasaSi} %`} I={CheckCircle2} nota={`${invitadas} invitados`} />
+          <Cifra t="Entregas a tiempo" v={entregadas.length ? `${Math.round((aTiempo / entregadas.length) * 100)} %` : "—"} I={AlarmClock} nota={`promesa: ${HORAS_PROMESA} h`} />
+          <Cifra t="Contrataciones" v={contratados} I={Sparkles} nota="meta enero: 3" />
+          <Cifra t="Banco vivo" v={vivos} I={ShieldCheck} nota={`de ${activos.length} activos`} />
+        </section>
+
+        {/* El equipo de agentes */}
+        <section>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#c4b5fd]">Tu equipo</p>
+              <h2 className="mt-1 text-2xl font-extrabold">Agentes de reclutamiento</h2>
+              <p className="mt-1 max-w-2xl text-sm text-white/60">Cada agente toma los pedidos de su sector, propone a quién invitar, escribe los mensajes con su estilo y te dice qué toca. Tú supervisas, llamas y decides.</p>
+            </div>
+            {filtroAgente && <button type="button" onClick={() => setFiltroAgente("")} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-white/10 px-3 text-xs font-semibold"><X className="size-3.5" /> Ver todos los pedidos</button>}
+          </div>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            {AGENTES.map((ag) => {
+              const suyas = (ternas ?? []).filter((t) => t.agente === ag.id);
+              const act = suyas.filter((t) => t.estado === "nueva" || t.estado === "armando");
+              const ids = new Set(suyas.map((t) => t.id));
+              const susInv = invs.filter((i) => ids.has(i.terna_id));
+              const si = susInv.filter((i) => i.estado === "si").length;
+              const inv = susInv.filter((i) => i.invitado_at).length;
+              const ahora = act[0] ? (() => {
+                const p = planDelAgente(act[0], invs.filter((i) => i.terna_id === act[0].id)).find((x) => !x.hecho);
+                return `${p?.texto ?? "Trabajando"} · ${act[0].puesto}`;
+              })() : "Disponible para nuevos pedidos";
+              const sel = filtroAgente === ag.id;
+              return (
+                <button key={ag.id} type="button" onClick={() => setFiltroAgente(sel ? "" : ag.id)} className={`group relative overflow-hidden rounded-3xl border p-5 text-left transition ${sel ? "border-white/40 bg-white/[0.09]" : "border-white/10 bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.07]"}`}>
+                  <span className="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full opacity-30 blur-3xl" style={{ background: ag.de }} aria-hidden="true" />
+                  <div className="flex items-center gap-3">
+                    <Avatar ag={ag} activo={act.length > 0} />
+                    <div className="min-w-0">
+                      <p className="text-lg font-extrabold leading-tight">{ag.nombre}</p>
+                      <p className="text-xs font-semibold" style={{ color: ag.acento }}>{ag.rol}</p>
+                    </div>
+                  </div>
+                  <p className="mt-3 text-xs text-white/60">{ag.sector}</p>
+                  <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+                    <Mini v={act.length} t="activos" /><Mini v={susInv.filter((i) => i.en_terna).length} t="en listas" /><Mini v={inv ? `${Math.round((si / inv) * 100)}%` : "—"} t="dicen sí" />
+                  </div>
+                  <p className="mt-4 flex items-start gap-1.5 rounded-xl bg-black/20 p-2.5 text-[12px] leading-snug text-white/80"><Bot className="mt-0.5 size-3.5 shrink-0" style={{ color: ag.acento }} /> <span>{ahora}</span></p>
+                  <p className="mt-3 text-[11px] italic text-white/45">«{ag.frase}» · Tono: {ag.tono.toLowerCase()}</p>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <div className="grid gap-8 xl:grid-cols-[1fr_360px]">
+          {/* Tablero */}
+          <section>
+            <div className="flex items-end justify-between">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#c4b5fd]">Tablero</p>
+                <h2 className="mt-1 text-2xl font-extrabold">Pedidos {filtroAgente ? `de ${agentePorId(filtroAgente)?.nombre}` : ""}</h2>
+              </div>
+            </div>
+            {!ternas ? <Loader2 className="mt-8 size-6 animate-spin text-[#c4b5fd]" /> : (
+              <div className="mt-5 grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
+                {COLUMNAS.map((c) => {
+                  const items = lista.filter(c.filtro);
+                  return (
+                    <div key={c.id} className="rounded-3xl border border-white/10 bg-white/[0.03] p-3">
+                      <div className="flex items-center justify-between px-2 py-1">
+                        <p className="font-extrabold">{c.t} <span className="ml-1 rounded-full bg-white/10 px-2 py-0.5 text-xs">{items.length}</span></p>
+                      </div>
+                      <p className="px-2 text-[11px] text-white/45">{c.d}</p>
+                      <div className="mt-3 space-y-3">
+                        {!items.length && <p className="rounded-2xl border border-dashed border-white/10 p-4 text-center text-xs text-white/40">Vacío</p>}
+                        {items.map((t) => <Tarjeta key={t.id} t={t} invs={invs.filter((i) => i.terna_id === t.id)} onAbrir={() => setAbierta(t.id)} />)}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {ternas && !ternas.length && (
+              <div className="mt-6 rounded-3xl border border-white/10 bg-white/[0.04] p-8 text-center">
+                <Bot className="mx-auto size-10 text-[#c4b5fd]" />
+                <p className="mt-3 text-lg font-extrabold">Tu equipo está listo y esperando el primer pedido</p>
+                <p className="mx-auto mt-1 max-w-md text-sm text-white/60">Cuando una empresa pida candidatos en /talento-listo, el agente de su sector lo toma solo y aparece aquí.</p>
+              </div>
+            )}
+          </section>
+
+          {/* Hoy toca + banco vivo */}
+          <aside className="space-y-6">
+            <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-5">
+              <p className="flex items-center gap-2 font-extrabold"><ClipboardList className="size-5 text-[#c4b5fd]" /> Hoy toca</p>
+              {!tareas.length ? <p className="mt-3 text-sm text-white/55">Nada urgente. Tu equipo está al día.</p> : (
+                <ul className="mt-3 space-y-2">
+                  {tareas.map(({ t, ag, p }) => (
+                    <li key={`${t.id}-${p.id}`}>
+                      <button type="button" onClick={() => setAbierta(t.id)} className="flex w-full items-start gap-2.5 rounded-2xl bg-black/20 p-3 text-left hover:bg-black/30">
+                        <Avatar ag={ag} chico />
+                        <span className="min-w-0 flex-1 text-sm"><span className={p.urgente ? "font-bold text-[#fca5a5]" : "font-semibold"}>{p.texto}</span><span className="block truncate text-xs text-white/50">{t.puesto} · {t.empresa}</span></span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <BancoVivo banco={activos} onCambio={(id, iso) => setBanco((x) => x.map((y) => (y.id === id ? { ...y, sigues_preguntado_at: iso } : y)))} />
+          </aside>
+        </div>
+      </main>
+
+      {terna && (
+        <Cajon onCerrar={() => setAbierta("")}>
+          <PanelPedido t={terna} banco={banco} invs={invs.filter((i) => i.terna_id === terna.id)} onGuardar={(c, n) => guardarTerna(terna, c, n)} onCambio={() => void cargar()} onCerrar={() => setAbierta("")} />
+        </Cajon>
+      )}
+    </Fondo>
+  );
+}
+
+function Tarjeta({ t, invs, onAbrir }: { t: Terna; invs: Invitacion[]; onAbrir: () => void }) {
+  const ag = agentePorId(t.agente);
+  const enLista = invs.filter((i) => i.en_terna).length;
+  const si = invs.filter((i) => i.estado === "si").length;
+  const horas = (Date.now() - new Date(t.created_at).getTime()) / 36e5;
+  const quedan = Math.round(HORAS_PROMESA - horas);
+  const enCurso = t.estado === "nueva" || t.estado === "armando";
+  const diaSeg = t.enviada_at ? Math.floor(dias(t.enviada_at)) : 0;
+  return (
+    <button type="button" onClick={onAbrir} className="block w-full rounded-2xl border border-white/10 bg-[#0b1d3d] p-4 text-left shadow-lg transition hover:-translate-y-0.5 hover:border-white/30">
+      <div className="flex items-start justify-between gap-2">
+        <p className="font-extrabold leading-tight">{t.puesto}</p>
+        {ag && <Avatar ag={ag} chico />}
+      </div>
+      <p className="mt-0.5 flex items-center gap-1 text-xs text-white/55"><Building2 className="size-3" /> {t.empresa} · {t.provincia}</p>
+      <div className="mt-3">
+        <div className="flex justify-between text-[11px] text-white/55"><span>{enLista}/{t.cantidad} en lista · {si} sí</span>{t.gratis && <span className="font-bold text-[#ffd84d]">1.er pedido</span>}</div>
+        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full" style={{ width: `${Math.min(100, (enLista / t.cantidad) * 100)}%`, background: ag ? `linear-gradient(90deg, ${ag.acento}, ${ag.de})` : "#a78bfa" }} /></div>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px]">
+        <span className={`rounded-full px-2 py-0.5 font-bold ${ESTADO_TERNA[t.estado][1]}`}>{ESTADO_TERNA[t.estado][0]}</span>
+        {enCurso && <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-bold ${quedan < 12 ? "bg-[#7f1d1d] text-[#fecaca]" : "bg-white/10"}`}><Clock3 className="size-3" /> {quedan > 0 ? `${quedan} h` : "vencido"}</span>}
+        {t.estado === "enviada" && <span className="rounded-full bg-white/10 px-2 py-0.5 font-bold">día {diaSeg} de 15</span>}
+        {!t.verificada && enCurso && <span className="rounded-full bg-[#ffd84d]/15 px-2 py-0.5 font-bold text-[#ffd84d]">RNC sin verificar</span>}
+      </div>
+    </button>
+  );
+}
+
+function PanelPedido({ t, banco, invs, onGuardar, onCambio, onCerrar }: { t: Terna; banco: Persona[]; invs: Invitacion[]; onGuardar: (c: Partial<Terna>, nota?: string) => Promise<void>; onCambio: () => void; onCerrar: () => void }) {
+  const ag = agentePorId(t.agente) ?? AGENTES[2]!;
+  const plan = planDelAgente(t, invs);
+  const [nota, setNota] = useState("");
+  const [vista, setVista] = useState<"plan" | "candidatos">("plan");
+  const nombre = t.contacto_nombre.split(" ")[0];
+  const msjSeg: Record<string, string> = {
+    d1: `Hola, ${nombre}. ${ag.nombre} de Enlace Laboral por aquí. ¿Pudo escribirles a los candidatos de ${t.puesto}? Si alguien no le responde, me avisa y lo reemplazamos sin costo.\n\n${firma(ag)}`,
+    d3: `Hola, ${nombre}. ¿Cómo van las entrevistas para ${t.puesto}? Si me dice a quién va a entrevistar, les aviso para que estén pendientes. Su lista: ${enlaceTerna(t.token)}\n\n${firma(ag)}`,
+    d7: `Hola, ${nombre}. ¿Pudo cubrir la plaza de ${t.puesto}? Si necesita reemplazos o más candidatos, todavía está dentro de los 15 días sin costo.\n\n${firma(ag)}`,
+    d15: `Hola, ${nombre}. Cerramos el acompañamiento de ${t.puesto}. ¿Nos cuenta cómo le fue? Puede marcarlo en cada ficha: ${enlaceTerna(t.token)}. Cuando vuelva a necesitar personal, aquí estamos.\n\n${firma(ag)}`,
+  };
+  const guion = [...PREGUNTAS_COMUNES, ...ag.preguntas, ...(t.requisitos ? [`Sobre lo que pide la empresa: ${t.requisitos.split(/\n|\.|;/)[0]!.trim()}. ¿Cumples con eso?`] : [])];
+
+  return (
+    <div>
+      {/* Cabecera con el agente */}
+      <div className="relative overflow-hidden rounded-3xl p-5 text-white" style={{ background: `linear-gradient(135deg, ${ag.a}, #050f22 75%)` }}>
+        <button type="button" onClick={onCerrar} className="absolute right-3 top-3 grid size-9 place-items-center rounded-xl bg-black/20 hover:bg-black/40" aria-label="Cerrar"><X className="size-4" /></button>
+        <div className="flex items-center gap-4">
+          <Avatar ag={ag} activo grande />
+          <div className="min-w-0">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/70">Lo lleva {ag.nombre} · {ag.rol}</p>
+            <h2 className="mt-1 text-2xl font-extrabold leading-tight">{t.puesto}</h2>
+            <p className="text-sm text-white/75">{t.empresa} · {t.provincia} · {t.cantidad} candidatos · {t.tipo}</p>
+          </div>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+          <label className="inline-flex items-center gap-2 rounded-xl bg-black/25 px-3 py-1.5">Agente:
+            <select className="bg-transparent font-bold outline-none" value={ag.id} onChange={(e) => { const n = agentePorId(e.target.value)!; void onGuardar({ agente: n.id }, `Pedido reasignado a ${n.nombre}.`); }}>
+              {AGENTES.map((a) => <option key={a.id} value={a.id} className="text-black">{a.nombre} · {a.sector}</option>)}
+            </select>
+          </label>
+          <span className="rounded-xl bg-black/25 px-3 py-1.5">Pedido {haceDesde(t.created_at)}</span>
+          <a href={enlaceTerna(t.token)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-xl bg-black/25 px-3 py-1.5 hover:bg-black/40"><ExternalLink className="size-3" /> Lo que ve la empresa</a>
+          {t.contacto_whatsapp && <a href={waLink(t.contacto_whatsapp, `Hola, ${nombre}. Le escribe ${ag.nombre}, ${ag.rol.toLowerCase()} virtual del equipo de reclutadores de Enlace Laboral. Recibimos su pedido de ${t.cantidad} candidatos para ${t.puesto}. Para afinar la búsqueda: ¿qué es lo que no puede faltar y en qué horario trabajarían? En ${HORAS_PROMESA} horas tiene su lista.\n\n${firma(ag)}`)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-xl bg-[#25D366] px-3 py-1.5 font-bold"><MessageCircle className="size-3" /> Primer contacto con la empresa</a>}
+        </div>
+      </div>
+
+      <div className="mt-4 flex gap-1 rounded-2xl bg-white/5 p-1 text-sm font-bold">
+        <button type="button" onClick={() => setVista("plan")} className={`flex-1 rounded-xl py-2 ${vista === "plan" ? "bg-white text-[#050f22]" : "text-white/70"}`}>Plan del agente</button>
+        <button type="button" onClick={() => setVista("candidatos")} className={`flex-1 rounded-xl py-2 ${vista === "candidatos" ? "bg-white text-[#050f22]" : "text-white/70"}`}>Candidatos e invitaciones</button>
+      </div>
+
+      {vista === "plan" ? (
+        <div className="mt-4 space-y-4">
+          <Caja titulo={`Lo que ${ag.nombre} propone ahora`} I={Bot}>
+            <ul className="space-y-2">
+              {plan.map((p) => (
+                <li key={p.id} className="flex items-start gap-2.5 text-sm">
+                  {p.hecho ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#86efac]" /> : <Circle className={`mt-0.5 size-4 shrink-0 ${p.urgente ? "text-[#fca5a5]" : "text-white/40"}`} />}
+                  <span className={p.hecho ? "text-white/45 line-through" : p.urgente ? "font-bold text-[#fecaca]" : ""}>{p.texto}</span>
+                </li>
+              ))}
+            </ul>
+            {(t.estado === "nueva" || t.estado === "armando") && <button type="button" onClick={() => setVista("candidatos")} className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[#050f22]"><Send className="size-4" /> Ir a invitar y armar la lista</button>}
+          </Caja>
+
+          {(t.estado === "enviada" || t.estado === "cerrada") && (
+            <Caja titulo="Seguimiento de 15 días con la empresa" I={AlarmClock}>
+              <ul className="space-y-2">
+                {SEGUIMIENTOS.map((s) => {
+                  const hecho = t.seguimientos?.[s.id];
+                  return (
+                    <li key={s.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-black/20 p-3 text-sm">
+                      {hecho ? <CheckCircle2 className="size-4 text-[#86efac]" /> : <Circle className="size-4 text-white/40" />}
+                      <span className="min-w-0 flex-1 font-semibold">{s.t}{hecho ? <span className="ml-1 text-xs font-normal text-white/50">· {haceDesde(hecho)}</span> : null}</span>
+                      {t.contacto_whatsapp && <a href={waLink(t.contacto_whatsapp, msjSeg[s.id]!)} target="_blank" rel="noreferrer" onClick={() => { if (!hecho) void onGuardar({ seguimientos: { ...(t.seguimientos ?? {}), [s.id]: new Date().toISOString() } }, `Seguimiento enviado: ${s.t}.`); }} className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#25D366] px-2.5 text-xs font-bold"><MessageCircle className="size-3" /> WhatsApp</a>}
+                      {!t.contacto_whatsapp && !hecho && <button type="button" onClick={() => void onGuardar({ seguimientos: { ...(t.seguimientos ?? {}), [s.id]: new Date().toISOString() } }, `Seguimiento hecho: ${s.t}.`)} className="h-8 rounded-lg bg-white/10 px-2.5 text-xs font-bold">Marcar hecho</button>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </Caja>
+          )}
+
+          <Caja titulo={`Guion de llamada de ${ag.nombre}`} I={PhoneCall}>
+            <p className="text-xs text-white/55">Para la llamada de 3 minutos con cada persona que dijo que sí. Anota lo que responda en «Candidatos».</p>
+            <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm">{guion.map((g) => <li key={g}>{g}</li>)}</ol>
+          </Caja>
+
+          <Caja titulo="Bitácora" I={NotebookPen}>
+            <div className="flex gap-2">
+              <input className="h-10 flex-1 rounded-xl border border-white/15 bg-black/20 px-3 text-sm outline-none focus:border-[#c4b5fd]" value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Anota algo del pedido (lo ve solo el equipo)" maxLength={300} onKeyDown={(e) => { if (e.key === "Enter" && nota.trim()) { void onGuardar({}, nota.trim()); setNota(""); } }} />
+              <button type="button" disabled={!nota.trim()} onClick={() => { void onGuardar({}, nota.trim()); setNota(""); }} className="h-10 rounded-xl bg-white px-4 text-sm font-bold text-[#050f22] disabled:opacity-40">Anotar</button>
+            </div>
+            <ul className="mt-3 space-y-2">
+              {[...(t.bitacora ?? [])].reverse().slice(0, 20).map((b, i) => (
+                <li key={`${b.at}-${i}`} className="text-sm"><span className="font-semibold">{b.quien ?? "Equipo"}</span> <span className="text-xs text-white/45">· {haceDesde(b.at)}</span><p className="text-white/75">{b.texto}</p></li>
+              ))}
+              {!(t.bitacora ?? []).length && <li className="text-sm text-white/45">Sin notas todavía.</li>}
+            </ul>
+          </Caja>
+        </div>
+      ) : (
+        <div className="mt-4 rounded-3xl bg-background p-4 text-foreground">
+          <DetalleTerna t={t} banco={banco} invs={invs} onVolver={onCerrar} onCambio={onCambio} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BancoVivo({ banco, onCambio }: { banco: Persona[]; onCambio: (id: string, iso: string) => void }) {
+  const porConfirmar = banco.filter((p) => !vigente(p.ultimo_si) && (!p.sigues_preguntado_at || dias(p.sigues_preguntado_at) > 7));
+  const vivos = banco.filter((p) => vigente(p.ultimo_si)).length;
+  const pct = banco.length ? Math.round((vivos / banco.length) * 100) : 0;
+  return (
+    <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-5">
+      <p className="flex items-center gap-2 font-extrabold"><ShieldCheck className="size-5 text-[#86efac]" /> Banco vivo</p>
+      <div className="mt-4 flex items-center gap-4">
+        <div className="relative size-20 shrink-0 rounded-full" style={{ background: `conic-gradient(#86efac ${pct * 3.6}deg, rgb(255 255 255 / .08) 0)` }}>
+          <div className="absolute inset-2 grid place-items-center rounded-full bg-[#071330] text-lg font-extrabold">{pct}%</div>
+        </div>
+        <p className="text-sm text-white/70"><b className="text-white">{vivos}</b> de {banco.length} activos confirmaron en 30 días. Eso es lo que prometemos a las empresas: gente que sigue buscando.</p>
+      </div>
+      {porConfirmar.length > 0 && (
+        <>
+          <p className="mt-4 text-xs font-bold uppercase tracking-widest text-white/50">Preguntar «¿sigues buscando?» ({porConfirmar.length})</p>
+          <ul className="mt-2 max-h-72 space-y-1.5 overflow-auto pr-1">
+            {porConfirmar.slice(0, 40).map((p) => (
+              <li key={p.id} className="flex items-center gap-2 text-sm">
+                <span className="min-w-0 flex-1 truncate">{p.nombre} <span className="text-white/45">· {p.puesto}</span></span>
+                {p.whatsapp && <a href={waLink(p.whatsapp, msjSigues(p))} target="_blank" rel="noreferrer" onClick={() => { const iso = new Date().toISOString(); void supabase.from("banco_elegibles" as never).update({ sigues_preguntado_at: iso } as never).eq("id", p.id); onCambio(p.id, iso); }} className="inline-flex h-7 items-center rounded-lg bg-[#25D366] px-2 text-xs font-bold"><MessageCircle className="size-3" /></a>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Avatar del agente: una esfera con su color, su inicial y un anillo que late cuando está trabajando. No imita a ninguna persona real. */
+function Avatar({ ag, activo, chico, grande }: { ag: Agente; activo?: boolean; chico?: boolean; grande?: boolean }) {
+  const tam = chico ? "size-8 text-xs" : grande ? "size-16 text-2xl" : "size-12 text-lg";
+  return (
+    <span className={`relative grid shrink-0 place-items-center rounded-full font-extrabold text-white ${tam}`} style={{ background: `radial-gradient(circle at 30% 25%, ${ag.acento}, ${ag.de} 45%, ${ag.a})`, boxShadow: `0 0 24px -6px ${ag.de}` }} title={`${ag.nombre} · ${ag.rol}`}>
+      {activo && <span className="absolute inset-0 animate-ping rounded-full opacity-30" style={{ background: ag.de }} aria-hidden="true" />}
+      <span className="relative">{ag.nombre[0]}</span>
+      {!chico && <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full bg-[#050f22] ring-2 ring-[#050f22]"><Bot className="size-3" style={{ color: ag.acento }} /></span>}
+    </span>
+  );
+}
+
+function Cifra({ t, v, I, nota }: { t: string; v: React.ReactNode; I: typeof Flame; nota?: string }) {
+  return (
+    <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-4">
+      <p className="flex items-center gap-1.5 text-xs font-semibold text-white/60"><I className="size-3.5 text-[#c4b5fd]" /> {t}</p>
+      <p className="mt-2 font-display text-3xl font-extrabold tabular-nums">{v}</p>
+      {nota && <p className="mt-0.5 text-[11px] text-white/45">{nota}</p>}
+    </div>
+  );
+}
+const Mini = ({ v, t }: { v: React.ReactNode; t: string }) => <div className="rounded-xl bg-black/20 py-2"><p className="text-lg font-extrabold leading-none">{v}</p><p className="mt-1 text-[10px] text-white/50">{t}</p></div>;
+const Caja = ({ titulo, I, children }: { titulo: string; I: typeof Flame; children: React.ReactNode }) => (
+  <section className="rounded-3xl border border-white/10 bg-white/[0.04] p-5"><p className="mb-3 flex items-center gap-2 font-extrabold"><I className="size-4 text-[#c4b5fd]" /> {titulo}</p>{children}</section>
+);
+
+function Cajon({ children, onCerrar }: { children: React.ReactNode; onCerrar: () => void }) {
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => { if (e.key === "Escape") onCerrar(); };
+    window.addEventListener("keydown", f); document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", f); document.body.style.overflow = ""; };
+  }, [onCerrar]);
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true">
+      <button type="button" className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onCerrar} aria-label="Cerrar" />
+      <div className="tl-cajon relative h-full w-full max-w-3xl overflow-y-auto border-l border-white/10 bg-[#071330] p-4 text-white shadow-2xl sm:p-6">{children}</div>
+    </div>
+  );
+}
+
+function Fondo({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen text-white" style={{ background: "radial-gradient(1200px 600px at 85% -10%, rgb(167 139 250 / .18), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgb(29 111 242 / .18), transparent 60%), #050f22" }}>
+      {children}
+    </div>
+  );
+}

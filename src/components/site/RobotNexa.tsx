@@ -6,7 +6,7 @@ import { useTotalVacantes, CANAL_WHATSAPP } from "@/lib/vacantes";
 import { LOGO_BROCHE, LOGO_CABEZA, LOGO_CUERPO, LOGO_MALETIN, LOGO_VIEWBOX } from "@/components/site/logo-paths";
 
 /** Páginas donde el robot no aparece (zonas de trabajo). */
-const SIN_ROBOT = /^\/(admin|panel|auth|baja|renovar)/;
+const SIN_ROBOT = /^\/(admin|panel|auth|baja|renovar|centro-talento)/;
 
 const fila = "nexa-item flex items-center gap-3 rounded-2xl bg-secondary px-3.5 py-2.5 text-sm font-bold text-foreground transition hover:bg-[#dbe6f6] hover:text-primary";
 const icono = "size-[18px] shrink-0 text-cta";

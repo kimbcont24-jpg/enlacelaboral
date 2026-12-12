@@ -20,7 +20,7 @@ function aplicar(a: Ajustes) {
 export function Accesibilidad() {
   const [abierto, setAbierto] = useState(false);
   // En el panel de empresas (celular) hay barra abajo: el botón sube para no taparla.
-  const enPanel = useRouterState({ select: (s) => /^\/(panel|admin)/.test(s.location.pathname) });
+  const enPanel = useRouterState({ select: (s) => /^\/(panel|admin|centro-talento)/.test(s.location.pathname) });
   // El panel de empresas tiene barra lateral; el de admin usa menú arriba.
   const conBarraLateral = useRouterState({ select: (s) => /^\/panel/.test(s.location.pathname) });
   // En la página de una vacante (celular) también hay una barra fija con "Aplicar".

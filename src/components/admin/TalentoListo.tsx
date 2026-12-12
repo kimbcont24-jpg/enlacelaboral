@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   HORAS_PROMESA, TALENTO_LISTO_ACTIVO, diasDesde, enlaceOportunidad, enlaceSigues, enlaceTerna, experienciaTexto, vigente, waLink,
 } from "@/lib/talento-listo";
+import { agentePorId, firma, redactarEncaje } from "@/lib/agentes";
 import { Kpi, Tarjeta, campo, haceDesde } from "./comun";
 
 /**
@@ -14,24 +15,25 @@ import { Kpi, Tarjeta, campo, haceDesde } from "./comun";
  * Abajo, «¿Sigues buscando?» para mantener el banco vivo. Sin correos: solo enlaces de WhatsApp (gratis).
  */
 
-type Terna = {
+export type Terna = {
   id: string; created_at: string; token: string; empresa: string; rnc: string | null; contacto_nombre: string; contacto_correo: string | null;
   contacto_whatsapp: string | null; puesto: string; area: string; provincia: string; nivel: string | null; salario: string | null;
   modalidad: string | null; horario: string | null; requisitos: string | null; cantidad: number; tipo: string; confidencial: boolean;
   gratis: boolean; verificada: boolean; estado: "nueva" | "armando" | "enviada" | "cerrada" | "descartada"; enviada_at: string | null; nota_interna: string | null; reclutador: string | null;
+  agente?: string | null; bitacora?: { at: string; texto: string; quien?: string }[]; seguimientos?: Record<string, string>;
 };
-type Persona = {
+export type Persona = {
   id: string; created_at: string; nombre: string; correo: string | null; whatsapp: string | null; provincia: string; area: string; puesto: string;
   nivel: string | null; experiencia: string | null; estudios: string | null; habilidades: string | null; disponibilidad: string | null;
   modalidad: string | null; movilidad: boolean | null; resumen: string | null; estado: string; ultimo_si: string; token: string; sigues_preguntado_at: string | null;
 };
-type Invitacion = {
+export type Invitacion = {
   id: string; terna_id: string; banco_id: string; token: string; estado: "pendiente" | "si" | "no" | "sin_respuesta"; invitado_at: string | null;
   respondio_at: string | null; en_terna: boolean; nota: string | null; puntaje: number | null; resultado: string | null;
   verificado: boolean; expectativa: string | null; disponible_desde: string | null;
 };
 
-const ESTADO_TERNA: Record<Terna["estado"], [string, string]> = {
+export const ESTADO_TERNA: Record<Terna["estado"], [string, string]> = {
   nueva: ["Nueva", "bg-[#ffd84d] text-[#071A33]"], armando: ["Armando", "bg-[#1d6ff2] text-white"], enviada: ["Enviada", "bg-success text-white"],
   cerrada: ["Cerrada", "bg-muted text-muted-foreground"], descartada: ["Descartada", "bg-muted text-muted-foreground"],
 };
@@ -39,7 +41,7 @@ const ESTADO_TERNA: Record<Terna["estado"], [string, string]> = {
 const palabras = (t: string) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[^a-z0-9ñ]+/).filter((w) => w.length > 3);
 
 /** Ajuste 0–100 entre una persona del banco y el pedido. Simple y explicable: área, lugar, puesto, vigencia y disponibilidad. */
-function ajuste(p: Persona, t: Terna): { puntos: number; razones: string[] } {
+export function ajuste(p: Persona, t: Terna): { puntos: number; razones: string[] } {
   let s = 0; const r: string[] = [];
   if (p.area === t.area) { s += 35; r.push("misma área"); }
   if (p.provincia === t.provincia) { s += 25; r.push("vive en la provincia"); } else if (p.movilidad) { s += 10; r.push("puede moverse"); }
@@ -53,13 +55,21 @@ function ajuste(p: Persona, t: Terna): { puntos: number; razones: string[] } {
   return { puntos: Math.min(100, s), razones: r };
 }
 
-const msjInvitacion = (p: Persona, t: Terna, inv: Invitacion) =>
-  `Hola, ${p.nombre.split(" ")[0]}. Te escribe el equipo de reclutadores de Enlace Laboral porque estás en nuestro Banco de Talento.\n\nUna empresa${t.confidencial ? "" : ` (${t.empresa})`} busca *${t.puesto}* en ${t.provincia}${t.salario ? `, salario ${t.salario}` : ""}.\n\n¿Te interesa? Mira los detalles y responde con un toque aquí:\n${enlaceOportunidad(inv.token)}\n\nSi no te interesa, no compartimos nada. Nunca te cobramos.`;
+export const msjInvitacion = (p: Persona, t: Terna, inv: Invitacion) => {
+  const ag = agentePorId(t.agente);
+  const n = p.nombre.split(" ")[0]!;
+  const cuerpo = `Una empresa${t.confidencial ? "" : ` (${t.empresa})`} busca *${t.puesto}* en ${t.provincia}${t.salario ? `, salario ${t.salario}` : ""}.\n\n¿Te interesa? Mira los detalles y responde con un toque aquí:\n${enlaceOportunidad(inv.token)}\n\nSi no te interesa, no compartimos nada. Nunca te cobramos.`;
+  return ag
+    ? `${ag.saludo(n)} Te escribe ${ag.nombre}, ${ag.rol.toLowerCase()} virtual del equipo de reclutadores de Enlace Laboral, porque estás en nuestro Banco de Talento.\n\n${cuerpo}\n\n${firma(ag)}`
+    : `Hola, ${n}. Te escribe el equipo de reclutadores de Enlace Laboral porque estás en nuestro Banco de Talento.\n\n${cuerpo}`;
+};
 
-const msjEmpresa = (t: Terna, n: number) =>
-  `Hola, ${t.contacto_nombre.split(" ")[0]}. Le escribe Enlace Laboral: sus candidatos de Talento Listo para *${t.puesto}* están listos. Son ${n} ${n === 1 ? "persona que ya dijo" : "personas que ya dijeron"} que sí a su oportunidad, confirmadas por nuestro equipo, con su contacto, expectativa salarial y el porqué encajan:\n\n${enlaceTerna(t.token)}\n\nLe recomendamos escribirles hoy. Si alguien ya no está disponible, me avisa y lo reemplazamos sin costo (15 días).${t.reclutador ? `\n\n${t.reclutador} · Equipo de reclutadores de Enlace Laboral` : ""}`;
+export const msjEmpresa = (t: Terna, n: number) => {
+  const ag = agentePorId(t.agente);
+  return `Hola, ${t.contacto_nombre.split(" ")[0]}. Le escribe Enlace Laboral: sus candidatos de Talento Listo para *${t.puesto}* están listos. Son ${n} ${n === 1 ? "persona que ya dijo" : "personas que ya dijeron"} que sí a su oportunidad, confirmadas por nuestro equipo, con su contacto, expectativa salarial y el porqué encajan:\n\n${enlaceTerna(t.token)}\n\nLe recomendamos escribirles hoy. Si alguien ya no está disponible, nos avisa y lo reemplazamos sin costo (15 días).${t.reclutador ? `\n\n${t.reclutador} · Equipo de reclutadores de Enlace Laboral` : ""}${ag ? `${t.reclutador ? "" : "\n"}\nCon el apoyo de ${ag.nombre}, ${ag.rol.toLowerCase()} virtual.` : ""}`;
+};
 
-const msjSigues = (p: Persona) =>
+export const msjSigues = (p: Persona) =>
   `Hola, ${p.nombre.split(" ")[0]}. Te escribe Enlace Laboral. Estás en nuestro Banco de Talento como ${p.puesto}. ¿Sigues buscando empleo? Responde con un toque aquí y te seguimos tomando en cuenta:\n${enlaceSigues(p.token)}`;
 
 export function TalentoListo({ onCambio }: { onCambio?: () => void }) {
@@ -99,6 +109,11 @@ export function TalentoListo({ onCambio }: { onCambio?: () => void }) {
       {!TALENTO_LISTO_ACTIVO && (
         <p className="rounded-2xl border border-[#ffd84d] bg-[#fff8db] p-4 text-sm text-[#5c4300]"><b>Oculto al público hasta enero.</b> La página muestra «Muy pronto» y no aparece en el sitio ni en los correos. Tú puedes verla completa en <a href="/talento-listo?vista=1" target="_blank" rel="noreferrer" className="font-bold underline">/talento-listo?vista=1</a> y todo este panel funciona para ir preparando. Para lanzarlo se cambia <code>TALENTO_LISTO_ACTIVO</code> a <code>true</code> en <code>src/lib/talento-listo-flag.ts</code>.</p>
       )}
+      <a href="/centro-talento" className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#050f22] p-4 text-white hover:opacity-95">
+        <span className="grid size-11 place-items-center rounded-2xl bg-gradient-to-br from-[#a78bfa] to-[#6d28d9]"><Sparkles className="size-5" /></span>
+        <span className="min-w-0 flex-1"><b className="block">Abrir el Centro de Talento Listo</b><span className="text-sm text-white/70">Tus agentes de reclutamiento, el tablero de pedidos, lo que toca hoy y el seguimiento de 15 días.</span></span>
+        <ExternalLink className="size-4" />
+      </a>
       <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Kpi titulo="Banco vivo" valor={vivos} nota={`de ${activos.length} activos · confirmaron en 30 días`} tono={vivos ? "bien" : "ojo"} />
         <Kpi titulo="Por confirmar" valor={porConfirmar.length} nota="Preguntar «¿sigues buscando?»" tono={porConfirmar.length ? "ojo" : "normal"} />
@@ -153,7 +168,7 @@ export function TalentoListo({ onCambio }: { onCambio?: () => void }) {
   );
 }
 
-function DetalleTerna({ t, banco, invs, onVolver, onCambio }: { t: Terna; banco: Persona[]; invs: Invitacion[]; onVolver: () => void; onCambio: () => void }) {
+export function DetalleTerna({ t, banco, invs, onVolver, onCambio }: { t: Terna; banco: Persona[]; invs: Invitacion[]; onVolver: () => void; onCambio: () => void }) {
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [notas, setNotas] = useState<Record<string, string>>({});
   const [ocupado, setOcupado] = useState("");
@@ -272,7 +287,10 @@ function DetalleTerna({ t, banco, invs, onVolver, onCambio }: { t: Terna; banco:
                   {inv.estado === "si" && (
                     <div className="mt-2 grid gap-2 rounded-xl bg-secondary/50 p-3 sm:grid-cols-[1fr_auto]">
                       <textarea className={`${campo} mt-0 min-h-16`} placeholder="Por qué encaja (lo ve la empresa). Ej.: 3 años en recepción de hotel, inglés fluido, vive a 10 minutos." value={notas[inv.id] ?? inv.nota ?? ""} onChange={(e) => setNotas((x) => ({ ...x, [inv.id]: e.target.value }))} onBlur={() => { const v = (notas[inv.id] ?? "").trim(); if (notas[inv.id] !== undefined && v !== (inv.nota ?? "")) void marcarInv(inv, { nota: v || null }); }} maxLength={600} />
-                      <button type="button" onClick={() => void marcarInv(inv, { en_terna: !inv.en_terna, nota: (notas[inv.id] ?? inv.nota ?? "").trim() || null })} className={`inline-flex h-10 items-center justify-center gap-1.5 self-start rounded-lg border px-3 text-xs font-bold ${inv.en_terna ? "border-success bg-success text-white" : "border-border bg-background hover:border-success"}`}>{inv.en_terna ? <><Check className="size-3.5" /> En la terna</> : "Incluir en la terna"}</button>
+                      <div className="flex flex-col gap-2">
+                      <button type="button" onClick={() => { const texto = redactarEncaje(p, t, inv, ajuste(p, t).razones); setNotas((x) => ({ ...x, [inv.id]: texto })); void marcarInv(inv, { nota: texto }); }} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[#a78bfa] bg-[#f5f3ff] px-3 text-xs font-bold text-[#6d28d9]"><Sparkles className="size-3.5" /> {agentePorId(t.agente)?.nombre ?? "El agente"} lo redacta</button>
+                      <button type="button" onClick={() => void marcarInv(inv, { en_terna: !inv.en_terna, nota: (notas[inv.id] ?? inv.nota ?? "").trim() || null })} className={`inline-flex h-10 items-center justify-center gap-1.5 self-start rounded-lg border px-3 text-xs font-bold ${inv.en_terna ? "border-success bg-success text-white" : "border-border bg-background hover:border-success"}`}>{inv.en_terna ? <><Check className="size-3.5" /> En la lista</> : "Incluir en la lista"}</button>
+                      </div>
                     </div>
                   )}
                 </li>

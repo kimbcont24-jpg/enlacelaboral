@@ -1198,3 +1198,6 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 /* Línea de 4 pasos (en pantalla mediana la pista va de la 1.ª a la 4.ª columna) */
 @media (min-width: 768px) { .bt-pasos .fx-track { left: 12.5%; right: 12.5%; } }
 @media (prefers-reduced-motion: reduce) { .bt-luz::before { animation: none; } }
+@keyframes tl-cajon { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.tl-cajon { animation: tl-cajon .45s var(--ease-out-expo) both; }
+@media (prefers-reduced-motion: reduce) { .tl-cajon { animation: none; } }

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
+import { agentePorId } from "@/lib/agentes";
 import { HORAS_PROMESA, experienciaTexto, marcarResultado, verTerna, waLink, type CandidatoTerna, type VistaTerna } from "@/lib/talento-listo";
 
 export const Route = createFileRoute("/terna/$token")({
@@ -82,7 +83,7 @@ function Terna() {
           <>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="eyebrow">Tus candidatos listos{v.reclutador ? ` · Reclutador: ${v.reclutador}` : ""}</p>
+                <p className="eyebrow">Tus candidatos listos{v.reclutador ? ` · Reclutador: ${v.reclutador}` : ""}{agentePorId(v.agente) ? ` · con ${agentePorId(v.agente)!.nombre}, ${agentePorId(v.agente)!.rol.toLowerCase()} virtual` : ""}</p>
                 <h2 className="mt-1 text-2xl font-extrabold">{v.candidatos.length} {v.candidatos.length === 1 ? "persona lista" : "personas listas"} para {v.puesto}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{v.candidatos.length === 1 ? "Confirmó que le interesa tu oportunidad. Escríbele hoy" : "Todas confirmaron que les interesa tu oportunidad. Escríbeles hoy"}: la rapidez marca la diferencia.</p>
               </div>

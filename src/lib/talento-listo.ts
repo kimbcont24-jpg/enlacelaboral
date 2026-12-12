@@ -68,7 +68,7 @@ export type CandidatoTerna = {
 export type VistaTerna = {
   empresa: string; puesto: string; area: string; provincia: string; cantidad: number; tipo: "operativa" | "profesional";
   gratis: boolean; estado: "nueva" | "armando" | "enviada" | "cerrada" | "descartada"; creada: string; enviada: string | null;
-  invitados: number; interesados: number; verificados?: number; reclutador?: string | null; candidatos: CandidatoTerna[];
+  invitados: number; interesados: number; verificados?: number; reclutador?: string | null; agente?: string | null; candidatos: CandidatoTerna[];
 };
 
 export async function verTerna(token: string): Promise<VistaTerna | null> {

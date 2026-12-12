@@ -64,3 +64,9 @@ returns jsonb language sql stable security definer set search_path to 'public' a
   ) end
   from (select 1) x left join ternas t on t.token = p_token
 $f$;
+
+-- Agentes de reclutamiento (12 dic 2026, noche). Migración talento_listo_agentes (aplicada):
+alter table public.ternas add column if not exists agente text;            -- ambar | teo | marco | lia | nova (src/lib/agentes.ts)
+alter table public.ternas add column if not exists bitacora jsonb not null default '[]'::jsonb;   -- [{at, quien, texto}]
+alter table public.ternas add column if not exists seguimientos jsonb not null default '{}'::jsonb; -- {d1, d3, d7, d15: fecha}
+-- terna_ver ahora también devuelve 'agente' (misma definición de arriba + 'agente', t.agente).
