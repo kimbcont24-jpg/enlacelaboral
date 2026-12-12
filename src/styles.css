@@ -1151,3 +1151,24 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 @keyframes anillo-llena { from { stroke-dashoffset: var(--anillo-c); } }
 .anillo-llena { animation: anillo-llena .9s var(--ease-out-expo) .1s both; }
 @media (prefers-reduced-motion: reduce) { .carta-entra, .aviso-sube, .razon-entra, .anillo-llena { animation: none; } }
+
+/* ───────── /recursos · Centro de consejos (12 dic 2026) ───────── */
+/* Proceso de selección: línea vertical que se llena al bajar y nodos que se encienden uno a uno */
+.rc-proceso { --n: 6; }
+.rc-linea { position: absolute; left: 39px; top: 34px; bottom: 34px; width: 3px; border-radius: 9999px; background: rgb(10 47 92 / .1); overflow: hidden; z-index: 0; pointer-events: none; }
+@media (min-width: 768px) { .rc-linea { left: 47px; } }
+.rc-linea > span { display: block; width: 100%; height: 100%; background: linear-gradient(180deg, #1d6ff2, #0e7490, #6d28d9, #0f7a43, #e0a800); transform-origin: top; transform: scaleY(var(--p, 1)); }
+.rc-paso { z-index: 1; --on: clamp(0, calc((var(--p, 1) * (var(--n) + .4) - var(--i)) * 1.8), 1); opacity: calc(.45 + var(--on) * .55); transform: translateX(calc((1 - var(--on)) * 24px)); transition: box-shadow .3s; }
+.rc-paso:hover { box-shadow: 0 24px 48px -34px rgb(10 47 92 / .55); }
+.rc-nodo { z-index: 2; background: color-mix(in srgb, #1d6ff2 calc(var(--on) * 100%), #a9b6ca); box-shadow: 0 0 0 calc(var(--on) * 6px) rgb(29 111 242 / .15), 0 12px 24px -12px rgb(29 111 242 / calc(var(--on) * .9)); transform: scale(calc(.85 + var(--on) * .15)); }
+.rc-paso:nth-of-type(3) .rc-nodo { background: color-mix(in srgb, #0e7490 calc(var(--on) * 100%), #a9b6ca); }
+.rc-paso:nth-of-type(4) .rc-nodo { background: color-mix(in srgb, #6d28d9 calc(var(--on) * 100%), #a9b6ca); }
+.rc-paso:nth-of-type(5) .rc-nodo { background: color-mix(in srgb, #6d28d9 calc(var(--on) * 100%), #a9b6ca); }
+.rc-paso:nth-of-type(6) .rc-nodo { background: color-mix(in srgb, #0f7a43 calc(var(--on) * 100%), #a9b6ca); }
+.rc-paso:nth-of-type(7) .rc-nodo { background: color-mix(in srgb, #e0a800 calc(var(--on) * 100%), #a9b6ca); }
+@media (min-width: 768px) { .rc-nodo { transform: translateY(-50%) scale(calc(.85 + var(--on) * .15)); } }
+/* Guías: acordeón con el color de su etapa */
+.rc-guia[data-open="true"] { box-shadow: 0 0 0 2px var(--c), 0 18px 40px -26px rgb(10 47 92 / .5); }
+.rc-mas { transition: transform .4s cubic-bezier(.2,.7,.2,1), background-color .3s; }
+.rc-guia[data-open="true"] .rc-mas { transform: rotate(45deg); background: #ffd84d; color: #0a2f5c; }
+@media (prefers-reduced-motion: reduce) { .rc-paso, .rc-nodo { opacity: 1 !important; transform: none !important; } .rc-linea > span { transform: none !important; } }
