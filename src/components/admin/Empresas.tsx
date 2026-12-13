@@ -165,8 +165,11 @@ export function Empresas() {
           <p className="text-xs text-muted-foreground">Respóndele a cada persona a su contacto. Las solicitudes de datos son obligatorias por ley (172-13). Para borrar: Admin → Aplicaciones, busca por el contacto y elimina. Luego marca «Atendida».</p>
           {datos.map((d) => (
             <div key={d.id} className="flex flex-wrap items-start justify-between gap-2 rounded-xl bg-muted/50 p-3 text-sm">
-              <div className="min-w-0"><p className="font-bold">{{ ver: "Quiere saber qué datos tenemos", corregir: "Quiere corregir sus datos", borrar: "Quiere que borremos sus datos", otra: "Otra consulta sobre datos", contacto: "Mensaje de contacto", empresa: "Mensaje de una empresa", denuncia: "⚠ Reporte de oferta o empresa sospechosa", perfil: "🚩 Dicen que un perfil de empresa no lo maneja la empresa real", acceso: "🛟 Ayuda: no puede entrar a su cuenta", cuenta_equivocada: "🛟 Ayuda: se registró en la cuenta equivocada", ayuda: "🛟 Ayuda: otro problema con su cuenta" }[d.tipo] ?? d.tipo}{d.cuenta && <span className={`ml-2 rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase ${d.cuenta === "empresa" ? "bg-[#1d6ff2]/10 text-[#1557c4]" : "bg-[#0f7a43]/10 text-[#0f7a43]"}`}>{d.cuenta === "empresa" ? "Empresa" : "Candidato"}</span>}</p><p className="text-muted-foreground">{d.nombre} · {d.contacto} · {haceDesde(d.created_at)}</p>{d.vacante && <p className="mt-1 font-semibold">Vacante: {d.vacante}</p>}{d.detalle && <p className="mt-1 whitespace-pre-wrap">{d.detalle}</p>}</div>
-              <Button size="sm" onClick={() => void supabase.from("solicitudes_datos").update({ estado: "atendida" }).eq("id", d.id).then(() => { toast.success("Marcada como atendida"); void cargar(); })}>Atendida</Button>
+              <div className="min-w-0"><p className="font-bold">{{ ver: "Quiere saber qué datos tenemos", corregir: "Quiere corregir sus datos", borrar: "Quiere que borremos sus datos", otra: "Otra consulta sobre datos", contacto: "Mensaje de contacto", empresa: "Mensaje de una empresa", denuncia: "⚠ Reporte de oferta o empresa sospechosa", perfil: "🚩 Dicen que un perfil de empresa no lo maneja la empresa real", retiro: "🧾 La empresa o el reclutador pide corregir o retirar una vacante o sus datos (responder en 48 h)", retirar_permiso: "Quiere retirar su permiso", revision_humana: "Pide que una persona revise su caso", acceso: "🛟 Ayuda: no puede entrar a su cuenta", cuenta_equivocada: "🛟 Ayuda: se registró en la cuenta equivocada", ayuda: "🛟 Ayuda: otro problema con su cuenta" }[d.tipo] ?? d.tipo}{d.cuenta && <span className={`ml-2 rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase ${d.cuenta === "empresa" ? "bg-[#1d6ff2]/10 text-[#1557c4]" : "bg-[#0f7a43]/10 text-[#0f7a43]"}`}>{d.cuenta === "empresa" ? "Empresa" : "Candidato"}</span>}</p><p className="text-muted-foreground">{d.nombre} · {d.contacto} · {haceDesde(d.created_at)}</p>{d.vacante && <p className="mt-1 font-semibold">Vacante: {d.vacante}</p>}{d.detalle && <p className="mt-1 whitespace-pre-wrap">{d.detalle}</p>}</div>
+              <div className="flex flex-wrap gap-2">
+                {["ver", "borrar", "retiro", "retirar_permiso"].includes(d.tipo) && <BotonesDatos contacto={d.contacto} />}
+                <Button size="sm" onClick={() => void supabase.from("solicitudes_datos").update({ estado: "atendida" }).eq("id", d.id).then(() => { toast.success("Marcada como atendida"); void cargar(); })}>Atendida</Button>
+              </div>
             </div>
           ))}
         </div>
@@ -234,6 +237,30 @@ export function Empresas() {
           </div>
         </Tarjeta>
       ))}
+    </div>
+  );
+}
+
+/** Ver o borrar todo lo que Enlace tiene de una persona (por correo o teléfono). Ley 172-13. */
+const NOMBRES_TABLA: Record<string, string> = { aplicaciones: "aplicaciones", respaldo_aplicaciones: "copias de aplicaciones", inscripciones_jornada: "inscripciones a jornadas", alertas: "alertas de empleo", banco_elegibles: "Banco de Talento", prospectos: "contactos de empresa (correos de invitación)", consentimientos: "permisos guardados" };
+function BotonesDatos({ contacto }: { contacto: string }) {
+  const [res, setRes] = useState<string | null>(null);
+  const llamar = async (borrar: boolean) => {
+    if (borrar && !window.confirm(`¿Borrar los datos de ${contacto}? Se quitan de aplicaciones, Banco, alertas y jornadas, y no se le vuelve a escribir. No se puede deshacer.`)) return;
+    const { data, error } = await (supabase.rpc as unknown as (f: string, a: Record<string, unknown>) => Promise<{ data: { encontrado: Record<string, number>; borrado: boolean } | null; error: { message: string } | null }>)("datos_persona", { p_contacto: contacto, p_borrar: borrar });
+    if (error || !data) return void toast.error(error?.message ?? "No se pudo");
+    const partes = Object.entries(data.encontrado).map(([t, n]) => `${n} en ${NOMBRES_TABLA[t] ?? t}`);
+    const texto = partes.length ? partes.join(" · ") : "No hay datos con ese correo o teléfono.";
+    setRes((data.borrado ? "Borrado: " : "Encontrado: ") + texto);
+    if (data.borrado) toast.success("Datos borrados. Avísale a la persona y marca la solicitud como atendida.");
+  };
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <div className="flex gap-2">
+        <Button size="sm" variant="outline" onClick={() => void llamar(false)}>Ver sus datos</Button>
+        <Button size="sm" variant="destructive" onClick={() => void llamar(true)}>Borrar sus datos</Button>
+      </div>
+      {res && <p className="max-w-xs text-right text-xs text-muted-foreground">{res}</p>}
     </div>
   );
 }

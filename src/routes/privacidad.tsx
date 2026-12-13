@@ -20,7 +20,7 @@ function Privacidad() {
         { I: BadgeCheck, t: "Solo los ve la empresa a la que aplicas", d: "Las demás empresas no ven tu aplicación." },
         { I: Trash2, t: "Puedes pedir que los borremos", d: "Cuando quieras, con el formulario al final de esta página." },
       ]}
-      indice={[["que", "Qué datos guardamos"], ["para", "Para qué los usamos"], ["quien", "Quién los ve"], ["donde", "Dónde y por cuánto tiempo"], ["banco", "Banco de Talento"], ["derechos", "Tus derechos"], ["empresas", "Reglas para empresas"], ["pedir", "Ver, corregir o borrar"]]}>
+      indice={[["que", "Qué datos guardamos"], ["para", "Para qué los usamos"], ["quien", "Quién los ve"], ["donde", "Dónde y por cuánto tiempo"], ["banco", "Banco de Talento"], ["ia", "Sistemas automáticos e IA"], ["fuentes", "Vacantes de otras fuentes"], ["derechos", "Tus derechos"], ["seguridad", "Si algo sale mal"], ["empresas", "Reglas para empresas"], ["pedir", "Ver, corregir o borrar"]]}>
 
           <Bloque id="que" titulo="Qué datos guardamos">
             <p><strong>Si buscas empleo y aplicas sin cuenta:</strong> tu nombre, tu WhatsApp o correo, el mensaje que escribas, las respuestas a las preguntas de la empresa y, si tú lo eliges, tu CV en texto.</p>
@@ -48,7 +48,18 @@ function Privacidad() {
 
           <Bloque id="donde" titulo="Dónde se guardan y por cuánto tiempo">
             <p>En servidores seguros de proveedores de nube, con conexión cifrada. Cada empresa solo puede ver las aplicaciones de sus propias vacantes.</p>
-            <p>Guardamos tus datos mientras sean útiles para el proceso de selección o mientras tengas tu cuenta. Puedes pedir que los borremos en cualquier momento.</p>
+            <p>No guardamos nada «por si acaso». Estos son los plazos, y el sistema los cumple solo cada mes:</p>
+            <ul className="list-disc space-y-1 pl-5">
+              <li><strong>Aplicaciones a vacantes:</strong> 12 meses. Después borramos tu nombre, tu contacto, tu mensaje y tus respuestas. Solo queda una cuenta sin nombre para las estadísticas.</li>
+              <li><strong>Inscripciones a jornadas de empleo:</strong> 12 meses.</li>
+              <li><strong>Alertas de empleo que diste de baja:</strong> 6 meses.</li>
+              <li><strong>Copias de respaldo de aplicaciones:</strong> 90 días.</li>
+              <li><strong>Códigos de acceso enviados por correo:</strong> 30 días.</li>
+              <li><strong>Solicitudes y mensajes ya atendidos:</strong> 24 meses.</li>
+              <li><strong>Tu cuenta y tu CV:</strong> mientras tengas la cuenta. La puedes borrar tú mismo cuando quieras.</li>
+              <li><strong>Prueba de tu permiso</strong> (fecha, formulario y versión del texto que aceptaste): 5 años, para poder demostrar que nos diste permiso. Si pides que borremos tus datos, esta prueba se marca como retirada y se le quita tu contacto.</li>
+            </ul>
+            <p>Puedes pedir que borremos tus datos antes de esos plazos, en cualquier momento.</p>
           </Bloque>
 
           <Bloque id="banco" titulo="Banco de Talento">
@@ -60,9 +71,33 @@ function Privacidad() {
             <p><strong>Cómo salir:</strong> con el enlace privado que te damos al inscribirte (o en <Link to="/banco-de-talento" className="font-semibold text-primary underline">la página del Banco de Talento</Link> desde el mismo teléfono o con tu cuenta) puedes pausar o borrar tus datos al instante. También puedes pedirlo con el formulario de abajo.</p>
           </Bloque>
 
+          <Bloque id="ia" titulo="Sistemas automáticos e inteligencia artificial">
+            <p>Usamos sistemas automáticos para ordenar vacantes, sugerir vacantes que encajan contigo y, en el Banco de Talento, calcular qué perfiles encajan mejor con el puesto que pide una empresa. Algunas herramientas del sitio usan inteligencia artificial.</p>
+            <p><strong>Un sistema nunca decide por ti ni por la empresa:</strong></p>
+            <ul className="list-disc space-y-1 pl-5">
+              <li>Ninguna empresa recibe tu contacto sin tu «sí».</li>
+              <li>Una persona del equipo revisa cada lista de candidatos antes de entregarla.</li>
+              <li>La decisión de contratar la toma la empresa, no un sistema.</li>
+              <li>No usamos edad, sexo, foto, estado civil, religión ni salud para ordenar perfiles.</li>
+            </ul>
+            <p>Si crees que un sistema te clasificó mal o te dejó fuera, <strong>pide que una persona revise tu caso</strong> con el formulario de abajo («Que una persona revise mi caso»).</p>
+          </Bloque>
+
+          <Bloque id="fuentes" titulo="Vacantes de otras fuentes y contactos de empresas">
+            <p>Para que encuentres más oportunidades, republicamos vacantes que las empresas o sus reclutadores ya hicieron públicas (por ejemplo, en sus redes o en su página). Mostramos solo lo necesario para aplicar: el puesto, los requisitos y el contacto que la propia empresa publicó para recibir candidatos.</p>
+            <p>También podemos escribirle a ese contacto de trabajo para invitar a la empresa a publicar directo en Enlace Laboral. Si no quieres recibir esos mensajes, respóndenos o usa el formulario y no te volvemos a escribir.</p>
+            <p><strong>Si la vacante o el contacto son tuyos</strong> y quieres corregirlos o quitarlos, en cada vacante hay un enlace «Pide corregirla o retirarla», o usa el <Link to="/contacto" search={{ tipo: "retiro" }} className="font-semibold text-primary underline">formulario de contacto</Link>. Lo hacemos en menos de 48 horas y no te volvemos a escribir.</p>
+          </Bloque>
+
           <Bloque id="derechos" titulo="Tus derechos">
-            <p>Según la Ley 172-13 puedes: <strong>saber</strong> qué datos tenemos sobre ti, <strong>corregirlos</strong> si están mal, pedir que los <strong>borremos</strong> y <strong>retirar tu permiso</strong> cuando quieras. Respondemos lo antes posible.</p>
+            <p>Según la Ley 172-13 puedes: <strong>saber</strong> qué datos tenemos sobre ti, <strong>corregirlos</strong> si están mal, pedir que los <strong>borremos</strong>, <strong>retirar tu permiso</strong> cuando quieras y pedir que <strong>una persona revise</strong> lo que haya hecho un sistema automático. Respondemos en un máximo de 10 días laborables.</p>
+            <p>Guardamos la fecha, el formulario y la versión del texto que aceptaste cada vez que nos das permiso. Si lo retiras, dejamos de usar tus datos para eso desde ese momento.</p>
             <p>Si tienes cuenta, puedes editar tu CV, apagar «Banco de talento» o <strong>borrar tu cuenta y tus datos</strong> tú mismo (Opciones → «Borrar mi cuenta y mis datos») en <Link to="/guardadas" className="font-semibold text-primary underline">Mi búsqueda</Link>.</p>
+          </Bloque>
+
+          <Bloque id="seguridad" titulo="Si algo sale mal">
+            <p>Protegemos la información con acceso limitado: cada empresa solo ve lo suyo y solo el equipo de Enlace Laboral puede ver el resto, para dar soporte.</p>
+            <p>Si alguna vez hay un problema de seguridad que afecte tus datos, lo revisamos de inmediato, lo cerramos y <strong>te avisamos en un máximo de 72 horas</strong> desde que lo sepamos, con lo que pasó y lo que puedes hacer.</p>
           </Bloque>
 
           <Bloque id="empresas" titulo="Reglas para empresas">
@@ -98,6 +133,8 @@ function SolicitudDatos() {
           <option value="ver">Saber qué datos tienen sobre mí</option>
           <option value="corregir">Corregir mis datos</option>
           <option value="borrar">Borrar mis datos</option>
+          <option value="retirar_permiso">Retirar mi permiso (dejar de recibir mensajes o recomendaciones)</option>
+          <option value="revision_humana">Que una persona revise mi caso (algo que hizo un sistema automático)</option>
           <option value="otra">Otra consulta</option>
         </select>
       </label>

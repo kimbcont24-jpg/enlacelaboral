@@ -392,6 +392,7 @@ function Detalle() {
                 {job.fuenteUrl && (<> — <a href={job.fuenteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">ver publicación original <ExternalLink className="size-3.5" aria-hidden="true" /></a></>)}
               </p>
               <ReportarVacante id={job.id} />
+              <p className="mt-3 text-xs text-muted-foreground">¿Eres la empresa o la persona que publicó esta vacante? <Link to="/contacto" search={{ tipo: "retiro", v: job.id }} className="font-semibold text-primary underline">Pide corregirla o retirarla</Link> y quitamos tus datos en menos de 48 horas.</p>
             </section>
 
             <section className="rounded-3xl border border-border bg-surface p-5 sm:p-6" aria-labelledby="claridad-titulo">

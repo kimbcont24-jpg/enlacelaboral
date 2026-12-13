@@ -5,10 +5,10 @@ import { supabase } from "@/integrations/supabase/client";
  * la recomiende a empresas verificadas. El texto del consentimiento dice la finalidad completa:
  * si cambia, se sube la VERSION y cada ficha guarda la versión que aceptó.
  */
-export const BANCO_VERSION = "v1-2026-12";
+export const BANCO_VERSION = "v2-2026-12-13";
 
 export const BANCO_CONSENTIMIENTO =
-  "Quiero formar parte del Banco de Talento de Enlace Laboral. Autorizo a Enlace Laboral a guardar estos datos y a recomendar mi perfil a empresas verificadas que buscan personal, incluidas las empresas que usan los servicios de pago de Enlace. Las empresas ven mi perfil sin mi teléfono ni mi correo; mi contacto solo se comparte cuando yo acepte una oportunidad concreta. Puedo pausar o borrar mi inscripción cuando quiera.";
+  "Quiero formar parte del Banco de Talento de Enlace Laboral. Autorizo a Enlace Laboral a guardar estos datos y a recomendar mi perfil a empresas verificadas que buscan personal, incluidas las empresas que usan los servicios de pago de Enlace. Las empresas ven mi perfil sin mi teléfono ni mi correo; mi contacto solo se comparte cuando yo acepte una oportunidad concreta. Un sistema automático ordena los perfiles según el puesto, pero ninguna empresa recibe mi contacto sin mi sí, una persona del equipo revisa cada lista antes de entregarla y puedo pedir que una persona revise mi caso. Puedo pausar o borrar mi inscripción cuando quiera.";
 
 export const BANCO_ALERTAS = "También quiero que me avisen de vacantes que encajen con mi perfil.";
 

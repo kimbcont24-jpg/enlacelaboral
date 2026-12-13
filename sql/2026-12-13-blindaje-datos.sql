@@ -1,0 +1,6 @@
+-- Aplicado en Supabase rdsjrvryaoufnsxjnnow (migraciones blindaje_datos_13dic y blindaje_datos_13dic_ajuste).
+-- consentimientos (prueba de permiso: fecha, formulario, versión) + trigger tr_zz_consentimiento en
+-- aplicaciones, inscripciones_jornada, alertas, alianzas, banco_elegibles, empresas, contrataciones, solicitudes_datos.
+-- solicitudes_datos.tipo: + retiro, retirar_permiso, revision_humana.
+-- public.datos_persona(p_contacto, p_borrar) solo admin: ver/borrar datos de una persona.
+-- privado.conservar_datos() + cron 'conservar-datos' (día 1, 9:40 UTC): plazos de conservación.
