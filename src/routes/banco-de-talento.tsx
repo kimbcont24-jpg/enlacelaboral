@@ -97,13 +97,21 @@ const NUNCA = [
 
 function Pagina() {
   const { t, o } = Route.useSearch();
+  // El origen (?o=menu, ?o=aviso…) solo sirve para contar de dónde llega la gente: se guarda y se quita de la barra.
+  // El enlace privado (?t=) también se quita de la barra en cuanto se lee (queda guardado en este teléfono).
+  const [origen] = useState(() => o ?? "pagina");
+  const [tok] = useState(t);
+  useEffect(() => {
+    if (!o && !t) return;
+    try { window.history.replaceState(window.history.state, "", window.location.pathname + window.location.hash); } catch { /* nada */ }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [ficha, setFicha] = useState<MiFicha | null | undefined>(undefined);
   const [resumen, setResumen] = useState<ResumenBanco | null>(null);
   const { jobs, cargando } = useVacantes();
   const raiz = useRef<HTMLDivElement>(null);
 
   useEffect(() => (raiz.current ? iniciarFx(raiz.current) : undefined), []);
-  useEffect(() => { void miFicha(t).then(setFicha); void resumenBanco().then(setResumen); }, [t]);
+  useEffect(() => { void miFicha(tok).then(setFicha); void resumenBanco().then(setResumen); }, [tok]);
 
   const demanda = useMemo(() => {
     const m = new Map<string, number>();
@@ -232,7 +240,7 @@ function Pagina() {
                 <div className="rounded-[1.6rem] bg-surface p-5 sm:p-7">
                   {ficha === undefined ? <Loader2 className="mx-auto size-6 animate-spin text-primary" />
                     : ficha ? <MiInscripcion ficha={ficha} onCambio={setFicha} />
-                    : <FormBanco origen={o ?? "pagina"} />}
+                    : <FormBanco origen={origen} />}
                 </div>
               </div>
             </div>
