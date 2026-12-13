@@ -581,8 +581,25 @@ async function avisosCandidato(request: Request, url: URL): Promise<Response> {
     if (ok) enviados.push(a.id);
   }
   if (enviados.length) await fetch(`${SB_URL}/rest/v1/rpc/avisos_marcar`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: clave, p_ids: enviados }) });
+  // Avisos al equipo (Centro de Talento): pedido nuevo, alguien dijo sí, reemplazo, persona nueva en el Banco (13 dic 2026).
+  let equipo = 0;
+  if (vapid) {
+    try {
+      const re = await fetch(`${SB_URL}/rest/v1/rpc/avisos_equipo_pendientes`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: clave }) });
+      const lista = re.ok ? ((await re.json()) as { id: string; titulo: string; cuerpo: string; url: string; etiqueta: string | null; push: { endpoint: string; p256dh: string; auth: string }[] }[]) : [];
+      const listos: string[] = [];
+      for (const a of lista) {
+        for (const s of a.push ?? []) {
+          try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ titulo: a.titulo, cuerpo: a.cuerpo, url: a.url, etiqueta: a.etiqueta ?? undefined }), { TTL: 43200 }); equipo++; }
+          catch (err) { const code = (err as { statusCode?: number }).statusCode; if (code === 404 || code === 410) vencidas.push(s.endpoint); }
+        }
+        listos.push(a.id); // sin teléfonos suscritos también se marca: el Centro lo muestra igual
+      }
+      if (listos.length) await fetch(`${SB_URL}/rest/v1/rpc/avisos_equipo_marcar`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: clave, p_ids: listos }) });
+    } catch (err) { console.error("avisos equipo", err); }
+  }
   if (vencidas.length) await fetch(`${SB_URL}/rest/v1/rpc/push_vencidas`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: clave, p_endpoints: vencidas }) });
-  return json({ listos: avisos.length, enviados: enviados.length, pushes });
+  return json({ listos: avisos.length, enviados: enviados.length, pushes, equipo });
 }
 
 /**

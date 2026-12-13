@@ -14,3 +14,8 @@ alter table public.ternas add constraint ternas_cantidad_check check (cantidad b
 --  terna_solicitar exige cuenta: sin sesión → sin_cuenta; sin empresa (dueña o miembro activo) → sin_empresa (el admin puede probar).
 --  ternas.empresa_id; el pedido toma nombre, RNC y verificación de la cuenta de empresa; primer pedido gratis uno por empresa.
 --  mi_empresa_id(), tl_mi_empresa() (empresa de quien entra) y mis_ternas() (pedidos para el panel de la empresa, sin notas internas).
+
+-- Centro con carácter (13 dic 2026; migraciones centro_talento_avisos_cobros y centro_talento_aviso_texto):
+--  privado.avisos_equipo + triggers: pedido nuevo (ternas), dijo sí y reemplazo (terna_invitaciones), persona nueva (banco_elegibles).
+--  avisos_equipo_pendientes / avisos_equipo_marcar (clave 'avisos'): /api/avisos-candidato los envía por Web Push a las cuentas admin.
+--  equipo_tiene_push(). Cobros: ternas.cobro (pendiente|facturado|pagado|cortesia), cobro_monto, cobro_at, comprobante.

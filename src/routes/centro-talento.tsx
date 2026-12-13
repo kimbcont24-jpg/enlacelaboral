@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
-  AlarmClock, ArrowLeft, Bell, BellOff, Bot, Building2, CheckCircle2, Circle, ClipboardList, Clock3, ExternalLink, Eye, Flame,
+  AlarmClock, ArrowLeft, Bell, BellOff, Bot, Building2, CheckCircle2, Circle, ClipboardList, Clock3, Coins, ExternalLink, Eye, Flame,
   Gem, Loader2, MessageCircle, Moon, NotebookPen, PhoneCall, RefreshCw, Send, ShieldCheck, Sparkles, Sun, Users, X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { DetalleTerna, ESTADO_TERNA, ajuste, msjSigues, type Invitacion, type Persona, type Terna } from "@/components/admin/TalentoListo";
 import { haceDesde } from "@/components/admin/comun";
 import { supabase } from "@/integrations/supabase/client";
+import { ArmarLista, BotonAvisosCelular, CajaTalento, RendimientoAgentes } from "@/components/admin/CentroFunciones";
 import { AGENTES, FALTAN_LABEL, PREGUNTAS_COMUNES, SEGUIMIENTOS, TAREAS_EXTRA, agenteDePerfil, completitud, tipoDePerfil, agentePorId, asignarAgente, firma, planDelAgente, type Agente } from "@/lib/agentes";
 import { HORAS_PROMESA, TALENTO_LISTO_ACTIVO, nombreExtra, plazoDe, rd, enlaceLlamado, enlaceTerna, origenLlamado, vigente, waLink } from "@/lib/talento-listo";
 
@@ -128,7 +129,7 @@ function Centro() {
 
   const tareas = (ternas ?? []).flatMap((t) => {
     const ag = agentePorId(t.agente) ?? AGENTES[2]!;
-    return planDelAgente(t, invs.filter((i) => i.terna_id === t.id)).filter((p) => !p.hecho && (p.urgente || ["enviar", "recordar", "llamar", "rnc"].includes(p.id) || p.id.startsWith("d") || p.id.startsWith("x-")))
+    return planDelAgente(t, invs.filter((i) => i.terna_id === t.id)).filter((p) => !p.hecho && (p.urgente || ["enviar", "recordar", "llamar", "rnc", "cobro", "renovar"].includes(p.id) || p.id.startsWith("d") || p.id.startsWith("x-")))
       .map((p) => ({ t, ag, p }));
   }).sort((a, b) => Number(!!b.p.urgente) - Number(!!a.p.urgente)).slice(0, 12);
 
@@ -148,6 +149,7 @@ function Centro() {
           <a href="/talento-listo?vista=1" target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--c-card)] px-3 text-xs font-semibold hover:bg-[var(--c-card2)]"><Eye className="size-3.5" /> Página</a>
           <button type="button" onClick={cambiarTema} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--c-card)] px-3 text-xs font-semibold ring-1 ring-[var(--c-borde)] hover:bg-[var(--c-card2)]" aria-label={tema === "claro" ? "Cambiar a fondo oscuro" : "Cambiar a fondo blanco"}>{tema === "claro" ? <Moon className="size-3.5" /> : <Sun className="size-3.5" />} {tema === "claro" ? "Oscuro" : "Blanco"}</button>
           <button type="button" onClick={() => void alternarAlertas()} className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold ${alertas ? "bg-[#a78bfa] text-[#1e1048]" : "bg-[var(--c-card)] hover:bg-[var(--c-card2)]"}`}>{alertas ? <Bell className="size-3.5" /> : <BellOff className="size-3.5" />} Alertas</button>
+          <BotonAvisosCelular />
           <button type="button" onClick={() => void cargar()} className="grid size-9 place-items-center rounded-xl bg-[var(--c-card)] hover:bg-[var(--c-card2)]" aria-label="Recargar"><RefreshCw className="size-4" /></button>
         </div>
       </header>
@@ -265,6 +267,8 @@ function Centro() {
             <BancoVivo banco={activos} onCambio={(id, iso) => setBanco((x) => x.map((y) => (y.id === id ? { ...y, sigues_preguntado_at: iso } : y)))} />
           </aside>
         </div>
+        {ternas && <CajaTalento ternas={ternas} />}
+        {ternas && <RendimientoAgentes ternas={ternas} invs={invs} />}
         {ternas && <BancoClasificado banco={activos} ternas={ternas} />}
         {ternas && <Empresas360 ternas={ternas} invs={invs} onAbrir={setAbierta} />}
       </main>
@@ -375,6 +379,7 @@ function PanelPedido({ t, banco, invs, onGuardar, onCambio, onCerrar }: { t: Ter
             {(t.estado === "nueva" || t.estado === "armando" || plan.some((p) => p.id === "reemplazo")) && <button type="button" onClick={() => setVista("candidatos")} className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--c-inv)] px-4 text-sm font-bold text-[var(--c-inv-t)]"><Send className="size-4" /> Ir a invitar y armar la lista</button>}
           </Caja>
 
+          {(t.estado === "nueva" || t.estado === "armando") && <ArmarLista t={t} banco={banco} invs={invs} ag={ag} onCambio={onCambio} />}
           <Fuentes t={t} banco={banco} invs={invs} ag={ag} onVer={() => setVista("candidatos")} />
 
           {t.comentario || t.calificacion ? (
@@ -383,6 +388,28 @@ function PanelPedido({ t, banco, invs, onGuardar, onCambio, onCerrar }: { t: Ter
               {t.comentario && <p className="mt-1 text-sm">«{t.comentario}»</p>}
             </Caja>
           ) : null}
+
+          {t.frecuencia === "mensual" && (t.estado === "enviada" || t.estado === "cerrada") && <RenovarMensual t={t} ag={ag} onCambio={onCambio} />}
+
+          <Caja titulo="Cobro de este pedido" I={Coins}>
+            <div className="flex flex-wrap gap-1.5">
+              {([["pendiente", "Pendiente"], ["facturado", "Facturado"], ["pagado", "Pagado"], ["cortesia", "Cortesía"]] as const).map(([v, l]) => (
+                <button key={v} type="button" onClick={() => void onGuardar({ cobro: v, cobro_monto: t.cobro_monto ?? t.total_cotizado ?? null, cobro_at: v === "pagado" ? new Date().toISOString() : t.cobro_at ?? null }, `Cobro: ${l.toLowerCase()}.`)}
+                  className={`h-9 rounded-xl px-3 text-xs font-bold ${ (t.cobro ?? "pendiente") === v ? "bg-[var(--c-inv)] text-[var(--c-inv-t)]" : "bg-[var(--c-hundido)]"}`}>{l}</button>
+              ))}
+            </div>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <label className="text-xs font-bold text-[var(--c-suave)]">Monto sin ITBIS (RD$)
+                <input type="number" min={0} defaultValue={t.cobro_monto ?? t.total_cotizado ?? ""} onBlur={(e) => { const v = e.target.value ? Number(e.target.value) : null; if (v !== (t.cobro_monto ?? null)) void onGuardar({ cobro_monto: v }); }}
+                  className="mt-1 h-10 w-full rounded-xl border border-[var(--c-borde)] bg-[var(--c-card2)] px-3 text-sm font-bold text-[var(--c-texto)] outline-none focus:border-[var(--c-acento)]" />
+              </label>
+              <label className="text-xs font-bold text-[var(--c-suave)]">Comprobante fiscal (NCF)
+                <input defaultValue={t.comprobante ?? ""} maxLength={20} onBlur={(e) => { if (e.target.value !== (t.comprobante ?? "")) void onGuardar({ comprobante: e.target.value || null }); }}
+                  className="mt-1 h-10 w-full rounded-xl border border-[var(--c-borde)] bg-[var(--c-card2)] px-3 text-sm font-bold text-[var(--c-texto)] outline-none focus:border-[var(--c-acento)]" placeholder="B0100000001" />
+              </label>
+            </div>
+            <p className="mt-2 text-xs text-[var(--c-tenue)]">{t.gratis ? "Primer pedido: los primeros gratis ya están descontados en la cotización. " : ""}Cotizado en la página: {t.total_cotizado ? `RD$${t.total_cotizado.toLocaleString("es-DO")}` : "sin monto"}{t.frecuencia === "mensual" ? " al mes" : ""}.</p>
+          </Caja>
 
           {(t.extras ?? []).some((x) => TAREAS_EXTRA[x]) && (
             <Caja titulo="Extras que compró la empresa" I={Gem}>
@@ -524,6 +551,33 @@ function Empresas360({ ternas, invs, onAbrir }: { ternas: Terna[]; invs: Invitac
  * Banco clasificado: cada perfil activo queda asignado a su agente (por área), marcado como operativo o profesional
  * y medido por qué tan completo está. Se compara con lo que piden los pedidos abiertos para saber dónde faltan perfiles.
  */
+/** Plan mensual: cuando pasan 4 semanas de la entrega, el agente propone renovar el pedido con un toque. */
+function RenovarMensual({ t, ag, onCambio }: { t: Terna; ag: Agente; onCambio: () => void }) {
+  const [ocupado, setOcupado] = useState(false);
+  const dias = t.enviada_at ? Math.floor((Date.now() - new Date(t.enviada_at).getTime()) / 864e5) : 0;
+  const toca = dias >= 28 && !t.seguimientos?.["renovar"];
+  if (t.seguimientos?.["renovar"]) return <p className="rounded-2xl bg-[var(--c-hundido)] p-3 text-sm"><RefreshCw className="mr-1.5 inline size-4 text-[#16a34a]" /> Plan mensual renovado el {new Date(t.seguimientos["renovar"]).toLocaleDateString("es-DO", { day: "numeric", month: "short" })}: el pedido del nuevo mes está en el tablero.</p>;
+  const renovar = async () => {
+    setOcupado(true);
+    const { data, error } = await supabase.rpc("terna_repetir" as never, { p_token: t.token, p_cantidad: t.cantidad } as never);
+    setOcupado(false);
+    if (error || !data) return void toast.error("No se pudo renovar.");
+    await supabase.from("ternas" as never).update({ seguimientos: { ...(t.seguimientos ?? {}), renovar: new Date().toISOString() }, updated_at: new Date().toISOString() } as never).eq("id", t.id);
+    toast.success(`Pedido del nuevo mes creado. ${ag.nombre} ya lo tiene.`);
+    onCambio();
+  };
+  return (
+    <div className={`rounded-3xl border-2 p-4 ${toca ? "border-[#16a34a] bg-[var(--c-card2)]" : "border-[var(--c-borde)]"}`}>
+      <p className="flex items-center gap-2 font-extrabold"><RefreshCw className="size-5 text-[#16a34a]" /> Plan mensual · {dias} días desde la entrega</p>
+      <p className="mt-1 text-sm text-[var(--c-suave)]">{toca ? `Ya toca el pedido del nuevo mes. Escríbele a ${t.contacto_nombre.split(" ")[0]} para confirmar si sigue igual y renuévalo.` : `El pedido del próximo mes toca en ${28 - dias} días.`}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" disabled={ocupado} onClick={() => void renovar()} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#16a34a] px-4 text-sm font-bold text-white disabled:opacity-50">{ocupado ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} Renovar: {t.cantidad} candidatos</button>
+        {t.contacto_whatsapp && <a href={waLink(t.contacto_whatsapp, `Hola, ${t.contacto_nombre.split(" ")[0]}. ${ag.nombre} de Enlace Laboral por aquí. Ya toca el pedido de este mes de ${t.puesto}: ¿le preparamos otra vez ${t.cantidad} candidatos con las mismas condiciones o cambia algo?\n\n${firma(ag)}`)} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#25D366] px-4 text-sm font-bold text-white"><MessageCircle className="size-4" /> Confirmar con la empresa</a>}
+      </div>
+    </div>
+  );
+}
+
 function BancoClasificado({ banco, ternas }: { banco: Persona[]; ternas: Terna[] }) {
   const [ver, setVer] = useState<string>("");
   const filas = AGENTES.map((ag) => {

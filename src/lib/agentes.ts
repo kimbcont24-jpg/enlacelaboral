@@ -132,7 +132,7 @@ export function redactarEncaje(p: PersonaMin, t: TernaMin, inv: InvMin, razones:
 /** Paso sugerido por el agente para un pedido. */
 export type Paso = { id: string; texto: string; urgente?: boolean; hecho?: boolean };
 
-type TernaPlan = { estado: string; verificada: boolean; cantidad: number; created_at: string; enviada_at: string | null; seguimientos?: Record<string, string>; extras?: string[] | null; tipo?: string };
+type TernaPlan = { estado: string; verificada: boolean; cantidad: number; created_at: string; enviada_at: string | null; seguimientos?: Record<string, string>; extras?: string[] | null; tipo?: string; frecuencia?: string; cobro?: string; gratis?: boolean; total_cotizado?: number | null };
 /** Lo que el equipo tiene que cumplir por cada extra que compró la empresa (se marca en seguimientos con la clave x-<extra>). */
 export const TAREAS_EXTRA: Record<string, string> = {
   entrevistas: "Coordinar las entrevistas: agendar con cada persona, confirmar que va y enviar la agenda a la empresa",
@@ -179,6 +179,12 @@ export function planDelAgente(t: TernaPlan, invs: InvPlan[]): Paso[] {
       const tarea = TAREAS_EXTRA[x];
       if (tarea) pasos.push({ id: `x-${x}`, texto: tarea, hecho: !!t.seguimientos?.[`x-${x}`], urgente: x === "entrevistas" && t.estado === "enviada" && !t.seguimientos?.[`x-${x}`] });
     }
+  }
+  if ((t.estado === "enviada" || t.estado === "cerrada") && t.enviada_at) {
+    const dias = h(t.enviada_at) / 24;
+    // Cobro: lo entregado se factura (el primer pedido solo si quedó monto por pagar).
+    if ((t.cobro ?? "pendiente") === "pendiente" && (t.total_cotizado ?? 0) > 0) pasos.push({ id: "cobro", texto: "Facturar el pedido entregado (marca el cobro en «Cobro de este pedido»)", hecho: false, urgente: dias >= 3 });
+    if (t.frecuencia === "mensual" && dias >= 28 && !t.seguimientos?.["renovar"]) pasos.push({ id: "renovar", texto: "Renovar el plan mensual: confirmar con la empresa y crear el pedido del nuevo mes", hecho: false, urgente: true });
   }
   if (t.estado === "enviada") {
     const dias = h(t.enviada_at) / 24;

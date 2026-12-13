@@ -23,6 +23,7 @@ export type Terna = {
   agente?: string | null; bitacora?: { at: string; texto: string; quien?: string; publico?: boolean }[]; seguimientos?: Record<string, string>;
   calificacion?: number | null; comentario?: string | null; repite_de?: string | null;
   extras?: string[]; frecuencia?: string; total_cotizado?: number | null; empresa_id?: string | null;
+  cobro?: "pendiente" | "facturado" | "pagado" | "cortesia"; cobro_monto?: number | null; cobro_at?: string | null; comprobante?: string | null;
 };
 export type Persona = {
   id: string; created_at: string; nombre: string; correo: string | null; whatsapp: string | null; provincia: string; area: string; puesto: string;
