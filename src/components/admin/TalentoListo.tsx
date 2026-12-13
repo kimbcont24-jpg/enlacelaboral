@@ -22,6 +22,7 @@ export type Terna = {
   gratis: boolean; verificada: boolean; estado: "nueva" | "armando" | "enviada" | "cerrada" | "descartada"; enviada_at: string | null; nota_interna: string | null; reclutador: string | null;
   agente?: string | null; bitacora?: { at: string; texto: string; quien?: string; publico?: boolean }[]; seguimientos?: Record<string, string>;
   calificacion?: number | null; comentario?: string | null; repite_de?: string | null;
+  extras?: string[]; frecuencia?: string; total_cotizado?: number | null;
 };
 export type Persona = {
   id: string; created_at: string; nombre: string; correo: string | null; whatsapp: string | null; provincia: string; area: string; puesto: string;

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   AlarmClock, ArrowLeft, Bell, BellOff, Bot, Building2, CheckCircle2, Circle, ClipboardList, Clock3, ExternalLink, Eye, Flame,
-  Loader2, MessageCircle, Moon, NotebookPen, PhoneCall, RefreshCw, Send, ShieldCheck, Sparkles, Sun, Users, X,
+  Gem, Loader2, MessageCircle, Moon, NotebookPen, PhoneCall, RefreshCw, Send, ShieldCheck, Sparkles, Sun, Users, X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -9,8 +9,8 @@ import { toast } from "sonner";
 import { DetalleTerna, ESTADO_TERNA, ajuste, msjSigues, type Invitacion, type Persona, type Terna } from "@/components/admin/TalentoListo";
 import { haceDesde } from "@/components/admin/comun";
 import { supabase } from "@/integrations/supabase/client";
-import { AGENTES, PREGUNTAS_COMUNES, SEGUIMIENTOS, agentePorId, asignarAgente, firma, planDelAgente, type Agente } from "@/lib/agentes";
-import { HORAS_PROMESA, TALENTO_LISTO_ACTIVO, enlaceLlamado, enlaceTerna, origenLlamado, vigente, waLink } from "@/lib/talento-listo";
+import { AGENTES, PREGUNTAS_COMUNES, SEGUIMIENTOS, TAREAS_EXTRA, agentePorId, asignarAgente, firma, planDelAgente, type Agente } from "@/lib/agentes";
+import { HORAS_PROMESA, TALENTO_LISTO_ACTIVO, nombreExtra, plazoDe, rd, enlaceLlamado, enlaceTerna, origenLlamado, vigente, waLink } from "@/lib/talento-listo";
 
 /**
  * Centro de Talento Listo (12 dic 2026). Página aparte del admin para gestionar todo el servicio:
@@ -124,11 +124,11 @@ function Centro() {
   const invitadas = invs.filter((i) => i.invitado_at).length;
   const tasaSi = invitadas ? Math.round((invs.filter((i) => i.estado === "si").length / invitadas) * 100) : 0;
   const contratados = invs.filter((i) => i.resultado === "contratado").length;
-  const aTiempo = entregadas.filter((t) => t.enviada_at && (new Date(t.enviada_at).getTime() - new Date(t.created_at).getTime()) / 36e5 <= HORAS_PROMESA).length;
+  const aTiempo = entregadas.filter((t) => t.enviada_at && (new Date(t.enviada_at).getTime() - new Date(t.created_at).getTime()) / 36e5 <= plazoDe(t)).length;
 
   const tareas = (ternas ?? []).flatMap((t) => {
     const ag = agentePorId(t.agente) ?? AGENTES[2]!;
-    return planDelAgente(t, invs.filter((i) => i.terna_id === t.id)).filter((p) => !p.hecho && (p.urgente || ["enviar", "recordar", "llamar", "rnc"].includes(p.id) || p.id.startsWith("d")))
+    return planDelAgente(t, invs.filter((i) => i.terna_id === t.id)).filter((p) => !p.hecho && (p.urgente || ["enviar", "recordar", "llamar", "rnc"].includes(p.id) || p.id.startsWith("d") || p.id.startsWith("x-")))
       .map((p) => ({ t, ag, p }));
   }).sort((a, b) => Number(!!b.p.urgente) - Number(!!a.p.urgente)).slice(0, 12);
 
@@ -158,7 +158,7 @@ function Centro() {
           <Cifra t="Pedidos activos" v={activas.length} I={Flame} />
           <Cifra t="Candidatos en listas" v={enListas} I={Users} />
           <Cifra t="Dicen que sí" v={`${tasaSi} %`} I={CheckCircle2} nota={`${invitadas} invitados`} />
-          <Cifra t="Entregas a tiempo" v={entregadas.length ? `${Math.round((aTiempo / entregadas.length) * 100)} %` : "—"} I={AlarmClock} nota={`promesa: ${HORAS_PROMESA} h`} />
+          <Cifra t="Entregas a tiempo" v={entregadas.length ? `${Math.round((aTiempo / entregadas.length) * 100)} %` : "—"} I={AlarmClock} nota={`promesa: ${HORAS_PROMESA} h (exprés 48 h)`} />
           <Cifra t="Contrataciones" v={contratados} I={Sparkles} nota="meta enero: 3" />
           <Cifra t="Banco vivo" v={vivos} I={ShieldCheck} nota={`de ${activos.length} activos`} />
         </section>
@@ -282,7 +282,7 @@ function Tarjeta({ t, invs, onAbrir }: { t: Terna; invs: Invitacion[]; onAbrir: 
   const enLista = invs.filter((i) => i.en_terna).length;
   const si = invs.filter((i) => i.estado === "si").length;
   const horas = (Date.now() - new Date(t.created_at).getTime()) / 36e5;
-  const quedan = Math.round(HORAS_PROMESA - horas);
+  const quedan = Math.round(plazoDe(t) - horas);
   const enCurso = t.estado === "nueva" || t.estado === "armando";
   const diaSeg = t.enviada_at ? Math.floor(dias(t.enviada_at)) : 0;
   return (
@@ -304,6 +304,9 @@ function Tarjeta({ t, invs, onAbrir }: { t: Terna; invs: Invitacion[]; onAbrir: 
         {t.calificacion ? <span className="rounded-full bg-[var(--c-amar-bg)] px-2 py-0.5 font-bold text-[var(--c-amar)]">{"★".repeat(t.calificacion)}</span> : null}
         {t.repite_de && <span className="rounded-full bg-[var(--c-card2)] px-2 py-0.5 font-bold">Repite</span>}
         {!t.verificada && enCurso && <span className="rounded-full bg-[var(--c-amar-bg)] px-2 py-0.5 font-bold text-[var(--c-amar)]">RNC sin verificar</span>}
+        {t.extras?.includes("urgente") && <span className="rounded-full bg-[var(--c-urg-bg)] px-2 py-0.5 font-bold text-[var(--c-urg)]">Exprés 48 h</span>}
+        {t.frecuencia === "mensual" && <span className="rounded-full bg-[var(--c-card2)] px-2 py-0.5 font-bold text-[var(--c-ok)]">Cada mes</span>}
+        {(t.extras?.filter((x) => x !== "urgente").length ?? 0) > 0 && <span className="rounded-full bg-[var(--c-card2)] px-2 py-0.5 font-bold">+{t.extras!.filter((x) => x !== "urgente").length} extra</span>}
       </div>
     </button>
   );
@@ -343,8 +346,11 @@ function PanelPedido({ t, banco, invs, onGuardar, onCambio, onCerrar }: { t: Ter
             </select>
           </label>
           <span className="rounded-xl bg-[var(--c-hundido)] px-3 py-1.5">Pedido {haceDesde(t.created_at)}</span>
+          {t.total_cotizado ? <span className="rounded-xl bg-[var(--c-hundido)] px-3 py-1.5">Cotizado {rd(t.total_cotizado)}{t.frecuencia === "mensual" ? " al mes" : ""} + ITBIS</span> : null}
+          {t.extras?.includes("urgente") && <span className="rounded-xl bg-[#ef4444] px-3 py-1.5 font-bold text-white">Exprés · 48 h</span>}
+          {t.frecuencia === "mensual" && <span className="rounded-xl bg-[#16a34a] px-3 py-1.5 font-bold text-white">Plan mensual</span>}
           <a href={enlaceTerna(t.token)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-xl bg-[var(--c-hundido)] px-3 py-1.5 hover:bg-[var(--c-hundido)]"><ExternalLink className="size-3" /> Lo que ve la empresa</a>
-          {t.contacto_whatsapp && <a href={waLink(t.contacto_whatsapp, `Hola, ${nombre}. Le escribe ${ag.nombre}, ${ag.rol.toLowerCase()} virtual del equipo de reclutadores de Enlace Laboral. Recibimos su pedido de ${t.cantidad} candidatos para ${t.puesto}. Para afinar la búsqueda: ¿qué es lo que no puede faltar y en qué horario trabajarían? En ${HORAS_PROMESA} horas tiene su lista.\n\n${firma(ag)}`)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-xl bg-[#25D366] text-white px-3 py-1.5 font-bold"><MessageCircle className="size-3" /> Primer contacto con la empresa</a>}
+          {t.contacto_whatsapp && <a href={waLink(t.contacto_whatsapp, `Hola, ${nombre}. Le escribe ${ag.nombre}, ${ag.rol.toLowerCase()} virtual del equipo de reclutadores de Enlace Laboral. Recibimos su pedido de ${t.cantidad} candidatos para ${t.puesto}. Para afinar la búsqueda: ¿qué es lo que no puede faltar y en qué horario trabajarían? En ${plazoDe(t)} horas tiene su lista.\n\n${firma(ag)}`)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-xl bg-[#25D366] text-white px-3 py-1.5 font-bold"><MessageCircle className="size-3" /> Primer contacto con la empresa</a>}
         </div>
       </div>
 
@@ -375,6 +381,24 @@ function PanelPedido({ t, banco, invs, onGuardar, onCambio, onCerrar }: { t: Ter
               {t.comentario && <p className="mt-1 text-sm">«{t.comentario}»</p>}
             </Caja>
           ) : null}
+
+          {(t.extras ?? []).some((x) => TAREAS_EXTRA[x]) && (
+            <Caja titulo="Extras que compró la empresa" I={Gem}>
+              <ul className="space-y-2">
+                {(t.extras ?? []).filter((x) => TAREAS_EXTRA[x]).map((x) => {
+                  const hecho = t.seguimientos?.[`x-${x}`];
+                  return (
+                    <li key={x} className="flex items-start gap-3 rounded-2xl bg-[var(--c-card2)] p-3 text-sm">
+                      {hecho ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[var(--c-ok)]" /> : <Circle className="mt-0.5 size-4 shrink-0 text-[var(--c-tenue)]" />}
+                      <span className="min-w-0 flex-1"><b className="block">{nombreExtra(x)}</b><span className="text-[var(--c-suave)]">{TAREAS_EXTRA[x]}</span></span>
+                      {!hecho && <button type="button" onClick={() => void onGuardar({ seguimientos: { ...(t.seguimientos ?? {}), [`x-${x}`]: new Date().toISOString() } }, `Listo: ${nombreExtra(x).toLowerCase()}.`, true)} className="h-8 shrink-0 rounded-lg bg-[var(--c-inv)] px-2.5 text-xs font-bold text-[var(--c-inv-t)]">Marcar hecho</button>}
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-2 text-xs text-[var(--c-tenue)]">Al marcarlo, la empresa lo ve en la línea de tiempo de su pedido.</p>
+            </Caja>
+          )}
 
           {(t.estado === "enviada" || t.estado === "cerrada") && (
             <Caja titulo="Seguimiento de 15 días con la empresa" I={AlarmClock}>

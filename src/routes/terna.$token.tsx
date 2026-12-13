@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { agentePorId } from "@/lib/agentes";
-import { HORAS_PROMESA, calificarServicio, experienciaTexto, marcarResultado, pedirReemplazo, repetirPedido, verTerna, waLink, type CandidatoTerna, type VistaTerna } from "@/lib/talento-listo";
+import { calificarServicio, nombreExtra, plazoDe, rd, experienciaTexto, marcarResultado, pedirReemplazo, repetirPedido, verTerna, waLink, type CandidatoTerna, type VistaTerna } from "@/lib/talento-listo";
 
 export const Route = createFileRoute("/terna/$token")({
   head: () => ({ meta: [{ title: "Tus candidatos | Talento Listo · Enlace Laboral" }, { name: "robots", content: "noindex, nofollow" }] }),
@@ -37,7 +37,7 @@ function Terna() {
 
   const lista = v.estado === "enviada" || v.estado === "cerrada";
   const paso = lista ? 2 : v.estado === "armando" ? 1 : 0;
-  const horas = Math.max(0, HORAS_PROMESA - Math.floor((Date.now() - new Date(v.creada).getTime()) / 36e5));
+  const horas = Math.max(0, plazoDe(v) - Math.floor((Date.now() - new Date(v.creada).getTime()) / 36e5));
 
   return (
     <Marco>
@@ -46,6 +46,13 @@ function Terna() {
           <p className="text-xs font-bold uppercase tracking-widest text-[#8EC1FF]">Talento Listo · {v.empresa}</p>
           <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight md:text-4xl">{v.puesto}</h1>
           <p className="mt-2 inline-flex flex-wrap items-center gap-x-4 gap-y-1 text-white/80"><span className="inline-flex items-center gap-1.5"><MapPin className="size-4" /> {v.provincia}</span><span className="inline-flex items-center gap-1.5"><Briefcase className="size-4" /> {v.area}</span><span className="inline-flex items-center gap-1.5"><Users className="size-4" /> {v.cantidad} candidatos</span>{v.gratis && <span className="rounded-full bg-[#ffd84d] px-2.5 py-0.5 text-xs font-extrabold text-[#071A33]">Primer pedido</span>}</p>
+          {((v.extras?.length ?? 0) > 0 || v.frecuencia === "mensual") && (
+            <p className="mt-3 flex flex-wrap gap-1.5 text-xs font-bold">
+              {v.frecuencia === "mensual" && <span className="rounded-full bg-[#16a34a] px-2.5 py-1 text-white">Plan mensual</span>}
+              {v.extras?.map((x) => <span key={x} className={`rounded-full px-2.5 py-1 ${x === "urgente" ? "bg-[#ef4444] text-white" : "bg-white/15 text-white"}`}>{x === "urgente" ? "Exprés · 48 h" : nombreExtra(x)}</span>)}
+              {v.total_cotizado ? <span className="rounded-full bg-white/10 px-2.5 py-1 text-white/80">Cotizado: {rd(v.total_cotizado)} + ITBIS</span> : null}
+            </p>
+          )}
 
           <ol className="mt-8 grid grid-cols-3 gap-2">
             {ETAPAS.map((e, i) => (

@@ -3,3 +3,8 @@
 alter table public.ternas drop constraint if exists ternas_cantidad_check;
 alter table public.ternas add constraint ternas_cantidad_check check (cantidad between 1 and 30);
 -- terna_solicitar y terna_repetir: el tope pasó a least(greatest(v,3),10) profesionales y least(greatest(v,5),30) operativos.
+
+-- Pedido a la medida (migraciones talento_listo_extras_plan, talento_listo_ver_extras, talento_listo_expres_limite):
+--  ternas.extras text[] (urgente | entrevistas | destacada | radar), ternas.frecuencia ('unico' | 'mensual'), ternas.total_cotizado int.
+--  terna_solicitar guarda extras (filtra valores desconocidos y quita «urgente» si son más de 10 operativos o 5 profesionales),
+--  frecuencia y total (0 a 500,000). terna_ver devuelve extras, frecuencia y total_cotizado.

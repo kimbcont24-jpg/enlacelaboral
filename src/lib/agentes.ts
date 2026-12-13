@@ -112,7 +112,13 @@ export function redactarEncaje(p: PersonaMin, t: TernaMin, inv: InvMin, razones:
 /** Paso sugerido por el agente para un pedido. */
 export type Paso = { id: string; texto: string; urgente?: boolean; hecho?: boolean };
 
-type TernaPlan = { estado: string; verificada: boolean; cantidad: number; created_at: string; enviada_at: string | null; seguimientos?: Record<string, string> };
+type TernaPlan = { estado: string; verificada: boolean; cantidad: number; created_at: string; enviada_at: string | null; seguimientos?: Record<string, string>; extras?: string[] | null; tipo?: string };
+/** Lo que el equipo tiene que cumplir por cada extra que compró la empresa (se marca en seguimientos con la clave x-<extra>). */
+export const TAREAS_EXTRA: Record<string, string> = {
+  entrevistas: "Coordinar las entrevistas: agendar con cada persona, confirmar que va y enviar la agenda a la empresa",
+  destacada: "Destacar la vacante 15 días en Enlace y publicarla en el canal",
+  radar: "Preparar el radar salarial del puesto con datos del Observatorio y enviarlo",
+};
 type InvPlan = { id?: string; estado: string; invitado_at: string | null; respondio_at: string | null; en_terna: boolean; verificado: boolean; nota: string | null; reemplazo_at?: string | null; reemplaza_a?: string | null };
 
 export const SEGUIMIENTOS = [
@@ -132,7 +138,8 @@ export function planDelAgente(t: TernaPlan, invs: InvPlan[]): Paso[] {
   const enLista = invs.filter((i) => i.en_terna).length;
   const pasos: Paso[] = [];
   if (t.estado === "nueva" || t.estado === "armando") {
-    const quedan = 72 - h(t.created_at);
+    const plazo = t.extras?.includes("urgente") ? 48 : 72;
+    const quedan = plazo - h(t.created_at);
     pasos.push({ id: "rnc", texto: "Verificar la empresa (RNC)", hecho: t.verificada });
     pasos.push({ id: "invitar", texto: `Invitar a unas ${t.cantidad * 2} personas del banco (van ${invitados})`, hecho: invitados >= t.cantidad * 2 });
     if (sinEnviar) pasos.push({ id: "enviar", texto: `Enviar el WhatsApp a ${sinEnviar} ${sinEnviar === 1 ? "persona invitada" : "personas invitadas"}`, urgente: true });
@@ -142,10 +149,16 @@ export function planDelAgente(t: TernaPlan, invs: InvPlan[]): Paso[] {
     const sinNota = si.filter((i) => !i.nota).length;
     if (sinNota) pasos.push({ id: "nota", texto: `Escribir el «por qué encaja» de ${sinNota}` });
     pasos.push({ id: "lista", texto: `Completar la lista: ${enLista} de ${t.cantidad}`, hecho: enLista >= t.cantidad });
-    pasos.push({ id: "entregar", texto: quedan > 0 ? `Entregar a tiempo (quedan ${Math.max(0, Math.round(quedan))} h)` : "Plazo de 72 h vencido: entregar hoy", urgente: quedan < 12 });
+    pasos.push({ id: "entregar", texto: quedan > 0 ? `Entregar a tiempo (quedan ${Math.max(0, Math.round(quedan))} h)` : `Plazo de ${plazo} h vencido: entregar hoy`, urgente: quedan < 12 });
   } else if (t.estado === "enviada" || t.estado === "cerrada") {
     const pend = invs.filter((i) => i.reemplazo_at && !invs.some((x) => x.reemplaza_a && x.reemplaza_a === i.id)).length;
     if (pend) pasos.push({ id: "reemplazo", texto: `Reemplazar a ${pend} ${pend === 1 ? "persona" : "personas"} que pidió la empresa`, urgente: true });
+  }
+  if (t.estado !== "descartada") {
+    for (const x of t.extras ?? []) {
+      const tarea = TAREAS_EXTRA[x];
+      if (tarea) pasos.push({ id: `x-${x}`, texto: tarea, hecho: !!t.seguimientos?.[`x-${x}`], urgente: x === "entrevistas" && t.estado === "enviada" && !t.seguimientos?.[`x-${x}`] });
+    }
   }
   if (t.estado === "enviada") {
     const dias = h(t.enviada_at) / 24;

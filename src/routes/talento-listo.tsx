@@ -11,11 +11,12 @@ import { Header } from "@/components/site/Header";
 import { NIVELES_INFO } from "@/lib/clasificacion";
 import { areas, provincias } from "@/lib/data";
 import {
-  GRATIS_HASTA, HORAS_PROMESA, RANGO, TALENTO_LISTO_ACTIVO, enlaceTerna, horasPara, pedidoVacio, precioDe, precioPrimerPedido, rd, solicitarTerna,
-  type PedidoTerna,
+  DESCUENTO_MENSUAL, GRATIS_HASTA, HORAS_PROMESA, RANGO, TALENTO_LISTO_ACTIVO, configInicial, cotizar, enlaceTerna, pedidoVacio, precioDe, rd, solicitarTerna,
+  type Configuracion, type PedidoTerna,
 } from "@/lib/talento-listo";
 import { AGENTES } from "@/lib/agentes";
-import { CalculadoraTalento } from "@/components/site/CalculadoraTalento";
+import { CalculadoraTalento, fondoRango } from "@/components/site/CalculadoraTalento";
+import { AsiDeFacil, CostoVacante, PorSector, type Sector } from "@/components/site/TalentoListoSecciones";
 
 export const Route = createFileRoute("/talento-listo")({
   validateSearch: (s: Record<string, unknown>): { o?: string; puesto?: string; vista?: string } => ({
@@ -73,12 +74,21 @@ const PREGUNTAS = [
   { q: "¿Y si alguien no responde o ya no está disponible?", a: "Durante 15 días después de la entrega, nos avisas y lo reemplazamos sin costo. Si ninguna persona te sirve, armamos una lista nueva, una vez. Y si no tenemos el perfil, te lo decimos con honestidad." },
   { q: "¿Puedo pedirla sin decir el nombre de la empresa?", a: "Sí. Marca «confidencial» y a los candidatos les decimos solo el sector, el lugar y las condiciones. Nosotros sí necesitamos saber quiénes son para verificarlos." },
   { q: "¿Qué pasa con los datos de los candidatos?", a: "Te los compartimos solo para este proceso de selección. No se pueden usar para otra cosa ni pasar a terceros (Ley 172-13 de protección de datos)." },
+  { q: "¿Puedo pedir candidatos todos los meses?", a: `Sí. Con el plan mensual recibes el mismo pedido cada mes con ${DESCUENTO_MENSUAL} % menos en las personas. Es ideal si tu personal rota (call centers, hoteles, tiendas, zonas francas). Lo pausas o cancelas cuando quieras, sin penalidad.` },
+  { q: "¿Qué son los extras?", a: "Cosas opcionales que le sumas a tu pedido: lista exprés en 48 horas, que coordinemos las entrevistas por ti (agendamos el día y confirmamos que cada persona va), tu vacante destacada 15 días en Enlace Laboral y el radar salarial del puesto (cuánto se paga en tu provincia, con datos de nuestro Observatorio). Cada uno tiene su precio claro en la calculadora." },
   { q: "¿Cuánto cuesta?", a: `Depende de cuántas personas pidas: mueve la barra de la calculadora y ves el precio al momento. Mientras más personas, menos pagas por cada una (operativos desde ${rd(precioDe("operativa", 5))} por 5; 10 por ${rd(precioDe("operativa", 10))}; 20 por ${rd(precioDe("operativa", 20))}), más ITBIS. Tu primer pedido trae ${GRATIS_HASTA.operativa} operativos (o ${GRATIS_HASTA.profesional} profesionales) gratis. Nunca le cobramos nada a los candidatos.` },
 ];
 
 function TalentoListo() {
   const { o, puesto, vista } = Route.useSearch();
-  const [elegido, setElegido] = useState<{ tipo: PedidoTerna["tipo"]; cantidad: number } | null>(null);
+  // Un solo pedido para toda la página: lo arman los sectores, la calculadora y el formulario.
+  const [conf, setConf] = useState<Configuracion>(configInicial);
+  const [preset, setPreset] = useState<{ puesto: string; area: string; k: number } | null>(null);
+  const elegirSector = (s: Sector) => {
+    setConf({ ...conf, tipo: "operativa", cantidad: s.cantidad });
+    setPreset({ puesto: s.puesto, area: s.area, k: Date.now() });
+    document.getElementById("precios")?.scrollIntoView({ behavior: "smooth" });
+  };
   if (!TALENTO_LISTO_ACTIVO && vista !== "1") return <MuyPronto />;
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -153,6 +163,8 @@ function TalentoListo() {
       </section>
 
       <main className="px-4 sm:px-6">
+        <AsiDeFacil />
+
         {/* ── El equipo ───────────────────────────────────────────────────── */}
         <section id="equipo" className="mx-auto max-w-6xl scroll-mt-24 py-16">
           <div className="grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
@@ -238,6 +250,8 @@ function TalentoListo() {
           </div>
         </section>
 
+        <PorSector onElegir={elegirSector} />
+
         {/* ── Precios ─────────────────────────────────────────────────────── */}
         <section id="precios" className="mx-auto max-w-6xl scroll-mt-24 pb-16">
           <p className="eyebrow">Precio claro, por candidato listo</p>
@@ -245,13 +259,15 @@ function TalentoListo() {
           <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#ffd84d] px-4 py-1.5 text-sm font-extrabold text-[#071A33]"><Sparkles className="size-4" /> Tu primer pedido: {GRATIS_HASTA.operativa} candidatos operativos (o {GRATIS_HASTA.profesional} profesionales) gratis</p>
           <p className="mt-2 max-w-2xl text-muted-foreground">Mueve la barra, mira tu lista llenarse y el precio al instante. Tú decides cuántas personas necesitas, de {RANGO.operativa.min} a {RANGO.operativa.max}.</p>
           <div className="mt-8">
-            <CalculadoraTalento onPedir={(tipo, cantidad) => setElegido({ tipo, cantidad })} />
+            <CalculadoraTalento conf={conf} setConf={setConf} onPedir={() => undefined} />
           </div>
           <div className="mt-5 grid gap-3 text-sm md:grid-cols-2">
             <p className="flex items-start gap-2 rounded-2xl bg-secondary/60 p-4"><RefreshCcw className="mt-0.5 size-4 shrink-0 text-primary" /> <span><b>Reemplazos por 15 días:</b> si alguien de tu lista ya no está disponible cuando lo llamas, lo reemplazamos sin costo.</span></p>
             <p className="flex items-start gap-2 rounded-2xl bg-secondary/60 p-4"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" /> <span><b>Garantía:</b> si ninguna persona te sirve, nos dices por qué y armamos una lista nueva, una vez.</span></p>
           </div>
         </section>
+
+        <CostoVacante conf={conf} precioPedido={cotizar(conf).total} />
 
         {/* ── Compromisos ─────────────────────────────────────────────────── */}
         <section className="mx-auto max-w-6xl pb-16">
@@ -269,7 +285,7 @@ function TalentoListo() {
         {/* ── Formulario ──────────────────────────────────────────────────── */}
         <section id="pedir" className="mx-auto max-w-3xl scroll-mt-24 pb-16">
           <div className="rounded-[2rem] border border-border bg-surface p-5 shadow-sm sm:p-8">
-            <FormPedido origen={o ?? "pagina"} puestoInicial={puesto ?? ""} elegido={elegido} />
+            <FormPedido origen={o ?? "pagina"} puestoInicial={puesto ?? ""} conf={conf} setConf={setConf} preset={preset} />
           </div>
         </section>
 
@@ -296,16 +312,18 @@ const campo = "mt-1 w-full rounded-xl border border-input bg-background px-3 py-
 const rotulo = "text-sm font-semibold";
 const chip = (on: boolean) => `rounded-full border px-3 py-1.5 text-sm font-semibold transition ${on ? "border-[#1d6ff2] bg-[#1d6ff2] text-white" : "border-border hover:border-[#1d6ff2]"}`;
 
-function FormPedido({ origen, puestoInicial, elegido }: { origen: string; puestoInicial: string; elegido: { tipo: PedidoTerna["tipo"]; cantidad: number } | null }) {
+function FormPedido({ origen, puestoInicial, conf, setConf, preset }: { origen: string; puestoInicial: string; conf: Configuracion; setConf: (c: Configuracion) => void; preset: { puesto: string; area: string; k: number } | null }) {
   const [f, setF] = useState<PedidoTerna>({ ...pedidoVacio, puesto: puestoInicial });
   const [acepta, setAcepta] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [token, setToken] = useState("");
   const set = <K extends keyof PedidoTerna>(k: K, v: PedidoTerna[K]) => setF((x) => ({ ...x, [k]: v }));
-  // El paquete que tocó en «Precios» llega ya marcado en el formulario.
-  useEffect(() => { if (elegido) setF((x) => ({ ...x, tipo: elegido.tipo, cantidad: elegido.cantidad })); }, [elegido]);
-  const cambiarTipo = (t: PedidoTerna["tipo"]) => setF((x) => ({ ...x, tipo: t, cantidad: t === "profesional" ? 5 : 10 }));
-  const precio = precioDe(f.tipo, f.cantidad);
+  // El sector que tocó arriba deja el puesto y el área escritos (solo si no los ha llenado).
+  useEffect(() => { if (preset) setF((x) => ({ ...x, puesto: x.puesto.trim() ? x.puesto : preset.puesto, area: x.area || preset.area })); }, [preset]);
+  const cambiarTipo = (t: PedidoTerna["tipo"]) => setConf({ ...conf, tipo: t, cantidad: t === "profesional" ? 5 : 10 });
+  const q = cotizar(conf);
+  const r = RANGO[conf.tipo];
+  const pct = ((conf.cantidad - r.min) / (r.max - r.min)) * 100;
 
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -319,7 +337,7 @@ function FormPedido({ origen, puestoInicial, elegido }: { origen: string; puesto
     if (f.correo.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.correo.trim())) return void toast.error("Revisa el correo.");
     if (!acepta) return void toast.error("Marca la casilla de uso de datos para continuar.");
     setEnviando(true);
-    const r = await solicitarTerna(f, origen);
+    const r = await solicitarTerna({ ...f, tipo: conf.tipo, cantidad: conf.cantidad, extras: q.extras.map((e) => e.id), frecuencia: conf.frecuencia, total: q.total }, origen);
     setEnviando(false);
     if (!r.ok) return void toast.error(r.error);
     setToken(r.token);
@@ -333,7 +351,7 @@ function FormPedido({ origen, puestoInicial, elegido }: { origen: string; puesto
       <div className="text-center">
         <span className="tl-si mx-auto grid size-16 place-items-center rounded-full bg-[#dcfce7] text-[#166534]"><CheckCircle2 className="size-9" /></span>
         <h2 className="mt-4 text-2xl font-extrabold">¡Recibido! Tu reclutador ya está en eso.</h2>
-        <p className="mx-auto mt-2 max-w-md text-muted-foreground">En las próximas 24 horas te escribimos para afinar los detalles de <b className="text-foreground">{f.puesto}</b>, y en {horasPara(f.tipo, f.cantidad)} horas tienes tus {f.cantidad} candidatos listos. Sigue el avance en tu enlace privado:</p>
+        <p className="mx-auto mt-2 max-w-md text-muted-foreground">En las próximas 24 horas te escribimos para afinar los detalles de <b className="text-foreground">{f.puesto}</b>, y en {q.horas} horas tienes tus {conf.cantidad} candidatos listos. Sigue el avance en tu enlace privado:</p>
         <div className="mx-auto mt-5 flex max-w-md items-center gap-2 rounded-2xl border border-border bg-background p-2 pl-4 text-left">
           <span className="min-w-0 flex-1 truncate text-sm font-semibold">{enlace.replace("https://", "")}</span>
           <button type="button" onClick={() => { void navigator.clipboard?.writeText(enlace); toast.success("Enlace copiado."); }} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-secondary px-3 text-sm font-bold"><Copy className="size-4" /> Copiar</button>
@@ -354,19 +372,25 @@ function FormPedido({ origen, puestoInicial, elegido }: { origen: string; puesto
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <div><p className={rotulo}>Tipo de puesto</p><div className="mt-2 flex flex-wrap gap-2">
-          <button type="button" className={chip(f.tipo === "operativa")} onClick={() => cambiarTipo("operativa")}>Operativo o de servicio</button>
-          <button type="button" className={chip(f.tipo === "profesional")} onClick={() => cambiarTipo("profesional")}>Técnico o profesional</button>
+          <button type="button" className={chip(conf.tipo === "operativa")} onClick={() => cambiarTipo("operativa")}>Operativo o de servicio</button>
+          <button type="button" className={chip(conf.tipo === "profesional")} onClick={() => cambiarTipo("profesional")}>Técnico o profesional</button>
         </div></div>
         <div>
-          <p className={`${rotulo} flex items-baseline justify-between`}>¿Cuántos candidatos listos? <span className="font-display text-2xl font-extrabold text-[#1d6ff2]">{f.cantidad}</span></p>
-          <input type="range" min={RANGO[f.tipo].min} max={RANGO[f.tipo].max} value={f.cantidad} onChange={(e) => set("cantidad", Number(e.target.value))}
-            aria-label="Cantidad de candidatos" className="tl-rango mt-3 w-full" style={{ backgroundSize: "100% 100%", backgroundImage: `linear-gradient(90deg, #ffc23d 0%, #ffd84d ${`${((f.cantidad - RANGO[f.tipo].min) / (RANGO[f.tipo].max - RANGO[f.tipo].min)) * 100}%`}, rgb(127 127 127 / .15) ${`${((f.cantidad - RANGO[f.tipo].min) / (RANGO[f.tipo].max - RANGO[f.tipo].min)) * 100}%`})` }} />
-          <div className="mt-1 flex justify-between text-[11px] font-bold text-muted-foreground"><span>{RANGO[f.tipo].min}</span><span>{RANGO[f.tipo].max}</span></div>
+          <p className={`${rotulo} flex items-baseline justify-between`}>¿Cuántos candidatos listos? <span className="font-display text-2xl font-extrabold text-[#1d6ff2]">{conf.cantidad}</span></p>
+          <input type="range" min={r.min} max={r.max} value={conf.cantidad} onChange={(e) => setConf({ ...conf, cantidad: Number(e.target.value) })}
+            aria-label="Cantidad de candidatos" className="tl-rango mt-3 w-full" style={fondoRango(pct)} />
+          <div className="mt-1 flex justify-between text-[11px] font-bold text-muted-foreground"><span>{r.min}</span><span>{r.max}</span></div>
         </div>
       </div>
-      <p className="mt-3 flex flex-wrap items-center gap-x-2 rounded-2xl bg-secondary/60 px-4 py-3 text-sm">
-        <Banknote className="size-4 text-primary" /> <b>{f.cantidad} candidatos {f.tipo === "operativa" ? "operativos" : "profesionales"}: {rd(precio)}</b> <span className="text-muted-foreground">más ITBIS · si es tu primer pedido, pagas {rd(precioPrimerPedido(f.tipo, f.cantidad))} (los primeros {GRATIS_HASTA[f.tipo]} van gratis) · lista en {horasPara(f.tipo, f.cantidad)} h.</span>
-      </p>
+      <div className="mt-3 rounded-2xl bg-secondary/60 px-4 py-3 text-sm">
+        <p className="flex flex-wrap items-center gap-x-2"><Banknote className="size-4 text-primary" /> <b>Tu pedido: {rd(q.total)}{conf.frecuencia === "mensual" ? " al mes" : ""}</b> <span className="text-muted-foreground">más ITBIS · primer pedido: {rd(q.primerPedido)} · lista en {q.horas} h</span> <a href="#precios" className="ml-auto text-xs font-bold text-primary hover:underline">Cambiar</a></p>
+        {(q.extras.length > 0 || conf.frecuencia === "mensual") && (
+          <p className="mt-2 flex flex-wrap gap-1.5">
+            {conf.frecuencia === "mensual" && <span className="rounded-full bg-[#dcfce7] px-2.5 py-0.5 text-xs font-bold text-[#166534]">Cada mes · −{DESCUENTO_MENSUAL} %</span>}
+            {q.extras.map((e) => <span key={e.id} className="rounded-full bg-background px-2.5 py-0.5 text-xs font-bold">{e.nombre}</span>)}
+          </p>
+        )}
+      </div>
 
       <fieldset className="mt-6 grid gap-4 sm:grid-cols-2">
         <legend className="sr-only">El puesto</legend>
@@ -396,9 +420,9 @@ function FormPedido({ origen, puestoInicial, elegido }: { origen: string; puesto
       </label>
 
       <button type="submit" disabled={enviando} className="btn-aplicar mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-base disabled:opacity-70">
-        {enviando ? <Loader2 className="size-5 animate-spin" /> : <UserCheck className="size-5" />} Pedir {f.cantidad} candidatos listos
+        {enviando ? <Loader2 className="size-5 animate-spin" /> : <UserCheck className="size-5" />} Pedir {conf.cantidad} candidatos listos
       </button>
-      <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground"><Clock3 className="size-3.5" /> Tu reclutador te escribe en 24 horas · lista en {HORAS_PROMESA} horas · sin tarjeta</p>
+      <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground"><Clock3 className="size-3.5" /> Tu reclutador te escribe en 24 horas · lista en {q.horas} horas · sin tarjeta</p>
     </form>
   );
 }

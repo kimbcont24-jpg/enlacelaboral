@@ -77,15 +77,57 @@ export const resumenCalculo = (tipo: "operativa" | "profesional", cantidad: numb
 export const PRECIO_OPERATIVA = 2900;
 export const PRECIO_PROFESIONAL = 3500;
 
+/**
+ * Talento Listo a la medida (12 dic 2026, noche). Extras que la empresa suma en la calculadora: dejan más por pedido
+ * y son cosas que el equipo puede cumplir sin herramientas pagas.
+ *  · urgente: lista en 48 h (+30 % del precio de las personas). Solo hasta 10 operativos o 5 profesionales.
+ *  · entrevistas: el equipo agenda el día, confirma asistencia por WhatsApp y le manda la agenda a la empresa.
+ *  · destacada: su vacante destacada en Enlace 15 días (quien aplique por ahí le llega aparte, sin costo extra).
+ *  · radar: cuánto se paga ese puesto en su provincia, con datos del Observatorio de Enlace.
+ * Plan mensual: el mismo pedido cada mes con 10 % menos en las personas; se cancela cuando quiera.
+ * La base de datos guarda los extras y el monto cotizado; Kim confirma el monto antes de facturar.
+ */
+export type ExtraId = "urgente" | "entrevistas" | "destacada" | "radar";
+export type Frecuencia = "unico" | "mensual";
+export type Extra = { id: ExtraId; nombre: string; desc: string; precio: { pct: number } | { fijo: number }; etiqueta?: string };
+export const EXTRAS: Extra[] = [
+  { id: "urgente", nombre: "Exprés: lista en 48 horas", desc: "Tu reclutador le da prioridad a tu pedido. Hasta 10 operativos o 5 profesionales.", precio: { pct: 30 }, etiqueta: "Para mañana" },
+  { id: "entrevistas", nombre: "Coordinamos las entrevistas", desc: "Agendamos el día con cada persona, confirmamos que va y te mandamos la agenda lista.", precio: { fijo: 1500 }, etiqueta: "Ahorra un día" },
+  { id: "destacada", nombre: "Tu vacante destacada 15 días", desc: "Arriba en Enlace Laboral y en nuestro canal. Quien aplique por ahí te llega aparte.", precio: { fijo: 690 } },
+  { id: "radar", nombre: "Radar salarial del puesto", desc: "Cuánto se paga ese puesto en tu provincia, con datos del Observatorio de Enlace.", precio: { fijo: 500 }, etiqueta: "Paga lo justo" },
+];
+export const DESCUENTO_MENSUAL = 10;
+export const nombreExtra = (id: string) => EXTRAS.find((e) => e.id === id)?.nombre ?? id;
+/** Plazo prometido de un pedido ya hecho: 48 h si es exprés, si no 72 h (o 96 h por volumen). */
+export const plazoDe = (t: { tipo: string; cantidad: number; extras?: string[] | null }) =>
+  t.extras?.includes("urgente") ? 48 : horasPara(t.tipo === "profesional" ? "profesional" : "operativa", t.cantidad);
+export type Configuracion = { tipo: "operativa" | "profesional"; cantidad: number; extras: ExtraId[]; frecuencia: Frecuencia };
+export const configInicial: Configuracion = { tipo: "operativa", cantidad: 10, extras: [], frecuencia: "unico" };
+export const urgentePosible = (tipo: "operativa" | "profesional", n: number) => (tipo === "operativa" ? n <= 10 : n <= 5);
+const r50 = (x: number) => Math.round(x / 50) * 50;
+export const precioExtra = (e: Extra, base: number) => ("pct" in e.precio ? r50((base * e.precio.pct) / 100) : e.precio.fijo);
+/** Cotización completa: personas, descuento mensual, extras, primer pedido y entrega. */
+export const cotizar = (c: Configuracion) => {
+  const base = precioDe(c.tipo, c.cantidad);
+  const extras = EXTRAS.filter((e) => c.extras.includes(e.id) && (e.id !== "urgente" || urgentePosible(c.tipo, c.cantidad)))
+    .map((e) => ({ ...e, monto: precioExtra(e, base) }));
+  const descMensual = c.frecuencia === "mensual" ? r50((base * DESCUENTO_MENSUAL) / 100) : 0;
+  const total = base - descMensual + extras.reduce((a, e) => a + e.monto, 0);
+  const gratis = precioDe(c.tipo, GRATIS_HASTA[c.tipo]);
+  const urgente = extras.some((e) => e.id === "urgente");
+  return { base, extras, descMensual, total, primerPedido: Math.max(0, total - gratis), gratis, horas: urgente ? 48 : horasPara(c.tipo, c.cantidad), urgente };
+};
+
 export type PedidoTerna = {
   empresa: string; rnc: string; contacto: string; correo: string; whatsapp: string; puesto: string; area: string;
   provincia: string; nivel: string; salario: string; modalidad: string; horario: string; requisitos: string;
   cantidad: number; tipo: "operativa" | "profesional"; confidencial: boolean;
+  extras?: ExtraId[]; frecuencia?: Frecuencia; total?: number;
 };
 
 export const pedidoVacio: PedidoTerna = {
   empresa: "", rnc: "", contacto: "", correo: "", whatsapp: "", puesto: "", area: "", provincia: "", nivel: "",
-  salario: "", modalidad: "", horario: "", requisitos: "", cantidad: 10, tipo: "operativa", confidencial: false,
+  salario: "", modalidad: "", horario: "", requisitos: "", cantidad: 10, tipo: "operativa", confidencial: false, extras: [], frecuencia: "unico",
 };
 
 export async function solicitarTerna(p: PedidoTerna, origen: string): Promise<{ ok: true; token: string } | { ok: false; error: string }> {
@@ -113,6 +155,7 @@ export type VistaTerna = {
   gratis: boolean; estado: "nueva" | "armando" | "enviada" | "cerrada" | "descartada"; creada: string; enviada: string | null;
   invitados: number; interesados: number; verificados?: number; reclutador?: string | null; agente?: string | null;
   calificacion?: number | null; comentario?: string | null; eventos?: { at: string; texto: string; quien?: string }[]; candidatos: CandidatoTerna[];
+  extras?: string[]; frecuencia?: string; total_cotizado?: number | null;
 };
 
 export async function verTerna(token: string): Promise<VistaTerna | null> {
