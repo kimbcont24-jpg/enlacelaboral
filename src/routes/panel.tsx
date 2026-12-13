@@ -2,7 +2,7 @@ import { OpinionesEmpresa } from "@/components/panel/OpinionesEmpresa";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Consentimiento } from "@/components/site/Consentimiento";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BadgeCheck, BarChart3, Bell, BellOff, Crown, Sparkles, Search, Star, Briefcase, CalendarCheck, CalendarDays, ChevronRight, ExternalLink, Home, LogOut, Menu, MessageSquareText, Plus, Settings, UserSearch, Users, UsersRound } from "lucide-react";
+import { BarChart3, Bell, BellOff, Crown, Sparkles, Search, Star, Briefcase, CalendarCheck, CalendarDays, ChevronRight, ExternalLink, Home, LogOut, Menu, MessageSquareText, Plus, Settings, UserSearch, Users, UsersRound } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -30,7 +30,7 @@ import { JornadasEmpresa } from "@/components/panel/JornadasEmpresa";
 import { Equipo } from "@/components/panel/Equipo";
 import { EstadoReclamo } from "@/components/panel/EstadoReclamo";
 import { Buscador, type Comando } from "@/components/admin/Buscador";
-import { useIndiceAtraccion } from "@/components/panel/Cabina";
+import { MenuLateral, useMenuCompacto } from "@/components/panel/MenuLateral";
 import { leerRespuestas } from "@/lib/preguntas";
 import { leerReclamo } from "@/lib/motivar-empresas";
 import { cargarVistas, type Vistas } from "@/lib/vistas";
@@ -73,6 +73,7 @@ function Panel() {
   const [cerrando, setCerrando] = useState<Vacante | null>(null);
   const [avisos, setAvisos] = useState<NotificationPermission | "no">("no");
   const [buscar, setBuscar] = useState(false);
+  const [compacto, setCompacto] = useMenuCompacto();
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
@@ -299,10 +300,10 @@ function Panel() {
   ];
   const de = (ids: Seccion[]) => ids.map((id) => nav.find((n) => n.id === id)).filter((n): n is (typeof nav)[number] => !!n);
   const grupos = [
-    { titulo: "Reclutamiento", items: de(["inicio", "candidatos", "agenda", "vacantes"]) },
-    { titulo: "Encontrar talento", items: de(["talento", "talentolisto", "jornadas"]) },
-    { titulo: "Candidatos y marca", items: de(["mensajes", "opiniones", "informe"]) },
-    { titulo: "Tu empresa", items: de(["empresa", "equipo", "planes"]) },
+    { titulo: "Reclutamiento", color: "#4f9bff", items: de(["inicio", "candidatos", "agenda", "vacantes"]) },
+    { titulo: "Encontrar talento", color: "#a98bff", items: de(["talento", "talentolisto", "jornadas"]) },
+    { titulo: "Candidatos y marca", color: "#ffc93c", items: de(["mensajes", "opiniones", "informe"]) },
+    { titulo: "Tu empresa", color: "#5fd4b0", items: de(["empresa", "equipo", "planes"]) },
   ].filter((g) => g.items.length);
   const abierto = search.c ? candidatos.find((c) => c.id === search.c) : undefined;
 
@@ -318,46 +319,9 @@ function Panel() {
   return (
     <PanelCtx.Provider value={api}>
       <Buscador abierto={buscar} onCerrar={() => setBuscar(false)} comandos={comandos} />
-      <div className="min-h-screen bg-background text-foreground lg:pl-[17rem] print:bg-white print:pl-0">
+      <div className={`min-h-screen bg-background text-foreground transition-[padding] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] print:bg-white print:pl-0 ${compacto ? "lg:pl-[5.25rem]" : "lg:pl-[17.5rem]"}`}>
         {/* Barra lateral (computadora) */}
-        <aside className="pnl-lateral fixed inset-y-0 left-0 z-40 hidden w-[17rem] print:!hidden flex-col text-white lg:flex">
-          <div className="flex h-16 items-center px-6"><Logo invertido tamano="text-[19px]" /></div>
-
-          <TarjetaEmpresa nombre={empresa.nombre} verificada={empresa.verificada} onEmpresa={() => ir("empresa")} onIndice={() => ir("inicio")} />
-
-          <nav className="pnl-scroll mt-4 flex-1 overflow-y-auto px-3 pb-3" aria-label="Panel">
-            {grupos.map((g) => (
-              <div key={g.titulo} className="mt-3 first:mt-1">
-                <p className="px-3 pb-1.5 text-[11.5px] font-semibold text-white/40">{g.titulo}</p>
-                <ul className="space-y-0.5">
-                  {g.items.map(({ id, label, Icono, badge }) => (
-                    <li key={id}>
-                      <button type="button" onClick={() => ir(id)} aria-current={seccion === id ? "page" : undefined} className="pnl-item flex h-10 w-full items-center gap-3 rounded-xl px-3 text-[14px] font-semibold text-white/70 hover:bg-white/[0.06] hover:text-white">
-                        <Icono className="pnl-ico size-[18px] shrink-0 text-white/55" aria-hidden="true" />
-                        <span className="flex-1 truncate text-left">{label}</span>
-                        {!!badge && <span className={`min-w-5 rounded-full px-1.5 py-px text-center text-[11px] font-bold tabular-nums ${id === "agenda" ? "bg-[#ffc93c] text-[#3d2c00]" : "bg-[#2b7cff] text-white shadow-[0_0_14px_rgb(43_124_255/0.7)]"}`}>{badge}</span>}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
-
-          <div className="border-t border-white/[0.08] p-3">
-            <button type="button" onClick={() => void pedirAvisos()} className="pnl-foco flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] text-white/75 hover:bg-white/[0.06]">
-              {avisos === "granted" ? <Bell className="size-4 text-[#8ec1ff]" aria-hidden="true" /> : <BellOff className="size-4" aria-hidden="true" />}
-              <span className="flex-1">{avisos === "granted" ? "Avisos activos" : "Activar avisos"}</span>
-              <span className={`relative h-5 w-9 rounded-full transition-colors ${avisos === "granted" ? "bg-[#2b7cff]" : "bg-white/15"}`} aria-hidden="true"><span className={`absolute top-0.5 size-4 rounded-full bg-white shadow transition-all ${avisos === "granted" ? "left-[18px]" : "left-0.5"}`} /></span>
-            </button>
-            <div className="mt-1 flex items-center gap-2.5 rounded-xl px-3 py-2">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white/10 text-[12px] font-bold uppercase text-white/90">{(yo.correo || "?").slice(0, 1)}</span>
-              <span className="min-w-0 flex-1"><span className="block truncate text-[12.5px] font-semibold text-white/90">{yo.correo.split("@")[0] || "Mi cuenta"}</span><span className="block truncate text-[11px] text-white/45">{yo.dueno ? "Dueña" : "Equipo"}</span></span>
-              <Link to="/" title="Ver la página de empleos" aria-label="Ver la página de empleos" className="pnl-foco grid size-8 place-items-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white"><ExternalLink className="size-4" /></Link>
-              <button type="button" onClick={() => void salir()} title="Salir" aria-label="Salir" className="pnl-foco grid size-8 place-items-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white"><LogOut className="size-4" /></button>
-            </div>
-          </div>
-        </aside>
+        <MenuLateral compacto={compacto} onCompacto={() => setCompacto()} empresa={empresa} yo={yo} seccion={seccion} grupos={grupos} ir={ir} avisos={avisos} onAvisos={() => void pedirAvisos()} onSalir={() => void salir()} />
 
         {/* Barra superior (computadora) */}
         <header className="pnl-superior sticky top-0 z-30 hidden h-16 items-center gap-4 border-b border-border px-8 print:!hidden lg:flex">
@@ -440,33 +404,6 @@ function Panel() {
         {agendando && <Agendar c={candidatos.find((c) => c.id === agendando.id) ?? agendando} onCerrar={() => setAgendando(null)} />}
       </div>
     </PanelCtx.Provider>
-  );
-}
-
-/** Empresa e Índice de atracción, siempre a la vista en la barra lateral. */
-function TarjetaEmpresa({ nombre, verificada, onEmpresa, onIndice }: { nombre: string; verificada: boolean; onEmpresa: () => void; onIndice: () => void }) {
-  const { indice } = useIndiceAtraccion();
-  const color = indice >= 75 ? "#5fd49a" : indice >= 50 ? "#8ec5ff" : "#ffc93c";
-  const banda = indice >= 75 ? "Muy atractiva" : indice >= 50 ? "Atractiva" : "Puede mejorar";
-  return (
-    <div className="pnl-vidrio mx-3 rounded-2xl p-3">
-      <button type="button" onClick={onEmpresa} className="pnl-foco flex w-full items-center gap-3 rounded-xl text-left" title="Ver y editar mi empresa">
-        <EmpresaAvatar nombre={nombre} className="size-10 text-base" claro />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[14px] font-bold leading-tight">{nombre}</span>
-          {verificada
-            ? <span className="mt-0.5 inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#a6f0c8]"><BadgeCheck className="size-3.5" aria-hidden="true" />Verificada</span>
-            : <span className="mt-0.5 block text-[11.5px] text-[#ffe08a]">Verificación en proceso</span>}
-        </span>
-      </button>
-      <button type="button" onClick={onIndice} className="pnl-foco mt-3 flex w-full items-center gap-3 rounded-xl bg-black/15 p-2.5 text-left hover:bg-black/25" title="Índice de atracción: qué tan atractiva se ve tu empresa para los candidatos">
-        <span className="pnl-anillo grid size-10 shrink-0 place-items-center rounded-full" style={{ ["--v" as string]: indice, ["--c" as string]: color }}>
-          <span className="grid size-[32px] place-items-center rounded-full bg-[#0a2a52] font-display text-[12px] font-extrabold tabular-nums">{indice}</span>
-        </span>
-        <span className="min-w-0 flex-1"><span className="block text-[12px] font-semibold text-white/85">Índice de atracción</span><span className="block text-[11.5px] font-semibold" style={{ color }}>{banda}</span></span>
-        <ChevronRight className="size-4 text-white/40" aria-hidden="true" />
-      </button>
-    </div>
   );
 }
 

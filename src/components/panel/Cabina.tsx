@@ -123,6 +123,13 @@ export function Cabina({ onRapida }: { onRapida?: () => void }) {
   const fecha = hoy.toLocaleDateString("es-DO", { weekday: "long", day: "numeric", month: "long" });
   return (
     <section className="pnl-cabina rounded-[1.75rem] p-5 sm:p-8" aria-label="Resumen de tu reclutamiento">
+      <svg className="pointer-events-none absolute right-0 top-0 -z-[1] hidden h-[15rem] w-[26rem] md:block" viewBox="0 0 416 240" aria-hidden="true">
+        <path className="pnl-fig pnl-fig-1" d="M416 0 V150 A150 150 0 0 1 266 0 Z" fill="#ffc93c" fillOpacity=".16" />
+        <circle className="pnl-fig pnl-fig-2" cx="250" cy="150" r="44" fill="none" stroke="#a98bff" strokeOpacity=".45" strokeWidth="10" />
+        <rect className="pnl-fig pnl-fig-3" x="356" y="176" width="26" height="26" rx="7" fill="#ff6fae" fillOpacity=".55" transform="rotate(18 369 189)" />
+        <circle cx="322" cy="54" r="5" fill="#fff" fillOpacity=".55" />
+        <path d="M178 46 l10 10 m0 -10 l-10 10" stroke="#8ec1ff" strokeOpacity=".7" strokeWidth="3" strokeLinecap="round" />
+      </svg>
       <div className="flex flex-wrap items-end justify-between gap-5">
         <div className="min-w-0 max-w-2xl">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/[0.08] px-3 py-1 text-[12.5px] font-semibold text-white/80 ring-1 ring-white/10">
@@ -143,7 +150,7 @@ export function Cabina({ onRapida }: { onRapida?: () => void }) {
         </div>
       </div>
 
-      <div className="mt-7 grid gap-4 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
+      <div className="mt-7 grid items-start gap-4 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
         <div className="pnl-vidrio rounded-2xl p-4">
           <p className="text-center text-[13px] font-bold text-white/85">Índice de atracción</p>
           <Medidor valor={indice} />
