@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
 import { CalculadoraPagina, CompartirResultado, PieCalculadora, campoCalc, rotuloCalc } from "@/components/site/CalculadoraBase";
@@ -18,21 +18,38 @@ export const Route = createFileRoute("/herramientas/liquidacion")({
       m,
     };
   },
-  head: () => ({
-    meta: [
-      { title: "Calculadora de liquidación y prestaciones laborales RD 2026 | Enlace Laboral" },
-      { name: "description", content: "Calcula tu preaviso, cesantía, vacaciones y regalía pascual según el Código de Trabajo de República Dominicana. Gratis, sin registro." },
-      { property: "og:title", content: "¿Cuánto te deben de liquidación? Calculadora RD" },
-      { property: "og:description", content: "Preaviso, cesantía, vacaciones y regalía según el Código de Trabajo. Gratis." },
-    ],
-    links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/herramientas/liquidacion" }],
-  }),
+  head: () => {
+    const anio = new Date().toLocaleDateString("en-CA", { timeZone: "America/Santo_Domingo" }).slice(0, 4);
+    const title = `Calcular liquidación y prestaciones laborales RD ${anio}: calculadora gratis | Enlace Laboral`;
+    const desc = "Calculadora gratis de liquidación y prestaciones laborales en República Dominicana: preaviso, cesantía, vacaciones y regalía según el Código de Trabajo. Con ejemplo en pesos y preguntas frecuentes.";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: desc },
+        { property: "og:title", content: "¿Cuánto te deben de liquidación? Calculadora RD" },
+        { property: "og:description", content: "Preaviso, cesantía, vacaciones y regalía según el Código de Trabajo. Gratis." },
+      ],
+      links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/herramientas/liquidacion" }],
+    };
+  },
   component: Liquidacion,
 });
 
 const num = (t: string) => Number(t.replace(/[^\d.]/g, "")) || 0;
 const miles = (t: string) => { const n = num(t); return n ? n.toLocaleString("es-DO") : ""; };
 const hoyRD = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Santo_Domingo" });
+
+/** Ejemplo fijo calculado con la misma función de la calculadora, así los montos de la página nunca se desfasan de la regla. */
+const EJEMPLO = liquidar({ salarioMensual: 40000, ingreso: "2023-06-01", salida: "2026-06-01", motivo: "desahucio", vacacionesAnterior: false });
+
+const PREGUNTAS: { q: string; a: string }[] = [
+  { q: "¿Cómo se calcula la liquidación en República Dominicana?", a: "Se suma lo que corresponde según cómo terminó el trabajo: preaviso y cesantía (solo en desahucio, despido sin causa justificada o dimisión justificada), vacaciones que no disfrutaste, regalía pascual proporcional y cualquier salario pendiente. Cada día se paga dividiendo el salario mensual entre 23,83." },
+  { q: "¿Qué diferencia hay entre prestaciones laborales y liquidación?", a: "Las prestaciones laborales son el preaviso y la cesantía. La liquidación es el pago completo al terminar: prestaciones (si te corresponden) más vacaciones, regalía proporcional y salarios pendientes." },
+  { q: "Si renuncio, ¿me pagan cesantía?", a: "No. Con una renuncia no corresponden preaviso ni cesantía, pero sí cobras lo que ya ganaste: salario pendiente, vacaciones proporcionales y regalía pascual proporcional." },
+  { q: "¿Cuánto tiempo tiene la empresa para pagarme?", a: "El preaviso y la cesantía deben pagarse dentro de los 10 días siguientes a la terminación (art. 86 del Código de Trabajo). Si se retrasa, la empresa debe un día de salario por cada día de atraso." },
+  { q: "¿Dónde puedo reclamar si no me pagan?", a: "En la Representación Local de Trabajo del Ministerio de Trabajo más cercana. Lleva tu carta de terminación, tus comprobantes de pago y la fecha en que empezaste." },
+  { q: "¿Esta calculadora es asesoría legal?", a: "No. Es un estimado con las reglas del Código de Trabajo para que sepas cuánto esperar. Tu caso puede tener detalles (contrato, salario variable, acuerdos) que cambian el monto; confírmalo con el Ministerio de Trabajo o con un abogado laboral." },
+];
 
 function Liquidacion() {
   const q = Route.useSearch();
@@ -49,7 +66,7 @@ function Liquidacion() {
   const resumen = r ? `Según el Código de Trabajo, mi liquidación estimada es de ${pesos(r.total)} (${r.a.anios} año${r.a.anios === 1 ? "" : "s"} y ${r.a.meses} mes${r.a.meses === 1 ? "" : "es"} de trabajo).` : "";
 
   return (
-    <CalculadoraPagina titulo="Terminó tu trabajo. ¿Cuánto te" resaltado="deben pagar?" intro="Calcula preaviso, cesantía, vacaciones y regalía pascual con el Código de Trabajo de República Dominicana. Te toma un minuto.">
+    <CalculadoraPagina titulo="Terminó tu trabajo. ¿Cuánto te" resaltado="deben pagar?" intro="Calculadora de liquidación y prestaciones laborales de República Dominicana: preaviso, cesantía, vacaciones y regalía pascual con el Código de Trabajo. Te toma un minuto.">
       <div className="grid gap-6 lg:grid-cols-5">
         <section className="rounded-3xl border border-border bg-surface p-6 lg:col-span-2" aria-label="Tus datos">
           <fieldset>
@@ -112,6 +129,27 @@ function Liquidacion() {
           <li><strong className="text-foreground">Regalía pascual:</strong> 1/12 del salario ganado en el año. Se paga aunque renuncies.</li>
           <li><strong className="text-foreground">Día de salario:</strong> se divide el salario mensual entre 23,83, no entre 30.</li>
         </ul>
+      </section>
+      {EJEMPLO && (
+        <section className="mt-6 rounded-2xl border border-border bg-surface p-5 text-sm" aria-labelledby="ejemplo-liq">
+          <h2 id="ejemplo-liq" className="text-base font-extrabold">Ejemplo: salario de {pesos(40000)} y 3 años de trabajo</h2>
+          <p className="mt-2 text-muted-foreground">Una persona que gana {pesos(40000)} al mes, trabajó 3 años y la empresa la desahucia (la despide sin causa), recibiría aproximadamente:</p>
+          <ul className="mt-3 divide-y divide-border">
+            {EJEMPLO.lineas.filter((l) => l.monto > 0).map((l) => (
+              <li key={l.clave} className="flex items-start justify-between gap-4 py-2"><span className="min-w-0"><strong className="block">{l.nombre}</strong><span className="text-xs text-muted-foreground">{l.detalle}</span></span><span className="shrink-0 font-bold tabular-nums">{pesos(l.monto)}</span></li>
+            ))}
+            <li className="flex items-center justify-between py-2 text-base font-extrabold"><span>Total estimado</span><span className="tabular-nums">{pesos(EJEMPLO.total)}</span></li>
+          </ul>
+          <p className="mt-2 text-xs text-muted-foreground">Es solo un ejemplo. Pon tu salario y tus fechas arriba para ver tu caso.</p>
+        </section>
+      )}
+
+      <section className="mt-6 rounded-2xl border border-border bg-surface p-5 text-sm" aria-labelledby="faq-liq">
+        <h2 id="faq-liq" className="text-base font-extrabold">Preguntas frecuentes sobre la liquidación</h2>
+        <dl className="mt-3 space-y-4">
+          {PREGUNTAS.map((p) => (<div key={p.q}><dt className="font-bold">{p.q}</dt><dd className="mt-1 text-muted-foreground">{p.a}</dd></div>))}
+        </dl>
+        <p className="mt-4">Otras herramientas: <Link to="/herramientas/regalia-pascual" className="font-semibold text-primary underline">calculadora de regalía pascual</Link>, <Link to="/herramientas/salario-neto" className="font-semibold text-primary underline">salario neto</Link> y <Link to="/vacantes" className="font-semibold text-primary underline">vacantes con salario visible</Link>.</p>
       </section>
       <PieCalculadora nota="El preaviso y la cesantía no pagan ISR ni cotizan a la TSS." />
     </CalculadoraPagina>
