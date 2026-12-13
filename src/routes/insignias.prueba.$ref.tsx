@@ -274,6 +274,13 @@ function Resultado({ ref_, r, nombrePrueba, prueba }: { ref_: string; r: Entrega
             : "Para la insignia se necesita 70 % o más. No se muestra en ningún lado: practica y repítela más adelante."}
         </p>
       )}
+      {!r.nivel && prueba && infoPrueba(prueba) && (
+        <ul className="mt-3 space-y-1.5 rounded-2xl bg-white/10 p-4 text-left text-sm text-white/90">
+          <li className="text-xs font-extrabold uppercase tracking-[0.1em] text-[#f9c400]">Para la próxima, practica esto</li>
+          {infoPrueba(prueba)!.reforzar.map((c) => <li key={c}>• {c}</li>)}
+        </ul>
+      )}
+      {r.nivel && prueba && infoPrueba(prueba) && <p className="mt-2 text-lg font-extrabold">«{infoPrueba(prueba)!.sello}»</p>}
       <Link to="/insignias" search={{ insignia: ref_ }} className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#f9c400] font-extrabold text-[#06004b]">
         {r.nivel ? "Guardar en mi CV" : "Volver a insignias"} <ArrowRight className="size-5" />
       </Link>

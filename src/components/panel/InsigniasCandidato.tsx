@@ -1,6 +1,6 @@
 import { AlertTriangle, BadgeCheck, ExternalLink, Target } from "lucide-react";
 import { Medalla } from "@/components/insignias/Sello";
-import { NIVEL_TXT, verificarUrl } from "@/lib/insignias-datos";
+import { NIVEL_SENTIDO, NIVEL_TXT, estaVigente, infoPrueba, verificarUrl } from "@/lib/insignias-datos";
 import { nombrePrueba, propias, type InsigniaVerificada } from "@/lib/insignias-panel";
 
 /** Sello corto para la tarjeta y la lista: «2 insignias» o el nombre si es una sola. */
@@ -31,7 +31,11 @@ export function SeccionInsignias({ lista, delPuesto }: { lista: InsigniaVerifica
             <span className="min-w-0 flex-1 leading-snug">
               <span className="block text-sm font-extrabold">{nombrePrueba(i.prueba)}</span>
               {i.delCandidato ? (
-                <span className="block text-xs text-muted-foreground">Nivel {NIVEL_TXT[i.nivel]}{fecha(i.fecha) ? ` · ${fecha(i.fecha)}` : ""}</span>
+                <>
+                  <span className="block text-xs text-muted-foreground">«{infoPrueba(i.prueba)?.sello}» · Nivel {NIVEL_TXT[i.nivel]}: {NIVEL_SENTIDO[i.nivel].toLowerCase()}{fecha(i.fecha) ? ` · ${fecha(i.fecha)}` : ""}</span>
+                  {!estaVigente(i.fecha) && <span className="block text-xs font-semibold text-[#8a5200]">Tiene más de 12 meses: pídele que la renueve.</span>}
+                  <span className="mt-1 block text-xs text-[#2b2660]">Puedes esperar: {infoPrueba(i.prueba)?.conductas[i.nivel].join(" ")}</span>
+                </>
               ) : (
                 <span className="flex items-start gap-1 text-xs font-semibold text-[#8a5200]"><AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" /> Esta insignia está a nombre de {i.nombre ?? "otra persona"}. Confírmalo antes de tomarla en cuenta.</span>
               )}

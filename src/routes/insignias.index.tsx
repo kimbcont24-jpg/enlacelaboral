@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, BadgeCheck, CheckCircle2, Clock, Loader2, MessageCircle, RotateCcw, ShieldCheck, Smartphone, Sparkles, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, CalendarCheck, CheckCircle2, Clock, Linkedin, Loader2, MessageCircle, RotateCcw, ShieldCheck, Smartphone, Sparkles, Target, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Footer } from "@/components/site/Footer";
@@ -9,7 +9,7 @@ import { Header } from "@/components/site/Header";
 import { MarcaEnlace, Medalla } from "@/components/insignias/Sello";
 import { leerCV } from "@/lib/cv";
 import {
-  NIVEL_TXT, PERFILA, agregarPendiente, guardarInsignia, infoPrueba, leerPendientes, ordenarPorPuesto,
+  NIVEL_SENTIDO, NIVEL_TXT, PERFILA, agregarPendiente, estaVigente, linkedinUrl, serieInsignia, vigenteHasta, guardarInsignia, infoPrueba, leerPendientes, ordenarPorPuesto,
   leerVacanteOrigen, olvidarVacanteOrigen, quitarPendiente, useInsignias, verificarUrl, type InfoPrueba, type Insignia, type Nivel, type PruebaInsignia,
 } from "@/lib/insignias";
 import { consultarInsignias, insigniasActivas, pedirInsignia } from "@/lib/insignias.functions";
@@ -148,8 +148,8 @@ function PaginaInsignias() {
               {orden.map((p, i) => (
                 <div key={p.id} className="rounded-[1.6rem] bg-white/[0.07] p-5 text-center ring-1 ring-white/10 backdrop-blur" style={{ transform: `translateY(${i % 2 ? 22 : 0}px) rotate(${i % 2 ? 2 : -2}deg)` }}>
                   <Medalla prueba={p.id} nivel={i === 0 ? "destacado" : "solido"} size={78} />
-                  <p className="mt-3 text-sm font-extrabold leading-tight">{p.corto}</p>
-                  <p className="mt-1 text-[11px] font-semibold text-white/60">Verificada por Enlace</p>
+                  <p className="mt-3 text-sm font-extrabold leading-tight">{p.sello}</p>
+                  <p className="mt-1 text-[11px] font-semibold text-white/60">{p.corto} · verificada</p>
                 </div>
               ))}
             </div>
@@ -176,9 +176,13 @@ function PaginaInsignias() {
                   <div key={g.ref} className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-[0_10px_30px_-18px_rgb(6_0_75/0.35)]">
                     <Medalla prueba={g.prueba} nivel={g.nivel} size={52} />
                     <div className="min-w-0">
-                      <p className="font-extrabold leading-tight">{infoPrueba(g.prueba)?.nombre}</p>
-                      <p className="text-xs text-[#4b4680]">Nivel {NIVEL_TXT[g.nivel]}</p>
-                      <a href={verificarUrl(g.ref)} className="mt-0.5 inline-flex items-center gap-1 text-xs font-bold text-[#5B39F9] hover:underline"><BadgeCheck className="size-3.5" /> Ver verificación</a>
+                      <p className="font-extrabold leading-tight">{infoPrueba(g.prueba)?.sello}</p>
+                      <p className="text-xs text-[#4b4680]">{infoPrueba(g.prueba)?.corto} · {NIVEL_TXT[g.nivel]} · {serieInsignia(g.ref)}</p>
+                      {!estaVigente(g.fecha) && <p className="text-xs font-bold text-[#b45309]">Venció: repítela para renovarla</p>}
+                      <span className="mt-0.5 flex flex-wrap gap-x-3">
+                        <a href={verificarUrl(g.ref)} className="inline-flex items-center gap-1 text-xs font-bold text-[#5B39F9] hover:underline"><BadgeCheck className="size-3.5" /> Verificación</a>
+                        {estaVigente(g.fecha) && <a href={linkedinUrl(g)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-[#0a66c2] hover:underline"><Linkedin className="size-3.5" /> LinkedIn</a>}
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -213,15 +217,23 @@ function PaginaInsignias() {
               return (
                 <article key={p.id} className="flex flex-col rounded-[1.75rem] bg-[#f6f5fb] p-6 transition hover:-translate-y-0.5 hover:shadow-[0_24px_50px_-28px_rgb(6_0_75/0.45)] sm:p-7">
                   <div className="flex items-start gap-4">
-                    <Medalla prueba={p.id} nivel={g?.nivel} size={70} apagada={!g} />
+                    <Medalla prueba={p.id} nivel={g?.nivel} size={g ? 96 : 76} apagada={!g} />
                     <div>
-                      <h3 className="text-xl font-extrabold leading-tight">{p.nombre}</h3>
+                      <p className="text-xs font-extrabold uppercase tracking-[0.12em]" style={{ color: p.color === "#d99a00" ? "#a86f00" : p.color }}>{p.nombre}</p>
+                      <h3 className="text-[22px] font-extrabold leading-tight tracking-[-0.02em]">{p.sello}</h3>
                       <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-[#4b4680]"><Clock className="size-4" /> {p.minutos} minutos</p>
                       {g && <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#5cc28a]/15 px-2.5 py-0.5 text-xs font-extrabold text-[#1f7a4a]"><CheckCircle2 className="size-3.5" /> La tienes · {NIVEL_TXT[g.nivel]}</p>}
                     </div>
                   </div>
-                  <p className="mt-4 text-[15px] leading-relaxed">{p.queMide}</p>
-                  <p className="mt-2 text-sm text-[#4b4680]"><b className="text-[#06004b]">Sirve para:</b> {p.paraQuien}</p>
+                  <p className="mt-4 text-[17px] font-semibold italic leading-snug">«{p.lema}»</p>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[#2b2660]">{p.queMide}</p>
+                  <div className="mt-4 rounded-2xl bg-white p-4">
+                    <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.1em] text-[#5B39F9]"><Target className="size-4" /> Si la ganas en Destacado, la empresa sabe que:</p>
+                    <ul className="mt-2 space-y-1.5 text-sm">
+                      {p.conductas.destacado.map((c) => <li key={c} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#5cc28a]" />{c}</li>)}
+                    </ul>
+                  </div>
+                  <p className="mt-3 text-sm text-[#4b4680]"><b className="text-[#06004b]">Mide:</b> {p.competencia}. <b className="text-[#06004b]">Sirve para:</b> {p.paraQuien}</p>
                   <div className="mt-auto pt-6">
                     {pen ? (
                       <a href={pen.url} className="inline-flex h-12 items-center gap-2 rounded-full bg-[#06004b] px-6 text-[15px] font-bold text-white hover:bg-[#15106a]">Continuar mi prueba <ArrowRight className="size-5" /></a>
@@ -264,7 +276,9 @@ function PaginaInsignias() {
               <ul className="space-y-2 text-[15px] text-white/90">
                 {[
                   "Suma, nunca resta: si no llegas al nivel, no se muestra nada.",
-                  "Dos niveles: Sólido (70 % o más) y Destacado (85 % o más).",
+                  `Plata · Sólido (70 % o más): ${NIVEL_SENTIDO.solido.toLowerCase()}.`,
+                  `Oro · Destacado (85 % o más): ${NIVEL_SENTIDO.destacado.toLowerCase()}.`,
+                  "Vale 12 meses: las habilidades se renuevan, y tu insignia también.",
                   "Puedes repetir cada prueba hasta 2 veces cada 15 días.",
                   "La empresa ve tu nivel y lo puede verificar; nunca tus respuestas.",
                 ].map((x) => <li key={x} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#f9c400]" />{x}</li>)}
@@ -338,8 +352,10 @@ function Resultado({ r, onCerrar, onOtra }: { r: NonNullable<Resultado>; onCerra
   const nivel: Nivel | undefined = r.tipo === "ganada" ? r.insignia.nivel : undefined;
   const [origen] = useState(() => (typeof window !== "undefined" ? leerVacanteOrigen() : null));
   const compartir = r.tipo === "ganada"
-    ? `https://wa.me/?text=${encodeURIComponent(`Gané mi insignia de ${info?.nombre} (nivel ${NIVEL_TXT[r.insignia.nivel]}) verificada en Enlace Laboral: ${verificarUrl(r.insignia.ref)}`)}`
+    ? `https://wa.me/?text=${encodeURIComponent(`Gané mi insignia «${info?.sello}» (${info?.nombre}, nivel ${NIVEL_TXT[r.insignia.nivel]}), verificada en Enlace Laboral: ${verificarUrl(r.insignia.ref)}`)}`
     : "";
+  const finVigencia = r.tipo === "ganada" ? vigenteHasta(r.insignia.fecha) : null;
+  const vence = finVigencia ? finVigencia.toLocaleDateString("es-DO", { month: "long", year: "numeric" }) : null;
   return (
     <div className="fixed inset-0 z-[90] grid place-items-center bg-[#06004b]/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" onClick={onCerrar}>
       <div onClick={(e) => e.stopPropagation()} className="relative w-full max-w-md overflow-hidden rounded-[1.75rem] bg-[#06004b] p-7 text-center text-white shadow-2xl" style={FUENTE}>
@@ -351,8 +367,17 @@ function Resultado({ r, onCerrar, onOtra }: { r: NonNullable<Resultado>; onCerra
           </div>
           {r.tipo === "ganada" ? (
             <>
-              <h2 className="mt-5 text-3xl font-extrabold leading-tight">¡Ganaste tu insignia!</h2>
-              <p className="mt-2 text-white/80"><b className="text-white">{info?.nombre}</b> · nivel <b className="text-[#f9c400]">{NIVEL_TXT[r.insignia.nivel]}</b>. Ya está en tu CV, verificada por Enlace Laboral.</p>
+              <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.18em] text-white/60">¡Ganaste tu insignia!</p>
+              <h2 className="mt-1 text-3xl font-extrabold leading-tight">{info?.sello}</h2>
+              <p className="mt-1 italic text-white/85">«{info?.lema}»</p>
+              <p className="mt-3 text-sm text-white/80">{info?.nombre} · nivel <b className="text-[#f9c400]">{NIVEL_TXT[r.insignia.nivel]}</b>: {NIVEL_SENTIDO[r.insignia.nivel].toLowerCase()}. Ya está en tu CV.</p>
+              {info && (
+                <ul className="mt-4 space-y-1.5 rounded-2xl bg-white/10 p-4 text-left text-sm text-white/90">
+                  <li className="text-xs font-extrabold uppercase tracking-[0.1em] text-[#f9c400]">Lo que ahora puedes demostrar</li>
+                  {info.conductas[r.insignia.nivel].map((c) => <li key={c} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#5cc28a]" />{c}</li>)}
+                </ul>
+              )}
+              {vence && <p className="mt-2 inline-flex items-center gap-1 text-xs text-white/60"><CalendarCheck className="size-3.5" /> Vigente hasta {vence} · Serie {serieInsignia(r.insignia.ref)}</p>}
               <div className="mt-6 grid gap-2">
                 {origen ? (
                   <>
@@ -363,7 +388,10 @@ function Resultado({ r, onCerrar, onOtra }: { r: NonNullable<Resultado>; onCerra
                 ) : (
                   <Link to="/cv" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#f9c400] font-extrabold text-[#06004b] hover:bg-[#ffd21f]">Ver mi CV <ArrowRight className="size-5" /></Link>
                 )}
-                <a href={compartir} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-white/60 font-bold hover:bg-white/10"><MessageCircle className="size-5" /> Compartir por WhatsApp</a>
+                <div className="grid grid-cols-2 gap-2">
+                  <a href={linkedinUrl(r.insignia)} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#0a66c2] text-sm font-bold hover:bg-[#0b5cad]"><Linkedin className="size-5" /> A LinkedIn</a>
+                  <a href={compartir} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-white/60 text-sm font-bold hover:bg-white/10"><MessageCircle className="size-5" /> WhatsApp</a>
+                </div>
                 <button type="button" onClick={onOtra} className="h-11 text-sm font-bold text-white/80 hover:text-white">Ganar otra insignia</button>
               </div>
             </>
@@ -371,7 +399,12 @@ function Resultado({ r, onCerrar, onOtra }: { r: NonNullable<Resultado>; onCerra
             <>
               <h2 className="mt-5 text-2xl font-extrabold leading-tight">Esta vez no llegó la insignia</h2>
               <p className="mt-2 text-white/80">No pasa nada: no se muestra en ningún lado y no afecta tus aplicaciones. Ahora sabes qué esperar y puedes repetir {info ? `«${info.nombre}»` : "la prueba"} más adelante.</p>
-              <p className="mt-3 rounded-2xl bg-white/10 p-3 text-sm text-white/85">Lee cada situación hasta el final antes de responder y piensa qué haría la persona más profesional del equipo.</p>
+              <div className="mt-3 rounded-2xl bg-white/10 p-4 text-left text-sm text-white/90">
+                <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-[#f9c400]">Para la próxima, practica esto</p>
+                <ul className="mt-2 space-y-1.5">
+                  {(info?.reforzar ?? ["Lee cada situación hasta el final antes de responder."]).map((c) => <li key={c} className="flex gap-2"><Target className="mt-0.5 size-4 shrink-0 text-[#f9c400]" />{c}</li>)}
+                </ul>
+              </div>
               <div className="mt-6 grid gap-2">
                 <button type="button" onClick={onOtra} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#f9c400] font-extrabold text-[#06004b] hover:bg-[#ffd21f]">Probar otra insignia <ArrowRight className="size-5" /></button>
                 {origen
