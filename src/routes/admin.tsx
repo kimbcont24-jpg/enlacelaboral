@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { COMPROMISOS } from "@/lib/inclusion";
-import { RefreshCw, ExternalLink, Eye, ImageIcon, ImageUp, Inbox, Instagram, Share2, Star, Loader2, Pause, Pencil, Play, Save, Send, Trash2, Wand2, X, Settings, ToggleRight, Type, Palette, UserCog, History, Download, LayoutDashboard, Briefcase, SquarePen, ListChecks, FileSpreadsheet, ShieldAlert, Users, FileText, MessageSquareQuote, Building2, BadgeCheck, Sparkles, Mail, Megaphone, Rocket, Clapperboard, Newspaper, PartyPopper, Radar } from "lucide-react";
+import { RefreshCw, ExternalLink, Eye, ImageIcon, ImageUp, Inbox, Instagram, Share2, Star, Loader2, Pause, Pencil, Play, Save, Send, Trash2, Wand2, X, Settings, ToggleRight, Type, Palette, UserCog, History, Download, LayoutDashboard, Briefcase, SquarePen, ListChecks, FileSpreadsheet, ShieldAlert, Users, FileText, MessageSquareQuote, Building2, BadgeCheck, Sparkles, Mail, Megaphone, Rocket, Clapperboard, Newspaper, PartyPopper, Radar, Vote } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -25,6 +25,7 @@ import { AvisosReclutadores } from "@/components/admin/AvisosReclutadores";
 import { Destacadas } from "@/components/admin/Destacadas";
 import { Contrataciones, contarContratacionesNuevas } from "@/components/admin/Contrataciones";
 import { Insignias } from "@/components/admin/Insignias";
+import { Encuestas, contarNombresPendientes } from "@/components/admin/Encuestas";
 import { BancoTalento } from "@/components/admin/BancoTalento";
 import { TalentoListo } from "@/components/admin/TalentoListo";
 import { FlyerVacante } from "@/components/admin/FlyerVacante";
@@ -75,6 +76,7 @@ function Admin() {
   const [opinionesPend, setOpinionesPend] = useState(0);
   const [marcaNueva, setMarcaNueva] = useState(0);
   const [contratNuevas, setContratNuevas] = useState(0);
+  const [encuestasPend, setEncuestasPend] = useState(0);
   const [avisosRec, setAvisosRec] = useState(0);
   const [ternasAviso, setTernasAviso] = useState(0);
   const [, setAplicacionesTot] = useState(0);
@@ -104,6 +106,7 @@ function Admin() {
     let ct = 0;
     try { ct = await contarContratacionesNuevas(); } catch { /* sin registro */ }
     setContratNuevas(ct);
+    void contarNombresPendientes().then(setEncuestasPend);
     try { const { data: ar } = await supabase.rpc("avisos_pendientes" as never); setAvisosRec(Number(ar ?? 0)); } catch { /* sin avisos */ }
     // Talento Listo: pedidos de ternas nuevos + personas que dijeron «sí» y esperan entrar a su terna.
     let tn = 0; let ts = 0;
@@ -138,7 +141,7 @@ function Admin() {
     return () => clearInterval(t);
   }, [estado, contar]);
 
-  const totalAvisos = pendientes + reportesNuevos + porAprobar + pedidosEmp + opinionesPend + marcaNueva + contratNuevas + ternasAviso;
+  const totalAvisos = pendientes + reportesNuevos + porAprobar + pedidosEmp + opinionesPend + marcaNueva + contratNuevas + ternasAviso + encuestasPend;
   useEffect(() => {
     document.title = `${totalAvisos ? `(${totalAvisos}) ` : ""}Administración | Enlace Laboral`;
   }, [totalAvisos]);
@@ -223,12 +226,13 @@ function Admin() {
       ],
     },
     {
-      id: "candidatos", label: "Candidatos", icono: Users, aviso: opinionesPend + contratNuevas + ternasAviso,
+      id: "candidatos", label: "Candidatos", icono: Users, aviso: opinionesPend + contratNuevas + ternasAviso + encuestasPend,
       items: [
         { id: "talento", label: "Talento Listo", desc: "Ternas para empresas: invitar, recibir el sí y enviar", icono: Sparkles, aviso: ternasAviso, pistas: "talento listo terna ternas candidatos listos empresas pedido invitar whatsapp si sigues buscando banco vivo" },
         { id: "banco", label: "Banco de Talento", desc: "Inscritos, meta de 1,000 y perfiles para empresas", icono: Users, pistas: "banco elegibles talento inscritos meta perfiles recomendar empresas premium candidatos" },
         { id: "aplicaciones", label: "Aplicaciones", desc: "Quién aplicó y el reenvío a empresas", icono: Send, pistas: "candidatos postulaciones reenvio" },
         { id: "contrataciones", label: "Contrataciones", desc: "Quién consiguió empleo por Enlace", icono: PartyPopper, aviso: contratNuevas, pistas: "contratados consiguio empleo trabajo exito historias testimonios colocaciones resultados impacto" },
+        { id: "encuestas", label: "Encuestas", desc: "Pregunta de la semana: resultados y nombres por revisar", icono: Vote, aviso: encuestasPend, pistas: "encuestas pregunta semana votacion sondeo empresa sueño soñada entrevista opinion candidatos resultados" },
         { id: "insignias", label: "Insignias", desc: "Pruebas, resultados y preguntas a ajustar", icono: BadgeCheck, pistas: "pruebas habilidades competencias resultados banco preguntas perfila verificadas nivel" },
         { id: "pedidos", label: "Pedidos de CV", desc: "Servicios que pidieron los candidatos", icono: FileText, pistas: "impulso cobros" },
         { id: "opiniones", label: "Opiniones", desc: "Reseñas de empresas por moderar", icono: MessageSquareQuote, aviso: opinionesPend, pistas: "reseñas moderar" },
@@ -267,6 +271,7 @@ function Admin() {
     ["Opiniones por moderar", opinionesPend, "opiniones"],
     ["Empresas que mejoraron su marca", marcaNueva, "marcaemp"],
     ["Personas que consiguieron empleo", contratNuevas, "contrataciones"],
+    ["Encuestas: nombres de empresa por revisar", encuestasPend, "encuestas"],
     ["Talento Listo: ternas y respuestas por atender", ternasAviso, "talento"],
     ["Reclutadores por avisar en LinkedIn", avisosRec, "avisosrec"],
   ] as [string, number, Tab][]).filter(([, n]) => n > 0).map(([texto, n, ir]) => ({ texto, n, ir }));
@@ -312,6 +317,7 @@ function Admin() {
             {tab === "vacantes" && <MisVacantes onEditar={(v) => { setEditar(v); setTab("publicar"); window.scrollTo({ top: 0, behavior: "smooth" }); }} />}
             {tab === "aplicaciones" && <Aplicaciones />}
             {tab === "contrataciones" && <Contrataciones onVisto={() => setContratNuevas(0)} />}
+            {tab === "encuestas" && <Encuestas onCambio={() => void contarNombresPendientes().then(setEncuestasPend)} />}
             {tab === "insignias" && <Insignias />}
             {tab === "banco" && <BancoTalento />}
             {tab === "talento" && <TalentoListo onCambio={() => void contar()} />}
