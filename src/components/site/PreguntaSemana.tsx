@@ -88,8 +88,8 @@ function TarjetaPregunta({ e, n, total, onCambio, pie, compacta }: { e: Encuesta
   const compartir = `https://wa.me/?text=${encodeURIComponent(`${e.pregunta} Responde en 10 segundos y mira qué dicen los demás: https://enlacelaboralrd.com/encuestas`)}`;
 
   return (
-    <article className={`relative overflow-hidden bg-white ring-1 ring-[#d6e4fa] ${compacta ? "rounded-2xl p-4" : "rounded-[1.75rem] p-6 shadow-[0_24px_50px_-30px_rgba(10,47,92,.55)] sm:p-8"}`}>
-      <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-[#ffe14d]/35 blur-2xl" />
+    <article className={`relative bg-white ring-1 ring-[#d6e4fa] ${compacta ? "rounded-2xl p-4" : "rounded-[1.75rem] p-6 shadow-[0_24px_50px_-30px_rgba(10,47,92,.55)] sm:p-8"}`}>
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"><span className="absolute -right-10 -top-10 size-40 rounded-full bg-[#ffe14d]/35 blur-2xl" /></span>
       <div className="relative flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffe14d] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#0a2f5c]"><Vote className="size-3.5" aria-hidden="true" /> Pregunta de la semana</span>
         <span className="text-xs font-semibold text-muted-foreground">{compacta ? "Mientras esperas · anónima" : `${n} de ${total} · anónima · 10 segundos`}</span>
