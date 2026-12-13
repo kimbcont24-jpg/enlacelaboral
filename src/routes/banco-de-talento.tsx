@@ -10,7 +10,7 @@ import { Header } from "@/components/site/Header";
 import { miFicha, misOportunidades, responderOportunidad, resumenBanco, salirBanco, type MiFicha, type Oportunidad, type ResumenBanco } from "@/lib/banco";
 import { iniciarFx } from "@/lib/fx-pagina";
 import { useVacantes } from "@/lib/vacantes";
-import { TALENTO_LISTO_ACTIVO, seguirBuscando, vigente } from "@/lib/talento-listo";
+import { TALENTO_LISTO_ACTIVO, misOportunidadesTL, seguirBuscando, vigente, type MiOportunidadTL } from "@/lib/talento-listo";
 
 type Css = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -443,6 +443,8 @@ function MiInscripcion({ ficha, onCambio }: { ficha: MiFicha; onCambio: (f: MiFi
         </ul>
       )}
 
+      <OportunidadesTL token={ficha.token} />
+
       <VacantesParaTi ficha={ficha} />
 
       <div className="flex flex-wrap gap-2 border-t border-border pt-4">
@@ -452,6 +454,34 @@ function MiInscripcion({ ficha, onCambio }: { ficha: MiFicha; onCambio: (f: MiFi
         <button type="button" disabled={!!ocupado} onClick={() => void accion("borrar")} className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-muted-foreground hover:text-destructive">{ocupado === "borrar" ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />} Borrar mis datos</button>
         <a href="/insignias" className="inline-flex h-10 items-center gap-1 rounded-xl px-3 text-sm font-semibold text-[#1557c4]">Destaca con una insignia <ArrowRight className="size-4" /></a>
       </div>
+    </div>
+  );
+}
+
+/** Oportunidades de Talento Listo: las que el equipo de reclutadores le presentó a esta persona. Responde con un toque. */
+function OportunidadesTL({ token }: { token: string }) {
+  const [ops, setOps] = useState<MiOportunidadTL[]>([]);
+  useEffect(() => { void misOportunidadesTL(token).then(setOps); }, [token]);
+  if (!ops.length) return null;
+  const abiertas = ops.filter((o) => o.estado === "pendiente" && (o.terna_estado === "nueva" || o.terna_estado === "armando"));
+  const resto = ops.filter((o) => !abiertas.includes(o));
+  return (
+    <div className="space-y-3">
+      {abiertas.map((o) => (
+        <a key={o.token} href={`/oportunidad/${o.token}`} className="lift block overflow-hidden rounded-2xl border-2 border-[#7c5cff]">
+          <p className="flex items-center gap-2 bg-[#7c5cff] px-4 py-2 text-sm font-bold text-white"><Sparkles className="size-4" /> El equipo de reclutadores te presentó una oportunidad</p>
+          <div className="p-4">
+            <p className="text-lg font-extrabold leading-tight">{o.puesto}</p>
+            <p className="text-sm text-muted-foreground">{o.empresa ?? "Empresa confidencial"} · {o.provincia}{o.salario ? ` · ${o.salario}` : ""}</p>
+            <p className="mt-2 text-sm font-bold text-[#5b21b6]">Toca para ver y responder «me interesa» →</p>
+          </div>
+        </a>
+      ))}
+      {resto.length > 0 && (
+        <ul className="space-y-1 text-sm">
+          {resto.slice(0, 5).map((o) => <li key={o.token} className="flex justify-between gap-2"><span className="truncate">{o.puesto} · {o.empresa ?? "Confidencial"}</span><span className={o.estado === "si" ? "font-semibold text-success" : "text-muted-foreground"}>{o.estado === "si" ? "Dijiste que sí" : o.estado === "no" ? "No te interesó" : "Cerró"}</span></li>)}
+        </ul>
+      )}
     </div>
   );
 }

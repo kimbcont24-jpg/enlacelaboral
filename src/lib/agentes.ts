@@ -113,7 +113,7 @@ export function redactarEncaje(p: PersonaMin, t: TernaMin, inv: InvMin, razones:
 export type Paso = { id: string; texto: string; urgente?: boolean; hecho?: boolean };
 
 type TernaPlan = { estado: string; verificada: boolean; cantidad: number; created_at: string; enviada_at: string | null; seguimientos?: Record<string, string> };
-type InvPlan = { estado: string; invitado_at: string | null; respondio_at: string | null; en_terna: boolean; verificado: boolean; nota: string | null };
+type InvPlan = { id?: string; estado: string; invitado_at: string | null; respondio_at: string | null; en_terna: boolean; verificado: boolean; nota: string | null; reemplazo_at?: string | null; reemplaza_a?: string | null };
 
 export const SEGUIMIENTOS = [
   { id: "d1", dia: 1, t: "Día 1: ¿pudo escribirles?" },
@@ -143,7 +143,11 @@ export function planDelAgente(t: TernaPlan, invs: InvPlan[]): Paso[] {
     if (sinNota) pasos.push({ id: "nota", texto: `Escribir el «por qué encaja» de ${sinNota}` });
     pasos.push({ id: "lista", texto: `Completar la lista: ${enLista} de ${t.cantidad}`, hecho: enLista >= t.cantidad });
     pasos.push({ id: "entregar", texto: quedan > 0 ? `Entregar a tiempo (quedan ${Math.max(0, Math.round(quedan))} h)` : "Plazo de 72 h vencido: entregar hoy", urgente: quedan < 12 });
-  } else if (t.estado === "enviada") {
+  } else if (t.estado === "enviada" || t.estado === "cerrada") {
+    const pend = invs.filter((i) => i.reemplazo_at && !invs.some((x) => x.reemplaza_a && x.reemplaza_a === i.id)).length;
+    if (pend) pasos.push({ id: "reemplazo", texto: `Reemplazar a ${pend} ${pend === 1 ? "persona" : "personas"} que pidió la empresa`, urgente: true });
+  }
+  if (t.estado === "enviada") {
     const dias = h(t.enviada_at) / 24;
     for (const s of SEGUIMIENTOS) {
       if (dias >= s.dia - 0.5 || t.seguimientos?.[s.id]) pasos.push({ id: s.id, texto: s.t, hecho: !!t.seguimientos?.[s.id], urgente: !t.seguimientos?.[s.id] && dias >= s.dia });

@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BadgeCheck, Banknote, Briefcase, Check, CheckCircle2, Clock3, GraduationCap, Linkedin, Loader2, Mail, MapPin, MessageCircle, PhoneCall, Search, Sparkles, UserCheck, Users } from "lucide-react";
+import { BadgeCheck, Banknote, Briefcase, Check, CheckCircle2, Clock3, GraduationCap, Linkedin, Loader2, Mail, MapPin, MessageCircle, PhoneCall, RefreshCcw, Search, Sparkles, Star, UserCheck, Users } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { agentePorId } from "@/lib/agentes";
-import { HORAS_PROMESA, experienciaTexto, marcarResultado, verTerna, waLink, type CandidatoTerna, type VistaTerna } from "@/lib/talento-listo";
+import { HORAS_PROMESA, calificarServicio, experienciaTexto, marcarResultado, pedirReemplazo, repetirPedido, verTerna, waLink, type CandidatoTerna, type VistaTerna } from "@/lib/talento-listo";
 
 export const Route = createFileRoute("/terna/$token")({
   head: () => ({ meta: [{ title: "Tus candidatos | Talento Listo · Enlace Laboral" }, { name: "robots", content: "noindex, nofollow" }] }),
@@ -58,6 +59,7 @@ function Terna() {
       </header>
 
       <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+        <Equipo v={v} />
         {!lista && v.estado !== "descartada" && (
           <div className="rounded-3xl border border-border bg-surface p-6 text-center">
             <Clock3 className="mx-auto size-9 text-primary" />
@@ -88,21 +90,28 @@ function Terna() {
                 <p className="mt-1 text-sm text-muted-foreground">{v.candidatos.length === 1 ? "Confirmó que le interesa tu oportunidad. Escríbele hoy" : "Todas confirmaron que les interesa tu oportunidad. Escríbeles hoy"}: la rapidez marca la diferencia.</p>
               </div>
             </div>
-            <div className="mt-6 space-y-4">{v.candidatos.map((c, i) => <Ficha key={c.id} c={c} i={i} token={token} puesto={v.puesto} empresa={v.empresa} />)}</div>
-            <div className="mt-8 rounded-3xl bg-secondary/60 p-5 text-sm">
-              <p className="font-extrabold">Cuéntanos cómo te fue</p>
-              <p className="mt-1 text-muted-foreground">Marca en cada ficha si la entrevistaste o la contrataste. <b className="text-foreground">Reemplazos por 15 días:</b> si alguien ya no está disponible cuando lo llamas, escríbele a tu reclutador y lo reemplazamos sin costo. Si nadie te sirvió, armamos una lista nueva, una vez.</p>
-            </div>
+            <div className="mt-6 space-y-4">{v.candidatos.map((c, i) => <Ficha key={c.id} c={c} i={i} token={token} puesto={v.puesto} empresa={v.empresa} reemplazos={!!v.enviada && Date.now() - new Date(v.enviada).getTime() < 15 * 864e5} />)}</div>
+            <Resultados v={v} />
+            <Calificar token={token} v={v} />
+            <OtraVez token={token} v={v} />
             <p className="mt-6 flex items-start gap-2 text-xs text-muted-foreground"><BadgeCheck className="mt-0.5 size-4 shrink-0" /> Estos datos se comparten con permiso de cada persona y solo para este proceso de selección (Ley 172-13). No los compartas con terceros.</p>
           </>
         )}
+        <Linea v={v} />
       </main>
     </Marco>
   );
 }
 
-function Ficha({ c, i, token, puesto, empresa }: { c: CandidatoTerna; i: number; token: string; puesto: string; empresa: string }) {
+function Ficha({ c, i, token, puesto, empresa, reemplazos }: { c: CandidatoTerna; i: number; token: string; puesto: string; empresa: string; reemplazos: boolean }) {
   const [res, setRes] = useState(c.resultado);
+  const [reemp, setReemp] = useState(c.reemplazo ?? null);
+  const [motivo, setMotivo] = useState<string | null>(null);
+  const reemplazar = async () => {
+    const r = await pedirReemplazo(token, c.id, motivo ?? "");
+    if (r === "ok" || r === "ya_pedido") { setReemp(new Date().toISOString()); setMotivo(null); return void toast.success("Listo. Tu reclutador ya está buscando a otra persona."); }
+    toast.error(r === "vencido" ? "Los reemplazos sin costo eran por 15 días. Escríbenos y lo vemos." : "No se pudo pedir. Intenta otra vez.");
+  };
   const marcar = async (r: NonNullable<CandidatoTerna["resultado"]>) => {
     const ok = await marcarResultado(token, c.id, r);
     if (!ok) return void toast.error("No se pudo guardar. Intenta otra vez.");
@@ -122,6 +131,8 @@ function Ficha({ c, i, token, puesto, empresa }: { c: CandidatoTerna; i: number;
             <span className="inline-flex items-center gap-1 rounded-full bg-[#dcfce7] px-2 py-0.5 text-[11px] font-extrabold text-[#166534]"><Check className="size-3" /> Le interesa</span>
             {c.verificado && <span className="inline-flex items-center gap-1 rounded-full bg-[#dbeafe] px-2 py-0.5 text-[11px] font-extrabold text-[#1e40af]"><PhoneCall className="size-3" /> Confirmado por reclutador</span>}
             {res === "contratado" && <span className="rounded-full bg-[#ffd84d] px-2 py-0.5 text-[11px] font-extrabold text-[#071A33]">Contratada</span>}
+            {c.nuevo && <span className="rounded-full bg-[#ede9fe] px-2 py-0.5 text-[11px] font-extrabold text-[#5b21b6]">Nueva · reemplazo</span>}
+            {reemp && <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-extrabold text-muted-foreground">Reemplazo en camino</span>}
           </div>
           <p className="text-sm text-muted-foreground">{c.puesto} · {c.area}{c.nivel ? ` · ${c.nivel}` : ""}</p>
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -150,7 +161,123 @@ function Ficha({ c, i, token, puesto, empresa }: { c: CandidatoTerna; i: number;
           ))}
         </span>
       </div>
+      {reemplazos && !reemp && res !== "contratado" && (
+        <div className="border-t border-border px-5 py-3 text-sm">
+          {motivo === null ? (
+            <button type="button" onClick={() => setMotivo("")} className="inline-flex items-center gap-1.5 font-semibold text-muted-foreground hover:text-primary"><RefreshCcw className="size-4" /> ¿No responde o ya no está disponible? Pide un reemplazo sin costo</button>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              <input className="h-10 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 text-sm outline-none focus:border-primary" value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Motivo (ej.: no contesta, ya consiguió trabajo, no llegó a la entrevista)" maxLength={300} autoFocus />
+              <button type="button" onClick={() => void reemplazar()} className="btn-aplicar h-10 rounded-xl px-4 text-sm">Pedir reemplazo</button>
+              <button type="button" onClick={() => setMotivo(null)} className="h-10 rounded-xl px-3 text-sm font-semibold text-muted-foreground">Cancelar</button>
+            </div>
+          )}
+        </div>
+      )}
     </article>
+  );
+}
+
+/** El equipo que lleva el pedido: la persona y el agente virtual de su sector. */
+function Equipo({ v }: { v: VistaTerna }) {
+  const ag = agentePorId(v.agente);
+  if (!ag && !v.reclutador) return null;
+  return (
+    <section className="mb-6 flex flex-wrap items-center gap-4 rounded-3xl border border-border bg-surface p-5">
+      {ag && <span className="relative grid size-14 shrink-0 place-items-center rounded-full text-xl font-extrabold text-white" style={{ background: `radial-gradient(circle at 30% 25%, ${ag.acento}, ${ag.de} 45%, ${ag.a})`, boxShadow: `0 0 26px -8px ${ag.de}` }}>{ag.nombre[0]}</span>}
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Tu equipo en este pedido</p>
+        <p className="mt-0.5 text-lg font-extrabold leading-tight">{v.reclutador ? `${v.reclutador}, tu reclutador` : "Equipo de reclutadores de Enlace"}{ag ? <span className="font-semibold text-muted-foreground"> · con {ag.nombre}</span> : null}</p>
+        {ag && <p className="text-sm text-muted-foreground">{ag.nombre} es el {ag.rol.toLowerCase()} virtual de Enlace para {ag.sector.toLowerCase()}: ordena el banco, prepara los mensajes y te avisa de cada avance. Las decisiones las toma tu reclutador.</p>}
+      </div>
+    </section>
+  );
+}
+
+/** Línea de tiempo: todo lo que pasó con el pedido, en orden. Da tranquilidad (sabes qué pasa sin preguntar). */
+function Linea({ v }: { v: VistaTerna }) {
+  const eventos = [{ at: v.creada, texto: "Recibimos tu pedido.", quien: "Sistema" }, ...(v.eventos ?? [])];
+  if (v.enviada && !eventos.some((e) => /entreg/i.test(e.texto))) eventos.push({ at: v.enviada, texto: `Te entregamos tu lista de ${v.candidatos.length} candidatos.`, quien: "Sistema" });
+  eventos.sort((a, b) => a.at.localeCompare(b.at));
+  return (
+    <section className="mt-10">
+      <h2 className="text-lg font-extrabold">Lo que ha pasado con tu pedido</h2>
+      <ol className="relative mt-4 space-y-4 border-l-2 border-border pl-6">
+        {eventos.map((e, i) => (
+          <li key={`${e.at}-${i}`} className="relative">
+            <span className={`absolute -left-[31px] top-1 size-3.5 rounded-full ring-4 ring-background ${i === eventos.length - 1 ? "bg-[#1d6ff2]" : "bg-muted-foreground/40"}`} />
+            <p className="text-sm">{e.texto}</p>
+            <p className="text-xs text-muted-foreground">{new Date(e.at).toLocaleString("es-DO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}{e.quien && e.quien !== "Sistema" && e.quien !== "Empresa" ? ` · ${e.quien}` : ""}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** Resultado del pedido en números: entrevistas y contrataciones que la empresa va marcando. */
+function Resultados({ v }: { v: VistaTerna }) {
+  const ent = v.candidatos.filter((c) => c.resultado === "entrevista" || c.resultado === "contratado").length;
+  const con = v.candidatos.filter((c) => c.resultado === "contratado").length;
+  const dia = v.enviada ? Math.min(15, Math.floor((Date.now() - new Date(v.enviada).getTime()) / 864e5)) : 0;
+  return (
+    <section className="mt-8 grid gap-3 sm:grid-cols-3">
+      <div className="rounded-3xl bg-secondary/60 p-4"><p className="text-xs font-semibold text-muted-foreground">Entrevistadas</p><p className="text-3xl font-extrabold">{ent}</p></div>
+      <div className="rounded-3xl bg-secondary/60 p-4"><p className="text-xs font-semibold text-muted-foreground">Contratadas</p><p className="text-3xl font-extrabold text-success">{con}</p></div>
+      <div className="rounded-3xl bg-secondary/60 p-4"><p className="text-xs font-semibold text-muted-foreground">Reemplazos sin costo</p><p className="text-sm font-bold">{dia < 15 ? `Día ${dia} de 15: puedes pedirlos en cada ficha` : "Terminó el período de 15 días"}</p></div>
+    </section>
+  );
+}
+
+function Calificar({ token, v }: { token: string; v: VistaTerna }) {
+  const [e, setE] = useState(v.calificacion ?? 0);
+  const [c, setC] = useState(v.comentario ?? "");
+  const [listo, setListo] = useState(!!v.calificacion);
+  const enviar = async () => {
+    if (!e) return void toast.error("Toca las estrellas para calificar.");
+    const ok = await calificarServicio(token, e, c);
+    if (!ok) return void toast.error("No se pudo guardar.");
+    setListo(true); toast.success("¡Gracias! Tu opinión nos ayuda a mejorar.");
+  };
+  return (
+    <section className="mt-6 rounded-3xl border border-border bg-surface p-5">
+      <p className="font-extrabold">¿Cómo te pareció el servicio?</p>
+      <div className="mt-2 flex gap-1" role="radiogroup" aria-label="Calificación">
+        {[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={e === n} onClick={() => { setE(n); setListo(false); }} aria-label={`${n} de 5`}><Star className={`size-8 ${n <= e ? "fill-[#ffd84d] text-[#e0b100]" : "text-muted-foreground/40"}`} /></button>)}
+      </div>
+      {!listo && e > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <input className="h-10 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 text-sm outline-none focus:border-primary" value={c} onChange={(x) => setC(x.target.value)} placeholder="¿Qué nos faltó o qué te gustó? (opcional)" maxLength={600} />
+          <button type="button" onClick={() => void enviar()} className="btn-aplicar h-10 rounded-xl px-4 text-sm">Enviar</button>
+        </div>
+      )}
+      {listo && <p className="mt-2 text-sm text-muted-foreground">Gracias por tu opinión.</p>}
+    </section>
+  );
+}
+
+/** Repetir el pedido con un toque: mismo puesto, mismo equipo, que ya conoce la empresa. */
+function OtraVez({ token, v }: { token: string; v: VistaTerna }) {
+  const navigate = useNavigate();
+  const [ocupado, setOcupado] = useState(0);
+  const opciones = v.tipo === "profesional" ? [3, 5] : [5, 10, 20];
+  const pedir = async (n: number) => {
+    setOcupado(n);
+    const nuevo = await repetirPedido(token, n);
+    setOcupado(0);
+    if (!nuevo) return void toast.error("No se pudo. Intenta en unos minutos.");
+    toast.success("¡Pedido hecho! Tu equipo ya está en eso.");
+    void navigate({ to: "/terna/$token", params: { token: nuevo } });
+  };
+  return (
+    <section className="mt-6 rounded-3xl bg-[#071A33] p-5 text-white">
+      <p className="text-xs font-bold uppercase tracking-widest text-[#ffd84d]">¿Necesitas más personas?</p>
+      <p className="mt-1 text-lg font-extrabold">Pide otra lista para {v.puesto} con un toque</p>
+      <p className="mt-1 text-sm text-white/75">Mismo equipo, que ya conoce tu empresa. Lista en 72 horas.</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {opciones.map((n) => <button key={n} type="button" disabled={!!ocupado} onClick={() => void pedir(n)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-extrabold text-[#071A33] disabled:opacity-60">{ocupado === n ? <Loader2 className="size-4 animate-spin" /> : <Users className="size-4" />} {n} candidatos más</button>)}
+      </div>
+    </section>
   );
 }
 

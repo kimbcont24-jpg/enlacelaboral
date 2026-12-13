@@ -63,12 +63,15 @@ export type CandidatoTerna = {
   resultado: "entrevista" | "contratado" | "no_encaja" | null; respondio: string | null;
   /** El equipo de reclutadores habló con la persona y confirmó disponibilidad e interés. */
   verificado?: boolean; expectativa?: string | null; disponible_desde?: string | null;
+  /** La empresa pidió reemplazarla (fecha) · llegó como reemplazo de otra persona. */
+  reemplazo?: string | null; nuevo?: boolean;
 };
 
 export type VistaTerna = {
   empresa: string; puesto: string; area: string; provincia: string; cantidad: number; tipo: "operativa" | "profesional";
   gratis: boolean; estado: "nueva" | "armando" | "enviada" | "cerrada" | "descartada"; creada: string; enviada: string | null;
-  invitados: number; interesados: number; verificados?: number; reclutador?: string | null; agente?: string | null; candidatos: CandidatoTerna[];
+  invitados: number; interesados: number; verificados?: number; reclutador?: string | null; agente?: string | null;
+  calificacion?: number | null; comentario?: string | null; eventos?: { at: string; texto: string; quien?: string }[]; candidatos: CandidatoTerna[];
 };
 
 export async function verTerna(token: string): Promise<VistaTerna | null> {
@@ -113,3 +116,27 @@ export const rd = (n: number) => `RD$${n.toLocaleString("es-DO")}`;
 export const diasDesde = (iso: string | null | undefined) => (iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 864e5) : 999);
 /** Vigente = confirmó en los últimos 30 días. Es lo que se vende: un banco vivo, no un banco lleno. */
 export const vigente = (iso: string | null | undefined) => diasDesde(iso) <= 30;
+
+/** La empresa pide reemplazar a alguien de su lista (dentro de los 15 días). */
+export async function pedirReemplazo(token: string, inv: string, motivo: string): Promise<string> {
+  const { data, error } = await supabase.rpc("terna_reemplazo" as never, { p_token: token, p_inv: inv, p_motivo: motivo } as never);
+  return error ? "error" : String(data);
+}
+export async function calificarServicio(token: string, estrellas: number, comentario: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc("terna_calificar" as never, { p_token: token, p_estrellas: estrellas, p_comentario: comentario } as never);
+  return !error && !!data;
+}
+/** Repite el pedido con un toque (mismo puesto, mismo equipo). Devuelve el enlace privado nuevo. */
+export async function repetirPedido(token: string, cantidad: number): Promise<string | null> {
+  const { data, error } = await supabase.rpc("terna_repetir" as never, { p_token: token, p_cantidad: cantidad } as never);
+  return error ? null : String(data);
+}
+export type MiOportunidadTL = { token: string; estado: string; creada: string; puesto: string; provincia: string; empresa: string | null; salario: string | null; terna_estado: string };
+/** Oportunidades de Talento Listo de la persona, para verlas desde su Banco de Talento. */
+export async function misOportunidadesTL(tokenBanco: string): Promise<MiOportunidadTL[]> {
+  const { data, error } = await supabase.rpc("banco_mis_ternas" as never, { p_token: tokenBanco } as never);
+  return error ? [] : ((data ?? []) as unknown as MiOportunidadTL[]);
+}
+/** Enlace de «llamado» para un pedido: quien se inscribe por él queda marcado con su origen y se cuenta en el Centro. */
+export const origenLlamado = (ternaId: string) => `ll-${ternaId.slice(0, 6)}`;
+export const enlaceLlamado = (ternaId: string) => `${SITIO}/banco-de-talento?o=${origenLlamado(ternaId)}`;

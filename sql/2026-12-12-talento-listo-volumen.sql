@@ -70,3 +70,10 @@ alter table public.ternas add column if not exists agente text;            -- am
 alter table public.ternas add column if not exists bitacora jsonb not null default '[]'::jsonb;   -- [{at, quien, texto}]
 alter table public.ternas add column if not exists seguimientos jsonb not null default '{}'::jsonb; -- {d1, d3, d7, d15: fecha}
 -- terna_ver ahora también devuelve 'agente' (misma definición de arriba + 'agente', t.agente).
+
+-- Conexión empresa ↔ Centro ↔ candidato (12 dic 2026, noche). Migración talento_listo_conectado (aplicada):
+--  · terna_invitaciones: reemplazo_at, reemplazo_motivo, reemplaza_a · ternas: calificacion, comentario, repite_de
+--  · terna_evento (admin) y terna_evento_interno: línea de tiempo en ternas.bitacora con {at, texto, publico, quien}
+--  · terna_reemplazo, terna_calificar, terna_repetir (empresa, por token) · banco_mis_ternas (candidato, por token)
+--  · oportunidad_responder deja un evento público («una persona más dijo me interesa», sin nombre)
+--  · terna_ver devuelve eventos públicos, calificación, comentario, y por candidato reemplazo / nuevo.

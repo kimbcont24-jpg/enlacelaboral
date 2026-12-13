@@ -6,11 +6,11 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { DetalleTerna, ESTADO_TERNA, msjSigues, type Invitacion, type Persona, type Terna } from "@/components/admin/TalentoListo";
+import { DetalleTerna, ESTADO_TERNA, ajuste, msjSigues, type Invitacion, type Persona, type Terna } from "@/components/admin/TalentoListo";
 import { haceDesde } from "@/components/admin/comun";
 import { supabase } from "@/integrations/supabase/client";
 import { AGENTES, PREGUNTAS_COMUNES, SEGUIMIENTOS, agentePorId, asignarAgente, firma, planDelAgente, type Agente } from "@/lib/agentes";
-import { HORAS_PROMESA, TALENTO_LISTO_ACTIVO, enlaceTerna, vigente, waLink } from "@/lib/talento-listo";
+import { HORAS_PROMESA, TALENTO_LISTO_ACTIVO, enlaceLlamado, enlaceTerna, origenLlamado, vigente, waLink } from "@/lib/talento-listo";
 
 /**
  * Centro de Talento Listo (12 dic 2026). Página aparte del admin para gestionar todo el servicio:
@@ -43,7 +43,7 @@ function Centro() {
   const [tema, setTema] = useState<Tema>("claro");
   useEffect(() => setTema(leerTema()), []);
   const cambiarTema = () => setTema((x) => { const n: Tema = x === "claro" ? "oscuro" : "claro"; try { localStorage.setItem("centro-tema", n); } catch { /* nada */ } return n; });
-  const previo = useRef<{ nuevas: number; si: number } | null>(null);
+  const previo = useRef<{ nuevas: number; si: number; reemp: number } | null>(null);
 
   useEffect(() => {
     void (async () => {
@@ -58,7 +58,7 @@ function Centro() {
   const cargar = useCallback(async () => {
     const [t, b, i] = await Promise.all([
       supabase.from("ternas" as never).select("*").order("created_at", { ascending: false }).limit(500),
-      supabase.from("banco_elegibles" as never).select("id,created_at,nombre,correo,whatsapp,provincia,area,puesto,nivel,experiencia,estudios,habilidades,disponibilidad,modalidad,movilidad,resumen,estado,ultimo_si,token,sigues_preguntado_at").limit(5000),
+      supabase.from("banco_elegibles" as never).select("id,created_at,nombre,correo,whatsapp,provincia,area,puesto,nivel,experiencia,estudios,habilidades,disponibilidad,modalidad,movilidad,resumen,estado,ultimo_si,token,sigues_preguntado_at,origen").limit(5000),
       supabase.from("terna_invitaciones" as never).select("*").order("created_at").limit(10000),
     ]);
     if (t.error) { toast.error("No se pudo cargar el centro."); setTernas([]); return; }
@@ -68,7 +68,7 @@ function Centro() {
     if (sinAgente.length) {
       await Promise.all(sinAgente.map((x) => {
         const ag = asignarAgente(x.area, x.tipo);
-        const bit = [...(x.bitacora ?? []), { at: new Date().toISOString(), quien: ag.nombre, texto: `${ag.nombre} tomó el pedido (sector: ${ag.sector}).` }];
+        const bit = [...(x.bitacora ?? []), { at: new Date().toISOString(), quien: ag.nombre, publico: true, texto: `${ag.nombre}, ${ag.rol.toLowerCase()} virtual de ${ag.sector.toLowerCase()}, tomó tu pedido y empezó a revisar el Banco de Talento.` }];
         return supabase.from("ternas" as never).update({ agente: ag.id, bitacora: bit } as never).eq("id", x.id);
       }));
       lista = lista.map((x) => (x.agente ? x : { ...x, agente: asignarAgente(x.area, x.tipo).id }));
@@ -78,12 +78,14 @@ function Centro() {
     const iv = (i.data ?? []) as unknown as Invitacion[];
     setInvs(iv);
     // Alertas: pedidos nuevos y personas que dijeron sí desde la última revisión.
-    const ahora = { nuevas: lista.filter((x) => x.estado === "nueva").length, si: iv.filter((x) => x.estado === "si" && !x.en_terna).length };
+    const reemp = iv.filter((x) => x.reemplazo_at && !iv.some((y) => y.reemplaza_a === x.id)).length;
+    const ahora = { nuevas: lista.filter((x) => x.estado === "nueva").length, si: iv.filter((x) => x.estado === "si" && !x.en_terna).length, reemp };
     const ant = previo.current; previo.current = ahora;
     if (ant) {
       const m: string[] = [];
       if (ahora.nuevas > ant.nuevas) m.push(`${ahora.nuevas - ant.nuevas} pedido(s) nuevo(s)`);
       if (ahora.si > ant.si) m.push(`${ahora.si - ant.si} candidato(s) dijeron que sí`);
+      if (ahora.reemp > ant.reemp) m.push(`${ahora.reemp - ant.reemp} empresa(s) pidieron reemplazo`);
       if (m.length) {
         toast.info(`Talento Listo: ${m.join(" · ")}`);
         try { if (localStorage.getItem("centro-alertas") === "1" && Notification.permission === "granted") new Notification("Talento Listo", { body: m.join("\n"), icon: "/favicon.ico", tag: "centro-talento" }); } catch { /* sin permiso */ }
@@ -101,9 +103,9 @@ function Centro() {
     setAlertas(true); toast.success("Te avisaremos de pedidos nuevos y de cada «sí».");
   };
 
-  const guardarTerna = async (t: Terna, cambios: Partial<Terna>, nota?: string) => {
+  const guardarTerna = async (t: Terna, cambios: Partial<Terna>, nota?: string, publico = false) => {
     const ag = agentePorId(cambios.agente ?? t.agente);
-    const bitacora = nota ? [...(t.bitacora ?? []), { at: new Date().toISOString(), quien: ag?.nombre ?? "Equipo", texto: nota }] : t.bitacora;
+    const bitacora = nota ? [...(t.bitacora ?? []), { at: new Date().toISOString(), quien: ag?.nombre ?? "Equipo", texto: nota, publico }] : t.bitacora;
     const { error } = await supabase.from("ternas" as never).update({ ...cambios, ...(nota ? { bitacora } : {}), updated_at: new Date().toISOString() } as never).eq("id", t.id);
     if (error) { toast.error("No se pudo guardar."); return; }
     setTernas((x) => x?.map((y) => (y.id === t.id ? { ...y, ...cambios, ...(nota ? { bitacora } : {}) } : y)) ?? null);
@@ -263,11 +265,12 @@ function Centro() {
             <BancoVivo banco={activos} onCambio={(id, iso) => setBanco((x) => x.map((y) => (y.id === id ? { ...y, sigues_preguntado_at: iso } : y)))} />
           </aside>
         </div>
+        {ternas && <Empresas360 ternas={ternas} invs={invs} onAbrir={setAbierta} />}
       </main>
 
       {terna && (
         <Cajon onCerrar={() => setAbierta("")}>
-          <PanelPedido t={terna} banco={banco} invs={invs.filter((i) => i.terna_id === terna.id)} onGuardar={(c, n) => guardarTerna(terna, c, n)} onCambio={() => void cargar()} onCerrar={() => setAbierta("")} />
+          <PanelPedido t={terna} banco={banco} invs={invs.filter((i) => i.terna_id === terna.id)} onGuardar={(c, n, pub) => guardarTerna(terna, c, n, pub)} onCambio={() => void cargar()} onCerrar={() => setAbierta("")} />
         </Cajon>
       )}
     </Fondo>
@@ -297,13 +300,16 @@ function Tarjeta({ t, invs, onAbrir }: { t: Terna; invs: Invitacion[]; onAbrir: 
         <span className={`rounded-full px-2 py-0.5 font-bold ${ESTADO_TERNA[t.estado][1]}`}>{ESTADO_TERNA[t.estado][0]}</span>
         {enCurso && <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-bold ${quedan < 12 ? "bg-[var(--c-urg-bg)] text-[var(--c-urg)]" : "bg-[var(--c-card2)]"}`}><Clock3 className="size-3" /> {quedan > 0 ? `${quedan} h` : "vencido"}</span>}
         {t.estado === "enviada" && <span className="rounded-full bg-[var(--c-card2)] px-2 py-0.5 font-bold">día {diaSeg} de 15</span>}
+        {invs.some((i) => i.reemplazo_at && !invs.some((x) => x.reemplaza_a === i.id)) && <span className="rounded-full bg-[var(--c-urg-bg)] px-2 py-0.5 font-bold text-[var(--c-urg)]">Reemplazo pedido</span>}
+        {t.calificacion ? <span className="rounded-full bg-[var(--c-amar-bg)] px-2 py-0.5 font-bold text-[var(--c-amar)]">{"★".repeat(t.calificacion)}</span> : null}
+        {t.repite_de && <span className="rounded-full bg-[var(--c-card2)] px-2 py-0.5 font-bold">Repite</span>}
         {!t.verificada && enCurso && <span className="rounded-full bg-[var(--c-amar-bg)] px-2 py-0.5 font-bold text-[var(--c-amar)]">RNC sin verificar</span>}
       </div>
     </button>
   );
 }
 
-function PanelPedido({ t, banco, invs, onGuardar, onCambio, onCerrar }: { t: Terna; banco: Persona[]; invs: Invitacion[]; onGuardar: (c: Partial<Terna>, nota?: string) => Promise<void>; onCambio: () => void; onCerrar: () => void }) {
+function PanelPedido({ t, banco, invs, onGuardar, onCambio, onCerrar }: { t: Terna; banco: Persona[]; invs: Invitacion[]; onGuardar: (c: Partial<Terna>, nota?: string, publico?: boolean) => Promise<void>; onCambio: () => void; onCerrar: () => void }) {
   const ag = agentePorId(t.agente) ?? AGENTES[2]!;
   const plan = planDelAgente(t, invs);
   const [nota, setNota] = useState("");
@@ -358,8 +364,17 @@ function PanelPedido({ t, banco, invs, onGuardar, onCambio, onCerrar }: { t: Ter
                 </li>
               ))}
             </ul>
-            {(t.estado === "nueva" || t.estado === "armando") && <button type="button" onClick={() => setVista("candidatos")} className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--c-inv)] px-4 text-sm font-bold text-[var(--c-inv-t)]"><Send className="size-4" /> Ir a invitar y armar la lista</button>}
+            {(t.estado === "nueva" || t.estado === "armando" || plan.some((p) => p.id === "reemplazo")) && <button type="button" onClick={() => setVista("candidatos")} className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--c-inv)] px-4 text-sm font-bold text-[var(--c-inv-t)]"><Send className="size-4" /> Ir a invitar y armar la lista</button>}
           </Caja>
+
+          <Fuentes t={t} banco={banco} invs={invs} ag={ag} onVer={() => setVista("candidatos")} />
+
+          {t.comentario || t.calificacion ? (
+            <Caja titulo="Lo que dijo la empresa" I={Sparkles}>
+              <p className="text-lg text-[var(--c-amar)]">{"★".repeat(t.calificacion ?? 0)}<span className="text-[var(--c-tenue)]">{"★".repeat(5 - (t.calificacion ?? 0))}</span></p>
+              {t.comentario && <p className="mt-1 text-sm">«{t.comentario}»</p>}
+            </Caja>
+          ) : null}
 
           {(t.estado === "enviada" || t.estado === "cerrada") && (
             <Caja titulo="Seguimiento de 15 días con la empresa" I={AlarmClock}>
@@ -370,7 +385,7 @@ function PanelPedido({ t, banco, invs, onGuardar, onCambio, onCerrar }: { t: Ter
                     <li key={s.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-[var(--c-hundido)] p-3 text-sm">
                       {hecho ? <CheckCircle2 className="size-4 text-[var(--c-ok)]" /> : <Circle className="size-4 text-[var(--c-tenue)]" />}
                       <span className="min-w-0 flex-1 font-semibold">{s.t}{hecho ? <span className="ml-1 text-xs font-normal text-[var(--c-suave)]">· {haceDesde(hecho)}</span> : null}</span>
-                      {t.contacto_whatsapp && <a href={waLink(t.contacto_whatsapp, msjSeg[s.id]!)} target="_blank" rel="noreferrer" onClick={() => { if (!hecho) void onGuardar({ seguimientos: { ...(t.seguimientos ?? {}), [s.id]: new Date().toISOString() } }, `Seguimiento enviado: ${s.t}.`); }} className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#25D366] text-white px-2.5 text-xs font-bold"><MessageCircle className="size-3" /> WhatsApp</a>}
+                      {t.contacto_whatsapp && <a href={waLink(t.contacto_whatsapp, msjSeg[s.id]!)} target="_blank" rel="noreferrer" onClick={() => { if (!hecho) void onGuardar({ seguimientos: { ...(t.seguimientos ?? {}), [s.id]: new Date().toISOString() } }, `Te escribimos para el seguimiento: ${s.t.split(": ")[1] ?? s.t}`, true); }} className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#25D366] text-white px-2.5 text-xs font-bold"><MessageCircle className="size-3" /> WhatsApp</a>}
                       {!t.contacto_whatsapp && !hecho && <button type="button" onClick={() => void onGuardar({ seguimientos: { ...(t.seguimientos ?? {}), [s.id]: new Date().toISOString() } }, `Seguimiento hecho: ${s.t}.`)} className="h-8 rounded-lg bg-[var(--c-card2)] px-2.5 text-xs font-bold">Marcar hecho</button>}
                     </li>
                   );
@@ -386,12 +401,12 @@ function PanelPedido({ t, banco, invs, onGuardar, onCambio, onCerrar }: { t: Ter
 
           <Caja titulo="Bitácora" I={NotebookPen}>
             <div className="flex gap-2">
-              <input className="h-10 flex-1 rounded-xl border border-[var(--c-borde)] bg-[var(--c-hundido)] px-3 text-sm outline-none focus:border-[var(--c-acento)]" value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Anota algo del pedido (lo ve solo el equipo)" maxLength={300} onKeyDown={(e) => { if (e.key === "Enter" && nota.trim()) { void onGuardar({}, nota.trim()); setNota(""); } }} />
+              <input className="h-10 flex-1 rounded-xl border border-[var(--c-borde)] bg-[var(--c-hundido)] px-3 text-sm outline-none focus:border-[var(--c-acento)]" value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Nota interna del pedido (la empresa no la ve)" maxLength={300} onKeyDown={(e) => { if (e.key === "Enter" && nota.trim()) { void onGuardar({}, nota.trim()); setNota(""); } }} />
               <button type="button" disabled={!nota.trim()} onClick={() => { void onGuardar({}, nota.trim()); setNota(""); }} className="h-10 rounded-xl bg-[var(--c-inv)] px-4 text-sm font-bold text-[var(--c-inv-t)] disabled:opacity-40">Anotar</button>
             </div>
             <ul className="mt-3 space-y-2">
               {[...(t.bitacora ?? [])].reverse().slice(0, 20).map((b, i) => (
-                <li key={`${b.at}-${i}`} className="text-sm"><span className="font-semibold">{b.quien ?? "Equipo"}</span> <span className="text-xs text-[var(--c-tenue)]">· {haceDesde(b.at)}</span><p className="text-[var(--c-suave)]">{b.texto}</p></li>
+                <li key={`${b.at}-${i}`} className="text-sm"><span className="font-semibold">{b.quien ?? "Equipo"}</span> <span className="text-xs text-[var(--c-tenue)]">· {haceDesde(b.at)}{b.publico ? " · la ve la empresa" : " · interna"}</span><p className="text-[var(--c-suave)]">{b.texto}</p></li>
               ))}
               {!(t.bitacora ?? []).length && <li className="text-sm text-[var(--c-tenue)]">Sin notas todavía.</li>}
             </ul>
@@ -403,6 +418,79 @@ function PanelPedido({ t, banco, invs, onGuardar, onCambio, onCerrar }: { t: Ter
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * De dónde salen los candidatos de este pedido: el banco que ya encaja, los que se inscribieron después del pedido
+ * y un «llamado» listo para redes (Instagram, canal de WhatsApp, Telegram) con su enlace medible.
+ * Es la lógica de Enlace: cuando el banco está flaco para un puesto, la demanda llena el banco.
+ */
+function Fuentes({ t, banco, invs, ag, onVer }: { t: Terna; banco: Persona[]; invs: Invitacion[]; ag: Agente; onVer: () => void }) {
+  if (t.estado === "descartada") return null;
+  const ya = new Set(invs.map((i) => i.banco_id));
+  const libres = banco.filter((p) => p.estado === "activo" && !ya.has(p.id)).map((p) => ({ p, a: ajuste(p, t).puntos }));
+  const encajan = libres.filter((x) => x.a >= 45).length;
+  const nuevos = libres.filter((x) => x.a >= 45 && new Date(x.p.created_at).getTime() > new Date(t.created_at).getTime()).length;
+  const porLlamado = banco.filter((p) => p.origen === origenLlamado(t.id)).length;
+  const falta = Math.max(0, t.cantidad * 2 - invs.filter((i) => i.invitado_at).length);
+  const flaco = encajan < falta;
+  const texto = `📢 ${t.empresa && !t.confidencial ? `${t.empresa} busca` : "Empresa busca"} ${t.puesto} en ${t.provincia}${t.salario ? ` · ${t.salario}` : ""}.\n\n¿Te interesa o conoces a alguien? Inscríbete gratis en el Banco de Talento de Enlace Laboral y te contactamos con esta oportunidad:\n${enlaceLlamado(t.id)}\n\nNunca cobramos por un empleo. #EmpleoRD #VacantesRD`;
+  return (
+    <Caja titulo="De dónde salen los candidatos" I={Users}>
+      <div className="grid grid-cols-3 gap-2 text-center">
+        <Mini v={encajan} t="del banco encajan" /><Mini v={nuevos} t="nuevos desde el pedido" /><Mini v={porLlamado} t="llegaron por el llamado" />
+      </div>
+      {encajan > 0 && <button type="button" onClick={onVer} className="mt-3 text-sm font-bold text-[var(--c-acento)] hover:underline">Ver sugeridos e invitar →</button>}
+      <div className={`mt-4 rounded-2xl p-4 ${flaco ? "bg-[var(--c-amar-bg)]" : "bg-[var(--c-hundido)]"}`}>
+        <p className="text-sm font-bold">{flaco ? `${ag.nombre}: el banco está flaco para este puesto. Lancemos un llamado.` : `${ag.nombre}: si quieres más opciones, lanza un llamado.`}</p>
+        <p className="mt-1 text-xs text-[var(--c-suave)]">Publícalo en Instagram, el canal de WhatsApp y Telegram. Cada persona que se inscriba por ese enlace aparece aquí y en sugeridos.</p>
+        <pre className="mt-3 max-h-40 overflow-auto whitespace-pre-wrap rounded-xl bg-[var(--c-card)] p-3 font-sans text-xs">{texto}</pre>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" onClick={() => { void navigator.clipboard?.writeText(texto); toast.success("Llamado copiado. Pégalo en tus redes."); }} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--c-inv)] px-3 text-xs font-bold text-[var(--c-inv-t)]"><ClipboardList className="size-3.5" /> Copiar llamado</button>
+          <a href={`https://wa.me/?text=${encodeURIComponent(texto)}`} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#25D366] px-3 text-xs font-bold text-white"><MessageCircle className="size-3.5" /> Compartir por WhatsApp</a>
+        </div>
+      </div>
+    </Caja>
+  );
+}
+
+/** Empresas 360: cada empresa con su historia en Talento Listo (pedidos, entregados, contrataciones, calificación). */
+function Empresas360({ ternas, invs, onAbrir }: { ternas: Terna[]; invs: Invitacion[]; onAbrir: (id: string) => void }) {
+  const grupos = new Map<string, Terna[]>();
+  for (const t of ternas) {
+    const k = (t.contacto_correo || t.contacto_whatsapp || t.empresa).toLowerCase();
+    grupos.set(k, [...(grupos.get(k) ?? []), t]);
+  }
+  const filas = [...grupos.values()].map((ts) => {
+    const ids = new Set(ts.map((t) => t.id));
+    const mias = invs.filter((i) => ids.has(i.terna_id));
+    const cal = ts.filter((t) => t.calificacion).map((t) => t.calificacion!);
+    return { ts, empresa: ts[0]!.empresa, entregados: mias.filter((i) => i.en_terna).length, contratados: mias.filter((i) => i.resultado === "contratado").length, cal: cal.length ? cal.reduce((a, b) => a + b, 0) / cal.length : null, ultimo: ts[0]! };
+  }).sort((a, b) => b.ultimo.created_at.localeCompare(a.ultimo.created_at));
+  if (!filas.length) return null;
+  return (
+    <section>
+      <p className="text-xs font-bold uppercase tracking-[0.25em] text-[var(--c-acento)]">Clientes</p>
+      <h2 className="mt-1 text-2xl font-extrabold">Empresas 360</h2>
+      <div className="mt-4 overflow-x-auto rounded-3xl border border-[var(--c-borde)] bg-[var(--c-card)]">
+        <table className="w-full min-w-[640px] text-sm">
+          <thead><tr className="text-left text-xs text-[var(--c-tenue)]"><th className="p-3">Empresa</th><th className="p-3">Pedidos</th><th className="p-3">Candidatos entregados</th><th className="p-3">Contratados</th><th className="p-3">Calificación</th><th className="p-3">Último</th></tr></thead>
+          <tbody>
+            {filas.map((f) => (
+              <tr key={f.ultimo.id} className="border-t border-[var(--c-borde)] hover:bg-[var(--c-card2)]">
+                <td className="p-3"><button type="button" onClick={() => onAbrir(f.ultimo.id)} className="text-left font-bold hover:underline">{f.empresa}</button>{f.ts.length > 1 && <span className="ml-2 rounded-full bg-[var(--c-card2)] px-2 py-0.5 text-[11px] font-bold">cliente recurrente</span>}</td>
+                <td className="p-3">{f.ts.length}</td>
+                <td className="p-3">{f.entregados}</td>
+                <td className="p-3 font-bold text-[var(--c-ok)]">{f.contratados}</td>
+                <td className="p-3 text-[var(--c-amar)]">{f.cal ? `${"★".repeat(Math.round(f.cal))} ${f.cal.toFixed(1)}` : "—"}</td>
+                <td className="p-3 text-[var(--c-suave)]">{f.ultimo.puesto} · {haceDesde(f.ultimo.created_at)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
 
