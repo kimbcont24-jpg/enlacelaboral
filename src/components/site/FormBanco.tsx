@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import {
-  BANCO_ALERTAS, BANCO_CONSENTIMIENTO, DISPONIBILIDAD, ESTUDIOS, EXPERIENCIAS, MODALIDAD,
+  BANCO_ALERTAS, BANCO_CONSENTIMIENTO, DISPONIBILIDAD, ESTUDIOS, EXPERIENCIAS, INGLES, LICENCIAS, MODALIDAD, SALARIOS, TURNOS,
   enlacePrivado, fichaVacia, inscribirBanco, vacantesQueEncajan, type FichaBanco,
 } from "@/lib/banco";
 import { useVacantes } from "@/lib/vacantes";
@@ -38,8 +38,9 @@ export function FormBanco({ origen, onListo }: { origen: string; onListo?: (toke
     }));
   }, []);
 
-  const puntos = [f.experiencia, f.estudios, f.nivel, f.habilidades, f.disponibilidad, f.modalidad, f.resumen].filter(Boolean).length;
-  const fuerza = Math.round(((5 + puntos) / 12) * 100);
+  const puntos = [f.experiencia, f.estudios, f.nivel, f.habilidades, f.disponibilidad, f.modalidad, f.resumen, f.salario_esperado, f.turnos.length ? "x" : "", f.ingles, f.licencia].filter(Boolean).length;
+  const fuerza = Math.round(((5 + puntos) / 16) * 100);
+  const alternarTurno = (t: string) => set("turnos", f.turnos.includes(t) ? f.turnos.filter((x) => x !== t) : [...f.turnos, t]);
 
   const seguir = (e: React.FormEvent) => {
     e.preventDefault();
@@ -115,6 +116,29 @@ export function FormBanco({ origen, onListo }: { origen: string; onListo?: (toke
 
       <div><span className={rotulo}>Estudios</span>
         <div className="mt-2 flex flex-wrap gap-2">{ESTUDIOS.map((x) => <button type="button" key={x} className={chip(f.estudios === x)} onClick={() => set("estudios", f.estudios === x ? "" : x)}>{x}</button>)}</div></div>
+
+      <div className="rounded-2xl border-2 border-[#1d6ff2]/25 bg-[#f0f6ff] p-4 dark:bg-[#0c2347]">
+        <p className="text-sm font-extrabold text-[#1557c4]">Para que te recomendemos al puesto correcto</p>
+        <p className="text-xs text-muted-foreground">Tu salario esperado no aparece en tu perfil: solo se lo decimos a una empresa cuando tú dices que sí a su oportunidad, y nos ayuda a no ofrecerte algo que no te conviene.</p>
+        <div className="mt-3"><span className={rotulo}>¿Cuánto aspiras a ganar al mes?</span>
+          <div className="mt-2 flex flex-wrap gap-2">{SALARIOS.map((x) => <button type="button" key={x} className={chip(f.salario_esperado === x)} onClick={() => set("salario_esperado", f.salario_esperado === x ? "" : x)}>{x}</button>)}</div></div>
+        <div className="mt-4"><span className={rotulo}>¿En qué horarios puedes trabajar? <span className="font-normal text-muted-foreground">(marca todos los que apliquen)</span></span>
+          <div className="mt-2 flex flex-wrap gap-2">{TURNOS.map((x) => <button type="button" key={x} aria-pressed={f.turnos.includes(x)} className={chip(f.turnos.includes(x))} onClick={() => alternarTurno(x)}>{x}</button>)}</div></div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div><span className={rotulo}>¿Hablas inglés?</span>
+            <div className="mt-2 flex flex-wrap gap-2">{INGLES.map((x) => <button type="button" key={x} className={chip(f.ingles === x)} onClick={() => set("ingles", f.ingles === x ? "" : x)}>{x}</button>)}</div></div>
+          <div><span className={rotulo}>Licencia de conducir</span>
+            <div className="mt-2 flex flex-wrap gap-2">{LICENCIAS.map((x) => <button type="button" key={x} className={chip(f.licencia === x)} onClick={() => set("licencia", f.licencia === x ? "" : x)}>{x}</button>)}</div>
+            {f.licencia && f.licencia !== "No tengo" && (
+              <div className="mt-2 flex items-center gap-2 text-sm">¿Vehículo propio?
+                <button type="button" className={chip(f.vehiculo === true)} onClick={() => set("vehiculo", f.vehiculo === true ? null : true)}>Sí</button>
+                <button type="button" className={chip(f.vehiculo === false)} onClick={() => set("vehiculo", f.vehiculo === false ? null : false)}>No</button>
+              </div>
+            )}</div>
+        </div>
+        <label className="mt-4 block"><span className={rotulo}>¿Qué otros puestos aceptarías? <span className="font-normal text-muted-foreground">(opcional)</span></span>
+          <input className={campo} value={f.otros_puestos} onChange={(e) => set("otros_puestos", e.target.value)} placeholder="Ej.: cajera, recepcionista, ventas" maxLength={200} /></label>
+      </div>
 
       <label className="block"><span className={rotulo}>Lo que sabes hacer bien</span>
         <textarea className={`${campo} min-h-20`} value={f.habilidades} onChange={(e) => set("habilidades", e.target.value)} placeholder="Ej.: Excel avanzado, servicio al cliente, inglés conversacional, licencia de conducir" maxLength={400} /></label>

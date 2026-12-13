@@ -82,9 +82,26 @@ export function asignarAgente(area: string, tipo: string): Agente {
   return AGENTES.find((a) => a.areas.includes(area)) ?? (tipo === "profesional" ? AGENTES[4]! : AGENTES[2]!);
 }
 
+/**
+ * Clasificación automática de cada perfil del Banco (12 dic 2026): a qué agente le toca (por área), si es operativo o
+ * profesional (por nivel) y qué tan completo está para escoger con precisión.
+ */
+type PerfilClasif = { area: string; nivel: string | null; experiencia: string | null; disponibilidad: string | null; habilidades: string | null; salario_esperado?: string | null; turnos?: string[] | null; ingles?: string | null; licencia?: string | null };
+export const tipoDePerfil = (nivel: string | null) => (nivel && ["Directivo", "Gerencial", "Supervisión", "Profesional"].includes(nivel) ? "profesional" : "operativa");
+export const agenteDePerfil = (p: PerfilClasif) => asignarAgente(p.area, tipoDePerfil(p.nivel));
+export const FALTAN_LABEL: Record<string, string> = { nivel: "nivel", experiencia: "experiencia", disponibilidad: "cuándo empieza", salario: "salario esperado", turnos: "horarios", ingles: "inglés", licencia: "licencia", habilidades: "habilidades" };
+export function completitud(p: PerfilClasif): { pct: number; faltan: string[] } {
+  const campos: [string, boolean][] = [
+    ["nivel", !!p.nivel], ["experiencia", !!p.experiencia], ["disponibilidad", !!p.disponibilidad], ["salario", !!p.salario_esperado],
+    ["turnos", !!p.turnos?.length], ["ingles", !!p.ingles], ["licencia", !!p.licencia], ["habilidades", !!p.habilidades],
+  ];
+  const faltan = campos.filter(([, ok]) => !ok).map(([k]) => k);
+  return { pct: Math.round(((campos.length - faltan.length) / campos.length) * 100), faltan };
+}
+
 export const firma = (ag: Agente) => `${ag.cierre},\n${ag.nombre} · ${ag.rol} virtual del equipo de reclutadores de Enlace Laboral`;
 
-type PersonaMin = { nombre: string; puesto: string; provincia: string; experiencia: string | null; estudios: string | null; habilidades: string | null; disponibilidad: string | null; movilidad: boolean | null };
+type PersonaMin = { nombre: string; puesto: string; provincia: string; experiencia: string | null; estudios: string | null; habilidades: string | null; disponibilidad: string | null; movilidad: boolean | null; turnos?: string[] | null; ingles?: string | null; licencia?: string | null; vehiculo?: boolean | null };
 type TernaMin = { puesto: string; provincia: string; area: string };
 type InvMin = { expectativa: string | null; disponible_desde: string | null; verificado: boolean };
 
@@ -103,6 +120,9 @@ export function redactarEncaje(p: PersonaMin, t: TernaMin, inv: InvMin, razones:
   const empieza = inv.disponible_desde || p.disponibilidad;
   if (empieza) partes.push(`puede empezar: ${empieza.toLowerCase()}`);
   if (inv.expectativa) partes.push(`aspira a ${inv.expectativa}`);
+  if (p.turnos?.length) partes.push(`puede trabajar en horario ${p.turnos.join(", ").toLowerCase()}`);
+  if (p.ingles && p.ingles !== "No") partes.push(`inglés ${p.ingles.toLowerCase()}`);
+  if (p.licencia && p.licencia !== "No tengo") partes.push(`licencia de ${p.licencia.toLowerCase()}${p.vehiculo ? " con vehículo propio" : ""}`);
   if (p.estudios) partes.push(`estudios: ${p.estudios.toLowerCase()}`);
   let texto = `${partes.join("; ")}.`;
   if (inv.verificado) texto += " Confirmó por llamada su interés en esta oportunidad.";

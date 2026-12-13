@@ -22,13 +22,14 @@ export type Terna = {
   gratis: boolean; verificada: boolean; estado: "nueva" | "armando" | "enviada" | "cerrada" | "descartada"; enviada_at: string | null; nota_interna: string | null; reclutador: string | null;
   agente?: string | null; bitacora?: { at: string; texto: string; quien?: string; publico?: boolean }[]; seguimientos?: Record<string, string>;
   calificacion?: number | null; comentario?: string | null; repite_de?: string | null;
-  extras?: string[]; frecuencia?: string; total_cotizado?: number | null;
+  extras?: string[]; frecuencia?: string; total_cotizado?: number | null; empresa_id?: string | null;
 };
 export type Persona = {
   id: string; created_at: string; nombre: string; correo: string | null; whatsapp: string | null; provincia: string; area: string; puesto: string;
   nivel: string | null; experiencia: string | null; estudios: string | null; habilidades: string | null; disponibilidad: string | null;
   modalidad: string | null; movilidad: boolean | null; resumen: string | null; estado: string; ultimo_si: string; token: string; sigues_preguntado_at: string | null;
   origen?: string | null;
+  salario_esperado?: string | null; turnos?: string[] | null; ingles?: string | null; licencia?: string | null; vehiculo?: boolean | null; otros_puestos?: string | null;
 };
 export type Invitacion = {
   id: string; terna_id: string; banco_id: string; token: string; estado: "pendiente" | "si" | "no" | "sin_respuesta"; invitado_at: string | null;
@@ -44,19 +45,56 @@ export const ESTADO_TERNA: Record<Terna["estado"], [string, string]> = {
 
 const palabras = (t: string) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[^a-z0-9ñ]+/).filter((w) => w.length > 3);
 
-/** Ajuste 0–100 entre una persona del banco y el pedido. Simple y explicable: área, lugar, puesto, vigencia y disponibilidad. */
+/** Números en pesos dentro de un texto («RD$25,000 + incentivos», «20,000 a 30,000») → [mínimo, máximo]. */
+export function rangoPesos(t: string | null | undefined): [number, number] | null {
+  if (!t) return null;
+  const n = [...t.replace(/\./g, "").matchAll(/(\d{1,3}(?:,\d{3})+|\d{4,6}|\d{2,3}\s*mil)/gi)]
+    .map((m) => (/mil/i.test(m[0]) ? parseInt(m[0], 10) * 1000 : parseInt(m[0].replace(/,/g, ""), 10))).filter((x) => x >= 5000 && x <= 900000);
+  if (!n.length) return /hasta/i.test(t) ? null : null;
+  if (/hasta/i.test(t)) return [0, Math.max(...n)];
+  if (/m[aá]s de/i.test(t)) return [Math.min(...n), 9e9];
+  return [Math.min(...n), Math.max(...n)];
+}
+const pide = (t: Terna, re: RegExp) => re.test(`${t.puesto} ${t.requisitos ?? ""} ${t.horario ?? ""}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+
+/**
+ * Ajuste 0–100 entre una persona del banco y el pedido, como lo haría un reclutador, y siempre explicable:
+ * área, lugar, puesto (y otros puestos que acepta), salario esperado frente al ofrecido, horarios, inglés, licencia,
+ * nivel, vigencia y disponibilidad. Lo que no cuadra también se dice (con «⚠»), para no presentar a quien no conviene.
+ */
 export function ajuste(p: Persona, t: Terna): { puntos: number; razones: string[] } {
   let s = 0; const r: string[] = [];
-  if (p.area === t.area) { s += 35; r.push("misma área"); }
-  if (p.provincia === t.provincia) { s += 25; r.push("vive en la provincia"); } else if (p.movilidad) { s += 10; r.push("puede moverse"); }
+  if (p.area === t.area) { s += 25; r.push("misma área"); }
+  if (p.provincia === t.provincia) { s += 18; r.push("vive en la provincia"); } else if (p.movilidad) { s += 8; r.push("puede moverse"); } else { s -= 5; r.push("⚠ vive en otra provincia"); }
   const pt = new Set(palabras(`${t.puesto} ${t.requisitos ?? ""}`));
-  const coinciden = palabras(`${p.puesto} ${p.habilidades ?? ""} ${p.resumen ?? ""}`).filter((w) => pt.has(w));
-  const unicas = [...new Set(coinciden)];
-  if (unicas.length) { s += Math.min(20, unicas.length * 7); r.push(`coincide: ${unicas.slice(0, 3).join(", ")}`); }
-  if (vigente(p.ultimo_si)) { s += 10; r.push("confirmó hace poco"); }
+  const unicas = [...new Set(palabras(`${p.puesto} ${p.otros_puestos ?? ""} ${p.habilidades ?? ""} ${p.resumen ?? ""}`).filter((w) => pt.has(w)))];
+  if (unicas.length) { s += Math.min(18, unicas.length * 6); r.push(`coincide: ${unicas.slice(0, 3).join(", ")}`); }
+  // Salario: lo que aspira contra lo que ofrecen.
+  const ofrece = rangoPesos(t.salario), aspira = rangoPesos(p.salario_esperado);
+  if (ofrece && aspira) {
+    if (aspira[0] <= ofrece[1]) { s += 10; r.push("el salario le conviene"); } else { s -= 12; r.push("⚠ aspira a más de lo que ofrecen"); }
+  }
+  // Horarios.
+  const turnos = p.turnos ?? [];
+  const necesita = [pide(t, /noche|nocturn|madrugada/) && "Nocturno", pide(t, /rotativ|turnos/) && "Rotativo", pide(t, /fin(es)? de semana|sabado|domingo/) && "Fines de semana", pide(t, /medio tiempo|part.?time/) && "Medio tiempo"].filter(Boolean) as string[];
+  if (necesita.length && turnos.length) {
+    const ok = necesita.filter((x) => turnos.includes(x));
+    if (ok.length === necesita.length) { s += 8; r.push(`acepta ${ok.join(" y ").toLowerCase()}`); } else { s -= 8; r.push(`⚠ no marcó ${necesita.filter((x) => !turnos.includes(x)).join(" ni ").toLowerCase()}`); }
+  }
+  // Inglés.
+  if (pide(t, /ingles|bilingue|english|call center/)) {
+    if (p.ingles === "Avanzado o bilingüe" || p.ingles === "Intermedio") { s += 10; r.push(`inglés ${p.ingles.toLowerCase()}`); }
+    else if (p.ingles === "No" || p.ingles === "Básico") { s -= 10; r.push("⚠ inglés insuficiente"); }
+  }
+  // Licencia.
+  if (pide(t, /chofer|conductor|licencia|mensajer|motoris|repartidor|delivery/)) {
+    if (p.licencia && p.licencia !== "No tengo") { s += 10; r.push(`licencia de ${p.licencia.toLowerCase()}${p.vehiculo ? " y vehículo" : ""}`); }
+    else if (p.licencia === "No tengo") { s -= 15; r.push("⚠ sin licencia"); }
+  }
+  if (vigente(p.ultimo_si)) { s += 6; r.push("confirmó hace poco"); }
   if (p.disponibilidad === "Inmediata") { s += 5; r.push("disponible ya"); }
   if (t.nivel && p.nivel === t.nivel) { s += 5; r.push("mismo nivel"); }
-  return { puntos: Math.min(100, s), razones: r };
+  return { puntos: Math.max(0, Math.min(100, s)), razones: r };
 }
 
 export const msjInvitacion = (p: Persona, t: Terna, inv: Invitacion) => {
@@ -85,7 +123,7 @@ export function TalentoListo({ onCambio }: { onCambio?: () => void }) {
   const cargar = useCallback(async () => {
     const [t, b, i] = await Promise.all([
       supabase.from("ternas" as never).select("*").order("created_at", { ascending: false }).limit(300),
-      supabase.from("banco_elegibles" as never).select("id,created_at,nombre,correo,whatsapp,provincia,area,puesto,nivel,experiencia,estudios,habilidades,disponibilidad,modalidad,movilidad,resumen,estado,ultimo_si,token,sigues_preguntado_at").limit(5000),
+      supabase.from("banco_elegibles" as never).select("id,created_at,nombre,correo,whatsapp,provincia,area,puesto,nivel,experiencia,estudios,habilidades,disponibilidad,modalidad,movilidad,resumen,estado,ultimo_si,token,sigues_preguntado_at,salario_esperado,turnos,ingles,licencia,vehiculo,otros_puestos,origen").limit(5000),
       supabase.from("terna_invitaciones" as never).select("*").order("created_at").limit(5000),
     ]);
     if (t.error) { toast.error("No se pudieron cargar las ternas."); setTernas([]); return; }
@@ -336,7 +374,7 @@ export function DetalleTerna({ t, banco, invs, onVolver, onCambio }: { t: Terna;
 
       {pendientesReemplazo.length > 0 && <p className="rounded-2xl border-2 border-[#ef4444] bg-[#fef2f2] p-4 text-sm text-[#7f1d1d]"><b>La empresa pidió {pendientesReemplazo.length} {pendientesReemplazo.length === 1 ? "reemplazo" : "reemplazos"}.</b> Invita abajo, confirma por llamada y toca «Incluir en la lista»: entra como reemplazo y la empresa lo ve al instante.</p>}
       {((t.estado !== "enviada" && t.estado !== "cerrada" && t.estado !== "descartada") || pendientesReemplazo.length > 0) && (
-        <Tarjeta titulo="Sugeridos del Banco de Talento" ayuda={`Ordenados por ajuste al pedido: área, lugar, palabras del puesto, si confirmó hace poco y disponibilidad. Para ${t.cantidad} candidatos invita a unas ${t.cantidad * 2} personas: no todos responden.`}>
+        <Tarjeta titulo="Sugeridos del Banco de Talento" ayuda={`Ordenados por ajuste al pedido: área, lugar, puesto, salario esperado, horarios, inglés, licencia, si confirmó hace poco y disponibilidad. Lo que no cuadra sale en naranja. Para ${t.cantidad} candidatos invita a unas ${t.cantidad * 2} personas: no todos responden.`}>
           <input className={campo} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre, puesto o habilidad (muestra todo el banco)" />
           {!sugeridos.length ? <p className="mt-3 text-sm text-muted-foreground">No hay personas que encajen en el banco. Idea: lanza un llamado en redes para este puesto con el enlace enlacelaboralrd.com/banco-de-talento?o=llamado y vuelve aquí.</p> : (
             <ul className="mt-3 divide-y divide-border">
@@ -347,7 +385,16 @@ export function DetalleTerna({ t, banco, invs, onVolver, onCambio }: { t: Terna;
                     <span className={`grid size-10 shrink-0 place-items-center rounded-xl text-sm font-extrabold ${puntos >= 70 ? "bg-success text-white" : puntos >= 45 ? "bg-[#1d6ff2] text-white" : "bg-secondary"}`}>{puntos}</span>
                     <span className="min-w-0 flex-1 text-sm">
                       <b>{p.nombre}</b> <span className="text-muted-foreground">· {p.puesto} · {p.area} · {p.provincia}{p.experiencia ? ` · ${experienciaTexto(p.experiencia)}` : ""}</span>
-                      <span className="mt-0.5 block text-xs text-muted-foreground"><Sparkles className="mr-1 inline size-3 text-primary" />{razones.join(" · ") || "poco en común"}{!p.whatsapp ? " · sin WhatsApp (solo correo)" : ""}</span>
+                      <span className="mt-0.5 block text-xs text-muted-foreground"><Sparkles className="mr-1 inline size-3 text-primary" />{razones.filter((x) => !x.startsWith("⚠")).join(" · ") || "poco en común"}{!p.whatsapp ? " · sin WhatsApp (solo correo)" : ""}</span>
+                      {razones.some((x) => x.startsWith("⚠")) && <span className="mt-0.5 block text-xs font-semibold text-[#b45309]">{razones.filter((x) => x.startsWith("⚠")).join(" · ")}</span>}
+                      {(p.salario_esperado || p.turnos?.length || (p.ingles && p.ingles !== "No") || (p.licencia && p.licencia !== "No tengo")) && (
+                        <span className="mt-1 flex flex-wrap gap-1 text-[11px]">
+                          {p.salario_esperado && <span className="rounded-full bg-secondary px-2 py-0.5">Aspira {p.salario_esperado}</span>}
+                          {p.turnos?.map((x) => <span key={x} className="rounded-full bg-secondary px-2 py-0.5">{x}</span>)}
+                          {p.ingles && p.ingles !== "No" && <span className="rounded-full bg-secondary px-2 py-0.5">Inglés {p.ingles.toLowerCase()}</span>}
+                          {p.licencia && p.licencia !== "No tengo" && <span className="rounded-full bg-secondary px-2 py-0.5">Licencia {p.licencia.toLowerCase()}</span>}
+                        </span>
+                      )}
                     </span>
                   </label>
                 </li>

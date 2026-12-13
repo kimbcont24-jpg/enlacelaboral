@@ -12,7 +12,7 @@ import { rd, type Configuracion } from "@/lib/talento-listo";
 
 export function AsiDeFacil() {
   const pasos = [
-    { I: Send, t: "Pides", d: "Llenas el pedido en 2 minutos: puesto, lugar y cuántas personas. No pagas nada al pedir.", n: "Hoy" },
+    { I: Send, t: "Pides", d: "Desde tu cuenta de empresa (gratis): puesto, lugar y cuántas personas. No pagas nada al pedir.", n: "Hoy" },
     { I: PhoneCall, t: "Confirmamos", d: "Tu reclutador busca en el banco y habla con cada persona: le interesa, cuándo empieza y cuánto aspira.", n: "24 a 60 h" },
     { I: UserCheck, t: "Recibes y contratas", d: "Te llega tu lista con contacto directo. Entrevistas, contratas y, si alguien falla, lo reemplazamos.", n: "72 h" },
   ];

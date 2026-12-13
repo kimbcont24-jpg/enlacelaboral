@@ -8,3 +8,9 @@ alter table public.ternas add constraint ternas_cantidad_check check (cantidad b
 --  ternas.extras text[] (urgente | entrevistas | destacada | radar), ternas.frecuencia ('unico' | 'mensual'), ternas.total_cotizado int.
 --  terna_solicitar guarda extras (filtra valores desconocidos y quita «urgente» si son más de 10 operativos o 5 profesionales),
 --  frecuencia y total (0 a 500,000). terna_ver devuelve extras, frecuencia y total_cotizado.
+
+-- Conexión total (migraciones talento_listo_conexion_total y talento_listo_mi_empresa):
+--  banco_elegibles + salario_esperado, turnos[], ingles, licencia, vehiculo, otros_puestos; banco_inscribir los guarda.
+--  terna_solicitar exige cuenta: sin sesión → sin_cuenta; sin empresa (dueña o miembro activo) → sin_empresa (el admin puede probar).
+--  ternas.empresa_id; el pedido toma nombre, RNC y verificación de la cuenta de empresa; primer pedido gratis uno por empresa.
+--  mi_empresa_id(), tl_mi_empresa() (empresa de quien entra) y mis_ternas() (pedidos para el panel de la empresa, sin notas internas).

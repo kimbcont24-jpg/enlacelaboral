@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  ArrowRight, BadgeCheck, Banknote, Brain, Check, CheckCircle2, ChevronDown, Clock3, Copy, FileCheck2,
+  ArrowRight, BadgeCheck, Banknote, Brain, Building2, Check, CheckCircle2, ChevronDown, Clock3, Copy, FileCheck2,
   Headphones, Loader2, Lock, MessageCircle, PhoneCall, RefreshCcw, Search, ShieldCheck, Sparkles, UserCheck, Users, X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -11,7 +11,7 @@ import { Header } from "@/components/site/Header";
 import { NIVELES_INFO } from "@/lib/clasificacion";
 import { areas, provincias } from "@/lib/data";
 import {
-  DESCUENTO_MENSUAL, GRATIS_HASTA, HORAS_PROMESA, RANGO, TALENTO_LISTO_ACTIVO, configInicial, cotizar, enlaceTerna, pedidoVacio, precioDe, rd, solicitarTerna,
+  DESCUENTO_MENSUAL, GRATIS_HASTA, HORAS_PROMESA, RANGO, TALENTO_LISTO_ACTIVO, configInicial, cotizar, enlaceTerna, miEmpresaTL, pedidoVacio, VOLVER_TL, type EmpresaTL, precioDe, rd, solicitarTerna,
   type Configuracion, type PedidoTerna,
 } from "@/lib/talento-listo";
 import { AGENTES } from "@/lib/agentes";
@@ -77,6 +77,7 @@ const PREGUNTAS = [
   { q: "¿Y si alguien no responde o ya no está disponible?", a: "Durante 15 días después de la entrega, nos avisas y lo reemplazamos sin costo. Si ninguna persona te sirve, armamos una lista nueva, una vez. Y si no tenemos el perfil, te lo decimos con honestidad." },
   { q: "¿Puedo pedirla sin decir el nombre de la empresa?", a: "Sí. Marca «confidencial» y a los candidatos les decimos solo el sector, el lugar y las condiciones. Nosotros sí necesitamos saber quiénes son para verificarlos." },
   { q: "¿Qué pasa con los datos de los candidatos?", a: "Te los compartimos solo para este proceso de selección. No se pueden usar para otra cosa ni pasar a terceros (Ley 172-13 de protección de datos)." },
+  { q: "¿Necesito una cuenta para pedir?", a: "Sí: Talento Listo es solo para empresas reales. Creas tu cuenta de empresa gratis (la misma con la que publicas vacantes), verificamos tu RNC y desde tu panel, en la sección Talento Listo, ves todos tus pedidos y tus candidatos. Si llenas el pedido antes de entrar, lo guardamos y vuelves con todo listo." },
   { q: "¿Puedo pedir candidatos todos los meses?", a: `Sí. Con el plan mensual recibes el mismo pedido cada mes con ${DESCUENTO_MENSUAL} % menos en las personas. Es ideal si tu personal rota (call centers, hoteles, tiendas, zonas francas). Lo pausas o cancelas cuando quieras, sin penalidad.` },
   { q: "¿Qué son los extras?", a: "Cosas opcionales que le sumas a tu pedido: lista exprés en 48 horas, que coordinemos las entrevistas por ti (agendamos el día y confirmamos que cada persona va), tu vacante destacada 15 días en Enlace Laboral y el radar salarial del puesto (cuánto se paga en tu provincia, con datos de nuestro Observatorio). Cada uno tiene su precio claro en la calculadora." },
   { q: "¿Cuánto cuesta?", a: `Depende de cuántas personas pidas: mueve la barra de la calculadora y ves el precio al momento. Mientras más personas, menos pagas por cada una (operativos desde ${rd(precioDe("operativa", 5))} por 5; 10 por ${rd(precioDe("operativa", 10))}; 20 por ${rd(precioDe("operativa", 20))}), más ITBIS. Tu primer pedido trae ${GRATIS_HASTA.operativa} operativos (o ${GRATIS_HASTA.profesional} profesionales) gratis. Nunca le cobramos nada a los candidatos.` },
@@ -359,6 +360,7 @@ function TalentoListo() {
 }
 
 const campo = "mt-1 w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm outline-none focus:border-primary";
+const BORRADOR = "enlace-tl-borrador";
 const rotulo = "text-sm font-semibold";
 const chip = (on: boolean) => `rounded-full border px-3 py-1.5 text-sm font-semibold transition ${on ? "border-[#1d6ff2] bg-[#1d6ff2] text-white" : "border-border hover:border-[#1d6ff2]"}`;
 
@@ -367,6 +369,28 @@ function FormPedido({ origen, puestoInicial, conf, setConf, preset }: { origen: 
   const [acepta, setAcepta] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [token, setToken] = useState("");
+  const [cuenta, setCuenta] = useState<{ sesion: boolean; admin: boolean; empresa: EmpresaTL | null } | null>(null);
+  // Solo empresas reales piden: con su cuenta de empresa. Si ya entró, sus datos llegan puestos.
+  useEffect(() => {
+    try {
+      const b = JSON.parse(localStorage.getItem(BORRADOR) ?? "null") as { f: PedidoTerna; conf: Configuracion } | null;
+      if (b) { setF((x) => ({ ...x, ...b.f })); setConf(b.conf); localStorage.removeItem(BORRADOR); }
+    } catch { /* nada */ }
+    void miEmpresaTL().then((c) => {
+      setCuenta(c);
+      const e = c.empresa;
+      if (!e && c.admin) setF((x) => ({ ...x, empresa: x.empresa || "Enlace Laboral (prueba del equipo)" }));
+      if (e) setF((x) => ({ ...x, empresa: e.nombre, rnc: x.rnc || e.rnc || "", contacto: x.contacto || e.contacto_nombre || "", correo: x.correo || e.contacto_email || "", whatsapp: x.whatsapp || e.contacto_telefono || "", provincia: x.provincia || e.provincia || "" }));
+    });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const puedePedir = !!cuenta && (!!cuenta.empresa || cuenta.admin);
+  const irACuenta = (destino: string) => {
+    try {
+      localStorage.setItem(BORRADOR, JSON.stringify({ f, conf }));
+      localStorage.setItem(VOLVER_TL, `${window.location.pathname}${window.location.search}#pedir`);
+    } catch { /* nada */ }
+    window.location.href = destino;
+  };
   const set = <K extends keyof PedidoTerna>(k: K, v: PedidoTerna[K]) => setF((x) => ({ ...x, [k]: v }));
   // El sector que tocó arriba deja el puesto y el área escritos (solo si no los ha llenado).
   useEffect(() => { if (preset) setF((x) => ({ ...x, puesto: x.puesto.trim() ? x.puesto : preset.puesto, area: x.area || preset.area })); }, [preset]);
@@ -380,11 +404,11 @@ function FormPedido({ origen, puestoInicial, conf, setConf, preset }: { origen: 
     if (f.puesto.trim().length < 2) return void toast.error("Escribe el puesto que necesitas cubrir.");
     if (!f.area) return void toast.error("Elige el área del puesto.");
     if (!f.provincia) return void toast.error("Elige dónde es el trabajo.");
-    if (f.empresa.trim().length < 2) return void toast.error("Escribe el nombre de la empresa.");
     if (f.contacto.trim().length < 2) return void toast.error("Escribe tu nombre.");
     if (!f.whatsapp.trim() && !f.correo.trim()) return void toast.error("Déjanos un WhatsApp o un correo para que tu reclutador te contacte.");
     if (f.whatsapp.trim() && f.whatsapp.replace(/\D/g, "").length < 10) return void toast.error("Revisa el WhatsApp: 10 dígitos, ej. 809 555 1234.");
     if (f.correo.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.correo.trim())) return void toast.error("Revisa el correo.");
+    if (!puedePedir) return void toast.error("Para pedir candidatos entra con tu cuenta de empresa.");
     if (!acepta) return void toast.error("Marca la casilla de uso de datos para continuar.");
     setEnviando(true);
     const r = await solicitarTerna({ ...f, tipo: conf.tipo, cantidad: conf.cantidad, extras: q.extras.map((e) => e.id), frecuencia: conf.frecuencia, total: q.total }, origen);
@@ -454,22 +478,46 @@ function FormPedido({ origen, puestoInicial, conf, setConf, preset }: { origen: 
         <label className="sm:col-span-2"><span className={rotulo}>Lo que no puede faltar</span><textarea className={`${campo} min-h-24`} value={f.requisitos} onChange={(e) => set("requisitos", e.target.value)} placeholder="Ej.: bachiller, experiencia en caja, disponibilidad fines de semana" maxLength={800} /></label>
       </fieldset>
 
+      {!cuenta ? (
+        <p className="mt-7 flex items-center gap-2 border-t border-border pt-6 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Revisando tu cuenta de empresa…</p>
+      ) : !puedePedir ? (
+        <div className="mt-7 rounded-3xl border-2 border-[#1d6ff2] bg-gradient-to-br from-[#f0f6ff] to-white p-5 dark:from-[#0c2347] dark:to-surface">
+          <p className="flex items-center gap-2 text-lg font-extrabold"><BadgeCheck className="size-5 text-[#1d6ff2]" /> Último paso: tu cuenta de empresa</p>
+          <p className="mt-1 text-sm text-muted-foreground">Talento Listo es solo para empresas reales. Con tu cuenta (gratis) verificamos tu RNC, tus candidatos llegan protegidos y sigues tus pedidos desde tu panel. Guardamos lo que llenaste: al entrar, vuelves aquí con todo listo.</p>
+          {cuenta.sesion && !cuenta.empresa ? (
+            <button type="button" onClick={() => irACuenta("/panel")} className="fx-btn btn-aplicar mt-4 inline-flex h-12 items-center gap-2 rounded-2xl px-5">Completar los datos de mi empresa <ArrowRight className="size-4" /></button>
+          ) : (
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button type="button" onClick={() => irACuenta("/auth?modo=registro")} className="fx-btn btn-aplicar inline-flex h-12 items-center gap-2 rounded-2xl px-5">Crear cuenta de empresa gratis <ArrowRight className="size-4" /></button>
+              <button type="button" onClick={() => irACuenta("/auth")} className="inline-flex h-12 items-center rounded-2xl border border-border bg-background px-5 font-semibold hover:border-[#1d6ff2]">Ya tengo cuenta</button>
+            </div>
+          )}
+        </div>
+      ) : (
       <fieldset className="mt-7 grid gap-4 border-t border-border pt-6 sm:grid-cols-2">
         <legend className="sr-only">La empresa</legend>
-        <label><span className={rotulo}>Empresa *</span><input className={campo} value={f.empresa} onChange={(e) => set("empresa", e.target.value)} autoComplete="organization" maxLength={140} /></label>
-        <label><span className={rotulo}>RNC</span><input className={campo} value={f.rnc} onChange={(e) => set("rnc", e.target.value)} inputMode="numeric" placeholder="Para verificarla más rápido" maxLength={20} /></label>
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-secondary/60 px-4 py-3 text-sm sm:col-span-2">
+          <Building2 className="size-4 text-[#1d6ff2]" /> Pedido a nombre de <b>{cuenta.empresa?.nombre ?? "Enlace Laboral (prueba del equipo)"}</b>
+          {cuenta.empresa ? (cuenta.empresa.verificada
+            ? <span className="inline-flex items-center gap-1 rounded-full bg-[#dcfce7] px-2 py-0.5 text-xs font-bold text-[#166534]"><BadgeCheck className="size-3.5" /> Empresa verificada</span>
+            : <span className="rounded-full bg-[#fef3c7] px-2 py-0.5 text-xs font-bold text-[#92400e]">RNC en revisión: lo verificamos antes de entregarte candidatos</span>)
+            : <span className="rounded-full bg-[#ede9fe] px-2 py-0.5 text-xs font-bold text-[#5b21b6]">Modo equipo</span>}
+        </div>
+        {cuenta.empresa && !cuenta.empresa.rnc && <label className="sm:col-span-2"><span className={rotulo}>RNC de la empresa</span><input className={campo} value={f.rnc} onChange={(e) => set("rnc", e.target.value)} inputMode="numeric" placeholder="Lo necesitamos para verificarla" maxLength={20} /></label>}
         <label><span className={rotulo}>Tu nombre *</span><input className={campo} value={f.contacto} onChange={(e) => set("contacto", e.target.value)} autoComplete="name" maxLength={120} /></label>
         <label><span className={rotulo}>WhatsApp</span><input className={campo} value={f.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} inputMode="tel" autoComplete="tel" placeholder="809 555 1234" /></label>
         <label className="sm:col-span-2"><span className={rotulo}>Correo</span><input className={campo} type="email" value={f.correo} onChange={(e) => set("correo", e.target.value)} autoComplete="email" placeholder="seleccion@empresa.com" /></label>
         <label className="flex items-start gap-3 text-sm sm:col-span-2"><input type="checkbox" className="mt-1 size-4 accent-[#1d6ff2]" checked={f.confidencial} onChange={(e) => set("confidencial", e.target.checked)} /><span><b>Confidencial:</b> a los candidatos no les decimos el nombre de la empresa, solo el sector y las condiciones.</span></label>
       </fieldset>
 
+      )}
+
       <label className="mt-5 flex items-start gap-3 rounded-2xl bg-secondary/60 p-4 text-sm">
         <input type="checkbox" className="mt-1 size-4 accent-[#1d6ff2]" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} />
         <span>Autorizo a Enlace Laboral a usar estos datos para preparar mi pedido y contactarme. Me comprometo a usar los datos de los candidatos solo para este proceso de selección, sin compartirlos con terceros (Ley 172-13). <Link to="/privacidad" className="font-semibold text-primary hover:underline">Privacidad</Link></span>
       </label>
 
-      <button type="submit" disabled={enviando} className="btn-aplicar mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-base disabled:opacity-70">
+      <button type="submit" disabled={enviando || !puedePedir} className="btn-aplicar mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-base disabled:opacity-70">
         {enviando ? <Loader2 className="size-5 animate-spin" /> : <UserCheck className="size-5" />} Pedir {conf.cantidad} candidatos listos
       </button>
       <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground"><Clock3 className="size-3.5" /> Tu reclutador te escribe en 24 horas · lista en {q.horas} horas · sin tarjeta</p>

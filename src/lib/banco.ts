@@ -25,16 +25,23 @@ export const EXPERIENCIAS = [
 export const ESTUDIOS = ["Bachiller", "Técnico", "Estudiante universitario", "Grado universitario", "Maestría o más"] as const;
 export const DISPONIBILIDAD = ["Inmediata", "En 15 días", "En 1 mes o más", "Solo trabajo ahora, pero escucho ofertas"] as const;
 export const MODALIDAD = ["Presencial", "Híbrido", "Remoto", "Me da igual"] as const;
+/** Datos que usan los agentes de Talento Listo para escoger con precisión (12 dic 2026). */
+export const SALARIOS = ["Hasta RD$20,000", "RD$20,000 a 30,000", "RD$30,000 a 45,000", "RD$45,000 a 70,000", "Más de RD$70,000"] as const;
+export const TURNOS = ["Diurno", "Nocturno", "Rotativo", "Fines de semana", "Medio tiempo"] as const;
+export const INGLES = ["No", "Básico", "Intermedio", "Avanzado o bilingüe"] as const;
+export const LICENCIAS = ["No tengo", "Carro", "Moto", "Pesada"] as const;
 
 export type FichaBanco = {
   nombre: string; correo: string; whatsapp: string; provincia: string; area: string; puesto: string;
   nivel: string; experiencia: string; estudios: string; habilidades: string; disponibilidad: string;
   modalidad: string; movilidad: boolean | null; resumen: string; linkedin: string;
+  salario_esperado: string; turnos: string[]; ingles: string; licencia: string; vehiculo: boolean | null; otros_puestos: string;
 };
 
 export const fichaVacia: FichaBanco = {
   nombre: "", correo: "", whatsapp: "", provincia: "", area: "", puesto: "", nivel: "", experiencia: "",
   estudios: "", habilidades: "", disponibilidad: "", modalidad: "", movilidad: null, resumen: "", linkedin: "",
+  salario_esperado: "", turnos: [], ingles: "", licencia: "", vehiculo: null, otros_puestos: "",
 };
 
 const CLAVE_TOKEN = "enlace-banco-token";

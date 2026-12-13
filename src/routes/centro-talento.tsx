@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { DetalleTerna, ESTADO_TERNA, ajuste, msjSigues, type Invitacion, type Persona, type Terna } from "@/components/admin/TalentoListo";
 import { haceDesde } from "@/components/admin/comun";
 import { supabase } from "@/integrations/supabase/client";
-import { AGENTES, PREGUNTAS_COMUNES, SEGUIMIENTOS, TAREAS_EXTRA, agentePorId, asignarAgente, firma, planDelAgente, type Agente } from "@/lib/agentes";
+import { AGENTES, FALTAN_LABEL, PREGUNTAS_COMUNES, SEGUIMIENTOS, TAREAS_EXTRA, agenteDePerfil, completitud, tipoDePerfil, agentePorId, asignarAgente, firma, planDelAgente, type Agente } from "@/lib/agentes";
 import { HORAS_PROMESA, TALENTO_LISTO_ACTIVO, nombreExtra, plazoDe, rd, enlaceLlamado, enlaceTerna, origenLlamado, vigente, waLink } from "@/lib/talento-listo";
 
 /**
@@ -58,7 +58,7 @@ function Centro() {
   const cargar = useCallback(async () => {
     const [t, b, i] = await Promise.all([
       supabase.from("ternas" as never).select("*").order("created_at", { ascending: false }).limit(500),
-      supabase.from("banco_elegibles" as never).select("id,created_at,nombre,correo,whatsapp,provincia,area,puesto,nivel,experiencia,estudios,habilidades,disponibilidad,modalidad,movilidad,resumen,estado,ultimo_si,token,sigues_preguntado_at,origen").limit(5000),
+      supabase.from("banco_elegibles" as never).select("id,created_at,nombre,correo,whatsapp,provincia,area,puesto,nivel,experiencia,estudios,habilidades,disponibilidad,modalidad,movilidad,resumen,estado,ultimo_si,token,sigues_preguntado_at,salario_esperado,turnos,ingles,licencia,vehiculo,otros_puestos,origen").limit(5000),
       supabase.from("terna_invitaciones" as never).select("*").order("created_at").limit(10000),
     ]);
     if (t.error) { toast.error("No se pudo cargar el centro."); setTernas([]); return; }
@@ -141,7 +141,7 @@ function Centro() {
         <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
           <Link to="/admin" className="grid size-9 place-items-center rounded-xl bg-[var(--c-card)] hover:bg-[var(--c-card2)]" aria-label="Volver al admin"><ArrowLeft className="size-4" /></Link>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[var(--c-acento)]">Enlace Laboral</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[var(--c-acento)]">Enlace Laboral · solo el equipo</p>
             <h1 className="font-display text-lg font-extrabold leading-tight sm:text-xl">Centro de Talento Listo</h1>
           </div>
           {!TALENTO_LISTO_ACTIVO && <span className="hidden rounded-full bg-[var(--c-amar-bg)] px-3 py-1 text-xs font-bold text-[var(--c-amar)] sm:inline">Oculto al público hasta enero</span>}
@@ -265,6 +265,7 @@ function Centro() {
             <BancoVivo banco={activos} onCambio={(id, iso) => setBanco((x) => x.map((y) => (y.id === id ? { ...y, sigues_preguntado_at: iso } : y)))} />
           </aside>
         </div>
+        {ternas && <BancoClasificado banco={activos} ternas={ternas} />}
         {ternas && <Empresas360 ternas={ternas} invs={invs} onAbrir={setAbierta} />}
       </main>
 
@@ -347,6 +348,7 @@ function PanelPedido({ t, banco, invs, onGuardar, onCambio, onCerrar }: { t: Ter
           </label>
           <span className="rounded-xl bg-[var(--c-hundido)] px-3 py-1.5">Pedido {haceDesde(t.created_at)}</span>
           {t.total_cotizado ? <span className="rounded-xl bg-[var(--c-hundido)] px-3 py-1.5">Cotizado {rd(t.total_cotizado)}{t.frecuencia === "mensual" ? " al mes" : ""} + ITBIS</span> : null}
+          <span className="rounded-xl bg-[var(--c-hundido)] px-3 py-1.5">{t.empresa_id ? "Pidió desde su cuenta de empresa" : "Pedido de prueba del equipo"}</span>
           {t.extras?.includes("urgente") && <span className="rounded-xl bg-[#ef4444] px-3 py-1.5 font-bold text-white">Exprés · 48 h</span>}
           {t.frecuencia === "mensual" && <span className="rounded-xl bg-[#16a34a] px-3 py-1.5 font-bold text-white">Plan mensual</span>}
           <a href={enlaceTerna(t.token)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-xl bg-[var(--c-hundido)] px-3 py-1.5 hover:bg-[var(--c-hundido)]"><ExternalLink className="size-3" /> Lo que ve la empresa</a>
@@ -514,6 +516,66 @@ function Empresas360({ ternas, invs, onAbrir }: { ternas: Terna[]; invs: Invitac
           </tbody>
         </table>
       </div>
+    </section>
+  );
+}
+
+/**
+ * Banco clasificado: cada perfil activo queda asignado a su agente (por área), marcado como operativo o profesional
+ * y medido por qué tan completo está. Se compara con lo que piden los pedidos abiertos para saber dónde faltan perfiles.
+ */
+function BancoClasificado({ banco, ternas }: { banco: Persona[]; ternas: Terna[] }) {
+  const [ver, setVer] = useState<string>("");
+  const filas = AGENTES.map((ag) => {
+    const suyos = banco.filter((p) => agenteDePerfil(p).id === ag.id);
+    const abiertos = ternas.filter((t) => (t.estado === "nueva" || t.estado === "armando") && (t.agente ?? asignarAgente(t.area, t.tipo).id) === ag.id);
+    const necesita = abiertos.reduce((a, t) => a + t.cantidad * 2, 0);
+    const prom = suyos.length ? Math.round(suyos.reduce((a, p) => a + completitud(p).pct, 0) / suyos.length) : 0;
+    return { ag, suyos, abiertos, necesita, vivos: suyos.filter((p) => vigente(p.ultimo_si)).length, prof: suyos.filter((p) => tipoDePerfil(p.nivel) === "profesional").length, prom };
+  });
+  const incompletos = banco.map((p) => ({ p, c: completitud(p) })).filter((x) => x.c.pct < 75).sort((a, b) => a.c.pct - b.c.pct);
+  const lista = ver ? incompletos.filter((x) => agenteDePerfil(x.p).id === ver) : incompletos;
+  return (
+    <section className="mt-6 rounded-3xl border border-[var(--c-borde)] bg-[var(--c-card)] p-5">
+      <p className="flex items-center gap-2 font-extrabold"><Users className="size-5 text-[var(--c-acento)]" /> Banco clasificado por agente</p>
+      <p className="mt-1 text-sm text-[var(--c-suave)]">Cada persona que se inscribe queda asignada sola al agente de su área, como operativa o profesional, con una medida de qué tan completo está su perfil. Así, cuando entra un pedido, el agente ya sabe a quién proponer.</p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        {filas.map(({ ag, suyos, abiertos, necesita, vivos, prof, prom }) => {
+          const falta = Math.max(0, necesita - suyos.length);
+          return (
+            <button key={ag.id} type="button" onClick={() => setVer(ver === ag.id ? "" : ag.id)} className={`rounded-2xl border p-4 text-left transition ${ver === ag.id ? "border-[var(--c-acento)] bg-[var(--c-card2)]" : "border-[var(--c-borde)] hover:border-[var(--c-acento)]"}`}>
+              <div className="flex items-center gap-2"><Avatar ag={ag} chico /><span className="min-w-0"><b className="block text-sm">{ag.nombre}</b><span className="block truncate text-[11px] text-[var(--c-suave)]">{ag.sector}</span></span></div>
+              <p className="mt-3 font-display text-3xl font-extrabold tabular-nums">{suyos.length}<span className="ml-1 text-xs font-semibold text-[var(--c-suave)]">perfiles</span></p>
+              <p className="text-[11px] text-[var(--c-suave)]">{vivos} confirmados en 30 días · {suyos.length - prof} operativos · {prof} profesionales</p>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--c-hundido)]"><div className="h-full rounded-full" style={{ width: `${prom}%`, background: ag.de }} /></div>
+              <p className="mt-1 text-[11px] text-[var(--c-suave)]">Perfiles completos al {prom} %</p>
+              {abiertos.length > 0 && (
+                <p className={`mt-2 rounded-lg px-2 py-1 text-[11px] font-bold ${falta ? "bg-[var(--c-urg-bg)] text-[var(--c-urg)]" : "bg-[var(--c-hundido)] text-[var(--c-ok)]"}`}>
+                  {abiertos.length} pedido{abiertos.length > 1 ? "s" : ""} abierto{abiertos.length > 1 ? "s" : ""} · {falta ? `faltan ~${falta} perfiles: lanza un llamado` : "hay gente suficiente"}
+                </p>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      {lista.length > 0 && (
+        <>
+          <p className="mt-5 text-xs font-bold uppercase tracking-widest text-[var(--c-suave)]">Pedir que completen su perfil ({lista.length}){ver && ` · ${agentePorId(ver)?.nombre}`}</p>
+          <ul className="mt-2 grid max-h-80 gap-1.5 overflow-auto pr-1 md:grid-cols-2">
+            {lista.slice(0, 60).map(({ p, c }) => {
+              const ag = agenteDePerfil(p);
+              const msj = `${ag.saludo(p.nombre.split(" ")[0]!)} Te escribe ${ag.nombre}, ${ag.rol.toLowerCase()} virtual del equipo de reclutadores de Enlace Laboral. Para recomendarte a las empresas correctas, completa tu perfil del Banco de Talento (te toma 1 minuto): ${c.faltan.map((k) => FALTAN_LABEL[k]).join(", ")}.\n\nTu enlace privado: https://enlacelaboralrd.com/banco-de-talento?t=${p.token}\n\n${firma(ag)}`;
+              return (
+                <li key={p.id} className="flex items-center gap-2 rounded-xl bg-[var(--c-hundido)] px-3 py-2 text-sm">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[var(--c-card2)] text-[11px] font-extrabold">{c.pct}%</span>
+                  <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{p.nombre} <span className="font-normal text-[var(--c-tenue)]">· {p.puesto}</span></span><span className="block truncate text-[11px] text-[var(--c-suave)]">Falta: {c.faltan.map((k) => FALTAN_LABEL[k]).join(", ")}</span></span>
+                  {p.whatsapp && <a href={waLink(p.whatsapp, msj)} target="_blank" rel="noreferrer" className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#25D366] px-2.5 text-xs font-bold text-white"><MessageCircle className="size-3" /> Pedir</a>}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
     </section>
   );
 }

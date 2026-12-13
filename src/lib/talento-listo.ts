@@ -134,6 +134,7 @@ export async function solicitarTerna(p: PedidoTerna, origen: string): Promise<{ 
   const { data, error } = await supabase.rpc("terna_solicitar" as never, { p: { ...p, acepta: true, origen } } as never);
   if (error) {
     const m = error.message;
+    if (/sin_cuenta|sin_empresa/.test(m)) return { ok: false, error: "Para pedir candidatos entra con tu cuenta de empresa." };
     return { ok: false, error: /intenta_luego/.test(m) ? "Hay muchos pedidos en este momento. Intenta en unos minutos." : /faltan_datos|sin_contacto/.test(m) ? "Revisa los datos marcados." : "No se pudo enviar. Intenta otra vez o escríbenos a info@enlacelaboralrd.com." };
   }
   return { ok: true, token: String(data) };
@@ -224,3 +225,26 @@ export async function misOportunidadesTL(tokenBanco: string): Promise<MiOportuni
 /** Enlace de «llamado» para un pedido: quien se inscribe por él queda marcado con su origen y se cuenta en el Centro. */
 export const origenLlamado = (ternaId: string) => `ll-${ternaId.slice(0, 6)}`;
 export const enlaceLlamado = (ternaId: string) => `${SITIO}/banco-de-talento?o=${origenLlamado(ternaId)}`;
+
+/** Empresa de quien está conectado (dueña o miembro del equipo). Solo empresas con cuenta pueden pedir Talento Listo. */
+export type EmpresaTL = { id: string; nombre: string; rnc: string | null; verificada: boolean; contacto_nombre: string | null; contacto_email: string | null; contacto_telefono: string | null; provincia: string | null; sector: string | null };
+export async function miEmpresaTL(): Promise<{ sesion: boolean; admin: boolean; empresa: EmpresaTL | null }> {
+  const { data: ses } = await supabase.auth.getSession();
+  if (!ses.session) return { sesion: false, admin: false, empresa: null };
+  const { data } = await supabase.rpc("tl_mi_empresa" as never);
+  const d = (data ?? {}) as { admin?: boolean; empresa?: EmpresaTL | null };
+  return { sesion: true, admin: !!d.admin, empresa: d.empresa ?? null };
+}
+
+/** Pedidos de la empresa conectada, para su panel. */
+export type PedidoEmpresa = {
+  token: string; puesto: string; provincia: string; estado: VistaTerna["estado"]; cantidad: number; tipo: string; creada: string; enviada: string | null;
+  gratis: boolean; verificada: boolean; extras: string[]; frecuencia: string; total_cotizado: number | null; calificacion: number | null;
+  agente: string | null; reclutador: string | null; invitados: number; interesados: number; entregados: number;
+};
+export async function misPedidosTL(): Promise<PedidoEmpresa[]> {
+  const { data } = await supabase.rpc("mis_ternas" as never);
+  return (Array.isArray(data) ? data : []) as PedidoEmpresa[];
+}
+/** Al entrar con su cuenta desde la página de Talento Listo, el panel la devuelve a donde estaba. */
+export const VOLVER_TL = "enlace-volver-talento-listo";

@@ -2,7 +2,7 @@ import { OpinionesEmpresa } from "@/components/panel/OpinionesEmpresa";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Consentimiento } from "@/components/site/Consentimiento";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BarChart3, Bell, BellOff, Crown, Search, Star, Briefcase, CalendarCheck, CalendarDays, ChevronRight, ExternalLink, Home, LogOut, Menu, MessageSquareText, Plus, Settings, UserSearch, Users, UsersRound } from "lucide-react";
+import { BarChart3, Bell, BellOff, Crown, Sparkles, Search, Star, Briefcase, CalendarCheck, CalendarDays, ChevronRight, ExternalLink, Home, LogOut, Menu, MessageSquareText, Plus, Settings, UserSearch, Users, UsersRound } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -24,6 +24,8 @@ import { Planes } from "@/components/panel/Planes";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
 import { Informe } from "@/components/panel/Informe";
 import { Talento } from "@/components/panel/Talento";
+import { TalentoListoEmpresa } from "@/components/panel/TalentoListoEmpresa";
+import { TALENTO_LISTO_ACTIVO, VOLVER_TL } from "@/lib/talento-listo";
 import { JornadasEmpresa } from "@/components/panel/JornadasEmpresa";
 import { Equipo } from "@/components/panel/Equipo";
 import { EstadoReclamo } from "@/components/panel/EstadoReclamo";
@@ -39,7 +41,7 @@ import { diasRestantes } from "@/lib/claridad";
 import { CAMPOS_CANDIDATO, CAMPOS_EMPRESA, enlaceContacto, etapaDe, mensajePara, planActivo, recibeCorreo, type Candidato, type EmpresaPerfil, type Etapa, type Evento } from "@/lib/panel";
 import { rowToVacante, SELECT, type Vacante, type VacanteRow } from "@/lib/vacantes";
 
-const SECCIONES: Seccion[] = ["inicio", "candidatos", "agenda", "vacantes", "publicar", "mensajes", "empresa", "planes", "informe", "talento", "jornadas", "equipo", "opiniones", "mas"];
+const SECCIONES: Seccion[] = ["inicio", "candidatos", "agenda", "vacantes", "publicar", "mensajes", "empresa", "planes", "informe", "talento", "talentolisto", "jornadas", "equipo", "opiniones", "mas"];
 type Search = { s?: Seccion; c?: string };
 
 export const Route = createFileRoute("/panel")({
@@ -266,6 +268,14 @@ function Panel() {
     toast[r === "granted" ? "success" : "error"](r === "granted" ? "Listo: te avisamos cuando llegue alguien, aunque estés en otra pestaña." : "Los avisos quedaron bloqueados. Puedes activarlos en la configuración del navegador.");
   };
 
+  // Si llegó desde Talento Listo para entrar con su cuenta, vuelve a su pedido (con lo que ya había llenado).
+  useEffect(() => {
+    if (!empresa) return;
+    try {
+      const v = localStorage.getItem(VOLVER_TL);
+      if (v && v.startsWith("/talento-listo")) { localStorage.removeItem(VOLVER_TL); window.location.href = v; }
+    } catch { /* nada */ }
+  }, [empresa]);
   if (empresa === undefined) return <div className="grid min-h-screen place-items-center bg-background"><span className="size-8 animate-spin rounded-full border-4 border-[#1d6ff2] border-t-transparent" /></div>;
   if (empresa === null) return <CrearEmpresa uid={uid} onListo={(e) => setEmpresa(e)} onSalir={() => void salir()} />;
 
@@ -278,6 +288,7 @@ function Panel() {
     { id: "agenda", label: "Entrevistas", Icono: CalendarDays, badge: citasHoy },
     { id: "vacantes", label: "Vacantes", Icono: Briefcase },
     { id: "talento", label: "Buscar talento", Icono: UserSearch },
+    ...(TALENTO_LISTO_ACTIVO || seccion === "talentolisto" ? [{ id: "talentolisto" as Seccion, label: "Talento Listo", Icono: Sparkles }] : []),
     { id: "jornadas", label: "Jornadas", Icono: CalendarCheck },
     { id: "mensajes", label: "Mensajes", Icono: MessageSquareText },
     { id: "informe", label: "Informe", Icono: BarChart3 },
@@ -349,6 +360,7 @@ function Panel() {
           {seccion === "planes" && PAGOS_ACTIVOS && <Planes />}
           {seccion === "informe" && <Informe />}
           {seccion === "talento" && <Talento />}
+          {seccion === "talentolisto" && <TalentoListoEmpresa />}
           {seccion === "jornadas" && <JornadasEmpresa />}
           {seccion === "equipo" && <Equipo />}
           {seccion === "opiniones" && <OpinionesEmpresa />}
@@ -358,6 +370,7 @@ function Panel() {
               <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
                 {[
                   { t: "Buscar talento", I: UserSearch, f: () => ir("talento") },
+                  ...(TALENTO_LISTO_ACTIVO ? [{ t: "Talento Listo: candidatos listos", I: Sparkles, f: () => ir("talentolisto") }] : []),
                   { t: "Jornadas de empleo", I: CalendarCheck, f: () => ir("jornadas") },
                   { t: "Mensajes a candidatos", I: MessageSquareText, f: () => ir("mensajes") },
                   { t: "Informe para gerencia", I: BarChart3, f: () => ir("informe") },
@@ -376,7 +389,7 @@ function Panel() {
         {/* Navegación de abajo (celular) */}
         <nav className="fixed inset-x-0 bottom-0 z-40 grid print:!hidden grid-cols-5 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Panel">
           {[...nav.slice(0, 4), { id: "mas" as Seccion, label: "Más", Icono: Menu }].map(({ id, label, Icono, badge }: { id: Seccion; label: string; Icono: typeof Home; badge?: number }) => {
-            const activo = seccion === id || (id === "mas" && (seccion === "mensajes" || seccion === "empresa" || seccion === "planes" || seccion === "informe" || seccion === "talento" || seccion === "jornadas" || seccion === "equipo"));
+            const activo = seccion === id || (id === "mas" && (seccion === "mensajes" || seccion === "empresa" || seccion === "planes" || seccion === "informe" || seccion === "talento" || seccion === "talentolisto" || seccion === "jornadas" || seccion === "equipo"));
             return (
               <button key={id} type="button" onClick={() => ir(id)} aria-current={activo ? "page" : undefined} className={`relative flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold ${activo ? "text-[#1557c4]" : "text-muted-foreground"}`}>
                 <Icono className="size-5" />{label}
