@@ -11,10 +11,11 @@ import { Header } from "@/components/site/Header";
 import { NIVELES_INFO } from "@/lib/clasificacion";
 import { areas, provincias } from "@/lib/data";
 import {
-  CANTIDADES, GRATIS_HASTA, HORAS_PROMESA, PAQUETES, TALENTO_LISTO_ACTIVO, enlaceTerna, pedidoVacio, precioDe, rd, solicitarTerna,
+  GRATIS_HASTA, HORAS_PROMESA, RANGO, TALENTO_LISTO_ACTIVO, enlaceTerna, horasPara, pedidoVacio, precioDe, precioPrimerPedido, rd, solicitarTerna,
   type PedidoTerna,
 } from "@/lib/talento-listo";
 import { AGENTES } from "@/lib/agentes";
+import { CalculadoraTalento } from "@/components/site/CalculadoraTalento";
 
 export const Route = createFileRoute("/talento-listo")({
   validateSearch: (s: Record<string, unknown>): { o?: string; puesto?: string; vista?: string } => ({
@@ -68,11 +69,11 @@ const PREGUNTAS = [
   { q: "¿Quién busca a los candidatos?", a: "Un equipo de reclutadores de Enlace Laboral con experiencia en Gestión Humana en República Dominicana, apoyado por agentes virtuales especializados por sector (hospitalidad, comercial, operaciones, oficina y perfiles técnicos). Los agentes ordenan el banco y preparan mensajes; las personas hablan con cada candidato y deciden a quién presentarte." },
   { q: "¿De dónde salen los candidatos?", a: "Del Banco de Talento de Enlace Laboral (personas que se inscribieron para que las recomendemos) y de la comunidad de Enlace, que busca empleo en el sitio, en WhatsApp, Telegram e Instagram. Cada 30 días le preguntamos al banco si sigue buscando, así que no recibes gente que ya consiguió trabajo." },
   { q: "¿Cómo sé que de verdad les interesa?", a: "Antes de incluir a alguien en tu lista, el equipo le presenta tu oportunidad (puesto, lugar y salario si lo compartes) y confirma que le interesa, cuándo puede empezar y cuánto aspira a ganar. Por eso su contacto viene incluido." },
-  { q: "¿Por qué 10 candidatos y no 3?", a: "En puestos operativos no todos llegan a la entrevista ni aceptan al final. Con 10 personas confirmadas puedes entrevistar en un solo día y cubrir varias plazas a la vez. Para aperturas o temporada alta hay paquetes de 20." },
+  { q: "¿Por qué 10 candidatos y no 3?", a: "En puestos operativos no todos llegan a la entrevista ni aceptan al final. Con 10 personas confirmadas puedes entrevistar en un solo día y cubrir varias plazas a la vez. Para aperturas o temporada alta puedes pedir hasta 30." },
   { q: "¿Y si alguien no responde o ya no está disponible?", a: "Durante 15 días después de la entrega, nos avisas y lo reemplazamos sin costo. Si ninguna persona te sirve, armamos una lista nueva, una vez. Y si no tenemos el perfil, te lo decimos con honestidad." },
   { q: "¿Puedo pedirla sin decir el nombre de la empresa?", a: "Sí. Marca «confidencial» y a los candidatos les decimos solo el sector, el lugar y las condiciones. Nosotros sí necesitamos saber quiénes son para verificarlos." },
   { q: "¿Qué pasa con los datos de los candidatos?", a: "Te los compartimos solo para este proceso de selección. No se pueden usar para otra cosa ni pasar a terceros (Ley 172-13 de protección de datos)." },
-  { q: "¿Cuánto cuesta?", a: `Tu primer pedido viene con ${GRATIS_HASTA.operativa} candidatos operativos (o ${GRATIS_HASTA.profesional} profesionales) gratis. Después: ${PAQUETES.map((p) => `${p.cantidad} ${p.tipo === "operativa" ? "operativos" : "profesionales"} por ${rd(p.precio)}`).join(", ")}, más ITBIS. Nunca le cobramos nada a los candidatos.` },
+  { q: "¿Cuánto cuesta?", a: `Depende de cuántas personas pidas: mueve la barra de la calculadora y ves el precio al momento. Mientras más personas, menos pagas por cada una (operativos desde ${rd(precioDe("operativa", 5))} por 5; 10 por ${rd(precioDe("operativa", 10))}; 20 por ${rd(precioDe("operativa", 20))}), más ITBIS. Tu primer pedido trae ${GRATIS_HASTA.operativa} operativos (o ${GRATIS_HASTA.profesional} profesionales) gratis. Nunca le cobramos nada a los candidatos.` },
 ];
 
 function TalentoListo() {
@@ -141,7 +142,7 @@ function TalentoListo() {
       <section className="border-b border-border bg-surface px-4 py-8 sm:px-6">
         <div className="mx-auto grid max-w-5xl gap-6 text-center sm:grid-cols-4">
           {[
-            ["Hasta 20", "candidatos por pedido"],
+            [`Hasta ${RANGO.operativa.max}`, "candidatos por pedido"],
             [`${HORAS_PROMESA} h`, "para recibir tu lista"],
             ["100 %", "confirmados por un reclutador"],
             ["15 días", "de reemplazos sin costo"],
@@ -229,7 +230,7 @@ function TalentoListo() {
             <div className="rounded-3xl border-2 border-[#1d6ff2] bg-gradient-to-br from-[#f0f6ff] to-white p-6 dark:from-[#0c2347] dark:to-surface">
               <p className="text-sm font-bold uppercase tracking-wide text-[#1557c4]">Talento Listo</p>
               <ul className="mt-4 space-y-3 text-[15px]">
-                {["Recibes hasta 10 personas escogidas para tu puesto (o 20 si es volumen).", "Un reclutador habló con cada una: le interesa y puede empezar.", "Ya sabes cuánto aspira a ganar antes de llamarla.", "Cada ficha trae el porqué encaja, con criterio de psicología organizacional."].map((t) => (
+                {["Recibes hasta 10 personas escogidas para tu puesto (o hasta 30 si es volumen).", "Un reclutador habló con cada una: le interesa y puede empezar.", "Ya sabes cuánto aspira a ganar antes de llamarla.", "Cada ficha trae el porqué encaja, con criterio de psicología organizacional."].map((t) => (
                   <li key={t} className="flex gap-2.5"><CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" />{t}</li>
                 ))}
               </ul>
@@ -242,19 +243,9 @@ function TalentoListo() {
           <p className="eyebrow">Precio claro, por candidato listo</p>
           <h2 className="mt-2 text-3xl font-extrabold tracking-tight md:text-4xl">Mientras más personas, menos pagas por cada una.</h2>
           <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#ffd84d] px-4 py-1.5 text-sm font-extrabold text-[#071A33]"><Sparkles className="size-4" /> Tu primer pedido: {GRATIS_HASTA.operativa} candidatos operativos (o {GRATIS_HASTA.profesional} profesionales) gratis</p>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {PAQUETES.map((p) => (
-              <div key={p.id} className={`lift relative flex flex-col rounded-3xl border p-6 ${p.destacado ? "border-2 border-[#1d6ff2] bg-gradient-to-b from-[#f0f6ff] to-white dark:from-[#0c2347] dark:to-surface" : "border-border bg-surface"}`}>
-                {p.destacado && <span className="absolute -top-3 right-5 rounded-full bg-[#ffd84d] px-3 py-1 text-[11px] font-extrabold uppercase text-[#071A33]">Más pedido</span>}
-                <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{p.tipo === "operativa" ? "Operativos" : "Profesionales"}</p>
-                <p className="mt-1 text-lg font-extrabold">{p.nombre}</p>
-                <p className="mt-3 font-display text-5xl font-extrabold tracking-tight">{p.cantidad}<span className="ml-1 text-base font-bold text-muted-foreground">candidatos</span></p>
-                <p className="mt-3 text-2xl font-extrabold">{rd(p.precio)}</p>
-                <p className="text-xs text-muted-foreground">{rd(Math.round(p.precio / p.cantidad))} por candidato listo · más ITBIS</p>
-                <p className="mt-4 flex-1 text-sm">{p.para}</p>
-                <a href="#pedir" onClick={() => setElegido({ tipo: p.tipo, cantidad: p.cantidad })} className={`mt-5 inline-flex h-11 items-center justify-center rounded-xl text-sm font-bold ${p.destacado ? "btn-aplicar" : "border border-border hover:border-primary"}`}>Pedir {p.cantidad}</a>
-              </div>
-            ))}
+          <p className="mt-2 max-w-2xl text-muted-foreground">Mueve la barra, mira tu lista llenarse y el precio al instante. Tú decides cuántas personas necesitas, de {RANGO.operativa.min} a {RANGO.operativa.max}.</p>
+          <div className="mt-8">
+            <CalculadoraTalento onPedir={(tipo, cantidad) => setElegido({ tipo, cantidad })} />
           </div>
           <div className="mt-5 grid gap-3 text-sm md:grid-cols-2">
             <p className="flex items-start gap-2 rounded-2xl bg-secondary/60 p-4"><RefreshCcw className="mt-0.5 size-4 shrink-0 text-primary" /> <span><b>Reemplazos por 15 días:</b> si alguien de tu lista ya no está disponible cuando lo llamas, lo reemplazamos sin costo.</span></p>
@@ -342,7 +333,7 @@ function FormPedido({ origen, puestoInicial, elegido }: { origen: string; puesto
       <div className="text-center">
         <span className="tl-si mx-auto grid size-16 place-items-center rounded-full bg-[#dcfce7] text-[#166534]"><CheckCircle2 className="size-9" /></span>
         <h2 className="mt-4 text-2xl font-extrabold">¡Recibido! Tu reclutador ya está en eso.</h2>
-        <p className="mx-auto mt-2 max-w-md text-muted-foreground">En las próximas 24 horas te escribimos para afinar los detalles de <b className="text-foreground">{f.puesto}</b>, y en {HORAS_PROMESA} horas tienes tus {f.cantidad} candidatos listos. Sigue el avance en tu enlace privado:</p>
+        <p className="mx-auto mt-2 max-w-md text-muted-foreground">En las próximas 24 horas te escribimos para afinar los detalles de <b className="text-foreground">{f.puesto}</b>, y en {horasPara(f.tipo, f.cantidad)} horas tienes tus {f.cantidad} candidatos listos. Sigue el avance en tu enlace privado:</p>
         <div className="mx-auto mt-5 flex max-w-md items-center gap-2 rounded-2xl border border-border bg-background p-2 pl-4 text-left">
           <span className="min-w-0 flex-1 truncate text-sm font-semibold">{enlace.replace("https://", "")}</span>
           <button type="button" onClick={() => { void navigator.clipboard?.writeText(enlace); toast.success("Enlace copiado."); }} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-secondary px-3 text-sm font-bold"><Copy className="size-4" /> Copiar</button>
@@ -366,10 +357,15 @@ function FormPedido({ origen, puestoInicial, elegido }: { origen: string; puesto
           <button type="button" className={chip(f.tipo === "operativa")} onClick={() => cambiarTipo("operativa")}>Operativo o de servicio</button>
           <button type="button" className={chip(f.tipo === "profesional")} onClick={() => cambiarTipo("profesional")}>Técnico o profesional</button>
         </div></div>
-        <div><p className={rotulo}>¿Cuántos candidatos listos?</p><div className="mt-2 flex gap-2">{CANTIDADES[f.tipo].map((n) => <button key={n} type="button" className={chip(f.cantidad === n)} onClick={() => set("cantidad", n)}>{n}</button>)}</div></div>
+        <div>
+          <p className={`${rotulo} flex items-baseline justify-between`}>¿Cuántos candidatos listos? <span className="font-display text-2xl font-extrabold text-[#1d6ff2]">{f.cantidad}</span></p>
+          <input type="range" min={RANGO[f.tipo].min} max={RANGO[f.tipo].max} value={f.cantidad} onChange={(e) => set("cantidad", Number(e.target.value))}
+            aria-label="Cantidad de candidatos" className="tl-rango mt-3 w-full" style={{ backgroundSize: "100% 100%", backgroundImage: `linear-gradient(90deg, #ffc23d 0%, #ffd84d ${`${((f.cantidad - RANGO[f.tipo].min) / (RANGO[f.tipo].max - RANGO[f.tipo].min)) * 100}%`}, rgb(127 127 127 / .15) ${`${((f.cantidad - RANGO[f.tipo].min) / (RANGO[f.tipo].max - RANGO[f.tipo].min)) * 100}%`})` }} />
+          <div className="mt-1 flex justify-between text-[11px] font-bold text-muted-foreground"><span>{RANGO[f.tipo].min}</span><span>{RANGO[f.tipo].max}</span></div>
+        </div>
       </div>
       <p className="mt-3 flex flex-wrap items-center gap-x-2 rounded-2xl bg-secondary/60 px-4 py-3 text-sm">
-        <Banknote className="size-4 text-primary" /> <b>{f.cantidad} candidatos {f.tipo === "operativa" ? "operativos" : "profesionales"}: {rd(precio)}</b> <span className="text-muted-foreground">más ITBIS · si es tu primer pedido, los primeros {GRATIS_HASTA[f.tipo]} van gratis.</span>
+        <Banknote className="size-4 text-primary" /> <b>{f.cantidad} candidatos {f.tipo === "operativa" ? "operativos" : "profesionales"}: {rd(precio)}</b> <span className="text-muted-foreground">más ITBIS · si es tu primer pedido, pagas {rd(precioPrimerPedido(f.tipo, f.cantidad))} (los primeros {GRATIS_HASTA[f.tipo]} van gratis) · lista en {horasPara(f.tipo, f.cantidad)} h.</span>
       </p>
 
       <fieldset className="mt-6 grid gap-4 sm:grid-cols-2">

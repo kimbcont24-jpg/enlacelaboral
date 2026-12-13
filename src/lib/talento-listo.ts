@@ -28,10 +28,51 @@ export const PAQUETES: Paquete[] = [
   { id: "op20", tipo: "operativa", cantidad: 20, precio: 4900, nombre: "Volumen", para: "Aperturas, temporada alta, call centers y zonas francas" },
   { id: "pro5", tipo: "profesional", cantidad: 5, precio: 3500, nombre: "Profesional", para: "Técnicos, supervisores y profesionales" },
 ];
-export const CANTIDADES = { operativa: [5, 10, 20], profesional: [3, 5] } as const;
+/**
+ * Calculadora con barra (12 dic 2026, noche; idea tomada de PeopleBox). La empresa mueve la barra y el precio se ajusta:
+ * el total sube con cada persona, pero cada persona adicional cuesta menos (tramos). Los paquetes de arriba son puntos de la curva.
+ *  · Operativos: de 5 a 30. Profesionales: de 3 a 10.
+ *  · Precio de lista por persona: RD$300 operativos, RD$750 profesionales (sirve para mostrar el ahorro por volumen).
+ */
+export const RANGO = { operativa: { min: 5, max: 30, paso: 1, marcas: [5, 10, 15, 20, 25, 30] }, profesional: { min: 3, max: 10, paso: 1, marcas: [3, 5, 7, 10] } } as const;
+const CURVA = {
+  operativa: [[5, 1500], [10, 2900], [20, 4900], [30, 6900]],
+  profesional: [[3, 2250], [5, 3500], [10, 6500]],
+} as const;
+export const PRECIO_LISTA = { operativa: 300, profesional: 750 } as const;
+export const CANTIDADES = { operativa: [5, 10, 20, 30], profesional: [3, 5, 10] } as const;
 export const GRATIS_HASTA = { operativa: 5, profesional: 3 } as const;
-export const precioDe = (tipo: "operativa" | "profesional", cantidad: number) =>
-  PAQUETES.find((p) => p.tipo === tipo && p.cantidad >= cantidad)?.precio ?? PAQUETES.filter((p) => p.tipo === tipo).at(-1)!.precio;
+const ajustar = (tipo: "operativa" | "profesional", n: number) => Math.min(RANGO[tipo].max, Math.max(RANGO[tipo].min, Math.round(n)));
+/** Total en pesos (antes de ITBIS) para N personas: interpolación entre tramos, redondeada a 50. */
+export const precioDe = (tipo: "operativa" | "profesional", cantidad: number) => {
+  const n = ajustar(tipo, cantidad);
+  const c = CURVA[tipo];
+  for (let i = 1; i < c.length; i++) {
+    const [n0, p0] = c[i - 1]; const [n1, p1] = c[i];
+    if (n <= n1) return Math.round((p0 + ((p1 - p0) * (n - n0)) / (n1 - n0)) / 50) * 50;
+  }
+  return c[c.length - 1][1];
+};
+/** Lo que se paga en el primer pedido: los primeros N van por cuenta de Enlace. */
+export const precioPrimerPedido = (tipo: "operativa" | "profesional", cantidad: number) =>
+  Math.max(0, precioDe(tipo, cantidad) - precioDe(tipo, GRATIS_HASTA[tipo]));
+/** Tiempo de entrega: 72 h hasta 20 operativos o 5 profesionales; más gente, 96 h (prometer solo lo que se cumple). */
+export const horasPara = (tipo: "operativa" | "profesional", cantidad: number) =>
+  (tipo === "operativa" ? cantidad > 20 : cantidad > 5) ? 96 : HORAS_PROMESA;
+export const nombreTramo = (tipo: "operativa" | "profesional", n: number) =>
+  tipo === "profesional" ? (n > 5 ? "Profesional Plus" : "Profesional") : n >= 20 ? "Volumen" : n >= 10 ? "Equipo" : "Arranque";
+export const resumenCalculo = (tipo: "operativa" | "profesional", cantidad: number) => {
+  const n = ajustar(tipo, cantidad);
+  const total = precioDe(tipo, n);
+  const lista = n * PRECIO_LISTA[tipo];
+  return {
+    n, total, porPersona: Math.round(total / n), ahorro: Math.max(0, lista - total),
+    descuento: Math.max(0, Math.round((1 - total / lista) * 100)), primerPedido: precioPrimerPedido(tipo, n),
+    horas: horasPara(tipo, n), tramo: nombreTramo(tipo, n),
+    /** Estimación de horas de reclutamiento que se ahorra la empresa: filtrar, llamar y confirmar a cada persona. */
+    horasAhorradas: Math.round(n * (tipo === "operativa" ? 1.5 : 2.5)),
+  };
+};
 /** Compatibilidad con lo anterior. */
 export const PRECIO_OPERATIVA = 2900;
 export const PRECIO_PROFESIONAL = 3500;
