@@ -26,8 +26,11 @@ export const Route = createFileRoute("/empleos/$slug")({
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Página no encontrada | Enlace Laboral" }, { name: "robots", content: "noindex" }] };
     const { landing, lista } = loaderData;
-    const title = `${tituloLanding(landing)}${lista.length ? ` (${lista.length})` : ""} | Enlace Laboral`;
-    const desc = descripcionLanding(landing, lista.length);
+    const anio = new Date().toLocaleDateString("en-CA", { timeZone: "America/Santo_Domingo" }).slice(0, 4);
+    const n = lista.length ? ` (${lista.length})` : "";
+    // Empresas: la gente busca «<empresa> empleo / vacantes», así que el título lleva ambas palabras y el año.
+    const title = landing.tipo === "empresa" ? `Empleos y vacantes en ${landing.nombre} ${anio}${n} | Enlace Laboral` : `${tituloLanding(landing)} ${anio}${n} | Enlace Laboral`;
+    const desc = landing.tipo === "empresa" ? descripcionEmpresa(landing.nombre, lista) : descripcionLanding(landing, lista.length);
     return {
       meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...metaImagen(imagenLanding(landing.slug, landing.tipo === "empresa" ? landing.nombre : undefined), tituloLanding(landing)), ...(lista.length === 0 || (landing.tipo === "empresa" && !empresaIndexable(landing.nombre, lista.length)) || ((landing.tipo === "combo" || landing.tipo === "puesto") && lista.length < MIN_VACANTES_COMBO) ? [{ name: "robots", content: "noindex, follow" }] : [])],
       links: [{ rel: "canonical", href: `${SITIO}/empleos/${landing.slug}` }],
@@ -36,6 +39,15 @@ export const Route = createFileRoute("/empleos/$slug")({
   },
   component: Empleos,
 });
+
+/** Descripción de la página de una empresa con puestos reales (nunca inventados) para que el resultado en Google diga qué hay adentro. */
+function descripcionEmpresa(nombre: string, lista: { titulo: string }[]): string {
+  const cuantas = lista.length === 1 ? "1 vacante abierta" : `${lista.length} vacantes abiertas`;
+  const corto = (t: string) => (t.length > 38 ? `${t.slice(0, 36).trimEnd()}…` : t);
+  const puestos = [...new Set(lista.map((j) => j.titulo.trim()).filter(Boolean))].slice(0, 2).map(corto);
+  const como = puestos.length ? `, como ${puestos.join(" y ")}` : "";
+  return `${cuantas} en ${nombre}${como}. Mira el salario cuando la empresa lo indica y aplica gratis, sin cuenta.`;
+}
 
 function Empleos() {
   const { landing, lista, empresas, relacionados } = Route.useLoaderData();
