@@ -1,4 +1,5 @@
 import { SigueInstagram } from "@/components/site/SigueInstagram";
+import { PreguntaSemana } from "@/components/site/PreguntaSemana";
 import { GuardarNube } from "@/components/site/GuardarNube";
 import { ActivarPerfilRapido } from "@/components/site/EnlaceTalento";
 import { AvisosTelefono } from "@/components/site/AvisosTelefono";
@@ -388,6 +389,8 @@ function Enviado({ job, via, entrega, parecidas, onClose, onAplicar, enlace, cor
       </div>
 
       <SigueInstagram variante="aplicar" className="mt-4" />
+
+      <PreguntaSemana variante="aplicar" className="mt-4" />
 
       <ActivarPerfilRapido className="mt-4" />
 

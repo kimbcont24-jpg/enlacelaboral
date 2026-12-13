@@ -21,6 +21,7 @@ import { filtrarJobs, filtrosVacios, type Filtros } from "@/components/site/Filt
 import { useContenido } from "@/lib/contenido";
 import { esDeLinkedIn, nuevasPorDia, rowToVacante, SELECT, useVacantes, type Vacante, type VacanteRow } from "@/lib/vacantes";
 import { supabase } from "@/integrations/supabase/client";
+import { PreguntaSemana } from "@/components/site/PreguntaSemana";
 import { PulsoHoy } from "@/components/site/PulsoHoy";
 import { NuevasHoy, NUEVAS_EN_PORTADA } from "@/components/site/NuevasHoy";
 import { Capitulo, Ola } from "@/components/site/Capitulo";
@@ -164,6 +165,7 @@ function Home() {
       </section>
 
       {/* 2 · Sentirse incluido: el sello más humano de Enlace, justo después de ver vacantes */}
+      <PreguntaSemana className="pb-12" />
       <InvitaBanco origen="portada" grande className="pb-10" />
       <EmpleoParaTodosBanda />
 
