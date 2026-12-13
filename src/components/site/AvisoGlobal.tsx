@@ -67,8 +67,9 @@ export function BarraAviso({ mensajes, tipo, onCerrar, vistaPrevia = false }: { 
             const externo = /^https?:\/\//i.test(m.enlace);
             return (
               <div key={n} className={`aviso-msg ${activo ? "aviso-msg-activo" : ""}`} aria-hidden={!activo}>
-                <p className="flex w-full min-w-0 items-center gap-2 text-left text-[12.5px] font-semibold leading-snug sm:w-auto sm:justify-center sm:text-center sm:text-sm">
-                  <span className="line-clamp-2 min-w-0 flex-1 sm:line-clamp-1 sm:flex-initial">
+                <p className="flex w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-left text-[12.5px] font-semibold leading-snug sm:w-auto sm:flex-nowrap sm:justify-center sm:text-center sm:text-sm">
+                  {/* Celular: el texto sale completo (sin cortar) y el botón baja debajo. Computadora: una línea. */}
+                  <span className="aviso-texto min-w-0 basis-full sm:basis-auto sm:flex-initial">
                     {m.etiqueta && <span className="aviso-etiqueta mr-1.5 align-[1px]">{m.etiqueta}</span>}
                     {m.texto}
                   </span>
