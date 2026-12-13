@@ -21,7 +21,15 @@ export type Lamina =
   | { tipo: "dato"; kicker: string; grande: string; texto: string }
   | { tipo: "cuenta"; titulo: string; formula: [string, string]; ejemplos: [string, string][]; nota?: string }
   | { tipo: "guion"; titulo: string; lineas: { rotulo: string; texto: string }[]; nota?: string }
-  | { tipo: "senal"; n: number; titulo: string; buena: string; alerta: string };
+  | { tipo: "senal"; n: number; titulo: string; buena: string; alerta: string }
+  // 12 dic 2026: formatos ligeros para variedad (memes originales, juegos y preguntas que invitan a comentar).
+  | { tipo: "expectativa"; titulo?: string; expectativa: string; realidad: string; emojis?: [string, string] }
+  | { tipo: "pov"; texto: string; emoji: string; remate?: string }
+  | { tipo: "chat"; titulo?: string; contacto?: string; mensajes: { de: "yo" | "otro"; texto: string }[] }
+  | { tipo: "niveles"; titulo: string; niveles: { texto: string; emoji: string }[] }
+  | { tipo: "versus"; pregunta: string; a: { texto: string; emoji: string }; b: { texto: string; emoji: string }; cta?: string }
+  | { tipo: "quiz"; kicker?: string; pregunta: string; opciones: string[]; cta?: string }
+  | { tipo: "respuesta"; correcta: string; texto: string };
 
 const P: Record<Paleta, { fondo: string; tinta: string; suave: string; acento: string; deco: string; deco2: string; chip: string; chipTinta: string; marca: [string, string] }> = {
   navy: { fondo: "linear-gradient(160deg, #0d3a70 0%, #0a2f5c 45%, #061a35 100%)", tinta: "#ffffff", suave: "rgba(255,255,255,0.78)", acento: "#8ec1ff", deco: "rgba(29,111,242,0.30)", deco2: "rgba(142,193,255,0.25)", chip: "#8ec1ff", chipTinta: "#0a2f5c", marca: ["#ffffff", "#8ec1ff"] },
@@ -190,13 +198,77 @@ function lamina(l: Lamina, p: Paleta, pagina: string | null): Nodo {
           fila("BUENA SEÑAL", VERDE, CHECK, l.buena, tarjeta),
           fila("SEÑAL DE ALERTA", ROJO, EQUIS, l.alerta, { background: claro ? "rgba(206,17,38,0.08)" : "rgba(255,255,255,0.14)", border: `3px solid ${claro ? "rgba(206,17,38,0.4)" : "rgba(255,255,255,0.45)"}`, color: c.tinta }))));
     }
+    case "expectativa": {
+      const caja = (rot: string, t: string, emo: string, real: boolean) => h("div", { style: { flexDirection: "column", flex: 1, padding: "38px 42px", borderRadius: 36, gap: 18, ...(real ? tarjeta : { background: claro ? "rgba(255,255,255,0.55)" : "rgba(255,255,255,0.13)" }) } },
+        h("div", { style: { alignItems: "center", justifyContent: "space-between" } },
+          h("div", { style: { padding: "10px 22px", borderRadius: 999, background: real ? ROJO : c.chip, color: real ? "#ffffff" : c.chipTinta, ...U, fontSize: 19, letterSpacing: 2.5 } }, rot),
+          h("div", { style: { fontSize: 96, lineHeight: 1 } }, emo)),
+        h("div", { style: { fontSize: tam(t, [[50, 50], [90, 42], [140, 36]], 32), fontWeight: 800, lineHeight: 1.22, display: "block" } }, t));
+      return lienzo(p, pagina, h("div", { style: { flexDirection: "column", flex: 1, justifyContent: "center", gap: 26 } },
+        l.titulo ? h("div", { style: { ...U, fontSize: tam(l.titulo, [[26, 54], [44, 44]], 38), lineHeight: 1.12, letterSpacing: -1.5, display: "block" } }, l.titulo) : null,
+        caja("EXPECTATIVA", l.expectativa, l.emojis?.[0] ?? "😎", false),
+        caja("REALIDAD", l.realidad, l.emojis?.[1] ?? "🫠", true)));
+    }
+    case "pov":
+      return lienzo(p, pagina, centro(
+        h("div", { style: { ...U, fontSize: 120, color: c.acento, letterSpacing: -4, lineHeight: 1 } }, "POV:"),
+        h("div", { style: { marginTop: 34, fontSize: tam(l.texto, [[60, 66], [100, 56], [150, 48]], 42), fontWeight: 800, lineHeight: 1.16, letterSpacing: -1, display: "block" } }, l.texto),
+        h("div", { style: { marginTop: 50, fontSize: 230, lineHeight: 1 } }, l.emoji),
+        l.remate ? h("div", { style: { marginTop: 40, fontSize: 36, fontWeight: 600, color: c.suave, lineHeight: 1.35, display: "block" } }, l.remate) : null));
+    case "chat":
+      return lienzo(p, pagina, h("div", { style: { flexDirection: "column", flex: 1, justifyContent: "center" } },
+        l.titulo ? h("div", { style: { ...U, fontSize: tam(l.titulo, [[26, 52], [44, 42]], 36), lineHeight: 1.12, letterSpacing: -1.5, display: "block", marginBottom: 30 } }, l.titulo) : null,
+        h("div", { style: { flexDirection: "column", borderRadius: 40, overflow: "hidden", background: "#efe7dd", boxShadow: "0 26px 60px rgba(6,26,53,0.22)" } },
+          h("div", { style: { alignItems: "center", gap: 18, padding: "24px 30px", background: "#075e54", color: "#ffffff" } },
+            h("div", { style: { width: 58, height: 58, borderRadius: 58, background: "#ffffff", alignItems: "center", justifyContent: "center" } }, marca(30, "#0a2f5c", "#1d6ff2")),
+            h("div", { style: { flexDirection: "column" } }, h("div", { style: { fontSize: 30, fontWeight: 800 } }, l.contacto ?? "Reclutadora"), h("div", { style: { fontSize: 21, fontWeight: 600, opacity: 0.8 } }, "en línea"))),
+          h("div", { style: { flexDirection: "column", gap: 16, padding: "30px 28px 36px" } },
+            ...l.mensajes.slice(0, 6).map((m) => h("div", { style: { alignSelf: m.de === "yo" ? "flex-end" : "flex-start", maxWidth: 720, padding: "18px 24px", borderRadius: 24, borderTopRightRadius: m.de === "yo" ? 6 : 24, borderTopLeftRadius: m.de === "yo" ? 24 : 6, background: m.de === "yo" ? "#d9fdd3" : "#ffffff", color: "#111b21", fontSize: tam(m.texto, [[40, 34], [80, 31]], 28), fontWeight: 600, lineHeight: 1.3, display: "block", boxShadow: "0 2px 4px rgba(0,0,0,0.08)" } }, m.texto))))));
+    case "niveles":
+      return lienzo(p, pagina, centro(
+        h("div", { style: { ...U, fontSize: tam(l.titulo, [[24, 56], [40, 46]], 40), lineHeight: 1.12, letterSpacing: -1.5, display: "block" } }, l.titulo),
+        h("div", { style: { flexDirection: "column", gap: 16, marginTop: 40 } },
+          ...l.niveles.slice(0, 5).map((nv, k, arr) => h("div", { style: { alignItems: "center", gap: 24, padding: "22px 28px", borderRadius: 28, ...(k === arr.length - 1 ? tarjeta : { background: claro ? "rgba(255,255,255,0.55)" : "rgba(255,255,255,0.13)" }) } },
+            h("div", { style: { fontSize: 58 + k * 10, lineHeight: 1, width: 110, justifyContent: "center", flexShrink: 0 } }, nv.emoji),
+            h("div", { style: { fontSize: tam(nv.texto, [[30, 38], [50, 33]], 29), fontWeight: 800, lineHeight: 1.25, display: "block", flex: 1 } }, nv.texto))))));
+    case "versus": {
+      const op = (letra: string, x: { texto: string; emoji: string }) => h("div", { style: { flexDirection: "column", flex: 1, alignItems: "center", textAlign: "center", gap: 20, padding: "44px 26px", ...tarjeta } },
+        h("div", { style: { fontSize: 140, lineHeight: 1 } }, x.emoji),
+        h("div", { style: { fontSize: tam(x.texto, [[22, 40], [40, 34]], 30), fontWeight: 800, lineHeight: 1.22, display: "block", textAlign: "center" } }, x.texto),
+        h("div", { style: { ...U, fontSize: 30, color: "#1d6ff2" } }, letra));
+      return lienzo(p, pagina, centro(
+        chip("Esto o aquello"),
+        h("div", { style: { ...U, marginTop: 34, fontSize: tam(l.pregunta, [[30, 58], [50, 48]], 40), lineHeight: 1.12, letterSpacing: -1.5, display: "block" } }, l.pregunta),
+        h("div", { style: { marginTop: 46, gap: 26, alignItems: "stretch", position: "relative" } }, op("A", l.a), op("B", l.b),
+          h("div", { style: { position: "absolute", left: 420, top: -40, width: 80, height: 80, borderRadius: 100, background: c.chip, color: c.chipTinta, ...U, fontSize: 26, alignItems: "center", justifyContent: "center" } }, "VS")),
+        h("div", { style: { marginTop: 40, fontSize: 32, fontWeight: 800, color: c.acento } }, l.cta ?? "Responde A o B en los comentarios 👇")));
+    }
+    case "quiz":
+      return lienzo(p, pagina, centro(
+        chip(l.kicker ?? "Pon a prueba lo que sabes"),
+        h("div", { style: { ...U, marginTop: 34, fontSize: tam(l.pregunta, [[40, 56], [70, 46], [100, 40]], 36), lineHeight: 1.14, letterSpacing: -1.5, display: "block" } }, l.pregunta),
+        h("div", { style: { flexDirection: "column", gap: 16, marginTop: 44 } },
+          ...l.opciones.slice(0, 4).map((o, k) => h("div", { style: { alignItems: "center", gap: 22, padding: "24px 28px", borderRadius: 26, background: claro ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.14)" } },
+            h("div", { style: { width: 56, height: 56, borderRadius: 56, border: `4px solid ${c.acento}`, color: c.acento, ...U, fontSize: 24, alignItems: "center", justifyContent: "center", flexShrink: 0 } }, "ABCD"[k]!),
+            h("div", { style: { fontSize: tam(o, [[30, 38], [55, 33]], 29), fontWeight: 800, lineHeight: 1.25, display: "block", flex: 1 } }, o)))),
+        h("div", { style: { marginTop: 34, fontSize: 30, fontWeight: 800, color: c.acento } }, l.cta ?? "Comenta tu respuesta y desliza para ver la correcta »")));
+    case "respuesta":
+      return lienzo(p, pagina, centro(
+        h("div", { style: { alignItems: "center", gap: 20 } },
+          h("div", { style: { width: 80, height: 80, borderRadius: 80, background: VERDE, alignItems: "center", justifyContent: "center" } }, icono(CHECK, "#ffffff", 48)),
+          h("div", { style: { ...U, fontSize: 26, color: claro ? VERDE : "#ffffff", letterSpacing: 3 } }, "RESPUESTA CORRECTA")),
+        h("div", { style: { ...U, marginTop: 36, fontSize: tam(l.correcta, [[20, 72], [40, 56], [60, 46]], 40), color: c.acento, lineHeight: 1.12, letterSpacing: -2, display: "block" } }, l.correcta),
+        h("div", { style: { marginTop: 36, padding: "40px 44px", ...tarjeta, fontSize: tam(l.texto, [[140, 38], [240, 33]], 30), fontWeight: 600, lineHeight: 1.42, display: "block" } }, l.texto)));
   }
 }
 
 const emojiCache = new Map<string, string>();
 async function emoji(seg: string): Promise<string> {
   const cp = [...seg].map((x) => x.codePointAt(0)!.toString(16)).filter((x) => x !== "fe0f").join("-");
-  if (!emojiCache.has(cp)) { const r = await fetch(`https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/${cp}.svg`).catch(() => null); emojiCache.set(cp, r && r.ok ? await r.text() : "<svg xmlns='http://www.w3.org/2000/svg'/>"); }
+  if (!emojiCache.has(cp)) {
+    // Primero el paquete local @twemoji/svg (si está instalado); si no, el CDN.
+    try { const fs = await import("node:fs"); const f = `node_modules/@twemoji/svg/${cp}.svg`; if (fs.existsSync(f)) { emojiCache.set(cp, fs.readFileSync(f, "utf8")); return emojiCache.get(cp)!; } } catch { /* navegador o edge: sin fs */ }
+    const r = await fetch(`https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/${cp}.svg`).catch(() => null); emojiCache.set(cp, r && r.ok ? await r.text() : "<svg xmlns='http://www.w3.org/2000/svg'/>"); }
   return emojiCache.get(cp)!;
 }
 
