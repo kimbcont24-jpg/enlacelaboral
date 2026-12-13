@@ -32,7 +32,7 @@ import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
 import { InvitaBanco } from "@/components/site/InvitaBanco";
 import { SigueInstagram } from "@/components/site/SigueInstagram";
-import { ReportarVacante } from "@/components/site/ReportarVacante";
+import { BotonReportar, ReportarVacante } from "@/components/site/ReportarVacante";
 import { registrarVista } from "@/lib/vistas";
 import { ContactoDirecto, tieneContactoDirecto } from "@/components/site/ContactoDirecto";
 import { revisarVacante } from "@/lib/inclusion";
@@ -323,6 +323,7 @@ function Detalle() {
                   <div className="flex-1"><BotonGuardar id={job.id} grande /></div>
                   <CompartirBoton job={job} className="h-11 flex-1" />
                 </div>
+                <BotonReportar className="mt-2 w-full" />
                 {!cerrada && <InsigniaVacante job={job} className="mt-4" />}
                 <div className="mt-5 border-t border-border pt-4"><Vigencia job={job} /></div>
               </div>
