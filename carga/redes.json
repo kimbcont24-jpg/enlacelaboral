@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-13T01:28:39.350Z",
+ "fecha": "2026-12-13T08:27:06.918Z",
  "vacantes": [
   {
    "id": "44df73df-3753-468a-a958-d5e95bf819da",
@@ -301,56 +301,56 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/3e3fb3d3-1b9e-4188-95d4-b050bd9d964d.png"
   },
   {
-   "id": "b8f5aea2-5f49-4472-8b94-1696582ef5d5",
-   "titulo": "Operador I Nocturno",
-   "empresa": "Agua Crystal",
+   "id": "96d2625a-db8b-46b4-bf47-49ee07a7669f",
+   "titulo": "Encargado(a) de Almacén y Operaciones",
+   "empresa": "Promontajes RD",
    "provincia": "Santo Domingo",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
-   "salario_min": 33500,
+   "salario_min": 0,
    "salario_max": null,
-   "creada": "2026-12-10T02:04:00.093589+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/b8f5aea2-5f49-4472-8b94-1696582ef5d5",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/b8f5aea2-5f49-4472-8b94-1696582ef5d5.png"
+   "creada": "2026-12-13T03:17:05.216393+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/96d2625a-db8b-46b4-bf47-49ee07a7669f",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/96d2625a-db8b-46b4-bf47-49ee07a7669f.png"
   },
   {
-   "id": "c0622dd7-f5a8-4964-ba36-fbdf4e9f20b8",
-   "titulo": "Operador III Botellitas Nocturno",
-   "empresa": "Agua Crystal",
+   "id": "c60164c2-e4d3-4816-8c32-40e7dd5d69c7",
+   "titulo": "Personal de Cocina y Limpieza",
+   "empresa": "Promontajes RD",
    "provincia": "Santo Domingo",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
-   "salario_min": 30000,
+   "salario_min": 0,
    "salario_max": null,
-   "creada": "2026-12-10T02:04:00.093589+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/c0622dd7-f5a8-4964-ba36-fbdf4e9f20b8",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/c0622dd7-f5a8-4964-ba36-fbdf4e9f20b8.png"
+   "creada": "2026-12-13T03:17:05.216393+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/c60164c2-e4d3-4816-8c32-40e7dd5d69c7",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/c60164c2-e4d3-4816-8c32-40e7dd5d69c7.png"
   },
   {
-   "id": "05b748eb-4307-4adc-a798-3ae07a8b400e",
-   "titulo": "Auditor(a) Médico(a)",
-   "empresa": "Clínica Abreu",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 45000,
-   "salario_max": null,
-   "creada": "2026-12-10T02:04:00.093589+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/05b748eb-4307-4adc-a798-3ae07a8b400e",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/05b748eb-4307-4adc-a798-3ae07a8b400e.png"
-  },
-  {
-   "id": "6f8d0191-a6fa-4b2a-81bd-1ba10607aca1",
-   "titulo": "Ingeniero Residente de Obra",
-   "empresa": "Hireline (para empresa del sector construcción)",
+   "id": "3650212e-0a67-48e3-a0a9-396ec01ceab9",
+   "titulo": "Gerente de Social, Educación y Comunicaciones",
+   "empresa": "Cooperativa La Telefónica",
    "provincia": "Santo Domingo",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
-   "salario_min": 90000,
+   "salario_min": 0,
    "salario_max": null,
-   "creada": "2026-12-10T02:04:00.093589+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/6f8d0191-a6fa-4b2a-81bd-1ba10607aca1",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/6f8d0191-a6fa-4b2a-81bd-1ba10607aca1.png"
+   "creada": "2026-12-13T02:24:00.251865+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/3650212e-0a67-48e3-a0a9-396ec01ceab9",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/3650212e-0a67-48e3-a0a9-396ec01ceab9.png"
+  },
+  {
+   "id": "21fb69f1-c355-4def-a0df-8f9ba8739c52",
+   "titulo": "Especialista en Sistemas de Información Geográfica (SIG) · Corredor Biológico en el Caribe",
+   "empresa": "PNUMA (Programa de la ONU para el Medio Ambiente)",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-13T01:42:07.396+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/21fb69f1-c355-4def-a0df-8f9ba8739c52",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/21fb69f1-c355-4def-a0df-8f9ba8739c52.png"
   },
   {
    "id": "f8837f8e-97b6-4186-849e-235d3eed19fd",
@@ -379,19 +379,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/6e6d67db-d11e-4c4c-8b7c-086f53e6e2f9.png"
   },
   {
-   "id": "08b1c0b5-f61f-4eaf-833b-97805389bd54",
-   "titulo": "Gerente de Seguridad Física",
-   "empresa": "Zona Franca Las Américas",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-12T22:04:00.256806+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/08b1c0b5-f61f-4eaf-833b-97805389bd54",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/08b1c0b5-f61f-4eaf-833b-97805389bd54.png"
-  },
-  {
    "id": "45b8c3c6-0e87-4aa3-8cf1-49758d64a739",
    "titulo": "Oficial de Cobros",
    "empresa": "Pepín Seguros",
@@ -403,6 +390,19 @@
    "creada": "2026-12-12T22:04:00.256806+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/45b8c3c6-0e87-4aa3-8cf1-49758d64a739",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/45b8c3c6-0e87-4aa3-8cf1-49758d64a739.png"
+  },
+  {
+   "id": "08b1c0b5-f61f-4eaf-833b-97805389bd54",
+   "titulo": "Gerente de Seguridad Física",
+   "empresa": "Zona Franca Las Américas",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-12T22:04:00.256806+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/08b1c0b5-f61f-4eaf-833b-97805389bd54",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/08b1c0b5-f61f-4eaf-833b-97805389bd54.png"
   },
   {
    "id": "320347bd-82d2-4382-b232-f67b86014255",
@@ -496,19 +496,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/a0a1341f-6e93-40a4-81dc-083c0084d037.png"
   },
   {
-   "id": "273c3182-8ea2-433e-94b8-30e3d6216370",
-   "titulo": "Ingeniero(a) de Control de Proyectos",
-   "empresa": "Zona Franca Las Américas",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-12T21:24:00.263069+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/273c3182-8ea2-433e-94b8-30e3d6216370",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/273c3182-8ea2-433e-94b8-30e3d6216370.png"
-  },
-  {
    "id": "f378e6fe-91f5-476a-b56f-3b1f3edfb7fb",
    "titulo": "Ejecutivo(a) de Compras, Licitaciones y Contrataciones",
    "empresa": "Km100 Fleet",
@@ -522,19 +509,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/f378e6fe-91f5-476a-b56f-3b1f3edfb7fb.png"
   },
   {
-   "id": "8dc0fd53-292c-46b3-b6a8-304463d67842",
-   "titulo": "Analista de Compras de Piezas de Vehículos",
-   "empresa": "Km100 Fleet",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-12T21:24:00.263069+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/8dc0fd53-292c-46b3-b6a8-304463d67842",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/8dc0fd53-292c-46b3-b6a8-304463d67842.png"
-  },
-  {
    "id": "d445339c-7551-4245-8f0a-40cf729eaa19",
    "titulo": "Asistente Administrativo de Mantenimiento e Infraestructura",
    "empresa": "AVIAM PUJ",
@@ -546,6 +520,32 @@
    "creada": "2026-12-12T21:24:00.263069+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/d445339c-7551-4245-8f0a-40cf729eaa19",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/d445339c-7551-4245-8f0a-40cf729eaa19.png"
+  },
+  {
+   "id": "273c3182-8ea2-433e-94b8-30e3d6216370",
+   "titulo": "Ingeniero(a) de Control de Proyectos",
+   "empresa": "Zona Franca Las Américas",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-12T21:24:00.263069+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/273c3182-8ea2-433e-94b8-30e3d6216370",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/273c3182-8ea2-433e-94b8-30e3d6216370.png"
+  },
+  {
+   "id": "8dc0fd53-292c-46b3-b6a8-304463d67842",
+   "titulo": "Analista de Compras de Piezas de Vehículos",
+   "empresa": "Km100 Fleet",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-12T21:24:00.263069+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/8dc0fd53-292c-46b3-b6a8-304463d67842",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/8dc0fd53-292c-46b3-b6a8-304463d67842.png"
   },
   {
    "id": "e33cc6c1-5467-4f3b-bd41-79ff0bf67f28",
@@ -1406,32 +1406,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/08e081d6-0d86-4135-a878-504ad1dabb81.png"
   },
   {
-   "id": "921c3491-8399-480d-826b-17251c70784c",
-   "titulo": "Técnico Eléctrico / Electrónico",
-   "empresa": "Velvety",
-   "provincia": "San Cristóbal",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-11T21:04:00.261517+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/921c3491-8399-480d-826b-17251c70784c",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/921c3491-8399-480d-826b-17251c70784c.png"
-  },
-  {
-   "id": "ecf06bb7-8db2-4ca5-8a61-cc72701ff8d4",
-   "titulo": "Jefe Rebobinador",
-   "empresa": "Occidental Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-11T21:04:00.261517+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/ecf06bb7-8db2-4ca5-8a61-cc72701ff8d4",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/ecf06bb7-8db2-4ca5-8a61-cc72701ff8d4.png"
-  },
-  {
    "id": "cdde905c-24f1-429e-822c-38fe5db32722",
    "titulo": "Plomero",
    "empresa": "Occidental Punta Cana",
@@ -1456,6 +1430,32 @@
    "creada": "2026-12-11T21:04:00.261517+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/a948fa68-ed98-4666-beca-1df3a6753dfb",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/a948fa68-ed98-4666-beca-1df3a6753dfb.png"
+  },
+  {
+   "id": "921c3491-8399-480d-826b-17251c70784c",
+   "titulo": "Técnico Eléctrico / Electrónico",
+   "empresa": "Velvety",
+   "provincia": "San Cristóbal",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-11T21:04:00.261517+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/921c3491-8399-480d-826b-17251c70784c",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/921c3491-8399-480d-826b-17251c70784c.png"
+  },
+  {
+   "id": "ecf06bb7-8db2-4ca5-8a61-cc72701ff8d4",
+   "titulo": "Jefe Rebobinador",
+   "empresa": "Occidental Punta Cana",
+   "provincia": "La Altagracia (Punta Cana)",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-11T21:04:00.261517+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/ecf06bb7-8db2-4ca5-8a61-cc72701ff8d4",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/ecf06bb7-8db2-4ca5-8a61-cc72701ff8d4.png"
   },
   {
    "id": "317230be-e61c-44ad-8d21-20460115478c",
