@@ -476,10 +476,14 @@ function TarjetaSinVacantes({ f, i }: { f: FilaDirectorio; i: number }) {
         </div>
         {f.puestos.length > 0 && <p className="mt-4 line-clamp-2 text-sm text-muted-foreground">Ha buscado: {f.puestos.slice(0, 2).join(", ")}</p>}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4 text-xs">
-          <span className="inline-flex items-center gap-1.5 text-muted-foreground"><span className="size-1.5 rounded-full bg-muted-foreground/40" />Sin vacantes abiertas ahora</span>
+          {f.portal
+            ? <span className="inline-flex items-center gap-1.5 text-muted-foreground"><span className="size-1.5 rounded-full bg-[#22c55e]" />{f.portal.startsWith("mailto:") ? "Recibe CV por correo" : "Recibe CV en su portal"}</span>
+            : <span className="inline-flex items-center gap-1.5 text-muted-foreground"><span className="size-1.5 rounded-full bg-muted-foreground/40" />Sin vacantes abiertas ahora</span>}
           <span className="flex items-center gap-3">
             <Link to="/empresa/$id" params={{ id: f.slug }} className="font-semibold text-muted-foreground hover:underline">Perfil</Link>
-            {area
+            {f.portal
+              ? <a href={f.portal} target={f.portal.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 font-semibold text-[#1557c4] hover:underline">{f.portal.startsWith("mailto:") ? "Enviar CV" : "Ir a su portal"} <ArrowRight className="size-3.5" /></a>
+              : area
               ? <Link to="/empleos/$slug" params={{ slug: area.slug }} className="inline-flex items-center gap-1 font-semibold text-[#1557c4] hover:underline">Empleos parecidos <ArrowRight className="size-3.5" /></Link>
               : <Link to="/vacantes" className="inline-flex items-center gap-1 font-semibold text-[#1557c4] hover:underline">Ver empleos <ArrowRight className="size-3.5" /></Link>}
           </span>
