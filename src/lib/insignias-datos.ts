@@ -29,6 +29,8 @@ export type InfoPrueba = {
   conductas: Record<Nivel, string[]>;
   /** Qué practicar si esta vez no llegó al nivel. */
   reforzar: string[];
+  /** Tema de capacitación para subir de nivel (escalón 2 de la ruta). */
+  fortalecer: string;
 };
 
 export const PRUEBAS: InfoPrueba[] = [
@@ -44,6 +46,7 @@ export const PRUEBAS: InfoPrueba[] = [
       destacado: ["Calma a un cliente molesto y lo deja satisfecho.", "Anticipa lo que el cliente va a necesitar después.", "Da seguimiento hasta cerrar el caso, sin que se lo pidan."],
     },
     reforzar: ["Primero valida la emoción del cliente y después da la solución.", "Si no lo puedes resolver ahora, di qué vas a hacer y cuándo.", "Por WhatsApp: respuestas cortas, claras y con saludo."],
+    fortalecer: "atención por WhatsApp y manejo de clientes difíciles",
   },
   {
     id: "excel_word", nombre: "Excel y Word en la oficina", corto: "Excel y Word", minutos: 15,
@@ -57,6 +60,7 @@ export const PRUEBAS: InfoPrueba[] = [
       destacado: ["Usa fórmulas para ahorrar horas de trabajo a mano.", "Convierte datos sueltos en un reporte que se entiende de un vistazo.", "Entrega documentos con estilo uniforme, listos para enviar."],
     },
     reforzar: ["Practica SUMAR.SI, BUSCARV y los filtros con una tabla real.", "En Word, usa estilos de título en vez de poner negrita a mano.", "Antes de entregar, revisa que los totales cuadren."],
+    fortalecer: "Excel y Word con ayuda de la IA: fórmulas, reportes y documentos en minutos",
   },
   {
     id: "ortografia_redaccion", nombre: "Ortografía y redacción", corto: "Redacción", minutos: 12,
@@ -70,6 +74,7 @@ export const PRUEBAS: InfoPrueba[] = [
       destacado: ["Redacta correos formales que representan bien a la empresa.", "Corrige textos de otros con seguridad.", "Adapta el tono: formal con un cliente, cercano con el equipo."],
     },
     reforzar: ["Lee en voz alta lo que escribes: las comas van donde respiras.", "Repasa los acentos de las palabras que más usas en el trabajo.", "Un correo bueno dice en la primera línea qué necesitas."],
+    fortalecer: "redacción de correos profesionales con apoyo de la IA",
   },
   {
     id: "calculo_caja", nombre: "Cálculo para caja y ventas", corto: "Caja", minutos: 10,
@@ -83,6 +88,7 @@ export const PRUEBAS: InfoPrueba[] = [
       destacado: ["Calcula porcentajes y descuentos combinados al momento.", "Detecta un error de cobro antes de que llegue al cliente.", "Se le puede confiar el manejo de efectivo desde el primer día."],
     },
     reforzar: ["Practica el ITBIS: precio × 1.18 y precio ÷ 1.18.", "Para descuentos dobles, aplica uno y después el otro, no los sumes.", "Cuenta el cambio hacia arriba, desde el precio hasta lo que te pagaron."],
+    fortalecer: "herramientas digitales para caja, ventas e inventario",
   },
 ];
 

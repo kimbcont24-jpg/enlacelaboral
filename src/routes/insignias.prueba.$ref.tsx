@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, BadgeCheck, Clock, Loader2, ShieldAlert, Wifi } 
 import { toast } from "sonner";
 
 import { Medalla } from "@/components/insignias/Sello";
+import { SiguienteEscalon } from "@/components/insignias/Ruta";
 import { LogoHorizontal } from "@/components/site/Logo";
 import { NIVEL_TXT, PERFILA, infoPrueba, quitarPendiente } from "@/lib/insignias";
 import { abrirPrueba, entregarPrueba, type Entrega, type PruebaAbierta } from "@/lib/insignias.functions";
@@ -280,6 +281,7 @@ function Resultado({ ref_, r, nombrePrueba, prueba }: { ref_: string; r: Entrega
           {infoPrueba(prueba)!.reforzar.map((c) => <li key={c}>• {c}</li>)}
         </ul>
       )}
+      {prueba && <SiguienteEscalon prueba={prueba} nivel={r.nivel} />}
       {r.nivel && prueba && infoPrueba(prueba) && <p className="mt-2 text-lg font-extrabold">«{infoPrueba(prueba)!.sello}»</p>}
       <Link to="/insignias" search={{ insignia: ref_ }} className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#f9c400] font-extrabold text-[#06004b]">
         {r.nivel ? "Guardar en mi CV" : "Volver a insignias"} <ArrowRight className="size-5" />

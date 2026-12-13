@@ -4,6 +4,7 @@ import { ArrowRight, BadgeCheck, CalendarCheck, CheckCircle2, Hash, Linkedin, Sh
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { MarcaEnlace, Medalla } from "@/components/insignias/Sello";
+import { PerfilaParaEmpresas } from "@/components/insignias/Ruta";
 import { NIVEL_SENTIDO, NIVEL_TXT, NIVEL_UMBRAL, PERFILA, estaVigente, infoPrueba, linkedinUrl, serieInsignia, vigenteHasta } from "@/lib/insignias-datos";
 import { consultarInsignias, type EstadoInsignia } from "@/lib/insignias.functions";
 
@@ -75,6 +76,7 @@ function Verificar() {
             </dl>
             {!vigente && <p className="mx-6 mb-5 rounded-2xl bg-[#fff6e5] px-4 py-3 text-sm text-[#8a5200]">Las habilidades cambian con el tiempo: cada insignia vale {12} meses. Esta persona puede renovarla repitiendo la prueba.</p>}
             <p className="flex items-center gap-2 border-t border-[#ece9f7] px-6 py-4 text-sm text-[#4b4680]"><MarcaEnlace size={22} className="ring-1 ring-[#ece9f7]" /> Prueba hecha en Enlace Laboral, con reloj y control de trampas. La empresa ve el nivel, nunca las respuestas.</p>
+            <PerfilaParaEmpresas />
             {vigente && fechaIso && (
               <a href={linkedinUrl({ ref: insignia.ref, prueba: insignia.prueba, nivel, fecha: fechaIso })} target="_blank" rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 border-t border-[#ece9f7] px-6 py-3 text-sm font-bold text-[#0a66c2] hover:bg-[#f4f8fd]"><Linkedin className="size-4" /> ¿Es tuya? Agrégala a tu LinkedIn</a>

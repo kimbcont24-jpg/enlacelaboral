@@ -1,5 +1,6 @@
 import { AlertTriangle, BadgeCheck, ExternalLink, Target } from "lucide-react";
 import { Medalla } from "@/components/insignias/Sello";
+import { PerfilaParaEmpresas } from "@/components/insignias/Ruta";
 import { NIVEL_SENTIDO, NIVEL_TXT, estaVigente, infoPrueba, verificarUrl } from "@/lib/insignias-datos";
 import { nombrePrueba, propias, type InsigniaVerificada } from "@/lib/insignias-panel";
 
@@ -45,6 +46,7 @@ export function SeccionInsignias({ lista, delPuesto }: { lista: InsigniaVerifica
           </li>
         ))}
       </ul>
+      <PerfilaParaEmpresas compacto />
     </section>
   );
 }

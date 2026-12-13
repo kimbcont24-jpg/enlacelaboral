@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { MarcaEnlace, Medalla } from "@/components/insignias/Sello";
+import { RutaTalento, SiguienteEscalon } from "@/components/insignias/Ruta";
 import { leerCV } from "@/lib/cv";
 import {
   NIVEL_SENTIDO, NIVEL_TXT, PERFILA, PRUEBAS, agregarPendiente, estaVigente, linkedinUrl, serieInsignia, vigenteHasta, guardarInsignia, infoPrueba, leerPendientes, ordenarPorPuesto,
@@ -335,7 +336,10 @@ function PaginaInsignias() {
             </div>
           </section>
 
-          {/* 5 · ASÍ LA VE LA EMPRESA — el certificado se levanta en 3D; los niveles entran desde los lados */}
+          {/* 5 · RUTA — el camino se dibuja al bajar y cada escalón se enciende: insignia → capacitación → evaluación completa */}
+          <RutaTalento />
+
+          {/* 6 · ASÍ LA VE LA EMPRESA — el certificado se levanta en 3D; los niveles entran desde los lados */}
           <section aria-labelledby="t-empresa" className="relative overflow-x-clip bg-[#06004b] text-white">
             <div aria-hidden="true" className="fx-blob pointer-events-none absolute -right-24 top-10 size-96 rounded-full bg-[#5B39F9]/40 blur-[110px]" />
             <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.05fr]">
@@ -520,6 +524,7 @@ function Resultado({ r, onCerrar, onOtra }: { r: NonNullable<Resultado>; onCerra
                   {info.conductas[r.insignia.nivel].map((c) => <li key={c} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#5cc28a]" />{c}</li>)}
                 </ul>
               )}
+              <SiguienteEscalon prueba={r.insignia.prueba} nivel={r.insignia.nivel} />
               {vence && <p className="mt-2 inline-flex items-center gap-1 text-xs text-white/60"><CalendarCheck className="size-3.5" /> Vigente hasta {vence} · Serie {serieInsignia(r.insignia.ref)}</p>}
               <div className="mt-6 grid gap-2">
                 {origen ? (
@@ -548,6 +553,7 @@ function Resultado({ r, onCerrar, onOtra }: { r: NonNullable<Resultado>; onCerra
                   {(info?.reforzar ?? ["Lee cada situación hasta el final antes de responder."]).map((c) => <li key={c} className="flex gap-2"><Target className="mt-0.5 size-4 shrink-0 text-[#f9c400]" />{c}</li>)}
                 </ul>
               </div>
+              <SiguienteEscalon prueba={prueba} nivel={null} />
               <div className="mt-6 grid gap-2">
                 <button type="button" onClick={onOtra} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#f9c400] font-extrabold text-[#06004b] hover:bg-[#ffd21f]">Probar otra insignia <ArrowRight className="size-5" /></button>
                 {origen

@@ -71,7 +71,7 @@ export type Marca = {
   ganchos: Gancho[];
 };
 
-export type EspacioId = "aplicacion" | "listado" | "reclutador" | "ficha" | "empresas" | "publicar" | "blog" | "pie";
+export type EspacioId = "aplicacion" | "listado" | "reclutador" | "ficha" | "empresas" | "publicar" | "blog" | "pie" | "insignias";
 
 export const ESPACIOS: { id: EspacioId; nombre: string; donde: string; publico: "candidatos" | "empresas" | "todos"; por: string }[] = [
   { id: "aplicacion", nombre: "Después de aplicar", donde: "Pantalla de «¡Aplicación enviada!»", publico: "candidatos", por: "El momento de más atención: la persona ya aplicó y queda esperando. Se le ofrece algo útil que hacer." },
@@ -81,6 +81,7 @@ export const ESPACIOS: { id: EspacioId; nombre: string; donde: string; publico: 
   { id: "empresas", nombre: "Página para empresas", donde: "/empresas, sección «Herramientas para tu equipo de Gestión Humana»", publico: "empresas", por: "Quien llega aquí recluta. Si la marca tiene líneas por área, salen todas para que elija el perfil que necesita." },
   { id: "publicar", nombre: "Al publicar una vacante", donde: "Panel de empresa, junto al formulario de publicar", publico: "empresas", por: "La empresa acaba de elegir el área del puesto: se le ofrece la línea de la marca que cubre justo ese perfil." },
   { id: "blog", nombre: "Al final de cada artículo", donde: "Blog «Entre líneas»", publico: "candidatos", por: "Quien termina un artículo está con la mente abierta a aprender algo más." },
+  { id: "insignias", nombre: "Ruta de las insignias", donde: "/insignias (ruta de crecimiento), resultado de la prueba y verificación pública", publico: "todos", por: "La insignia es la puerta de entrada: quien la gana quiere subir de nivel (capacitación) y la empresa que la verifica quiere evaluar a fondo (Perfila). Solo salen Perfila y CENTALIA, cada una en su escalón." },
   { id: "pie", nombre: "Pie de página", donde: "Todas las páginas, franja «Proyectos aliados»", publico: "todos", por: "Discreto y siempre presente: da a conocer el ecosistema completo." },
 ];
 
@@ -147,7 +148,7 @@ export const NST_EJEMPLO: Marca = {
 export const marcasPorDefecto: ConfigMarcas = {
   activo: false,
   etiqueta: "Proyecto aliado",
-  espacios: { aplicacion: true, listado: true, reclutador: true, ficha: true, empresas: true, publicar: true, blog: true, pie: true },
+  espacios: { aplicacion: true, listado: true, reclutador: true, ficha: true, empresas: true, publicar: true, blog: true, pie: true, insignias: true },
   marcas: [NST_EJEMPLO],
 };
 
