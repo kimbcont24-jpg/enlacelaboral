@@ -105,6 +105,7 @@ function Tarjeta({ v }: { v: Vacante }) {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5"><span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${e.tono}`}>{e.label}</span>{v.destacada && <span className="rounded-full bg-[#ffd84d] px-2 py-0.5 text-[11px] font-extrabold text-[#3d2f00]">Destacada</span>}<ClaridadPill job={v} /></div>
             <h3 className="mt-2 text-lg font-extrabold leading-snug">{v.titulo}</h3>
+            {v.confidencial && <p className="mt-1 text-xs font-bold text-[#0a2f5c]">Confidencial · los candidatos no ven tu nombre{v.confidencial.verificada ? " · Identidad verificada" : v.estado === "revision" ? " · la estamos verificando" : ""}</p>}
             <p className="mt-0.5 text-sm text-muted-foreground">{v.provincia} · {v.salario || "Sin salario"}</p>
           </div>
           <div className="relative">

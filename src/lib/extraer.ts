@@ -1,5 +1,7 @@
 import { areaPorTitulo } from "@/lib/clasificacion";
 export type Borrador = {
+  /** Vacante confidencial: lo único que se muestra de la empresa (ver src/lib/confidencial.ts). */
+  confidencial?: { sector: string; tamano: string; verificada?: boolean };
   redes?: boolean;
   compromisos?: string[];
   imagen?: string;

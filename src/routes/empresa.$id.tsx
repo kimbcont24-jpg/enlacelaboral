@@ -43,7 +43,7 @@ export const Route = createFileRoute("/empresa/$id")({
       cuenta = ((data ?? []) as EmpresaPublica[])[0] ?? null;
       if (!cuenta) throw notFound();
       nombre = cuenta.nombre;
-      const { data: v } = await supabase.from("vacantes").select(SELECT).eq("empresa_id", id).eq("estado", "publicada").gte("created_at", new Date(Date.now() - 30 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(60);
+      const { data: v } = await supabase.from("vacantes").select(SELECT).eq("empresa_id", id).eq("estado", "publicada").not("etiquetas", "cs", "{m:confidencial:si}").gte("created_at", new Date(Date.now() - 30 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(60);
       vacantes = ((v ?? []) as unknown as VacanteRow[]).map(rowToVacante);
     } else {
       if (!/^[a-z0-9-]{2,120}$/.test(id)) throw notFound();
@@ -62,7 +62,7 @@ export const Route = createFileRoute("/empresa/$id")({
         cuenta = ((data ?? []) as EmpresaPublica[])[0] ?? null;
         // El perfil de la propia plataforma no suma vacantes: la cuenta de Enlace es dueña de las que se reúnen de otras empresas.
         if (cuenta && id !== PERFIL_PROPIO) {
-          const { data: v } = await supabase.from("vacantes").select(SELECT).eq("empresa_id", eid).eq("estado", "publicada").gte("created_at", new Date(Date.now() - 30 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(60);
+          const { data: v } = await supabase.from("vacantes").select(SELECT).eq("empresa_id", eid).eq("estado", "publicada").not("etiquetas", "cs", "{m:confidencial:si}").gte("created_at", new Date(Date.now() - 30 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(60);
           const propias = ((v ?? []) as unknown as VacanteRow[]).map(rowToVacante);
           const ya = new Set(vacantes.map((x) => x.id));
           vacantes = [...propias.filter((x) => !ya.has(x.id)), ...vacantes];

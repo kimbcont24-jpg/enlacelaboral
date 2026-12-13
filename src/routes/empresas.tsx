@@ -6,6 +6,8 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { COMPROMISOS, revisarDiscriminacion } from "@/lib/inclusion";
 import { AvisoExclusion } from "@/components/site/AvisoExclusion";
+import { FormFichaConfidencial, InterruptorConfidencial } from "@/components/site/FichaConfidencial";
+import { faltaEnFicha, fichaVacia, nombreEnTexto, resumenFicha, type Ficha } from "@/lib/confidencial";
 import { ArrowRight, Bell, Building2, CalendarCheck, CalendarClock, Check, ClipboardList, Columns3, Copy, Crown, FileText, Link2, Mail, MessageCircle, Megaphone, ShieldCheck, Sparkles, Upload } from "lucide-react";
 
 import { Header } from "@/components/site/Header";
@@ -337,6 +339,11 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
   const [leido, setLeido] = useState<string[] | null>(null);
   const [conFlyer, setConFlyer] = useState(false);
   const entrada = useRef<HTMLInputElement>(null);
+  // Vacante confidencial: el nombre real y el correo corporativo van a una ficha privada (datos.confidencial).
+  const [conf, setConf] = useState(false);
+  const [ficha, setFicha] = useState<Ficha>(fichaVacia);
+  const ponFicha = (c: Partial<Ficha>) => setFicha((x) => ({ ...x, ...c }));
+  const revelan = conf ? nombreEnTexto(`${f.titulo}\n${f.detalle}`, [ficha.empresa_real, ficha.consultora, f.empresa]) : [];
 
   /** Lee el flyer en el navegador de la empresa (la foto no se envía a ningún servidor) y llena el formulario. */
   const leerFlyer = async (file: File | undefined) => {
@@ -357,6 +364,7 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
       const tel = /(?:8[024]9)[\s.-]?\d{3}[\s.-]?\d{4}/.exec(a.texto)?.[0] ?? "";
       const detalle = a.texto.split("\n").map((l) => l.trim()).filter(Boolean).join("\n");
       if (!b.titulo && a.texto.trim().length < 20) throw new Error("vacio");
+      if (b.empresa) setFicha((x) => (x.empresa_real ? x : { ...x, empresa_real: b.empresa }));
       setF((x) => ({
         ...x,
         titulo: b.titulo || x.titulo,
@@ -384,14 +392,23 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
     if (f.detalle.trim().length < 30) return void toast.error("Cuéntanos un poco más: funciones, requisitos y horario.");
     const malas = revisarDiscriminacion(`${f.titulo}\n${f.detalle}`);
     if (malas.length) return void toast.error(`Quita «${malas[0]!.frase}»: ${malas[0]!.motivo} En Enlace Laboral no se publican avisos que discriminan.`);
+    if (conf) {
+      const falta = faltaEnFicha(ficha);
+      if (falta.length) return void toast.error(`Para publicarla como confidencial falta ${falta[0]}.`);
+      if (revelan.length) return void toast.error(`Los detalles dicen «${revelan[0]}». Quítalo para no revelar la empresa.`);
+    }
     setEnviando(true);
-    const texto = [`Puesto: ${f.titulo.trim()}`, `Empresa: ${f.empresa.trim()}`, `Ubicación: ${f.lugares.join(", ")}`, "", f.detalle.trim(), "", `Plan: ${plan}`, f.redes ? "Autoriza compartir en redes: sí" : "Autoriza compartir en redes: no", ...(conFlyer ? ["Enviada con flyer: sí"] : []), f.compromisos.length ? `Compromisos de inclusión: ${f.compromisos.join(", ")}` : ""].filter((l, i, a) => l !== "" || i < a.length - 1).join("\n");
-    const datos = { texto, titulo: f.titulo.trim(), empresa: f.empresa.trim(), provincia: f.lugares[0], contacto_nombre: f.contacto.trim(), contacto_email: f.correo.trim(), contacto_telefono: f.telefono.trim() || null };
+    const empresaReal = conf ? ficha.empresa_real.trim() : f.empresa.trim();
+    const texto = [`Puesto: ${f.titulo.trim()}`, `Empresa: ${empresaReal}`, ...(conf ? ["Publicar como confidencial: sí", ...resumenFicha(ficha).map((l) => `Ficha confidencial: ${l}`)] : []), `Ubicación: ${f.lugares.join(", ")}`, "", f.detalle.trim(), "", `Plan: ${plan}`, f.redes ? "Autoriza compartir en redes: sí" : "Autoriza compartir en redes: no", ...(conFlyer ? ["Enviada con flyer: sí"] : []), f.compromisos.length ? `Compromisos de inclusión: ${f.compromisos.join(", ")}` : ""].filter((l, i, a) => l !== "" || i < a.length - 1).join("\n");
+    const datos = conf
+      ? { texto, titulo: f.titulo.trim(), empresa: empresaReal, provincia: f.lugares[0], contacto_nombre: ficha.responsable.trim(), contacto_email: ficha.correo_corporativo.trim().toLowerCase(), contacto_telefono: ficha.telefono.trim() || null }
+      : { texto, titulo: f.titulo.trim(), empresa: empresaReal, provincia: f.lugares[0], contacto_nombre: f.contacto.trim(), contacto_email: f.correo.trim(), contacto_telefono: f.telefono.trim() || null };
     let error: { message: string } | null = null;
     // Siempre se intenta la base primero. (Antes se saltaba si la lista de vacantes había tardado en este
     // navegador: un celular lento mandaba la vacante al respaldo sin probar la base.)
     let porRespaldo = false;
-    try { error = (await conLimite(supabase.from("borradores").insert({ origen: "empresa", ...datos, fuente: "Publicada por la empresa" }), 12000)).error; }
+    const extra = conf ? { datos: { confidencial: { ...ficha, correo_corporativo: ficha.correo_corporativo.trim().toLowerCase() } } } : {};
+    try { error = (await conLimite(supabase.from("borradores").insert({ origen: "empresa", ...datos, ...extra, fuente: "Publicada por la empresa" }), 12000)).error; }
     catch { error = { message: "tiempo" }; }
     if (error && !error.message.includes("recepcion_pausada")) { porRespaldo = true; error = null; }
     // Si el navegador no pudo guardar, el servidor lo intenta en la misma tabla; solo si la base está caída va al respaldo.
@@ -452,13 +469,23 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
       <p className="-mt-2 text-xs text-muted-foreground">No pidas edad, sexo, foto ni CV con foto, estado civil o hijos: pide lo que necesita el trabajo.</p>
       <AvisoExclusion hallazgos={revisarDiscriminacion(`${f.titulo}\n${f.detalle}`)} />
 
-      <p className={`${paso} pt-2`}><span className={num}>2</span> Tus datos <span className="text-sm font-semibold text-muted-foreground">(para avisarte)</span></p>
-      <label className="block"><span className={rotulo}>Empresa</span><input required maxLength={200} autoComplete="organization" value={f.empresa} onChange={set("empresa")} placeholder="Nombre de la empresa" className={caja} /></label>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block"><span className={rotulo}>Tu nombre</span><input required maxLength={200} autoComplete="name" value={f.contacto} onChange={set("contacto")} placeholder="Nombre y apellido" className={caja} /></label>
-        <label className="block"><span className={rotulo}>Teléfono <span className="font-normal text-muted-foreground">(opcional)</span></span><input maxLength={40} inputMode="tel" autoComplete="tel" value={f.telefono} onChange={set("telefono")} placeholder="809-000-0000" className={caja} /></label>
-      </div>
-      <label className="block"><span className={rotulo}>Tu correo</span><input required type="email" maxLength={200} autoComplete="email" value={f.correo} onChange={set("correo")} placeholder="rrhh@empresa.do" className={caja} /></label>
+      <p className={`${paso} pt-2`}><span className={num}>2</span> {conf ? "Ficha confidencial" : <>Tus datos <span className="text-sm font-semibold text-muted-foreground">(para avisarte)</span></>}</p>
+      <InterruptorConfidencial activo={conf} onCambio={(v) => { setConf(v); if (v) setFicha((x) => ({ ...x, empresa_real: x.empresa_real || f.empresa, responsable: x.responsable || f.contacto, telefono: x.telefono || f.telefono, correo_corporativo: x.correo_corporativo || f.correo })); }} />
+      {conf ? (
+        <>
+          <FormFichaConfidencial f={ficha} set={ponFicha} caja={caja} />
+          {revelan.length > 0 && <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm font-semibold text-destructive">Ojo: los detalles dicen «{revelan.join("», «")}». Quítalo para no revelar la empresa.</p>}
+        </>
+      ) : (
+        <>
+        <label className="block"><span className={rotulo}>Empresa</span><input required maxLength={200} autoComplete="organization" value={f.empresa} onChange={set("empresa")} placeholder="Nombre de la empresa" className={caja} /></label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block"><span className={rotulo}>Tu nombre</span><input required maxLength={200} autoComplete="name" value={f.contacto} onChange={set("contacto")} placeholder="Nombre y apellido" className={caja} /></label>
+          <label className="block"><span className={rotulo}>Teléfono <span className="font-normal text-muted-foreground">(opcional)</span></span><input maxLength={40} inputMode="tel" autoComplete="tel" value={f.telefono} onChange={set("telefono")} placeholder="809-000-0000" className={caja} /></label>
+        </div>
+        <label className="block"><span className={rotulo}>Tu correo</span><input required type="email" maxLength={200} autoComplete="email" value={f.correo} onChange={set("correo")} placeholder="rrhh@empresa.do" className={caja} /></label>
+        </>
+      )}
 
       <p className={`${paso} pt-2`}><span className={num}>3</span> Confirma y envía</p>
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={f.redes} onChange={(e) => setF((x) => ({ ...x, redes: e.target.checked }))} className="mt-1 size-4" /><span>Autorizo que Enlace Laboral comparta esta vacante en sus redes (Telegram, Facebook, Instagram y WhatsApp). Es opcional y gratis.</span></label>

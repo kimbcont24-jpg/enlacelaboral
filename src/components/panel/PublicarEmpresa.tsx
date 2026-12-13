@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BadgeCheck, CheckCircle2, Circle, ListChecks, Loader2, Plus, TrendingUp, Wand2, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -15,6 +15,8 @@ import { PLANTILLAS_VACANTE } from "@/lib/plantillas-vacante";
 import { nuevaId, SUGERIDAS, type Pregunta } from "@/lib/preguntas";
 import { COMPROMISOS, etiquetaCompromiso, revisarDiscriminacion, type Compromiso } from "@/lib/inclusion";
 import { DesdeFlyer, type Leido } from "@/components/panel/DesdeFlyer";
+import { FormFichaConfidencial, InterruptorConfidencial } from "@/components/site/FichaConfidencial";
+import { faltaEnFicha, fichaVacia, guardarFicha, leerFicha, nombreEnTexto, type Ficha } from "@/lib/confidencial";
 
 const FUENTE = "Publicada por la empresa";
 const en = (xs: readonly string[], v: string) => xs.includes(v);
@@ -36,6 +38,7 @@ export function borradorDe(v: Vacante): Borrador {
     descripcion: v.descripcion,
     requisitos: v.requisitos.join("\n"),
     fuente: FUENTE,
+    ...(v.confidencial ? { confidencial: { ...v.confidencial } } : {}),
   };
 }
 
@@ -57,6 +60,15 @@ export function PublicarEmpresa({ empresa, uid, base, duplicar = false, onListo 
   const [varias, setVarias] = useState<Borrador[]>([]);
   const [flyer, setFlyer] = useState<{ blob: Blob; url: string } | null>(null);
   const [conFoto, setConFoto] = useState(true);
+  // Vacante confidencial: la ficha privada se llena con los datos de la cuenta y la persona los ajusta.
+  const [conf, setConf] = useState<boolean>(() => !!base?.confidencial);
+  const [ficha, setFicha] = useState<Ficha>(() => ({ ...fichaVacia, empresa_real: empresa.nombre, responsable: empresa.contacto_nombre ?? "", correo_corporativo: empresa.contacto_email ?? "", telefono: empresa.contacto_telefono ?? "", sector: base?.confidencial?.sector ?? "", tamano: base?.confidencial?.tamano ?? "" }));
+  const ponFicha = (c: Partial<Ficha>) => setFicha((x) => ({ ...x, ...c }));
+  useEffect(() => {
+    if (!editar?.confidencial) return;
+    void leerFicha(editar.id).then((f) => { if (f) setFicha((x) => ({ ...x, ...f })); });
+  }, [editar?.id, editar?.confidencial]);
+  const revelan = conf ? nombreEnTexto(`${b.titulo}\n${b.descripcion}\n${b.requisitos}`, [empresa.nombre, ficha.empresa_real, ficha.consultora]) : [];
   const pon = <K extends keyof Borrador>(k: K, v: Borrador[K]) => { setB((x) => ({ ...x, [k]: v })); setDudas((d) => { if (!d.has(k)) return d; const n = new Set(d); n.delete(k); return n; }); };
   /** Campo que el lector adivinó: se marca en amarillo hasta que la empresa lo toque. */
   const duda = (k: keyof Borrador) => (dudas.has(k) ? " !border-[#f5a700] ring-2 ring-[#f5a700]/25" : "");
@@ -84,7 +96,7 @@ export function PublicarEmpresa({ empresa, uid, base, duplicar = false, onListo 
   // Vista de claridad en vivo: la misma medida que ven los candidatos.
   const c = claridad({
     salarioMin: Number(b.salarioMin) || 0,
-    empresa: empresa.nombre,
+    empresa: conf ? "Empresa no indicada" : empresa.nombre,
     requisitos: b.requisitos.split("\n").filter((r) => r.trim()),
     descripcion: b.descripcion,
     aplicar: "",
@@ -99,24 +111,40 @@ export function PublicarEmpresa({ empresa, uid, base, duplicar = false, onListo 
     const min = Number(b.salarioMin) || 0, max = Number(b.salarioMax) || 0;
     if (max && min && max < min) return void toast.error("El salario máximo no puede ser menor que el mínimo.");
     if (exclusiones.length) return void toast.error(`Quita «${exclusiones[0]!.frase}»: ${exclusiones[0]!.motivo} En Enlace Laboral no se publican avisos que excluyen.`);
+    if (conf) {
+      const falta = faltaEnFicha(ficha, { sinContacto: true });
+      if (falta.length) return void toast.error(`Para publicarla como confidencial falta ${falta[0]}.`);
+      if (revelan.length) return void toast.error(`El texto dice «${revelan[0]}». Quítalo para no revelar la empresa.`);
+    }
     setGuardando(true);
     // Sin "cómo aplicar": la gente aplica en Enlace Laboral y llega a este panel.
     const limpias = preguntas.map((q) => ({ ...q, texto: q.texto.trim().slice(0, 200) })).filter((q) => q.texto.length >= 5);
     // Si vino de un flyer, se guarda la foto en la carpeta de la empresa y sale en la vacante.
     let imagen = "";
-    if (flyer && conFoto && !editar) {
+    if (flyer && conFoto && !editar && !conf) {
       const ruta = `${empresa.id}/flyer-${Date.now()}.jpg`;
       const { error: eFoto } = await supabase.storage.from("empresas").upload(ruta, flyer.blob, { contentType: "image/jpeg", cacheControl: "31536000" });
       if (!eFoto) imagen = supabase.storage.from("empresas").getPublicUrl(ruta).data.publicUrl;
     }
-    const basica = filaDesde({ ...b, empresa: empresa.nombre, fuente: FUENTE, fuenteUrl: "", aplicar: "", redes: false, imagen });
+    const confidencial = conf ? { sector: ficha.sector, tamano: ficha.tamano, verificada: !!editar?.confidencial?.verificada } : undefined;
+    const basica = filaDesde({ ...b, empresa: empresa.nombre, fuente: FUENTE, fuenteUrl: "", aplicar: "", redes: false, imagen, confidencial });
     const fila = { ...basica, etiquetas: [...basica.etiquetas, ...compromisos.map(etiquetaCompromiso)], preguntas: limpias };
     const q = editar
       ? supabase.from("vacantes").update(fila).eq("id", editar.id).select("estado").single()
-      : supabase.from("vacantes").insert({ ...fila, empresa_id: empresa.id, owner_id: uid, estado: "publicada" }).select("estado").single();
+      : supabase.from("vacantes").insert({ ...fila, empresa_id: empresa.id, owner_id: uid, estado: "publicada" }).select("id,estado").single();
     const { data, error } = await q;
+    if (error) { setGuardando(false); return void toast.error(error.message.includes("confidencial") ? error.message : "No se pudo guardar. Revisa tu internet e intenta otra vez."); }
+    if (conf) {
+      const id = editar?.id ?? (data as { id?: string } | null)?.id;
+      const { error: eFicha } = id ? await guardarFicha(id, ficha) : { error: { message: "sin id" } };
+      if (eFicha) {
+        // Sin ficha no se publica: se deshace para no dejar una confidencial sin datos de quién publica.
+        if (!editar && id) await supabase.from("vacantes").delete().eq("id", id);
+        setGuardando(false);
+        return void toast.error(eFicha.message.includes("correo_corporativo") ? "Usa un correo corporativo (no Gmail, Hotmail ni Outlook) en la ficha confidencial." : "No se pudo guardar la ficha confidencial. Intenta otra vez.");
+      }
+    }
     setGuardando(false);
-    if (error) return void toast.error("No se pudo guardar. Revisa tu internet e intenta otra vez.");
     const estado = (data as { estado: string } | null)?.estado;
     if (estado === "rechazada") toast.error("No se publicó: el aviso no cumple las reglas de Enlace Laboral (por ejemplo, agencias o consultoras de reclutamiento). Escríbenos a info@enlacelaboralrd.com si crees que es un error.");
     else toast.success(estado === "revision" ? "Recibida. La revisamos y sale publicada cuando la aprobemos. Te avisamos aquí." : editar ? "Cambios guardados." : "¡Publicada! Ya la ven los candidatos.");
@@ -135,7 +163,7 @@ export function PublicarEmpresa({ empresa, uid, base, duplicar = false, onListo 
                 <p className="font-extrabold">Revisa antes de publicar</p>
                 {dudas.size > 0 && <p className="mt-0.5 text-[13px]">Lo marcado en amarillo lo deducimos del flyer: confírmalo o cámbialo.</p>}
                 {avisos.length > 0 && <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-[13px] text-muted-foreground">{avisos.slice(0, 4).map((a) => <li key={a}>{a}</li>)}</ul>}
-                {flyer && <label className="mt-2 flex items-center gap-2 text-[13px] font-semibold"><input type="checkbox" checked={conFoto} onChange={(e) => setConFoto(e.target.checked)} className="size-4" /> Mostrar la foto del flyer en la vacante</label>}
+                {flyer && !conf && <label className="mt-2 flex items-center gap-2 text-[13px] font-semibold"><input type="checkbox" checked={conFoto} onChange={(e) => setConFoto(e.target.checked)} className="size-4" /> Mostrar la foto del flyer en la vacante</label>}
               </div>
             </div>
             {varias.length > 1 && (
@@ -247,6 +275,14 @@ export function PublicarEmpresa({ empresa, uid, base, duplicar = false, onListo 
             </div>
           )}
         </fieldset>
+        <InterruptorConfidencial activo={conf} onCambio={setConf} />
+        {conf && (
+          <>
+            <FormFichaConfidencial f={ficha} set={ponFicha} conContacto={false} />
+            <p className="text-xs text-muted-foreground">Los candidatos aplican aquí mismo y te llegan a la pestaña Candidatos. Tú decides cuándo decirles el nombre de la empresa (por ejemplo, al invitarlos a la entrevista).</p>
+            {revelan.length > 0 && <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm font-semibold text-destructive">Ojo: el texto dice «{revelan.join("», «")}». Quítalo para no revelar la empresa.</p>}
+          </>
+        )}
         <button type="submit" disabled={guardando} className="btn-aplicar flex h-12 w-full items-center justify-center gap-2 rounded-xl text-base sm:w-auto sm:px-8">
           {guardando && <Loader2 className="size-4 animate-spin" />} {editar ? "Guardar cambios" : "Publicar vacante"}
         </button>

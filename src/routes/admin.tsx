@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { COMPROMISOS } from "@/lib/inclusion";
+import { guardarFicha, leerFicha, nombreEnTexto, resumenFicha, type Ficha } from "@/lib/confidencial";
 import { RefreshCw, ExternalLink, Eye, ImageIcon, ImageUp, Inbox, Instagram, Share2, Star, Loader2, Pause, Pencil, Play, Save, Send, Trash2, Wand2, X, Settings, ToggleRight, Type, Palette, UserCog, History, Download, LayoutDashboard, Briefcase, SquarePen, ListChecks, FileSpreadsheet, ShieldAlert, Users, FileText, MessageSquareQuote, Building2, BadgeCheck, Sparkles, Mail, Megaphone, Rocket, Clapperboard, Newspaper, PartyPopper, Radar, Vote } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
@@ -366,6 +367,7 @@ function aBorrador(v: Vacante): Borrador {
     redes: !!v.redes,
     compromisos: v.categorias.filter((c) => c.startsWith("incl:")).map((c) => c.slice(5)),
     imagen: v.imagen || "",
+    ...(v.confidencial ? { confidencial: { ...v.confidencial } } : {}),
   };
 }
 
@@ -430,11 +432,11 @@ function revisionDe(r: Pick<BorradorRow, "datos">): { estado: string; motivo: st
 
 function desdeBorradorRow(r: BorradorRow): Borrador {
   // Las líneas internas del formulario (plan, permiso de redes, flyer) no son parte de la vacante.
-  const base = extraer(r.texto.split("\n").filter((l) => !/^(Plan|Autoriza compartir en redes|Enviada con flyer|Compromisos de inclusi[oó]n):/i.test(l.trim())).join("\n"));
+  const base = extraer(r.texto.split("\n").filter((l) => !/^(Plan|Autoriza compartir en redes|Enviada con flyer|Compromisos de inclusi[oó]n|Publicar como confidencial|Ficha confidencial):/i.test(l.trim())).join("\n"));
   const d = r.datos ?? {};
   const reqs = Array.isArray(d["requisitos"]) ? (d["requisitos"] as unknown[]).map(str).filter(Boolean).join("\n") : str(d["requisitos"]);
   // «revision» es la nota de la revisión de Claude, no datos de la vacante.
-  const conIA = Object.keys(d).some((k) => k !== "revision");
+  const conIA = Object.keys(d).some((k) => k !== "revision" && k !== "confidencial");
   const b: Borrador = conIA
     ? {
         titulo: str(d["titulo"]) || base.titulo,
@@ -463,7 +465,38 @@ function desdeBorradorRow(r: BorradorRow): Borrador {
     fuenteUrl: r.fuente_url?.trim() || b.fuenteUrl,
     redes: /Autoriza compartir en redes: s[ií]/i.test(r.texto),
     compromisos: COMPROMISOS.filter((c) => new RegExp(`Compromisos de inclusi[oó]n:[^\\n]*\\b${c.id}\\b`, "i").test(r.texto)).map((c) => c.id),
+    // Confidencial: nunca el nombre real ni el correo corporativo; aplican donde la empresa indicó.
+    ...(fichaDe(r) ? { empresa: "Empresa confidencial", aplicar: fichaDe(r)!.contacto_publico.trim(), imagen: "", confidencial: { sector: fichaDe(r)!.sector, tamano: fichaDe(r)!.tamano } } : {}),
   };
+}
+
+/** En «Mis vacantes»: la ficha privada de una confidencial, para verificar antes de aprobar. */
+function FichaVacante({ id, info }: { id: string; info: { sector: string; tamano: string; verificada: boolean } }) {
+  const [f, setF] = useState<Ficha | null | undefined>(undefined);
+  return (
+    <div className="mt-2 rounded-xl border border-[#0a2f5c]/30 bg-[#0a2f5c]/5 p-3 text-xs">
+      <p className="font-bold">Confidencial · {[info.sector, info.tamano].filter(Boolean).join(" · ")} · {info.verificada ? "con sello «Identidad verificada»" : "sin sello todavía"}</p>
+      {f === undefined ? <button type="button" onClick={() => void leerFicha(id).then(setF)} className="mt-1 font-semibold text-primary underline">Ver ficha privada</button>
+        : f ? <ul className="mt-1 list-disc space-y-0.5 pl-5">{resumenFicha(f).map((l) => <li key={l}>{l}</li>)}</ul>
+        : <p className="mt-1 font-semibold text-destructive">No tiene ficha guardada. No la apruebes sin saber quién publica.</p>}
+      {!info.verificada && <p className="mt-1 text-muted-foreground">Al aprobarla (si tiene ficha) sale con el sello. Verifica antes el correo corporativo o llama.</p>}
+    </div>
+  );
+}
+
+/** Ficha privada de una vacante confidencial enviada desde /empresas (datos.confidencial). */
+function fichaDe(r: Pick<BorradorRow, "datos">): Ficha | null {
+  const f = r.datos?.["confidencial"];
+  return f && typeof f === "object" ? (f as Ficha) : null;
+}
+
+/**
+ * Antes de publicar una confidencial, Kim confirma que verificó a quien publica.
+ * Devuelve null si cancela; true/false = con o sin sello «Identidad verificada por Enlace».
+ */
+function confirmarConfidencial(f: Ficha): boolean | null {
+  if (!confirm(`Vacante CONFIDENCIAL. Antes de publicarla, revisa la ficha:\n\n• ${resumenFicha(f).join("\n• ")}\n\n¿La publicamos?`)) return null;
+  return confirm(`¿Ya confirmaste que ${f.correo_corporativo} es real (le escribiste o llamaste a ${f.telefono})?\n\nAceptar = sale con el sello «Identidad verificada por Enlace».\nCancelar = se publica sin el sello (puedes ponérselo después).`);
 }
 
 function Publicar({ uid, editar, desde, alPublicarBorrador, alTerminar, cancelar }: { uid: string; editar: Vacante | null; desde: BorradorRow | null; alPublicarBorrador: () => void; alTerminar: () => void; cancelar: () => void }) {
@@ -549,6 +582,12 @@ function Publicar({ uid, editar, desde, alPublicarBorrador, alTerminar, cancelar
     if (!b.titulo.trim()) return void toast.error("Falta el puesto.");
     if (exclusiones.length) return void toast.error(`Quita «${exclusiones[0]!.frase}» antes de publicar: ${exclusiones[0]!.motivo}`);
     if (!b.fuente.trim()) return void toast.error("Indica de dónde sacaste la vacante (Fuente).");
+    const ficha = desde && !editar ? fichaDe(desde) : null;
+    if (ficha) {
+      const revela = nombreEnTexto(`${b.titulo}\n${b.descripcion}\n${b.requisitos}`, [ficha.empresa_real, ficha.consultora]);
+      if (revela.length && !confirm(`Ojo: el texto dice «${revela.join("», «")}» y la vacante es confidencial. ¿La publicas así?`)) return;
+      if (!b.confidencial?.verificada && !confirm("La publicarás SIN el sello «Identidad verificada por Enlace». ¿Seguimos?")) return;
+    }
     setGuardando(true);
     try {
       const fila = filaDesde(b);
@@ -563,6 +602,7 @@ function Publicar({ uid, editar, desde, alPublicarBorrador, alTerminar, cancelar
         for (const provincia of lugares) {
           const { data: nueva, error } = await supabase.from("vacantes").insert({ ...fila, provincia, empresa_id: empresaId, owner_id: uid, estado: "publicada" }).select(SELECT).single();
           if (error) throw error;
+          if (nueva && ficha) { const { error: eF } = await guardarFicha((nueva as unknown as { id: string }).id, ficha); if (eF) toast.error("Ojo: la vacante salió, pero no se guardó la ficha confidencial."); }
           if (nueva) avisarPublicada(rowToVacante(nueva as unknown as VacanteRow));
         }
         toast.success(lugares.length > 1 ? `¡Publicada en ${lugares.length} provincias! Ya aparece en tu página.` : "¡Vacante publicada! Ya aparece en tu página.");
@@ -617,7 +657,16 @@ function Publicar({ uid, editar, desde, alPublicarBorrador, alTerminar, cancelar
         {!lleno && !editar && <p className="mt-1 text-sm text-muted-foreground">También puedes llenar todo a mano. Lo que la vacante no diga, déjalo vacío.</p>}
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className="block sm:col-span-2"><span className={etiqueta}>Puesto *</span><input value={b.titulo} onChange={set("titulo")} className={campo} placeholder="Ej. Auxiliar de contabilidad" /></label>
+          {b.confidencial ? (
+            <div className="rounded-xl border border-[#0a2f5c]/30 bg-[#0a2f5c]/5 p-3 text-sm">
+              <p className="font-bold">Vacante confidencial</p>
+              <p className="text-muted-foreground">Se publica como «Empresa confidencial»{[b.confidencial.sector, b.confidencial.tamano].filter(Boolean).length ? ` · ${[b.confidencial.sector, b.confidencial.tamano].filter(Boolean).join(" · ")}` : ""}. Sin foto del flyer.</p>
+              {desde && fichaDe(desde) && <ul className="mt-2 list-disc space-y-0.5 pl-5 text-xs">{resumenFicha(fichaDe(desde)!).map((l) => <li key={l}>{l}</li>)}</ul>}
+              <label className="mt-2 flex items-center gap-2 font-semibold"><input type="checkbox" checked={!!b.confidencial.verificada} onChange={(e) => setB((x) => ({ ...x, confidencial: x.confidencial && { ...x.confidencial, verificada: e.target.checked } }))} className="size-4" /> Ya verifiqué a quien publica (sello «Identidad verificada por Enlace»)</label>
+            </div>
+          ) : (
           <label className="block"><span className={etiqueta}>Empresa que contrata</span><input value={b.empresa} onChange={set("empresa")} className={campo} placeholder="Vacío si la fuente no la dice" /></label>
+          )}
           <label className="block"><span className={etiqueta}>Área</span><select value={b.area} onChange={set("area")} className={campo}>{areas.map((a) => <option key={a}>{a}</option>)}</select></label>
           <label className="block"><span className={etiqueta}>Ubicación</span><select value={b.provincia} onChange={set("provincia")} className={campo}>{provincias.slice(1).map((p) => <option key={p}>{p}</option>)}</select></label>
           <label className="block"><span className={etiqueta}>Modalidad</span><select value={b.modalidad} onChange={set("modalidad")} className={campo}>{modalidades.map((m) => <option key={m}>{m}</option>)}</select></label>
@@ -665,13 +714,16 @@ function Borradores({ uid, onRevisar, onCambio }: { uid: string; onRevisar: (r: 
     const b = desdeBorradorRow(r);
     const riesgos = senalesRiesgo(`${r.texto} ${b.descripcion}`, !!(b.aplicar.trim() || r.contacto_email || r.contacto_telefono));
     const duda = revisionDe(r)?.estado === "duda";
-    const completa = !!b.titulo.trim() && !!b.empresa.trim() && !!b.aplicar.trim() && riesgos.length === 0 && !duda;
+    // Las confidenciales nunca salen en bloque: Kim revisa la ficha una por una.
+    const completa = !fichaDe(r) && !!b.titulo.trim() && !!b.empresa.trim() && !!b.aplicar.trim() && riesgos.length === 0 && !duda;
     return { b, riesgos, completa };
   };
 
   /** Publica un borrador. En modo silencioso no avisa de cada uno (se usa al publicar en bloque). */
-  const publicarUno = async (r: BorradorRow, silencioso = false): Promise<boolean> => {
+  const publicarUno = async (r: BorradorRow, silencioso = false, verificada = false): Promise<boolean> => {
     const b = desdeBorradorRow(r);
+    const ficha = fichaDe(r);
+    if (ficha && b.confidencial) b.confidencial.verificada = verificada;
     if (!b.titulo.trim()) { if (!silencioso) toast.error("Este borrador no tiene puesto. Ábrelo con “Revisar” y complétalo."); return false; }
     if (!b.fuente.trim()) b.fuente = r.origen === "empresa" ? "Publicada por la empresa" : "Correo recibido";
     try {
@@ -680,6 +732,7 @@ function Borradores({ uid, onRevisar, onCambio }: { uid: string; onRevisar: (r: 
       for (const provincia of lugares) {
         const { data: nueva, error } = await supabase.from("vacantes").insert({ ...filaDesde(b), provincia, empresa_id: empresaId, owner_id: uid, estado: "publicada" }).select(SELECT).single();
         if (error) throw error;
+        if (nueva && ficha) { const { error: eF } = await guardarFicha((nueva as unknown as { id: string }).id, ficha); if (eF) toast.error("Ojo: la vacante salió, pero no se guardó la ficha confidencial."); }
         if (nueva) avisarPublicada(rowToVacante(nueva as unknown as VacanteRow));
       }
       await supabase.from("borradores").update({ estado: "publicado" }).eq("id", r.id);
@@ -695,8 +748,18 @@ function Borradores({ uid, onRevisar, onCambio }: { uid: string; onRevisar: (r: 
     const { riesgos } = analizar(r);
     const aviso = riesgos.filter((x) => !x.startsWith("No trae forma"));
     if (aviso.length && !confirm(`Ojo, esta vacante tiene señales de riesgo:\n\n• ${aviso.join("\n• ")}\n\n¿La publicas de todos modos?`)) return;
+    const ficha = fichaDe(r);
+    let verificada = false;
+    if (ficha) {
+      const b = desdeBorradorRow(r);
+      const revela = nombreEnTexto(`${b.titulo}\n${b.descripcion}\n${b.requisitos}`, [ficha.empresa_real, ficha.consultora]);
+      if (revela.length) return void toast.error(`El texto dice «${revela.join("», «")}» y la vacante es confidencial. Ábrela con «Revisar primero» y quítalo.`);
+      const v = confirmarConfidencial(ficha);
+      if (v === null) return;
+      verificada = v;
+    }
     setPublicando(r.id);
-    await publicarUno(r);
+    await publicarUno(r, false, verificada);
     await qc.invalidateQueries({ queryKey: ["vacantes"] });
     await cargar();
     onCambio();
@@ -735,7 +798,7 @@ function Borradores({ uid, onRevisar, onCambio }: { uid: string; onRevisar: (r: 
         const { b: v, riesgos } = analizar(r);
         return (
         <div key={r.id} className="rounded-2xl border border-border bg-surface p-4">
-          <p className="font-bold">{r.titulo || str(r.datos?.["titulo"]) || "Vacante sin título"} {revisionDe(r)?.estado === "duda" && <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800">Duda</span>} <span className="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">{r.origen === "empresa" ? "Empresa" : "Correo"}</span></p>
+          <p className="font-bold">{r.titulo || str(r.datos?.["titulo"]) || "Vacante sin título"} {revisionDe(r)?.estado === "duda" && <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800">Duda</span>} <span className="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">{r.origen === "empresa" ? "Empresa" : "Correo"}</span>{fichaDe(r) && <span className="ml-1 rounded-full bg-[#0a2f5c] px-2 py-0.5 text-[10px] font-bold uppercase text-white">Confidencial{fichaDe(r)!.quien === "consultora" ? " · consultora" : ""}</span>}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">{[r.empresa || str(r.datos?.["empresa"]), provinciasDe(r).join(", ") || r.provincia, new Date(r.created_at).toLocaleDateString("es-DO"), r.contacto_email].filter(Boolean).join(" · ")}</p>
           <div className="mt-3 rounded-xl bg-secondary p-3 text-sm">
             <p className="text-xs font-semibold text-muted-foreground">Así se publicaría:</p>
@@ -743,6 +806,12 @@ function Borradores({ uid, onRevisar, onCambio }: { uid: string; onRevisar: (r: 
             <p className="text-muted-foreground">{[v.empresa || "Empresa no indicada", v.provincia, v.modalidad, v.salarioMin ? `RD$${Number(v.salarioMin).toLocaleString("es-DO")}${v.salarioMax ? ` - RD$${Number(v.salarioMax).toLocaleString("es-DO")}` : ""}` : ""].filter(Boolean).join(" · ")}</p>
             <p className="text-muted-foreground">{v.requisitos ? `${v.requisitos.split("\n").length} requisitos` : "Sin requisitos"} · {v.aplicar ? `Aplicar: ${v.aplicar}` : "Aplican por tu página"}</p>
           </div>
+          {fichaDe(r) && (
+            <div className="mt-3 rounded-xl border border-[#0a2f5c]/30 bg-[#0a2f5c]/5 p-3 text-sm" role="note">
+              <p className="font-bold">Ficha confidencial (no se publica)</p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-5 text-xs">{resumenFicha(fichaDe(r)!).map((l) => <li key={l}>{l}</li>)}</ul>
+            </div>
+          )}
           {(() => { const rev = revisionDe(r); return rev?.estado === "duda" ? (
             <div className="mt-3 rounded-xl border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900" role="note">
               <p className="font-bold">🟡 Duda de Claude{rev.fecha ? ` · ${new Date(rev.fecha).toLocaleDateString("es-DO")}` : ""}</p>
@@ -876,6 +945,7 @@ function MisVacantes({ onEditar }: { onEditar: (v: Vacante) => void }) {
         <div key={v.id} className={`rounded-2xl border bg-surface p-4 ${sel.includes(v.id) ? "border-primary" : "border-border"}`}>
           <p className="font-bold"><input type="checkbox" className="mr-2 size-4 align-middle" aria-label={`Elegir ${v.titulo}`} checked={sel.includes(v.id)} onChange={() => setSel((x) => (x.includes(v.id) ? x.filter((i) => i !== v.id) : [...x, v.id]))} />{v.titulo} {v.estado === "revision" ? <span className="ml-1 rounded-full bg-cta px-2 py-0.5 text-[10px] font-bold uppercase text-cta-foreground">Por aprobar (empresa)</span> : v.estado !== "publicada" && <span className="ml-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase text-muted-foreground">{v.estado === "cerrada" ? "Cerrada" : "Pausada"}</span>}{v.destacada && <span className="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">Destacada{v.destacadaHasta ? ` hasta el ${new Date(v.destacadaHasta).toLocaleDateString("es-DO", { day: "numeric", month: "short" })}` : ""}</span>}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">{v.empresa} · {v.provincia} · {v.salario} · {v.publicado} · Fuente: {v.fuente} · <span className={verificacion(v).fresca ? "text-success" : "font-semibold text-[#9a6b00]"}>{verificacion(v).corto}</span> · {venceTexto(v)}</p>
+          {v.confidencial && <FichaVacante id={v.id} info={v.confidencial} />}
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
             <button type="button" onClick={() => onEditar(v)} className={`${accion} border-primary text-primary`}><Pencil className="size-4" /> Editar</button>
             <button type="button" onClick={() => void alternar(v)} className={accion}>{v.estado === "publicada" ? <><Pause className="size-4" /> Pausar</> : <><Play className="size-4" /> {v.estado === "revision" ? "Aprobar" : "Publicar"}</>}</button>

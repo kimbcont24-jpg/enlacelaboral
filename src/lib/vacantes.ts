@@ -45,6 +45,8 @@ export type Vacante = {
   redes?: boolean;
   imagen?: string;
   preguntas?: Pregunta[];
+  /** Solo en vacantes confidenciales: lo que se puede mostrar sin revelar la empresa. */
+  confidencial?: { sector: string; tamano: string; verificada: boolean };
 };
 
 export type VacanteRow = {
@@ -169,6 +171,7 @@ export function rowToVacante(r: VacanteRow): Vacante {
     redes: meta["redes"] === "si",
     imagen: meta["imagen"] || "",
     preguntas: leerPreguntas(r.preguntas),
+    ...(meta["confidencial"] === "si" ? { confidencial: { sector: meta["conf_sector"] || "", tamano: meta["conf_tamano"] || "", verificada: meta["conf_verificada"] === "si" } } : {}),
   };
 }
 

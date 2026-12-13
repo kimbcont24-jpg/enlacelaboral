@@ -7,13 +7,18 @@ import { COMPROMISOS } from "@/lib/inclusion";
 export function filaDesde(b: Borrador) {
   const min = Number(b.salarioMin) || 0;
   const max = Number(b.salarioMax) || 0;
+  const c = b.confidencial;
   const etiquetas = [
-    b.empresa.trim() && `m:empresa:${b.empresa.trim()}`,
+    c ? "m:empresa:Empresa confidencial" : b.empresa.trim() && `m:empresa:${b.empresa.trim()}`,
+    c && "m:confidencial:si",
+    c?.sector && `m:conf_sector:${c.sector}`,
+    c?.tamano && `m:conf_tamano:${c.tamano}`,
+    c?.verificada && "m:conf_verificada:si",
     `m:fuente:${b.fuente.trim()}`,
     b.fuenteUrl.trim() && `m:fuente_url:${b.fuenteUrl.trim()}`,
     b.aplicar.trim() && `m:aplicar:${b.aplicar.trim()}`,
     b.redes && "m:redes:si",
-    b.imagen && `m:imagen:${b.imagen}`,
+    !c && b.imagen && `m:imagen:${b.imagen}`,
     ...(b.compromisos ?? []).filter((c) => COMPROMISOS.some((x) => x.id === c)).map((c) => `incl:${c}`),
   ].filter(Boolean) as string[];
   return {

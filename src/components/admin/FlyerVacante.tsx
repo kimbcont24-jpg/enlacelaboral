@@ -118,7 +118,8 @@ export function FlyerVacante({ vacanteId, onCerrar }: { vacanteId: string; onCer
       const vac = rowToVacante(fila);
       const tel = (fila.etiquetas ?? []).find((t) => t.startsWith("m:telefono:"))?.slice(11) ?? "";
       let marca = marcaDe(null);
-      if (fila.empresa_id) {
+      // Confidencial: nunca el logo ni la marca de la empresa en el flyer.
+      if (fila.empresa_id && !vac.confidencial) {
         const { data: emp } = await supabase.from("empresas").select("nombre,marca,owner_id").eq("id", fila.empresa_id).maybeSingle();
         const e2 = emp as { nombre: string; marca: unknown; owner_id: string } | null;
         // Solo si la vacante es de esa empresa (no de la cuenta de Enlace).
