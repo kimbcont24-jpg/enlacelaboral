@@ -3,7 +3,7 @@ import {
   ArrowRight, BadgeCheck, Banknote, Brain, Check, CheckCircle2, ChevronDown, Clock3, Copy, FileCheck2,
   Headphones, Loader2, Lock, MessageCircle, PhoneCall, RefreshCcw, Search, ShieldCheck, Sparkles, UserCheck, Users, X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 
 import { Footer } from "@/components/site/Footer";
@@ -15,6 +15,7 @@ import {
   type Configuracion, type PedidoTerna,
 } from "@/lib/talento-listo";
 import { AGENTES } from "@/lib/agentes";
+import { iniciarFx } from "@/lib/fx-pagina";
 import { CalculadoraTalento, fondoRango } from "@/components/site/CalculadoraTalento";
 import { AsiDeFacil, CostoVacante, PorSector, type Sector } from "@/components/site/TalentoListoSecciones";
 
@@ -61,6 +62,8 @@ const LINEA = [
   { h: "15 días", t: "Seguimiento y reemplazos", d: "Si alguien ya no está disponible cuando lo llamas, lo reemplazamos sin costo.", I: RefreshCcw },
 ];
 
+const CINTA = ["Cajeras", "Camareras de piso", "Agentes de call center", "Operarios de producción", "Vigilantes", "Meseros", "Ayudantes de almacén", "Choferes", "Recepcionistas", "Vendedores", "Cocineros", "Mensajeros", "Supervisores", "Auxiliares contables", "Técnicos de mantenimiento"];
+
 const FICHA = [
   "Dijo que sí a tu oportunidad", "Habló con un reclutador", "Expectativa salarial", "Cuándo puede empezar",
   "Dónde vive y si puede moverse", "Experiencia y estudios", "Por qué encaja en tu puesto", "WhatsApp y correo directos",
@@ -89,25 +92,32 @@ function TalentoListo() {
     setPreset({ puesto: s.puesto, area: s.area, k: Date.now() });
     document.getElementById("precios")?.scrollIntoView({ behavior: "smooth" });
   };
-  if (!TALENTO_LISTO_ACTIVO && vista !== "1") return <MuyPronto />;
+  const raiz = useRef<HTMLDivElement>(null);
+  const visible = TALENTO_LISTO_ACTIVO || vista === "1";
+  useEffect(() => (visible && raiz.current ? iniciarFx(raiz.current) : undefined), [visible]);
+  if (!visible) return <MuyPronto />;
+  const titulo = "Mientras más personas, menos pagas por cada una.".split(" ");
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div ref={raiz} className="min-h-screen overflow-x-clip bg-background text-foreground">
+      <div data-fx-progreso aria-hidden className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#1d6ff2] via-[#7ee2a8] to-[#ffd84d]" />
       <Header />
 
       {/* ── Portada ─────────────────────────────────────────────────────────── */}
-      <header className="hero-dark px-4 pb-16 pt-10 sm:px-6 md:pb-20 md:pt-16">
+      <header data-fx-depth className="hero-dark relative overflow-hidden px-4 pb-16 pt-10 sm:px-6 md:pb-20 md:pt-16">
+        <span aria-hidden className="fx-blob pointer-events-none absolute -left-24 top-10 size-[420px] rounded-full bg-[#1d6ff2]/35 blur-[110px]" />
+        <span aria-hidden className="fx-blob pointer-events-none absolute -right-20 bottom-0 size-[380px] rounded-full bg-[#ffd84d]/20 blur-[110px]" style={{ animationDelay: "-7s" }} />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.05fr_1fr]">
-          <div className="entra">
-            <p className="inline-flex items-center gap-2 rounded-full bg-[#ffd84d] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#071A33]"><Sparkles className="size-3.5" /> Talento Listo · Equipo de reclutadores</p>
-            <h1 className="mt-4 font-display text-[2.2rem] font-extrabold leading-[1.05] tracking-tight md:text-[3.3rem]">
+          <div>
+            <p className="fx-up inline-flex items-center gap-2 rounded-full bg-[#ffd84d] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#071A33]"><Sparkles className="size-3.5" /> Talento Listo · Equipo de reclutadores</p>
+            <h1 style={{ animationDelay: ".1s" }} className="fx-up mt-4 font-display text-[2.2rem] font-extrabold leading-[1.05] tracking-tight md:text-[3.3rem]">
               10 candidatos <span className="tl-subrayado">listos</span> en {HORAS_PROMESA} horas.
             </h1>
-            <p className="mt-4 max-w-xl text-lg text-white/85">Tú nos dices qué puesto necesitas. Nuestro equipo de reclutadores busca, conversa con cada persona y te entrega candidatos que <b className="text-white">ya dijeron que sí</b> a tu oportunidad, con su expectativa salarial y cuándo pueden empezar.</p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <a href="#pedir" className="btn-aplicar inline-flex h-12 items-center gap-2 rounded-2xl px-6 text-base">Pide tus candidatos <ArrowRight className="size-4" /></a>
-              <a href="#equipo" className="inline-flex h-12 items-center rounded-2xl border border-white/30 px-5 font-semibold text-white hover:bg-white/10">Conoce cómo trabajamos</a>
+            <p style={{ animationDelay: ".25s" }} className="fx-up mt-4 max-w-xl text-lg text-white/85">Tú nos dices qué puesto necesitas. Nuestro equipo de reclutadores busca, conversa con cada persona y te entrega candidatos que <b className="text-white">ya dijeron que sí</b> a tu oportunidad, con su expectativa salarial y cuándo pueden empezar.</p>
+            <div style={{ animationDelay: ".4s" }} className="fx-up mt-7 flex flex-wrap gap-3">
+              <a href="#precios" className="fx-btn btn-aplicar inline-flex h-12 items-center gap-2 rounded-2xl px-6 text-base">Arma tu pedido <ArrowRight className="size-4" /></a>
+              <a href="#equipo" className="fx-btn inline-flex h-12 items-center rounded-2xl border border-white/30 px-5 font-semibold text-white hover:bg-white/10">Conoce cómo trabajamos</a>
             </div>
-            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/80">
+            <ul style={{ animationDelay: ".55s" }} className="fx-up mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/80">
               <li className="inline-flex items-center gap-1.5"><Check className="size-4 text-[#ffd84d]" /> 5 candidatos gratis en tu primer pedido</li>
               <li className="inline-flex items-center gap-1.5"><Check className="size-4 text-[#ffd84d]" /> Contacto directo incluido</li>
               <li className="inline-flex items-center gap-1.5"><Check className="size-4 text-[#ffd84d]" /> Reemplazos por 15 días</li>
@@ -115,8 +125,17 @@ function TalentoListo() {
           </div>
 
           <div className="relative mx-auto w-full max-w-md" aria-label="Ejemplo de lista de candidatos">
-            <div className="absolute -inset-6 rounded-[2.5rem] bg-[#1d6ff2]/25 blur-3xl" aria-hidden="true" />
-            <div className="relative rounded-[1.75rem] border border-white/15 bg-white/[0.07] p-4 backdrop-blur-md">
+            <div className="fx-depth-back absolute -inset-6 rounded-[2.5rem] bg-[#1d6ff2]/25 blur-3xl" aria-hidden="true" />
+            {[
+              { t: "Confirmado por reclutador", I: PhoneCall, c: "-left-4 -top-4 md:-left-12", k: 0 },
+              { t: "Aspira RD$22,000", I: Banknote, c: "-right-4 top-1/2 md:-right-24", k: 1 },
+              { t: "Empieza el lunes", I: Clock3, c: "-left-4 bottom-10 md:-left-12", k: 2 },
+            ].map((x) => (
+              <span key={x.t} aria-hidden className={`fx-depth-front bt-chip absolute z-10 hidden items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-extrabold text-[#071A33] shadow-xl sm:inline-flex ${x.c}`} style={{ "--k": x.k } as CSSProperties}>
+                <x.I className="size-3.5 text-[#1d6ff2]" /> {x.t}
+              </span>
+            ))}
+            <div className="fx-depth-front relative rounded-[1.75rem] border border-white/15 bg-white/[0.07] p-4 backdrop-blur-md">
               <div className="flex items-center justify-between px-1 pb-3">
                 <p className="text-xs font-bold uppercase tracking-widest text-[#8EC1FF]">Tu lista · Cajeros(as)</p>
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#22c55e]/15 px-2 py-0.5 text-[11px] font-bold text-[#86efac]"><UserCheck className="size-3" /> 10 de 10 listos</span>
@@ -148,17 +167,24 @@ function TalentoListo() {
         </div>
       </header>
 
-      {/* ── Cifras de la promesa ───────────────────────────────────────────── */}
-      <section className="border-b border-border bg-surface px-4 py-8 sm:px-6">
-        <div className="mx-auto grid max-w-5xl gap-6 text-center sm:grid-cols-4">
+      {/* ── Cifras de la promesa: números que cuentan + cinta de puestos ───── */}
+      <section className="border-b border-border bg-surface px-4 pt-8 sm:px-6">
+        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-6 text-center sm:grid-cols-4">
           {[
-            [`Hasta ${RANGO.operativa.max}`, "candidatos por pedido"],
-            [`${HORAS_PROMESA} h`, "para recibir tu lista"],
-            ["100 %", "confirmados por un reclutador"],
-            ["15 días", "de reemplazos sin costo"],
-          ].map(([n, t]) => (
-            <div key={t}><p className="font-display text-3xl font-extrabold tracking-tight text-[#0a2f5c] md:text-4xl dark:text-white">{n}</p><p className="mt-1 text-sm text-muted-foreground">{t}</p></div>
+            { pre: "Hasta ", n: RANGO.operativa.max, suf: "", t: "candidatos por pedido" },
+            { pre: "", n: HORAS_PROMESA, suf: " h", t: "para recibir tu lista" },
+            { pre: "", n: 100, suf: " %", t: "confirmados por un reclutador" },
+            { pre: "", n: 15, suf: " días", t: "de reemplazos sin costo" },
+          ].map((c) => (
+            <div key={c.t}><p className="font-display text-3xl font-extrabold tracking-tight text-[#0a2f5c] md:text-4xl dark:text-white">{c.pre}<span data-count={c.n}>{c.n}</span>{c.suf}</p><p className="mt-1 text-sm text-muted-foreground">{c.t}</p></div>
           ))}
+        </div>
+        <div className="fx-marquee mx-auto mt-8 max-w-6xl border-t border-border py-4" aria-label="Puestos que cubrimos">
+          <ul className="gap-3">
+            {[...CINTA, ...CINTA].map((t, i) => (
+              <li key={i} aria-hidden={i >= CINTA.length || undefined} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-secondary/70 px-4 py-1.5 text-sm font-semibold"><UserCheck className="size-3.5 text-[#1d6ff2]" />{t}</li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -168,7 +194,7 @@ function TalentoListo() {
         {/* ── El equipo ───────────────────────────────────────────────────── */}
         <section id="equipo" className="mx-auto max-w-6xl scroll-mt-24 py-16">
           <div className="grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
-            <div>
+            <div className="fx-reveal fx-left">
               <p className="eyebrow">Un equipo trabajando para ti</p>
               <h2 className="mt-2 text-3xl font-extrabold tracking-tight md:text-4xl">No es un sistema que te reenvía CV. Es un equipo de reclutadores.</h2>
               <p className="mt-4 text-lg text-muted-foreground">Detrás de cada lista hay un equipo de Gestión Humana que conoce el mercado laboral dominicano, habla con cada candidato y responde por la calidad de lo que te entrega. Lo apoyan agentes virtuales especializados por sector, que hacen lo repetitivo para que las personas se dediquen a conversar y decidir.</p>
@@ -185,9 +211,9 @@ function TalentoListo() {
                 <p className="mt-2 text-[11px] text-muted-foreground">Agentes virtuales con supervisión humana. Las decisiones las toman personas.</p>
               </div>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="fx-reveal fx-right grid gap-4 sm:grid-cols-2">
               {EQUIPO.map((e) => (
-                <div key={e.t} className="lift rounded-3xl border border-border bg-surface p-5">
+                <div key={e.t} className="fx-tilt rounded-3xl border border-border bg-surface p-5">
                   <span className="grid size-12 place-items-center rounded-2xl bg-[#1d6ff2]/10 text-[#1557c4]"><e.I className="size-6" /></span>
                   <p className="mt-4 text-lg font-extrabold leading-tight">{e.t}</p>
                   <p className="mt-2 text-sm text-muted-foreground">{e.d}</p>
@@ -199,12 +225,12 @@ function TalentoListo() {
 
         {/* ── Cómo funciona: hora por hora ────────────────────────────────── */}
         <section id="como" className="mx-auto max-w-6xl scroll-mt-24 pb-16">
-          <p className="eyebrow">Cómo funciona</p>
-          <h2 className="mt-2 max-w-2xl text-3xl font-extrabold tracking-tight md:text-4xl">Sabes qué pasa con tu pedido en cada momento.</h2>
-          <ol className="relative mt-10 grid gap-5 md:grid-cols-5">
+          <p className="eyebrow fx-reveal">Cómo funciona</p>
+          <h2 className="fx-reveal mt-2 max-w-2xl text-3xl font-extrabold tracking-tight md:text-4xl">Sabes qué pasa con tu pedido en cada momento.</h2>
+          <ol data-fx-seen className="fx-qlist relative mt-10 grid gap-5 md:grid-cols-5">
             <span className="absolute left-0 right-0 top-6 hidden h-0.5 bg-gradient-to-r from-[#1d6ff2] via-[#1d6ff2]/40 to-[#ffd84d] md:block" aria-hidden="true" />
-            {LINEA.map((p) => (
-              <li key={p.h} className="relative">
+            {LINEA.map((p, i) => (
+              <li key={p.h} className="relative" style={{ "--i": i * 2 } as CSSProperties}>
                 <span className="relative grid size-12 place-items-center rounded-2xl bg-[#0a2f5c] text-white shadow-lg ring-4 ring-background"><p.I className="size-5" /></span>
                 <p className="mt-4 text-xs font-extrabold uppercase tracking-widest text-[#1557c4]">{p.h}</p>
                 <p className="mt-1 text-lg font-extrabold leading-tight">{p.t}</p>
@@ -217,13 +243,13 @@ function TalentoListo() {
         {/* ── Qué trae cada candidato ─────────────────────────────────────── */}
         <section className="mx-auto max-w-6xl pb-16">
           <div className="grid gap-8 rounded-[2rem] border border-border bg-surface p-6 md:grid-cols-[1fr_1.2fr] md:p-10">
-            <div>
+            <div className="fx-reveal">
               <p className="eyebrow">Qué recibes</p>
               <h2 className="mt-2 text-3xl font-extrabold tracking-tight">Cada candidato llega listo para entrevistar.</h2>
               <p className="mt-3 text-muted-foreground">Nada de llamar a gente que ya no busca o que aspira al doble de lo que pagas. Lo confirmamos antes de entregártelo.</p>
             </div>
             <ul className="grid gap-3 sm:grid-cols-2">
-              {FICHA.map((f) => <li key={f} className="flex items-center gap-2.5 rounded-2xl bg-secondary/60 px-4 py-3 text-sm font-semibold"><CheckCircle2 className="size-5 shrink-0 text-success" />{f}</li>)}
+              {FICHA.map((f, i) => <li key={f} style={{ "--fx-d": `${i * 70}ms` } as CSSProperties} className="fx-reveal fx-wipe flex items-center gap-2.5 rounded-2xl bg-secondary/60 px-4 py-3 text-sm font-semibold"><CheckCircle2 className="ent-ico size-5 shrink-0 text-success" />{f}</li>)}
             </ul>
           </div>
         </section>
@@ -233,13 +259,13 @@ function TalentoListo() {
           <div className="grid gap-5 md:grid-cols-2">
             <div className="rounded-3xl border border-border bg-surface p-6">
               <p className="text-sm font-bold uppercase tracking-wide text-muted-foreground">Publicar y esperar</p>
-              <ul className="mt-4 space-y-3 text-[15px]">
-                {["Te llegan decenas de CV y muchos no leyeron los requisitos.", "No sabes quién sigue disponible ni cuánto aspira a ganar.", "Pasas días llamando a gente que ya no busca.", "Nadie te dice por qué alguien encaja."].map((t) => (
-                  <li key={t} className="flex gap-2.5"><X className="mt-0.5 size-5 shrink-0 text-destructive" />{t}</li>
+              <ul data-scrub="steps" className="fx-strike mt-4 space-y-3 text-[15px]" style={{ "--n": 4, "--tachado": "#ef4444" } as CSSProperties}>
+                {["Te llegan decenas de CV y muchos no leyeron los requisitos.", "No sabes quién sigue disponible ni cuánto aspira a ganar.", "Pasas días llamando a gente que ya no busca.", "Nadie te dice por qué alguien encaja."].map((t, i) => (
+                  <li key={t} className="flex gap-2.5" style={{ "--i": i } as CSSProperties}><X className="ept-x mt-0.5 size-5 shrink-0 text-destructive" /><span className="ent-viejo-caja"><span className="ent-viejo">{t}</span></span></li>
                 ))}
               </ul>
             </div>
-            <div className="rounded-3xl border-2 border-[#1d6ff2] bg-gradient-to-br from-[#f0f6ff] to-white p-6 dark:from-[#0c2347] dark:to-surface">
+            <div className="fx-reveal fx-right rounded-3xl border-2 border-[#1d6ff2] bg-gradient-to-br from-[#f0f6ff] to-white p-6 shadow-[0_30px_60px_-35px_rgba(29,111,242,.6)] dark:from-[#0c2347] dark:to-surface">
               <p className="text-sm font-bold uppercase tracking-wide text-[#1557c4]">Talento Listo</p>
               <ul className="mt-4 space-y-3 text-[15px]">
                 {["Recibes hasta 10 personas escogidas para tu puesto (o hasta 30 si es volumen).", "Un reclutador habló con cada una: le interesa y puede empezar.", "Ya sabes cuánto aspira a ganar antes de llamarla.", "Cada ficha trae el porqué encaja, con criterio de psicología organizacional."].map((t) => (
@@ -255,10 +281,12 @@ function TalentoListo() {
         {/* ── Precios ─────────────────────────────────────────────────────── */}
         <section id="precios" className="mx-auto max-w-6xl scroll-mt-24 pb-16">
           <p className="eyebrow">Precio claro, por candidato listo</p>
-          <h2 className="mt-2 text-3xl font-extrabold tracking-tight md:text-4xl">Mientras más personas, menos pagas por cada una.</h2>
+          <h2 data-scrub="steps" aria-label="Mientras más personas, menos pagas por cada una." className="fx-words mt-2 text-3xl font-extrabold tracking-tight md:text-5xl" style={{ "--n": titulo.length } as CSSProperties}>
+            {titulo.map((w, i) => <span key={i} aria-hidden style={{ "--i": i } as CSSProperties}>{w} </span>)}
+          </h2>
           <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#ffd84d] px-4 py-1.5 text-sm font-extrabold text-[#071A33]"><Sparkles className="size-4" /> Tu primer pedido: {GRATIS_HASTA.operativa} candidatos operativos (o {GRATIS_HASTA.profesional} profesionales) gratis</p>
           <p className="mt-2 max-w-2xl text-muted-foreground">Mueve la barra, mira tu lista llenarse y el precio al instante. Tú decides cuántas personas necesitas, de {RANGO.operativa.min} a {RANGO.operativa.max}.</p>
-          <div className="mt-8">
+          <div data-scrub className="fx-tilt3d bt-luz mt-8 rounded-[2.2rem]">
             <CalculadoraTalento conf={conf} setConf={setConf} onPedir={() => undefined} />
           </div>
           <div className="mt-5 grid gap-3 text-sm md:grid-cols-2">
@@ -271,20 +299,21 @@ function TalentoListo() {
 
         {/* ── Compromisos ─────────────────────────────────────────────────── */}
         <section className="mx-auto max-w-6xl pb-16">
-          <div className="grid gap-4 rounded-3xl bg-[#071A33] p-6 text-white md:grid-cols-3 md:p-8">
+          <div className="relative grid gap-4 overflow-hidden rounded-3xl bg-[#071A33] p-6 text-white md:grid-cols-3 md:p-8">
+            <span aria-hidden className="fx-blob pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-[#1d6ff2]/40 blur-[90px]" />
             {[
               { I: Lock, t: "Datos con permiso", d: "Cada persona aceptó estar en el banco y dijo que sí a tu oportunidad. Nada se comparte sin ese sí." },
               { I: BadgeCheck, t: "Solo empresas verificadas", d: "Revisamos el RNC antes de entregar candidatos. Así cuidamos a las personas y a tu marca." },
               { I: ShieldCheck, t: "El candidato nunca paga", d: "Ni por inscribirse, ni por ser recomendado, ni por conseguir el empleo." },
             ].map((c) => (
-              <div key={c.t} className="flex gap-3"><span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/10 text-[#ffd84d]"><c.I className="size-5" /></span><div><p className="font-extrabold">{c.t}</p><p className="mt-1 text-sm text-white/75">{c.d}</p></div></div>
+              <div key={c.t} className="fx-reveal relative flex gap-3"><span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/10 text-[#ffd84d]"><c.I className="size-5" /></span><div><p className="font-extrabold">{c.t}</p><p className="mt-1 text-sm text-white/75">{c.d}</p></div></div>
             ))}
           </div>
         </section>
 
         {/* ── Formulario ──────────────────────────────────────────────────── */}
         <section id="pedir" className="mx-auto max-w-3xl scroll-mt-24 pb-16">
-          <div className="rounded-[2rem] border border-border bg-surface p-5 shadow-sm sm:p-8">
+          <div className="fx-reveal rounded-[2rem] border border-border bg-surface p-5 shadow-[0_30px_80px_-45px_rgba(7,26,51,.5)] sm:p-8">
             <FormPedido origen={o ?? "pagina"} puestoInicial={puesto ?? ""} conf={conf} setConf={setConf} preset={preset} />
           </div>
         </section>
@@ -292,13 +321,34 @@ function TalentoListo() {
         {/* ── Preguntas ───────────────────────────────────────────────────── */}
         <section className="mx-auto max-w-3xl pb-20">
           <h2 className="text-2xl font-extrabold tracking-tight">Preguntas frecuentes</h2>
-          <div className="mt-5 divide-y divide-border rounded-3xl border border-border bg-surface">
-            {PREGUNTAS.map((p) => (
-              <details key={p.q} className="group p-5">
+          <ul data-fx-seen className="fx-qlist mt-5 space-y-2.5">
+            {PREGUNTAS.map((p, i) => (
+              <li key={p.q} style={{ "--i": i } as CSSProperties}><details className="group rounded-2xl border border-border bg-surface p-5 transition open:border-[#1d6ff2] open:shadow-[0_18px_40px_-28px_rgba(29,111,242,.7)]">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold">{p.q}<ChevronDown className="size-5 shrink-0 text-muted-foreground transition group-open:rotate-180" /></summary>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{p.a}</p>
-              </details>
+              </details></li>
             ))}
+          </ul>
+        </section>
+
+        {/* ── Cierre: zoom que se abre ────────────────────────────────────── */}
+        <section className="mx-auto max-w-6xl pb-20">
+          <div data-scrub className="fx-zoom relative grid items-center gap-6 overflow-hidden bg-gradient-to-br from-[#071a3d] via-[#0a2f5c] to-[#1557c4] p-8 text-white sm:p-12 md:grid-cols-[1fr_auto]">
+            <span aria-hidden className="fx-blob pointer-events-none absolute -left-16 -top-16 size-72 rounded-full bg-[#ffd84d]/20 blur-[90px]" />
+            <div className="fx-zoom-text relative">
+              <p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#ffd84d]">Enero 2027 · Talento Listo</p>
+              <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">Tu próxima contratación empieza con una lista que ya dijo que sí.</h2>
+              <p className="mt-3 max-w-xl text-white/80">Pídela hoy, recíbela en {HORAS_PROMESA} horas y entrevista sin perseguir a nadie. Tu primer pedido trae {GRATIS_HASTA.operativa} candidatos gratis.</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a href="#precios" className="fx-btn btn-aplicar inline-flex h-12 items-center gap-2 rounded-2xl px-6 text-base">Arma tu pedido <ArrowRight className="size-4" /></a>
+                <a href="#pedir" className="fx-btn inline-flex h-12 items-center rounded-2xl border border-white/30 px-5 font-semibold hover:bg-white/10">Ir al formulario</a>
+              </div>
+            </div>
+            <div aria-hidden className="fx-zoom-art relative mx-auto grid size-40 place-items-center rounded-[2.5rem] bg-white/10 md:size-52">
+              <div className="grid grid-cols-3 gap-2">
+                {Array.from({ length: 9 }, (_, i) => <span key={i} className={`grid size-10 place-items-center rounded-full md:size-12 ${i < 5 ? "bg-[#ffd84d] text-[#071A33]" : "bg-white text-[#0a2f5c]"}`}><UserCheck className="size-5" /></span>)}
+              </div>
+            </div>
           </div>
           <p className="mt-6 text-center text-sm text-muted-foreground">¿Buscas empleo? <Link to="/banco-de-talento" search={{ o: "talento-listo" }} className="font-bold text-primary hover:underline">Entra al Banco de Talento</Link> y deja que las empresas te encuentren.</p>
         </section>
