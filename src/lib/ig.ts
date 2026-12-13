@@ -12,7 +12,7 @@ import { marca } from "./og";
 export type DatosIG = { id: string; titulo: string; empresa: string; provincia: string; modalidad: string; tipo: string; salario: string; conSalario: boolean };
 export type ResumenIG = { titulo: string; empresa: string; provincia: string; salario: string };
 
-const NAVY = "#0a2f5c", AZUL = "#1d6ff2", CIELO = "#8ec1ff", HIELO = "#f3f7fd", PAPEL = "#f6f1e7", VERDE = "#0f7a43", ORO = "#ffd166", GRIS = "#5b6678";
+const NAVY = "#0a2f5c", AZUL = "#1d6ff2", CIELO = "#8ec1ff", HIELO = "#f3f7fd", VERDE = "#0f7a43", GRIS = "#5b6678";
 const SIN = "Empresa no indicada";
 const W = 1080, H = 1350;
 
@@ -52,133 +52,147 @@ const icono = (nombre: string, tam: number, color: string, grosor = 1.4) =>
     ...(ICONOS[nombre] ?? ICONOS["briefcase"]!).map(([t, a]) => h(t, a)));
 
 /* ── Marca ── */
-const eslabon = (tam: number, c1: string, c2: string) => h("div", { style: { width: tam, height: tam, alignItems: "center", justifyContent: "center" } },
-  h("div", { style: { position: "absolute", left: 0, top: tam * 0.1, width: tam * 0.34, height: tam * 0.34, borderRadius: 999, background: c1 } }),
-  h("div", { style: { position: "absolute", left: tam * 0.28, top: tam * 0.3, width: tam * 0.72, height: tam * 0.58, borderRadius: tam * 0.14, border: `${Math.round(tam * 0.12)}px solid ${c2}` } }));
-const firma = (c1: string, c2: string, tam = 30) => h("div", { style: { alignItems: "center", gap: 12 } },
-  marca(tam * 1.5, c1, c2),
-  h("div", { style: { fontSize: tam, fontWeight: 800, letterSpacing: -0.5, fontFamily: "Figtree" } }, h("span", { style: { color: c1 } }, "Enlace"), h("span", { style: { color: c2, marginLeft: 8 } }, "Laboral")));
-
 /* ── Utilidades de texto ── */
 export const lugarCorto = (p: string) => (p.match(/\(([^)]+)\)/)?.[1] ?? p).trim();
-const tamUnb = (t: string, g: number) => { const n = t.length; return n <= 12 ? g : n <= 20 ? g * 0.84 : n <= 32 ? g * 0.7 : n <= 48 ? g * 0.58 : g * 0.5; };
-const titular = (t: string, tam: number, color: string, extra: Record<string, unknown> = {}) =>
-  h("div", { style: { fontFamily: "Unbounded", fontSize: tam, lineHeight: 1.08, letterSpacing: -1, color, display: "block", lineClamp: 4, ...extra } }, t);
-const etiqueta = (t: string, color: string, extra: Record<string, unknown> = {}) =>
-  h("div", { style: { fontSize: 24, fontWeight: 800, letterSpacing: 4, color, ...extra } }, t.toUpperCase());
+/* ───────── Rediseño 12 dic 2026 · un solo sistema con tres estilos que se alternan ─────────
+ * Pedido de Kim: más variedad y dinamismo, siempre con los colores de la marca (navy, azul, amarillo, cielo).
+ * AFICHE (bloque sólido azul o amarillo, letras gigantes, sello de salario) · NOCHE (navy con brillos y tarjetas
+ * suaves) · RECORTE (blanco con franja de color). Dentro de cada carrusel rotan 5 variantes para que la
+ * cuadrícula se mueva, y la portada cambia de estilo cada día.
+ */
+const SOL = "#ffc83d", NOCHE = "linear-gradient(165deg, #12407e 0%, #0a2f5c 55%, #061d3c 100%)";
+const U9 = { fontFamily: "Unbounded", fontWeight: 900 } as const;
+const caja = (style: Record<string, unknown>, ...c: unknown[]) => h("div", { style }, ...c);
+const tamT = (t: string, base: number) => { const n = t.length; return n <= 14 ? base : n <= 24 ? base * 0.86 : n <= 36 ? base * 0.74 : n <= 52 ? base * 0.62 : base * 0.52; };
+const pin = (tam: number, color: string) => h("svg", { width: tam, height: tam, viewBox: "0 0 24 24", fill: "none", stroke: color, "stroke-width": 2.4, "stroke-linecap": "round", "stroke-linejoin": "round" },
+  h("path", { d: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" }), h("circle", { cx: "12", cy: "10", r: "3" }));
+const pie = (tinta: string, c2: string, izq = 72) => caja({ position: "absolute", left: izq, right: 72, bottom: 56, alignItems: "center", justifyContent: "space-between" },
+  caja({ alignItems: "center", gap: 14 }, marca(44, tinta, c2), caja({ fontSize: 28, fontWeight: 800, color: tinta }, "enlacelaboralrd.com")),
+  caja({ fontSize: 24, fontWeight: 600, color: tinta, opacity: 0.75 }, "@enlacelaboralrd"));
+const quien = (d: DatosIG) => d.empresa !== SIN ? d.empresa : "Empresa en RD";
+const tamSal = (s: string, extra = 0) => s.length <= 12 ? 48 + extra : s.length <= 16 ? 38 : 30;
 
-/* 1 · CARTEL — papel crema, ícono gigante cortado por el borde, titular grande abajo */
-function cartel(d: DatosIG): Nodo {
-  const ic = iconoDe(d.titulo);
-  return h("div", { style: { width: W, height: H, flexDirection: "column", background: PAPEL, fontFamily: "Figtree", color: NAVY, position: "relative", overflow: "hidden" } },
-    h("div", { style: { position: "absolute", right: -170, top: 150 } }, icono(ic, 700, AZUL, 1.1)),
-    h("div", { style: { justifyContent: "space-between", alignItems: "center", padding: "64px 72px 0" } },
-      firma(NAVY, AZUL), etiqueta(`Se busca · ${lugarCorto(d.provincia)}`, NAVY, { padding: "12px 22px", border: `3px solid ${NAVY}`, borderRadius: 999, fontSize: 22, background: PAPEL })),
-    h("div", { style: { flex: 1 } }),
-    h("div", { style: { flexDirection: "column", padding: "0 72px" } },
-      d.empresa !== SIN ? h("div", { style: { fontSize: 34, fontWeight: 800, color: AZUL, marginBottom: 18 } }, d.empresa) : null,
-      titular(d.titulo, tamUnb(d.titulo, 118), NAVY, { maxWidth: 936 }),
-      h("div", { style: { fontSize: 32, fontWeight: 600, color: GRIS, marginTop: 26 } }, `${d.modalidad} · ${d.tipo}`)),
-    h("div", { style: { justifyContent: "space-between", alignItems: "center", padding: "44px 72px 64px" } },
+/* 1 · AFICHE SOL — amarillo, titular gigante navy, sello de salario girado */
+function aficheSol(d: DatosIG): Nodo {
+  return caja({ width: W, height: H, flexDirection: "column", background: SOL, color: NAVY, fontFamily: "Figtree", position: "relative", overflow: "hidden", padding: "88px 72px 560px", justifyContent: "center" },
+    caja({ alignItems: "center", gap: 22 }, caja({ width: 100, height: 100, borderRadius: 999, background: NAVY, alignItems: "center", justifyContent: "center", flexShrink: 0 }, icono(iconoDe(d.titulo), 56, SOL, 1.8)),
+      caja({ fontSize: 36, fontWeight: 800, display: "block", lineClamp: 1, maxWidth: 800 }, `${quien(d)} busca`)),
+    caja({ ...U9, fontSize: tamT(d.titulo, 112), lineHeight: 1.0, letterSpacing: -4, marginTop: 46, display: "block", lineClamp: 4, maxWidth: 936 }, d.titulo),
+    caja({ flexDirection: "column", gap: 10, marginTop: 40, fontSize: 38, fontWeight: 800 },
+      caja({ alignItems: "center", gap: 12 }, pin(40, NAVY), lugarCorto(d.provincia)), caja({ paddingLeft: 52 }, `${d.modalidad}, ${d.tipo.toLowerCase()}`)),
+    d.conSalario
+      ? caja({ position: "absolute", right: 60, bottom: 170, width: 360, height: 360, borderRadius: 999, background: NAVY, color: "#fff", flexDirection: "column", alignItems: "center", justifyContent: "center", transform: "rotate(-8deg)", padding: "0 30px" },
+          caja({ fontSize: 30, fontWeight: 800, color: SOL }, "Salario"), caja({ ...U9, fontSize: tamSal(d.salario), letterSpacing: -1.5, textAlign: "center", display: "block" }, d.salario))
+      : caja({ position: "absolute", right: 60, bottom: 190, padding: "26px 36px", borderRadius: 12, background: NAVY, color: "#fff", fontSize: 38, fontWeight: 800, transform: "rotate(-5deg)" }, "Aplica gratis"),
+    pie(NAVY, AZUL));
+}
+
+/* 2 · AFICHE AZUL — azul eléctrico, ícono gigante cortado, salario en tarjeta amarilla */
+function aficheAzul(d: DatosIG): Nodo {
+  return caja({ width: W, height: H, flexDirection: "column", background: AZUL, color: "#fff", fontFamily: "Figtree", position: "relative", overflow: "hidden", padding: "88px 72px 340px", justifyContent: "center" },
+    caja({ position: "absolute", right: -170, top: -120, opacity: 0.18 }, icono(iconoDe(d.titulo), 680, "#fff", 1.1)),
+    caja({ alignSelf: "flex-start", fontSize: 32, fontWeight: 800, color: NAVY, background: SOL, padding: "14px 28px", borderRadius: 10 }, "Se busca"),
+    caja({ ...U9, fontSize: tamT(d.titulo, 112), lineHeight: 1.0, letterSpacing: -4, marginTop: 44, display: "block", lineClamp: 4, maxWidth: 936 }, d.titulo),
+    caja({ fontSize: 40, fontWeight: 800, marginTop: 36, color: SOL, display: "block", lineClamp: 1, maxWidth: 936 }, quien(d)),
+    caja({ alignItems: "center", gap: 12, fontSize: 34, fontWeight: 600, marginTop: 16 }, pin(36, "#fff"), `${lugarCorto(d.provincia)}, ${d.modalidad.toLowerCase()}`),
+    caja({ position: "absolute", left: 72, right: 72, bottom: 160, alignItems: "center", justifyContent: "space-between", padding: "32px 40px", borderRadius: 14, background: "#fff", color: NAVY },
       d.conSalario
-        ? h("div", { style: { flexDirection: "column", padding: "20px 32px", borderRadius: 22, background: VERDE, color: "#fff", transform: "rotate(-3deg)" } },
-            h("div", { style: { fontSize: 20, fontWeight: 800, letterSpacing: 3 } }, "SALARIO"), h("div", { style: { fontSize: 50, fontWeight: 800 } }, d.salario))
-        : h("div", { style: { padding: "22px 34px", borderRadius: 22, background: NAVY, color: "#fff", fontSize: 34, fontWeight: 800, transform: "rotate(-3deg)" } }, "Aplica gratis"),
-      h("div", { style: { fontSize: 30, fontWeight: 800, color: NAVY } }, "enlacelaboralrd.com")));
+        ? caja({ flexDirection: "column" }, caja({ fontSize: 26, fontWeight: 800, color: VERDE }, "Salario"), caja({ ...U9, fontSize: tamSal(d.salario, 8), color: VERDE, letterSpacing: -2 }, d.salario))
+        : caja({ flexDirection: "column" }, caja({ fontSize: 26, fontWeight: 800, color: AZUL }, "Requisitos completos en"), caja({ fontSize: 40, fontWeight: 800 }, "enlacelaboralrd.com")),
+      caja({ fontSize: 30, fontWeight: 800, color: "#fff", background: NAVY, padding: "18px 28px", borderRadius: 10 }, "Link en la bio")),
+    pie("#fff", SOL));
 }
 
-/* 2 · BLOQUE — mitad de color sólido con el ícono, mitad blanca con los datos */
-function bloque(d: DatosIG): Nodo {
-  const ic = iconoDe(d.titulo);
-  const chip = (t: string) => h("div", { style: { padding: "12px 24px", borderRadius: 999, background: HIELO, color: NAVY, fontSize: 28, fontWeight: 600 } }, t);
-  return h("div", { style: { width: W, height: H, flexDirection: "column", background: "#fff", fontFamily: "Figtree", color: NAVY, overflow: "hidden" } },
-    h("div", { style: { height: 680, background: AZUL, flexDirection: "column", position: "relative", overflow: "hidden" } },
-      h("div", { style: { position: "absolute", right: -90, top: 170 } }, icono(ic, 500, "rgba(255,255,255,0.95)", 1.1)),
-      h("div", { style: { justifyContent: "space-between", alignItems: "center", padding: "64px 72px 0" } },
-        firma("#fff", CIELO), etiqueta("Nueva vacante", "#fff", { fontSize: 22 })),
-      h("div", { style: { fontFamily: "Unbounded", fontSize: 128, color: "#fff", letterSpacing: -4, padding: "90px 64px 0", lineHeight: 0.95, flexDirection: "column" } },
-        h("div", {}, "Se"), h("div", {}, "busca"))),
-    h("div", { style: { flexDirection: "column", flex: 1, padding: "56px 72px 0" } },
-      d.empresa !== SIN ? h("div", { style: { fontSize: 32, fontWeight: 800, color: AZUL, marginBottom: 14 } }, d.empresa) : null,
-      titular(d.titulo, tamUnb(d.titulo, 108), NAVY, { maxWidth: 936, lineClamp: 3 }),
-      h("div", { style: { gap: 12, marginTop: 30, flexWrap: "wrap" } }, chip(lugarCorto(d.provincia)), chip(d.modalidad), chip(d.tipo))),
-    h("div", { style: { justifyContent: "space-between", alignItems: "center", padding: "0 72px 60px" } },
-      d.conSalario ? h("div", { style: { fontSize: 48, fontWeight: 800, color: VERDE } }, d.salario) : h("div", { style: { fontSize: 32, fontWeight: 800 } }, "Aplica gratis"),
-      h("div", { style: { fontSize: 28, fontWeight: 600, color: GRIS } }, "enlacelaboralrd.com")));
+/* 3 · NOCHE — navy con brillos, ícono en baldosa cielo, chips y salario en píldora amarilla */
+function noche(d: DatosIG): Nodo {
+  const chip = (t: string) => caja({ fontSize: 30, fontWeight: 800, padding: "14px 26px", borderRadius: 999, border: "2px solid rgba(142,193,255,0.55)" }, t);
+  return caja({ width: W, height: H, flexDirection: "column", background: NOCHE, color: "#fff", fontFamily: "Figtree", position: "relative", overflow: "hidden", padding: "96px 76px 150px", justifyContent: "center" },
+    caja({ position: "absolute", right: -260, top: -240, width: 780, height: 780, borderRadius: 999, background: "radial-gradient(circle, rgba(29,111,242,0.6) 0%, rgba(29,111,242,0) 70%)" }),
+    caja({ position: "absolute", left: -320, bottom: -320, width: 780, height: 780, borderRadius: 999, background: "radial-gradient(circle, rgba(255,200,61,0.22) 0%, rgba(255,200,61,0) 70%)" }),
+    caja({ width: 150, height: 150, borderRadius: 44, background: CIELO, alignItems: "center", justifyContent: "center" }, icono(iconoDe(d.titulo), 88, NAVY, 1.6)),
+    caja({ fontSize: 38, fontWeight: 800, color: CIELO, marginTop: 50, display: "block", lineClamp: 1, maxWidth: 928 }, `${quien(d)} está contratando`),
+    caja({ ...U9, fontSize: tamT(d.titulo, 100), lineHeight: 1.04, letterSpacing: -3.5, marginTop: 18, display: "block", lineClamp: 4, maxWidth: 928 }, d.titulo),
+    caja({ gap: 12, marginTop: 40, flexWrap: "wrap", maxWidth: 928 }, chip(lugarCorto(d.provincia)), chip(d.modalidad), chip(d.tipo)),
+    caja({ marginTop: 52, alignSelf: "flex-start", flexDirection: "column", padding: "28px 42px", borderRadius: 36, background: SOL, color: NAVY },
+      d.conSalario ? caja({ ...U9, fontSize: tamSal(d.salario, 14), letterSpacing: -2 }, d.salario) : caja({ ...U9, fontSize: 52, letterSpacing: -2 }, "Aplica gratis"),
+      caja({ fontSize: 28, fontWeight: 800, marginTop: 6 }, d.conSalario ? "Salario publicado, aplica gratis" : "Link en la bio")),
+    pie("#fff", CIELO, 76));
 }
 
-/* 3 · CLASIFICADO — como el aviso del periódico: «SE BUSCA», filas con datos y un sello */
-function clasificado(d: DatosIG): Nodo {
-  const fila = (k: string, v: string, color = NAVY) => h("div", { style: { alignItems: "flex-end", gap: 14, paddingBottom: 18, marginBottom: 18, borderBottom: "2px dashed rgba(10,47,92,0.28)" } },
-    h("div", { style: { fontSize: 26, fontWeight: 800, letterSpacing: 3, color: GRIS, width: 230 } }, k.toUpperCase()),
-    h("div", { style: { fontSize: 38, fontWeight: 800, color, display: "block", lineClamp: 1, maxWidth: 630 } }, v));
-  return h("div", { style: { width: W, height: H, padding: 40, background: NAVY, fontFamily: "Figtree" } },
-    h("div", { style: { flex: 1, flexDirection: "column", background: PAPEL, borderRadius: 28, padding: "56px 60px", color: NAVY, position: "relative", overflow: "hidden" } },
-      h("div", { style: { justifyContent: "space-between", alignItems: "center" } }, firma(NAVY, AZUL, 28), etiqueta("Clasificado de empleo", GRIS, { fontSize: 20 })),
-      h("div", { style: { fontFamily: "Unbounded", fontSize: 176, letterSpacing: -6, lineHeight: 1, marginTop: 40 } }, "SE BUSCA"),
-      h("div", { style: { height: 8, background: NAVY, marginTop: 18 } }), h("div", { style: { height: 3, background: NAVY, marginTop: 6 } }),
-      h("div", { style: { fontSize: d.titulo.length > 34 ? 60 : 76, fontWeight: 800, lineHeight: 1.05, marginTop: 44, display: "block", lineClamp: 3, maxWidth: 940, letterSpacing: -1.5 } }, d.titulo),
-      h("div", { style: { flexDirection: "column", marginTop: 44 } },
-        d.empresa !== SIN ? fila("Empresa", d.empresa) : null,
-        fila("Dónde", lugarCorto(d.provincia)),
-        fila("Horario", `${d.tipo} · ${d.modalidad}`),
-        fila("Salario", d.conSalario ? d.salario : "Pregunta al aplicar", d.conSalario ? VERDE : GRIS)),
-      h("div", { style: { flex: 1 } }),
-      h("div", { style: { justifyContent: "space-between", alignItems: "flex-end" } },
-        h("div", { style: { flexDirection: "column" } },
-          h("div", { style: { fontSize: 26, fontWeight: 600, color: GRIS } }, "Requisitos y cómo aplicar en"),
-          h("div", { style: { fontSize: 40, fontWeight: 800 } }, "enlacelaboralrd.com")),
-        h("div", { style: { width: 200, height: 200, borderRadius: 999, border: `6px solid ${AZUL}`, color: AZUL, alignItems: "center", justifyContent: "center", flexDirection: "column", transform: "rotate(-12deg)" } },
-          h("div", { style: { fontSize: 30, fontWeight: 800, letterSpacing: 2 } }, "APLICA"), h("div", { style: { fontSize: 44, fontWeight: 800, lineHeight: 1 } }, "GRATIS")))));
+/* 4 · RECORTE — blanco limpio con franja azul, datos ordenados y ícono de fondo */
+function recorte(d: DatosIG): Nodo {
+  const dato = (k: string, v: string) => caja({ gap: 24, fontSize: 34, alignItems: "flex-start" }, caja({ width: 170, fontWeight: 600, color: GRIS, flexShrink: 0 }, k), caja({ fontWeight: 800, display: "block", maxWidth: 680 }, v));
+  return caja({ width: W, height: H, flexDirection: "column", background: "#fff", color: NAVY, fontFamily: "Figtree", position: "relative", overflow: "hidden", padding: "96px 80px 340px 112px", justifyContent: "center" },
+    caja({ position: "absolute", left: 0, top: 0, bottom: 0, width: 30, background: AZUL }),
+    caja({ position: "absolute", right: -150, bottom: 110, opacity: 0.08 }, icono(iconoDe(d.titulo), 600, AZUL, 1.2)),
+    caja({ fontSize: 34, fontWeight: 800, color: AZUL }, "Vacante nueva"),
+    caja({ ...U9, fontSize: tamT(d.titulo, 104), lineHeight: 1.02, letterSpacing: -4, marginTop: 24, display: "block", lineClamp: 4, maxWidth: 888 }, d.titulo),
+    caja({ fontSize: 40, fontWeight: 800, marginTop: 30, display: "block", lineClamp: 1, maxWidth: 888 }, quien(d)),
+    caja({ flexDirection: "column", marginTop: 46, gap: 18 }, dato("Dónde", lugarCorto(d.provincia)), dato("Horario", `${d.tipo}, ${d.modalidad.toLowerCase()}`)),
+    caja({ position: "absolute", left: 112, right: 80, bottom: 160, alignItems: "center", justifyContent: "space-between", padding: "32px 40px", borderRadius: 24, background: d.conSalario ? "#e7f6ee" : HIELO },
+      d.conSalario
+        ? caja({ flexDirection: "column" }, caja({ fontSize: 28, fontWeight: 600, color: VERDE }, "Salario"), caja({ ...U9, fontSize: tamSal(d.salario, 10), letterSpacing: -2, color: VERDE }, d.salario))
+        : caja({ fontSize: 36, fontWeight: 800 }, "Requisitos en la web"),
+      caja({ fontSize: 30, fontWeight: 800, color: "#fff", background: NAVY, padding: "18px 28px", borderRadius: 14 }, "Aplica gratis")),
+    pie(NAVY, AZUL, 112));
 }
 
-/* 4 · CERCA DE TI — navy, pregunta por el lugar para que la persona se reconozca */
+/* 5 · CERCA DE TI — navy sólido, la pregunta por el lugar en amarillo para que la persona se reconozca */
 function cerca(d: DatosIG): Nodo {
-  const ic = iconoDe(d.titulo);
   const lugar = lugarCorto(d.provincia);
-  return h("div", { style: { width: W, height: H, flexDirection: "column", background: NAVY, fontFamily: "Figtree", color: "#fff", position: "relative", overflow: "hidden" } },
-    h("div", { style: { position: "absolute", right: 40, bottom: 270 } }, icono(ic, 420, CIELO, 1.2)),
-    h("div", { style: { justifyContent: "space-between", alignItems: "center", padding: "64px 72px 0" } }, firma("#fff", CIELO), etiqueta("Empleo", CIELO, { fontSize: 22 })),
-    h("div", { style: { flexDirection: "column", padding: "90px 72px 0" } },
-      h("div", { style: { fontFamily: "Unbounded", fontSize: lugar.length > 14 ? 74 : 96, lineHeight: 1.05, color: ORO, letterSpacing: -2, display: "block", maxWidth: 936 } }, `¿Estás en ${lugar}?`),
-      h("div", { style: { fontSize: 40, fontWeight: 600, color: "rgba(255,255,255,0.85)", marginTop: 34 } }, d.empresa !== SIN ? `${d.empresa} busca:` : "Están buscando:"),
-      titular(d.titulo, tamUnb(d.titulo, 100), "#fff", { marginTop: 18, maxWidth: d.titulo.length > 20 ? 936 : 640 })),
-    h("div", { style: { flex: 1 } }),
-    h("div", { style: { flexDirection: "column", padding: "0 72px 64px" } },
-      h("div", { style: { fontSize: 32, fontWeight: 600, color: CIELO, marginBottom: 30 } }, `${d.modalidad} · ${d.tipo}`),
-      h("div", { style: { alignItems: "center", justifyContent: "space-between", padding: "30px 38px", borderRadius: 26, background: "#fff", color: NAVY } },
-        d.conSalario
-          ? h("div", { style: { flexDirection: "column" } }, h("div", { style: { fontSize: 20, fontWeight: 800, letterSpacing: 3, color: VERDE } }, "SALARIO"), h("div", { style: { fontSize: 48, fontWeight: 800, color: VERDE } }, d.salario))
-          : h("div", { style: { fontSize: 36, fontWeight: 800 } }, "Aplica gratis"),
-        h("div", { style: { fontSize: 30, fontWeight: 800, color: AZUL } }, "enlacelaboralrd.com »"))));
+  return caja({ width: W, height: H, flexDirection: "column", background: NAVY, color: "#fff", fontFamily: "Figtree", position: "relative", overflow: "hidden", padding: "96px 72px 340px", justifyContent: "center" },
+    caja({ position: "absolute", right: -60, top: 60 }, pin(420, "rgba(142,193,255,0.16)")),
+    caja({ ...U9, fontSize: lugar.length > 16 ? 76 : 104, lineHeight: 1.0, letterSpacing: -4, color: SOL, display: "block", maxWidth: 936 }, `¿Estás en ${lugar}?`),
+    caja({ fontSize: 40, fontWeight: 600, color: CIELO, marginTop: 44, display: "block", lineClamp: 1, maxWidth: 936 }, `${quien(d)} busca`),
+    caja({ ...U9, fontSize: tamT(d.titulo, 88), lineHeight: 1.05, letterSpacing: -3, marginTop: 16, display: "block", lineClamp: 4, maxWidth: 936 }, d.titulo),
+    caja({ fontSize: 34, fontWeight: 600, marginTop: 30, color: "rgba(255,255,255,0.85)" }, `${d.modalidad}, ${d.tipo.toLowerCase()}`),
+    caja({ position: "absolute", left: 72, right: 72, bottom: 160, alignItems: "center", justifyContent: "space-between", padding: "30px 40px", borderRadius: 14, background: "#fff", color: NAVY },
+      d.conSalario
+        ? caja({ flexDirection: "column" }, caja({ fontSize: 26, fontWeight: 800, color: VERDE }, "Salario"), caja({ ...U9, fontSize: tamSal(d.salario, 6), letterSpacing: -2, color: VERDE }, d.salario))
+        : caja({ fontSize: 38, fontWeight: 800 }, "Aplica gratis"),
+      caja({ fontSize: 30, fontWeight: 800, color: AZUL }, "Link en la bio")),
+    pie("#fff", SOL));
 }
 
-const ESTILOS = [cartel, bloque, clasificado, cerca];
-export const NOMBRES_ESTILOS = ["Cartel", "Bloque", "Clasificado", "Cerca de ti"];
+const ESTILOS = [aficheSol, noche, recorte, aficheAzul, cerca];
+export const NOMBRES_ESTILOS = ["Afiche sol", "Noche", "Recorte", "Afiche azul", "Cerca de ti"];
 
-/* PORTADA — color distinto cada día, lista de puestos como afiche */
-const FONDOS: [string, string, string][] = [[PAPEL, NAVY, AZUL], [AZUL, "#fff", ORO], [HIELO, NAVY, AZUL], [NAVY, "#fff", ORO], [ORO, NAVY, NAVY]];
+/* PORTADA — cambia de estilo cada día: afiche azul, noche o recorte */
 function portada(lista: ResumenIG[], fecha: string, dia: number): Nodo {
-  const [fondo, tinta, acento] = FONDOS[dia % FONDOS.length]!;
-  const claro = tinta === "#fff";
-  return h("div", { style: { width: W, height: H, flexDirection: "column", background: fondo, fontFamily: "Figtree", color: tinta, padding: "64px 72px" } },
-    h("div", { style: { justifyContent: "space-between", alignItems: "center" } }, firma(tinta, claro ? CIELO : AZUL), etiqueta(fecha, tinta, { fontSize: 20, letterSpacing: 3 })),
-    h("div", { style: { fontFamily: "Unbounded", fontSize: 128, lineHeight: 1, letterSpacing: -5, marginTop: 80 } }, "Hoy"),
-    h("div", { style: { fontFamily: "Unbounded", fontSize: 128, lineHeight: 1, letterSpacing: -5, color: acento } }, "buscan:"),
-    h("div", { style: { flexDirection: "column", marginTop: 50, gap: 22 } },
-      ...lista.slice(0, 5).map((v) => h("div", { style: { alignItems: "center", gap: 22 } },
-        h("div", { style: { width: 64, height: 64, borderRadius: 18, background: claro ? "rgba(255,255,255,0.14)" : "#fff", alignItems: "center", justifyContent: "center", flexShrink: 0 } }, icono(iconoDe(v.titulo), 38, claro ? "#fff" : NAVY, 1.8)),
-        h("div", { style: { flexDirection: "column", flex: 1 } },
-          h("div", { style: { fontSize: 40, fontWeight: 800, display: "block", lineClamp: 1, maxWidth: 820, letterSpacing: -0.5 } }, v.titulo),
-          h("div", { style: { fontSize: 26, fontWeight: 600, opacity: 0.75, display: "block", lineClamp: 1, maxWidth: 820 } }, [v.empresa !== SIN ? v.empresa : "", lugarCorto(v.provincia), v.salario].filter(Boolean).join(" · ")))))),
-    h("div", { style: { flex: 1 } }),
-    h("div", { style: { justifyContent: "space-between", alignItems: "center" } },
-      h("div", { style: { fontSize: 32, fontWeight: 800 } }, "Desliza »"),
-      h("div", { style: { fontSize: 24, fontWeight: 800, padding: "14px 22px", borderRadius: 14, background: claro ? "rgba(255,255,255,0.14)" : "rgba(10,47,92,0.08)" } }, "Nadie serio cobra por contratarte")));
+  const n = Math.min(lista.length, 5);
+  const sub = (v: ResumenIG) => [v.empresa !== SIN ? v.empresa : "", lugarCorto(v.provincia)].filter(Boolean).join(", ");
+  const filas = (borde: string, tinta2: string, sal: string) => lista.slice(0, 5).map((v, i) => caja({ alignItems: "center", justifyContent: "space-between", padding: "22px 0", borderTop: i ? `3px solid ${borde}` : "0px solid transparent", gap: 20 },
+    caja({ flexDirection: "column", flex: 1 }, caja({ fontSize: 32, fontWeight: 800, lineHeight: 1.15, display: "block", lineClamp: 1, maxWidth: 680 }, v.titulo), caja({ fontSize: 24, fontWeight: 600, color: tinta2, marginTop: 4, display: "block", lineClamp: 1, maxWidth: 680 }, sub(v))),
+    v.salario ? caja({ fontSize: 30, fontWeight: 800, color: sal, flexShrink: 0 }, v.salario) : null));
+  const aviso = (bg: string, tinta: string) => caja({ alignSelf: "flex-start", marginTop: 30, fontSize: 26, fontWeight: 800, padding: "14px 24px", borderRadius: 10, background: bg, color: tinta }, "Ninguna empresa seria cobra por contratarte");
+  const estilo = dia % 3;
+  if (estilo === 0) // AFICHE AZUL
+    return caja({ width: W, height: H, flexDirection: "column", background: AZUL, color: "#fff", fontFamily: "Figtree", position: "relative", padding: "80px 72px 0" },
+      caja({ alignItems: "flex-end", gap: 30 }, caja({ ...U9, fontSize: 230, lineHeight: 0.8, letterSpacing: -10, color: SOL }, String(n)), caja({ fontSize: 30, fontWeight: 800, paddingBottom: 14, opacity: 0.9 }, fecha)),
+      caja({ ...U9, fontSize: 80, lineHeight: 0.98, letterSpacing: -3.5, marginTop: 20 }, n === 1 ? "vacante nueva hoy" : "vacantes nuevas hoy"),
+      caja({ flexDirection: "column", marginTop: 36, background: "#fff", color: NAVY, borderRadius: 10, padding: "8px 40px" }, ...filas("#e3ecfb", GRIS, VERDE)),
+      aviso(SOL, NAVY), pie("#fff", SOL));
+  if (estilo === 1) // NOCHE
+    return caja({ width: W, height: H, flexDirection: "column", background: NOCHE, color: "#fff", fontFamily: "Figtree", position: "relative", overflow: "hidden", padding: "92px 76px 0" },
+      caja({ position: "absolute", right: -260, top: -240, width: 780, height: 780, borderRadius: 999, background: "radial-gradient(circle, rgba(29,111,242,0.6) 0%, rgba(29,111,242,0) 70%)" }),
+      caja({ fontSize: 34, fontWeight: 800, color: SOL }, fecha),
+      caja({ ...U9, fontSize: 100, lineHeight: 1.0, letterSpacing: -4, marginTop: 18, display: "block" }, `${n} ${n === 1 ? "vacante nueva" : "vacantes nuevas"} para ti`),
+      caja({ flexDirection: "column", gap: 14, marginTop: 50 }, ...lista.slice(0, 5).map((v) => caja({ alignItems: "center", gap: 20, padding: "20px 28px", borderRadius: 26, background: "rgba(255,255,255,0.08)", border: "2px solid rgba(142,193,255,0.25)" },
+        caja({ width: 58, height: 58, borderRadius: 16, background: CIELO, alignItems: "center", justifyContent: "center", flexShrink: 0 }, icono(iconoDe(v.titulo), 34, NAVY, 1.8)),
+        caja({ flexDirection: "column", flex: 1 }, caja({ fontSize: 30, fontWeight: 800, display: "block", lineClamp: 1, maxWidth: 560 }, v.titulo), caja({ fontSize: 22, fontWeight: 600, color: CIELO, display: "block", lineClamp: 1, maxWidth: 560 }, sub(v))),
+        v.salario ? caja({ fontSize: 26, fontWeight: 800, color: NAVY, background: SOL, padding: "8px 18px", borderRadius: 999, flexShrink: 0 }, v.salario) : null))),
+      aviso("rgba(255,255,255,0.12)", "#fff"), pie("#fff", CIELO, 76));
+  return caja({ width: W, height: H, flexDirection: "column", background: "#fff", color: NAVY, fontFamily: "Figtree", position: "relative", overflow: "hidden", padding: "86px 80px 0 112px" }, // RECORTE
+    caja({ position: "absolute", left: 0, top: 0, bottom: 0, width: 30, background: SOL }),
+    caja({ alignItems: "center", gap: 36 }, caja({ ...U9, fontSize: 220, lineHeight: 1, letterSpacing: -8, color: AZUL }, String(n)),
+      caja({ flexDirection: "column", ...U9, fontSize: 58, lineHeight: 1.05, letterSpacing: -2 }, caja({}, n === 1 ? "vacante nueva" : "vacantes nuevas"), caja({}, "hoy en RD"))),
+    caja({ fontSize: 28, fontWeight: 600, color: GRIS, marginTop: 6 }, fecha),
+    caja({ flexDirection: "column", marginTop: 40 }, ...filas("#eef2f7", GRIS, VERDE)),
+    aviso("#fff4d1", NAVY), pie(NAVY, AZUL, 112));
 }
 
 /* ── Render ── */
-let fuentes: { name: string; data: ArrayBuffer; weight: 600 | 700 | 800; style: "normal" }[] | null = null;
+let fuentes: { name: string; data: ArrayBuffer; weight: 600 | 700 | 800 | 900; style: "normal" }[] | null = null;
 let wasm: Promise<void> | null = null;
 async function preparar(origen: string) {
   if (!fuentes) {
@@ -187,6 +201,7 @@ async function preparar(origen: string) {
       { name: "Figtree", data: await cargar("figtree-600.woff"), weight: 600, style: "normal" },
       { name: "Figtree", data: await cargar("figtree-800.woff"), weight: 800, style: "normal" },
       { name: "Unbounded", data: await cargar("unbounded-700.woff"), weight: 700, style: "normal" },
+      { name: "Unbounded", data: await cargar("unbounded-900.woff"), weight: 900, style: "normal" },
     ];
   }
   if (!wasm) wasm = fetch(`${origen}/og/resvg.wasm`).then((r) => r.arrayBuffer()).then((b) => initWasm(b));

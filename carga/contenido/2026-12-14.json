@@ -53,7 +53,7 @@
     {
       "slug": "tu-ritmo-no-es-una-carrera",
       "dia": "2026-12-15",
-      "paleta": "cielo",
+      "paleta": "noche",
       "formato": "Frase",
       "laminas": [
         {
@@ -156,7 +156,7 @@
     {
       "slug": "descansar-tambien-es-avanzar",
       "dia": "2026-12-19",
-      "paleta": "cielo",
+      "paleta": "noche",
       "formato": "Frase",
       "laminas": [
         {
@@ -278,7 +278,7 @@
       "slug": "niveles-preparar-entrevista",
       "dia": "2026-12-17",
       "hora": "noche",
-      "paleta": "cielo",
+      "paleta": "noche",
       "formato": "Meme",
       "laminas": [
         {

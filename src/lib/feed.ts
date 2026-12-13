@@ -9,7 +9,7 @@ import { initWasm, Resvg } from "@resvg/resvg-wasm";
  * el eslabón de la marca como marca de agua y cuatro láminas nuevas: dato, cuenta, guion y señal.
  */
 
-export type Paleta = "navy" | "azul" | "crema" | "cielo" | "oro";
+export type Paleta = "navy" | "noche" | "azul" | "crema" | "cielo" | "oro";
 export type Lamina =
   | { tipo: "frase"; texto: string; firma?: string; resaltar?: string }
   | { tipo: "portada"; kicker: string; titulo: string; sub?: string; resaltar?: string }
@@ -31,20 +31,30 @@ export type Lamina =
   | { tipo: "quiz"; kicker?: string; pregunta: string; opciones: string[]; cta?: string }
   | { tipo: "respuesta"; correcta: string; texto: string };
 
-const P: Record<Paleta, { fondo: string; tinta: string; suave: string; acento: string; deco: string; deco2: string; chip: string; chipTinta: string; marca: [string, string] }> = {
-  navy: { fondo: "linear-gradient(160deg, #0d3a70 0%, #0a2f5c 45%, #061a35 100%)", tinta: "#ffffff", suave: "rgba(255,255,255,0.78)", acento: "#8ec1ff", deco: "rgba(29,111,242,0.30)", deco2: "rgba(142,193,255,0.25)", chip: "#8ec1ff", chipTinta: "#0a2f5c", marca: ["#ffffff", "#8ec1ff"] },
-  azul: { fondo: "linear-gradient(160deg, #2b7bff 0%, #1d6ff2 50%, #1557c4 100%)", tinta: "#ffffff", suave: "rgba(255,255,255,0.85)", acento: "#ffd166", deco: "rgba(255,255,255,0.14)", deco2: "rgba(255,209,102,0.45)", chip: "#ffd166", chipTinta: "#0a2f5c", marca: ["#ffffff", "#ffd166"] },
-  crema: { fondo: "#f7f2e8", tinta: "#0a2f5c", suave: "#4a5b73", acento: "#1d6ff2", deco: "rgba(255,209,102,0.55)", deco2: "rgba(29,111,242,0.18)", chip: "#0a2f5c", chipTinta: "#ffffff", marca: ["#0a2f5c", "#1d6ff2"] },
-  cielo: { fondo: "linear-gradient(160deg, #e6f0ff 0%, #d4e6ff 100%)", tinta: "#0a2f5c", suave: "#3d5a80", acento: "#1d6ff2", deco: "rgba(29,111,242,0.16)", deco2: "rgba(10,47,92,0.12)", chip: "#1d6ff2", chipTinta: "#ffffff", marca: ["#0a2f5c", "#1d6ff2"] },
-  oro: { fondo: "linear-gradient(160deg, #ffdb7a 0%, #ffd166 60%, #f7c44f 100%)", tinta: "#0a2f5c", suave: "#2c4466", acento: "#1557c4", deco: "rgba(255,255,255,0.45)", deco2: "rgba(10,47,92,0.14)", chip: "#0a2f5c", chipTinta: "#ffd166", marca: ["#0a2f5c", "#1d6ff2"] },
+/* Rediseño 12 dic 2026 (pedido de Kim: más variedad y dinamismo, siempre con colores de la marca).
+ * Tres estilos, el mismo sistema de las vacantes (src/lib/ig.ts):
+ *  · AFICHE: bloque sólido azul («azul») o amarillo («oro»), letras gigantes, sin adornos.
+ *  · RECORTE: blanco con franja de color a la izquierda, azul («cielo») o amarilla («crema»).
+ *  · NOCHE: navy con brillos azules y amarillos («noche»; «navy» es el mismo estilo).
+ */
+type Estilo = "afiche" | "recorte" | "noche";
+type Tokens = { estilo: Estilo; fondo: string; tinta: string; suave: string; acento: string; franja: string; chip: string; chipTinta: string; panel: string; borde: string; marca: [string, string]; claro: boolean };
+const NOCHE_T: Tokens = { estilo: "noche", fondo: "linear-gradient(165deg, #12407e 0%, #0a2f5c 55%, #061d3c 100%)", tinta: "#ffffff", suave: "rgba(255,255,255,0.82)", acento: "#ffc83d", franja: "#ffc83d", chip: "#8ec1ff", chipTinta: "#0a2f5c", panel: "rgba(255,255,255,0.09)", borde: "rgba(142,193,255,0.3)", marca: ["#ffffff", "#8ec1ff"], claro: false };
+const P: Record<Paleta, Tokens> = {
+  navy: NOCHE_T,
+  noche: NOCHE_T,
+  azul: { estilo: "afiche", fondo: "#1d6ff2", tinta: "#ffffff", suave: "rgba(255,255,255,0.88)", acento: "#ffc83d", franja: "#ffc83d", chip: "#ffc83d", chipTinta: "#0a2f5c", panel: "rgba(255,255,255,0.14)", borde: "rgba(255,255,255,0.35)", marca: ["#ffffff", "#ffc83d"], claro: false },
+  oro: { estilo: "afiche", fondo: "#ffc83d", tinta: "#0a2f5c", suave: "#2c4466", acento: "#1d6ff2", franja: "#0a2f5c", chip: "#0a2f5c", chipTinta: "#ffc83d", panel: "rgba(255,255,255,0.55)", borde: "rgba(10,47,92,0.25)", marca: ["#0a2f5c", "#1d6ff2"], claro: true },
+  cielo: { estilo: "recorte", fondo: "#ffffff", tinta: "#0a2f5c", suave: "#46597a", acento: "#1d6ff2", franja: "#1d6ff2", chip: "#1d6ff2", chipTinta: "#ffffff", panel: "#f1f6fd", borde: "#e1eaf6", marca: ["#0a2f5c", "#1d6ff2"], claro: true },
+  crema: { estilo: "recorte", fondo: "#ffffff", tinta: "#0a2f5c", suave: "#46597a", acento: "#1d6ff2", franja: "#ffc83d", chip: "#0a2f5c", chipTinta: "#ffffff", panel: "#fff8e1", borde: "#f3e6bd", marca: ["#0a2f5c", "#1d6ff2"], claro: true },
 };
 
-let fuentes: { name: string; data: ArrayBuffer; weight: 600 | 700 | 800; style: "normal" }[] | null = null;
+let fuentes: { name: string; data: ArrayBuffer; weight: 600 | 700 | 800 | 900; style: "normal" }[] | null = null;
 let wasmListo: Promise<void> | null = null;
 async function preparar(origen: string) {
   if (!fuentes) {
-    const [a, b, u] = await Promise.all([fetch(`${origen}/og/figtree-600.woff`), fetch(`${origen}/og/figtree-800.woff`), fetch(`${origen}/og/unbounded-700.woff`)]);
-    fuentes = [{ name: "Figtree", data: await a.arrayBuffer(), weight: 600, style: "normal" }, { name: "Figtree", data: await b.arrayBuffer(), weight: 800, style: "normal" }, { name: "Unbounded", data: await u.arrayBuffer(), weight: 700, style: "normal" }];
+    const [a, b, u, u9] = await Promise.all([fetch(`${origen}/og/figtree-600.woff`), fetch(`${origen}/og/figtree-800.woff`), fetch(`${origen}/og/unbounded-700.woff`), fetch(`${origen}/og/unbounded-900.woff`)]);
+    fuentes = [{ name: "Figtree", data: await a.arrayBuffer(), weight: 600, style: "normal" }, { name: "Figtree", data: await b.arrayBuffer(), weight: 800, style: "normal" }, { name: "Unbounded", data: await u.arrayBuffer(), weight: 700, style: "normal" }, { name: "Unbounded", data: await u9.arrayBuffer(), weight: 900, style: "normal" }];
   }
   if (!wasmListo) wasmListo = fetch(`${origen}/og/resvg.wasm`).then((r) => r.arrayBuffer()).then((b) => initWasm(b));
   await wasmListo;
@@ -79,7 +89,7 @@ function conResalte(texto: string, resaltar: string | undefined, color: string, 
 }
 const tam = (t: string, cortes: [number, number][], min: number) => { for (const [largo, px] of cortes) if (t.length <= largo) return px; return min; };
 
-const U = { fontFamily: "Unbounded", fontWeight: 700 } as const;
+const U = { fontFamily: "Unbounded", fontWeight: 900 } as const;
 const VERDE = "#0f7a43";
 const ROJO = "#ce1126";
 const icono = (d: string, color: string, px: number) => h("svg", { width: px, height: px, viewBox: "0 0 24 24" }, h("path", { d, fill: "none", stroke: color, "stroke-width": 3.2, "stroke-linecap": "round", "stroke-linejoin": "round" }));
@@ -88,29 +98,31 @@ const EQUIS = "M6.5 6.5l11 11M17.5 6.5l-11 11";
 
 function lienzo(p: Paleta, pagina: string | null, ...contenido: unknown[]): Nodo {
   const c = P[p];
-  const claro = p === "crema" || p === "cielo" || p === "oro";
-  const agua = p === "oro" ? "rgba(10,47,92,0.04)" : claro ? "rgba(10,47,92,0.05)" : "rgba(255,255,255,0.07)";
   const [i, n] = pagina ? pagina.split("/").map(Number) as [number, number] : [0, 0];
+  const izq = c.estilo === "recorte" ? 112 : 80;
+  const agua = c.claro ? "rgba(10,47,92,0.05)" : "rgba(255,255,255,0.07)";
+  const deco: unknown[] = c.estilo === "noche"
+    ? [h("div", { style: { position: "absolute", right: -260, top: -240, width: 780, height: 780, borderRadius: 999, background: "radial-gradient(circle, rgba(29,111,242,0.6) 0%, rgba(29,111,242,0) 70%)" } }),
+       h("div", { style: { position: "absolute", left: -320, bottom: -320, width: 780, height: 780, borderRadius: 999, background: "radial-gradient(circle, rgba(255,200,61,0.22) 0%, rgba(255,200,61,0) 70%)" } })]
+    : c.estilo === "recorte"
+      ? [h("div", { style: { position: "absolute", left: 0, top: 0, bottom: 0, width: 30, background: c.franja } })]
+      : [h("div", { style: { position: "absolute", right: -170, bottom: -150 } }, marca(640, agua, agua))];
   return h("div", { style: { width: 1080, height: 1350, flexDirection: "column", fontFamily: "Figtree", color: c.tinta, background: c.fondo, position: "relative", overflow: "hidden" } },
-    // Decoración de marca: el círculo de la persona arriba y el eslabón gigante, cortados por el borde.
-    h("div", { style: { position: "absolute", right: -230, top: -230, width: 560, height: 560, borderRadius: 999, background: c.deco } }),
-    h("div", { style: { position: "absolute", right: -170, bottom: -150 } }, marca(640, agua, agua)),
-    // Arriba: barra de avance del carrusel (o la raya de acento en piezas de una sola lámina).
-    n > 1
-      ? h("div", { style: { position: "absolute", left: 80, top: 66, width: 920, gap: 10 } }, ...Array.from({ length: n }, (_, k) => h("div", { style: { flex: 1, height: 8, borderRadius: 8, background: k < i ? c.acento : claro ? "rgba(10,47,92,0.14)" : "rgba(255,255,255,0.24)" } })))
-      : h("div", { style: { position: "absolute", left: 80, top: 66, width: 120, height: 10, borderRadius: 10, background: c.acento } }),
-    h("div", { style: { flexDirection: "column", flex: 1, padding: "120px 80px 0" } }, ...contenido),
-    h("div", { style: { alignItems: "center", justifyContent: "space-between", padding: "0 80px 60px" } },
-      h("div", { style: { alignItems: "center", gap: 12 } }, marca(40, c.marca[0], c.marca[1]), h("div", { style: { fontSize: 26, fontWeight: 800, color: c.tinta } }, "@enlacelaboralrd")),
-      pagina ? h("div", { style: { ...U, fontSize: 20, color: c.suave, letterSpacing: 2 } }, pagina) : h("div", { style: { fontSize: 24, fontWeight: 600, color: c.suave } }, "enlacelaboralrd.com")));
+    ...deco,
+    // Arriba: barra de avance en los carruseles; en piezas de una sola lámina, nada (más aire).
+    n > 1 ? h("div", { style: { position: "absolute", left: izq, right: 80, top: 66, gap: 10 } }, ...Array.from({ length: n }, (_, k) => h("div", { style: { flex: 1, height: 10, borderRadius: 10, background: k < i ? c.acento : c.claro ? "rgba(10,47,92,0.12)" : "rgba(255,255,255,0.24)" } }))) : null,
+    h("div", { style: { flexDirection: "column", flex: 1, padding: `120px 80px 0 ${izq}px` } }, ...contenido),
+    h("div", { style: { alignItems: "center", justifyContent: "space-between", padding: `0 80px 60px ${izq}px` } },
+      h("div", { style: { alignItems: "center", gap: 14 } }, marca(44, c.marca[0], c.marca[1]), h("div", { style: { fontSize: 28, fontWeight: 800, color: c.tinta } }, "@enlacelaboralrd")),
+      pagina ? h("div", { style: { ...U, fontSize: 22, color: c.suave } }, pagina) : h("div", { style: { fontSize: 26, fontWeight: 600, color: c.suave } }, "enlacelaboralrd.com")));
 }
 
 function lamina(l: Lamina, p: Paleta, pagina: string | null): Nodo {
   const c = P[p];
-  const claro = p === "crema" || p === "cielo" || p === "oro";
-  const chip = (t: string) => h("div", { style: { alignSelf: "flex-start", padding: "13px 26px", borderRadius: 999, background: c.chip, color: c.chipTinta, ...U, fontSize: 19, letterSpacing: 2.5 } }, t.toUpperCase());
+  const claro = c.claro;
+  const chip = (t: string) => h("div", { style: { alignSelf: "flex-start", padding: "13px 26px", background: c.chip, color: c.chipTinta, fontSize: 30, fontWeight: 800, borderRadius: c.estilo === "afiche" ? 10 : 999 } }, t);
   const centro = (...x: unknown[]) => h("div", { style: { flexDirection: "column", flex: 1, justifyContent: "center" } }, ...x);
-  const tarjeta = { background: "#ffffff", color: "#0a2f5c", borderRadius: 36, boxShadow: "0 26px 60px rgba(6,26,53,0.22)" };
+  const tarjeta = c.estilo === "afiche" ? { background: "#ffffff", color: "#0a2f5c", borderRadius: 14 } : c.estilo === "recorte" ? { background: c.panel, color: "#0a2f5c", borderRadius: 26, border: `3px solid ${c.borde}` } : { background: "#ffffff", color: "#0a2f5c", borderRadius: 32, boxShadow: "0 26px 60px rgba(3,15,35,0.35)" };
   switch (l.tipo) {
     case "frase": {
       const px = tam(l.texto, [[60, 92], [100, 78], [150, 66], [200, 56]], 50);
@@ -120,7 +132,7 @@ function lamina(l: Lamina, p: Paleta, pagina: string | null): Nodo {
         l.firma ? h("div", { style: { marginTop: 48, alignItems: "center", gap: 18 } }, h("div", { style: { width: 60, height: 6, borderRadius: 6, background: c.acento } }), h("div", { style: { fontSize: 30, fontWeight: 600, color: c.suave } }, l.firma)) : null));
     }
     case "portada": {
-      const px = tam(l.titulo, [[22, 98], [36, 84], [52, 72]], 62);
+      const px = tam(l.titulo, [[22, 118], [36, 102], [52, 88]], 76);
       return lienzo(p, pagina, centro(
         chip(l.kicker),
         conResalte(l.titulo, l.resaltar, c.acento, px, { ...U, marginTop: 44, lineHeight: 1.1, letterSpacing: -2.5 }),
@@ -130,23 +142,23 @@ function lamina(l: Lamina, p: Paleta, pagina: string | null): Nodo {
     case "punto":
       return lienzo(p, pagina, centro(
         h("div", { style: { ...U, fontSize: 190, color: c.acento, lineHeight: 0.95, letterSpacing: -8 } }, String(l.n).padStart(2, "0")),
-        h("div", { style: { ...U, marginTop: 40, fontSize: tam(l.titulo, [[20, 64], [32, 54], [46, 46]], 40), lineHeight: 1.14, letterSpacing: -1.5, display: "block" } }, l.titulo),
-        h("div", { style: { marginTop: 34, fontSize: tam(l.texto, [[140, 40], [240, 36]], 32), fontWeight: 600, color: c.suave, lineHeight: 1.42, display: "block" } }, l.texto)));
+        h("div", { style: { ...U, marginTop: 40, fontSize: tam(l.titulo, [[20, 76], [32, 64], [46, 54]], 48), lineHeight: 1.14, letterSpacing: -1.5, display: "block" } }, l.titulo),
+        h("div", { style: { marginTop: 34, fontSize: tam(l.texto, [[140, 44], [240, 38]], 34), fontWeight: 600, color: c.suave, lineHeight: 1.42, display: "block" } }, l.texto)));
     case "mito":
       return lienzo(p, pagina,
         h("div", { style: { flexDirection: "column", flex: 1, justifyContent: "center", gap: 34 } },
           chip("Mito o realidad"),
           h("div", { style: { flexDirection: "column", padding: "40px 44px", borderRadius: 36, background: "rgba(206,17,38,0.08)", border: "3px solid rgba(206,17,38,0.4)" } },
-            h("div", { style: { alignItems: "center", gap: 14 } }, h("div", { style: { width: 44, height: 44, borderRadius: 44, background: ROJO, alignItems: "center", justifyContent: "center" } }, icono(EQUIS, "#ffffff", 26)), h("div", { style: { ...U, fontSize: 22, color: ROJO, letterSpacing: 3 } }, "MITO")),
+            h("div", { style: { alignItems: "center", gap: 14 } }, h("div", { style: { width: 44, height: 44, borderRadius: 44, background: ROJO, alignItems: "center", justifyContent: "center" } }, icono(EQUIS, "#ffffff", 26)), h("div", { style: { fontSize: 32, fontWeight: 800, color: ROJO, letterSpacing: 0 } }, "Mito")),
             h("div", { style: { marginTop: 20, fontSize: tam(l.mito, [[60, 54], [110, 46]], 40), fontWeight: 800, lineHeight: 1.15, display: "block", textDecoration: "line-through", textDecorationColor: "rgba(206,17,38,0.55)" } }, l.mito)),
           h("div", { style: { flexDirection: "column", padding: "40px 44px", ...tarjeta } },
-            h("div", { style: { alignItems: "center", gap: 14 } }, h("div", { style: { width: 44, height: 44, borderRadius: 44, background: VERDE, alignItems: "center", justifyContent: "center" } }, icono(CHECK, "#ffffff", 26)), h("div", { style: { ...U, fontSize: 22, color: VERDE, letterSpacing: 3 } }, "REALIDAD")),
+            h("div", { style: { alignItems: "center", gap: 14 } }, h("div", { style: { width: 44, height: 44, borderRadius: 44, background: VERDE, alignItems: "center", justifyContent: "center" } }, icono(CHECK, "#ffffff", 26)), h("div", { style: { fontSize: 32, fontWeight: 800, color: VERDE, letterSpacing: 0 } }, "Realidad")),
             h("div", { style: { marginTop: 20, fontSize: tam(l.realidad, [[90, 46], [160, 40], [230, 35]], 32), fontWeight: 800, lineHeight: 1.25, display: "block" } }, l.realidad))));
     case "lista":
       return lienzo(p, pagina, centro(
         h("div", { style: { ...U, fontSize: tam(l.titulo, [[24, 66], [40, 56], [56, 48]], 42), lineHeight: 1.12, letterSpacing: -1.5, display: "block" } }, l.titulo),
         h("div", { style: { flexDirection: "column", gap: 16, marginTop: 46 } },
-          ...l.items.slice(0, 6).map((it, i) => h("div", { style: { alignItems: "center", gap: 22, padding: "24px 28px", borderRadius: 26, background: claro ? "rgba(255,255,255,0.62)" : "rgba(255,255,255,0.13)" } },
+          ...l.items.slice(0, 6).map((it, i) => h("div", { style: { alignItems: "center", gap: 22, padding: "24px 28px", borderRadius: 26, background: c.panel } },
             h("div", { style: { width: 54, height: 54, borderRadius: 16, background: c.chip, color: c.chipTinta, ...U, fontSize: 24, alignItems: "center", justifyContent: "center", flexShrink: 0 } }, String(i + 1)),
             h("div", { style: { fontSize: tam(it, [[30, 42], [44, 38], [60, 33]], 30), fontWeight: 800, lineHeight: 1.25, display: "block", maxWidth: 780 } }, it))))));
     case "cierre":
@@ -181,33 +193,33 @@ function lamina(l: Lamina, p: Paleta, pagina: string | null): Nodo {
         h("div", { style: { ...U, fontSize: tam(l.titulo, [[24, 62], [40, 52]], 44), lineHeight: 1.12, letterSpacing: -1.5, display: "block" } }, l.titulo),
         h("div", { style: { flexDirection: "column", gap: 22, marginTop: 44 } },
           ...l.lineas.slice(0, 3).map((x, k) => h("div", { style: { flexDirection: "column", gap: 14, padding: "30px 36px", marginLeft: k % 2 ? 50 : 0, marginRight: k % 2 ? 0 : 50, ...tarjeta, borderRadius: 34, borderBottomLeftRadius: k % 2 ? 34 : 8, borderBottomRightRadius: k % 2 ? 8 : 34 } },
-            h("div", { style: { alignSelf: "flex-start", padding: "8px 18px", borderRadius: 999, background: "#1d6ff2", color: "#ffffff", ...U, fontSize: 16, letterSpacing: 2 } }, x.rotulo.toUpperCase()),
+            h("div", { style: { alignSelf: "flex-start", padding: "8px 18px", borderRadius: 999, background: "#1d6ff2", color: "#ffffff", fontSize: 26, fontWeight: 800, letterSpacing: 0 } }, x.rotulo),
             h("div", { style: { fontSize: tam(x.texto, [[90, 37], [130, 33]], 30), fontWeight: 600, lineHeight: 1.36, display: "block" } }, x.texto)))),
         l.nota ? h("div", { style: { marginTop: 30, fontSize: 27, fontWeight: 600, color: c.suave, lineHeight: 1.4, display: "block" } }, l.nota) : null));
     case "senal": {
       const fila = (rot: string, color: string, d: string, t: string, fondo: Record<string, unknown>) => h("div", { style: { gap: 26, padding: "44px 40px", borderRadius: 36, ...fondo } },
         h("div", { style: { width: 64, height: 64, borderRadius: 64, background: color, alignItems: "center", justifyContent: "center", flexShrink: 0 } }, icono(d, "#ffffff", 38)),
         h("div", { style: { flexDirection: "column", gap: 10, flex: 1 } },
-          h("div", { style: { ...U, fontSize: 21, color: claro || color === VERDE ? color : "#ffffff", letterSpacing: 2.5 } }, rot),
+          h("div", { style: { fontSize: 31, fontWeight: 800, color: claro || color === VERDE ? color : "#ffffff", letterSpacing: 0 } }, rot),
           h("div", { style: { fontSize: tam(t, [[45, 46], [70, 42], [90, 37]], 33), fontWeight: 800, lineHeight: 1.25, display: "block" } }, t)));
       return lienzo(p, pagina, centro(
         h("div", { style: { alignItems: "center", gap: 24 } },
           h("div", { style: { ...U, fontSize: 96, color: c.acento, letterSpacing: -4, lineHeight: 1 } }, String(l.n).padStart(2, "0")),
           h("div", { style: { ...U, fontSize: tam(l.titulo, [[16, 56], [24, 46]], 38), lineHeight: 1.12, letterSpacing: -1.5, display: "block", flex: 1 } }, l.titulo)),
         h("div", { style: { flexDirection: "column", gap: 26, marginTop: 50 } },
-          fila("BUENA SEÑAL", VERDE, CHECK, l.buena, tarjeta),
-          fila("SEÑAL DE ALERTA", ROJO, EQUIS, l.alerta, { background: claro ? "rgba(206,17,38,0.08)" : "rgba(255,255,255,0.14)", border: `3px solid ${claro ? "rgba(206,17,38,0.4)" : "rgba(255,255,255,0.45)"}`, color: c.tinta }))));
+          fila("Buena señal", VERDE, CHECK, l.buena, tarjeta),
+          fila("Señal de alerta", ROJO, EQUIS, l.alerta, { background: claro ? "rgba(206,17,38,0.08)" : "rgba(255,255,255,0.14)", border: `3px solid ${claro ? "rgba(206,17,38,0.4)" : "rgba(255,255,255,0.45)"}`, color: c.tinta }))));
     }
     case "expectativa": {
-      const caja = (rot: string, t: string, emo: string, real: boolean) => h("div", { style: { flexDirection: "column", flex: 1, padding: "38px 42px", borderRadius: 36, gap: 18, ...(real ? tarjeta : { background: claro ? "rgba(255,255,255,0.55)" : "rgba(255,255,255,0.13)" }) } },
+      const caja = (rot: string, t: string, emo: string, real: boolean) => h("div", { style: { flexDirection: "column", flex: 1, padding: "38px 42px", gap: 18, ...(real ? tarjeta : { background: c.panel, borderRadius: 36 }) } },
         h("div", { style: { alignItems: "center", justifyContent: "space-between" } },
-          h("div", { style: { padding: "10px 22px", borderRadius: 999, background: real ? ROJO : c.chip, color: real ? "#ffffff" : c.chipTinta, ...U, fontSize: 19, letterSpacing: 2.5 } }, rot),
+          h("div", { style: { padding: "10px 22px", borderRadius: 999, background: real ? ROJO : c.chip, color: real ? "#ffffff" : c.chipTinta, fontSize: 29, fontWeight: 800, letterSpacing: 0 } }, rot),
           h("div", { style: { fontSize: 96, lineHeight: 1 } }, emo)),
         h("div", { style: { fontSize: tam(t, [[50, 50], [90, 42], [140, 36]], 32), fontWeight: 800, lineHeight: 1.22, display: "block" } }, t));
       return lienzo(p, pagina, h("div", { style: { flexDirection: "column", flex: 1, justifyContent: "center", gap: 26 } },
         l.titulo ? h("div", { style: { ...U, fontSize: tam(l.titulo, [[26, 54], [44, 44]], 38), lineHeight: 1.12, letterSpacing: -1.5, display: "block" } }, l.titulo) : null,
-        caja("EXPECTATIVA", l.expectativa, l.emojis?.[0] ?? "😎", false),
-        caja("REALIDAD", l.realidad, l.emojis?.[1] ?? "🫠", true)));
+        caja("Lo que imaginas", l.expectativa, l.emojis?.[0] ?? "😎", false),
+        caja("Lo que pasa", l.realidad, l.emojis?.[1] ?? "🫠", true)));
     }
     case "pov":
       return lienzo(p, pagina, centro(
@@ -228,7 +240,7 @@ function lamina(l: Lamina, p: Paleta, pagina: string | null): Nodo {
       return lienzo(p, pagina, centro(
         h("div", { style: { ...U, fontSize: tam(l.titulo, [[24, 56], [40, 46]], 40), lineHeight: 1.12, letterSpacing: -1.5, display: "block" } }, l.titulo),
         h("div", { style: { flexDirection: "column", gap: 16, marginTop: 40 } },
-          ...l.niveles.slice(0, 5).map((nv, k, arr) => h("div", { style: { alignItems: "center", gap: 24, padding: "22px 28px", borderRadius: 28, ...(k === arr.length - 1 ? tarjeta : { background: claro ? "rgba(255,255,255,0.55)" : "rgba(255,255,255,0.13)" }) } },
+          ...l.niveles.slice(0, 5).map((nv, k, arr) => h("div", { style: { alignItems: "center", gap: 24, padding: "22px 28px", ...(k === arr.length - 1 ? tarjeta : { background: c.panel, borderRadius: 28 }) } },
             h("div", { style: { fontSize: 58 + k * 10, lineHeight: 1, width: 110, justifyContent: "center", flexShrink: 0 } }, nv.emoji),
             h("div", { style: { fontSize: tam(nv.texto, [[30, 38], [50, 33]], 29), fontWeight: 800, lineHeight: 1.25, display: "block", flex: 1 } }, nv.texto))))));
     case "versus": {
@@ -248,7 +260,7 @@ function lamina(l: Lamina, p: Paleta, pagina: string | null): Nodo {
         chip(l.kicker ?? "Pon a prueba lo que sabes"),
         h("div", { style: { ...U, marginTop: 34, fontSize: tam(l.pregunta, [[40, 56], [70, 46], [100, 40]], 36), lineHeight: 1.14, letterSpacing: -1.5, display: "block" } }, l.pregunta),
         h("div", { style: { flexDirection: "column", gap: 16, marginTop: 44 } },
-          ...l.opciones.slice(0, 4).map((o, k) => h("div", { style: { alignItems: "center", gap: 22, padding: "24px 28px", borderRadius: 26, background: claro ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.14)" } },
+          ...l.opciones.slice(0, 4).map((o, k) => h("div", { style: { alignItems: "center", gap: 22, padding: "24px 28px", borderRadius: 26, background: c.panel } },
             h("div", { style: { width: 56, height: 56, borderRadius: 56, border: `4px solid ${c.acento}`, color: c.acento, ...U, fontSize: 24, alignItems: "center", justifyContent: "center", flexShrink: 0 } }, "ABCD"[k]!),
             h("div", { style: { fontSize: tam(o, [[30, 38], [55, 33]], 29), fontWeight: 800, lineHeight: 1.25, display: "block", flex: 1 } }, o)))),
         h("div", { style: { marginTop: 34, fontSize: 30, fontWeight: 800, color: c.acento } }, l.cta ?? "Comenta tu respuesta y desliza para ver la correcta »")));
@@ -256,7 +268,7 @@ function lamina(l: Lamina, p: Paleta, pagina: string | null): Nodo {
       return lienzo(p, pagina, centro(
         h("div", { style: { alignItems: "center", gap: 20 } },
           h("div", { style: { width: 80, height: 80, borderRadius: 80, background: VERDE, alignItems: "center", justifyContent: "center" } }, icono(CHECK, "#ffffff", 48)),
-          h("div", { style: { ...U, fontSize: 26, color: claro ? VERDE : "#ffffff", letterSpacing: 3 } }, "RESPUESTA CORRECTA")),
+          h("div", { style: { fontSize: 36, fontWeight: 800, color: claro ? VERDE : "#ffffff", letterSpacing: 0 } }, "Respuesta correcta")),
         h("div", { style: { ...U, marginTop: 36, fontSize: tam(l.correcta, [[20, 72], [40, 56], [60, 46]], 40), color: c.acento, lineHeight: 1.12, letterSpacing: -2, display: "block" } }, l.correcta),
         h("div", { style: { marginTop: 36, padding: "40px 44px", ...tarjeta, fontSize: tam(l.texto, [[140, 38], [240, 33]], 30), fontWeight: 600, lineHeight: 1.42, display: "block" } }, l.texto)));
   }
