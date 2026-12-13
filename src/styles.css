@@ -1333,3 +1333,10 @@ html.a11y-quieto .pnl-pulso { animation: none !important; }
 @keyframes pnl-entra-fig { from { opacity: 0; transform: scale(.6) rotate(-12deg); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pnl-fig { animation: none; } }
 html.a11y-quieto .pnl-fig { animation: none !important; }
+
+/* ───────── Menú del celular (13 dic 2026): panel que entra desde la derecha y opciones en cascada ───────── */
+.mm-panel { transition: transform .32s var(--ease-out-expo); will-change: transform; }
+@keyframes mm-entra { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+.mm-item { animation: mm-entra .38s var(--ease-out-expo) both; animation-delay: calc(var(--i, 0) * 35ms + 80ms); }
+@media (prefers-reduced-motion: reduce) { .mm-panel { transition: none; } .mm-item { animation: none; } }
+html.a11y-quieto .mm-panel { transition: none; } html.a11y-quieto .mm-item { animation: none; }

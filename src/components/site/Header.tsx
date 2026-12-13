@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, type LinkProps } from "@tanstack/react-router";
 
 import { AvisoGlobal } from "@/components/site/AvisoGlobal";
 import { Logo } from "@/components/site/Logo";
+import { MenuMovil } from "@/components/site/MenuMovil";
 import { useEsAdmin } from "@/components/site/AdminAcciones";
 import { useGuardados } from "@/lib/guardados";
-import { ArrowRight, Bookmark, ChevronDown, Menu, Search, Sparkles, X } from "lucide-react";
+import { ArrowRight, Bookmark, ChevronDown, Menu, Search } from "lucide-react";
 import { useTotalVacantes } from "@/lib/vacantes";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -90,14 +91,8 @@ export function Header() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [enPortada]);
-  useEffect(() => {
-    if (!menu) return;
-    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false); };
-    const fuera = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest("nav")) setMenu(false); };
-    document.addEventListener("keydown", tecla);
-    document.addEventListener("pointerdown", fuera);
-    return () => { document.removeEventListener("keydown", tecla); document.removeEventListener("pointerdown", fuera); };
-  }, [menu]);
+  // El panel del celular maneja Escape, el toque fuera y el cierre al cambiar de página.
+  const cerrarMenu = useCallback(() => setMenu(false), []);
   const cuenta = admin ? { to: "/admin" as const, t: "Mi panel" } : conSesion ? { to: "/panel" as const, t: "Mi panel" } : null;
 
   return (
@@ -138,8 +133,8 @@ export function Header() {
       </div>
       <div className="flex items-center gap-2 lg:hidden">
         <Link to="/guardadas" aria-label="Vacantes guardadas" className="relative grid size-10 place-items-center rounded-full border border-border"><Bookmark className="size-4" />{ids.length > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">{ids.length}</span>}</Link>
-        <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-controls="menu-movil" aria-label={menu ? "Cerrar menú" : "Abrir menú"} className="grid size-10 place-items-center rounded-full bg-primary text-primary-foreground">
-          {menu ? <X className="size-5" /> : <Menu className="size-5" />}
+        <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-controls="menu-movil" aria-label="Abrir menú" className="grid size-10 place-items-center rounded-full bg-primary text-primary-foreground transition-transform active:scale-90">
+          <Menu className="size-5" />
         </button>
       </div>
       {!enVacantes && !menu && (
@@ -153,36 +148,8 @@ export function Header() {
           </div>
         </div>
       )}
-      {menu && (
-        <>
-          <div id="menu-movil" className="menu-baja absolute inset-x-0 top-full z-50 border-b border-border bg-surface px-4 pb-5 pt-2 shadow-xl sm:px-6 lg:hidden">
-            <Link to="/guardadas" onClick={() => setMenu(false)} className="mb-2 flex items-center gap-3 rounded-xl bg-secondary px-4 py-3 font-bold text-primary"><Bookmark className="size-4" /> Mi búsqueda <span className="ml-auto text-xs font-semibold text-muted-foreground">guardadas y aplicaciones</span></Link>
-            <a href="/banco-de-talento?o=menu" onClick={() => setMenu(false)} className="mb-2 flex items-center gap-3 rounded-xl bg-[#ffd84d] px-4 py-3 font-extrabold text-[#071a3d]"><Sparkles className="size-4 shrink-0" aria-hidden="true" /> <span className="whitespace-nowrap">Banco de Talento</span> <span className="ml-auto rounded-full bg-[#071a3d] px-2 py-0.5 text-[11px] font-bold text-[#ffd84d]">Gratis · 1 min</span></a>
-            <ul className="grid grid-cols-2 gap-1.5">
-              {nav.filter((item) => !item.grupo).map((item) => (
-                <li key={item.to}>{item.to === "/vacantes" ? (
-                  <Link to={item.to} onClick={() => setMenu(false)} className="flex items-center gap-2 rounded-xl bg-[#1d6ff2]/10 px-4 py-3 text-[15px] font-bold text-[#1557c4] ring-1 ring-[#1d6ff2]/30" activeProps={{ className: "!bg-[#1d6ff2] !text-white" }}><Search className="size-4" aria-hidden="true" /> {item.label}{total ? <span className="ml-auto text-xs font-bold tabular-nums opacity-80">{total.toLocaleString("es-DO")}</span> : null}</Link>
-                ) : (
-                  <Link to={item.to} onClick={() => setMenu(false)} className="block rounded-xl px-4 py-3 text-[15px] font-semibold hover:bg-secondary" activeProps={{ className: "bg-secondary text-primary" }}>{item.label}</Link>
-                )}</li>
-              ))}
-            </ul>
-            {GRUPOS.map((g) => (
-              <div key={g} className="mt-3">
-                <p className="px-1 text-[10px] font-extrabold uppercase tracking-[.14em] text-muted-foreground">{g}</p>
-                <ul className="mt-1 grid grid-cols-2 gap-1">
-                  {nav.filter((item) => item.grupo === g).map((item) => <li key={item.to}><Link to={item.to} onClick={() => setMenu(false)} className="block rounded-xl px-4 py-2.5 text-[14px] font-semibold hover:bg-secondary" activeProps={{ className: "bg-secondary text-primary" }}>{item.label}</Link></li>)}
-                </ul>
-              </div>
-            ))}
-            <div className="mt-3 grid gap-2">
-              {cuenta ? <Link to={cuenta.to} onClick={() => setMenu(false)} className="grid h-12 place-items-center rounded-xl bg-foreground font-bold text-background">{cuenta.t}</Link>
-                : <Link to="/empresas" onClick={() => setMenu(false)} className="btn-aplicar grid h-12 place-items-center rounded-xl">Publicar vacante gratis</Link>}
-            </div>
-          </div>
-        </>
-      )}
     </nav>
+    <MenuMovil abierto={menu} onCerrar={cerrarMenu} total={total} guardadas={ids.length} cuenta={cuenta} />
     {/* Hueco para la franja de empleos; en la portada no hace falta porque la franja sale después del hero. */}
     {!enVacantes && !enPortada && <div className="h-14 bg-surface lg:hidden" aria-hidden="true" />}
     </>
