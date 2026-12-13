@@ -343,6 +343,47 @@
         }
       ],
       "caption": "A o B, sin pensarlo mucho 👇\n\nNo hay respuesta correcta: depende de tu transporte, tu familia, tu forma de concentrarte y lo que te cuesta llegar cada día. Saberlo te ayuda a elegir mejor a qué vacantes aplicar.\n\nEn enlacelaboralrd.com puedes filtrar por modalidad: presencial, híbrido o remoto.\n\n#EmpleoRD #EnlaceLaboral #TrabajoRemoto #VacantesRD"
+    },
+    {
+      "slug": "herramienta-crea-tu-cv",
+      "dia": "2026-12-15",
+      "hora": "noche",
+      "paleta": "cielo",
+      "formato": "Herramienta",
+      "laminas": [
+        {
+          "tipo": "herramienta",
+          "tema": "Herramienta gratis",
+          "titulo": "Crea tu CV en Enlace",
+          "puntos": [
+            "Sin registrarte",
+            "Descárgalo en PDF",
+            "Úsalo al aplicar"
+          ],
+          "ruta": "enlacelaboralrd.com/cv",
+          "icono": "documento"
+        }
+      ],
+      "caption": "¿Tu CV necesita una actualización antes de enero? 📄\n\nEn Enlace Laboral puedes armarlo gratis, sin crear cuenta: llenas tus datos, lo ves en pantalla y lo descargas en PDF. Y cuando aplicas a una vacante en el sitio, puedes incluirlo con un toque.\n\n👉 enlacelaboralrd.com/cv (enlace en la bio)\n💾 Guárdalo para cuando lo necesites.\n\n#EmpleoRD #EnlaceLaboral #TuCV #BuscarEmpleo"
+    },
+    {
+      "slug": "alerta-nadie-cobra-por-contratarte",
+      "dia": "2026-12-19",
+      "hora": "noche",
+      "paleta": "noche",
+      "formato": "Alerta",
+      "laminas": [
+        {
+          "tipo": "alerta",
+          "titulo": "Ninguna empresa seria te cobra por contratarte",
+          "senales": [
+            "Te piden dinero para «asegurar» el puesto",
+            "No dicen el nombre de la empresa",
+            "Prometen mucho dinero sin experiencia"
+          ]
+        }
+      ],
+      "caption": "⚠️ Si te piden dinero para darte un empleo, es una estafa.\n\nEn diciembre aparecen más ofertas «demasiado buenas». Antes de enviar datos o dinero, revisa: ¿dicen el nombre de la empresa? ¿hay una forma de contacto oficial? ¿te prometen mucho sin pedirte nada?\n\n🔁 Compártelo con alguien que esté buscando empleo. Puede evitarle un mal rato.\n\n#EmpleoRD #EnlaceLaboral #EstafasLaborales #VacantesRD"
     }
   ]
 }

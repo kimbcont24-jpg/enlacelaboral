@@ -1,5 +1,5 @@
 // Imágenes de Instagram (1080×1350) generadas en GitHub Actions, sin depender de Vercel (15 nov 2026).
-// Uso: IDS="id1,id2,..." npx tsx scripts/ig.mts  → carga/ig/<id>.png por vacante + carga/ig/portada-<primer id>.png
+// Uso: IDS="id1,id2,..." npx tsx scripts/ig.mts  → carga/ig/<id>.png por vacante + portada-, lista- y cierre-<primer id>.png
 // (el workflow los pasa a .jpg: Instagram rechaza los PNG)
 // Se sirven por raw.githubusercontent.com. Se borran las de más de 3 días para no llenar el repo.
 import { readFileSync, writeFileSync, readdirSync, statSync, unlinkSync, mkdirSync } from "node:fs";
@@ -11,8 +11,8 @@ globalThis.fetch = (async (u: string, init?: RequestInit) => {
   if (s.startsWith("http://local/")) return new Response(readFileSync("public" + s.slice(12)));
   return real(u as never, init);
 }) as typeof fetch;
-const { vacanteIG2, portadaIG2 } = await import("../src/lib/ig.ts");
-// Diseño v2 (28 nov 2026): 4 estilos que se turnan dentro del carrusel; el punto de partida cambia cada día.
+const { vacanteIG2, portadaIG2, listaIG2, cierreIG2 } = await import("../src/lib/ig.ts");
+// Línea aprobada por Kim (13 dic 2026): portada → vacantes (4 versiones que rotan) → lista «Vacantes disponibles» → cierre.
 const dia = Math.floor((Date.now() - 4 * 3600e3) / 864e5);
 const ids = String(process.env.IDS ?? "").split(",").map((x) => x.trim()).filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 9);
 if (!ids.length) { console.log("sin ids"); process.exit(0); }
@@ -33,4 +33,7 @@ const fecha = new Date(Date.now() - 4 * 3600e3).toLocaleDateString("es-DO", { we
 const portada = await portadaIG2(orden.slice(0, 5).map((f) => ({ titulo: f.titulo, empresa: empresa(f), provincia: f.provincia.replace(/^La Altagracia \((.+)\)$/, "$1"), salario: (f.salario_min ?? 0) > 0 ? pesos(f.salario_min!) : "" })), fecha.charAt(0).toUpperCase() + fecha.slice(1), dia, "http://local");
 writeFileSync(`carga/ig/portada-${orden[0]!.id}.png`, portada);
 console.log("portada", `carga/ig/portada-${orden[0]!.id}.png`);
+writeFileSync(`carga/ig/lista-${orden[0]!.id}.png`, await listaIG2(orden.map((f) => f.titulo), "http://local"));
+writeFileSync(`carga/ig/cierre-${orden[0]!.id}.png`, await cierreIG2("http://local"));
+console.log("lista y cierre", orden[0]!.id);
 for (const n of readdirSync("carga/ig")) { const p = `carga/ig/${n}`; if (Date.now() - statSync(p).mtimeMs > 3 * 864e5) unlinkSync(p); }
