@@ -706,8 +706,10 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 .aviso-cerrar:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; opacity: 1; }
 
 @media (max-width: 639px) {
-  .aviso-boton { padding: .2rem .55rem; font-size: 11.5px; }
-  .aviso-msg { justify-content: flex-start; padding: .15rem 0; }
+  .aviso-boton, .aviso-etiqueta { display: none; }
+  .aviso-msg { justify-content: flex-start; }
+  .aviso-icono { display: none; }
+  .aviso-enlace-cel { margin-left: .35rem; font-weight: 800; white-space: nowrap; text-decoration: underline; text-underline-offset: 2px; color: var(--av-oscuro); }
   .aviso-etiqueta { padding: 0 .45rem; font-size: 9px; letter-spacing: .1em; }
   .aviso-icono { width: 1.45rem; height: 1.45rem; }
 }

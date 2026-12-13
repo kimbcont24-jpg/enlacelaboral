@@ -58,7 +58,7 @@ export function BarraAviso({ mensajes, tipo, onCerrar, vistaPrevia = false }: { 
       <span className="aviso-chispa aviso-chispa-2" aria-hidden="true" />
       <span className="aviso-chispa aviso-chispa-3" aria-hidden="true" />
 
-      <div className="relative mx-auto flex max-w-7xl items-center gap-2.5 px-3 py-1.5 sm:gap-3 sm:px-6">
+      <div className="relative mx-auto flex max-w-7xl items-center gap-2.5 px-3 py-1 sm:gap-3 sm:px-6 sm:py-1.5">
         <span className="aviso-icono" aria-hidden="true"><Icono className="size-3.5" strokeWidth={2.5} /></span>
 
         <div className="aviso-pila min-w-0 flex-1" aria-live={pausa ? "polite" : "off"}>
@@ -67,17 +67,28 @@ export function BarraAviso({ mensajes, tipo, onCerrar, vistaPrevia = false }: { 
             const externo = /^https?:\/\//i.test(m.enlace);
             return (
               <div key={n} className={`aviso-msg ${activo ? "aviso-msg-activo" : ""}`} aria-hidden={!activo}>
-                <p className="flex w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-left text-[12.5px] font-semibold leading-snug sm:w-auto sm:flex-nowrap sm:justify-center sm:text-center sm:text-sm">
-                  {/* Celular: el texto sale completo (sin cortar) y el botón baja debajo. Computadora: una línea. */}
-                  <span className="aviso-texto min-w-0 basis-full sm:basis-auto sm:flex-initial">
-                    {m.etiqueta && <span className="aviso-etiqueta mr-1.5 align-[1px]">{m.etiqueta}</span>}
+                <p className="flex w-full min-w-0 items-center gap-2 text-left text-[11.5px] font-semibold leading-[1.25] sm:w-auto sm:justify-center sm:text-center sm:text-sm sm:leading-snug">
+                  {/* Celular: barra compacta; el texto sale completo y el enlace va pegado al final del texto. Computadora: botón aparte. */}
+                  <span className="aviso-texto min-w-0 flex-1 sm:flex-initial">
+                    {m.etiqueta && <span className="aviso-etiqueta mr-1.5 hidden align-[1px] sm:inline-flex">{m.etiqueta}</span>}
                     {m.texto}
+                    {m.enlace && (
+                      <a
+                        href={m.enlace}
+                        tabIndex={activo ? 0 : -1}
+                        className="aviso-enlace-cel sm:hidden"
+                        {...(externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                        onClick={vistaPrevia ? (e) => e.preventDefault() : undefined}
+                      >
+                        {m.boton || "Ver más"} →
+                      </a>
+                    )}
                   </span>
                   {m.enlace && (
                     <a
                       href={m.enlace}
                       tabIndex={activo ? 0 : -1}
-                      className="aviso-boton"
+                      className="aviso-boton hidden sm:inline-flex"
                       {...(externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                       onClick={vistaPrevia ? (e) => e.preventDefault() : undefined}
                     >
