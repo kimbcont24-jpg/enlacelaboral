@@ -8,14 +8,18 @@ import { anonId } from "@/lib/motivar-empresas";
  * - Preguntas de empresa: si el nombre no es una empresa conocida, queda en revisión hasta que la administradora lo apruebe.
  */
 
-export type ResultadoEncuesta = { total: number; items: { t: string; n: number }[] };
+export type ItemResultado = { t: string; n: number; mediana?: number | null; ofrecido?: number | null };
+export type ResultadoEncuesta = { total: number; items: ItemResultado[]; mediana?: number | null };
+export type TipoEncuesta = "opciones" | "empresa" | "salario";
 export type Encuesta = {
   id: string;
+  slug: string | null;
   pregunta: string;
   ayuda: string | null;
-  tipo: "opciones" | "empresa";
+  tipo: TipoEncuesta;
   opciones: string[];
   mia: string | null;
+  mia_monto?: number | null;
   mia_estado: "ok" | "pendiente" | "rechazada" | null;
   resultado: ResultadoEncuesta | null;
 };
@@ -26,12 +30,20 @@ export async function cargarEncuestas(): Promise<Encuesta[]> {
   return data as unknown as Encuesta[];
 }
 
-export type Respuesta = { ok: true; estado: "ok" | "pendiente"; mia: string; resultado: ResultadoEncuesta } | { ok: false; motivo: string };
+export type Respuesta = { ok: true; estado: "ok" | "pendiente"; mia: string; mia_monto?: number | null; resultado: ResultadoEncuesta } | { ok: false; motivo: string };
 
 export async function responderEncuesta(id: string, respuesta: string): Promise<Respuesta> {
   const anon = anonId();
   if (!anon) return { ok: false, motivo: "navegador" };
   const { data, error } = await supabase.rpc("encuesta_responder" as never, { p_anon: anon, p_id: id, p_respuesta: respuesta } as never);
+  if (error || !data) return { ok: false, motivo: "conexion" };
+  return data as unknown as Respuesta;
+}
+
+export async function responderSalario(id: string, area: string, puesto: string, monto: number): Promise<Respuesta> {
+  const anon = anonId();
+  if (!anon) return { ok: false, motivo: "navegador" };
+  const { data, error } = await supabase.rpc("encuesta_responder_salario" as never, { p_anon: anon, p_id: id, p_area: area, p_puesto: puesto, p_monto: Math.round(monto) } as never);
   if (error || !data) return { ok: false, motivo: "conexion" };
   return data as unknown as Respuesta;
 }
@@ -50,17 +62,36 @@ export const MOTIVOS: Record<string, string> = {
   datos: "Escribe solo el nombre de la empresa, sin correos, teléfonos ni enlaces.",
   limite: "Ya respondiste muchas por hoy. Vuelve mañana.",
   conexion: "No se pudo guardar. Revisa tu conexión e inténtalo otra vez.",
+  area: "Escoge tu área.",
+  monto: "Escribe un sueldo mensual entre RD$8,000 y RD$600,000.",
 };
+
+export const pesos = (n: number) => `RD$${Math.round(n).toLocaleString("es-DO")}`;
+
+/* ───────── Datos públicos (solo llegan cuando hay suficientes respuestas) ───────── */
+
+export type Ranking = { pregunta: string; activa: boolean; total: number; empresas: number; minimo: number; listo: boolean; items: { t: string; n: number }[]; actualizado: string };
+export async function cargarRanking(slug: string): Promise<Ranking | null> {
+  const { data, error } = await supabase.rpc("encuesta_ranking" as never, { p_slug: slug } as never);
+  return error || !data ? null : (data as unknown as Ranking);
+}
+
+export type ResumenPublico = { slug: string; pregunta: string; tipo: TipoEncuesta; orden: number; minimo: number; total: number; listo: boolean; resultado: ResultadoEncuesta | null };
+export async function cargarResumenPublico(): Promise<ResumenPublico[]> {
+  const { data, error } = await supabase.rpc("encuestas_resumen_publico" as never);
+  return error || !Array.isArray(data) ? [] : (data as unknown as ResumenPublico[]);
+}
 
 export const pct = (n: number, total: number) => (total > 0 ? Math.round((n / total) * 100) : 0);
 
 /* ───────── Panel de administración ───────── */
 
 export type EncuestaAdmin = {
-  id: string; pregunta: string; ayuda: string | null; tipo: "opciones" | "empresa"; opciones: string[];
+  id: string; slug: string | null; pregunta: string; ayuda: string | null; tipo: TipoEncuesta; opciones: string[];
   activa: boolean; orden: number; minimo: number; created_at: string;
   resultado: ResultadoEncuesta; semana: number;
   pendientes: { clave: string; t: string; n: number }[];
+  puestos?: { t: string; n: number; mediana: number }[] | null;
 };
 
 export async function encuestasAdmin(): Promise<EncuestaAdmin[]> {
@@ -74,7 +105,7 @@ export async function moderarNombre(encuestaId: string, clave: string, aprobar: 
   return !error;
 }
 
-export async function guardarEncuesta(e: { id?: string; pregunta: string; ayuda: string | null; tipo: "opciones" | "empresa"; opciones: string[]; activa: boolean; orden: number }): Promise<boolean> {
+export async function guardarEncuesta(e: { id?: string; pregunta: string; ayuda: string | null; tipo: TipoEncuesta; opciones: string[]; activa: boolean; orden: number }): Promise<boolean> {
   const fila = { pregunta: e.pregunta.trim(), ayuda: e.ayuda?.trim() || null, tipo: e.tipo, opciones: e.tipo === "opciones" ? e.opciones.map((o) => o.trim()).filter(Boolean) : [], activa: e.activa, orden: e.orden };
   const q = e.id
     ? supabase.from("encuestas" as never).update(fila as never).eq("id", e.id)

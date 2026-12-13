@@ -246,7 +246,7 @@
       "dia": "2026-12-16",
       "hora": "noche",
       "paleta": "azul",
-      "formato": "Meme",
+      "formato": "Carrusel",
       "laminas": [
         {
           "tipo": "chat",
@@ -270,9 +270,14 @@
               "texto": "Ok… mejor investigo el rango del puesto 😅"
             }
           ]
+        },
+        {
+          "tipo": "encuesta",
+          "slug": "expectativa-salarial",
+          "modo": "pregunta"
         }
       ],
-      "caption": "Si alguna vez dijiste «lo que ustedes entiendan», esto es para ti 😅\n\nLlegar con un rango pensado te da seguridad. Antes de la entrevista mira cuánto pagan vacantes parecidas (en Enlace casi todas traen el salario visible) y define tu mínimo.\n\n💬 ¿Qué respondes tú cuando te hacen esa pregunta?\n\n#EmpleoRD #EnlaceLaboral #Salario #Entrevista"
+      "caption": "Si alguna vez dijiste «lo que ustedes entiendan», esto es para ti 😅\n\nLlegar con un rango pensado te da seguridad. Antes de la entrevista mira cuánto pagan vacantes parecidas (en Enlace casi todas traen el salario visible) y define tu mínimo.\n\n💬 ¿Qué respondes tú cuando te hacen esa pregunta?\n\n👉 Desliza: dinos cuánto esperas ganar (es anónimo) y te mostramos al momento lo que esperan otros en tu área y lo que ofrecen las vacantes. enlacelaboralrd.com/encuestas\n\n#EmpleoRD #EnlaceLaboral #Salario #Entrevista"
     },
     {
       "slug": "niveles-preparar-entrevista",

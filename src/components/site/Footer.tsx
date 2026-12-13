@@ -66,6 +66,7 @@ export function Footer() {
             <li><Link to="/guardadas" className="block py-1.5 hover:text-white md:inline md:py-0">Mi búsqueda</Link></li>
             <li><a href="/banco-de-talento?o=pie" className="block py-1.5 font-semibold text-[#ffd84d] hover:text-white md:inline md:py-0">Banco de Talento</a></li>
             <li><Link to="/encuestas" className="block py-1.5 hover:text-white md:inline md:py-0">Pregunta de la semana</Link></li>
+            <li><Link to="/empresas-sonadas" className="block py-1.5 hover:text-white md:inline md:py-0">Empresas donde RD sueña trabajar</Link></li>
             <li><Link to="/consegui-empleo" className="block py-1.5 font-semibold text-[#ffd84d] hover:text-white md:inline md:py-0">¿Conseguiste empleo? Cuéntanos</Link></li>
             <li><Link to="/empleo-para-todos" className="block py-1.5 hover:text-white md:inline md:py-0">Empleo para todas las personas</Link></li>
             <li><Link to="/jornadas" className="block py-1.5 hover:text-white md:inline md:py-0">Ferias de empleo</Link></li>

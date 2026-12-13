@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Calculator, Info, Radar, Search, Share2, Sparkles, X } from "lucide-react";
 
 import { Contador, MapaSalarios, Termometro, Transparencia } from "@/components/salarios/Piezas";
+import { EsperanCandidatos } from "@/components/salarios/EsperanCandidatos";
 import { useEffect, useMemo, useState } from "react";
 
 import { Footer } from "@/components/site/Footer";
@@ -191,6 +192,8 @@ function RadarSalarial() {
             </section>
           </>
         )}
+
+        <EsperanCandidatos />
 
         <Metodo />
 

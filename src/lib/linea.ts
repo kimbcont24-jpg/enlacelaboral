@@ -423,3 +423,34 @@ export function cAlerta(f: Fondo, t: string, senales: string[]): N {
     titulo(t, 100, { marginTop: 40 }),
     box({ flexDirection: "column", gap: 18, marginTop: 44, padding: "36px 40px", borderRadius: 40, background: "#fff", color: NAVY, width: 936 }, ...senales.slice(0, 4).map((s) => box({ alignItems: "center", gap: 22, fontSize: s.length > 44 ? 38 : 42, fontWeight: 700 }, circ(EQUIS, ROJO, 56), box({ display: "block", maxWidth: 760 }, s)))));
 }
+
+/* ═══════════════ ENCUESTAS («Pregunta de la semana», 13 dic 2026) ═══════════════ */
+const votaEn = (f: Fondo) => box({ marginTop: 36, alignItems: "center", gap: 18, alignSelf: "flex-start", padding: "24px 40px", borderRadius: 999, background: os(f) ? SOL : NAVY, color: os(f) ? NAVY : "#fff", fontSize: 40, fontWeight: 800, boxShadow: "0 14px 30px rgba(6,29,60,0.25)" }, globo(os(f) ? NAVY : "#fff", 46), "enlacelaboralrd.com/encuestas");
+
+/** Invitación a votar: la pregunta con sus opciones (o el espacio para escribir). */
+export function cEncuesta(f: Fondo, pregunta: string, tipo: "opciones" | "empresa" | "salario", opciones: string[]): N {
+  const borde = os(f) ? "#fff" : NAVY;
+  const muchas = opciones.length > 4;
+  const cuerpo = tipo === "opciones"
+    ? box({ flexWrap: "wrap", gap: 16, marginTop: 36, width: 936 }, ...opciones.slice(0, 6).map((o, k) => box({ alignItems: "center", gap: muchas ? 16 : 24, width: muchas ? 460 : 936, padding: muchas ? "16px 20px" : "18px 28px", borderRadius: muchas ? 28 : 999, border: `4px solid ${borde}`, fontSize: muchas ? 32 : 42, fontWeight: 800 },
+        box({ width: muchas ? 50 : 58, height: muchas ? 50 : 58, borderRadius: 999, background: borde, color: os(f) ? NAVY : "#fff", alignItems: "center", justifyContent: "center", fontSize: 28, flexShrink: 0 }, "ABCDEF"[k]!), box({ display: "block", maxWidth: muchas ? 350 : 780, lineHeight: 1.15 }, o))))
+    : box({ flexDirection: "column", marginTop: 50, gap: 18, width: 936 },
+        box({ alignItems: "center", gap: 22, padding: "36px 40px", borderRadius: 36, background: "#fff", color: "#7f93b3", fontSize: 48, fontWeight: 700, boxShadow: "0 16px 36px rgba(6,29,60,0.14)" },
+          tipo === "salario" ? box({ fontWeight: 800, color: NAVY }, "RD$") : icono("maletin", 70, NAVY), tipo === "salario" ? "______ al mes" : "Escribe la empresa…"),
+        box({ fontSize: 36, fontWeight: 600, color: suaveDe(f) }, tipo === "salario" ? "Y te mostramos cuánto esperan los demás en tu área." : "Solo el nombre de la empresa. Nunca de personas."));
+  return pieza(f, null, chipDe("Pregunta de la semana", f), titulo(pregunta, muchas ? 84 : 96, { marginTop: 30 }), subrDe(f), cuerpo, votaEn(f),
+    box({ marginTop: 18, fontSize: 32, fontWeight: 600, color: suaveDe(f) }, "Anónimo · 10 segundos · ves los resultados al votar"));
+}
+
+/** Resultados: barras con el porcentaje (o el sueldo típico por área). */
+export function cResultadoEncuesta(f: Fondo, pregunta: string, tipo: "opciones" | "empresa" | "salario", items: { t: string; v: number; etiqueta: string }[], total: number): N {
+  const max = Math.max(1, ...items.map((i) => i.v));
+  const filas = items.slice(0, tipo === "opciones" ? 6 : 5);
+  return pieza(f, null, chipDe(tipo === "salario" ? "Lo que esperan ganar" : "Resultados", f), titulo(pregunta, 80, { marginTop: 26 }),
+    box({ flexDirection: "column", gap: 14, marginTop: 34, width: 936 }, ...filas.map((i, k) => box({ position: "relative", height: 86, borderRadius: 28, background: os(f) ? "rgba(255,255,255,0.12)" : f === "sol" ? "rgba(255,255,255,0.55)" : CELESTE, overflow: "hidden", alignItems: "center", justifyContent: "space-between", padding: "0 32px" },
+      box({ position: "absolute", left: 0, top: 0, bottom: 0, width: Math.max(40, Math.round((i.v / max) * 936)), background: k === 0 ? SOL : os(f) ? "rgba(255,255,255,0.28)" : f === "sol" ? "#fff" : "#bcd5fb", borderRadius: 28 }),
+      box({ position: "relative", fontSize: i.t.length > 26 ? 34 : 40, fontWeight: 800, color: k === 0 ? NAVY : tintaDe(f), maxWidth: 660, display: "block" }, `${tipo === "empresa" ? `${k + 1}. ` : ""}${i.t}`),
+      box({ position: "relative", fontSize: 44, fontWeight: 800, color: k === 0 ? NAVY : tintaDe(f) }, i.etiqueta)))),
+    box({ marginTop: 26, fontSize: 34, fontWeight: 600, color: suaveDe(f) }, `Según ${total.toLocaleString("es-DO")} candidatos de Enlace Laboral`),
+    votaEn(f));
+}

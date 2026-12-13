@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Building2, Check, Clock3, Loader2, MessageCircle, Pencil, Vote } from "lucide-react";
+import { ArrowRight, Building2, Check, Clock3, Loader2, MessageCircle, Pencil, Vote, Wallet } from "lucide-react";
 
-import { MOTIVOS, cargarEncuestas, pct, responderEncuesta, sugerirEmpresas, type Encuesta, type ResultadoEncuesta } from "@/lib/encuestas";
+import { MOTIVOS, cargarEncuestas, pct, pesos, responderEncuesta, responderSalario, sugerirEmpresas, type Encuesta, type ResultadoEncuesta } from "@/lib/encuestas";
+import { areas } from "@/lib/data";
 
 /**
  * «Pregunta de la semana»: encuestas de 10 segundos para candidatos.
@@ -14,7 +15,7 @@ import { MOTIVOS, cargarEncuestas, pct, responderEncuesta, sugerirEmpresas, type
  * - Anónima de verdad: no pide nombre ni correo, y en las de empresa se piden solo nombres de empresas.
  */
 
-export function PreguntaSemana({ variante = "portada", className = "" }: { variante?: "portada" | "pagina" | "aplicar"; className?: string }) {
+export function PreguntaSemana({ variante = "portada", className = "", slug, onRespondida }: { variante?: "portada" | "pagina" | "aplicar"; className?: string; slug?: string; onRespondida?: () => void }) {
   const [lista, setLista] = useState<Encuesta[] | null>(null);
   const [actual, setActual] = useState(0);
   const [habiaSin, setHabiaSin] = useState(false);
@@ -35,6 +36,13 @@ export function PreguntaSemana({ variante = "portada", className = "" }: { varia
 
   if (lista === null) return variante === "pagina" ? <p className="flex items-center gap-2 text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Cargando preguntas…</p> : null;
   if (!lista.length) return variante === "pagina" ? <p className="text-muted-foreground">No hay preguntas abiertas ahora mismo. Vuelve pronto.</p> : null;
+
+  // Una sola pregunta (ej. en la página del ranking).
+  if (slug) {
+    const e = lista.find((x) => x.slug === slug);
+    if (!e) return null;
+    return <div className={className}><TarjetaPregunta e={e} n={1} total={1} compacta nota="Anónima · 10 segundos" onCambio={(c) => { actualizar(e.id, c); if (c.mia) onRespondida?.(); }} /></div>;
+  }
 
   if (variante === "pagina") {
     return (
@@ -69,20 +77,20 @@ export function PreguntaSemana({ variante = "portada", className = "" }: { varia
   );
 }
 
-function TarjetaPregunta({ e, n, total, onCambio, pie, compacta }: { e: Encuesta; n: number; total: number; onCambio: (c: Partial<Encuesta>) => void; pie?: React.ReactNode; compacta?: boolean }) {
+function TarjetaPregunta({ e, n, total, onCambio, pie, compacta, nota }: { e: Encuesta; n: number; total: number; onCambio: (c: Partial<Encuesta>) => void; pie?: React.ReactNode; compacta?: boolean; nota?: string }) {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
   const [cambiar, setCambiar] = useState(false);
   const respondida = Boolean(e.mia) && !cambiar;
 
-  const responder = async (texto: string) => {
+  const responder = async (texto: string, salario?: { puesto: string; monto: number }) => {
     if (guardando) return;
     setGuardando(true); setError("");
-    const r = await responderEncuesta(e.id, texto);
+    const r = salario ? await responderSalario(e.id, texto, salario.puesto, salario.monto) : await responderEncuesta(e.id, texto);
     setGuardando(false);
     if (!r.ok) return void setError(MOTIVOS[r.motivo] ?? MOTIVOS.conexion);
     setCambiar(false);
-    onCambio({ mia: r.mia, mia_estado: r.estado, resultado: r.resultado });
+    onCambio({ mia: r.mia, mia_estado: r.estado, mia_monto: r.mia_monto ?? null, resultado: r.resultado });
   };
 
   const compartir = `https://wa.me/?text=${encodeURIComponent(`${e.pregunta} Responde en 10 segundos y mira qué dicen los demás: https://enlacelaboralrd.com/encuestas`)}`;
@@ -92,14 +100,17 @@ function TarjetaPregunta({ e, n, total, onCambio, pie, compacta }: { e: Encuesta
       <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"><span className="absolute -right-10 -top-10 size-40 rounded-full bg-[#ffe14d]/35 blur-2xl" /></span>
       <div className="relative flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffe14d] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#0a2f5c]"><Vote className="size-3.5" aria-hidden="true" /> Pregunta de la semana</span>
-        <span className="text-xs font-semibold text-muted-foreground">{compacta ? "Mientras esperas · anónima" : `${n} de ${total} · anónima · 10 segundos`}</span>
+        <span className="text-xs font-semibold text-muted-foreground">{compacta ? (nota ?? "Mientras esperas · anónima") : `${n} de ${total} · anónima · 10 segundos`}</span>
       </div>
       <h2 id={n === 1 ? "t-pregunta" : undefined} className={`relative mt-3 font-display font-extrabold leading-tight text-[#0a2f5c] ${compacta ? "text-lg" : "text-xl sm:text-2xl"}`}>{e.pregunta}</h2>
       {e.ayuda && !respondida && <p className="relative mt-1.5 text-sm text-muted-foreground">{e.ayuda}</p>}
 
       <div className="relative mt-5">
         {respondida && e.resultado ? (
+          e.tipo === "salario" ? <ResultadoSalario r={e.resultado} area={e.mia} monto={e.mia_monto ?? null} /> :
           <Resultados r={e.resultado} mia={e.mia} pendiente={e.mia_estado === "pendiente"} tipo={e.tipo} />
+        ) : e.tipo === "salario" ? (
+          <CampoSalario area={cambiar ? (e.mia ?? "") : ""} montoInicial={cambiar ? (e.mia_monto ?? 0) : 0} guardando={guardando} onEnviar={(a, p, m) => void responder(a, { puesto: p, monto: m })} />
         ) : e.tipo === "opciones" ? (
           <div className="grid gap-2.5 sm:grid-cols-2">
             {e.opciones.map((o) => (
@@ -167,7 +178,64 @@ function CampoEmpresa({ inicial, guardando, onEnviar }: { inicial: string; guard
   );
 }
 
-function Resultados({ r, mia, pendiente, tipo }: { r: ResultadoEncuesta; mia: string | null; pendiente: boolean; tipo: "opciones" | "empresa" }) {
+function CampoSalario({ area: a0, montoInicial, guardando, onEnviar }: { area: string; montoInicial: number; guardando: boolean; onEnviar: (area: string, puesto: string, monto: number) => void }) {
+  const [area, setArea] = useState(a0);
+  const [puesto, setPuesto] = useState("");
+  const [monto, setMonto] = useState(montoInicial ? String(montoInicial) : "");
+  const n = Number(monto.replace(/[^\d]/g, ""));
+  const valido = area && n >= 8000 && n <= 600000;
+  const campo = "h-12 w-full rounded-2xl border-2 border-[#dbe6f7] bg-white px-4 text-[15px] font-semibold outline-none transition focus:border-primary";
+  return (
+    <form onSubmit={(ev) => { ev.preventDefault(); if (valido) onEnviar(area, puesto, n); }} className="grid gap-2.5 sm:grid-cols-2">
+      <select value={area} onChange={(ev) => setArea(ev.target.value)} aria-label="Tu área" className={campo}>
+        <option value="">Tu área de trabajo…</option>
+        {areas.map((x) => <option key={x} value={x}>{x}</option>)}
+      </select>
+      <input value={puesto} onChange={(ev) => setPuesto(ev.target.value)} maxLength={60} placeholder="Puesto (opcional): ej. Cajera" aria-label="Puesto (opcional)" className={campo} />
+      <div className="relative">
+        <Wallet aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-[#7f9cc9]" />
+        <input value={monto ? Number(n).toLocaleString("es-DO") : ""} onChange={(ev) => setMonto(ev.target.value.replace(/[^\d]/g, "").slice(0, 6))} inputMode="numeric" placeholder="Sueldo al mes, en pesos" aria-label="Sueldo mensual que esperas, en pesos" className={`${campo} pl-11`} />
+      </div>
+      <button type="submit" disabled={guardando || !valido} className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-primary px-6 text-sm font-bold text-white shadow-md transition hover:bg-[#0f4aa8] disabled:opacity-50">
+        {guardando ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" aria-hidden="true" />} Ver cuánto esperan los demás
+      </button>
+    </form>
+  );
+}
+
+function ResultadoSalario({ r, area, monto }: { r: ResultadoEncuesta; area: string | null; monto: number | null }) {
+  const mia = r.items.find((i) => i.t === area);
+  const otras = r.items.filter((i) => i.t !== area && i.mediana).slice(0, 6);
+  const dif = mia?.ofrecido && monto ? Math.round(((monto - mia.ofrecido) / mia.ofrecido) * 100) : null;
+  return (
+    <div>
+      <p className="mb-3 text-sm font-semibold text-[#0a2f5c]">¡Gracias! Así se ve tu área:</p>
+      <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="rounded-2xl bg-[#fff6c7] p-4">
+          <p className="text-xs font-extrabold uppercase tracking-wide text-[#7a5d00]">Lo que esperan en {area}</p>
+          <p className="mt-1 font-display text-2xl font-extrabold text-[#0a2f5c]">{mia?.mediana ? pesos(mia.mediana) : "Aún pocas respuestas"}</p>
+          <p className="text-xs text-[#5c4a00]">{mia?.mediana ? `sueldo típico de ${mia.n} candidatos` : "Lo mostramos cuando respondan 3 personas de tu área."}</p>
+        </div>
+        <div className="rounded-2xl bg-[#eaf2ff] p-4">
+          <p className="text-xs font-extrabold uppercase tracking-wide text-primary">Lo que ofrecen las vacantes</p>
+          <p className="mt-1 font-display text-2xl font-extrabold text-[#0a2f5c]">{mia?.ofrecido ? pesos(mia.ofrecido) : "Sin datos suficientes"}</p>
+          <p className="text-xs text-muted-foreground">{mia?.ofrecido ? "sueldo típico publicado en los últimos 4 meses" : "Todavía hay pocas vacantes de esta área con salario."}</p>
+        </div>
+      </div>
+      {dif !== null && Math.abs(dif) >= 5 && (
+        <p className="mt-3 text-sm text-[#0a2f5c]">Lo que tú esperas ({pesos(monto!)}) está <strong>{Math.abs(dif)} % {dif > 0 ? "por encima" : "por debajo"}</strong> de lo que publican las vacantes de tu área. <a href="/salarios" className="font-bold text-primary underline">Mira el radar salarial por puesto</a>.</p>
+      )}
+      {otras.length > 0 && (
+        <ul className="mt-4 grid gap-1.5 text-sm">
+          {otras.map((i) => <li key={i.t} className="flex justify-between gap-3 rounded-xl bg-[#f2f6fc] px-3.5 py-2"><span className="truncate font-semibold text-[#0a2f5c]">{i.t}</span><span className="shrink-0 font-extrabold tabular-nums text-[#0a2f5c]">{pesos(i.mediana!)}</span></li>)}
+        </ul>
+      )}
+      <p className="mt-3 text-xs text-muted-foreground">{r.total === 1 ? "1 respuesta" : `${r.total.toLocaleString("es-DO")} respuestas`} de candidatos de Enlace Laboral. Cifras redondeadas.</p>
+    </div>
+  );
+}
+
+function Resultados({ r, mia, pendiente, tipo }: { r: ResultadoEncuesta; mia: string | null; pendiente: boolean; tipo: "opciones" | "empresa" | "salario" }) {
   const [listo, setListo] = useState(false);
   useEffect(() => { const t = requestAnimationFrame(() => setListo(true)); return () => cancelAnimationFrame(t); }, []);
   const max = Math.max(1, ...r.items.map((i) => i.n));

@@ -4,7 +4,7 @@
  * «noche» y «navy» = navy. Algunos formatos tienen su fondo propio (tip en amarillo, alerta en navy).
  * Se generan en GitHub Actions (scripts/contenido.mts), 1080×1350.
  */
-import { renderLinea, temaDe, cPortada, cPunto, cFrase, cMito, cSenal, cLista, cCierre, cDato, cCuenta, cGuion, cExpectativa, cPov, cChat, cNiveles, cVersus, cQuiz, cRespuesta, cTip, cHerramienta, cAlerta, type Fondo, type N } from "./linea";
+import { renderLinea, temaDe, cPortada, cPunto, cFrase, cMito, cSenal, cLista, cCierre, cDato, cCuenta, cGuion, cExpectativa, cPov, cChat, cNiveles, cVersus, cQuiz, cRespuesta, cTip, cHerramienta, cAlerta, cEncuesta, cResultadoEncuesta, type Fondo, type N } from "./linea";
 
 export type Paleta = "navy" | "noche" | "azul" | "crema" | "cielo" | "oro";
 export type Lamina =
@@ -28,7 +28,12 @@ export type Lamina =
   // 13 dic 2026: formatos nuevos aprobados por Kim.
   | { tipo: "tip"; titulo: string; texto: string }
   | { tipo: "herramienta"; tema?: string; titulo: string; puntos: string[]; ruta: string; icono?: string }
-  | { tipo: "alerta"; titulo: string; senales: string[] };
+  | { tipo: "alerta"; titulo: string; senales: string[] }
+  // 13 dic 2026: encuestas a candidatos. En el plan basta { tipo: "encuesta", slug, modo? }: scripts/contenido.mts
+  // busca la pregunta y sus resultados en la base antes de dibujar. modo «auto» (por defecto): resultados si ya
+  // llegó a su mínimo de respuestas; si no, la invitación a votar.
+  | { tipo: "encuesta"; slug: string; modo?: "auto" | "pregunta" | "resultado"; pregunta?: string; tipoEncuesta?: "opciones" | "empresa" | "salario"; opciones?: string[] }
+  | { tipo: "resultadoEncuesta"; pregunta: string; tipoEncuesta: "opciones" | "empresa" | "salario"; items: { t: string; v: number; etiqueta: string }[]; total: number };
 
 export const FONDO: Record<Paleta, Fondo> = { azul: "azul", oro: "sol", cielo: "blanco", crema: "blanco", noche: "navy", navy: "navy" };
 
@@ -55,9 +60,28 @@ function lamina(l: Lamina, p: Paleta, pagina: string | null): N {
     case "tip": return cTip(f, l.titulo, l.texto);
     case "herramienta": return cHerramienta(f, l.tema ?? "Herramienta gratis", l.titulo, l.puntos, l.ruta, l.icono ?? temaDe(l.titulo));
     case "alerta": return cAlerta(f, l.titulo, l.senales);
+    case "encuesta": return cEncuesta(f, l.pregunta ?? "", l.tipoEncuesta ?? "opciones", l.opciones ?? []);
+    case "resultadoEncuesta": return cResultadoEncuesta(f, l.pregunta, l.tipoEncuesta, l.items, l.total);
   }
 }
 
 export async function imagenLamina(l: Lamina, p: Paleta, pagina: string | null, origen: string): Promise<Uint8Array> {
   return renderLinea(lamina(l, p, pagina), origen);
+}
+
+/* ───────── Encuestas: completar la lámina con datos reales ───────── */
+type DatosRedes = { slug: string; pregunta: string; tipo: "opciones" | "empresa" | "salario"; opciones: string[]; total: number; listo: boolean;
+  resultado: { total: number; mediana?: number | null; items: { t: string; n: number; mediana?: number | null }[] } | null };
+
+/** Convierte { tipo: "encuesta", slug } en la lámina de pregunta o de resultados, leyendo la base pública. */
+export function completarEncuesta(l: Extract<Lamina, { tipo: "encuesta" }>, d: DatosRedes | null): Lamina {
+  if (!d) throw new Error(`Encuesta «${l.slug}» no existe`);
+  const modo = l.modo ?? "auto";
+  if (modo === "pregunta" || !d.listo || !d.resultado) return { tipo: "encuesta", slug: d.slug, pregunta: d.pregunta, tipoEncuesta: d.tipo, opciones: d.opciones };
+  const r = d.resultado;
+  const pct = (n: number) => (r.total ? Math.round((n / r.total) * 100) : 0);
+  const items = d.tipo === "salario"
+    ? r.items.filter((i) => i.mediana).sort((a, b) => b.n - a.n).slice(0, 5).sort((a, b) => b.mediana! - a.mediana!).map((i) => ({ t: i.t, v: i.mediana!, etiqueta: `RD$${Math.round(i.mediana! / 1000)}k` }))
+    : [...r.items].sort((a, b) => b.n - a.n).map((i) => ({ t: i.t, v: i.n, etiqueta: `${pct(i.n)} %` }));
+  return { tipo: "resultadoEncuesta", pregunta: d.pregunta, tipoEncuesta: d.tipo, items, total: r.total };
 }

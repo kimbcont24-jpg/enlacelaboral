@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Avance, Balanza, Barras, Candado, CienPuntos, Cuenta, Encabezado, Escalera, MapaPais, PrimaIngles, Pulso, ReglaSueldos, Reparto, Visto, num, pesos, sinParentesis, slugProvincia } from "@/components/observatorio/Piezas";
+import { VozCandidato } from "@/components/observatorio/VozCandidato";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { NOMBRE_PUESTO, fetchObservatorio, mesesObservatorio, nombreMes, type Observatorio, type Publico } from "@/lib/observatorio";
@@ -234,6 +235,9 @@ export function VistaObservatorio({ mes, inicial }: { mes: string; inicial: Obse
                 <Reparto titulo="Jornada" filas={d.jornada} />
               </div>
             </section>
+
+            {/* 8b · La voz del candidato (encuestas): gratis lo general, Pro el detalle */}
+            <VozCandidato />
 
             {/* 9 · Observatorio Pro: se ve la forma, no los datos */}
             <section id="pro" aria-labelledby="h-pro" className="ob-luz scroll-mt-28 rounded-[2rem] bg-[#0a2f5c] p-5 text-white sm:p-10">

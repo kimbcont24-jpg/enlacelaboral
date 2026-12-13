@@ -3,14 +3,14 @@ import { Check, Copy, ExternalLink, Loader2, Pencil, Plus, Power, Trash2, X } fr
 import { toast } from "sonner";
 
 import { Kpi, Tarjeta, campo, rotulo } from "@/components/admin/comun";
-import { borrarEncuesta, cambiarActiva, encuestasAdmin, guardarEncuesta, moderarNombre, pct, type EncuestaAdmin } from "@/lib/encuestas";
+import { borrarEncuesta, cambiarActiva, encuestasAdmin, guardarEncuesta, moderarNombre, pct, pesos, type EncuestaAdmin, type TipoEncuesta } from "@/lib/encuestas";
 
 /** Cuántos nombres de empresa esperan revisión (para el aviso del menú). */
 export async function contarNombresPendientes(): Promise<number> {
   try { return (await encuestasAdmin()).reduce((s, e) => s + e.pendientes.reduce((a, p) => a + p.n, 0), 0); } catch { return 0; }
 }
 
-type Borrador = { id?: string; pregunta: string; ayuda: string; tipo: "opciones" | "empresa"; opciones: string; activa: boolean; orden: number };
+type Borrador = { id?: string; pregunta: string; ayuda: string; tipo: TipoEncuesta; opciones: string; activa: boolean; orden: number };
 const vacio: Borrador = { pregunta: "", ayuda: "", tipo: "opciones", opciones: "", activa: false, orden: 50 };
 
 /**
@@ -69,7 +69,7 @@ export function Encuestas({ onCambio }: { onCambio?: () => void }) {
             <div className="min-w-0">
               <p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide">
                 <span className={e.activa ? "rounded-full bg-success/15 px-2 py-0.5 text-success" : "rounded-full bg-muted px-2 py-0.5 text-muted-foreground"}>{e.activa ? "Abierta" : "Cerrada"}</span>
-                <span className="text-muted-foreground">{e.tipo === "empresa" ? "Nombre de empresa" : "Opciones"} · orden {e.orden}</span>
+                <span className="text-muted-foreground">{e.tipo === "empresa" ? "Nombre de empresa" : e.tipo === "salario" ? "Sueldo esperado" : "Opciones"} · orden {e.orden}</span>
               </p>
               <h2 className="mt-1.5 text-lg font-extrabold">{e.pregunta}</h2>
               {e.ayuda && <p className="text-sm text-muted-foreground">{e.ayuda}</p>}
@@ -92,6 +92,7 @@ export function Encuestas({ onCambio }: { onCambio?: () => void }) {
 function Resultado({ e }: { e: EncuestaAdmin }) {
   const r = e.resultado;
   const listo = r.total >= e.minimo;
+  if (e.tipo === "salario") return <ResultadoSalario e={e} />;
   const copiar = () => {
     const filas = r.items.map((i, k) => `${e.tipo === "empresa" ? `${k + 1}. ` : ""}${i.t}: ${pct(i.n, r.total)} %`).join("\n");
     void navigator.clipboard.writeText(`${e.pregunta}\n\n${filas}\n\nSegún ${r.total} candidatos de Enlace Laboral RD. Responde tú también: enlacelaboralrd.com/encuestas`)
@@ -115,6 +116,30 @@ function Resultado({ e }: { e: EncuestaAdmin }) {
         </span>
         {r.items.length > 0 && <button type="button" onClick={copiar} className="inline-flex items-center gap-1.5 font-bold text-primary hover:underline"><Copy className="size-3.5" /> Copiar resultados</button>}
       </div>
+    </div>
+  );
+}
+
+function ResultadoSalario({ e }: { e: EncuestaAdmin }) {
+  const r = e.resultado;
+  const listo = r.total >= e.minimo;
+  return (
+    <div className="mt-4">
+      <p className="text-sm">Sueldo típico esperado (todas las áreas): <strong>{r.mediana && r.total >= 3 ? pesos(r.mediana) : "—"}</strong></p>
+      {r.items.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Sin respuestas todavía.</p> : (
+        <div className="mt-3 overflow-x-auto"><table className="w-full text-sm">
+          <thead><tr className={rotulo}><th className="py-1.5 text-left">Área</th><th className="text-right">Respuestas</th><th className="text-right">Esperan</th><th className="text-right">Ofrecen las vacantes</th></tr></thead>
+          <tbody>{r.items.map((i) => (
+            <tr key={i.t} className="border-t border-border"><td className="py-1.5 font-semibold">{i.t}</td><td className="text-right tabular-nums">{i.n}</td><td className="text-right tabular-nums">{i.mediana ? pesos(i.mediana) : "—"}</td><td className="text-right tabular-nums">{i.ofrecido ? pesos(i.ofrecido) : "—"}</td></tr>
+          ))}</tbody>
+        </table></div>
+      )}
+      {e.puestos && e.puestos.length > 0 && (
+        <details className="mt-3 text-sm"><summary className="cursor-pointer font-bold text-primary">Por puesto ({e.puestos.length}) · dato para el Observatorio Pro y el radar</summary>
+          <ul className="mt-2 grid gap-1 sm:grid-cols-2">{e.puestos.map((p) => <li key={p.t} className="flex justify-between gap-2 rounded-lg bg-muted/60 px-3 py-1"><span className="truncate">{p.t}</span><span className="shrink-0 tabular-nums">{p.n} · {pesos(p.mediana)}</span></li>)}</ul>
+        </details>
+      )}
+      <p className={`mt-3 text-sm font-semibold ${listo ? "text-success" : "text-[#9a6b00]"}`}>{r.total} respuestas · {e.semana} esta semana · {listo ? "ya sale en el radar salarial y en el Observatorio" : `faltan ${e.minimo - r.total} para mostrarlo en el radar y el Observatorio (mínimo ${e.minimo})`}</p>
     </div>
   );
 }
@@ -153,7 +178,7 @@ function Formulario({ b, onCerrar, onGuardado }: { b: Borrador; onCerrar: () => 
   const [f, setF] = useState<Borrador>(b);
   const [guardando, setGuardando] = useState(false);
   const opciones = f.opciones.split("\n").map((o) => o.trim()).filter(Boolean);
-  const valido = f.pregunta.trim().length >= 5 && (f.tipo === "empresa" || (opciones.length >= 2 && opciones.length <= 8));
+  const valido = f.pregunta.trim().length >= 5 && (f.tipo !== "opciones" || (opciones.length >= 2 && opciones.length <= 8));
   const guardar = async () => {
     setGuardando(true);
     const ok = await guardarEncuesta({ id: f.id, pregunta: f.pregunta, ayuda: f.ayuda || null, tipo: f.tipo, opciones, activa: f.activa, orden: f.orden });
@@ -170,6 +195,7 @@ function Formulario({ b, onCerrar, onGuardado }: { b: Borrador; onCerrar: () => 
           <select value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value as Borrador["tipo"] })} className={campo}>
             <option value="opciones">Escoger entre opciones</option>
             <option value="empresa">Escribir un nombre de empresa</option>
+            <option value="salario">Sueldo esperado (área, puesto y monto)</option>
           </select>
         </label>
         <label><span className={rotulo}>Orden (menor sale primero)</span><input type="number" value={f.orden} onChange={(e) => setF({ ...f, orden: Number(e.target.value) || 0 })} className={campo} /></label>
