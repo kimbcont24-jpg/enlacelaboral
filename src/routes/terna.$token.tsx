@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { FotoAgente } from "@/components/site/FotoAgente";
 import { BadgeCheck, Banknote, Briefcase, Check, CheckCircle2, Clock3, GraduationCap, Linkedin, Loader2, Mail, MapPin, MessageCircle, PhoneCall, RefreshCcw, Search, Sparkles, Star, UserCheck, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -6,7 +7,7 @@ import { toast } from "sonner";
 
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
-import { agentePorId } from "@/lib/agentes";
+import { agentePorId, elLa } from "@/lib/agentes";
 import { calificarServicio, nombreExtra, plazoDe, rd, experienciaTexto, marcarResultado, pedirReemplazo, repetirPedido, verTerna, waLink, type CandidatoTerna, type VistaTerna } from "@/lib/talento-listo";
 
 export const Route = createFileRoute("/terna/$token")({
@@ -191,11 +192,12 @@ function Equipo({ v }: { v: VistaTerna }) {
   if (!ag && !v.reclutador) return null;
   return (
     <section className="mb-6 flex flex-wrap items-center gap-4 rounded-3xl border border-border bg-surface p-5">
-      {ag && <span className="relative grid size-14 shrink-0 place-items-center rounded-full text-xl font-extrabold text-white" style={{ background: `radial-gradient(circle at 30% 25%, ${ag.acento}, ${ag.de} 45%, ${ag.a})`, boxShadow: `0 0 26px -8px ${ag.de}` }}>{ag.nombre[0]}</span>}
+      {ag && <FotoAgente ag={ag} px={72} />}
       <div className="min-w-0 flex-1">
         <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Tu equipo en este pedido</p>
         <p className="mt-0.5 text-lg font-extrabold leading-tight">{v.reclutador ? `${v.reclutador}, tu reclutador` : "Equipo de reclutadores de Enlace"}{ag ? <span className="font-semibold text-muted-foreground"> · con {ag.nombre}</span> : null}</p>
-        {ag && <p className="text-sm text-muted-foreground">{ag.nombre} es el {ag.rol.toLowerCase()} virtual de Enlace para {ag.sector.toLowerCase()}: ordena el banco, prepara los mensajes y te avisa de cada avance. Las decisiones las toma tu reclutador.</p>}
+        {ag && <p className="text-sm text-muted-foreground">{ag.nombre} es {elLa(ag)} {ag.rol.toLowerCase()} virtual de Enlace para {ag.sector.toLowerCase()}. {ag.estilo} Busca en el Banco, prepara los mensajes y te avisa de cada avance; las decisiones las toma tu reclutador.</p>}
+        {ag && <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs"><span className="font-bold text-muted-foreground">Lo que mira primero:</span>{ag.mira.map((m) => <span key={m} className="rounded-full px-2 py-0.5 font-semibold" style={{ background: `${ag.de}1f`, color: ag.a }}>{m}</span>)}</p>}
       </div>
     </section>
   );

@@ -1,4 +1,5 @@
 import { ArrowRight, BadgeCheck, Clock3, Gift, Loader2, PhoneCall, Repeat, Send, Sparkles, Star, UserCheck, Zap } from "lucide-react";
+import { FotoAgente } from "@/components/site/FotoAgente";
 import { useEffect, useState } from "react";
 
 import { usePanel } from "@/components/panel/contexto";
@@ -97,7 +98,7 @@ export function TalentoListoEmpresa() {
                   {x.calificacion ? <span className="inline-flex items-center gap-0.5 rounded-full bg-secondary px-2 py-0.5 font-semibold text-[#b45309]"><Star className="size-3 fill-current" /> {x.calificacion}</span> : null}
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-                  <p className="text-xs text-muted-foreground">{x.reclutador ? <>Tu reclutador: <b className="text-foreground">{x.reclutador}</b>{ag ? ` · con ${ag.nombre}, agente virtual de ${ag.sector.split(",")[0]!.toLowerCase()}` : ""}</> : ag ? <>Lo lleva el equipo con <b className="text-foreground">{ag.nombre}</b>, agente virtual de {ag.sector.split(",")[0]!.toLowerCase()}</> : "Tu equipo de reclutadores ya tiene tu pedido."}</p>
+                  <p className="flex items-center gap-2 text-xs text-muted-foreground">{ag && <FotoAgente ag={ag} px={30} sinInsignia />}<span>{x.reclutador ? <>Tu reclutador: <b className="text-foreground">{x.reclutador}</b>{ag ? ` · con ${ag.nombre}, agente virtual de ${ag.sector.split(",")[0]!.toLowerCase()}` : ""}</> : ag ? <>Lo lleva el equipo con <b className="text-foreground">{ag.nombre}</b>, agente virtual de {ag.sector.split(",")[0]!.toLowerCase()}</> : "Tu equipo de reclutadores ya tiene tu pedido."}</span></p>
                   <a href={`/terna/${x.token}`} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#071A33] px-4 text-sm font-bold text-white hover:opacity-90">{x.estado === "enviada" || x.estado === "cerrada" ? "Ver mis candidatos" : "Ver el avance"} <ArrowRight className="size-4" /></a>
                 </div>
               </li>

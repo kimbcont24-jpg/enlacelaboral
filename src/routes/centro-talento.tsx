@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { FotoAgente } from "@/components/site/FotoAgente";
 import {
   AlarmClock, ArrowLeft, Bell, BellOff, Bot, Building2, CheckCircle2, Circle, ClipboardList, Clock3, Coins, ExternalLink, Eye, Flame,
   Gem, Loader2, MessageCircle, Moon, NotebookPen, PhoneCall, RefreshCw, Send, ShieldCheck, Sparkles, Sun, Users, X,
@@ -200,12 +201,14 @@ function Centro() {
                       <p className="text-xs font-semibold" style={{ color: tema === "claro" ? ag.a : ag.acento }}>{ag.rol}</p>
                     </div>
                   </div>
-                  <p className="mt-3 text-xs text-[var(--c-suave)]">{ag.sector}</p>
+                  <p className="mt-3 text-xs text-[var(--c-suave)]"><b className="text-[var(--c-texto)]">Recluta:</b> {ag.especialidad}</p>
+                  <p className="mt-2 flex flex-wrap gap-1">{ag.mira.map((m) => <span key={m} className="rounded-full bg-[var(--c-hundido)] px-2 py-0.5 text-[10px] font-semibold">{m}</span>)}</p>
                   <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                     <Mini v={act.length} t="activos" /><Mini v={susInv.filter((i) => i.en_terna).length} t="en listas" /><Mini v={inv ? `${Math.round((si / inv) * 100)}%` : "—"} t="dicen sí" />
                   </div>
                   <p className="mt-4 flex items-start gap-1.5 rounded-xl bg-[var(--c-hundido)] p-2.5 text-[12px] leading-snug text-[var(--c-suave)]"><Bot className="mt-0.5 size-3.5 shrink-0" style={{ color: tema === "claro" ? ag.a : ag.acento }} /> <span>{ahora}</span></p>
-                  <p className="mt-3 text-[11px] italic text-[var(--c-tenue)]">«{ag.frase}» · Tono: {ag.tono.toLowerCase()}</p>
+                  <p className="mt-3 text-[11px] italic text-[var(--c-tenue)]">«{ag.frase}»</p>
+                  <p className="mt-1 text-[11px] text-[var(--c-tenue)]">{ag.estilo}</p>
                 </button>
               );
             })}
@@ -670,14 +673,7 @@ function BancoVivo({ banco, onCambio }: { banco: Persona[]; onCambio: (id: strin
 
 /** Avatar del agente: una esfera con su color, su inicial y un anillo que late cuando está trabajando. No imita a ninguna persona real. */
 function Avatar({ ag, activo, chico, grande }: { ag: Agente; activo?: boolean; chico?: boolean; grande?: boolean }) {
-  const tam = chico ? "size-8 text-xs" : grande ? "size-16 text-2xl" : "size-12 text-lg";
-  return (
-    <span className={`relative grid shrink-0 place-items-center rounded-full font-extrabold text-white ${tam}`} style={{ background: `radial-gradient(circle at 30% 25%, ${ag.acento}, ${ag.de} 45%, ${ag.a})`, boxShadow: `0 0 24px -6px ${ag.de}` }} title={`${ag.nombre} · ${ag.rol}`}>
-      {activo && <span className="absolute inset-0 animate-ping rounded-full opacity-30" style={{ background: ag.de }} aria-hidden="true" />}
-      <span className="relative">{ag.nombre[0]}</span>
-      {!chico && <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full bg-[#050f22] ring-2 ring-[#050f22]"><Bot className="size-3" style={{ color: ag.acento }} /></span>}
-    </span>
-  );
+  return <FotoAgente ag={ag} px={chico ? 32 : grande ? 72 : 52} activo={activo} sinInsignia={chico} />;
 }
 
 function Cifra({ t, v, I, nota }: { t: string; v: React.ReactNode; I: typeof Flame; nota?: string }) {

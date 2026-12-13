@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { FotoAgente } from "@/components/site/FotoAgente";
 import {
   ArrowRight, BadgeCheck, Banknote, Brain, Building2, Check, CheckCircle2, ChevronDown, Clock3, Copy, FileCheck2,
   Headphones, Loader2, Lock, MessageCircle, PhoneCall, RefreshCcw, Search, ShieldCheck, Sparkles, UserCheck, Users, X,
@@ -204,7 +205,7 @@ function TalentoListo() {
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {AGENTES.map((ag) => (
                     <li key={ag.id} className="inline-flex items-center gap-2 rounded-full border border-border bg-background py-1 pl-1 pr-3 text-xs">
-                      <span className="grid size-7 place-items-center rounded-full text-[11px] font-extrabold text-white" style={{ background: `radial-gradient(circle at 30% 25%, ${ag.acento}, ${ag.de} 45%, ${ag.a})` }}>{ag.nombre[0]}</span>
+                      <FotoAgente ag={ag} px={28} sinInsignia />
                       <span><b>{ag.nombre}</b> <span className="text-muted-foreground">· {ag.sector.split(",")[0]}</span></span>
                     </li>
                   ))}
@@ -221,6 +222,31 @@ function TalentoListo() {
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* ── Conoce a tus agentes: retrato, qué reclutan, qué miran y su estilo ── */}
+        <section id="agentes" aria-labelledby="agentes-t" className="mx-auto max-w-6xl scroll-mt-24 pb-16">
+          <p className="eyebrow fx-reveal">Conoce a tus agentes</p>
+          <h2 id="agentes-t" className="fx-reveal mt-2 max-w-3xl text-3xl font-extrabold tracking-tight md:text-4xl">Un agente para cada sector. Cada uno sabe qué buscar.</h2>
+          <p className="fx-reveal mt-2 max-w-2xl text-muted-foreground">Son agentes virtuales de Enlace: buscan en el Banco de Talento, escogen a quienes mejor encajan y preparan los mensajes. Tu reclutador revisa y decide.</p>
+          <div data-fx-seen className="fx-cards mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {AGENTES.map((ag, i) => (
+              <article key={ag.id} style={{ animationDelay: `${i * 90}ms` }} className="fx-flip fx-tilt relative flex flex-col overflow-hidden rounded-3xl border border-border bg-surface p-5">
+                <span aria-hidden className="pointer-events-none absolute -right-12 -top-12 size-40 rounded-full opacity-25 blur-3xl" style={{ background: ag.de }} />
+                <div className="relative flex flex-col items-center text-center">
+                  <FotoAgente ag={ag} px={96} />
+                  <p className="mt-3 text-xl font-extrabold">{ag.nombre}</p>
+                  <p className="text-xs font-bold uppercase tracking-wide" style={{ color: ag.a }}>{ag.rol} · virtual</p>
+                </div>
+                <p className="relative mt-3 text-sm text-muted-foreground"><b className="text-foreground">Recluta:</b> {ag.especialidad}.</p>
+                <p className="relative mt-3 text-xs font-bold uppercase tracking-wide text-muted-foreground">Lo que mira primero</p>
+                <ul className="relative mt-1.5 space-y-1 text-sm">
+                  {ag.mira.map((m) => <li key={m} className="flex items-start gap-1.5"><CheckCircle2 className="mt-0.5 size-4 shrink-0" style={{ color: ag.de }} />{m}</li>)}
+                </ul>
+                <p className="relative mt-auto pt-4 text-sm italic text-muted-foreground">«{ag.frase}»</p>
+              </article>
+            ))}
           </div>
         </section>
 

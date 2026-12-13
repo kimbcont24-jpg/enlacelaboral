@@ -28,15 +28,25 @@ export type Agente = {
   cierre: string;
   /** Preguntas de la llamada de filtro propias del sector (además de las comunes). */
   preguntas: string[];
+  /** Personalidad (13 dic 2026): retrato, qué puestos recluta, qué mira primero y su estilo. Es un agente virtual, no una persona. */
+  foto?: string;
+  /** Para escribir «la agente» o «el agente». */
+  ella?: boolean;
+  especialidad: string;
+  mira: string[];
+  estilo: string;
 };
 
 export const AGENTES: Agente[] = [
   {
-    id: "ambar", nombre: "Ámbar", rol: "Agente de hospitalidad", sector: "Hoteles, turismo y restaurantes",
+    id: "ambar", ella: true, nombre: "Ámbar", rol: "Agente de hospitalidad", sector: "Hoteles, turismo y restaurantes",
     areas: ["Hotelería y Turismo", "Gastronomía y Restaurantes", "Belleza y Cuidado Personal"],
     de: "#f59e0b", a: "#b45309", acento: "#fbbf24", tono: "Cálida y cercana", frase: "Buena actitud se nota desde el primer «hola».",
     saludo: (n) => `¡Hola, ${n}! 😊`, cierre: "Un abrazo",
     preguntas: ["¿Puedes trabajar turnos rotativos, fines de semana y feriados?", "¿Qué tal tu inglés para atender huéspedes?", "Si el trabajo es en zona turística, ¿cómo te trasladarías?"],
+    foto: "/agentes/ambar.webp", especialidad: "Recepcionistas, camareras de piso, meseros, cocineros, bartenders y estilistas",
+    mira: ["Actitud de servicio y buena sonrisa", "Disponibilidad para turnos y feriados", "Inglés para atender huéspedes"],
+    estilo: "Cálida y detallista. Piensa como un huésped: si a ella la atienden bien, sabe que tu cliente también.",
   },
   {
     id: "teo", nombre: "Teo", rol: "Agente comercial", sector: "Ventas, call center y atención al cliente",
@@ -44,6 +54,9 @@ export const AGENTES: Agente[] = [
     de: "#1d6ff2", a: "#0a2f5c", acento: "#60a5fa", tono: "Energético y directo", frase: "Quien vende bien, escucha primero.",
     saludo: (n) => `¡Saludos, ${n}!`, cierre: "Éxitos",
     preguntas: ["¿Te sientes cómodo/a trabajando con metas e incentivos?", "¿Has trabajado en call center o atención telefónica?", "¿Tienes computadora e internet estable por si es remoto?"],
+    foto: "/agentes/teo.webp", especialidad: "Vendedores, agentes de call center, cajeras, promotores y ejecutivos de servicio",
+    mira: ["Comunicación clara y buena energía", "Que no le tenga miedo a las metas", "Inglés si el call center es bilingüe"],
+    estilo: "Rápido y motivador. Le encanta conectar gente con metas y no deja una llamada sin respuesta.",
   },
   {
     id: "marco", nombre: "Marco", rol: "Agente de operaciones", sector: "Producción, logística, mantenimiento y servicios",
@@ -51,20 +64,29 @@ export const AGENTES: Agente[] = [
     de: "#14b8a6", a: "#0f5f57", acento: "#5eead4", tono: "Práctico y claro", frase: "Puntualidad y constancia valen oro en planta.",
     saludo: (n) => `Hola, ${n}.`, cierre: "Saludos",
     preguntas: ["¿Puedes trabajar en turnos de día y de noche?", "¿Tienes licencia de conducir? ¿De qué categoría?", "¿Has manejado montacargas, herramientas o equipos de planta?"],
+    foto: "/agentes/marco.webp", especialidad: "Operarios, ayudantes de almacén, choferes, técnicos, vigilantes y conserjes",
+    mira: ["Puntualidad y constancia", "Cómo llega al trabajo y en qué turno puede", "Licencia y manejo de equipos"],
+    estilo: "Práctico, serio y confiable. Cuida que la gente no solo llegue, sino que se quede.",
   },
   {
-    id: "lia", nombre: "Lía", rol: "Agente administrativa", sector: "Oficina, finanzas, salud, educación y legal",
+    id: "lia", ella: true, nombre: "Lía", rol: "Agente administrativa", sector: "Oficina, finanzas, salud, educación y legal",
     areas: ["Administración", "Contabilidad y Finanzas", "Recursos Humanos", "Legal", "Salud", "Educación"],
     de: "#a78bfa", a: "#6d28d9", acento: "#c4b5fd", tono: "Ordenada y amable", frase: "Los detalles hacen la diferencia.",
     saludo: (n) => `Hola, ${n}, ¿cómo estás?`, cierre: "Quedo atenta",
     preguntas: ["¿Qué programas manejas (Excel, sistemas contables, ERP)?", "¿Tienes título o estás estudiando? ¿En qué etapa?", "¿Tienes disponibilidad de lunes a viernes en horario de oficina?"],
+    foto: "/agentes/lia.webp", especialidad: "Auxiliares contables, asistentes administrativos, analistas de RR. HH., enfermeras y docentes",
+    mira: ["Orden y responsabilidad", "Estudios y herramientas que domina", "Estabilidad en sus trabajos anteriores"],
+    estilo: "Organizada, serena y precisa. Revisa cada detalle antes de recomendar a alguien.",
   },
   {
-    id: "nova", nombre: "Nova", rol: "Agente de perfiles técnicos", sector: "Tecnología, ingeniería y profesionales",
+    id: "nova", ella: true, nombre: "Nova", rol: "Agente de perfiles técnicos", sector: "Tecnología, ingeniería y profesionales",
     areas: ["Tecnología", "Ingeniería y Construcción"],
     de: "#ec4899", a: "#7e22ce", acento: "#f9a8d4", tono: "Precisa y curiosa", frase: "El talento técnico se demuestra con ejemplos.",
     saludo: (n) => `Hola, ${n}.`, cierre: "Un saludo",
     preguntas: ["¿Qué proyecto reciente te representa mejor?", "¿Qué herramientas o tecnologías dominas?", "¿Prefieres presencial, híbrido o remoto?"],
+    foto: "/agentes/nova.webp", especialidad: "Desarrolladores, soporte técnico, ingenieros, técnicos de redes y analistas de datos",
+    mira: ["Habilidades técnicas comprobables", "Ganas de aprender rápido", "Proyectos o portafolio que mostrar"],
+    estilo: "Curiosa y analítica. Habla el idioma de los equipos técnicos y detecta talento que otros no ven.",
   },
 ];
 
@@ -98,6 +120,8 @@ export function completitud(p: PerfilClasif): { pct: number; faltan: string[] } 
   const faltan = campos.filter(([, ok]) => !ok).map(([k]) => k);
   return { pct: Math.round(((campos.length - faltan.length) / campos.length) * 100), faltan };
 }
+
+export const elLa = (ag: Agente) => (ag.ella ? "la" : "el");
 
 export const firma = (ag: Agente) => `${ag.cierre},\n${ag.nombre} · ${ag.rol} virtual del equipo de reclutadores de Enlace Laboral`;
 
