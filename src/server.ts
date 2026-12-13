@@ -581,21 +581,25 @@ async function avisosCandidato(request: Request, url: URL): Promise<Response> {
     if (ok) enviados.push(a.id);
   }
   if (enviados.length) await fetch(`${SB_URL}/rest/v1/rpc/avisos_marcar`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: clave, p_ids: enviados }) });
-  // Avisos al equipo (Centro de Talento): pedido nuevo, alguien dijo sí, reemplazo, persona nueva en el Banco (13 dic 2026).
+  // Avisos de Talento Listo (13 dic 2026): al equipo (pedido nuevo, dijo sí, reemplazo, persona nueva, piloto automático),
+  // a las empresas (lista lista, alguien dijo sí) y a candidatos (oportunidad nueva, recordatorio). Todo por Web Push.
   let equipo = 0;
   if (vapid) {
     try {
       const re = await fetch(`${SB_URL}/rest/v1/rpc/avisos_equipo_pendientes`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: clave }) });
-      const lista = re.ok ? ((await re.json()) as { id: string; titulo: string; cuerpo: string; url: string; etiqueta: string | null; push: { endpoint: string; p256dh: string; auth: string }[] }[]) : [];
+      const lista = re.ok ? ((await re.json()) as { id: string; titulo: string; cuerpo: string; url: string; etiqueta: string | null; inv_id: string | null; push: { endpoint: string; p256dh: string; auth: string }[] }[]) : [];
       const listos: string[] = [];
+      const invLlegaron: string[] = [];
       for (const a of lista) {
+        let llego = false;
         for (const s of a.push ?? []) {
-          try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ titulo: a.titulo, cuerpo: a.cuerpo, url: a.url, etiqueta: a.etiqueta ?? undefined }), { TTL: 43200 }); equipo++; }
+          try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ titulo: a.titulo, cuerpo: a.cuerpo, url: a.url, etiqueta: a.etiqueta ?? undefined }), { TTL: 43200 }); equipo++; llego = true; }
           catch (err) { const code = (err as { statusCode?: number }).statusCode; if (code === 404 || code === 410) vencidas.push(s.endpoint); }
         }
-        listos.push(a.id); // sin teléfonos suscritos también se marca: el Centro lo muestra igual
+        if (llego && a.inv_id) invLlegaron.push(a.inv_id); // la invitación llegó al celular del candidato: cuenta como enviada
+        listos.push(a.id); // sin teléfonos suscritos también se marca: si era una invitación, queda en la cola de WhatsApp
       }
-      if (listos.length) await fetch(`${SB_URL}/rest/v1/rpc/avisos_equipo_marcar`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: clave, p_ids: listos }) });
+      if (listos.length) await fetch(`${SB_URL}/rest/v1/rpc/avisos_equipo_marcar`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: clave, p_ids: listos, p_inv: invLlegaron }) });
     } catch (err) { console.error("avisos equipo", err); }
   }
   if (vencidas.length) await fetch(`${SB_URL}/rest/v1/rpc/push_vencidas`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: clave, p_endpoints: vencidas }) });

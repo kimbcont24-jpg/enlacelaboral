@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { DetalleTerna, ESTADO_TERNA, ajuste, msjSigues, type Invitacion, type Persona, type Terna } from "@/components/admin/TalentoListo";
 import { haceDesde } from "@/components/admin/comun";
 import { supabase } from "@/integrations/supabase/client";
-import { ArmarLista, BotonAvisosCelular, CajaTalento, RendimientoAgentes } from "@/components/admin/CentroFunciones";
+import { ArmarLista, BotonAvisosCelular, CajaTalento, PilotoAutomatico, RendimientoAgentes } from "@/components/admin/CentroFunciones";
 import { AGENTES, FALTAN_LABEL, PREGUNTAS_COMUNES, SEGUIMIENTOS, TAREAS_EXTRA, agenteDePerfil, completitud, tipoDePerfil, agentePorId, asignarAgente, firma, planDelAgente, type Agente } from "@/lib/agentes";
 import { HORAS_PROMESA, TALENTO_LISTO_ACTIVO, nombreExtra, plazoDe, rd, enlaceLlamado, enlaceTerna, origenLlamado, vigente, waLink } from "@/lib/talento-listo";
 
@@ -164,6 +164,8 @@ function Centro() {
           <Cifra t="Contrataciones" v={contratados} I={Sparkles} nota="meta enero: 3" />
           <Cifra t="Banco vivo" v={vivos} I={ShieldCheck} nota={`de ${activos.length} activos`} />
         </section>
+
+        <PilotoAutomatico onCambio={() => void cargar()} />
 
         {/* El equipo de agentes */}
         <section>
@@ -353,6 +355,8 @@ function PanelPedido({ t, banco, invs, onGuardar, onCambio, onCerrar }: { t: Ter
           <span className="rounded-xl bg-[var(--c-hundido)] px-3 py-1.5">Pedido {haceDesde(t.created_at)}</span>
           {t.total_cotizado ? <span className="rounded-xl bg-[var(--c-hundido)] px-3 py-1.5">Cotizado {rd(t.total_cotizado)}{t.frecuencia === "mensual" ? " al mes" : ""} + ITBIS</span> : null}
           <span className="rounded-xl bg-[var(--c-hundido)] px-3 py-1.5">{t.empresa_id ? "Pidió desde su cuenta de empresa" : "Pedido de prueba del equipo"}</span>
+          <button type="button" onClick={() => void onGuardar({ auto: !(t.auto ?? true) }, (t.auto ?? true) ? "Piloto automático apagado para este pedido." : "Piloto automático encendido para este pedido.")}
+            className={`rounded-xl px-3 py-1.5 font-bold ${(t.auto ?? true) ? "bg-[#16a34a] text-white" : "bg-[var(--c-hundido)]"}`}>{(t.auto ?? true) ? "Piloto automático: encendido" : "Piloto automático: apagado"}</button>
           {t.extras?.includes("urgente") && <span className="rounded-xl bg-[#ef4444] px-3 py-1.5 font-bold text-white">Exprés · 48 h</span>}
           {t.frecuencia === "mensual" && <span className="rounded-xl bg-[#16a34a] px-3 py-1.5 font-bold text-white">Plan mensual</span>}
           <a href={enlaceTerna(t.token)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-xl bg-[var(--c-hundido)] px-3 py-1.5 hover:bg-[var(--c-hundido)]"><ExternalLink className="size-3" /> Lo que ve la empresa</a>

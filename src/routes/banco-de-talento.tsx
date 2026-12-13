@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { AvisosBanco } from "@/components/site/AvisosBanco";
 import type { CSSProperties } from "react";
 import { ArrowRight, BadgeCheck, Ban, Building2, Check, Eye, Gauge, Handshake, Loader2, MapPin, MessageCircle, Pause, Play, RefreshCw, ShieldCheck, Sparkles, ThumbsUp, Trash2, UserPlus, Users, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -450,6 +451,8 @@ function MiInscripcion({ ficha, onCambio }: { ficha: MiFicha; onCambio: (f: MiFi
           {pasadas.slice(0, 5).map((o) => <li key={o.id} className="flex justify-between gap-2"><span className="truncate">{o.titulo} · {o.empresa}</span><span className={o.estado === "aceptada" ? "font-semibold text-success" : "text-muted-foreground"}>{o.estado === "aceptada" ? "Dijiste que sí" : o.estado === "rechazada" ? "No te interesó" : "Cerró"}</span></li>)}
         </ul>
       )}
+
+      <AvisosBanco token={ficha.token} compacto />
 
       <OportunidadesTL token={ficha.token} />
 

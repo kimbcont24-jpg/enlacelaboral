@@ -1,4 +1,5 @@
 import { ArrowRight, Briefcase, Check, Copy, Loader2, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
+import { AvisosBanco } from "@/components/site/AvisosBanco";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -181,6 +182,7 @@ function Listo({ token, ficha }: { token: string; ficha: FichaBanco }) {
       <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-success/12 text-success"><Check className="size-8" /></span>
       <h2 className="mt-3 text-2xl font-extrabold">¡Ya eres parte del Banco de Talento!</h2>
       <p className="mt-2 text-muted-foreground">Las empresas verificadas ya pueden encontrar tu perfil (sin tu contacto). Cuando una te pida, lo verás en tu enlace privado y te avisamos por WhatsApp. Tú decides siempre.</p>
+      <AvisosBanco token={token} />
       <div className="mt-5 rounded-2xl border border-border bg-secondary/40 p-4 text-left">
         <p className="text-sm font-bold">Guarda tu enlace privado</p>
         <p className="text-xs text-muted-foreground">Con él puedes ver, pausar o borrar tu inscripción. No lo compartas.</p>

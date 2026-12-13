@@ -23,7 +23,7 @@ export type Terna = {
   agente?: string | null; bitacora?: { at: string; texto: string; quien?: string; publico?: boolean }[]; seguimientos?: Record<string, string>;
   calificacion?: number | null; comentario?: string | null; repite_de?: string | null;
   extras?: string[]; frecuencia?: string; total_cotizado?: number | null; empresa_id?: string | null;
-  cobro?: "pendiente" | "facturado" | "pagado" | "cortesia"; cobro_monto?: number | null; cobro_at?: string | null; comprobante?: string | null;
+  auto?: boolean; cobro?: "pendiente" | "facturado" | "pagado" | "cortesia"; cobro_monto?: number | null; cobro_at?: string | null; comprobante?: string | null;
 };
 export type Persona = {
   id: string; created_at: string; nombre: string; correo: string | null; whatsapp: string | null; provincia: string; area: string; puesto: string;
@@ -36,7 +36,7 @@ export type Invitacion = {
   id: string; terna_id: string; banco_id: string; token: string; estado: "pendiente" | "si" | "no" | "sin_respuesta"; invitado_at: string | null;
   respondio_at: string | null; en_terna: boolean; nota: string | null; puntaje: number | null; resultado: string | null;
   verificado: boolean; expectativa: string | null; disponible_desde: string | null;
-  reemplazo_at?: string | null; reemplazo_motivo?: string | null; reemplaza_a?: string | null;
+  reemplazo_at?: string | null; reemplazo_motivo?: string | null; reemplaza_a?: string | null; auto?: boolean; recordado_at?: string | null;
 };
 
 export const ESTADO_TERNA: Record<Terna["estado"], [string, string]> = {

@@ -58,3 +58,23 @@ export async function desactivarPush() {
   await supabase.rpc("quitar_push" as never, { p_endpoint: sub.endpoint } as never);
   await sub.unsubscribe();
 }
+
+/** Persona del Banco de Talento: activa avisos con su enlace privado (sin cuenta). Así el piloto automático le llega al instante. */
+export async function activarPushBanco(token: string): Promise<EstadoPush | "error"> {
+  const e = await estadoPush();
+  if (e === "no_soporta" || e === "iphone_instalar" || e === "bloqueado") return e;
+  try {
+    const permiso = await Notification.requestPermission();
+    if (permiso !== "granted") return permiso === "denied" ? "bloqueado" : "inactivo";
+    const reg = await navigator.serviceWorker.register("/sw.js");
+    await navigator.serviceWorker.ready;
+    const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: aBytes(VAPID_PUBLICA) }));
+    const j = sub.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } };
+    const { data, error } = await supabase.rpc("banco_push" as never, { p_token: token, p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth } as never);
+    return error || !data ? "error" : "activo";
+  } catch { return "error"; }
+}
+export async function bancoTienePush(token: string): Promise<boolean> {
+  const { data } = await supabase.rpc("banco_tiene_push" as never, { p_token: token } as never);
+  return !!data;
+}

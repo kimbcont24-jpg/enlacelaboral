@@ -19,3 +19,9 @@ alter table public.ternas add constraint ternas_cantidad_check check (cantidad b
 --  privado.avisos_equipo + triggers: pedido nuevo (ternas), dijo sí y reemplazo (terna_invitaciones), persona nueva (banco_elegibles).
 --  avisos_equipo_pendientes / avisos_equipo_marcar (clave 'avisos'): /api/avisos-candidato los envía por Web Push a las cuentas admin.
 --  equipo_tiene_push(). Cobros: ternas.cobro (pendiente|facturado|pagado|cortesia), cobro_monto, cobro_at, comprobante.
+
+-- Piloto automático (13 dic 2026; migraciones talento_listo_piloto_automatico, _plazo_fix, _textos, _push_banco, _estado_push_banco):
+--  ternas.auto; terna_invitaciones.auto y recordado_at; privado.tl_puntaje, tl_autoarmar, tl_piloto (cron 'talento-listo-piloto' :35 cada hora),
+--  tl_resumen_diario (cron 'talento-listo-resumen' 8:05 a. m. RD); trigger piloto_terna (al pedir, al verificar, al entregar avisa a la empresa);
+--  oportunidad_responder mete en la lista a quien dice sí y busca a otro si dice no; avisos a equipo, empresas (para_user) y Banco (para_banco).
+--  banco_push / banco_tiene_push: la persona del Banco activa avisos con su enlace privado. tl_piloto_ahora / tl_piloto_estado para el Centro.

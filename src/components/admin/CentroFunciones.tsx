@@ -261,3 +261,59 @@ export function RendimientoAgentes({ ternas, invs }: { ternas: Terna[]; invs: In
 }
 
 export const agenteDe = (t: Terna) => agentePorId(t.agente) ?? AGENTES[2]!;
+
+/* ── Piloto automático ────────────────────────────────────────────────────── */
+type EstadoPiloto = { ultimo: string | null; hoy: { vencidas: number; recordatorios: number; invitadas: number; avisos: number }; auto_hoy: number; push_banco: number };
+export function PilotoAutomatico({ onCambio }: { onCambio: () => void }) {
+  const [e, setE] = useState<EstadoPiloto | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const leer = async () => { const { data } = await supabase.rpc("tl_piloto_estado" as never); setE((data ?? null) as EstadoPiloto | null); };
+  useEffect(() => { void leer(); }, []);
+  const correr = async () => {
+    setOcupado(true);
+    const { data, error } = await supabase.rpc("tl_piloto_ahora" as never);
+    setOcupado(false);
+    if (error) return void toast.error("No se pudo correr el piloto.");
+    const r = data as { invitadas: number; recordatorios: number; vencidas: number; avisos: number };
+    toast.success(`Piloto: ${r.invitadas} invitadas, ${r.recordatorios} recordatorios, ${r.vencidas} liberadas, ${r.avisos} avisos para ti.`);
+    void leer(); onCambio();
+  };
+  const hace = e?.ultimo ? Math.max(0, Math.round((Date.now() - new Date(e.ultimo).getTime()) / 6e4)) : null;
+  const cosas = [
+    { v: e?.hoy.invitadas ?? 0, t: "personas invitadas solo" },
+    { v: e?.hoy.recordatorios ?? 0, t: "recordatorios enviados" },
+    { v: e?.hoy.vencidas ?? 0, t: "lugares liberados (72 h sin respuesta)" },
+    { v: e?.hoy.avisos ?? 0, t: "avisos para ti" },
+  ];
+  return (
+    <section className="relative overflow-hidden rounded-3xl border border-[var(--c-borde)] p-5" style={{ background: "linear-gradient(135deg, color-mix(in srgb, #16a34a 14%, var(--c-card)), var(--c-card) 60%)" }}>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="max-w-2xl">
+          <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-[#16a34a]"><span className="relative flex size-2.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-[#16a34a] opacity-60" /><span className="relative inline-flex size-2.5 rounded-full bg-[#16a34a]" /></span> Piloto automático encendido</p>
+          <h2 className="mt-1 text-2xl font-extrabold">Talento Listo trabaja solo</h2>
+          <p className="mt-1 text-sm text-[var(--c-suave)]">Cada hora, aunque no tengas el Centro abierto: invita a quienes mejor encajan cuando la empresa está verificada, avisa al celular a quien lo activó, recuerda a las 24 h, libera a quien no responde en 72 h e invita a otra persona, y mete en la lista a quien dice que sí. Te avisa a ti solo cuando hace falta una persona.</p>
+        </div>
+        <button type="button" disabled={ocupado} onClick={() => void correr()} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#16a34a] px-4 text-sm font-bold text-white disabled:opacity-50">
+          {ocupado ? <Loader2 className="size-4 animate-spin" /> : <Bot className="size-4" />} Correr ahora
+        </button>
+      </div>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        {cosas.map((c) => (
+          <div key={c.t} className="rounded-2xl bg-[var(--c-hundido)] p-3"><p className="font-display text-2xl font-extrabold tabular-nums">{c.v}</p><p className="text-xs text-[var(--c-suave)]">{c.t} hoy</p></div>
+        ))}
+      </div>
+      <div className="mt-4 grid gap-3 lg:grid-cols-[1fr_auto] lg:items-center">
+        <div className="rounded-2xl border border-dashed border-[var(--c-borde)] p-3 text-sm">
+          <p className="font-extrabold">Tu parte (lo único que necesita una persona)</p>
+          <ol className="mt-1 grid gap-x-6 gap-y-0.5 text-[var(--c-suave)] sm:grid-cols-2">
+            <li>1. Verificar el RNC de las empresas nuevas.</li>
+            <li>2. Enviar por WhatsApp a quien no tiene avisos (la cola lo hace en segundos).</li>
+            <li>3. Llamar a quien dijo que sí y marcar «Hablé con la persona».</li>
+            <li>4. Entregar la lista y marcar el cobro.</li>
+          </ol>
+        </div>
+        <p className="text-xs text-[var(--c-tenue)]">{hace === null ? "Primera vuelta en menos de una hora." : `Última vuelta hace ${hace < 60 ? `${hace} min` : `${Math.round(hace / 60)} h`}.`}<br />{e?.push_banco ?? 0} personas del Banco reciben oportunidades al celular.</p>
+      </div>
+    </section>
+  );
+}
