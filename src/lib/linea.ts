@@ -143,6 +143,8 @@ const F_SOL = "linear-gradient(160deg, #ffd45e 0%, #ffc83d 60%, #f5b82a 100%)";
 const lienzo = (bg: string, tinta: string, ...c: unknown[]) => box({ width: W, height: H, flexDirection: "column", background: bg, color: tinta, fontFamily: "Figtree", position: "relative", overflow: "hidden", padding: "72px 0 0 72px" }, ...c);
 const columna = (w: number, ...c: unknown[]) => box({ flexDirection: "column", flex: 1, justifyContent: "center", paddingTop: 40, paddingBottom: 130, width: w }, ...c);
 const tamT = (t: string) => t.length <= 7 ? 178 : t.length <= 11 ? 138 : t.length <= 18 ? 100 : t.length <= 30 ? 84 : t.length <= 46 ? 72 : 62;
+/** Baja el tamaño si la palabra más larga no cabe en el ancho (Figtree 800 ≈ 0.58 em por letra). */
+export const cabe = (t: string, ancho: number, fs: number) => Math.min(fs, Math.floor(ancho / (Math.max(...t.split(/\s+/).map((w) => w.length), 1) * 0.58)));
 
 /* ═══════════════ VACANTES ═══════════════ */
 export type Vac = { titulo: string; empresa?: string; lugar: string; jornada: string; modalidad?: string; salario?: string; desde?: boolean; oficio: string };
@@ -161,14 +163,14 @@ export function vacOla(v: Vac): N {
       h("path", { d: "M900 0 C 860 200, 900 360, 960 470 C 1020 590, 1060 640, 1080 650 L1080 0 Z", fill: "rgba(29,111,242,0.18)" }),
       st("M680 1350 C 820 1250, 940 1200, 1080 1168", SOL, 16)),
     aro(v.oficio, 790, 520), logo(false),
-    columna(580, chip("Vacante"), box({ fontSize: tamT(v.titulo), fontWeight: 800, lineHeight: 1.0, letterSpacing: largo ? -2 : -5, marginTop: 26, display: "block" }, v.titulo), subr(),
+    columna(580, chip("Vacante"), box({ fontSize: cabe(v.titulo, 580, tamT(v.titulo)), fontWeight: 800, lineHeight: 1.0, letterSpacing: largo ? -2 : -5, marginTop: 26, display: "block" }, v.titulo), subr(),
       box({ flexDirection: "column", gap: 16, marginTop: 34 }, v.empresa ? dato(EMPRESA, v.empresa, NAVY) : null, dato(PIN, v.lugar, NAVY), dato(RELOJ, v.jornada, NAVY)),
       box({ marginTop: 40 }, salarioCard(v, CELESTE, 600)), box({ marginTop: 40 }, boton("Aplica ahora", NAVY, "#fff"))),
     web(NAVY));
 }
 /** V2 · NAVY — navy con curvas azules, ícono en aro, datos en píldoras, botón amarillo */
 export function vacNavy(v: Vac): N {
-  const largo = v.titulo.length > 18;
+  const largo = v.titulo.length > 10;
   const pild = (d: string[], t: string) => box({ alignItems: "center", gap: 14, fontSize: 36, fontWeight: 600, padding: "16px 30px", borderRadius: 999, background: "rgba(255,255,255,0.12)", border: "2px solid rgba(255,255,255,0.18)" }, mini(d, 36), t);
   return lienzo(F_NAVY, "#fff",
     capa(h("circle", { cx: 1000, cy: 120, r: 330, stroke: "rgba(142,193,255,0.18)", "stroke-width": 4 }),
@@ -177,7 +179,7 @@ export function vacNavy(v: Vac): N {
       st("M560 1350 C 700 1240, 860 1170, 1080 1130", SOL, 14)),
     aro(v.oficio, largo ? 760 : 700, largo ? 760 : 300, largo ? 230 : 300), logo(true),
     columna(largo ? 900 : 600,
-      box({ fontSize: tamT(v.titulo) + (largo ? 10 : 8), fontWeight: 800, lineHeight: 1.0, letterSpacing: largo ? -2 : -5, display: "block", maxWidth: 900 }, v.titulo),
+      box({ fontSize: cabe(v.titulo, largo ? 900 : 600, tamT(v.titulo) + (largo ? 10 : 8)), fontWeight: 800, lineHeight: 1.0, letterSpacing: largo ? -2 : -5, display: "block", maxWidth: 900 }, v.titulo),
       v.empresa ? box({ fontSize: 46, fontWeight: 800, color: CIELO, marginTop: 22, display: "block", maxWidth: 640 }, v.empresa) : null,
       box({ gap: 14, marginTop: 30, flexWrap: "wrap", maxWidth: 640 }, pild(PIN, v.lugar), pild(RELOJ, v.jornada)),
       box({ marginTop: 40 }, salarioCard(v, CELESTE, 600)), box({ marginTop: 40 }, boton("Aplica ahora", SOL, NAVY))),
@@ -190,7 +192,7 @@ export function vacAzul(v: Vac): N {
     capa(h("circle", { cx: 980, cy: 260, r: 300, stroke: "rgba(255,255,255,0.16)", "stroke-width": 4 }), h("circle", { cx: 1060, cy: 1300, r: 360, fill: "rgba(10,47,92,0.22)" })),
     aro(v.oficio, 770, 170, 240), logo(true),
     columna(940, chip("Se busca"),
-      box({ fontSize: tamT(v.titulo) + (largo ? 10 : 20), fontWeight: 800, lineHeight: 1.0, letterSpacing: largo ? -2 : -5, marginTop: 26, display: "block", maxWidth: largo ? 900 : 640 }, v.titulo),
+      box({ fontSize: cabe(v.titulo, largo ? 900 : 640, tamT(v.titulo) + (largo ? 10 : 20)), fontWeight: 800, lineHeight: 1.0, letterSpacing: largo ? -2 : -5, marginTop: 26, display: "block", maxWidth: largo ? 900 : 640 }, v.titulo),
       v.empresa ? box({ fontSize: 48, fontWeight: 800, marginTop: 26, display: "block", maxWidth: 900 }, v.empresa) : null,
       box({ flexDirection: "column", gap: 14, marginTop: 26 }, dato(PIN, `${v.lugar}${v.modalidad ? " | " + v.modalidad : ""}`, "#fff", "rgba(255,255,255,0.18)", 42, 800), dato(RELOJ, v.modalidad ? v.jornada.split(",")[0]! : v.jornada, "#fff", "rgba(255,255,255,0.18)", 42, 800)),
       box({ marginTop: 50, alignItems: "center", justifyContent: "space-between", padding: "22px 22px 22px 44px", borderRadius: 999, background: "#fff", width: 936, boxShadow: "0 20px 44px rgba(6,29,60,0.3)" },
@@ -206,7 +208,7 @@ export function vacBlanca(v: Vac): N {
     capa(h("circle", { cx: 960, cy: 560, r: 400, fill: "#e8f0ff" }), h("circle", { cx: 960, cy: 560, r: 300, fill: "#dbe8ff" }),
       h("path", { d: "M1080 1080 C 940 1120, 820 1220, 780 1350 L1080 1350 Z", fill: "url(#g2)" }), st("M700 1350 C 820 1260, 940 1210, 1080 1190", SOL, 12)),
     box({ position: "absolute", left: 750, top: 420 }, svg(290, 290, "0 0 200 200", ...(OFICIO[v.oficio] ?? OFICIO["maletin"]!)(NAVY, 8))), logo(false),
-    columna(640, box({ fontSize: largo ? tamT(v.titulo) : tamT(v.titulo) + 14, fontWeight: 800, lineHeight: 1.0, letterSpacing: largo ? -2 : -5, display: "block", maxWidth: largo ? 640 : 620 }, v.titulo),
+    columna(640, box({ fontSize: cabe(v.titulo, 620, largo ? tamT(v.titulo) : tamT(v.titulo) + 14), fontWeight: 800, lineHeight: 1.0, letterSpacing: largo ? -2 : -5, display: "block", maxWidth: largo ? 640 : 620 }, v.titulo),
       v.empresa ? box({ fontSize: 46, fontWeight: 800, marginTop: 22, display: "block", maxWidth: 620 }, v.empresa) : null,
       box({ marginTop: 34, alignSelf: "flex-start", padding: "18px 36px", borderRadius: 26, background: "linear-gradient(135deg, #e3edff 0%, #cfe0ff 100%)", fontSize: v.salario && v.salario.length > 12 ? 44 : 70, fontWeight: 800, letterSpacing: -2, boxShadow: "0 14px 30px rgba(29,111,242,0.18)" }, v.salario || "Salario a conversar"),
       box({ flexDirection: "column", gap: 16, marginTop: 34 }, dato(PIN, v.lugar, NAVY), dato(RELOJ, v.jornada, NAVY)),
@@ -271,7 +273,7 @@ const pieza = (f: Fondo, pagina: string | null, ...c: unknown[]) => box({ width:
   pagina ? box({ position: "absolute", right: 72, top: 96, fontSize: 32, fontWeight: 800, padding: "10px 24px", borderRadius: 999, background: os(f) ? "rgba(255,255,255,0.14)" : "rgba(10,47,92,0.08)" }, pagina) : null,
   box({ flexDirection: "column", flex: 1, justifyContent: "center", paddingBottom: 150 }, ...c),
   box({ position: "absolute", left: 72, bottom: 62, fontSize: 36, fontWeight: 600 }, "@enlacelaboralrd"));
-const titulo = (t: string, base: number, extra: Record<string, unknown> = {}) => box({ fontSize: t.length <= 20 ? base : t.length <= 40 ? base * 0.92 : t.length <= 60 ? base * 0.8 : base * 0.7, fontWeight: 800, lineHeight: 1.05, letterSpacing: -3, display: "block", maxWidth: 936, ...extra }, t);
+const titulo = (t: string, base: number, extra: Record<string, unknown> = {}) => box({ fontSize: cabe(t, (extra["maxWidth"] as number | undefined) ?? 936, t.length <= 20 ? base : t.length <= 40 ? base * 0.92 : t.length <= 60 ? base * 0.8 : base * 0.7), fontWeight: 800, lineHeight: 1.05, letterSpacing: -3, display: "block", maxWidth: 936, ...extra }, t);
 const texto = (t: string, color: string, fs = 44) => box({ fontSize: t.length > 170 ? fs - 6 : fs, fontWeight: 600, lineHeight: 1.36, color, display: "block", maxWidth: 936 }, t);
 /** Texto con un fragmento resaltado en otro color (palabra por palabra) */
 function resalte(t: string, r: string | undefined, color: string, fs: number, extra: Record<string, unknown> = {}): N {
@@ -287,6 +289,7 @@ function resalte(t: string, r: string | undefined, color: string, fs: number, ex
     });
   }
   const pal = grupos.map((g) => (g.length === 1 ? g[0]! : box({}, ...g)));
+  fs = cabe(t, 936, fs);
   return box({ flexWrap: "wrap", columnGap: Math.round(fs * 0.26), fontSize: fs, fontWeight: 800, lineHeight: 1.08, letterSpacing: -3, maxWidth: 936, ...extra }, ...pal);
 }
 
