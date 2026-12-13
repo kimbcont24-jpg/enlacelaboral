@@ -11,7 +11,7 @@ import { Opinar } from "@/components/empresa/Opinar";
 import { MarcaEmpleadora } from "@/components/empresa/Marca";
 import { ReclamaEmpresa } from "@/components/empresa/Reclama";
 import { SelloEmpresa } from "@/components/empresa/Sello";
-import { selloDe, useAudiencia, useMarca } from "@/lib/motivar-empresas";
+import { PERFIL_PROPIO, selloDe, useAudiencia, useMarca } from "@/lib/motivar-empresas";
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
@@ -60,7 +60,8 @@ export const Route = createFileRoute("/empresa/$id")({
       if (eid) {
         const { data } = await supabase.rpc("empresa_publica", { p_empresa: eid, p_vacante: null });
         cuenta = ((data ?? []) as EmpresaPublica[])[0] ?? null;
-        if (cuenta) {
+        // El perfil de la propia plataforma no suma vacantes: la cuenta de Enlace es dueña de las que se reúnen de otras empresas.
+        if (cuenta && id !== PERFIL_PROPIO) {
           const { data: v } = await supabase.from("vacantes").select(SELECT).eq("empresa_id", eid).eq("estado", "publicada").gte("created_at", new Date(Date.now() - 30 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(60);
           const propias = ((v ?? []) as unknown as VacanteRow[]).map(rowToVacante);
           const ya = new Set(vacantes.map((x) => x.id));
