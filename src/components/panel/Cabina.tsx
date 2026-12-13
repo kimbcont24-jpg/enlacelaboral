@@ -4,7 +4,7 @@
  * Todo se calcula con sus propios datos: vacantes, candidatos, vistas y perfil.
  */
 import { useMemo } from "react";
-import { ArrowDownRight, ArrowUpRight, CalendarDays, Check, Copy, Gauge, Lightbulb, Minus, Plus, ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, CalendarCheck2, CalendarDays, Check, ChevronRight, Copy, Eye, Lightbulb, Minus, Plus, ShieldCheck, Sparkles, Timer, Users, Zap } from "lucide-react";
 import { toast } from "sonner";
 
 import { usePanel, type Seccion } from "@/components/panel/contexto";
@@ -29,12 +29,13 @@ function Medidor({ valor }: { valor: number }) {
   return (
     <div className="relative mx-auto w-[160px]">
       <svg viewBox="0 0 160 142" className="w-full" role="img" aria-label={`Índice de atracción ${valor} de 100: ${banda}`}>
-        <path d={arco(ini, fin)} fill="none" stroke="rgb(255 255 255 / 0.14)" strokeWidth={13} strokeLinecap="round" />
-        <path d={arco(ini, Math.max(ini + 0.01, ini + (fin - ini) * (valor / 100)))} fill="none" stroke={color} strokeWidth={13} strokeLinecap="round" className="mando-arco" />
+        <defs><linearGradient id="medidor-g" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stopColor={color} stopOpacity={0.55} /><stop offset="100%" stopColor={color} /></linearGradient></defs>
+        <path d={arco(ini, fin)} fill="none" stroke="rgb(255 255 255 / 0.12)" strokeWidth={12} strokeLinecap="round" />
+        <path d={arco(ini, Math.max(ini + 0.01, ini + (fin - ini) * (valor / 100)))} fill="none" stroke="url(#medidor-g)" strokeWidth={12} strokeLinecap="round" className="mando-arco" style={{ filter: `drop-shadow(0 0 8px ${color}66)` }} />
       </svg>
       <div className="absolute inset-x-0 top-[44px] text-center">
-        <p className="font-display text-[2.6rem] font-extrabold leading-none tabular-nums">{valor}</p>
-        <p className="mt-1 text-[10px] font-bold uppercase tracking-widest" style={{ color }}>{banda}</p>
+        <p className="font-display text-[2.7rem] font-extrabold leading-none tabular-nums">{valor}<span className="ml-0.5 text-sm font-bold text-white/45">/100</span></p>
+        <p className="mt-1.5 text-[12px] font-bold" style={{ color }}>{banda}</p>
       </div>
     </div>
   );
@@ -44,8 +45,9 @@ function Chispa({ datos }: { datos: number[] }) {
   const max = Math.max(1, ...datos), w = 100, h = 26;
   const pts = datos.map((d, i) => `${(i / Math.max(1, datos.length - 1)) * w},${h - 2 - (d / max) * (h - 4)}`).join(" ");
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="h-6 w-full" aria-hidden="true">
-      <polyline points={`0,${h} ${pts} ${w},${h}`} fill="rgb(142 197 255 / 0.15)" stroke="none" />
+    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="h-8 w-full" aria-hidden="true">
+      <defs><linearGradient id="chispa-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#8ec5ff" stopOpacity={0.35} /><stop offset="100%" stopColor="#8ec5ff" stopOpacity={0} /></linearGradient></defs>
+      <polyline points={`0,${h} ${pts} ${w},${h}`} fill="url(#chispa-g)" stroke="none" />
       <polyline points={pts} fill="none" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" stroke="#8ec5ff" />
     </svg>
   );
@@ -112,76 +114,80 @@ export function Cabina({ onRapida }: { onRapida?: () => void }) {
   const copiar = async () => { try { await navigator.clipboard.writeText(urlPerfil); toast.success("Enlace de tu página copiado. Compártelo en tus redes."); } catch { toast.error("No se pudo copiar."); } };
 
   const kpis = [
-    { t: "Candidatos", v: n0(k.ult), sub: `últimos 30 días · antes ${n0(k.ant)}`, delta: <Delta ahora={k.ult} antes={k.ant} />, serie: k.serie, ir: "candidatos" as Seccion },
-    { t: "Vieron tus vacantes", v: n0(k.vistas), sub: k.conv !== null ? `${k.conv} de cada 100 aplicaron` : "últimos 30 días", serie: k.vistasSerie, ir: "vacantes" as Seccion },
-    { t: "Respondes en", v: k.h === null ? "—" : textoHoras(k.h), sub: k.h === null ? "aún sin respuestas" : k.h <= 24 ? "¡Excelente ritmo!" : "Meta: menos de 24 h", ir: "candidatos" as Seccion },
-    { t: "En entrevista", v: n0(k.entrevista), sub: `${k.contratados} contratado${k.contratados === 1 ? "" : "s"} en 30 días`, ir: "agenda" as Seccion },
+    { t: "Candidatos", I: Users, v: n0(k.ult), sub: `últimos 30 días · antes ${n0(k.ant)}`, delta: <Delta ahora={k.ult} antes={k.ant} />, serie: k.serie, ir: "candidatos" as Seccion },
+    { t: "Vieron tus vacantes", I: Eye, v: n0(k.vistas), sub: k.conv !== null ? `${k.conv} de cada 100 aplicaron` : "últimos 30 días", serie: k.vistasSerie, ir: "vacantes" as Seccion },
+    { t: "Respondes en", I: Timer, v: k.h === null ? "—" : textoHoras(k.h), sub: k.h === null ? "aún sin respuestas" : k.h <= 24 ? "¡Excelente ritmo!" : "Meta: menos de 24 h", ir: "candidatos" as Seccion },
+    { t: "En entrevista", I: CalendarCheck2, v: n0(k.entrevista), sub: `${k.contratados} contratado${k.contratados === 1 ? "" : "s"} en 30 días`, ir: "agenda" as Seccion },
   ];
 
+  const fecha = hoy.toLocaleDateString("es-DO", { weekday: "long", day: "numeric", month: "long" });
   return (
-    <section className="hero-dark rounded-3xl p-5 sm:p-7" aria-label="Resumen de tu reclutamiento">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-white/70">{saludo()}{nombre ? `, ${nombre}` : ""} · {hoy.toLocaleDateString("es-DO", { weekday: "long", day: "numeric", month: "long" })}</p>
-          <h1 className="mt-1 text-balance font-display text-2xl font-extrabold tracking-tight sm:text-[1.9rem]">{titular}</h1>
-          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/70">
-            <span>{activas} vacante{activas === 1 ? "" : "s"} activa{activas === 1 ? "" : "s"}</span>
-            <span aria-hidden="true">·</span>
-            {p.empresa.verificada ? <span className="inline-flex items-center gap-1 font-semibold text-[#a6f0c8]"><ShieldCheck className="size-4" />Empresa verificada</span> : <span className="inline-flex items-center gap-1 text-[#ffe08a]"><ShieldCheck className="size-4" />Verificación en proceso</span>}
+    <section className="pnl-cabina rounded-[1.75rem] p-5 sm:p-8" aria-label="Resumen de tu reclutamiento">
+      <div className="flex flex-wrap items-end justify-between gap-5">
+        <div className="min-w-0 max-w-2xl">
+          <p className="inline-flex items-center gap-2 rounded-full bg-white/[0.08] px-3 py-1 text-[12.5px] font-semibold text-white/80 ring-1 ring-white/10">
+            <span className="size-1.5 rounded-full bg-[#5fd49a] shadow-[0_0_8px_#5fd49a]" aria-hidden="true" />
+            {saludo()}{nombre ? `, ${nombre}` : ""}<span className="hidden text-white/40 sm:inline" aria-hidden="true">|</span><span className="hidden first-letter:uppercase sm:inline">{fecha}</span>
+          </p>
+          <h1 className="mt-3 text-balance font-display text-[1.7rem] font-extrabold leading-[1.1] tracking-tight sm:text-[2.35rem]">{titular}</h1>
+          <p className="mt-2.5 flex flex-wrap items-center gap-2 text-sm text-white/75">
+            <span className="rounded-lg bg-white/[0.07] px-2.5 py-1 font-semibold tabular-nums">{n0(activas)} vacante{activas === 1 ? "" : "s"} activa{activas === 1 ? "" : "s"}</span>
+            {p.empresa.verificada ? <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#5fd49a]/15 px-2.5 py-1 font-semibold text-[#a6f0c8]"><ShieldCheck className="size-4" aria-hidden="true" />Empresa verificada</span> : <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#ffc93c]/15 px-2.5 py-1 font-semibold text-[#ffe08a]"><ShieldCheck className="size-4" aria-hidden="true" />Verificación en proceso</span>}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {nuevos > 0 && onRapida && <button type="button" onClick={onRapida} className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[#0a2f5c] shadow-sm hover:bg-white/90"><Zap className="size-4" />Revisar {nuevos === 1 ? "al nuevo" : `${nuevos} nuevos`}</button>}
-          <button type="button" onClick={() => p.ir("publicar")} className="inline-flex h-10 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-bold ring-1 ring-white/15 hover:bg-white/20"><Plus className="size-4" />Publicar</button>
-          <button type="button" onClick={() => p.ir("agenda")} className="inline-flex h-10 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-bold ring-1 ring-white/15 hover:bg-white/20"><CalendarDays className="size-4" />Agenda</button>
-          {p.empresa.verificada && <button type="button" onClick={() => void copiar()} className="inline-flex h-10 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-bold ring-1 ring-white/15 hover:bg-white/20" title={urlPerfil}><Copy className="size-4" />Mi página</button>}
+          {nuevos > 0 && onRapida && <button type="button" onClick={onRapida} className="pnl-foco inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-[#0a2f5c] shadow-[0_10px_30px_-12px_rgb(255_255_255/0.6)] transition hover:-translate-y-px"><Zap className="size-4 text-[#1d6ff2]" aria-hidden="true" />Revisar {nuevos === 1 ? "al nuevo" : `${nuevos} nuevos`}</button>}
+          <button type="button" onClick={() => p.ir("publicar")} className="pnl-foco pnl-vidrio inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold hover:bg-white/15"><Plus className="size-4" aria-hidden="true" />Publicar</button>
+          <button type="button" onClick={() => p.ir("agenda")} className="pnl-foco pnl-vidrio inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold hover:bg-white/15"><CalendarDays className="size-4" aria-hidden="true" />Agenda</button>
+          {p.empresa.verificada && <button type="button" onClick={() => void copiar()} className="pnl-foco pnl-vidrio inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold hover:bg-white/15" title={urlPerfil}><Copy className="size-4" aria-hidden="true" />Copiar mi página</button>}
         </div>
       </div>
 
-      <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
-        <div className="rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
-          <p className="flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/70"><Gauge className="size-4" aria-hidden="true" />Índice de atracción</p>
+      <div className="mt-7 grid gap-4 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
+        <div className="pnl-vidrio rounded-2xl p-4">
+          <p className="text-center text-[13px] font-bold text-white/85">Índice de atracción</p>
           <Medidor valor={indice} />
-          <ul className="mt-1 space-y-1.5">
+          <ul className="mt-1 space-y-2">
             {factores.map((f) => (
               <li key={f.id}>
-                <button type="button" onClick={() => p.ir(f.ir)} className="group w-full text-left" title={f.detalle}>
-                  <span className="flex justify-between text-[11px] text-white/80 group-hover:text-white"><span>{f.nombre}</span><span className="tabular-nums">{Math.round(f.valor * 100)}</span></span>
-                  <span className="mt-0.5 block h-1 rounded-full bg-white/10"><span className="mando-barra block h-1 rounded-full" style={{ width: `${f.valor * 100}%`, background: f.valor >= 0.75 ? "#5fd49a" : f.valor >= 0.5 ? "#8ec5ff" : "#ffc93c" }} /></span>
+                <button type="button" onClick={() => p.ir(f.ir)} className="pnl-foco group w-full rounded-md text-left" title={f.detalle}>
+                  <span className="flex justify-between text-[12px] text-white/75 group-hover:text-white"><span>{f.nombre}</span><span className="font-semibold tabular-nums">{Math.round(f.valor * 100)}</span></span>
+                  <span className="mt-1 block h-1.5 rounded-full bg-white/10"><span className="mando-barra block h-1.5 rounded-full" style={{ width: `${Math.max(2, f.valor * 100)}%`, background: f.valor >= 0.75 ? "#5fd49a" : f.valor >= 0.5 ? "#8ec5ff" : "#ffc93c" }} /></span>
                 </button>
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-[10.5px] leading-snug text-white/50">Mide qué tan atractiva se ve tu empresa para los candidatos en Enlace Laboral.</p>
+          <p className="mt-3 text-[11.5px] leading-snug text-white/50">Mide qué tan atractiva se ve tu empresa para los candidatos en Enlace Laboral.</p>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-4">
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             {kpis.map((x) => (
-              <button key={x.t} type="button" onClick={() => p.ir(x.ir)} className="rounded-2xl bg-white/[0.06] p-3.5 text-left ring-1 ring-white/10 transition hover:bg-white/[0.12]">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-white/65">{x.t}</p>
-                <p className="mt-1 flex flex-wrap items-baseline gap-2"><span className="font-display text-[1.7rem] font-extrabold leading-tight tabular-nums">{x.v}</span>{x.delta}</p>
-                <p className="text-[11px] text-white/55">{x.sub}</p>
-                {x.serie && <div className="mt-1.5"><Chispa datos={x.serie} /></div>}
+              <button key={x.t} type="button" onClick={() => p.ir(x.ir)} className="pnl-foco pnl-vidrio group flex flex-col rounded-2xl p-4 text-left transition hover:bg-white/[0.14]">
+                <span className="flex items-center justify-between"><span className="grid size-8 place-items-center rounded-lg bg-white/10 text-[#8ec5ff]"><x.I className="size-4" aria-hidden="true" /></span><ChevronRight className="size-4 text-white/30 transition group-hover:translate-x-0.5 group-hover:text-white/70" aria-hidden="true" /></span>
+                <span className="mt-3 text-[12.5px] font-semibold text-white/70">{x.t}</span>
+                <span className="mt-0.5 flex flex-wrap items-baseline gap-2"><span className="font-display text-[1.85rem] font-extrabold leading-tight tabular-nums">{x.v}</span>{x.delta}</span>
+                <span className="text-[11.5px] text-white/55">{x.sub}</span>
+                {x.serie && <span className="mt-auto block pt-2"><Chispa datos={x.serie} /></span>}
               </button>
             ))}
           </div>
           {mejoras.length > 0 ? (
-            <div className="rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
-              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#ffe08a]"><Lightbulb className="size-3.5" aria-hidden="true" />Para subir tu índice</p>
-              <ul className="mt-2 grid gap-2 md:grid-cols-2">
+            <div className="pnl-vidrio rounded-2xl p-4">
+              <p className="flex items-center gap-2 text-[13px] font-bold text-[#ffe08a]"><Lightbulb className="size-4" aria-hidden="true" />Para subir tu índice</p>
+              <ul className="mt-2.5 grid gap-2 md:grid-cols-2">
                 {mejoras.map((m) => (
                   <li key={m.id}>
-                    <button type="button" onClick={() => p.ir(m.ir)} className="flex w-full items-start gap-2.5 rounded-xl p-2 text-left hover:bg-white/5">
-                      <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-[#ffc93c]/20 text-[11px] font-extrabold text-[#ffe08a]">+{Math.round((1 - m.valor) * m.peso)}</span>
-                      <span className="min-w-0 text-sm"><span className="block font-bold">{m.nombre}</span><span className="block text-white/70">{m.consejo}</span></span>
+                    <button type="button" onClick={() => p.ir(m.ir)} className="pnl-foco flex h-full w-full items-start gap-3 rounded-xl bg-black/10 p-3 text-left transition hover:bg-black/20">
+                      <span className="grid h-7 min-w-9 shrink-0 place-items-center rounded-lg bg-[#ffc93c]/20 px-1.5 text-[12px] font-extrabold tabular-nums text-[#ffe08a]">+{Math.round((1 - m.valor) * m.peso)}</span>
+                      <span className="min-w-0 text-sm"><span className="block font-bold">{m.nombre}</span><span className="mt-0.5 block leading-snug text-white/70">{m.consejo}</span></span>
                     </button>
                   </li>
                 ))}
               </ul>
             </div>
           ) : (
-            <p className="flex items-center gap-2 rounded-2xl bg-[#5fd49a]/15 p-4 text-sm font-semibold text-[#a6f0c8] ring-1 ring-[#5fd49a]/25"><Sparkles className="size-4" />Tu empresa cumple con lo que más valoran los candidatos. ¡Sigue así! <Check className="size-4" /></p>
+            <p className="flex items-center gap-2 rounded-2xl bg-[#5fd49a]/15 p-4 text-sm font-semibold text-[#a6f0c8] ring-1 ring-[#5fd49a]/25"><Sparkles className="size-4" aria-hidden="true" />Tu empresa cumple con lo que más valoran los candidatos. ¡Sigue así! <Check className="size-4" aria-hidden="true" /></p>
           )}
         </div>
       </div>

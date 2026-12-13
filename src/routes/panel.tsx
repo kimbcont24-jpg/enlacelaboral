@@ -2,7 +2,7 @@ import { OpinionesEmpresa } from "@/components/panel/OpinionesEmpresa";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Consentimiento } from "@/components/site/Consentimiento";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BarChart3, Bell, BellOff, Crown, Sparkles, Search, Star, Briefcase, CalendarCheck, CalendarDays, ChevronRight, ExternalLink, Home, LogOut, Menu, MessageSquareText, Plus, Settings, UserSearch, Users, UsersRound } from "lucide-react";
+import { BadgeCheck, BarChart3, Bell, BellOff, Crown, Sparkles, Search, Star, Briefcase, CalendarCheck, CalendarDays, ChevronRight, ExternalLink, Home, LogOut, Menu, MessageSquareText, Plus, Settings, UserSearch, Users, UsersRound } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -297,6 +297,13 @@ function Panel() {
     { id: "equipo", label: "Equipo", Icono: UsersRound },
     ...(PAGOS_ACTIVOS ? [{ id: "planes" as Seccion, label: planActivo(empresa) ? "Mi plan" : "Planes", Icono: Crown }] : []),
   ];
+  const de = (ids: Seccion[]) => ids.map((id) => nav.find((n) => n.id === id)).filter((n): n is (typeof nav)[number] => !!n);
+  const grupos = [
+    { titulo: "Reclutamiento", items: de(["inicio", "candidatos", "agenda", "vacantes"]) },
+    { titulo: "Encontrar talento", items: de(["talento", "talentolisto", "jornadas"]) },
+    { titulo: "Candidatos y marca", items: de(["mensajes", "opiniones", "informe"]) },
+    { titulo: "Tu empresa", items: de(["empresa", "equipo", "planes"]) },
+  ].filter((g) => g.items.length);
   const abierto = search.c ? candidatos.find((c) => c.id === search.c) : undefined;
 
   const comandos: Comando[] = [
@@ -311,39 +318,68 @@ function Panel() {
   return (
     <PanelCtx.Provider value={api}>
       <Buscador abierto={buscar} onCerrar={() => setBuscar(false)} comandos={comandos} />
-      <div className="min-h-screen bg-background text-foreground lg:pl-64 print:bg-white print:pl-0">
+      <div className="min-h-screen bg-background text-foreground lg:pl-[17rem] print:bg-white print:pl-0">
         {/* Barra lateral (computadora) */}
-        <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 print:!hidden flex-col bg-[#0a2f5c] text-white lg:flex">
-          <div className="px-5 pb-5 pt-6"><Logo invertido tamano="text-[19px]" /></div>
-          <div className="mx-3 flex items-center gap-3 rounded-2xl bg-white/[0.07] p-3">
-            <EmpresaAvatar nombre={empresa.nombre} className="size-10 text-base" claro />
-            <div className="min-w-0"><p className="truncate text-sm font-bold">{empresa.nombre}</p><p className="text-xs text-white/60">{empresa.verificada ? "Verificada" : "Verificación pendiente"}</p></div>
-          </div>
-          <IndiceMini onClick={() => ir("inicio")} />
-          <button type="button" onClick={() => ir("publicar")} className="btn-aplicar mx-3 mt-3 inline-flex h-11 items-center justify-center gap-2 rounded-xl text-sm"><Plus className="size-4" /> Publicar vacante</button>
-          <button type="button" onClick={() => setBuscar(true)} className="mx-3 mt-2 flex items-center gap-2 rounded-xl bg-white/[0.07] px-3 py-2.5 text-left text-sm text-white/70 ring-1 ring-white/10 hover:bg-white/[0.12]"><Search className="size-4" /><span className="flex-1">Buscar candidato…</span><kbd className="rounded border border-white/20 px-1 font-mono text-[10px]">Ctrl K</kbd></button>
-          <nav className="mt-5 flex-1 space-y-0.5 overflow-y-auto px-3" aria-label="Panel">
-            {nav.map(({ id, label, Icono, badge }) => (
-              <button key={id} type="button" onClick={() => ir(id)} aria-current={seccion === id ? "page" : undefined} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${seccion === id ? "bg-white text-[#0a2f5c]" : "text-white/75 hover:bg-white/10 hover:text-white"}`}>
-                <Icono className="size-[18px]" /> <span className="flex-1 text-left">{label}</span>
-                {!!badge && <span className={`rounded-full px-1.5 text-xs font-bold ${seccion === id ? "bg-[#1d6ff2] text-white" : "bg-[#1d6ff2] text-white"}`}>{badge}</span>}
-              </button>
+        <aside className="pnl-lateral fixed inset-y-0 left-0 z-40 hidden w-[17rem] print:!hidden flex-col text-white lg:flex">
+          <div className="flex h-16 items-center px-6"><Logo invertido tamano="text-[19px]" /></div>
+
+          <TarjetaEmpresa nombre={empresa.nombre} verificada={empresa.verificada} onEmpresa={() => ir("empresa")} onIndice={() => ir("inicio")} />
+
+          <nav className="pnl-scroll mt-4 flex-1 overflow-y-auto px-3 pb-3" aria-label="Panel">
+            {grupos.map((g) => (
+              <div key={g.titulo} className="mt-3 first:mt-1">
+                <p className="px-3 pb-1.5 text-[11.5px] font-semibold text-white/40">{g.titulo}</p>
+                <ul className="space-y-0.5">
+                  {g.items.map(({ id, label, Icono, badge }) => (
+                    <li key={id}>
+                      <button type="button" onClick={() => ir(id)} aria-current={seccion === id ? "page" : undefined} className="pnl-item flex h-10 w-full items-center gap-3 rounded-xl px-3 text-[14px] font-semibold text-white/70 hover:bg-white/[0.06] hover:text-white">
+                        <Icono className="pnl-ico size-[18px] shrink-0 text-white/55" aria-hidden="true" />
+                        <span className="flex-1 truncate text-left">{label}</span>
+                        {!!badge && <span className={`min-w-5 rounded-full px-1.5 py-px text-center text-[11px] font-bold tabular-nums ${id === "agenda" ? "bg-[#ffc93c] text-[#3d2c00]" : "bg-[#2b7cff] text-white shadow-[0_0_14px_rgb(43_124_255/0.7)]"}`}>{badge}</span>}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
           </nav>
-          <div className="space-y-0.5 border-t border-white/10 p-3">
-            <button type="button" onClick={() => void pedirAvisos()} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/70 hover:bg-white/10">{avisos === "granted" ? <Bell className="size-4" /> : <BellOff className="size-4" />}{avisos === "granted" ? "Avisos activados" : "Activar avisos"}</button>
-            <Link to="/" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/70 hover:bg-white/10"><ExternalLink className="size-4" /> Ver la página</Link>
-            <button type="button" onClick={() => void salir()} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/70 hover:bg-white/10"><LogOut className="size-4" /> Salir</button>
+
+          <div className="border-t border-white/[0.08] p-3">
+            <button type="button" onClick={() => void pedirAvisos()} className="pnl-foco flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] text-white/75 hover:bg-white/[0.06]">
+              {avisos === "granted" ? <Bell className="size-4 text-[#8ec1ff]" aria-hidden="true" /> : <BellOff className="size-4" aria-hidden="true" />}
+              <span className="flex-1">{avisos === "granted" ? "Avisos activos" : "Activar avisos"}</span>
+              <span className={`relative h-5 w-9 rounded-full transition-colors ${avisos === "granted" ? "bg-[#2b7cff]" : "bg-white/15"}`} aria-hidden="true"><span className={`absolute top-0.5 size-4 rounded-full bg-white shadow transition-all ${avisos === "granted" ? "left-[18px]" : "left-0.5"}`} /></span>
+            </button>
+            <div className="mt-1 flex items-center gap-2.5 rounded-xl px-3 py-2">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white/10 text-[12px] font-bold uppercase text-white/90">{(yo.correo || "?").slice(0, 1)}</span>
+              <span className="min-w-0 flex-1"><span className="block truncate text-[12.5px] font-semibold text-white/90">{yo.correo.split("@")[0] || "Mi cuenta"}</span><span className="block truncate text-[11px] text-white/45">{yo.dueno ? "Dueña" : "Equipo"}</span></span>
+              <Link to="/" title="Ver la página de empleos" aria-label="Ver la página de empleos" className="pnl-foco grid size-8 place-items-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white"><ExternalLink className="size-4" /></Link>
+              <button type="button" onClick={() => void salir()} title="Salir" aria-label="Salir" className="pnl-foco grid size-8 place-items-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white"><LogOut className="size-4" /></button>
+            </div>
           </div>
         </aside>
 
-        {/* Barra superior (celular) */}
-        <header className="sticky top-0 z-30 flex print:!hidden items-center justify-between gap-3 border-b border-border bg-surface/95 px-4 py-2.5 backdrop-blur lg:hidden">
-          <div className="flex min-w-0 items-center gap-2.5"><EmpresaAvatar nombre={empresa.nombre} className="size-9 text-sm" /><p className="truncate text-sm font-extrabold">{empresa.nombre}</p></div>
-          <span className="flex shrink-0 gap-2"><button type="button" onClick={() => setBuscar(true)} aria-label="Buscar" className="grid size-9 place-items-center rounded-xl border border-border"><Search className="size-4" /></button><button type="button" onClick={() => ir("publicar")} className="btn-aplicar inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-sm"><Plus className="size-4" /> Publicar</button></span>
+        {/* Barra superior (computadora) */}
+        <header className="pnl-superior sticky top-0 z-30 hidden h-16 items-center gap-4 border-b border-border px-8 print:!hidden lg:flex">
+          <p className="flex min-w-0 items-center gap-2 text-sm"><span className="truncate text-muted-foreground">{empresa.nombre}</span><ChevronRight className="size-3.5 shrink-0 text-muted-foreground/60" aria-hidden="true" /><span className="truncate font-bold">{seccion === "mas" ? "Más" : seccion === "publicar" ? "Publicar vacante" : nav.find((n) => n.id === seccion)?.label ?? "Inicio"}</span></p>
+          <span className="flex-1" />
+          <button type="button" onClick={() => setBuscar(true)} className="pnl-foco flex h-10 w-[22rem] max-w-[34vw] items-center gap-2.5 rounded-xl border border-border bg-surface px-3.5 text-left text-sm text-muted-foreground shadow-[0_1px_2px_rgb(20_33_58/0.04)] hover:border-[#1d6ff2]/50">
+            <Search className="size-4" aria-hidden="true" /><span className="flex-1 truncate">Buscar candidatos, vacantes o secciones</span><kbd className="rounded-md border border-border bg-background px-1.5 py-0.5 font-sans text-[10.5px] font-semibold">Ctrl K</kbd>
+          </button>
+          <button type="button" onClick={() => (nuevos ? ir("candidatos", { etapa: "nuevo", vacante: "" }) : void pedirAvisos())} title={nuevos ? `${nuevos} candidatos sin revisar` : "Avisos"} aria-label={nuevos ? `${nuevos} candidatos sin revisar` : "Avisos"} className="pnl-foco relative grid size-10 place-items-center rounded-xl border border-border bg-surface hover:border-[#1d6ff2]/50">
+            <Bell className="size-[18px]" aria-hidden="true" />
+            {nuevos > 0 && <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-[#1d6ff2] px-1 text-center text-[10px] font-bold leading-[18px] text-white ring-2 ring-background">{nuevos > 99 ? "99+" : nuevos}</span>}
+          </button>
+          <button type="button" onClick={() => ir("publicar")} className="btn-aplicar pnl-foco inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm"><Plus className="size-4" aria-hidden="true" /> Publicar vacante</button>
         </header>
 
-        <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 print:max-w-none print:p-0 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
+        {/* Barra superior (celular) */}
+        <header className="pnl-superior sticky top-0 z-30 flex print:!hidden items-center justify-between gap-3 border-b border-border px-4 py-2.5 lg:hidden">
+          <div className="flex min-w-0 items-center gap-2.5"><EmpresaAvatar nombre={empresa.nombre} className="size-9 text-sm" /><span className="min-w-0"><span className="block truncate text-sm font-extrabold leading-tight">{empresa.nombre}</span><span className="block text-[11px] text-muted-foreground">{empresa.verificada ? "Empresa verificada" : "Verificación en proceso"}</span></span></div>
+          <span className="flex shrink-0 gap-2"><button type="button" onClick={() => setBuscar(true)} aria-label="Buscar" className="grid size-9 place-items-center rounded-xl border border-border bg-surface"><Search className="size-4" /></button><button type="button" onClick={() => ir("publicar")} className="btn-aplicar inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-sm"><Plus className="size-4" /> Publicar</button></span>
+        </header>
+
+        <main className="mx-auto max-w-[78rem] px-4 pb-28 pt-6 print:max-w-none print:p-0 sm:px-6 lg:px-8 lg:pb-14 lg:pt-7">
           {(seccion === "inicio" || seccion === "empresa") && <EstadoReclamo />}
           {seccion === "inicio" && <Inicio />}
           {seccion === "candidatos" && <Candidatos />}
@@ -387,12 +423,12 @@ function Panel() {
         </main>
 
         {/* Navegación de abajo (celular) */}
-        <nav className="fixed inset-x-0 bottom-0 z-40 grid print:!hidden grid-cols-5 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Panel">
+        <nav className="pnl-superior fixed inset-x-0 bottom-0 z-40 grid print:!hidden grid-cols-5 border-t border-border pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Panel">
           {[...nav.slice(0, 4), { id: "mas" as Seccion, label: "Más", Icono: Menu }].map(({ id, label, Icono, badge }: { id: Seccion; label: string; Icono: typeof Home; badge?: number }) => {
             const activo = seccion === id || (id === "mas" && (seccion === "mensajes" || seccion === "empresa" || seccion === "planes" || seccion === "informe" || seccion === "talento" || seccion === "talentolisto" || seccion === "jornadas" || seccion === "equipo"));
             return (
-              <button key={id} type="button" onClick={() => ir(id)} aria-current={activo ? "page" : undefined} className={`relative flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold ${activo ? "text-[#1557c4]" : "text-muted-foreground"}`}>
-                <Icono className="size-5" />{label}
+              <button key={id} type="button" onClick={() => ir(id)} aria-current={activo ? "page" : undefined} className={`relative flex flex-col items-center gap-1 py-2 text-[11px] font-semibold ${activo ? "text-[#1557c4]" : "text-muted-foreground"}`}>
+                <span className={`grid h-7 w-12 place-items-center rounded-full transition-colors ${activo ? "bg-[#1d6ff2]/12" : ""}`}><Icono className="size-5" /></span>{label}
                 {!!badge && <span className="absolute left-1/2 top-1.5 ml-2 rounded-full bg-[#1d6ff2] px-1.5 text-[10px] font-bold text-white">{badge}</span>}
               </button>
             );
@@ -407,15 +443,30 @@ function Panel() {
   );
 }
 
-/** Medidor pequeño del Índice de atracción en la barra lateral. */
-function IndiceMini({ onClick }: { onClick: () => void }) {
+/** Empresa e Índice de atracción, siempre a la vista en la barra lateral. */
+function TarjetaEmpresa({ nombre, verificada, onEmpresa, onIndice }: { nombre: string; verificada: boolean; onEmpresa: () => void; onIndice: () => void }) {
   const { indice } = useIndiceAtraccion();
   const color = indice >= 75 ? "#5fd49a" : indice >= 50 ? "#8ec5ff" : "#ffc93c";
+  const banda = indice >= 75 ? "Muy atractiva" : indice >= 50 ? "Atractiva" : "Puede mejorar";
   return (
-    <button type="button" onClick={onClick} className="mx-3 mt-3 rounded-2xl bg-white/[0.05] p-3 text-left ring-1 ring-white/10 hover:bg-white/[0.1]" title="Índice de atracción: qué tan atractiva se ve tu empresa para los candidatos">
-      <span className="flex items-center justify-between text-[11px] font-semibold text-white/70"><span>Índice de atracción</span><span className="font-display text-base font-extrabold tabular-nums text-white">{indice}<span className="text-[10px] text-white/50">/100</span></span></span>
-      <span className="mt-1.5 block h-1.5 rounded-full bg-white/10"><span className="block h-1.5 rounded-full" style={{ width: `${indice}%`, background: color }} /></span>
-    </button>
+    <div className="pnl-vidrio mx-3 rounded-2xl p-3">
+      <button type="button" onClick={onEmpresa} className="pnl-foco flex w-full items-center gap-3 rounded-xl text-left" title="Ver y editar mi empresa">
+        <EmpresaAvatar nombre={nombre} className="size-10 text-base" claro />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[14px] font-bold leading-tight">{nombre}</span>
+          {verificada
+            ? <span className="mt-0.5 inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#a6f0c8]"><BadgeCheck className="size-3.5" aria-hidden="true" />Verificada</span>
+            : <span className="mt-0.5 block text-[11.5px] text-[#ffe08a]">Verificación en proceso</span>}
+        </span>
+      </button>
+      <button type="button" onClick={onIndice} className="pnl-foco mt-3 flex w-full items-center gap-3 rounded-xl bg-black/15 p-2.5 text-left hover:bg-black/25" title="Índice de atracción: qué tan atractiva se ve tu empresa para los candidatos">
+        <span className="pnl-anillo grid size-10 shrink-0 place-items-center rounded-full" style={{ ["--v" as string]: indice, ["--c" as string]: color }}>
+          <span className="grid size-[32px] place-items-center rounded-full bg-[#0a2a52] font-display text-[12px] font-extrabold tabular-nums">{indice}</span>
+        </span>
+        <span className="min-w-0 flex-1"><span className="block text-[12px] font-semibold text-white/85">Índice de atracción</span><span className="block text-[11.5px] font-semibold" style={{ color }}>{banda}</span></span>
+        <ChevronRight className="size-4 text-white/40" aria-hidden="true" />
+      </button>
+    </div>
   );
 }
 
