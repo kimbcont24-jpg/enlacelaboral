@@ -50,12 +50,29 @@ const REGLAS: { re: RegExp; motivo: string }[] = [
   { re: /\b(?:hombres?|mujeres?|damas?|caballeros?)\s+(?:preferiblemente|solamente|únicamente)\b/gi, motivo: "Excluye por sexo." },
 ];
 
+/**
+ * ¿La palabra es parte de un nombre propio? «Grupo Delgado», «Delgado Martínez», «Farmacia Delgado & Asociados»:
+ * es el apellido de la empresa o de una persona, no un rasgo del cuerpo (14 dic 2026).
+ * Cuenta si empieza en mayúscula y la palabra de al lado (antes o después) también es un nombre.
+ * «Delgada y de buena presencia» en una viñeta sí se sigue marcando.
+ */
+const PALABRA_PROPIA = /^(?:delgad[oa]s?|esbelt[oa]s?)$/i;
+function esNombrePropio(texto: string, inicio: number, frase: string): boolean {
+  if (!PALABRA_PROPIA.test(frase) || !/^\p{Lu}/u.test(frase)) return false;
+  const antes = texto.slice(Math.max(0, inicio - 60), inicio);
+  const despues = texto.slice(inicio + frase.length, inicio + frase.length + 60);
+  const nombreAntes = /\p{Lu}[\p{L}.'’-]*\s+(?:(?:de|del|la|los)\s+)?$/u.test(antes);
+  const nombreDespues = /^\s*(?:&|,|y\s+(?=\p{Lu})|(?:de|del)\s+(?=\p{Lu}))?\s*\p{Lu}/u.test(despues);
+  return nombreAntes || nombreDespues;
+}
+
 /** Busca en el aviso frases que excluyen a personas por motivos que no son del trabajo. */
 export function revisarDiscriminacion(texto: string): Hallazgo[] {
   const out: Hallazgo[] = [];
   const vistos = new Set<string>();
   for (const { re, motivo } of REGLAS) {
     for (const m of texto.matchAll(re)) {
+      if (esNombrePropio(texto, m.index ?? 0, m[0])) continue;
       const frase = m[0].trim();
       const k = frase.toLowerCase();
       if (vistos.has(k) || [...vistos].some((v) => v.includes(k) || k.includes(v))) continue;
