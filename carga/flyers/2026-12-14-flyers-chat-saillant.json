@@ -1,0 +1,17 @@
+[
+ {
+  "titulo": "Sereno",
+  "empresa": "Grupo Saillant",
+  "provincia": "Santo Domingo",
+  "area": "Servicios Generales y Limpieza",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Grupo Saillant busca serenos para trabajar en Las Cañadas de la Malanga, Santo Domingo. Envía tu currículum al correo indicado en el flyer.",
+  "requisitos": "Enviar currículum por correo",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamiento@gruposaillant.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/grupo-saillant-sereno.jpg",
+  "redes": "si"
+ }
+]
