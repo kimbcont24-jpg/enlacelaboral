@@ -191,21 +191,39 @@ function Pregunta({ datos, g, entregando, onResponder, onIr, onEntregar }: {
   const elegida = g.respuestas[p.id];
   const ultima = i === total - 1;
   const info = infoPrueba(datos.prueba);
+  const C = 2 * Math.PI * 27.5;
+  const animo = respondidas === total ? "¡Todas respondidas! Revisa y entrega cuando quieras."
+    : respondidas === 0 ? "Lee con calma. No hay preguntas con trampa."
+    : respondidas === Math.floor(total / 2) ? "Vas por la mitad. Buen ritmo."
+    : total - respondidas === 1 ? "Solo te falta una."
+    : total - respondidas <= 3 ? `Ya casi: te faltan ${total - respondidas}.`
+    : `${respondidas} respondidas. Sigue así.`;
 
   return (
     <div>
       <div className="flex items-center gap-3">
-        <Medalla prueba={datos.prueba} size={44} />
+        <span className="relative grid size-[60px] shrink-0 place-items-center">
+          <svg viewBox="0 0 60 60" className="absolute inset-0 -rotate-90" aria-hidden="true">
+            <circle cx="30" cy="30" r="27.5" fill="none" stroke="#e3dff5" strokeWidth="4" />
+            <circle cx="30" cy="30" r="27.5" fill="none" stroke={info?.color ?? PERFILA.violeta} strokeWidth="4" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - respondidas / total)} className="transition-[stroke-dashoffset] duration-500" />
+          </svg>
+          <Medalla prueba={datos.prueba} size={44} apagada={respondidas < total} />
+        </span>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold text-[#5B39F9]">{info?.nombre}</p>
-          <p className="text-sm font-semibold text-[#4b4680]">Pregunta {i + 1} de {total} · {respondidas} respondidas</p>
+          <p className="text-xs font-bold text-[#5B39F9]">{info?.nombre} · «{info?.sello}»</p>
+          <p className="text-sm font-semibold text-[#4b4680]">Pregunta {i + 1} de {total}</p>
+          <p key={animo} className="pru-animo text-xs font-bold text-[#06004b]">{animo}</p>
         </div>
       </div>
-      <div className="mt-3 h-2 overflow-hidden rounded-full bg-white" aria-hidden="true">
-        <div className="h-full rounded-full transition-all" style={{ width: `${(respondidas / total) * 100}%`, backgroundColor: info?.color ?? PERFILA.violeta }} />
-      </div>
+      <nav aria-label="Ir a una pregunta" className="mt-3 flex gap-1">
+        {datos.preguntas.map((x, n) => {
+          const hecha = g.respuestas[x.id] !== undefined;
+          return <button key={x.id} type="button" onClick={() => onIr(n)} aria-label={`Pregunta ${n + 1}${hecha ? ", respondida" : ""}`} aria-current={n === i ? "step" : undefined}
+            className={`h-2.5 flex-1 rounded-full transition-all ${n === i ? "scale-y-150" : ""}`} style={{ backgroundColor: hecha ? info?.color ?? PERFILA.violeta : n === i ? "#bdb5ea" : "#ffffff" }} />;
+        })}
+      </nav>
 
-      <section className="mt-6 rounded-[1.6rem] bg-white p-6 shadow-[0_20px_50px_-30px_rgb(6_0_75/0.4)] sm:p-7">
+      <section key={p.id} className="fx-paso mt-6 rounded-[1.6rem] bg-white p-6 shadow-[0_20px_50px_-30px_rgb(6_0_75/0.4)] sm:p-7">
         <h1 className="select-none text-[20px] font-extrabold leading-snug sm:text-[22px]">{p.enunciado}</h1>
         <div className="mt-5 grid gap-2.5" role="radiogroup" aria-label="Opciones">
           {p.opciones.map((op, n) => {
@@ -214,7 +232,7 @@ function Pregunta({ datos, g, entregando, onResponder, onIr, onEntregar }: {
               <button
                 key={n} type="button" role="radio" aria-checked={activa}
                 onClick={() => onResponder(p.id, n)}
-                className={`flex min-h-14 w-full select-none items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left text-[16px] font-semibold transition ${activa ? "border-[#5B39F9] bg-[#f4f2ff]" : "border-[#e3dff5] hover:border-[#bdb5ea]"}`}
+                className={`flex min-h-14 w-full select-none items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left text-[16px] font-semibold transition active:scale-[0.985] ${activa ? "pru-elegida border-[#5B39F9] bg-[#f4f2ff]" : "border-[#e3dff5] hover:border-[#bdb5ea]"}`}
               >
                 <span className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-extrabold ${activa ? "bg-[#5B39F9] text-white" : "bg-[#f4f2ff] text-[#4b4680]"}`}>{"ABCD"[n]}</span>
                 <span>{op}</span>
@@ -246,6 +264,15 @@ function Pregunta({ datos, g, entregando, onResponder, onIr, onEntregar }: {
           ))}
         </p>
       )}
+      {entregando && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-[#06004b]/90 p-6 text-center text-white backdrop-blur" role="status">
+          <div>
+            <div className="pru-latido mx-auto w-fit"><Medalla prueba={datos.prueba} size={120} /></div>
+            <p className="mt-5 text-2xl font-extrabold">Revisando tus respuestas…</p>
+            <p className="mt-1 text-white/70">Un momento, estamos preparando tu resultado.</p>
+          </div>
+        </div>
+      )}
       <p className="mt-8 text-center text-xs text-[#4b4680]">Tu avance se guarda solo. Si se te va el internet, vuelve a abrir este enlace y sigues donde ibas.</p>
     </div>
   );
@@ -260,14 +287,43 @@ function Resultado({ ref_, r, nombrePrueba, prueba }: { ref_: string; r: Entrega
     );
   }
   const motivos = r.alertas.map((a) => ALERTAS[a]).filter(Boolean);
+  const info = prueba ? infoPrueba(prueba) : null;
+  const paraOro = Math.max(0, Math.ceil(r.total * 0.85) - r.aciertos);
+  const paraPlata = Math.max(0, Math.ceil(r.total * 0.7) - r.aciertos);
+  const C = 2 * Math.PI * 52;
   return (
-    <div className="overflow-hidden rounded-[1.75rem] bg-[#06004b] p-7 text-center text-white">
-      {prueba && <Medalla prueba={prueba} nivel={r.nivel} size={110} apagada={!r.nivel} />}
-      <h1 className="mt-5 text-3xl font-extrabold leading-tight">{r.nivel ? "¡Lograste tu insignia!" : "Prueba entregada"}</h1>
-      <p className="mt-2 text-white/80">
-        Respondiste bien <b className="text-white">{r.aciertos} de {r.total}</b> en {nombrePrueba}.
-        {r.nivel ? <> Nivel <b className="text-[#f9c400]">{NIVEL_TXT[r.nivel]}</b>.</> : null}
-      </p>
+    <div className="relative overflow-hidden rounded-[1.75rem] bg-[#06004b] p-7 text-center text-white">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-24 mx-auto size-80 rounded-full opacity-60 blur-3xl" style={{ background: `radial-gradient(circle, ${info?.color ?? PERFILA.violeta}, transparent 70%)` }} />
+      {r.nivel && (
+        <div aria-hidden="true" className="pru-confeti pointer-events-none absolute inset-0">
+          {Array.from({ length: 28 }, (_, k) => <i key={k} style={{ left: `${(k * 37) % 100}%`, background: ["#f9c400", "#ff6f91", "#5cc28a", "#8ec1ff", "#ffffff"][k % 5], animationDelay: `${(k % 7) * 0.12}s`, animationDuration: `${2.2 + (k % 5) * 0.35}s`, rotate: `${k * 47}deg` }} />)}
+        </div>
+      )}
+      <div className="relative">
+        {prueba && (
+          <div className="relative mx-auto w-fit">
+            {r.nivel && <><span className="ins-onda absolute inset-0 rounded-full border-2 border-[#f9c400]" /><span className="ins-onda absolute inset-0 rounded-full border-2 border-white/60 [animation-delay:.95s]" /></>}
+            <div className={r.nivel ? "ins-sellar" : ""}><Medalla prueba={prueba} nivel={r.nivel} size={r.nivel ? 170 : 110} apagada={!r.nivel} /></div>
+          </div>
+        )}
+        <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.18em] text-white/60">{r.nivel ? "¡Lograste tu insignia!" : "Prueba entregada"}</p>
+        <h1 className="mt-1 text-3xl font-extrabold leading-tight">{r.nivel && info ? info.sello : "Esta vez no llegó la insignia"}</h1>
+        {r.nivel && info && <p className="mt-1 italic text-white/85">«{info.lema}»</p>}
+        <div className="mx-auto mt-5 flex w-fit items-center gap-4 rounded-2xl bg-white/[0.08] px-5 py-3 text-left">
+          <span className="relative grid size-[76px] shrink-0 place-items-center">
+            <svg viewBox="0 0 120 120" className="absolute inset-0 -rotate-90" aria-hidden="true">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="rgb(255 255 255 / .15)" strokeWidth="11" />
+              <circle cx="60" cy="60" r="52" fill="none" stroke={r.nivel === "destacado" ? "#f9c400" : r.nivel ? "#dfe3ec" : "#8ec1ff"} strokeWidth="11" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - r.aciertos / Math.max(1, r.total))} className="fx-ring" style={{ "--fx-c": C } as React.CSSProperties} />
+            </svg>
+            <b className="relative text-[15px] tabular-nums">{r.aciertos}/{r.total}</b>
+          </span>
+          <span className="text-sm leading-snug text-white/85">
+            <b className="block text-base text-white">{r.nivel ? `${r.nivel === "destacado" ? "Oro" : "Plata"} · Nivel ${NIVEL_TXT[r.nivel]}` : `${r.aciertos} de ${r.total} correctas`}</b>
+            {r.nivel === "destacado" ? "Lo dominas. El nivel más alto."
+              : r.nivel === "solido" ? `Te ${paraOro === 1 ? "faltó 1 respuesta" : `faltaron ${paraOro} respuestas`} para el oro.`
+              : motivos.length ? "Mira abajo qué pasó." : `Te ${paraPlata === 1 ? "faltó 1 respuesta" : `faltaron ${paraPlata} respuestas`} para la insignia.`}
+          </span>
+        </div>
       {!r.nivel && (
         <p className="mt-3 rounded-2xl bg-white/10 p-3 text-sm text-white/85">
           {motivos.length
@@ -282,10 +338,11 @@ function Resultado({ ref_, r, nombrePrueba, prueba }: { ref_: string; r: Entrega
         </ul>
       )}
       {prueba && <SiguienteEscalon prueba={prueba} nivel={r.nivel} />}
-      {r.nivel && prueba && infoPrueba(prueba) && <p className="mt-2 text-lg font-extrabold">«{infoPrueba(prueba)!.sello}»</p>}
       <Link to="/insignias" search={{ insignia: ref_ }} className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#f9c400] font-extrabold text-[#06004b]">
-        {r.nivel ? "Guardar en mi CV" : "Volver a insignias"} <ArrowRight className="size-5" />
+        {r.nivel ? "Guardar en mi CV y compartirla" : "Volver a insignias"} <ArrowRight className="size-5" />
       </Link>
+      {r.nivel === "solido" && <p className="mt-3 text-xs text-white/60">Puedes repetirla para subir a oro (hasta 2 veces cada 15 días).</p>}
+      </div>
     </div>
   );
 }

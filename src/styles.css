@@ -1389,3 +1389,13 @@ html.a11y-quieto .mm-panel { transition: none; } html.a11y-quieto .mm-item { ani
 .ins-op-mal { border-color: #e0365f !important; background: #fff1f4 !important; animation: ins-temblor .45s ease-in-out; }
 .ins-op-respuesta { animation: fx-up .5s cubic-bezier(.2,.7,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { .ins-op-entra, .ins-relampago-cuerpo, .ins-op-bien, .ins-op-mal, .ins-op-respuesta { animation: none !important; } }
+
+/* Pantalla de la prueba de insignias */
+@keyframes pru-elegida { 0% { transform: scale(.985); } 60% { transform: scale(1.012); } 100% { transform: none; } }
+@keyframes pru-latido { 0%, 100% { transform: scale(1); filter: brightness(1); } 50% { transform: scale(1.08); filter: brightness(1.25); } }
+@keyframes pru-confeti { 0% { transform: translateY(-12%) rotate(0); opacity: 1; } 100% { transform: translateY(620px) rotate(540deg); opacity: 0; } }
+.pru-elegida { animation: pru-elegida .3s ease-out; box-shadow: 0 10px 24px -16px rgb(91 57 249 / .8); }
+.pru-animo { animation: fx-up .45s cubic-bezier(.2,.7,.2,1) both; }
+.pru-latido { animation: pru-latido 1.1s ease-in-out infinite; }
+.pru-confeti > i { position: absolute; top: 0; width: 9px; height: 15px; border-radius: 2px; opacity: 0; animation: pru-confeti 2.6s cubic-bezier(.3,.5,.6,1) both; }
+@media (prefers-reduced-motion: reduce) { .pru-elegida, .pru-animo, .pru-latido { animation: none !important; } .pru-confeti { display: none; } }
