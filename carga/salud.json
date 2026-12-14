@@ -1,16 +1,16 @@
 {
-  "fecha": "2026-12-14T01:17:55.035Z",
-  "publicadas": 3852,
-  "nuevas_24h": 59,
-  "nuevas_72h": 217,
+  "fecha": "2026-12-14T08:57:07.448Z",
+  "publicadas": 3849,
+  "nuevas_24h": 58,
+  "nuevas_72h": 202,
   "problemas": [],
   "ok": [
     "https://enlacelaboralrd.com/ → 200",
     "https://enlacelaboralrd.com/vacantes → 200",
     "https://enlacelaboralrd.com/sitemap.xml → 200",
     "https://enlacelaboralrd.com/empleos/sector-publico → 200",
-    "3852 vacantes publicadas",
-    "59 vacantes nuevas en 24 h",
-    "Robot corrió hace 12 h"
+    "3849 vacantes publicadas",
+    "58 vacantes nuevas en 24 h",
+    "Robot corrió hace 0 h"
   ]
 }
