@@ -24,7 +24,8 @@ export function InterruptorConfidencial({ activo, onCambio }: { activo: boolean;
  */
 export function FormFichaConfidencial({ f, set, conContacto = true, caja = cajaBase }: { f: Ficha; set: (cambios: Partial<Ficha>) => void; conContacto?: boolean; caja?: string }) {
   const txt = (k: keyof Ficha) => (e: { target: { value: string } }) => set({ [k]: e.target.value } as Partial<Ficha>);
-  const correoMal = f.correo_corporativo.trim().length > 5 && (!esCorreo(f.correo_corporativo) || correoGratis(f.correo_corporativo));
+  const correoMal = f.correo_corporativo.trim().length > 5 && !esCorreo(f.correo_corporativo);
+  const personal = !correoMal && correoGratis(f.correo_corporativo);
   return (
     <div className="space-y-4 rounded-2xl border border-[#0a2f5c]/25 bg-[#0a2f5c]/[0.03] p-4 sm:p-5">
       <div>
@@ -56,10 +57,16 @@ export function FormFichaConfidencial({ f, set, conContacto = true, caja = cajaB
         <label className="block"><span className={rot}>Teléfono</span><input maxLength={40} inputMode="tel" value={f.telefono} onChange={txt("telefono")} autoComplete="tel" placeholder="809-000-0000" className={caja} /></label>
       </div>
       <label className="block">
-        <span className={rot}>Correo corporativo de la persona responsable</span>
+        <span className={rot}>Correo de la persona responsable</span>
         <input type="email" maxLength={200} value={f.correo_corporativo} onChange={txt("correo_corporativo")} placeholder="nombre@empresa.com.do" className={`${caja}${correoMal ? " !border-destructive" : ""}`} />
-        <span className={`mt-1 block text-xs ${correoMal ? "font-semibold text-destructive" : "text-muted-foreground"}`}>{correoMal ? "Usa el correo de la empresa o de la consultora (no Gmail, Hotmail ni Outlook)." : "Con este correo confirmamos que la vacante es real. No se publica."}</span>
+        <span className={`mt-1 block text-xs ${correoMal ? "font-semibold text-destructive" : "text-muted-foreground"}`}>{correoMal ? "Revisa el correo: parece incompleto." : "Mejor si es el correo de la empresa (nombre@empresa.com). No se publica."}</span>
       </label>
+      {personal && (
+        <div className="-mt-1 space-y-3 rounded-xl bg-[#fff8e6] p-3 text-sm text-[#6b4500]">
+          <p><span className="font-bold">Con Gmail, Hotmail u Outlook sí puedes publicarla confidencial, con un paso más:</span> antes de que salga, te llamamos o te escribimos por WhatsApp al teléfono que dejaste para confirmar que la empresa es real. Así protegemos a los candidatos.</p>
+          <label className="block text-foreground"><span className={rot}>Instagram o página del negocio <span className="font-normal text-muted-foreground">(opcional, nos ayuda a verificar más rápido)</span></span><input maxLength={200} value={f.redes ?? ""} onChange={txt("redes")} placeholder="@tunegocio o www.tunegocio.com" className={caja} /></label>
+        </div>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block"><span className={rot}>Sector</span><select value={f.sector} onChange={txt("sector")} className={caja}><option value="">Elige uno</option>{SECTORES.map((s) => <option key={s}>{s}</option>)}</select></label>
         <label className="block"><span className={rot}>Tamaño de la empresa</span><select value={f.tamano} onChange={txt("tamano")} className={caja}><option value="">Elige uno</option>{TAMANOS.map((s) => <option key={s}>{s}</option>)}</select></label>
@@ -78,7 +85,7 @@ export function FormFichaConfidencial({ f, set, conContacto = true, caja = cajaB
         <input type="checkbox" checked={f.autorizacion} onChange={(e) => set({ autorizacion: e.target.checked })} className="mt-1 size-4 accent-[#0a2f5c]" />
         <span>Confirmo que la vacante es real y que tengo autorización de la empresa para publicarla.</span>
       </label>
-      <p className="flex items-start gap-2 text-xs text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" /> Cuando confirmamos los datos, tu vacante lleva el sello «Identidad verificada por Enlace». Así los candidatos confían en aplicar aunque no vean el nombre.</p>
+      <p className="flex items-start gap-2 text-xs text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" /> Toda vacante confidencial sale con el sello «Empresa real verificada por Enlace». Así los candidatos confían en aplicar aunque no vean el nombre.</p>
     </div>
   );
 }

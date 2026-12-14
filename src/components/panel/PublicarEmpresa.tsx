@@ -16,7 +16,7 @@ import { nuevaId, SUGERIDAS, type Pregunta } from "@/lib/preguntas";
 import { COMPROMISOS, etiquetaCompromiso, revisarDiscriminacion, type Compromiso } from "@/lib/inclusion";
 import { DesdeFlyer, type Leido } from "@/components/panel/DesdeFlyer";
 import { FormFichaConfidencial, InterruptorConfidencial } from "@/components/site/FichaConfidencial";
-import { faltaEnFicha, fichaVacia, guardarFicha, leerFicha, nombreEnTexto, type Ficha } from "@/lib/confidencial";
+import { faltaEnFicha, porVerificar, fichaVacia, guardarFicha, leerFicha, nombreEnTexto, type Ficha } from "@/lib/confidencial";
 
 const FUENTE = "Publicada por la empresa";
 const en = (xs: readonly string[], v: string) => xs.includes(v);
@@ -131,7 +131,7 @@ export function PublicarEmpresa({ empresa, uid, base, duplicar = false, onListo 
     const fila = { ...basica, etiquetas: [...basica.etiquetas, ...compromisos.map(etiquetaCompromiso)], preguntas: limpias };
     const q = editar
       ? supabase.from("vacantes").update(fila).eq("id", editar.id).select("estado").single()
-      : supabase.from("vacantes").insert({ ...fila, empresa_id: empresa.id, owner_id: uid, estado: "publicada" }).select("id,estado").single();
+      : supabase.from("vacantes").insert({ ...fila, empresa_id: empresa.id, owner_id: uid, estado: conf && porVerificar(ficha) ? "revision" : "publicada" }).select("id,estado").single();
     const { data, error } = await q;
     if (error) { setGuardando(false); return void toast.error(error.message.includes("confidencial") ? error.message : "No se pudo guardar. Revisa tu internet e intenta otra vez."); }
     if (conf) {
@@ -145,8 +145,9 @@ export function PublicarEmpresa({ empresa, uid, base, duplicar = false, onListo 
       }
     }
     setGuardando(false);
-    const estado = (data as { estado: string } | null)?.estado;
+    const estado = conf && porVerificar(ficha) && !editar?.confidencial?.verificada ? "verificar" : (data as { estado: string } | null)?.estado;
     if (estado === "rechazada") toast.error("No se publicó: el aviso no cumple las reglas de Enlace Laboral (por ejemplo, agencias o consultoras de reclutamiento). Escríbenos a info@enlacelaboralrd.com si crees que es un error.");
+    else if (estado === "verificar") toast.success("Recibida. Como el correo es personal, te llamaremos o escribiremos por WhatsApp para confirmar la empresa. Sale publicada cuando la verifiquemos.", { duration: 9000 });
     else toast.success(estado === "revision" ? "Recibida. La revisamos y sale publicada cuando la aprobemos. Te avisamos aquí." : editar ? "Cambios guardados." : "¡Publicada! Ya la ven los candidatos.");
     onListo();
   };

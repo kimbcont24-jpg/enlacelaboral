@@ -3,7 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 /**
  * Vacantes confidenciales (13 dic 2026).
  * Regla: «confidencial no es anónima». El candidato no ve la empresa; Enlace sí sabe quién publica.
- * - Correo corporativo obligatorio (no Gmail/Hotmail…). RNC opcional.
+ * - Correo corporativo; si es Gmail/Hotmail… (14 dic 2026) se acepta, pero la vacante queda «por verificar»:
+ *   no sale hasta que Enlace confirme por llamada o WhatsApp. RNC e Instagram del negocio opcionales.
  * - Consultoras y reclutadores sí pueden, pero pasan por revisión.
  * - La ficha va a `fichas_confidenciales` (solo admin y la empresa dueña). En la vacante solo quedan
  *   etiquetas sin datos que identifiquen: m:confidencial:si, m:conf_sector, m:conf_tamano, m:conf_verificada.
@@ -17,6 +18,8 @@ export type Ficha = {
   /** Si publica una consultora o un reclutador: su nombre. */
   consultora: string;
   rnc: string;
+  /** Instagram o página del negocio (opcional, ayuda a verificar). */
+  redes?: string;
   responsable: string;
   correo_corporativo: string;
   telefono: string;
@@ -29,7 +32,7 @@ export type Ficha = {
 };
 
 export const fichaVacia: Ficha = {
-  quien: "empresa", empresa_real: "", consultora: "", rnc: "", responsable: "", correo_corporativo: "", telefono: "",
+  quien: "empresa", empresa_real: "", consultora: "", rnc: "", redes: "", responsable: "", correo_corporativo: "", telefono: "",
   motivo: "", sector: "", tamano: "", contacto_publico: "", autorizacion: false,
 };
 
@@ -53,6 +56,8 @@ export const SECTORES = [
 const GRATIS = /@(gmail|googlemail|hotmail|outlook|live|yahoo|ymail|icloud|me|aol|protonmail|proton|msn|gmx|zoho|mail|yandex|claro)\./i;
 export const esCorreo = (c: string) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(c.trim());
 export const correoGratis = (c: string) => GRATIS.test(c.trim());
+/** Con correo personal la confidencial no sale sola: queda por verificar (llamada o WhatsApp). */
+export const porVerificar = (f: Pick<Ficha, "correo_corporativo">) => correoGratis(f.correo_corporativo);
 
 /** Qué falta para poder enviar la ficha. Vacío = lista. */
 export function faltaEnFicha(f: Ficha, o: { sinContacto?: boolean } = {}): string[] {
@@ -60,8 +65,7 @@ export function faltaEnFicha(f: Ficha, o: { sinContacto?: boolean } = {}): strin
   if (f.quien === "consultora" && f.consultora.trim().length < 2) out.push("el nombre de tu consultora");
   if (f.empresa_real.trim().length < 2) out.push(f.quien === "consultora" ? "el nombre de la empresa cliente" : "el nombre real de la empresa");
   if (f.responsable.trim().length < 3) out.push("el nombre de la persona responsable");
-  if (!esCorreo(f.correo_corporativo)) out.push("un correo corporativo válido");
-  else if (correoGratis(f.correo_corporativo)) out.push("un correo corporativo (no Gmail, Hotmail ni Outlook)");
+  if (!esCorreo(f.correo_corporativo)) out.push("un correo válido");
   if (f.telefono.replace(/\D/g, "").length < 10) out.push("un teléfono de contacto");
   if (!f.motivo) out.push("el motivo de la confidencialidad");
   if (!f.sector) out.push("el sector");
@@ -107,7 +111,8 @@ export async function leerFicha(vacanteId: string): Promise<Ficha | null> {
 export function resumenFicha(f: Partial<Ficha>): string[] {
   return [
     f.quien === "consultora" ? `Publica: consultora/reclutador · ${f.consultora ?? ""}` : "Publica: la empresa directamente",
-    `Empresa real: ${f.empresa_real ?? ""}${f.rnc ? ` · RNC ${f.rnc}` : " · sin RNC"}`,
+    ...(f.correo_corporativo && correoGratis(f.correo_corporativo) ? ["⚠ POR VERIFICAR: correo personal. Llamar o escribir por WhatsApp antes de publicar."] : []),
+    `Empresa real: ${f.empresa_real ?? ""}${f.rnc ? ` · RNC ${f.rnc}` : " · sin RNC"}${f.redes ? ` · ${f.redes}` : ""}`,
     `Responsable: ${f.responsable ?? ""} · ${f.correo_corporativo ?? ""} · ${f.telefono ?? ""}`,
     `Motivo: ${f.motivo ?? ""}`,
     `Se muestra: ${[f.sector, f.tamano].filter(Boolean).join(" · ")} · reciben CV en ${f.contacto_publico ?? ""}`,

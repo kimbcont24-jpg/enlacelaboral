@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { COMPROMISOS } from "@/lib/inclusion";
-import { guardarFicha, leerFicha, nombreEnTexto, resumenFicha, type Ficha } from "@/lib/confidencial";
+import { guardarFicha, leerFicha, nombreEnTexto, porVerificar, resumenFicha, type Ficha } from "@/lib/confidencial";
 import { RefreshCw, ExternalLink, Eye, ImageIcon, ImageUp, Inbox, Instagram, Share2, Star, Loader2, Pause, Pencil, Play, Save, Send, Trash2, Wand2, X, Settings, ToggleRight, Type, Palette, UserCog, History, Download, LayoutDashboard, Briefcase, SquarePen, ListChecks, FileSpreadsheet, ShieldAlert, Users, FileText, MessageSquareQuote, Building2, BadgeCheck, Sparkles, Mail, Megaphone, Rocket, Clapperboard, Newspaper, PartyPopper, Radar, Vote } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
@@ -479,7 +479,7 @@ function FichaVacante({ id, info }: { id: string; info: { sector: string; tamano
       {f === undefined ? <button type="button" onClick={() => void leerFicha(id).then(setF)} className="mt-1 font-semibold text-primary underline">Ver ficha privada</button>
         : f ? <ul className="mt-1 list-disc space-y-0.5 pl-5">{resumenFicha(f).map((l) => <li key={l}>{l}</li>)}</ul>
         : <p className="mt-1 font-semibold text-destructive">No tiene ficha guardada. No la apruebes sin saber quién publica.</p>}
-      {!info.verificada && <p className="mt-1 text-muted-foreground">Al aprobarla (si tiene ficha) sale con el sello. Verifica antes el correo corporativo o llama.</p>}
+      {!info.verificada && <p className="mt-1 text-muted-foreground">{f && porVerificar(f) ? "Correo personal: llama o escribe por WhatsApp al teléfono de la ficha y confirma que la empresa existe ANTES de aprobarla." : "Al aprobarla (si tiene ficha) sale con el sello. Verifica antes el correo corporativo o llama."}</p>}
     </div>
   );
 }
@@ -496,6 +496,11 @@ function fichaDe(r: Pick<BorradorRow, "datos">): Ficha | null {
  */
 function confirmarConfidencial(f: Ficha): boolean | null {
   if (!confirm(`Vacante CONFIDENCIAL. Antes de publicarla, revisa la ficha:\n\n• ${resumenFicha(f).join("\n• ")}\n\n¿La publicamos?`)) return null;
+  if (porVerificar(f)) {
+    // Correo personal: solo sale si ya se confirmó por llamada o WhatsApp (la página dice «empresa real verificada»).
+    if (!confirm(`Correo PERSONAL (${f.correo_corporativo}). ¿Ya llamaste o escribiste por WhatsApp a ${f.responsable} (${f.telefono}) y confirmaste que la empresa «${f.empresa_real}» es real?\n\nAceptar = sí, publicarla.\nCancelar = todavía no (se queda en borradores).`)) return null;
+    return true;
+  }
   return confirm(`¿Ya confirmaste que ${f.correo_corporativo} es real (le escribiste o llamaste a ${f.telefono})?\n\nAceptar = sale con el sello «Identidad verificada por Enlace».\nCancelar = se publica sin el sello (puedes ponérselo después).`);
 }
 
