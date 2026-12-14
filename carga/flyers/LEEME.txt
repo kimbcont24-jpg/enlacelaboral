@@ -1,1 +1,3 @@
 Aquí la tarea horaria deja los flyers de Kim ya revisados (AAAA-MM-DD-flyers-HHMM.json). El robot (scripts/recolectar.mjs) los agrega a carga/auto-latest.json y la base los importa sola cada 2 horas.
+
+REGLA 14 dic (Kim): cero discriminación. Si el flyer pide edad, sexo/género, buena presencia, foto u otro criterio que discrimina: la vacante se sube SIN eso, con título neutro (Cajero/a) y SIN imagen del flyer (no guardar la foto en public/flyers ni poner el campo imagen).

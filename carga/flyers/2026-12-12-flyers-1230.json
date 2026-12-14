@@ -1,4 +1,32 @@
 [
-{"titulo":"Chofer","empresa":"L&M Mañón","provincia":"Santo Domingo","area":"Logística","modalidad":"Presencial","tipo":"Tiempo completo","experiencia":"Sin experiencia","descripcion":"L&M Mañón busca chofer para su operación de distribución. Salario base a discutir y beneficios de ley.","requisitos":"Residir en Manoguayabo o zonas aledañas | Licencia de conducir categoría 3 al día","fuente":"Flyer de la empresa","aplicar":"rrhh@lmmanon.com.do","imagen":"https://enlace-rd.vercel.app/flyers/lm-manon-chofer.jpg","redes":"si"},
-{"titulo":"Cajera de Cafetería","empresa":"L&M Mañón","provincia":"Distrito Nacional","area":"Ventas","modalidad":"Presencial","tipo":"Tiempo completo","experiencia":"Sin experiencia","descripcion":"L&M Mañón busca cajera para su cafetería. Horario de lunes a sábado de 2:30 PM a 10:00 PM. Salario publicado en el flyer: RD$23,000 base más beneficios de ley.","requisitos":"Residir cerca de UTESA o la Av. Máximo Gómez | Conocimiento de caja","fuente":"Flyer de la empresa","aplicar":"rrhh@lmmanon.com.do","imagen":"https://enlace-rd.vercel.app/flyers/lm-manon-cajera-cafeteria.jpg","redes":"si"}
+ {
+  "titulo": "Chofer",
+  "empresa": "L&M Mañón",
+  "provincia": "Santo Domingo",
+  "area": "Logística",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "L&M Mañón busca chofer para su operación de distribución. Salario base a discutir y beneficios de ley.",
+  "requisitos": "Residir en Manoguayabo o zonas aledañas | Licencia de conducir categoría 3 al día",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "rrhh@lmmanon.com.do",
+  "imagen": "https://enlace-rd.vercel.app/flyers/lm-manon-chofer.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Cajero/a de Cafetería",
+  "empresa": "L&M Mañón",
+  "provincia": "Distrito Nacional",
+  "area": "Ventas",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "L&M Mañón busca cajera para su cafetería. Horario de lunes a sábado de 2:30 PM a 10:00 PM. Salario publicado en el flyer: RD$23,000 base más beneficios de ley.",
+  "requisitos": "Residir cerca de UTESA o la Av. Máximo Gómez | Conocimiento de caja",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "rrhh@lmmanon.com.do",
+  "imagen": "https://enlace-rd.vercel.app/flyers/lm-manon-cajera-cafeteria.jpg",
+  "redes": "si"
+ }
 ]
