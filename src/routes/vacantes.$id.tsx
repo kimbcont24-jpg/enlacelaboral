@@ -236,11 +236,14 @@ function Detalle() {
                   {sinEmpresa ? empresa : <Link to="/empresa/$id" params={{ id: slug(job.empresa) }} className="underline-offset-4 hover:underline">{empresa}</Link>}
                 </p>
                 {!sinEmpresa && <CalificacionCorta slug={slug(job.empresa)} />}
-                {job.confidencial && (
-                  <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/80">
-                    {[job.confidencial.sector, job.confidencial.tamano].filter(Boolean).join(" · ")}
-                    {job.confidencial.verificada && <span className="inline-flex items-center gap-1 rounded-full bg-[#7ee2a8]/15 px-2 py-0.5 text-xs font-bold text-[#7ee2a8]" title="Enlace Laboral sabe qué empresa publica y confirmó sus datos. No es una recomendación de la empresa."><BadgeCheck className="size-3.5" aria-hidden="true" /> Identidad verificada por Enlace</span>}
-                  </p>
+                {sinEmpresa && (
+                  <div className="mt-1 text-sm text-white/80">
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      {job.confidencial && [job.confidencial.sector, job.confidencial.tamano].filter(Boolean).join(" · ")}
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#7ee2a8]/15 px-2 py-0.5 text-xs font-bold text-[#7ee2a8]" title="Enlace Laboral sabe qué empresa publica y validó que es real antes de publicar. No es una recomendación de la empresa."><BadgeCheck className="size-3.5" aria-hidden="true" /> Empresa real verificada por Enlace</span>
+                    </p>
+                    <p className="mt-1 text-xs text-white/70">Antes de publicar, validamos que es una empresa real. Solo reservamos su nombre por privacidad.</p>
+                  </div>
                 )}
                 <p className="mt-0.5 text-sm text-white/70">{p.gestor && p.gestor !== job.empresa ? `Gestionada por ${p.gestor} · ` : ""}Publicada {job.publicado}</p>
               </div>
@@ -383,8 +386,8 @@ function Detalle() {
               <h2 id="seguro" className="flex items-center gap-2 text-lg font-extrabold"><ShieldCheck className="size-5 text-primary" aria-hidden="true" /> Antes de aplicar</h2>
               <ul className="mt-3 space-y-2 text-sm leading-snug text-foreground/85">
                 <li>Una empresa seria no te cobra para contratarte. Si te piden dinero, no sigas y repórtalo.</li>
-                {job.confidencial ? (
-                  <li>Esta vacante es confidencial: la empresa prefiere no mostrar su nombre todavía (por ejemplo, porque reemplaza a alguien). {job.confidencial.verificada ? "Enlace Laboral sabe quién es y confirmó sus datos; el sello no es una recomendación de la empresa." : "Enlace Laboral tiene sus datos, pero todavía no los ha confirmado."} Pregunta el nombre cuando te contacten.</li>
+                {sinEmpresa ? (
+                  <li>Esta vacante es confidencial: la empresa prefiere no mostrar su nombre todavía (por ejemplo, porque reemplaza a alguien). Antes de publicarla, Enlace Laboral validó que es una empresa real y verificada; esto no es una recomendación de la empresa. Pregunta el nombre cuando te contacten.</li>
                 ) : <li>Confirma el nombre de la empresa y a quién le mandas tus datos.</li>}
                 <li>Enlace Laboral republica esta vacante. Los detalles finales los confirma la empresa.</li>
               </ul>
