@@ -8,6 +8,8 @@ import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { MarcaEnlace, Medalla } from "@/components/insignias/Sello";
 import { RutaTalento, SiguienteEscalon } from "@/components/insignias/Ruta";
+import { BotonImagenInsignia } from "@/components/insignias/Compartir";
+import { PruebaRelampago } from "@/components/insignias/Muestra";
 import { leerCV } from "@/lib/cv";
 import {
   NIVEL_SENTIDO, NIVEL_TXT, PERFILA, PRUEBAS, agregarPendiente, estaVigente, linkedinUrl, serieInsignia, vigenteHasta, guardarInsignia, infoPrueba, leerPendientes, ordenarPorPuesto,
@@ -248,6 +250,7 @@ function PaginaInsignias() {
                         <span className="mt-0.5 flex flex-wrap gap-x-3">
                           <a href={verificarUrl(g.ref)} className="inline-flex items-center gap-1 text-xs font-bold text-[#5B39F9] hover:underline"><BadgeCheck className="size-3.5" /> Verificación</a>
                           {estaVigente(g.fecha) && <a href={linkedinUrl(g)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-[#0a66c2] hover:underline"><Linkedin className="size-3.5" /> LinkedIn</a>}
+                          {estaVigente(g.fecha) && <BotonImagenInsignia i={g} />}
                         </span>
                       </div>
                     </div>
@@ -285,6 +288,9 @@ function PaginaInsignias() {
               ))}
             </ul>
           </section>
+
+          {/* PRUÉBATE — una pregunta de muestra: la opción buena brilla, la mala tiembla y llega la explicación */}
+          <PruebaRelampago onEmpezar={(p) => { if (activas === false) document.getElementById("pruebas")?.scrollIntoView({ behavior: "smooth" }); else setElegida(p); }} />
 
           {/* 4 · CATÁLOGO — las tarjetas se voltean, se inclinan con el cursor y cada medalla cae como un sello */}
           <section id="pruebas" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-14 sm:px-6">
@@ -540,6 +546,7 @@ function Resultado({ r, onCerrar, onOtra }: { r: NonNullable<Resultado>; onCerra
                   <a href={linkedinUrl(r.insignia)} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#0a66c2] text-sm font-bold hover:bg-[#0b5cad]"><Linkedin className="size-5" /> A LinkedIn</a>
                   <a href={compartir} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-white/60 text-sm font-bold hover:bg-white/10"><MessageCircle className="size-5" /> WhatsApp</a>
                 </div>
+                <BotonImagenInsignia i={r.insignia} oscuro />
                 <button type="button" onClick={onOtra} className="h-11 text-sm font-bold text-white/80 hover:text-white">Ganar otra insignia</button>
               </div>
             </>

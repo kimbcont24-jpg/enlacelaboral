@@ -1379,3 +1379,13 @@ html.a11y-quieto .mm-panel { transition: none; } html.a11y-quieto .mm-item { ani
 .ins-estacion-arte { transform: rotate(calc((1 - var(--on, 1)) * -25deg)) scale(calc(.7 + var(--on, 1) * .3)); }
 .ins-estacion-icono { display: grid; place-items: center; width: 92px; height: 92px; border-radius: 28px; color: #fff; box-shadow: 0 18px 36px -18px rgb(6 0 75 / .6); }
 @media (prefers-reduced-motion: reduce) { .ins-estacion, .ins-estacion-arte { transform: none !important; opacity: 1 !important; } .ins-camino { stroke-dashoffset: 0; } }
+
+/* Pruébate en 20 segundos */
+@keyframes ins-temblor { 0%, 100% { transform: none; } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+@keyframes ins-brota { 0% { transform: scale(.96); box-shadow: 0 0 0 0 rgb(31 157 92 / .45); } 60% { transform: scale(1.02); box-shadow: 0 0 0 12px rgb(31 157 92 / 0); } 100% { transform: none; box-shadow: 0 0 0 0 rgb(31 157 92 / 0); } }
+.ins-op-entra { animation: fx-up .6s cubic-bezier(.2,.7,.2,1) both; }
+.ins-relampago-cuerpo { animation: fx-up .55s cubic-bezier(.2,.7,.2,1) both; }
+.ins-op-bien { border-color: #1f9d5c !important; background: #e9f8ef !important; opacity: 1 !important; animation: ins-brota .7s ease-out; }
+.ins-op-mal { border-color: #e0365f !important; background: #fff1f4 !important; animation: ins-temblor .45s ease-in-out; }
+.ins-op-respuesta { animation: fx-up .5s cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .ins-op-entra, .ins-relampago-cuerpo, .ins-op-bien, .ins-op-mal, .ins-op-respuesta { animation: none !important; } }
