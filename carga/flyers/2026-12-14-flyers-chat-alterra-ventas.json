@@ -1,0 +1,32 @@
+[
+ {
+  "empresa": "Alterra Grupo",
+  "provincia": "Santo Domingo",
+  "area": "Ventas",
+  "modalidad": "Campo",
+  "tipo": "Tiempo completo",
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "titulo": "Asesor de Ventas Motorizado",
+  "experiencia": "1-3 años",
+  "descripcion": "Alterra Grupo busca un asesor de ventas motorizado para trabajar en ruta en Santo Domingo. Ofrece excelente ambiente laboral, beneficios de ley y oportunidad de crecimiento.",
+  "requisitos": "Experiencia en ventas (mínimo 1 año) | Licencia de conducir categoría 2 (indispensable) | Conocimiento del mercado y habilidades de negociación | Disponibilidad para trabajar en ruta | Buen servicio al cliente y actitud proactiva",
+  "aplicar": "gestionhumana2@gmail.com · WhatsApp 829-748-2124",
+  "imagen": "https://enlace-rd.vercel.app/flyers/alterra-grupo-asesor-ventas-motorizado.jpg"
+ },
+ {
+  "empresa": "Alterra Grupo",
+  "provincia": "Santo Domingo",
+  "area": "Ventas",
+  "modalidad": "Campo",
+  "tipo": "Tiempo completo",
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "titulo": "Asesor de Ventas Pulverizado",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Alterra Grupo busca un asesor de ventas pulverizado para impulsar marcas líderes del sector ferretero en Santo Domingo y zonas de trabajo.",
+  "requisitos": "Bachiller o estudios técnicos (deseable) | Experiencia en ventas, preferiblemente en el sector ferretero | Conocimiento de productos y categorías del sector ferretero | Excelentes habilidades de comunicación y orientación al cliente | Orientación a resultados y trabajo en equipo | Disponibilidad para desplazarse a Santo Domingo y zonas de trabajo | Licencia de conducir categoría 2 vigente | Manejo de Office (Excel, Word, PowerPoint)",
+  "aplicar": "gestionhumana2@grupoalterra.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/alterra-grupo-asesor-ventas-pulverizado.jpg"
+ }
+]
