@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { BarChart3 } from "lucide-react";
 
-import { nombreEmpresa } from "@/lib/presentar";
+import { nombreEmpresa, empresaOculta } from "@/lib/presentar";
 import type { Vacante } from "@/lib/vacantes";
 
 const pesos = (n: number) => `RD$${(Math.round(n / 500) * 500 || Math.round(n)).toLocaleString("es-DO")}`;
@@ -28,7 +28,7 @@ export function resumenDatos(lista: Vacante[]) {
     mediana: sueldos.length >= 3 ? percentil(sueldos, 0.5) : 0,
     p25: sueldos.length >= 5 ? percentil(sueldos, 0.25) : 0,
     p75: sueldos.length >= 5 ? percentil(sueldos, 0.75) : 0,
-    empresas: cuenta((j) => (j.empresa === "Empresa no indicada" ? "" : nombreEmpresa(j.empresa))).slice(0, 5),
+    empresas: cuenta((j) => (empresaOculta(j.empresa) ? "" : nombreEmpresa(j.empresa))).slice(0, 5),
     provincias: cuenta((j) => j.provincia).slice(0, 5),
     pctSinExperiencia: lista.length ? Math.round((lista.filter((j) => j.experiencia === "Sin experiencia").length / lista.length) * 100) : 0,
   };

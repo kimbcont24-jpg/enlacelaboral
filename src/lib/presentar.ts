@@ -227,10 +227,14 @@ export function presentar(job: Pick<Vacante, "descripcion" | "requisitos" | "sal
 
 /** Nombre de la empresa para mostrar (las confidenciales se dicen claro). */
 export function nombreEmpresa(empresa: string): string {
-  if (!empresa || empresa === "Empresa no indicada" || /^(…|\.\.\.)|confidencial/i.test(empresa)) return "Empresa confidencial";
+  if (!empresa || empresa === "Empresa no indicada" || /^(…|\.\.\.)|confidencial/i.test(empresa)) {
+    // Si la publicó una consultora, se dice cuál: «Empresa confidencial · vía Macros Consulting».
+    const via = empresa?.match(/\(\s*v[ií]a\s+([^)]+?)\s*\)/i);
+    return via ? `Empresa confidencial · vía ${via[1]}` : "Empresa confidencial";
+  }
   return empresa;
 }
-export const empresaOculta = (empresa: string) => nombreEmpresa(empresa) === "Empresa confidencial";
+export const empresaOculta = (empresa: string) => nombreEmpresa(empresa).startsWith("Empresa confidencial");
 
 /** Primera idea de la vacante, para tarjetas y la portada de la página. */
 export function lema(job: Pick<Vacante, "descripcion" | "requisitos" | "salarioMin">, max = 180): string {

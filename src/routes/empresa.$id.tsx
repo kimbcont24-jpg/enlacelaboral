@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { imagenLanding, metaImagen } from "@/lib/og-meta";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Award, BadgeCheck, Bell, BellRing, Briefcase, CheckCircle2, ChevronDown, Globe, MapPin, PenLine, Share2, ShieldCheck, Sparkles, Star, Users } from "lucide-react";
@@ -21,7 +21,7 @@ import { slug as slugDe } from "@/lib/empleos";
 import { senalesEmpresa, sitioSeguro, type EmpresaPublica } from "@/lib/empresa-publica";
 import { cargarOpiniones, general, useOpiniones, type OpinionesEmpresa, type TipoOpinion } from "@/lib/opiniones";
 import { colorEmpresa, haceDias, radiografia, useSeguirEmpresa, type Radiografia } from "@/lib/perfil-empresa";
-import { fetchPublicadas, rowToVacante, SELECT, SITIO, type Vacante, type VacanteRow } from "@/lib/vacantes";
+import { empresaDe, fetchPublicadas, rowToVacante, SELECT, SITIO, type Vacante, type VacanteRow } from "@/lib/vacantes";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -47,11 +47,13 @@ export const Route = createFileRoute("/empresa/$id")({
       vacantes = ((v ?? []) as unknown as VacanteRow[]).map(rowToVacante);
     } else {
       if (!/^[a-z0-9-]{2,120}$/.test(id)) throw notFound();
+      // «Empresa (vía X)», «Empresa confidencial»…: no son una empresa real, no tienen perfil. Se manda a las vacantes.
+      if (/^(empresa|empresas|compania|cliente|confidencial|empresa-confidencial|empresa-no-indicada|una-empresa|importante-empresa)$/.test(id)) throw redirect({ to: "/vacantes", statusCode: 301 });
       vacantes = todas.filter((j) => j.empresa !== "Empresa no indicada" && slugDe(j.empresa) === id);
       nombre = vacantes[0]?.empresa ?? "";
       if (!nombre) {
         const { data } = await supabase.rpc("empresa_por_slug" as never, { p_slug: id } as never);
-        nombre = typeof data === "string" ? data : "";
+        nombre = typeof data === "string" ? empresaDe(data) : "";
       }
       if (!nombre || /confidencial|^empresa no indicada$/i.test(nombre)) throw notFound();
       // Si una empresa verificada reclamó este perfil, se muestran sus datos y también las vacantes que publica ella.

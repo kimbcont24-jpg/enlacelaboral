@@ -112,7 +112,7 @@ export function filasHistorial(historial: FilaHistorial[], activas: FilaDirector
   const filas: FilaDirectorio[] = [];
   for (const h of historial) {
     const nombre = h.empresa?.trim();
-    if (!nombre || nombre === "Empresa no indicada" || /confidencial/i.test(nombre)) continue;
+    if (!nombre || nombre === "Empresa no indicada" || /confidencial/i.test(nombre) || /^\s*empresa\s*(\(|$)/i.test(nombre)) continue;
     const s = slug(nombre);
     if (!s || ya.has(s)) continue;
     ya.add(s);

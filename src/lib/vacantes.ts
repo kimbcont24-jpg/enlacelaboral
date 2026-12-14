@@ -72,8 +72,19 @@ export type VacanteRow = {
 
 export const SELECT = "id,titulo,area,provincia,modalidad,tipo,experiencia,salario_min,salario_max,descripcion,requisitos,etiquetas,estado,created_at,verificada_at,destacada,destacada_hasta,preguntas";
 
-/** Las empresas sin nombre («… (confidencial)», «Confidencial») se guardan todas igual. */
-export const empresaDe = (e?: string) => (!e || /^(…|\.\.\.)|^\s*(empresa\s+)?confidencial\s*$|\(confidencial\)\s*$|^\s*(tu|mi|nombre de (la|tu))\s+empresa\s*$/i.test(e.trim()) ? "Empresa no indicada" : e.trim());
+/** Las empresas sin nombre («… (confidencial)», «Confidencial», «Empresa») se guardan todas igual. */
+const SIN_NOMBRE = /^(…|\.\.\.)|^\s*(empresa\s+)?confidencial\s*$|\(confidencial\)\s*$|^\s*(tu|mi|nombre de (la|tu))\s+empresa\s*$|^\s*(una\s+)?((importante|reconocida|prestigiosa|gran)\s+)?(empresa|compa[ñn][ií]a)\s*$/i;
+/**
+ * «Empresa (vía Macros Consulting)»: una consultora publica sin decir el cliente. No es una empresa real:
+ * se trata como confidencial y se conserva la consultora. Antes todas caían en el mismo perfil /empresa/empresa.
+ */
+const VIA_SIN_CLIENTE = /^\s*(una\s+)?((importante|reconocida|prestigiosa|gran)\s+)?(empresa|compa[ñn][ií]a|cliente)\s*\(\s*v[ií]a\s+([^)]+?)\s*\)\s*$/i;
+export const empresaDe = (e?: string) => {
+  if (!e || SIN_NOMBRE.test(e.trim())) return "Empresa no indicada";
+  const via = e.match(VIA_SIN_CLIENTE);
+  if (via) return `Empresa confidencial (vía ${via[5]})`;
+  return e.trim();
+};
 
 const pesos = (n: number) => `RD$${n.toLocaleString("es-DO")}`;
 
