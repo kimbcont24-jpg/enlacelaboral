@@ -1,0 +1,32 @@
+[
+ {
+  "titulo": "Auxiliar de Recursos Humanos",
+  "empresa": "Serenade Punta Cana",
+  "provincia": "La Altagracia (Punta Cana)",
+  "area": "Recursos Humanos",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Serenade Punta Cana (Family Beach Resort, by Best Hotels) busca un/a Auxiliar de Recursos Humanos para apoyar el manejo de expedientes y registros del personal. Ubicación: Punta Cana.",
+  "requisitos": "Estudiante universitario o técnico en Psicología Industrial, Administración de Empresas, Gestión de Recursos Humanos o carreras afines | Conocimientos básicos de legislación laboral dominicana | Conocimientos de los subsistemas de Gestión Humana | Manejo del paquete Microsoft Office (Word, Excel y Outlook) | Manejo de archivos y expedientes del personal | Manejo de bases de datos y registros de personal",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "Reclutamiento@serenade.do",
+  "imagen": "https://enlace-rd.vercel.app/flyers/serenade-punta-cana-auxiliar-recursos-humanos.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Asistente de Ventas",
+  "empresa": "AC Hotel Punta Cana (EGI Business Group)",
+  "provincia": "La Altagracia (Punta Cana)",
+  "area": "Ventas",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "AC Hotel Punta Cana, operado por EGI Business Group, busca un/a Asistente de Ventas para su departamento de Sales and Marketing. El hotel no cuenta con alojamiento. Enviar CV indicando la posición de interés en el asunto del correo. Ubicación: Punta Cana.",
+  "requisitos": "Enviar CV indicando la posición de interés en el asunto | No se cuenta con alojamiento",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "recursoshumanos@egibusinessgroup.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/ac-hotel-punta-cana-asistente-ventas.jpg",
+  "redes": "si"
+ }
+]
