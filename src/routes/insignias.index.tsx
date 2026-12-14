@@ -136,6 +136,8 @@ function PaginaInsignias() {
   const orden = useMemo(() => ordenarPorPuesto(puesto), [puesto]);
   const ganada = (id: PruebaInsignia) => ganadas.find((g) => g.prueba === id);
   const pendiente = (id: PruebaInsignia) => pendientes.find((p) => p.prueba === id);
+  const faltantes = orden.filter((p) => !ganada(p.id));
+  const recomendada = puesto ? faltantes[0]?.id : undefined;
 
   const raiz = useRef<HTMLDivElement>(null);
   useEffect(() => (raiz.current ? iniciarFx(raiz.current) : undefined), []);
@@ -229,9 +231,14 @@ function PaginaInsignias() {
             <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
               <div className="fx-reveal rounded-[1.75rem] bg-[#f4f2ff] p-6 sm:p-8">
                 <div className="flex flex-wrap items-end justify-between gap-3">
-                  <div>
+                  <div className="min-w-[14rem] flex-1">
                     <p className="text-sm font-bold text-[#5B39F9]">Tu vitrina</p>
-                    <h2 className="text-2xl font-extrabold tracking-tight">{ganadas.length ? `Tienes ${ganadas.length} ${ganadas.length === 1 ? "insignia" : "insignias"}` : "Tus pruebas en curso"}</h2>
+                    <h2 className="text-2xl font-extrabold tracking-tight">{ganadas.length ? (faltantes.length ? `Llevas ${PRUEBAS.length - faltantes.length} de ${PRUEBAS.length} insignias` : "Colección completa: eres talento verificado") : "Tus pruebas en curso"}</h2>
+                    {ganadas.length > 0 && (
+                      <div className="mt-3 h-2 max-w-sm overflow-hidden rounded-full bg-[#06004b]/10" role="progressbar" aria-valuemin={0} aria-valuemax={PRUEBAS.length} aria-valuenow={PRUEBAS.length - faltantes.length} aria-label="Insignias ganadas">
+                        <div className="fx-bar h-full rounded-full bg-gradient-to-r from-[#5B39F9] via-[#ff6f91] to-[#f9c400]" style={{ width: `${((PRUEBAS.length - faltantes.length) / PRUEBAS.length) * 100}%` }} />
+                      </div>
+                    )}
                   </div>
                   {pendientes.length > 0 && (
                     <button type="button" onClick={() => revisar(true)} disabled={revisando} className="inline-flex h-10 items-center gap-2 rounded-full border-[1.5px] border-[#06004b] bg-white px-4 text-sm font-bold disabled:opacity-60">
@@ -254,6 +261,16 @@ function PaginaInsignias() {
                         </span>
                       </div>
                     </div>
+                  ))}
+                  {ganadas.length > 0 && faltantes.filter((f) => !pendiente(f.id)).map((f, i) => (
+                    <button key={f.id} type="button" onClick={() => (activas === false ? undefined : setElegida(f))} className="group flex items-center gap-3 rounded-2xl border-2 border-dashed border-[#c9c5e3] bg-white/60 p-4 text-left transition hover:border-[#5B39F9] hover:bg-white">
+                      <Medalla prueba={f.id} size={52} apagada />
+                      <span className="min-w-0">
+                        <span className="block text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#5B39F9]">{i === 0 ? "Tu siguiente sello" : "Te falta"}</span>
+                        <span className="block font-extrabold leading-tight">{f.sello}</span>
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-[#4b4680] group-hover:text-[#5B39F9]">{f.minutos} min · Ganarla <ArrowRight className="size-3.5" /></span>
+                      </span>
+                    </button>
                   ))}
                   {pendientes.map((p) => (
                     <div key={p.ref} className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-[#c9c5e3] bg-white/60 p-4">
@@ -313,6 +330,7 @@ function PaginaInsignias() {
                         <p className="text-xs font-extrabold uppercase tracking-[0.12em]" style={{ color: p.color === "#d99a00" ? "#a86f00" : p.color }}>{p.nombre}</p>
                         <h3 className="text-[22px] font-extrabold leading-tight tracking-[-0.02em]">{p.sello}</h3>
                         <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-[#4b4680]"><Clock className="size-4" /> {p.minutos} minutos</p>
+                        {recomendada === p.id && !pen && <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#5B39F9] px-2.5 py-0.5 text-xs font-extrabold text-white"><Sparkles className="size-3.5" /> Recomendada para ti</p>}
                         {g && <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#5cc28a]/15 px-2.5 py-0.5 text-xs font-extrabold text-[#1f7a4a]"><CheckCircle2 className="size-3.5" /> La tienes · {NIVEL_TXT[g.nivel]}</p>}
                       </div>
                     </div>
