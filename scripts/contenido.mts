@@ -29,11 +29,17 @@ async function resolverFoto(lam: any, slug: string) {
     return { ...lam, foto: d ?? undefined };
   }
   if (!lam.buscar) return lam;
-  const q = new URLSearchParams({ q: lam.buscar, license: "cc0,pdm", license_type: "commercial", page_size: "20", mature: "false" });
-  const r = await real(`https://api.openverse.org/v1/images/?${q}`, { headers: { "User-Agent": "EnlaceLaboralRD/1.0 (contenido)" } }).catch(() => null);
-  const res: any[] = r && r.ok ? ((await r.json()).results ?? []) : [];
-  if (!r || !r.ok) console.warn("openverse", r?.status, r ? (await r.text()).slice(0, 200) : "sin respuesta");
-  else console.log("openverse", lam.buscar, res.length, "resultados");
+  // Se prueba la búsqueda completa y, si no hay nada, con menos palabras (Openverse tiene menos fotos CC0).
+  const palabras = String(lam.buscar).split(/\s+/);
+  let res: any[] = [];
+  for (const q of [palabras.join(" "), palabras.slice(0, 3).join(" "), palabras.slice(0, 2).join(" ")]) {
+    const params = new URLSearchParams({ q, license: "cc0,pdm", page_size: "20" });
+    const r = await real(`https://api.openverse.org/v1/images/?${params}`, { headers: { "User-Agent": "EnlaceLaboralRD/1.0 (contenido)" } }).catch(() => null);
+    if (!r || !r.ok) { console.warn("openverse", r?.status, r ? (await r.text()).slice(0, 200) : "sin respuesta"); continue; }
+    res = (await r.json()).results ?? [];
+    console.log("openverse", q, res.length, "resultados");
+    if (res.length) break;
+  }
   // Fotos verticales o cuadradas primero (la pieza es 4:5) y de buen tamaño.
   const buenas = res.filter((x) => (x.width ?? 0) >= 900 && (x.height ?? 0) >= 900).sort((a, b) => (b.height / b.width) - (a.height / a.width));
   const lista = [...buenas, ...res.filter((x) => !buenas.includes(x))];
