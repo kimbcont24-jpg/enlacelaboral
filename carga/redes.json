@@ -1,6 +1,19 @@
 {
- "fecha": "2026-12-15T06:58:49.904Z",
+ "fecha": "2026-12-15T14:57:33.390Z",
  "vacantes": [
+  {
+   "id": "b250498a-49a1-4499-8df2-0b11ea7e23ff",
+   "titulo": "Técnico(a) de Ensamble",
+   "empresa": "RK Power",
+   "provincia": "San Pedro de Macorís",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 33000,
+   "salario_max": null,
+   "creada": "2026-12-15T12:22:29.596396+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/b250498a-49a1-4499-8df2-0b11ea7e23ff",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/b250498a-49a1-4499-8df2-0b11ea7e23ff.png"
+  },
   {
    "id": "cf1ddcae-2f20-4595-b251-e41bb4b1338c",
    "titulo": "Coordinador de Contabilidad",
@@ -15,19 +28,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/cf1ddcae-2f20-4595-b251-e41bb4b1338c.png"
   },
   {
-   "id": "96303cf6-50e5-424c-b3c6-5ccd58dd9919",
-   "titulo": "Mesera / Cajero/a",
-   "empresa": "Restaurante Mirador Sur (confidencial)",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 14000,
-   "salario_max": null,
-   "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/96303cf6-50e5-424c-b3c6-5ccd58dd9919",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/96303cf6-50e5-424c-b3c6-5ccd58dd9919.png"
-  },
-  {
    "id": "64c6eb54-db62-4cc4-be67-7701b8d0746c",
    "titulo": "Servicio al Cliente y Soporte Operativo Bilingüe",
    "empresa": "Empresa (confidencial)",
@@ -39,6 +39,19 @@
    "creada": "2026-12-14T23:24:00.263622+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/64c6eb54-db62-4cc4-be67-7701b8d0746c",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/64c6eb54-db62-4cc4-be67-7701b8d0746c.png"
+  },
+  {
+   "id": "96303cf6-50e5-424c-b3c6-5ccd58dd9919",
+   "titulo": "Mesera / Cajero/a",
+   "empresa": "Restaurante Mirador Sur (confidencial)",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 14000,
+   "salario_max": null,
+   "creada": "2026-12-14T23:24:00.263622+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/96303cf6-50e5-424c-b3c6-5ccd58dd9919",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/96303cf6-50e5-424c-b3c6-5ccd58dd9919.png"
   },
   {
    "id": "d6f4329f-2c27-4def-86f1-2697a35570c1",
@@ -626,32 +639,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/d49267a8-e7f0-4c2f-8a3b-f24f9624b3da.png"
   },
   {
-   "id": "61adf79a-e271-4605-ad8f-5418070c829b",
-   "titulo": "Secretaria(o) A",
-   "empresa": "Dirección General de Impuestos Internos (DGII)",
-   "provincia": "Hermanas Mirabal (Salcedo)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 37150,
-   "salario_max": 41278,
-   "creada": "2026-12-14T22:53:15.428173+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/61adf79a-e271-4605-ad8f-5418070c829b",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/61adf79a-e271-4605-ad8f-5418070c829b.png"
-  },
-  {
-   "id": "ccddafb5-2dc2-4844-a292-474dd5be30db",
-   "titulo": "Programador",
-   "empresa": "Dirección General de Impuestos Internos (DGII)",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 57214,
-   "salario_max": 63571,
-   "creada": "2026-12-14T22:53:15.428173+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/ccddafb5-2dc2-4844-a292-474dd5be30db",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/ccddafb5-2dc2-4844-a292-474dd5be30db.png"
-  },
-  {
    "id": "8a0fe49e-6813-4ff8-a722-eabb0f33dea5",
    "titulo": "Analista Aseguramiento de la Calidad",
    "empresa": "Dirección General de Impuestos Internos (DGII)",
@@ -951,19 +938,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/3afea937-0544-48ee-bb09-c6f67b3e5752.png"
   },
   {
-   "id": "3d115f6a-8b95-4632-bcbc-668132246def",
-   "titulo": "Ayudante de Cocina",
-   "empresa": "Restaurante Mirador Sur (confidencial)",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 14000,
-   "salario_max": null,
-   "creada": "2026-12-13T13:44:00.332326+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/3d115f6a-8b95-4632-bcbc-668132246def",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/3d115f6a-8b95-4632-bcbc-668132246def.png"
-  },
-  {
    "id": "6d4bc977-c0bd-4b11-bb33-ae691e934f83",
    "titulo": "Mesera / Cajera",
    "empresa": "Restaurante Mirador Sur (confidencial)",
@@ -975,6 +949,19 @@
    "creada": "2026-12-13T13:44:00.332326+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/6d4bc977-c0bd-4b11-bb33-ae691e934f83",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/6d4bc977-c0bd-4b11-bb33-ae691e934f83.png"
+  },
+  {
+   "id": "3d115f6a-8b95-4632-bcbc-668132246def",
+   "titulo": "Ayudante de Cocina",
+   "empresa": "Restaurante Mirador Sur (confidencial)",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 14000,
+   "salario_max": null,
+   "creada": "2026-12-13T13:44:00.332326+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/3d115f6a-8b95-4632-bcbc-668132246def",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/3d115f6a-8b95-4632-bcbc-668132246def.png"
   },
   {
    "id": "87a87849-055d-48f7-bf87-45377117a54f",
@@ -990,19 +977,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/87a87849-055d-48f7-bf87-45377117a54f.png"
   },
   {
-   "id": "de6b8c82-8487-468e-b244-ff8c893ddf8b",
-   "titulo": "Recepcionista",
-   "empresa": "TAU Hospitality Group (Art Residence)",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 20000,
-   "salario_max": null,
-   "creada": "2026-12-12T21:24:00.263069+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/de6b8c82-8487-468e-b244-ff8c893ddf8b",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/de6b8c82-8487-468e-b244-ff8c893ddf8b.png"
-  },
-  {
    "id": "44df73df-3753-468a-a958-d5e95bf819da",
    "titulo": "Camarista",
    "empresa": "TAU Hospitality Group (Art Residence)",
@@ -1014,6 +988,19 @@
    "creada": "2026-12-12T21:24:00.263069+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/44df73df-3753-468a-a958-d5e95bf819da",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/44df73df-3753-468a-a958-d5e95bf819da.png"
+  },
+  {
+   "id": "de6b8c82-8487-468e-b244-ff8c893ddf8b",
+   "titulo": "Recepcionista",
+   "empresa": "TAU Hospitality Group (Art Residence)",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 20000,
+   "salario_max": null,
+   "creada": "2026-12-12T21:24:00.263069+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/de6b8c82-8487-468e-b244-ff8c893ddf8b",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/de6b8c82-8487-468e-b244-ff8c893ddf8b.png"
   },
   {
    "id": "d33a6bac-af5a-494f-b4c4-25b5e0be5d7b",
@@ -1029,17 +1016,82 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/d33a6bac-af5a-494f-b4c4-25b5e0be5d7b.png"
   },
   {
-   "id": "00806af5-a4d7-488e-87e5-5ddf546d7a1b",
-   "titulo": "Ayudante de Chofer (sin experiencia)",
-   "empresa": "Kaizen Hogar",
+   "id": "b7d0d4ee-7796-4160-858b-fc9c1dfbbefc",
+   "titulo": "Vidriero",
+   "empresa": "Corripio",
    "provincia": "Distrito Nacional",
-   "modalidad": "Campo",
+   "modalidad": "Presencial",
    "tipo": "Tiempo completo",
-   "salario_min": 16000,
+   "salario_min": 0,
    "salario_max": null,
-   "creada": "2026-12-12T19:27:56.519352+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/00806af5-a4d7-488e-87e5-5ddf546d7a1b",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/00806af5-a4d7-488e-87e5-5ddf546d7a1b.png"
+   "creada": "2026-12-15T14:04:00.984695+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/b7d0d4ee-7796-4160-858b-fc9c1dfbbefc",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/b7d0d4ee-7796-4160-858b-fc9c1dfbbefc.png"
+  },
+  {
+   "id": "7cfc9d2e-d6e0-497f-b0ca-a8655c6f4c3a",
+   "titulo": "Chef",
+   "empresa": "Empresa (confidencial)",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-15T13:24:00.278834+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/7cfc9d2e-d6e0-497f-b0ca-a8655c6f4c3a",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/7cfc9d2e-d6e0-497f-b0ca-a8655c6f4c3a.png"
+  },
+  {
+   "id": "9821133c-ffb0-4d9e-98ee-ed49e36b78d5",
+   "titulo": "Analista de Contabilidad",
+   "empresa": "ONEGAS",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-15T13:24:00.278834+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/9821133c-ffb0-4d9e-98ee-ed49e36b78d5",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/9821133c-ffb0-4d9e-98ee-ed49e36b78d5.png"
+  },
+  {
+   "id": "2d0d1681-95e2-4c95-ba18-d62292148428",
+   "titulo": "Coordinador(a) de Servicios al Huésped",
+   "empresa": "Zemí Miches - Curio Collection by Hilton",
+   "provincia": "El Seibo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-15T12:22:29.596396+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/2d0d1681-95e2-4c95-ba18-d62292148428",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/2d0d1681-95e2-4c95-ba18-d62292148428.png"
+  },
+  {
+   "id": "bb338cfd-fc91-44a4-a9b7-211cee41413d",
+   "titulo": "Generalista de Gestión Humana – Zona Sur",
+   "empresa": "Empresa (confidencial)",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-15T12:20:07.103382+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/bb338cfd-fc91-44a4-a9b7-211cee41413d",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/bb338cfd-fc91-44a4-a9b7-211cee41413d.png"
+  },
+  {
+   "id": "278560db-f7dc-44e8-81a0-96dde617ce46",
+   "titulo": "Chofer de Camión Mezclador",
+   "empresa": "Cementos Cibao",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-15T01:44:00.254812+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/278560db-f7dc-44e8-81a0-96dde617ce46",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/278560db-f7dc-44e8-81a0-96dde617ce46.png"
   },
   {
    "id": "ce634dc1-2b4f-4dd5-bd57-d1a159e33983",
@@ -1081,19 +1133,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/bc800477-578a-4a6a-a9c0-610b45396eb3.png"
   },
   {
-   "id": "278560db-f7dc-44e8-81a0-96dde617ce46",
-   "titulo": "Chofer de Camión Mezclador",
-   "empresa": "Cementos Cibao",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-15T01:44:00.254812+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/278560db-f7dc-44e8-81a0-96dde617ce46",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/278560db-f7dc-44e8-81a0-96dde617ce46.png"
-  },
-  {
    "id": "d68b3b99-9834-4e8f-a556-2ebb2a418e10",
    "titulo": "Operador/a de Montacargas",
    "empresa": "Cementos Cibao",
@@ -1118,6 +1157,32 @@
    "creada": "2026-12-15T01:44:00.254812+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/ff1f1c4c-b44d-427b-89a3-377901dd6cef",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/ff1f1c4c-b44d-427b-89a3-377901dd6cef.png"
+  },
+  {
+   "id": "27efbbd1-a5ac-4aa3-bd75-bfc686024a03",
+   "titulo": "Operador/a A (Montecristi)",
+   "empresa": "EGE Haina",
+   "provincia": "Monte Cristi",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-15T01:24:00.239044+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/27efbbd1-a5ac-4aa3-bd75-bfc686024a03",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/27efbbd1-a5ac-4aa3-bd75-bfc686024a03.png"
+  },
+  {
+   "id": "096b0069-8fd3-4336-8252-66b9ff0c5df5",
+   "titulo": "Coordinador de Operaciones TI",
+   "empresa": "Banfondesa",
+   "provincia": "Santiago",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-15T01:24:00.239044+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/096b0069-8fd3-4336-8252-66b9ff0c5df5",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/096b0069-8fd3-4336-8252-66b9ff0c5df5.png"
   },
   {
    "id": "0b54e440-8a0e-4ea7-a2f7-e4ce1ae652fa",
@@ -1172,73 +1237,8 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/55449a99-3d73-4d1b-b696-98b2a7349c4e.png"
   },
   {
-   "id": "27efbbd1-a5ac-4aa3-bd75-bfc686024a03",
-   "titulo": "Operador/a A (Montecristi)",
-   "empresa": "EGE Haina",
-   "provincia": "Monte Cristi",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-15T01:24:00.239044+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/27efbbd1-a5ac-4aa3-bd75-bfc686024a03",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/27efbbd1-a5ac-4aa3-bd75-bfc686024a03.png"
-  },
-  {
-   "id": "096b0069-8fd3-4336-8252-66b9ff0c5df5",
-   "titulo": "Coordinador de Operaciones TI",
-   "empresa": "Banfondesa",
-   "provincia": "Santiago",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-15T01:24:00.239044+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/096b0069-8fd3-4336-8252-66b9ff0c5df5",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/096b0069-8fd3-4336-8252-66b9ff0c5df5.png"
-  },
-  {
-   "id": "9cf6264c-050a-44e9-b5a4-167bf4b8a1c1",
+   "id": "1da8e6a9-adb0-4286-9221-9c3601606380",
    "titulo": "Operario/a de Pista",
-   "empresa": "Next",
-   "provincia": "Puerto Plata",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/9cf6264c-050a-44e9-b5a4-167bf4b8a1c1",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/9cf6264c-050a-44e9-b5a4-167bf4b8a1c1.png"
-  },
-  {
-   "id": "b4c85fb9-bb59-47ea-9d54-90eb4b459057",
-   "titulo": "Operario/a de Pista",
-   "empresa": "Next",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/b4c85fb9-bb59-47ea-9d54-90eb4b459057",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/b4c85fb9-bb59-47ea-9d54-90eb4b459057.png"
-  },
-  {
-   "id": "09fdbbcb-da0a-428a-9afe-ead7b7b72e75",
-   "titulo": "Conserje",
-   "empresa": "Next",
-   "provincia": "Puerto Plata",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/09fdbbcb-da0a-428a-9afe-ead7b7b72e75",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/09fdbbcb-da0a-428a-9afe-ead7b7b72e75.png"
-  },
-  {
-   "id": "fa1a0416-fc32-4263-a86f-b0de4b3ee375",
-   "titulo": "Cajero/a / Dependiente/a",
    "empresa": "Next",
    "provincia": "Santo Domingo",
    "modalidad": "Presencial",
@@ -1246,12 +1246,12 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/fa1a0416-fc32-4263-a86f-b0de4b3ee375",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/fa1a0416-fc32-4263-a86f-b0de4b3ee375.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/1da8e6a9-adb0-4286-9221-9c3601606380",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/1da8e6a9-adb0-4286-9221-9c3601606380.png"
   },
   {
-   "id": "558248cf-c426-4159-b9df-7bd994597077",
-   "titulo": "Conserje",
+   "id": "445a71ab-8ddc-401b-8bda-808b70c65c8e",
+   "titulo": "Operario/a de Pista",
    "empresa": "Next",
    "provincia": "La Romana",
    "modalidad": "Presencial",
@@ -1259,12 +1259,90 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/558248cf-c426-4159-b9df-7bd994597077",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/558248cf-c426-4159-b9df-7bd994597077.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/445a71ab-8ddc-401b-8bda-808b70c65c8e",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/445a71ab-8ddc-401b-8bda-808b70c65c8e.png"
   },
   {
-   "id": "54f7544e-6ca9-483d-8d2d-db4f570b3297",
+   "id": "73abb53a-cb81-4746-827e-cfb39e2fa7f8",
    "titulo": "Conserje",
+   "empresa": "Next",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-14T23:24:00.263622+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/73abb53a-cb81-4746-827e-cfb39e2fa7f8",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/73abb53a-cb81-4746-827e-cfb39e2fa7f8.png"
+  },
+  {
+   "id": "4cf2839e-a17a-43ca-8b6c-fbcf747f1ed8",
+   "titulo": "Cajero/a / Dependiente/a",
+   "empresa": "Next",
+   "provincia": "Santiago",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-14T23:24:00.263622+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/4cf2839e-a17a-43ca-8b6c-fbcf747f1ed8",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/4cf2839e-a17a-43ca-8b6c-fbcf747f1ed8.png"
+  },
+  {
+   "id": "3086c517-ef14-4c24-9951-7f842fcf69c3",
+   "titulo": "Asistente Ejecutivo/a",
+   "empresa": "Grupo Velutini",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-14T23:24:00.263622+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/3086c517-ef14-4c24-9951-7f842fcf69c3",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/3086c517-ef14-4c24-9951-7f842fcf69c3.png"
+  },
+  {
+   "id": "dd37ca8b-fa78-4e2a-b384-85ef212533aa",
+   "titulo": "Conserje",
+   "empresa": "Next",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-14T23:24:00.263622+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/dd37ca8b-fa78-4e2a-b384-85ef212533aa",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/dd37ca8b-fa78-4e2a-b384-85ef212533aa.png"
+  },
+  {
+   "id": "cfb1b94b-7c3a-42a7-960e-721534577749",
+   "titulo": "Conserje",
+   "empresa": "Next",
+   "provincia": "Santiago",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-14T23:24:00.263622+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/cfb1b94b-7c3a-42a7-960e-721534577749",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/cfb1b94b-7c3a-42a7-960e-721534577749.png"
+  },
+  {
+   "id": "4960b5f3-1607-404f-9a33-edc7e3688007",
+   "titulo": "Cajero/a / Dependiente/a",
+   "empresa": "Next",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-14T23:24:00.263622+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/4960b5f3-1607-404f-9a33-edc7e3688007",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/4960b5f3-1607-404f-9a33-edc7e3688007.png"
+  },
+  {
+   "id": "28953496-ae06-4e55-b96d-b868c29a0c99",
+   "titulo": "Cajero/a / Dependiente/a",
    "empresa": "Next",
    "provincia": "La Altagracia (Punta Cana)",
    "modalidad": "Presencial",
@@ -1272,60 +1350,8 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/54f7544e-6ca9-483d-8d2d-db4f570b3297",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/54f7544e-6ca9-483d-8d2d-db4f570b3297.png"
-  },
-  {
-   "id": "a4208654-8df0-4f5d-9bf4-a1a5a2845de5",
-   "titulo": "Cajero/a",
-   "empresa": "Empresa (confidencial)",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/a4208654-8df0-4f5d-9bf4-a1a5a2845de5",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/a4208654-8df0-4f5d-9bf4-a1a5a2845de5.png"
-  },
-  {
-   "id": "d9f5b60f-9147-4af1-99f3-0618e44e3663",
-   "titulo": "Empleado/a con estudios de Derecho o Contabilidad (Financiera)",
-   "empresa": "Inversiones Angloval",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/d9f5b60f-9147-4af1-99f3-0618e44e3663",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/d9f5b60f-9147-4af1-99f3-0618e44e3663.png"
-  },
-  {
-   "id": "6e6203c2-1ee8-4289-9edb-f8e70138a3fc",
-   "titulo": "Encargado/a de Administración",
-   "empresa": "Colegio Ohana",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/6e6203c2-1ee8-4289-9edb-f8e70138a3fc",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/6e6203c2-1ee8-4289-9edb-f8e70138a3fc.png"
-  },
-  {
-   "id": "affbcfb8-2005-4699-a55f-3ea7a304641d",
-   "titulo": "Cajero/a",
-   "empresa": "Cecomsa",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/affbcfb8-2005-4699-a55f-3ea7a304641d",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/affbcfb8-2005-4699-a55f-3ea7a304641d.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/28953496-ae06-4e55-b96d-b868c29a0c99",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/28953496-ae06-4e55-b96d-b868c29a0c99.png"
   },
   {
    "id": "44162716-8ac0-472d-966d-71803c74b8f1",
@@ -1419,32 +1445,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/984a48ca-3c1e-4a05-aa26-b31278e45637.png"
   },
   {
-   "id": "1da8e6a9-adb0-4286-9221-9c3601606380",
-   "titulo": "Operario/a de Pista",
-   "empresa": "Next",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/1da8e6a9-adb0-4286-9221-9c3601606380",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/1da8e6a9-adb0-4286-9221-9c3601606380.png"
-  },
-  {
-   "id": "445a71ab-8ddc-401b-8bda-808b70c65c8e",
-   "titulo": "Operario/a de Pista",
-   "empresa": "Next",
-   "provincia": "La Romana",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/445a71ab-8ddc-401b-8bda-808b70c65c8e",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/445a71ab-8ddc-401b-8bda-808b70c65c8e.png"
-  },
-  {
    "id": "47dfeb29-31d1-420c-83b6-8b4e2e579264",
    "titulo": "Operario/a de Pista",
    "empresa": "Next",
@@ -1456,58 +1456,6 @@
    "creada": "2026-12-14T23:24:00.263622+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/47dfeb29-31d1-420c-83b6-8b4e2e579264",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/47dfeb29-31d1-420c-83b6-8b4e2e579264.png"
-  },
-  {
-   "id": "73abb53a-cb81-4746-827e-cfb39e2fa7f8",
-   "titulo": "Conserje",
-   "empresa": "Next",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/73abb53a-cb81-4746-827e-cfb39e2fa7f8",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/73abb53a-cb81-4746-827e-cfb39e2fa7f8.png"
-  },
-  {
-   "id": "dd37ca8b-fa78-4e2a-b384-85ef212533aa",
-   "titulo": "Conserje",
-   "empresa": "Next",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/dd37ca8b-fa78-4e2a-b384-85ef212533aa",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/dd37ca8b-fa78-4e2a-b384-85ef212533aa.png"
-  },
-  {
-   "id": "cfb1b94b-7c3a-42a7-960e-721534577749",
-   "titulo": "Conserje",
-   "empresa": "Next",
-   "provincia": "Santiago",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/cfb1b94b-7c3a-42a7-960e-721534577749",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/cfb1b94b-7c3a-42a7-960e-721534577749.png"
-  },
-  {
-   "id": "4960b5f3-1607-404f-9a33-edc7e3688007",
-   "titulo": "Cajero/a / Dependiente/a",
-   "empresa": "Next",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/4960b5f3-1607-404f-9a33-edc7e3688007",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/4960b5f3-1607-404f-9a33-edc7e3688007.png"
   },
   {
    "id": "33db4e31-8c1e-4f21-8dd9-3ab13a3a251e",
@@ -1523,21 +1471,60 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/33db4e31-8c1e-4f21-8dd9-3ab13a3a251e.png"
   },
   {
-   "id": "28953496-ae06-4e55-b96d-b868c29a0c99",
-   "titulo": "Cajero/a / Dependiente/a",
-   "empresa": "Next",
+   "id": "7c045fbb-de38-4911-a56c-f740252c4218",
+   "titulo": "Coordinador/a de Gestión Humana",
+   "empresa": "MSA",
+   "provincia": "Santiago",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-14T23:24:00.263622+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/7c045fbb-de38-4911-a56c-f740252c4218",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/7c045fbb-de38-4911-a56c-f740252c4218.png"
+  },
+  {
+   "id": "c6ee8657-9446-4fc4-9935-46139c073754",
+   "titulo": "Auxiliar de Recursos Humanos",
+   "empresa": "Serenade Punta Cana",
    "provincia": "La Altagracia (Punta Cana)",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/28953496-ae06-4e55-b96d-b868c29a0c99",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/28953496-ae06-4e55-b96d-b868c29a0c99.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/c6ee8657-9446-4fc4-9935-46139c073754",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/c6ee8657-9446-4fc4-9935-46139c073754.png"
   },
   {
-   "id": "b1803082-6b69-4b64-b43d-6270c4b031b7",
-   "titulo": "Cajero/a / Dependiente/a",
+   "id": "49b9d6a3-0ff1-4142-89b9-0d29ca1de900",
+   "titulo": "Asistente de Ventas",
+   "empresa": "AC Hotel Punta Cana (EGI Business Group)",
+   "provincia": "La Altagracia (Punta Cana)",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-14T23:24:00.263622+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/49b9d6a3-0ff1-4142-89b9-0d29ca1de900",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/49b9d6a3-0ff1-4142-89b9-0d29ca1de900.png"
+  },
+  {
+   "id": "05e66097-f150-4df5-8417-016724463d55",
+   "titulo": "Agente de Protección Ejecutivo/a",
+   "empresa": "Empresa (confidencial)",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-14T23:24:00.263622+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/05e66097-f150-4df5-8417-016724463d55",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/05e66097-f150-4df5-8417-016724463d55.png"
+  },
+  {
+   "id": "9cf6264c-050a-44e9-b5a4-167bf4b8a1c1",
+   "titulo": "Operario/a de Pista",
    "empresa": "Next",
    "provincia": "Puerto Plata",
    "modalidad": "Presencial",
@@ -1545,21 +1532,34 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/b1803082-6b69-4b64-b43d-6270c4b031b7",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/b1803082-6b69-4b64-b43d-6270c4b031b7.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/9cf6264c-050a-44e9-b5a4-167bf4b8a1c1",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/9cf6264c-050a-44e9-b5a4-167bf4b8a1c1.png"
   },
   {
-   "id": "4cf2839e-a17a-43ca-8b6c-fbcf747f1ed8",
-   "titulo": "Cajero/a / Dependiente/a",
+   "id": "b4c85fb9-bb59-47ea-9d54-90eb4b459057",
+   "titulo": "Operario/a de Pista",
    "empresa": "Next",
-   "provincia": "Santiago",
+   "provincia": "La Altagracia (Punta Cana)",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/4cf2839e-a17a-43ca-8b6c-fbcf747f1ed8",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/4cf2839e-a17a-43ca-8b6c-fbcf747f1ed8.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/b4c85fb9-bb59-47ea-9d54-90eb4b459057",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/b4c85fb9-bb59-47ea-9d54-90eb4b459057.png"
+  },
+  {
+   "id": "09fdbbcb-da0a-428a-9afe-ead7b7b72e75",
+   "titulo": "Conserje",
+   "empresa": "Next",
+   "provincia": "Puerto Plata",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-14T23:24:00.263622+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/09fdbbcb-da0a-428a-9afe-ead7b7b72e75",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/09fdbbcb-da0a-428a-9afe-ead7b7b72e75.png"
   }
  ]
 }
