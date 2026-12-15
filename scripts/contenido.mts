@@ -11,6 +11,37 @@ async function datosEncuesta(slug: string) {
   if (!r.ok) throw new Error(`encuesta ${slug}: ${r.status}`);
   return r.json();
 }
+// «Foto con gancho»: busca fotos de uso comercial libre (CC0 / dominio público) en Openverse y las mete como data URL.
+const creditos: { slug: string; buscar?: string; url: string; fuente?: string; licencia?: string }[] = [];
+async function aDataUrl(url: string): Promise<string | null> {
+  const r = await real(url, { headers: { "User-Agent": "EnlaceLaboralRD/1.0 (contenido)" } }).catch(() => null);
+  if (!r || !r.ok) return null;
+  const tipo = r.headers.get("content-type") ?? "image/jpeg";
+  if (!tipo.startsWith("image/") || tipo.includes("svg")) return null;
+  const b = Buffer.from(await r.arrayBuffer());
+  if (b.length > 15_000_000) return null;
+  return `data:${tipo};base64,${b.toString("base64")}`;
+}
+async function resolverFoto(lam: any, slug: string) {
+  if (lam.foto && !String(lam.foto).startsWith("data:")) {
+    const d = await aDataUrl(lam.foto);
+    creditos.push({ slug, url: lam.foto });
+    return { ...lam, foto: d ?? undefined };
+  }
+  if (!lam.buscar) return lam;
+  const q = new URLSearchParams({ q: lam.buscar, license: "cc0,pdm", license_type: "commercial", page_size: "20", mature: "false" });
+  const r = await real(`https://api.openverse.org/v1/images/?${q}`, { headers: { "User-Agent": "EnlaceLaboralRD/1.0 (contenido)" } }).catch(() => null);
+  const res: any[] = r && r.ok ? ((await r.json()).results ?? []) : [];
+  // Fotos verticales o cuadradas primero (la pieza es 4:5) y de buen tamaño.
+  const buenas = res.filter((x) => (x.width ?? 0) >= 900 && (x.height ?? 0) >= 900).sort((a, b) => (b.height / b.width) - (a.height / a.width));
+  const lista = [...buenas, ...res.filter((x) => !buenas.includes(x))];
+  for (let k = lam.n ?? 0; k < lista.length; k++) {
+    const d = await aDataUrl(lista[k].url);
+    if (d) { creditos.push({ slug, buscar: lam.buscar, url: lista[k].url, fuente: lista[k].foreign_landing_url, licencia: lista[k].license }); return { ...lam, foto: d }; }
+  }
+  console.warn("sin foto para", slug, lam.buscar);
+  return lam;
+}
 const semana = String(process.env.SEMANA ?? "");
 const plan = JSON.parse(readFileSync(`carga/contenido/${semana}.json`, "utf8"));
 const dir = `carga/contenido/img/${semana}`;
@@ -20,8 +51,11 @@ for (const post of plan.posts) {
   for (let i = 0; i < n; i++) {
     let lam = post.laminas[i];
     if (lam.tipo === "encuesta" && lam.slug && !lam.pregunta) lam = completarEncuesta(lam, await datosEncuesta(lam.slug));
+    if (lam.tipo === "foto") lam = await resolverFoto(lam, `${post.slug}-${i + 1}`);
     const png = await imagenLamina(lam, post.paleta, n > 1 ? `${i + 1}/${n}` : null, "http://local");
     writeFileSync(`${dir}/${post.slug}-${i + 1}.png`, png);
   }
   console.log("ok", post.dia, post.slug, n);
 }
+// Registro de fotos usadas (fuente y licencia), por si alguna vez hay que demostrar que eran libres.
+writeFileSync(`${dir}/fotos.json`, JSON.stringify(creditos, null, 2));

@@ -4,7 +4,7 @@
  * «noche» y «navy» = navy. Algunos formatos tienen su fondo propio (tip en amarillo, alerta en navy).
  * Se generan en GitHub Actions (scripts/contenido.mts), 1080×1350.
  */
-import { renderLinea, temaDe, cPortada, cPunto, cFrase, cMito, cSenal, cLista, cCierre, cDato, cCuenta, cGuion, cExpectativa, cPov, cChat, cNiveles, cVersus, cQuiz, cRespuesta, cTip, cHerramienta, cAlerta, cEncuesta, cResultadoEncuesta, type Fondo, type N } from "./linea";
+import { renderLinea, temaDe, cPortada, cPunto, cFrase, cMito, cSenal, cLista, cCierre, cDato, cCuenta, cGuion, cExpectativa, cPov, cChat, cNiveles, cVersus, cQuiz, cRespuesta, cTip, cHerramienta, cAlerta, cEncuesta, cResultadoEncuesta, cFoto, type Fondo, type N } from "./linea";
 
 export type Paleta = "navy" | "noche" | "azul" | "crema" | "cielo" | "oro";
 export type Lamina =
@@ -33,6 +33,9 @@ export type Lamina =
   // busca la pregunta y sus resultados en la base antes de dibujar. modo «auto» (por defecto): resultados si ya
   // llegó a su mínimo de respuestas; si no, la invitación a votar.
   | { tipo: "encuesta"; slug: string; modo?: "auto" | "pregunta" | "resultado"; pregunta?: string; tipoEncuesta?: "opciones" | "empresa" | "salario"; opciones?: string[] }
+  // 14 dic 2026: «foto con gancho». En el plan: { tipo: "foto", buscar: "palabras en inglés", lineas: [...], resaltar?: [...] }.
+  // scripts/contenido.mts busca la foto en Openverse (solo CC0 / dominio público, uso comercial libre) o usa `foto` (URL).
+  | { tipo: "foto"; lineas: string[]; resaltar?: string[]; arriba?: string[]; posicion?: "abajo" | "arriba"; buscar?: string; n?: number; foto?: string }
   | { tipo: "resultadoEncuesta"; pregunta: string; tipoEncuesta: "opciones" | "empresa" | "salario"; items: { t: string; v: number; etiqueta: string }[]; total: number };
 
 export const FONDO: Record<Paleta, Fondo> = { azul: "azul", oro: "sol", cielo: "blanco", crema: "blanco", noche: "navy", navy: "navy" };
@@ -61,6 +64,7 @@ function lamina(l: Lamina, p: Paleta, pagina: string | null): N {
     case "herramienta": return cHerramienta(f, l.tema ?? "Herramienta gratis", l.titulo, l.puntos, l.ruta, l.icono ?? temaDe(l.titulo));
     case "alerta": return cAlerta(f, l.titulo, l.senales);
     case "encuesta": return cEncuesta(f, l.pregunta ?? "", l.tipoEncuesta ?? "opciones", l.opciones ?? []);
+    case "foto": return cFoto(l.foto ?? null, l.lineas, l.resaltar, l.arriba, pagina, l.posicion);
     case "resultadoEncuesta": return cResultadoEncuesta(f, l.pregunta, l.tipoEncuesta, l.items, l.total);
   }
 }

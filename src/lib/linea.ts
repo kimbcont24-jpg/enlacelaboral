@@ -454,3 +454,38 @@ export function cResultadoEncuesta(f: Fondo, pregunta: string, tipo: "opciones" 
     box({ marginTop: 26, fontSize: 34, fontWeight: 600, color: suaveDe(f) }, `Según ${total.toLocaleString("es-DO")} candidatos de Enlace Laboral`),
     votaEn(f));
 }
+
+/* ───────── «Foto con gancho» (pedido de Kim, 14 dic 2026) ─────────
+ * Foto real a sangre (de bancos libres para uso comercial) con el texto en franjas blancas, la palabra clave en
+ * azul y, si una línea entera va resaltada, franja amarilla. Sirve de portada de carrusel y de meme con foto.
+ * `foto` llega como data URL (scripts/contenido.mts la descarga). Si no hay foto, usa el fondo navy.
+ */
+const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function franja(t: string, resaltar: string[], fs: number): N {
+  const entera = resaltar.some((r) => r.trim().toLowerCase() === t.trim().toLowerCase());
+  const marcas = resaltar.filter((r) => r && !entera && t.toLowerCase().includes(r.toLowerCase()));
+  const trozos = marcas.length ? t.split(new RegExp(`(${marcas.map(escRe).join("|")})`, "i")).filter(Boolean) : [t];
+  return box({ alignSelf: "flex-start", padding: `${Math.round(fs * 0.12)}px ${Math.round(fs * 0.3)}px`, background: entera ? SOL : "#fff", color: NAVY, fontSize: fs, fontWeight: 800, lineHeight: 1.12, letterSpacing: -1.5, borderRadius: 6 },
+    ...trozos.map((x) => h("span", { style: marcas.some((m) => m.toLowerCase() === x.toLowerCase()) ? { color: AZUL, whiteSpace: "pre" } : { whiteSpace: "pre" } }, x)));
+}
+export function cFoto(foto: string | null, lineas: string[], resaltar: string[] = [], arriba: string[] = [], pagina: string | null = null, posicion: "abajo" | "arriba" = "abajo"): N {
+  const largo = Math.max(...lineas.map((l) => l.length), 1);
+  const fs = largo <= 14 ? 92 : largo <= 18 ? 82 : largo <= 22 ? 70 : largo <= 27 ? 60 : 52;
+  const fsA = Math.min(fs, 66);
+  const primera = pagina?.startsWith("1/") && pagina !== "1/1";
+  const bloque = box({ flexDirection: "column", gap: 10 }, ...lineas.slice(0, 5).map((l, i) => i === Math.min(lineas.length, 5) - 1 && primera
+    ? box({ alignItems: "center", gap: 18 }, franja(l, resaltar, fs), box({ width: fs * 1.05, height: fs * 1.05, borderRadius: 999, background: SOL, alignItems: "center", justifyContent: "center" }, flecha(NAVY, Math.round(fs * 0.7))))
+    : franja(l, resaltar, fs)));
+  const sombraAbajo = "linear-gradient(180deg, rgba(6,29,60,0) 0%, rgba(6,29,60,0) 45%, rgba(6,29,60,0.55) 75%, rgba(6,29,60,0.82) 100%)";
+  const sombraArriba = "linear-gradient(0deg, rgba(6,29,60,0) 0%, rgba(6,29,60,0) 45%, rgba(6,29,60,0.55) 75%, rgba(6,29,60,0.8) 100%)";
+  const textoArriba = posicion === "arriba" ? lineas : arriba;
+  return box({ width: W, height: H, position: "relative", overflow: "hidden", background: F_NAVY, fontFamily: "Figtree" },
+    foto ? h("img", { src: foto, width: W, height: H, style: { position: "absolute", left: 0, top: 0, width: W, height: H, objectFit: "cover" } }) : null,
+    box({ position: "absolute", left: 0, top: 0, width: W, height: H, backgroundImage: posicion === "arriba" ? sombraArriba : sombraAbajo }),
+    textoArriba.length ? box({ position: "absolute", left: 0, top: 0, width: W, height: 560, backgroundImage: "linear-gradient(180deg, rgba(6,29,60,0.75) 0%, rgba(6,29,60,0) 100%)" }) : box({ position: "absolute", left: 0, top: 0, width: W, height: 260, backgroundImage: "linear-gradient(180deg, rgba(6,29,60,0.6) 0%, rgba(6,29,60,0) 100%)" }),
+    box({ position: "absolute", left: 64, top: 60 }, logo(true, 72)),
+    pagina ? box({ position: "absolute", right: 64, top: 74, fontSize: 30, fontWeight: 800, color: "#fff", padding: "8px 22px", borderRadius: 999, background: "rgba(6,29,60,0.55)" }, pagina) : null,
+    textoArriba.length ? box({ position: "absolute", left: 64, top: 210, flexDirection: "column", gap: 10 }, ...textoArriba.slice(0, 4).map((l) => franja(l, resaltar, fsA))) : null,
+    posicion === "abajo" ? box({ position: "absolute", left: 64, bottom: 130 }, bloque) : null,
+    box({ position: "absolute", left: 64, bottom: 56, fontSize: 32, fontWeight: 600, color: "#fff" }, "@enlacelaboralrd"));
+}
