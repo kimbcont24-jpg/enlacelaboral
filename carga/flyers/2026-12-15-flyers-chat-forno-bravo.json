@@ -1,0 +1,32 @@
+[
+ {
+  "empresa": "Forno Bravo",
+  "provincia": "Santo Domingo",
+  "area": "Hotelería y Turismo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "Tel. (829) 259-5352",
+  "redes": "si",
+  "imagen": "https://enlace-rd.vercel.app/flyers/forno-bravo-gerente-supervisor.jpg",
+  "titulo": "Gerente de Restaurante",
+  "descripcion": "Forno Bravo (pizza, pasta, panini) busca Gerente: lidera, inspira y haz crecer la operación. Ofrece buen ambiente laboral, estabilidad laboral, descuentos en la marca y oportunidad de crecimiento. Ubicación por confirmar.",
+  "requisitos": "Experiencia en gestión de restaurantes o establecimientos de alimentos y bebidas | Habilidades de liderazgo y trabajo en equipo | Disponibilidad de horario | Pasión por la gastronomía y el servicio al cliente"
+ },
+ {
+  "empresa": "Forno Bravo",
+  "provincia": "Santo Domingo",
+  "area": "Hotelería y Turismo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "Tel. (829) 259-5352",
+  "redes": "si",
+  "imagen": "https://enlace-rd.vercel.app/flyers/forno-bravo-gerente-supervisor.jpg",
+  "titulo": "Supervisor de Restaurante",
+  "descripcion": "Forno Bravo (pizza, pasta, panini) busca Supervisor: coordina, guía y asegura la mejor experiencia para los clientes. Ofrece buen ambiente laboral, estabilidad laboral, descuentos en la marca y oportunidad de crecimiento. Ubicación por confirmar.",
+  "requisitos": "Experiencia en supervisión de personal en restaurantes o áreas similares | Liderazgo y comunicación efectiva | Organización y capacidad de resolución de problemas | Disponibilidad de horario | Pasión por la gastronomía y el servicio al cliente"
+ }
+]
