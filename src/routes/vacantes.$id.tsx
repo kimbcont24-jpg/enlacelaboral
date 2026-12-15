@@ -483,12 +483,13 @@ function SobreEmpresa({ vacanteId }: { vacanteId: string }) {
   );
 }
 
-/** Un toque para avisar que ya la cubrieron (mantiene las vacantes al día entre todos). */
+/** Aviso de que ya la cubrieron, con confirmación en dos pasos para evitar toques sin querer. */
 function YaCubierta({ id }: { id: string }) {
   const clave = `enlace-cubierta-${id}`;
   const [hecho, setHecho] = useState(false);
   useEffect(() => { try { setHecho(!!localStorage.getItem(clave)); } catch { /* sin almacenamiento */ } }, [clave]);
   const [enviando, setEnviando] = useState(false);
+  const [confirmando, setConfirmando] = useState(false);
   if (hecho) return <p className="mt-3 text-center text-xs font-semibold text-success">Gracias por avisar. Lo revisamos.</p>;
   const avisar = async () => {
     setEnviando(true);
@@ -498,5 +499,14 @@ function YaCubierta({ id }: { id: string }) {
     try { localStorage.setItem(clave, "1"); } catch { /* sin almacenamiento */ }
     setHecho(true);
   };
-  return <button type="button" disabled={enviando} onClick={() => void avisar()} className="mt-3 w-full text-center text-xs font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:opacity-60">¿Llamaste y ya la cubrieron? Avísanos</button>;
+  if (confirmando) return (
+    <div role="dialog" aria-label="Confirmar aviso" className="mt-3 rounded-xl border bg-muted/40 p-3 text-center">
+      <p className="text-sm font-semibold text-foreground">¿Te dijeron que ya la cubrieron?</p>
+      <div className="mt-2 flex flex-wrap justify-center gap-2">
+        <button type="button" disabled={enviando} onClick={() => void avisar()} className="rounded-full bg-[#0b2d5c] px-4 py-1.5 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60">{enviando ? "Enviando…" : "Sí, ya la cubrieron"}</button>
+        <button type="button" disabled={enviando} onClick={() => setConfirmando(false)} className="rounded-full border bg-background px-4 py-1.5 text-xs font-semibold text-foreground hover:bg-muted">No, me equivoqué</button>
+      </div>
+    </div>
+  );
+  return <button type="button" onClick={() => setConfirmando(true)} className="mt-3 w-full text-center text-xs font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:opacity-60">¿Llamaste y ya la cubrieron? Avísanos</button>;
 }
