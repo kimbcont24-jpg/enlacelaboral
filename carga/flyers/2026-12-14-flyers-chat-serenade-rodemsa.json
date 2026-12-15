@@ -1,0 +1,32 @@
+[
+ {
+  "titulo": "Auxiliar de Reclutamiento y Formación",
+  "empresa": "Serenade Punta Cana",
+  "provincia": "La Altagracia (Punta Cana)",
+  "area": "Recursos Humanos",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Serenade Punta Cana (hotel) busca Auxiliar de Reclutamiento y Formación para apoyar los procesos de reclutamiento, selección y capacitación de personal, el manejo de expedientes y la organización de capacitaciones.",
+  "requisitos": "Estudiante universitario de Psicología Industrial, Administración de Empresas, Gestión de Recursos Humanos o afines | Conocimientos básicos de reclutamiento, selección y capacitación | Microsoft Office (Word, Excel y Outlook) | Manejo de archivos y expedientes del personal | Técnicas de entrevista y selección | Organización y coordinación de capacitaciones",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "Reclutamiento@serenade.do",
+  "imagen": "https://enlace-rd.vercel.app/flyers/serenade-punta-cana-auxiliar-reclutamiento-formacion.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Auxiliar de Documentación (Haina)",
+  "empresa": "RODEMSA",
+  "provincia": "San Cristóbal",
+  "area": "Logística",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "RODEMSA busca Auxiliar de Documentación en Haina. Recibirá documentación de carga general, fiscal y de exportación para registro, mantendrá informados a los clientes de sus operaciones, llevará estadísticas de contenedores y dará seguimiento a la documentación de los asociados de negocios a nivel nacional.",
+  "requisitos": "Experiencia previa en posiciones similares | Estudiante universitario | Paquete Office | Conocimientos de logística | Manejo de SIGA",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamiento@ageport.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/rodemsa-auxiliar-documentacion-haina.jpg",
+  "redes": "si"
+ }
+]
