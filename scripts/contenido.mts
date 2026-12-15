@@ -32,6 +32,8 @@ async function resolverFoto(lam: any, slug: string) {
   const q = new URLSearchParams({ q: lam.buscar, license: "cc0,pdm", license_type: "commercial", page_size: "20", mature: "false" });
   const r = await real(`https://api.openverse.org/v1/images/?${q}`, { headers: { "User-Agent": "EnlaceLaboralRD/1.0 (contenido)" } }).catch(() => null);
   const res: any[] = r && r.ok ? ((await r.json()).results ?? []) : [];
+  if (!r || !r.ok) console.warn("openverse", r?.status, r ? (await r.text()).slice(0, 200) : "sin respuesta");
+  else console.log("openverse", lam.buscar, res.length, "resultados");
   // Fotos verticales o cuadradas primero (la pieza es 4:5) y de buen tamaño.
   const buenas = res.filter((x) => (x.width ?? 0) >= 900 && (x.height ?? 0) >= 900).sort((a, b) => (b.height / b.width) - (a.height / a.width));
   const lista = [...buenas, ...res.filter((x) => !buenas.includes(x))];
