@@ -1,0 +1,33 @@
+name: Vacantes destacadas (flyers)
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "IDs de vacantes con flyer, separados por coma (máx. 9; la primera encabeza la portada)"
+        required: true
+jobs:
+  destacadas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pillow fonttools
+      - run: python3 scripts/destacadas.py
+        env:
+          IDS: ${{ inputs.ids }}
+      - run: |
+          git config user.name "Imágenes Enlace Laboral"
+          git config user.email "bot@enlacelaboralrd.com"
+          find carga/ig -name 'dest-*' -mtime +3 -delete; find carga/ig -name 'story-*' -mtime +3 -delete
+          git add -A carga/ig
+          git commit -m "Vacantes destacadas: imágenes [skip ci]" || echo "sin cambios"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            echo "push falló (intento $i), reintento en 15 s"; sleep 15
+          done
+          exit 1
