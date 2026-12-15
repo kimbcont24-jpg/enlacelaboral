@@ -1,0 +1,62 @@
+[
+ {
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "titulo": "Especialista en Marketing e Inteligencia Artificial",
+  "empresa": "Macario Farma, S.R.L.",
+  "provincia": "Santo Domingo",
+  "area": "Ventas y Mercadeo",
+  "experiencia": "1-3 años",
+  "descripcion": "Diseña e implementa estrategias de marketing integrando herramientas de inteligencia artificial para optimizar campañas y procesos. Ubicación por confirmar.",
+  "requisitos": "Formación en Marketing, Publicidad o afines | 2 años de experiencia | IA generativa y automatización | Publicidad digital y análisis de KPI",
+  "aplicar": "claribel.suriel@macario.biz",
+  "imagen": ""
+ },
+ {
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "titulo": "Analista de Datos",
+  "empresa": "Macario Farma, S.R.L.",
+  "provincia": "Santo Domingo",
+  "area": "Tecnología",
+  "experiencia": "1-3 años",
+  "descripcion": "Recopila, procesa y analiza datos para generar información estratégica que apoye la toma de decisiones y mejore el desempeño. Ubicación por confirmar.",
+  "requisitos": "Formación en Estadística, Economía, Ingeniería o áreas afines | 1 año de experiencia en análisis de datos | Excel avanzado, SQL y Power BI o Tableau | Pensamiento analítico y capacidad para comunicar resultados",
+  "aplicar": "claribel.suriel@macario.biz",
+  "imagen": ""
+ },
+ {
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "titulo": "Bartender",
+  "empresa": "Empresa (confidencial)",
+  "provincia": "Distrito Nacional",
+  "area": "Hotelería y Turismo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Restaurante busca Bartender. Zona: Arroyo Hondo y Naco.",
+  "requisitos": "Tener experiencia | Disposición | Buena actitud | Responsabilidad",
+  "aplicar": "Tel. 849-627-2413",
+  "imagen": "https://enlace-rd.vercel.app/flyers/empresa-confidencial-bartender-ayudante-cocina.jpg"
+ },
+ {
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "titulo": "Ayudante de Cocina",
+  "empresa": "Empresa (confidencial)",
+  "provincia": "Distrito Nacional",
+  "area": "Hotelería y Turismo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Restaurante busca Ayudante de Cocina. Zona: Naco y Piantini.",
+  "requisitos": "Tener experiencia | Disposición | Buena actitud | Responsabilidad",
+  "aplicar": "Tel. 849-627-2413",
+  "imagen": "https://enlace-rd.vercel.app/flyers/empresa-confidencial-bartender-ayudante-cocina.jpg"
+ }
+]
