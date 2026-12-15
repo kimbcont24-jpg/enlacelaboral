@@ -1,0 +1,30 @@
+[
+ {
+  "titulo": "Médico General",
+  "empresa": "Grupo CEDES",
+  "provincia": "La Altagracia (Punta Cana)",
+  "area": "Salud",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Grupo CEDES busca médico/a general para su sede de Bávaro. Reclutamiento inmediato.",
+  "requisitos": "Título de médico | Exequatur | Disponibilidad para incorporación inmediata",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "info@cedespuntacana.com",
+  "redes": "si"
+ },
+ {
+  "titulo": "Supervisor/a de Enfermería",
+  "empresa": "Grupo CEDES",
+  "provincia": "La Altagracia (Punta Cana)",
+  "area": "Salud",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Grupo CEDES busca supervisor/a de enfermería. Reclutamiento inmediato.",
+  "requisitos": "Título en Enfermería | Disponibilidad para incorporación inmediata",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "rrhh@cedespuntacana.com",
+  "redes": "si"
+ }
+]
