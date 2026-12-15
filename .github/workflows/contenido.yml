@@ -21,6 +21,7 @@ jobs:
       - run: npx tsx scripts/contenido.mts
         env:
           SEMANA: ${{ inputs.semana }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
       - name: Pasar a JPG (Instagram rechaza PNG)
         run: |
           pip install -q pillow

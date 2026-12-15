@@ -29,11 +29,25 @@ async function resolverFoto(lam: any, slug: string) {
     return { ...lam, foto: d ?? undefined };
   }
   if (!lam.buscar) return lam;
+  // 1) Pexels (fotos de personas reales, uso comercial libre sin atribución) si hay clave PEXELS_API_KEY.
+  const pk = process.env.PEXELS_API_KEY;
+  if (pk) {
+    const params = new URLSearchParams({ query: lam.buscar, orientation: "portrait", per_page: "15", locale: "es-ES" });
+    const r = await real(`https://api.pexels.com/v1/search?${params}`, { headers: { Authorization: pk } }).catch(() => null);
+    const fotos: any[] = r && r.ok ? ((await r.json()).photos ?? []) : [];
+    console.log("pexels", lam.buscar, r?.status, fotos.length, "resultados");
+    for (let k = lam.n ?? 0; k < fotos.length; k++) {
+      const url = fotos[k].src?.large2x ?? fotos[k].src?.original;
+      const d = url ? await aDataUrl(url) : null;
+      if (d) { creditos.push({ slug, buscar: lam.buscar, url, fuente: fotos[k].url, licencia: "Pexels (uso libre)" }); return { ...lam, foto: d }; }
+    }
+  }
+  // 2) Openverse, solo fotografías CC0 / dominio público.
   // Se prueba la búsqueda completa y, si no hay nada, con menos palabras (Openverse tiene menos fotos CC0).
   const palabras = String(lam.buscar).split(/\s+/);
   let res: any[] = [];
   for (const q of [palabras.join(" "), palabras.slice(0, 3).join(" "), palabras.slice(0, 2).join(" ")]) {
-    const params = new URLSearchParams({ q, license: "cc0,pdm", page_size: "20" });
+    const params = new URLSearchParams({ q, license: "cc0,pdm", page_size: "20", category: "photograph", extension: "jpg" });
     const r = await real(`https://api.openverse.org/v1/images/?${params}`, { headers: { "User-Agent": "EnlaceLaboralRD/1.0 (contenido)" } }).catch(() => null);
     if (!r || !r.ok) { console.warn("openverse", r?.status, r ? (await r.text()).slice(0, 200) : "sin respuesta"); continue; }
     res = (await r.json()).results ?? [];
