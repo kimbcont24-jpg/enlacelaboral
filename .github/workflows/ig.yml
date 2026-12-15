@@ -31,5 +31,8 @@ jobs:
           git config user.email "bot@enlacelaboralrd.com"
           git add -A carga/ig
           git commit -m "Imágenes de Instagram [skip ci]" || echo "sin cambios"
-          git pull --rebase -X theirs origin main || true
-          git push
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            echo "push falló (intento $i), reintento en 15 s"; sleep 15
+          done
+          exit 1
