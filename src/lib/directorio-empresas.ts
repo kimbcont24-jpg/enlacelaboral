@@ -101,7 +101,7 @@ export function directorioEmpresas(jobs: Vacante[], ahora = Date.now()): FilaDir
 }
 
 /** Fila que devuelve la función `directorio_historial()` de la base. */
-export type FilaHistorial = { empresa: string; total: number; ultima: string; areas: string[] | null; provincias: string[] | null; puestos: string[] | null; portal?: string | null };
+export type FilaHistorial = { empresa: string; total: number; ultima: string; areas: string[] | null; provincias: string[] | null; puestos: string[] | null; portal?: string | null; sector?: string | null };
 
 /**
  * Empresas que ya publicaron en Enlace pero hoy no tienen vacantes en las listas (más de 30 días o cerradas).
@@ -120,7 +120,7 @@ export function filasHistorial(historial: FilaHistorial[], activas: FilaDirector
       slug: s, nombre, vacantes: 0, nuevas: 0, ultima: h.ultima,
       areas: (h.areas ?? []).filter(Boolean), provincias: (h.provincias ?? []).map(provinciaCorta).filter((p) => p && !/^toda/i.test(p)),
       puestos: (h.puestos ?? []).filter(Boolean), conSueldo: 0, topSueldo: 0, sinExperiencia: 0, remotas: 0,
-      sector: "privado", aliada: false, recluta: CONSULTORA.test(nombre), puntaje: 0, abierta: false, sello: null,
+      sector: h.sector === "publico" || h.sector === "zona-franca" ? h.sector : "privado", aliada: false, recluta: CONSULTORA.test(nombre), puntaje: 0, abierta: false, sello: null,
       portal: /^(https:\/\/|mailto:)/i.test(h.portal ?? "") ? h.portal : null,
     });
   }
