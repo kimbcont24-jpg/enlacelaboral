@@ -1,0 +1,44 @@
+[
+ {
+  "titulo": "Vendedor Ranchero",
+  "empresa": "PepsiCo",
+  "provincia": "La Vega",
+  "area": "Ventas",
+  "modalidad": "Campo",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "PepsiCo busca Vendedor Ranchero para la zona de Constanza. Ubicación: Constanza.",
+  "requisitos": "Bachiller | Licencia de conducir categoría 3 | Experiencia en ventas",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "Vacantesventas1@pepsico.com · WhatsApp (829) 246-6122",
+  "redes": "si"
+ },
+ {
+  "titulo": "Vendedor Ranchero",
+  "empresa": "PepsiCo",
+  "provincia": "María Trinidad Sánchez (Nagua)",
+  "area": "Ventas",
+  "modalidad": "Campo",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "PepsiCo busca Vendedor Ranchero para la zona de Nagua. Ubicación: Nagua.",
+  "requisitos": "Bachiller | Licencia de conducir categoría 3 | Experiencia en ventas",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "Vacantesventas1@pepsico.com · WhatsApp (829) 246-6122",
+  "redes": "si"
+ },
+ {
+  "titulo": "Vendedor Ranchero",
+  "empresa": "PepsiCo",
+  "provincia": "Samaná",
+  "area": "Ventas",
+  "modalidad": "Campo",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "PepsiCo busca Vendedor Ranchero para la zona de Samaná. Ubicación: Samaná.",
+  "requisitos": "Bachiller | Licencia de conducir categoría 3 | Experiencia en ventas",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "Vacantesventas1@pepsico.com · WhatsApp (829) 246-6122",
+  "redes": "si"
+ }
+]
