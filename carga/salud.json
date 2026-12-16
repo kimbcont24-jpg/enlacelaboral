@@ -1,17 +1,15 @@
 {
-  "fecha": "2026-12-16T04:30:28.364Z",
-  "publicadas": 4086,
+  "fecha": "2026-12-16T09:10:03.888Z",
+  "publicadas": 4080,
   "nuevas_24h": 61,
   "nuevas_72h": 319,
-  "problemas": [
-    "Fuente «medtronic» del robot falló: error: Error: 429 https://medtronic.wd1.myworkdayjobs.com/wday/cxs/medtronic/MedtronicCareers/jobs"
-  ],
+  "problemas": [],
   "ok": [
     "https://enlacelaboralrd.com/ → 200",
     "https://enlacelaboralrd.com/vacantes → 200",
     "https://enlacelaboralrd.com/sitemap.xml → 200",
     "https://enlacelaboralrd.com/empleos/sector-publico → 200",
-    "4086 vacantes publicadas",
+    "4080 vacantes publicadas",
     "61 vacantes nuevas en 24 h",
     "Robot corrió hace 0 h"
   ]
