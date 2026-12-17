@@ -1,6 +1,19 @@
 {
- "fecha": "2026-12-17T01:21:34.044Z",
+ "fecha": "2026-12-17T15:59:55.966Z",
  "vacantes": [
+  {
+   "id": "7da2c592-141b-4141-b4d3-98343da3305c",
+   "titulo": "Encargado(a) de Contabilidad",
+   "empresa": "Empresa (vía Consultores de Productividad)",
+   "provincia": "Santiago",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 50000,
+   "salario_max": null,
+   "creada": "2026-12-17T12:57:24.26987+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/7da2c592-141b-4141-b4d3-98343da3305c",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/7da2c592-141b-4141-b4d3-98343da3305c.png"
+  },
   {
    "id": "fa0f7c5f-3d74-42cb-938b-de282d5badd6",
    "titulo": "Cajero(a)",
@@ -171,19 +184,6 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/64c6eb54-db62-4cc4-be67-7701b8d0746c.png"
   },
   {
-   "id": "96303cf6-50e5-424c-b3c6-5ccd58dd9919",
-   "titulo": "Mesera / Cajero/a",
-   "empresa": "Restaurante Mirador Sur (confidencial)",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 14000,
-   "salario_max": null,
-   "creada": "2026-12-14T23:24:00.263622+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/96303cf6-50e5-424c-b3c6-5ccd58dd9919",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/96303cf6-50e5-424c-b3c6-5ccd58dd9919.png"
-  },
-  {
    "id": "d6f4329f-2c27-4def-86f1-2697a35570c1",
    "titulo": "Cajero/a de Cafetería",
    "empresa": "L&M Mañón",
@@ -195,6 +195,19 @@
    "creada": "2026-12-14T23:24:00.263622+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/d6f4329f-2c27-4def-86f1-2697a35570c1",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/d6f4329f-2c27-4def-86f1-2697a35570c1.png"
+  },
+  {
+   "id": "96303cf6-50e5-424c-b3c6-5ccd58dd9919",
+   "titulo": "Mesera / Cajero/a",
+   "empresa": "Restaurante Mirador Sur (confidencial)",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 14000,
+   "salario_max": null,
+   "creada": "2026-12-14T23:24:00.263622+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/96303cf6-50e5-424c-b3c6-5ccd58dd9919",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/96303cf6-50e5-424c-b3c6-5ccd58dd9919.png"
   },
   {
    "id": "b5a1d47d-c9ed-41e0-b731-3ec7be06aef4",
@@ -951,69 +964,134 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/689bfe18-c504-4510-89fe-f4d39f991aac.png"
   },
   {
-   "id": "bc75c888-7cdd-4d1a-a919-b840420763a2",
-   "titulo": "Técnico Electromecánico",
-   "empresa": "Empresa de manufactura (confidencial)",
-   "provincia": "San Cristóbal",
+   "id": "2563100b-7c25-4bb0-b113-1899411816d7",
+   "titulo": "Mensajero/a",
+   "empresa": "Farmacias VIP",
+   "provincia": "Santiago",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
-   "salario_min": 45000,
+   "salario_min": 0,
    "salario_max": null,
-   "creada": "2026-12-14T14:46:11.991701+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/bc75c888-7cdd-4d1a-a919-b840420763a2",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/bc75c888-7cdd-4d1a-a919-b840420763a2.png"
+   "creada": "2026-12-17T14:04:00.331477+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/2563100b-7c25-4bb0-b113-1899411816d7",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/2563100b-7c25-4bb0-b113-1899411816d7.png"
   },
   {
-   "id": "117354b4-0a76-4ee1-b3bc-fabe599268d4",
-   "titulo": "Gerente de Logística",
-   "empresa": "Empresa de manufactura (confidencial)",
-   "provincia": "San Cristóbal",
+   "id": "586a6ef4-26f6-436c-ac55-698cf76e08bb",
+   "titulo": "Dependiente de Farmacia",
+   "empresa": "Farmacias VIP",
+   "provincia": "Santiago",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
-   "salario_min": 180000,
+   "salario_min": 0,
    "salario_max": null,
-   "creada": "2026-12-14T14:45:44.451483+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/117354b4-0a76-4ee1-b3bc-fabe599268d4",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/117354b4-0a76-4ee1-b3bc-fabe599268d4.png"
+   "creada": "2026-12-17T14:04:00.331477+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/586a6ef4-26f6-436c-ac55-698cf76e08bb",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/586a6ef4-26f6-436c-ac55-698cf76e08bb.png"
   },
   {
-   "id": "12fcd6f3-bc72-41a0-ad5a-77a721847a87",
-   "titulo": "Coordinador de Trade Marketing",
-   "empresa": "Empresa de manufactura (confidencial)",
-   "provincia": "San Cristóbal",
+   "id": "44bccc01-d509-4120-a08c-4140e047376e",
+   "titulo": "Subencargado/a",
+   "empresa": "Farmacias VIP",
+   "provincia": "Santiago",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
-   "salario_min": 90000,
-   "salario_max": 130000,
-   "creada": "2026-12-14T14:45:44.451483+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/12fcd6f3-bc72-41a0-ad5a-77a721847a87",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/12fcd6f3-bc72-41a0-ad5a-77a721847a87.png"
-  },
-  {
-   "id": "525ff01e-a153-47d6-89a6-072749291383",
-   "titulo": "Asistente de Logística",
-   "empresa": "Empresa de manufactura (confidencial)",
-   "provincia": "San Cristóbal",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 45000,
+   "salario_min": 0,
    "salario_max": null,
-   "creada": "2026-12-14T14:45:44.451483+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/525ff01e-a153-47d6-89a6-072749291383",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/525ff01e-a153-47d6-89a6-072749291383.png"
+   "creada": "2026-12-17T14:04:00.331477+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/44bccc01-d509-4120-a08c-4140e047376e",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/44bccc01-d509-4120-a08c-4140e047376e.png"
   },
   {
-   "id": "3a05baac-33f1-4a2c-898a-1aa14f0c761d",
-   "titulo": "Auxiliar de Despacho",
+   "id": "5c9cf9e0-65a6-49fe-a3f5-cb130e431474",
+   "titulo": "Asistente de Contabilidad",
+   "empresa": "CCI",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-17T14:04:00.331477+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/5c9cf9e0-65a6-49fe-a3f5-cb130e431474",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/5c9cf9e0-65a6-49fe-a3f5-cb130e431474.png"
+  },
+  {
+   "id": "ce29d450-6064-4a3a-acd2-a3ed1759065f",
+   "titulo": "Docente de 3er Grado de Primaria",
+   "empresa": "Colegio privado (vía Impegno Consulting)",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-17T12:57:24.26987+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/ce29d450-6064-4a3a-acd2-a3ed1759065f",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/ce29d450-6064-4a3a-acd2-a3ed1759065f.png"
+  },
+  {
+   "id": "87eef0eb-c62f-43d8-801b-09bf7a65b213",
+   "titulo": "Coordinador de Calidad",
+   "empresa": "Progreso",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-17T12:56:24.627328+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/87eef0eb-c62f-43d8-801b-09bf7a65b213",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/87eef0eb-c62f-43d8-801b-09bf7a65b213.png"
+  },
+  {
+   "id": "3d321e06-eb1d-41ef-8eca-79197e76a7cf",
+   "titulo": "Verificador de Seguridad (Supervisor de Seguridad)",
    "empresa": "Empresa (confidencial)",
    "provincia": "Santo Domingo",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
-   "salario_min": 30000,
+   "salario_min": 0,
    "salario_max": null,
-   "creada": "2026-12-14T14:44:16.159786+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/3a05baac-33f1-4a2c-898a-1aa14f0c761d",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/3a05baac-33f1-4a2c-898a-1aa14f0c761d.png"
+   "creada": "2026-12-17T12:56:24.627328+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/3d321e06-eb1d-41ef-8eca-79197e76a7cf",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/3d321e06-eb1d-41ef-8eca-79197e76a7cf.png"
+  },
+  {
+   "id": "e9f19983-6645-47ce-ad07-bbfed7ed30d7",
+   "titulo": "Coordinador/a de Operaciones",
+   "empresa": "Seguridad 1311",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-17T01:44:00.284294+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/e9f19983-6645-47ce-ad07-bbfed7ed30d7",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/e9f19983-6645-47ce-ad07-bbfed7ed30d7.png"
+  },
+  {
+   "id": "b0bd27b1-8ce7-4876-9726-953fee93d337",
+   "titulo": "Vendedor/a Ranchero/a",
+   "empresa": "Dinant",
+   "provincia": "Santo Domingo",
+   "modalidad": "Campo",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-17T01:44:00.284294+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/b0bd27b1-8ce7-4876-9726-953fee93d337",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/b0bd27b1-8ce7-4876-9726-953fee93d337.png"
+  },
+  {
+   "id": "e17821a1-1e01-4c4a-9462-5b4245aa05bc",
+   "titulo": "Técnico/a de Balanzas",
+   "empresa": "GUS Comercial",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-17T01:44:00.284294+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/e17821a1-1e01-4c4a-9462-5b4245aa05bc",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/e17821a1-1e01-4c4a-9462-5b4245aa05bc.png"
   },
   {
    "id": "ff5cafeb-5b33-44a5-84c3-31dbb72ddf32",
@@ -1250,17 +1328,17 @@
    "imagen": "https://enlacelaboralrd.com/og/vacantes/953becb6-b53c-42e2-92bd-dbd8fab1afeb.png"
   },
   {
-   "id": "5097c1ee-d68f-4ff7-bfd2-bcf165246060",
-   "titulo": "Auxiliar de Mantenimiento y Servicios Generales",
-   "empresa": "MSA (Management Systems Advisors)",
-   "provincia": "Santiago",
+   "id": "30f526a7-0469-4d2d-bab6-520c85cce4e8",
+   "titulo": "Auxiliar de Almacén (Temporal)",
+   "empresa": "Equimax",
+   "provincia": "Santo Domingo",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-16T23:44:00.266105+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/5097c1ee-d68f-4ff7-bfd2-bcf165246060",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/5097c1ee-d68f-4ff7-bfd2-bcf165246060.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/30f526a7-0469-4d2d-bab6-520c85cce4e8",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/30f526a7-0469-4d2d-bab6-520c85cce4e8.png"
   },
   {
    "id": "aa678fa6-a6a0-48c8-a950-d0f1dcd05023",
@@ -1287,6 +1365,19 @@
    "creada": "2026-12-16T23:44:00.266105+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/fd860e9e-4fce-4f26-8845-1efd5dbda1a0",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/fd860e9e-4fce-4f26-8845-1efd5dbda1a0.png"
+  },
+  {
+   "id": "5097c1ee-d68f-4ff7-bfd2-bcf165246060",
+   "titulo": "Auxiliar de Mantenimiento y Servicios Generales",
+   "empresa": "MSA (Management Systems Advisors)",
+   "provincia": "Santiago",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-16T23:44:00.266105+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/5097c1ee-d68f-4ff7-bfd2-bcf165246060",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/5097c1ee-d68f-4ff7-bfd2-bcf165246060.png"
   },
   {
    "id": "21cb4637-fe86-4723-ae31-d497b5629690",
@@ -1339,19 +1430,6 @@
    "creada": "2026-12-16T23:44:00.266105+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/4ea5a851-e400-47b5-a95f-868b492c669d",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/4ea5a851-e400-47b5-a95f-868b492c669d.png"
-  },
-  {
-   "id": "30f526a7-0469-4d2d-bab6-520c85cce4e8",
-   "titulo": "Auxiliar de Almacén (Temporal)",
-   "empresa": "Equimax",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-16T23:44:00.266105+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/30f526a7-0469-4d2d-bab6-520c85cce4e8",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/30f526a7-0469-4d2d-bab6-520c85cce4e8.png"
   },
   {
    "id": "8a60f435-2ca3-49cb-b4dc-5b693bdacbd3",
@@ -1482,84 +1560,6 @@
    "creada": "2026-12-16T17:27:16.030353+00:00",
    "enlace": "https://enlacelaboralrd.com/vacantes/8fcd549d-4017-4cf3-bf35-f118b85113fa",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/8fcd549d-4017-4cf3-bf35-f118b85113fa.png"
-  },
-  {
-   "id": "c7b16a82-9143-4c45-98ef-1c4d2c1e5458",
-   "titulo": "Asesor(a) de Ventas Técnicas B2B",
-   "empresa": "Empresa del sector climatización (confidencial)",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-16T17:27:16.030353+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/c7b16a82-9143-4c45-98ef-1c4d2c1e5458",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/c7b16a82-9143-4c45-98ef-1c4d2c1e5458.png"
-  },
-  {
-   "id": "39c6eb30-d5a0-4b09-9202-219a5ead39cb",
-   "titulo": "Asesor(a) de Ventas",
-   "empresa": "Empresa (confidencial)",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-16T17:27:16.030353+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/39c6eb30-d5a0-4b09-9202-219a5ead39cb",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/39c6eb30-d5a0-4b09-9202-219a5ead39cb.png"
-  },
-  {
-   "id": "10d2b350-0c9e-458a-8ede-2ad28211c3fd",
-   "titulo": "Auxiliar de Contabilidad",
-   "empresa": "Empresa (confidencial)",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-16T17:27:16.030353+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/10d2b350-0c9e-458a-8ede-2ad28211c3fd",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/10d2b350-0c9e-458a-8ede-2ad28211c3fd.png"
-  },
-  {
-   "id": "6da3acd7-4eb8-48bf-bed5-c9fa5504e60c",
-   "titulo": "Delivery Motorizado",
-   "empresa": "Empresa (confidencial)",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-16T17:27:16.030353+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/6da3acd7-4eb8-48bf-bed5-c9fa5504e60c",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/6da3acd7-4eb8-48bf-bed5-c9fa5504e60c.png"
-  },
-  {
-   "id": "6968f2bc-a55b-4ddc-82f6-769096a572a1",
-   "titulo": "Diseñador Estructuralista (Ingeniero Civil)",
-   "empresa": "Empresa (confidencial)",
-   "provincia": "Distrito Nacional",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-16T17:27:16.030353+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/6968f2bc-a55b-4ddc-82f6-769096a572a1",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/6968f2bc-a55b-4ddc-82f6-769096a572a1.png"
-  },
-  {
-   "id": "c2f9a46c-2eca-4979-ad45-10bac40ff7bd",
-   "titulo": "Técnico de Balanzas",
-   "empresa": "Empresa (confidencial)",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-16T17:27:16.030353+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/c2f9a46c-2eca-4979-ad45-10bac40ff7bd",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/c2f9a46c-2eca-4979-ad45-10bac40ff7bd.png"
   }
  ]
 }
