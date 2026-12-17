@@ -1,0 +1,73 @@
+[
+ {
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "tipo": "Tiempo completo",
+  "titulo": "Oficial de Negocios",
+  "empresa": "Banco Ademi",
+  "provincia": "Distrito Nacional",
+  "area": "Ventas",
+  "modalidad": "Campo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Banco Ademi busca un Oficial de Negocios en el Distrito Nacional para asistir a los clientes, asesorándolos con los productos y servicios adecuados a sus necesidades. Incluye trabajo de campo (salir a la calle).",
+  "requisitos": "Estudiante de Finanzas, Contabilidad, Administración de Empresas, Mercadeo o carreras afines | Conocimientos generales de productos bancarios | Disposición para realizar trabajo de campo | Manejo básico de Microsoft Office | Vehículo propio (carro o motor)",
+  "aplicar": "madgonzalez@bancoademi.com.do (indicar en el asunto el nombre de la posición vacante)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/banco-ademi-oficial-de-negocios.jpg"
+ },
+ {
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "tipo": "Tiempo completo",
+  "titulo": "Encargado/a de Mercadeo y Gestión de Desempeño Social",
+  "empresa": "FDD (Fundación Dominicana de Desarrollo)",
+  "provincia": "Santo Domingo",
+  "area": "Ventas",
+  "modalidad": "Presencial",
+  "experiencia": "1-3 años",
+  "descripcion": "Profesional creativo y orientado a resultados para liderar iniciativas de mercadeo, sostenibilidad y gestión comercial de eventos: planificar y ejecutar campañas alineadas con la gestión del desempeño social y ambiental, crecimiento digital y posicionamiento institucional, y comercializar el espacio de eventos de forma proactiva. Ubicación: Santo Domingo, D.N.",
+  "requisitos": "Licenciatura en Mercadeo, Comunicación, Publicidad, Administración de Empresas o afines | Mínimo 2 años en mercadeo, redes sociales y marketing digital | Experiencia en activación de marca, campañas promocionales y coordinación de eventos | Conocimientos en responsabilidad social, sostenibilidad o desempeño social y ambiental | Branding, análisis de métricas, redacción creativa y herramientas de diseño",
+  "aplicar": "chespiritu@fdd.org.do · WhatsApp 829-345-4612 (indicar en el asunto el nombre de la vacante)"
+ },
+ {
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "tipo": "Tiempo completo",
+  "titulo": "Ingeniero/a Civil Residente de Obra General",
+  "empresa": "Toralco",
+  "provincia": "Elías Piña",
+  "area": "Operaciones",
+  "modalidad": "Presencial",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Ingeniero/a civil residente para obra general en proyectos de construcción de Toralco. Proyecto en la provincia Elías Piña (Banica). Toralco: ingeniería, construcción y restauración.",
+  "requisitos": "Ingeniería afín al puesto | Compromiso con la calidad y el desarrollo de grandes proyectos",
+  "aplicar": "reclutamiento@toralco.com"
+ },
+ {
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "tipo": "Tiempo completo",
+  "titulo": "Ingeniero/a de Estructura Metálica",
+  "empresa": "Toralco",
+  "provincia": "Elías Piña",
+  "area": "Operaciones",
+  "modalidad": "Presencial",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Ingeniero/a especializado en estructura metálica para proyectos de construcción de Toralco. Proyecto en la provincia Elías Piña (Banica). Toralco: ingeniería, construcción y restauración.",
+  "requisitos": "Ingeniería afín al puesto | Compromiso con la calidad y el desarrollo de grandes proyectos",
+  "aplicar": "reclutamiento@toralco.com"
+ },
+ {
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "tipo": "Tiempo completo",
+  "titulo": "Ingeniero/a de Instalaciones Eléctricas y Sanitarias",
+  "empresa": "Toralco",
+  "provincia": "Elías Piña",
+  "area": "Operaciones",
+  "modalidad": "Presencial",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Ingeniero/a para instalaciones eléctricas y sanitarias en proyectos de construcción de Toralco. Proyecto en la provincia Elías Piña (Banica). Toralco: ingeniería, construcción y restauración.",
+  "requisitos": "Ingeniería afín al puesto | Compromiso con la calidad y el desarrollo de grandes proyectos",
+  "aplicar": "reclutamiento@toralco.com"
+ }
+]
