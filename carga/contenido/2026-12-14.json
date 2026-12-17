@@ -84,50 +84,69 @@
       "hora": "mediodia"
     },
     {
-      "slug": "tu-primera-semana-en-el-trabajo",
+      "slug": "regalia-pascual-lo-que-te-toca",
       "dia": "2026-12-17",
-      "paleta": "azul",
+      "paleta": "oro",
       "formato": "Carrusel",
       "laminas": [
         {
           "tipo": "portada",
-          "kicker": "Nuevo empleo",
-          "titulo": "¿Empiezas en enero? Tu primera semana",
-          "resaltar": "Tu primera semana",
-          "sub": "Lo que te ayuda a entrar con calma y a dejar buena impresión."
+          "kicker": "Doble sueldo",
+          "titulo": "Tu regalía pascual: lo que te toca",
+          "resaltar": "lo que te toca",
+          "sub": "Cuánto es, cómo se calcula y hasta cuándo te la deben pagar."
+        },
+        {
+          "tipo": "dato",
+          "kicker": "Fecha límite",
+          "grande": "20 dic",
+          "texto": "La empresa debe pagarla a más tardar el 20 de diciembre. Puede pagarla antes, nunca después."
+        },
+        {
+          "tipo": "cuenta",
+          "titulo": "Así se saca la cuenta",
+          "formula": [
+            "Todo tu salario ordinario del año",
+            "÷ 12"
+          ],
+          "ejemplos": [
+            [
+              "Año completo ganando RD$30,000 al mes",
+              "RD$30,000"
+            ],
+            [
+              "6 meses ganando RD$30,000 al mes",
+              "RD$15,000"
+            ]
+          ],
+          "nota": "No entran las horas extra ni la bonificación. Los ejemplos son para orientarte."
         },
         {
           "tipo": "punto",
           "n": 1,
-          "titulo": "Pregunta sin miedo",
-          "texto": "Nadie espera que lo sepas todo el primer día. Preguntar a tiempo muestra interés y evita errores. Anota las respuestas para no repetir la misma duda."
+          "titulo": "Es un derecho, no un regalo",
+          "texto": "Aunque le digamos «regalía», la manda el Código de Trabajo. No depende de que la empresa quiera darla ni de cómo te evaluaron."
         },
         {
           "tipo": "punto",
           "n": 2,
-          "titulo": "Aprende los nombres",
-          "texto": "Haz una lista con nombres y funciones de tu equipo. Saludar a alguien por su nombre crea confianza más rápido de lo que imaginas."
+          "titulo": "Te llega completa",
+          "texto": "A la regalía que manda la ley no se le descuenta AFP, seguro médico ni impuesto sobre la renta. Tampoco se puede embargar."
         },
         {
           "tipo": "punto",
           "n": 3,
-          "titulo": "Observa antes de proponer cambios",
-          "texto": "Entiende primero cómo y por qué se hacen las cosas. Tus ideas tendrán más fuerza cuando conozcas el contexto."
-        },
-        {
-          "tipo": "punto",
-          "n": 4,
-          "titulo": "Dale nombre a la inseguridad",
-          "texto": "Sentir que «no das la talla» al principio es muy común. Es parte de adaptarte, no una prueba de que no mereces el puesto."
+          "titulo": "También si ya saliste",
+          "texto": "Si renunciaste o te desvincularon este año, te toca la parte proporcional al tiempo que trabajaste, sin importar cómo terminó el contrato."
         },
         {
           "tipo": "cierre",
-          "titulo": "Un buen comienzo se construye con paciencia",
-          "texto": "Más consejos y vacantes en enlacelaboralrd.com"
+          "titulo": "Calcula la tuya gratis",
+          "texto": "enlacelaboralrd.com · Herramientas · Regalía pascual"
         }
       ],
-      "caption": "¿Conseguiste empleo y empiezas en enero? ¡Felicidades! 🎉\n\nLa primera semana pone nervioso a cualquiera. Aquí van cuatro ideas para vivirla mejor:\n\n1️⃣ Pregunta sin miedo y anota las respuestas\n2️⃣ Aprende los nombres de tu equipo\n3️⃣ Observa antes de proponer cambios\n4️⃣ Si sientes que «no das la talla», recuerda que es parte de adaptarte\n\nDesde la psicología: la inseguridad del inicio baja cuando te das permiso de estar aprendiendo.\n\nEtiqueta a alguien que empieza trabajo nuevo pronto 👇 y guarda el post.\n\n#EmpleoRD #NuevoEmpleo #PrimerEmpleo #EnlaceLaboral #TrabajoRD",
-      "linkedin": "Muchas personas comienzan un nuevo empleo en enero. La primera semana marca el tono de la adaptación.\n\nCuatro ideas que suelen ayudar: preguntar sin miedo y tomar nota, aprender los nombres del equipo, observar antes de proponer cambios y reconocer que sentirse inseguro al inicio es normal.\n\nPara los líderes: un buen recibimiento y una persona de referencia en la primera semana hacen una gran diferencia.\n\n#EmpleoRD #Onboarding #NuevoEmpleo",
+      "caption": "⏰ Quedan 3 días: la regalía pascual se paga a más tardar este sábado 20 de diciembre. Y la pregunta sigue en todos los grupos de WhatsApp: «¿cuánto me toca?» 🎄\n\nAquí va, claro y sin enredos:\n\n📅 Se paga a más tardar el 20 de diciembre.\n➗ Es todo tu salario ordinario del año dividido entre 12.\n✅ No le descuentan AFP, seguro médico ni impuesto sobre la renta.\n🤝 Si entraste este año o ya saliste de la empresa, te toca la parte proporcional.\n\nSi el 20 pasa y no te la han pagado, es tu derecho preguntar en Gestión Humana con calma y por escrito.\n\nUn consejo desde la psicología: decide qué harás con ese dinero ANTES de recibirlo. Cuando el plan existe primero, la emoción de diciembre gasta menos por ti.\n\nCalcula la tuya gratis y sin registrarte en enlacelaboralrd.com/herramientas/regalia-pascual (enlace en la bio). Es una guía orientativa, no asesoría legal.\n\nMándaselo a ese compañero que siempre pregunta 👀\n\n#RegalíaPascual #DobleSueldo #EmpleoRD #DerechosLaborales #EnlaceLaboral",
+      "linkedin": "Regalía pascual 2026: lo que todo colaborador (y todo equipo de Gestión Humana) debería tener claro antes de diciembre.\n\n• Se paga a más tardar el 20 de diciembre.\n• Equivale a la duodécima parte del salario ordinario devengado en el año. Las horas extra y la bonificación no entran en el cálculo.\n• La regalía que manda la ley no lleva descuentos de AFP, SFS ni ISR, y no es embargable.\n• Quien entró este año, renunció o fue desvinculado recibe la parte proporcional al tiempo trabajado.\n\nComunicar esto a tiempo dentro de la empresa evita dudas, rumores y reclamos de última hora. La claridad también es parte de la experiencia del colaborador.\n\nCalculadora gratuita y sin registro: https://enlacelaboralrd.com/herramientas/regalia-pascual\n\n¿En tu empresa ya comunicaron la fecha de pago? 📅\n\n#RegalíaPascual #GestiónHumana #EmpleoRD",
       "hora": "mediodia"
     },
     {
