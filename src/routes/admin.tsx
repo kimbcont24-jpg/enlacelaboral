@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { COMPROMISOS } from "@/lib/inclusion";
 import { guardarFicha, leerFicha, nombreEnTexto, porVerificar, resumenFicha, type Ficha } from "@/lib/confidencial";
-import { RefreshCw, ExternalLink, Eye, ImageIcon, ImageUp, Inbox, Instagram, Share2, Star, Loader2, Pause, Pencil, Play, Save, Send, Trash2, Wand2, X, Settings, ToggleRight, Type, Palette, UserCog, History, Download, LayoutDashboard, Briefcase, SquarePen, ListChecks, FileSpreadsheet, ShieldAlert, Users, FileText, MessageSquareQuote, Building2, BadgeCheck, Sparkles, Mail, Megaphone, Rocket, Clapperboard, Newspaper, PartyPopper, Radar, Vote } from "lucide-react";
+import { RefreshCw, ExternalLink, Eye, ImageIcon, ImageUp, Inbox, Instagram, Share2, Star, Loader2, Pause, Pencil, Play, Save, Send, Trash2, Wand2, X, Settings, ToggleRight, Type, Palette, UserCog, History, Download, LayoutDashboard, Briefcase, SquarePen, ListChecks, FileSpreadsheet, ShieldAlert, Users, FileText, MessageSquareQuote, Building2, BadgeCheck, Sparkles, Mail, Megaphone, Rocket, Clapperboard, Newspaper, PartyPopper, Radar, Vote, LayoutGrid } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Actividad } from "@/components/admin/Actividad";
 import { Exportar } from "@/components/admin/Exportar";
 import { Estudio } from "@/components/admin/Estudio";
+import { FeedIG } from "@/components/admin/FeedIG";
 import { Apariencia } from "@/components/admin/Apariencia";
 import { Blog } from "@/components/admin/Blog";
 import { DesdeFotos } from "@/components/admin/DesdeFotos";
@@ -254,6 +255,7 @@ function Admin() {
       id: "crecer", label: "Crecer", icono: Rocket, aviso: avisosRec,
       items: [
         { id: "avisosrec", label: "Avisos a reclutadores", desc: "Avisa con un toque a quien publicó en LinkedIn: que te siga, publique y reclame su empresa", icono: Megaphone, aviso: avisosRec, pistas: "linkedin reclutadores avisar comentar mensaje conexion seguir pagina publicar reclamar empresa muro publicacion" },
+        { id: "feed", label: "Feed de Instagram", desc: "Lo publicado y lo que viene, como se ve en el perfil", icono: LayoutGrid, pistas: "instagram feed cuadricula programadas proximas publicadas calendario contenido" },
         { id: "estudio", label: "Estudio viral", desc: "Piezas para Instagram y WhatsApp", icono: Clapperboard, pistas: "instagram carrusel redes whatsapp" },
         { id: "blog", label: "Blog", desc: "Escribir y publicar artículos", icono: Newspaper, pistas: "articulos escribir" },
       ],
@@ -311,6 +313,7 @@ function Admin() {
             {tab === "inicio" && <Inicio onIr={ir} uid={uid} avisos={avisos} onAvisos={() => void alternarAvisos()} />}
             {tab === "fotos" && <DesdeFotos uid={uid} />}
             {tab === "estudio" && <Estudio />}
+            {tab === "feed" && <FeedIG />}
             {tab === "exportar" && <Exportar />}
             {tab === "publicar" && <Publicar uid={uid} editar={editar} desde={desde} alPublicarBorrador={() => { setDesde(null); void contar(); setTab("borradores"); }} alTerminar={() => { cerrarEdicion(); setTab("vacantes"); }} cancelar={() => { setDesde(null); cerrarEdicion(); }} />}
             {tab === "borradores" && <Borradores uid={uid} onRevisar={(r) => { cerrarEdicion(); setDesde(r); setTab("publicar"); window.scrollTo({ top: 0, behavior: "smooth" }); }} onCambio={() => void contar()} />}
