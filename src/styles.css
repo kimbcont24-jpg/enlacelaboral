@@ -1399,3 +1399,8 @@ html.a11y-quieto .mm-panel { transition: none; } html.a11y-quieto .mm-item { ani
 .pru-latido { animation: pru-latido 1.1s ease-in-out infinite; }
 .pru-confeti > i { position: absolute; top: 0; width: 9px; height: 15px; border-radius: 2px; opacity: 0; animation: pru-confeti 2.6s cubic-bezier(.3,.5,.6,1) both; }
 @media (prefers-reduced-motion: reduce) { .pru-elegida, .pru-animo, .pru-latido { animation: none !important; } .pru-confeti { display: none; } }
+
+/* Duelo de empresas (16 dic 2026) */
+@keyframes latido { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.12); } }
+@keyframes entra { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { [class*="animate-[latido"], [class*="animate-[entra"] { animation: none !important; } }

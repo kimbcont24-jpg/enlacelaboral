@@ -12,7 +12,7 @@ import { renderErrorPage } from "./lib/error-page";
 import { combosActivos, empresaIndexable, filtrarLanding, landingsArea, landingsColeccion, landingsNivel, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, slug, tituloLanding } from "./lib/empleos";
 import { area as ogArea, empresa as ogEmpresa, imagenPagina, provincia as ogProvincia } from "./lib/og-paginas";
 import { NOMBRE_PUESTO, calcularObservatorio, esMesValido, mesActual, mesesObservatorio, nombreMes, rangoMes, type FilaObs, type Observatorio } from "./lib/observatorio";
-import { imagenArticulo, imagenObservatorio, imagenPortadaIG, imagenVacante, imagenVacanteIG } from "./lib/og";
+import { imagenArticulo, imagenDuelo, imagenObservatorio, imagenPortadaIG, imagenVacante, imagenVacanteIG } from "./lib/og";
 import { categoria, minutosLectura } from "./lib/blog";
 import { empresaDe, leerMeta, SELECT as SELECT_VACANTES, SITIO, type VacanteRow } from "./lib/vacantes";
 import { asuntoGracias, correoGracias, EJEMPLO_GRACIAS, type VacanteGracias } from "./lib/correo-gracias";
@@ -82,7 +82,7 @@ async function sitemap(): Promise<Response> {
   } catch {
     filas = [];
   }
-  const fijas = ["/", "/vacantes", "/empresas-contratando", "/empresas", "/recursos", "/cv", "/banco-de-talento", ...(TALENTO_LISTO_ACTIVO ? ["/talento-listo"] : []), ...(PAGOS_ACTIVOS ? ["/impulso"] : []), "/herramientas", "/salarios", "/herramientas/salario-neto", "/herramientas/liquidacion", "/herramientas/regalia-pascual", "/herramientas/comparar-ofertas", "/herramientas/brujula", "/entrevista", "/herramientas/verificar-oferta", "/herramientas/generador-flyers", "/insignias", "/empresas-claras", "/encuestas", "/empresas-sonadas", "/jornadas", "/alianzas", "/empleo-para-todos", "/legal", "/seguridad", "/terminos", "/privacidad", "/cookies", ...(PAGOS_ACTIVOS ? ["/reembolsos"] : []), "/nosotros", "/contacto", "/descubrir", "/explorar"].map((p) => `<url><loc>${origen}${p === "/" ? "/" : p}</loc><lastmod>${hoy}</lastmod><changefreq>${p === "/" || p === "/vacantes" ? "hourly" : "weekly"}</changefreq></url>`);
+  const fijas = ["/", "/vacantes", "/empresas-contratando", "/empresas", "/recursos", "/cv", "/banco-de-talento", ...(TALENTO_LISTO_ACTIVO ? ["/talento-listo"] : []), ...(PAGOS_ACTIVOS ? ["/impulso"] : []), "/herramientas", "/salarios", "/herramientas/salario-neto", "/herramientas/liquidacion", "/herramientas/regalia-pascual", "/herramientas/comparar-ofertas", "/herramientas/brujula", "/entrevista", "/herramientas/verificar-oferta", "/herramientas/generador-flyers", "/insignias", "/empresas-claras", "/encuestas", "/empresas-sonadas", "/duelo", "/jornadas", "/alianzas", "/empleo-para-todos", "/legal", "/seguridad", "/terminos", "/privacidad", "/cookies", ...(PAGOS_ACTIVOS ? ["/reembolsos"] : []), "/nosotros", "/contacto", "/descubrir", "/explorar"].map((p) => `<url><loc>${origen}${p === "/" ? "/" : p}</loc><lastmod>${hoy}</lastmod><changefreq>${p === "/" || p === "/vacantes" ? "hourly" : "weekly"}</changefreq></url>`);
   const vacantes = filas.map((f) => `<url><loc>${origen}/vacantes/${f.id}</loc><lastmod>${f.created_at.slice(0, 10)}</lastmod></url>`);
   let notas: { slug: string; updated_at: string }[] = [];
   try {
@@ -189,6 +189,30 @@ async function ogObservatorio(mes: string, vertical: boolean, origen: string): P
     return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=3600", "vercel-cdn-cache-control": `public, s-maxage=${seg}, stale-while-revalidate=86400` } });
   } catch (e) {
     console.error("og observatorio", e);
+    return imagenRespaldo(origen);
+  }
+}
+
+/**
+ * /og/duelo.png?t=<id>-<id>-<id> → «Mi top 3 para trabajar en RD» del Duelo de empresas.
+ * Solo acepta ids de empresas del duelo (nunca texto libre), así nadie arma una imagen con otro mensaje.
+ */
+async function ogDuelo(t: string, origen: string): Promise<Response> {
+  const ids = t.split("-").map((x) => Number(x)).filter((n) => Number.isInteger(n) && n > 0).slice(0, 3);
+  try {
+    if (!ids.length) {
+      const png = await imagenDuelo([], origen);
+      return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=86400", "vercel-cdn-cache-control": "public, s-maxage=2592000" } });
+    }
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/duelo_pool`, { method: "POST", headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "content-type": "application/json" }, body: "{}" });
+    if (!r.ok) return imagenRespaldo(origen);
+    const pool = (await r.json()) as { id: number; nombre: string }[];
+    const top = ids.map((id) => pool.find((e) => e.id === id)?.nombre).filter((x): x is string => !!x);
+    if (!top.length) return imagenRespaldo(origen);
+    const png = await imagenDuelo(top, origen);
+    return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=86400", "vercel-cdn-cache-control": "public, s-maxage=2592000" } });
+  } catch (e) {
+    console.error("og duelo", e);
     return imagenRespaldo(origen);
   }
 }
@@ -1003,6 +1027,7 @@ export default {
     if (ogBlog) return ogArticulo(ogBlog[1]!, url.origin);
     const ogEmp = url.pathname.match(/^\/og\/empleos\/([a-z0-9-]{1,120})\.png$/);
     if (ogEmp) return ogLanding(ogEmp[1]!, url.searchParams.get("n") ?? "", url.origin);
+    if (url.pathname === "/og/duelo.png") return ogDuelo(url.searchParams.get("t") ?? "", url.origin);
     const ogObs = url.pathname.match(/^\/og\/observatorio\/(\d{4}-\d{2})(-ig)?\.png$/);
     if (ogObs) return ogObservatorio(ogObs[1]!, !!ogObs[2], url.origin);
     if (url.pathname === "/robots.txt") {

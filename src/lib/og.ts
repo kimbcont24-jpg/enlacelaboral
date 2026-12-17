@@ -354,3 +354,26 @@ function modeloObservatorioIG(d: DatosObservatorio): Nodo {
 
 export const imagenObservatorio = (d: DatosObservatorio, origen: string, vertical = false) =>
   vertical ? render(modeloObservatorioIG(d), 1080, 1350, origen) : render(modeloObservatorio(d), 1200, 630, origen);
+
+/* ───────── Duelo de empresas: «Mi top 3 para trabajar en RD» (16 dic 2026) ───────── */
+const MEDALLAS = ["#ffd84d", "#d9e1ec", "#e8a06a"];
+export function modeloDuelo(top: string[]): Nodo {
+  const fila = (t: string, i: number) => h("div", { style: { alignItems: "center", gap: 24, marginTop: i ? 18 : 0 } },
+    h("div", { style: { width: 76, height: 76, borderRadius: 999, background: MEDALLAS[i], color: NAVY, alignItems: "center", justifyContent: "center", fontSize: 40, fontWeight: 800, flexShrink: 0 } }, String(i + 1)),
+    h("div", { style: { fontSize: t.length > 26 ? 40 : 50, fontWeight: 800, letterSpacing: -1, color: "#fff", maxWidth: 820 } }, t));
+  return h("div", { style: { width: 1200, height: 630, flexDirection: "column", background: "linear-gradient(135deg, #0d3a70 0%, #061a36 100%)", fontFamily: "Figtree", color: "#fff", position: "relative", overflow: "hidden", padding: "52px 72px" } },
+    h("div", { style: { position: "absolute", right: -160, top: -160, width: 520, height: 520, borderRadius: 999, background: "rgba(29,111,242,0.32)" } }),
+    h("div", { style: { position: "absolute", right: 70, bottom: 40, fontSize: 300, fontWeight: 900, color: "rgba(255,216,77,0.10)", letterSpacing: -12 } }, "VS"),
+    h("div", { style: { alignItems: "center", justifyContent: "space-between" } },
+      h("div", { style: { alignItems: "center", gap: 14, padding: "10px 26px", borderRadius: 999, background: AMARILLO, color: NAVY, fontSize: 26, fontWeight: 800 } }, "DUELO DE EMPRESAS"),
+      h("div", { style: { alignItems: "center", gap: 14 } }, marca(52, "#fff", CIELO), h("div", { style: { fontSize: 30, fontWeight: 800, color: "#fff" } }, "Enlace Laboral"))),
+    ...(top.length ? [
+      h("div", { style: { fontSize: 58, fontWeight: 800, letterSpacing: -2, marginTop: 34 } }, "Mi top 3 para trabajar en RD"),
+      h("div", { style: { flexDirection: "column", marginTop: 30 } }, ...top.slice(0, 3).map(fila)),
+    ] : [
+      h("div", { style: { fontSize: 92, fontWeight: 800, letterSpacing: -3, lineHeight: 1.02, marginTop: 50, maxWidth: 900 } }, "¿Dónde prefieres trabajar en RD?"),
+      h("div", { style: { fontSize: 36, fontWeight: 600, color: "rgba(255,255,255,0.85)", marginTop: 24, maxWidth: 860 } }, "Dos empresas. Un toque. Mira si el país piensa igual que tú."),
+    ]),
+    h("div", { style: { marginTop: "auto", fontSize: 30, fontWeight: 700, color: CIELO } }, top.length ? "¿Y el tuyo? Juega en enlacelaboralrd.com/duelo" : "Juega gratis en enlacelaboralrd.com/duelo"));
+}
+export const imagenDuelo = (top: string[], origen: string) => render(modeloDuelo(top), 1200, 630, origen);

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, Copy, ExternalLink, Loader2, Pencil, Plus, Power, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
+import { supabase } from "@/integrations/supabase/client";
+
 import { Kpi, Tarjeta, campo, rotulo } from "@/components/admin/comun";
 import { borrarEncuesta, cambiarActiva, encuestasAdmin, guardarEncuesta, moderarNombre, pct, pesos, type EncuestaAdmin, type TipoEncuesta } from "@/lib/encuestas";
 
@@ -60,6 +62,8 @@ export function Encuestas({ onCambio }: { onCambio?: () => void }) {
         <Kpi titulo="Abiertas" valor={activas} nota={`de ${lista.length} preguntas`} />
         <Kpi titulo="Nombres por revisar" valor={pendientes} tono={pendientes ? "ojo" : "normal"} />
       </div>
+
+      <DueloAdmin />
 
       {editar && <Formulario b={editar} onCerrar={() => setEditar(null)} onGuardado={() => { setEditar(null); void cargar(); }} />}
 
@@ -210,6 +214,64 @@ function Formulario({ b, onCerrar, onGuardado }: { b: Borrador; onCerrar: () => 
       <div className="mt-4 flex gap-2">
         <button type="button" disabled={!valido || guardando} onClick={() => void guardar()} className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-white disabled:opacity-50">{guardando && <Loader2 className="size-4 animate-spin" />} Guardar</button>
         <button type="button" onClick={onCerrar} className="h-10 rounded-xl border border-border px-4 text-sm font-semibold">Cancelar</button>
+      </div>
+    </Tarjeta>
+  );
+}
+
+/* ───────── Duelo de empresas (16 dic 2026) ───────── */
+type DueloAdminDatos = { votos: number; personas: number; semana: number; empresas: { id: number; nombre: string; sector: string; activa: boolean; puntos: number; duelos: number; victorias: number }[] };
+
+export function DueloAdmin() {
+  const [d, setD] = useState<DueloAdminDatos | null>(null);
+  const [nuevo, setNuevo] = useState({ nombre: "", sector: "Comercio" });
+  const [todas, setTodas] = useState(false);
+  const cargar = useCallback(async () => {
+    const { data, error } = await supabase.rpc("duelo_admin" as never);
+    if (error) return void toast.error("No se pudo leer el Duelo.");
+    setD(data as unknown as DueloAdminDatos);
+  }, []);
+  useEffect(() => { void cargar(); }, [cargar]);
+  if (!d) return null;
+
+  const alternar = async (id: number, activa: boolean) => {
+    const { error } = await supabase.from("duelo_empresas" as never).update({ activa } as never).eq("id", id);
+    if (error) return void toast.error("No se pudo cambiar.");
+    void cargar();
+  };
+  const agregar = async () => {
+    const nombre = nuevo.nombre.trim();
+    if (nombre.length < 2) return;
+    const { error } = await supabase.from("duelo_empresas" as never).insert({ nombre, sector: nuevo.sector } as never);
+    if (error) return void toast.error(error.code === "23505" ? "Esa empresa ya está en el Duelo." : "No se pudo agregar.");
+    toast.success("Agregada al Duelo."); setNuevo({ ...nuevo, nombre: "" }); void cargar();
+  };
+  const lista = todas ? d.empresas : d.empresas.slice(0, 12);
+
+  return (
+    <Tarjeta titulo="⚡ Duelo de empresas" ayuda="Dos empresas, la gente toca en cuál prefiere trabajar. El ranking se publica solo en /duelo al llegar a 100 duelos de 8 personas.">
+      <div className="grid grid-cols-3 gap-3">
+        <Kpi titulo="Duelos" valor={d.votos.toLocaleString("es-DO")} tono={d.votos >= 100 ? "bien" : "normal"} nota={d.votos >= 100 ? "ranking publicado" : `faltan ${100 - d.votos} para el ranking`} />
+        <Kpi titulo="Personas" valor={d.personas} />
+        <Kpi titulo="Esta semana" valor={d.semana} />
+      </div>
+      <div className="mt-4 overflow-x-auto"><table className="w-full text-sm">
+        <thead><tr className={rotulo}><th className="py-1.5 text-left">#</th><th className="text-left">Empresa</th><th className="text-left">Sector</th><th className="text-right">Puntos</th><th className="text-right">Gana</th><th className="text-right">Duelos</th><th className="text-right">En juego</th></tr></thead>
+        <tbody>{lista.map((e, i) => (
+          <tr key={e.id} className={`border-t border-border ${e.activa ? "" : "opacity-50"}`}>
+            <td className="py-1.5 tabular-nums">{i + 1}</td><td className="font-semibold">{e.nombre}</td><td className="text-muted-foreground">{e.sector}</td>
+            <td className="text-right tabular-nums">{e.puntos}</td><td className="text-right tabular-nums">{e.duelos ? `${Math.round((100 * e.victorias) / e.duelos)} %` : "—"}</td><td className="text-right tabular-nums">{e.duelos}</td>
+            <td className="text-right"><input type="checkbox" checked={e.activa} onChange={(ev) => void alternar(e.id, ev.target.checked)} aria-label={`${e.nombre} en juego`} className="size-4" /></td>
+          </tr>
+        ))}</tbody>
+      </table></div>
+      <button type="button" onClick={() => setTodas(!todas)} className="mt-2 text-sm font-bold text-primary hover:underline">{todas ? "Ver menos" : `Ver las ${d.empresas.length}`}</button>
+      <div className="mt-4 flex flex-wrap items-end gap-2">
+        <label className="min-w-[14rem] flex-1"><span className={rotulo}>Agregar empresa al Duelo</span><input value={nuevo.nombre} onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} maxLength={60} placeholder="Nombre corto y conocido" className={campo} /></label>
+        <label><span className={rotulo}>Sector</span><select value={nuevo.sector} onChange={(e) => setNuevo({ ...nuevo, sector: e.target.value })} className={campo}>
+          {["Banca", "Seguros", "Telecom", "Consumo", "Comercio", "Turismo", "Energía y minería", "Industria", "Servicios", "Salud", "Estado", "Tecnología", "Logística", "Restaurantes"].map((s) => <option key={s}>{s}</option>)}
+        </select></label>
+        <button type="button" onClick={() => void agregar()} className="h-10 rounded-xl bg-primary px-4 text-sm font-bold text-white">Agregar</button>
       </div>
     </Tarjeta>
   );

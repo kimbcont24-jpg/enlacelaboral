@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ShieldCheck, Trophy } from "lucide-react";
+import { ArrowRight, ShieldCheck, Trophy, Zap } from "lucide-react";
 
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
@@ -31,6 +31,11 @@ function Pagina() {
       </header>
       <main className="px-4 pb-20 pt-8 sm:px-6">
         <div className="mx-auto max-w-3xl">
+          <Link to="/duelo" className="mb-3 flex items-center gap-3 rounded-2xl bg-[#061a36] p-4 font-bold text-white transition hover:-translate-y-0.5">
+            <Zap className="size-6 shrink-0 text-[#ffd84d]" aria-hidden="true" />
+            <span className="flex-1">Juega el Duelo de empresas: ¿dónde prefieres trabajar?</span>
+            <ArrowRight className="size-5" aria-hidden="true" />
+          </Link>
           <Link to="/empresas-sonadas" className="mb-6 flex items-center gap-3 rounded-2xl bg-[#fff6c7] p-4 font-bold text-[#0a2f5c] ring-1 ring-[#f0d36a] transition hover:-translate-y-0.5">
             <Trophy className="size-6 shrink-0 text-[#c98a00]" aria-hidden="true" />
             <span className="flex-1">Mira el ranking «Empresas donde RD sueña trabajar»</span>
