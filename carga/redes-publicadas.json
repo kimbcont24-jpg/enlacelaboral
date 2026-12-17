@@ -1,125 +1,5 @@
 [
  {
-  "id": "b64d184b-d290-4a9c-a6b8-c86b6c3d9ef8",
-  "canal": "facebook",
-  "fecha": "2026-11-16",
-  "post": "109048674048597_1512587297636465"
- },
- {
-  "id": "d31593e3-ef72-4a2f-86d9-d745d9a5b790",
-  "canal": "facebook",
-  "fecha": "2026-11-16",
-  "post": "109048674048597_1512587297636465"
- },
- {
-  "id": "b261b3f0-ea2d-4e48-8826-817838350a8b",
-  "canal": "facebook",
-  "fecha": "2026-11-16",
-  "post": "109048674048597_1512587297636465"
- },
- {
-  "id": "930bf27e-d3eb-4417-b74c-b04c85cac3f3",
-  "canal": "facebook",
-  "fecha": "2026-11-16",
-  "post": "109048674048597_1512587297636465"
- },
- {
-  "id": "ced00a3a-d852-4178-b1f9-ee2ff22a9d2e",
-  "canal": "facebook",
-  "fecha": "2026-11-16",
-  "post": "109048674048597_1512587297636465"
- },
- {
-  "id": "aa0cf8f8-c5f8-4670-b97d-fdb91aec38cc",
-  "canal": "facebook",
-  "fecha": "2026-11-16",
-  "post": "109048674048597_1512882924273569"
- },
- {
-  "id": "03d6676a-cf5e-4314-b93c-cc8f96eaccaf",
-  "canal": "facebook",
-  "fecha": "2026-11-16",
-  "post": "109048674048597_1512882924273569"
- },
- {
-  "id": "824e9eba-9047-4bde-877e-80d46f104074",
-  "canal": "facebook",
-  "fecha": "2026-11-16",
-  "post": "109048674048597_1512882924273569"
- },
- {
-  "id": "6f9c6269-fc78-4d0e-8f8d-249fc26d1ce2",
-  "canal": "facebook",
-  "fecha": "2026-11-16",
-  "post": "109048674048597_1512882924273569"
- },
- {
-  "id": "748073ee-c240-4b5f-ad59-fd3b8bbc7b49",
-  "canal": "facebook",
-  "fecha": "2026-11-16",
-  "post": "109048674048597_1512882924273569"
- },
- {
-  "id": "aa0cf8f8-c5f8-4670-b97d-fdb91aec38cc",
-  "canal": "instagram",
-  "fecha": "2026-11-16",
-  "post": "17982733929133848"
- },
- {
-  "id": "03d6676a-cf5e-4314-b93c-cc8f96eaccaf",
-  "canal": "instagram",
-  "fecha": "2026-11-16",
-  "post": "17982733929133848"
- },
- {
-  "id": "824e9eba-9047-4bde-877e-80d46f104074",
-  "canal": "instagram",
-  "fecha": "2026-11-16",
-  "post": "17982733929133848"
- },
- {
-  "id": "6f9c6269-fc78-4d0e-8f8d-249fc26d1ce2",
-  "canal": "instagram",
-  "fecha": "2026-11-16",
-  "post": "17982733929133848"
- },
- {
-  "id": "748073ee-c240-4b5f-ad59-fd3b8bbc7b49",
-  "canal": "instagram",
-  "fecha": "2026-11-16",
-  "post": "17982733929133848"
- },
- {
-  "id": "aa0cf8f8-c5f8-4670-b97d-fdb91aec38cc",
-  "canal": "linkedin",
-  "fecha": "2026-11-16",
-  "post": "urn:li:share:7528236503731273728"
- },
- {
-  "id": "03d6676a-cf5e-4314-b93c-cc8f96eaccaf",
-  "canal": "linkedin",
-  "fecha": "2026-11-16",
-  "post": "urn:li:share:7528236503731273728"
- },
- {
-  "id": "824e9eba-9047-4bde-877e-80d46f104074",
-  "canal": "linkedin",
-  "fecha": "2026-11-16",
-  "post": "urn:li:share:7528236503731273728"
- },
- {
-  "id": "6f9c6269-fc78-4d0e-8f8d-249fc26d1ce2",
-  "canal": "linkedin",
-  "fecha": "2026-11-16",
-  "post": "urn:li:share:7528236503731273728"
- },
- {
-  "id": "748073ee-c240-4b5f-ad59-fd3b8bbc7b49",
-  "canal": "linkedin",
-  "fecha": "2026-11-16",
-  "post": "urn:li:share:7528236503731273728"
- },
- {
   "id": "813e1ff9-3578-4a12-a1ca-ffb62f013f9f",
   "canal": "facebook",
   "fecha": "2026-11-17",
@@ -2890,5 +2770,35 @@
   "canal": "linkedin",
   "fecha": "2026-12-16",
   "post": "urn:li:share:7539108071780814848"
+ },
+ {
+  "id": "36f12454-040f-4ba9-8a7a-ca2dfe297644",
+  "canal": "facebook",
+  "fecha": "2026-12-17",
+  "post": "109048674048597_1545679674327227"
+ },
+ {
+  "id": "5f9d99b9-f567-40c2-ad5c-3175ea13cdcd",
+  "canal": "facebook",
+  "fecha": "2026-12-17",
+  "post": "109048674048597_1545679674327227"
+ },
+ {
+  "id": "03fe5a36-c332-4eb1-b395-6439841a77b2",
+  "canal": "facebook",
+  "fecha": "2026-12-17",
+  "post": "109048674048597_1545679674327227"
+ },
+ {
+  "id": "cf9e6e62-685c-4285-88b8-808b7d48ecda",
+  "canal": "facebook",
+  "fecha": "2026-12-17",
+  "post": "109048674048597_1545679674327227"
+ },
+ {
+  "id": "cd06a52e-4e35-47ca-9d16-f9fa92498e71",
+  "canal": "facebook",
+  "fecha": "2026-12-17",
+  "post": "109048674048597_1545679674327227"
  }
 ]
