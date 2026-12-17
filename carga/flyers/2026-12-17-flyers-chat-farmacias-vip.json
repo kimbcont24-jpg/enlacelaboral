@@ -1,0 +1,47 @@
+[
+ {
+  "titulo": "Mensajero/a",
+  "area": "Logística",
+  "descripcion": "Farmacias VIP solicita mensajeros para su nueva sucursal en Santiago. Ubicación: Av. 27 de Febrero, Santiago de los Caballeros (referencia: antigua Farmacia Artuana). ",
+  "requisitos": "El flyer no detalla requisitos; enviar CV al correo indicado",
+  "empresa": "Farmacias VIP",
+  "provincia": "Santiago",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamiento@farmaciasvip.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/farmacias-vip-santiago.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Dependiente de Farmacia",
+  "area": "Ventas",
+  "descripcion": "Farmacias VIP solicita dependientes de farmacia para su nueva sucursal en Santiago. Ubicación: Av. 27 de Febrero, Santiago de los Caballeros (referencia: antigua Farmacia Artuana). ",
+  "requisitos": "El flyer no detalla requisitos; enviar CV al correo indicado",
+  "empresa": "Farmacias VIP",
+  "provincia": "Santiago",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamiento@farmaciasvip.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/farmacias-vip-santiago.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Subencargado/a",
+  "area": "Ventas",
+  "descripcion": "Farmacias VIP solicita subencargados para su nueva sucursal en Santiago. Ubicación: Av. 27 de Febrero, Santiago de los Caballeros (referencia: antigua Farmacia Artuana). ",
+  "requisitos": "El flyer no detalla requisitos; enviar CV al correo indicado",
+  "empresa": "Farmacias VIP",
+  "provincia": "Santiago",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamiento@farmaciasvip.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/farmacias-vip-santiago.jpg",
+  "redes": "si"
+ }
+]
