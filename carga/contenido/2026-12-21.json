@@ -1,0 +1,386 @@
+{
+ "semana": "2026-12-21",
+ "estado": "aprobada",
+ "nota": "Plan del community manager. Se publica solo (decisión de Kim, 12 dic 2026); Kim puede pedir cambios respondiendo el correo. Piezas de la reserva: tu-primera-semana-en-el-trabajo y mito-diciembre-nadie-contrata.",
+ "posts": [
+  {
+   "slug": "mas-empleo-y-mas-competencia",
+   "dia": "2026-12-21",
+   "hora": "mediodia",
+   "paleta": "azul",
+   "formato": "Carrusel",
+   "laminas": [
+    {
+     "tipo": "foto",
+     "buscar": "worried woman laptop",
+     "lineas": [
+      "Hay más empleos",
+      "y aun así",
+      "cuesta conseguir uno."
+     ],
+     "resaltar": [
+      "cuesta conseguir uno."
+     ]
+    },
+    {
+     "tipo": "punto",
+     "n": 1,
+     "titulo": "Hay más gente trabajando",
+     "texto": "Entre abril y junio de 2026 había 5,271,005 personas ocupadas en RD, 147,456 más que un año antes. Fuente: Banco Central, 2026."
+    },
+    {
+     "tipo": "punto",
+     "n": 2,
+     "titulo": "También hay más gente buscando",
+     "texto": "En ese mismo periodo, la desocupación abierta pasó de 5.0 % a 5.3 %. La OIT puso a RD entre los países de la región donde el desempleo subió en 2026."
+    },
+    {
+     "tipo": "punto",
+     "n": 3,
+     "titulo": "A los jóvenes les cuesta más",
+     "texto": "En América Latina, el desempleo de 15 a 24 años fue de 11.7 % en el primer semestre de 2026, casi el triple que el de los adultos. Fuente: OIT, 2026."
+    },
+    {
+     "tipo": "punto",
+     "n": 4,
+     "titulo": "Qué hacer con estos datos",
+     "texto": "Con más competencia, gana quien ajusta su CV a cada vacante, aplica temprano y muestra resultados concretos. Las puertas están ahí: hay que tocar bien."
+    },
+    {
+     "tipo": "cierre",
+     "titulo": "Los números no deciden por ti",
+     "texto": "Mira vacantes con salario visible en enlacelaboralrd.com"
+    }
+   ],
+   "caption": "Hay más empleo en RD… y también más gente buscando. Las dos cosas son verdad 📊\n\nLo que dicen los datos más recientes:\n📈 5,271,005 personas ocupadas entre abril y junio de 2026, 147,456 más que un año antes (Banco Central).\n📉 La desocupación abierta subió de 5.0 % a 5.3 % en el mismo periodo (Banco Central).\n🎓 En la región, el desempleo juvenil fue de 11.7 %, casi el triple que el de los adultos (OIT).\n\nDesde el lado de quien revisa CV: cuando llegan más aplicaciones, destaca quien deja claro en 10 segundos por qué encaja en el puesto.\n\nGuarda este post y compártelo con alguien que está buscando 📌\n\nFuente: Banco Central de la República Dominicana, Encuesta Nacional Continua de Fuerza de Trabajo, 2026. OIT, Panorama Laboral 2026 de América Latina y el Caribe.\n\n#EmpleoRD #EnlaceLaboral #MercadoLaboral #BuscarEmpleo #DatosConFuente",
+   "linkedin": "Dos datos que conviven en el mercado laboral dominicano.\n\nEntre abril y junio de 2026 había 5,271,005 personas ocupadas, 147,456 más que un año antes. En el mismo periodo, la desocupación abierta pasó de 5.0 % a 5.3 % (Banco Central, ENCFT 2026). El Panorama Laboral 2026 de la OIT, publicado este mes, ubica a RD entre los países de la región donde el desempleo subió.\n\nPara quien busca empleo, esto significa más puertas y más competencia a la vez. Para quienes reclutamos, más aplicaciones por vacante y la responsabilidad de publicar con información clara para que aplique la gente correcta.\n\nEn la región, el desempleo juvenil (11.7 %) casi triplica al de los adultos. El primer empleo sigue siendo la puerta más difícil.\n\n#EmpleoRD #MercadoLaboral #Reclutamiento",
+   "fuentes": [
+    "https://www.diariolibre.com/economia/empleo/2026/09/20/numero-de-ocupados-en-la-economia-dominicana-crece-29--interanual/3664685",
+    "https://www.ilo.org/sites/default/files/2026-12/Panorama%20Laboral%202026_Resumen%20ejecutivo.pdf"
+   ]
+  },
+  {
+   "slug": "herramienta-salario-neto",
+   "dia": "2026-12-21",
+   "hora": "noche",
+   "paleta": "cielo",
+   "formato": "Herramienta",
+   "laminas": [
+    {
+     "tipo": "herramienta",
+     "tema": "Herramienta gratis",
+     "titulo": "¿Cuánto te llega de tu sueldo?",
+     "puntos": [
+      "Del bruto al neto",
+      "AFP, SFS e ISR al detalle",
+      "También calcula al revés",
+      "Gratis y sin registro"
+     ],
+     "ruta": "enlacelaboralrd.com/herramientas/salario-neto",
+     "icono": "calculadora"
+    }
+   ],
+   "caption": "Te ofrecen RD$35,000. ¿Cuánto te llega de verdad? 🤔\n\nEl salario de la vacante es el bruto. A ese monto se le descuentan AFP, SFS y, según el monto, ISR. Saber el neto antes de aceptar te ahorra sorpresas en el primer pago.\n\nEn la calculadora de Enlace pones el bruto y ves el neto con cada descuento. También funciona al revés: pones lo que necesitas recibir y te dice qué bruto pedir.\n\n👉 enlacelaboralrd.com/herramientas/salario-neto (enlace en la bio)\n\n💬 ¿Alguna vez te llegó menos de lo que esperabas en tu primer pago?\n\n#EmpleoRD #EnlaceLaboral #Salario #FinanzasPersonales"
+  },
+  {
+   "slug": "mito-diciembre-nadie-contrata",
+   "dia": "2026-12-22",
+   "paleta": "crema",
+   "formato": "Mito o realidad",
+   "laminas": [
+    {
+     "tipo": "mito",
+     "mito": "En diciembre nadie contrata. Mejor busco en enero.",
+     "realidad": "En diciembre hay empleos de temporada y empresas que entrevistan ahora para arrancar en enero. Si te detienes, otro toma tu turno."
+    }
+   ],
+   "caption": "«Deja eso para enero, que en diciembre nadie contrata.» ¿Te lo han dicho esta semana? 🎄\n\nDesde reclutamiento, la realidad es otra:\n\n✔️ Hay puestos de temporada en comercio, almacén, servicio al cliente y entregas.\n✔️ Hay empresas que entrevistan ahora para que la persona empiece en enero.\n✔️ Muchos candidatos pausan su búsqueda, así que tu CV compite con menos.\n\nAlgo más: un empleo de temporada bien hecho es una entrevista que dura semanas. Llega puntual, aprende rápido y di que te interesa quedarte.\n\nEn enero todo el mundo vuelve a buscar. Tú puedes llegar con ventaja.\n\nMira las vacantes de hoy en enlacelaboralrd.com (enlace en la bio).\n\n¿Has conseguido empleo en diciembre? Cuéntanos 👇\n\n#EmpleoRD #EmpleoDeTemporada #BuscarEmpleo #VacantesRD #EnlaceLaboral",
+   "linkedin": "Mito: «En diciembre nadie contrata».\n\nRealidad, vista desde reclutamiento: en diciembre se cubren puestos de temporada y muchas empresas adelantan entrevistas para que la persona empiece en enero. Como una parte de los candidatos pausa su búsqueda, quien sigue activo compite con menos perfiles.\n\nTambién aplica para las empresas: publicar la vacante ahora, con información clara, permite empezar el año con el puesto cubierto en vez de arrancar el proceso desde cero.\n\nPublicar en Enlace Laboral es gratis y revisamos cada vacante antes de que salga: https://enlacelaboralrd.com\n\n¿Tu empresa contrata en diciembre o espera a enero?\n\n#Reclutamiento #EmpleoRD #GestiónHumana",
+   "hora": "mediodia"
+  },
+  {
+   "slug": "alerta-tareas-que-piden-invertir",
+   "dia": "2026-12-22",
+   "hora": "noche",
+   "paleta": "noche",
+   "formato": "Alerta",
+   "laminas": [
+    {
+     "tipo": "alerta",
+     "titulo": "Te pagan por tareas fáciles… y luego te piden invertir",
+     "senales": [
+      "El trabajo es por WhatsApp o Telegram",
+      "Las tareas son simples y pagan demasiado",
+      "Te piden depositar para ganar más",
+      "No hay empresa, contrato ni entrevista"
+     ]
+    }
+   ],
+   "caption": "🚨 Esta estafa empieza como un trabajo fácil desde la casa.\n\nTe ofrecen dinero por tareas simples. Al principio hasta te pagan algo pequeño. Después te dicen que para ganar más tienes que depositar. Cuando depositas, desaparecen.\n\nNo es un caso raro: en enero de 2026, la Policía Cibernética reportó en Santiago un caso de falsa oferta de empleo con tareas ficticias y supuestas inversiones, con transferencias por RD$341,700. Fuente: Policía Nacional (Dicrim), 2026, reseñado por El Nuevo Diario.\n\nRegla de oro: un empleo te paga a ti. Si te piden dinero para trabajar, es estafa.\n\nAntes de aceptar, revisa la oferta gratis en enlacelaboralrd.com/herramientas/verificar-oferta\n\n💬 ¿Te ha llegado un mensaje así? Cuéntanos para alertar a otros.\n\n#EmpleoRD #EnlaceLaboral #EstafaLaboral #OjoConLasEstafas",
+   "fuentes": [
+    "https://elnuevodiario.com.do/policia-cibernetica-arresta-en-santiago-a-hombre-acusado-de-estafa-electronica-mediante-falsa-oferta-de-empleo/"
+   ]
+  },
+  {
+   "slug": "tip-referencias-en-diciembre",
+   "dia": "2026-12-23",
+   "hora": "mediodia",
+   "paleta": "oro",
+   "formato": "Tip",
+   "laminas": [
+    {
+     "tipo": "tip",
+     "titulo": "Aprovecha las felicitaciones para tus referencias",
+     "texto": "Cuando escribas «felices fiestas» a un exjefe o excompañero, recuérdale en qué trabajaron juntos y pregúntale si puedes darlo como referencia en 2027."
+    }
+   ],
+   "caption": "Esta semana vas a mandar muchos «felices fiestas» por WhatsApp 🎄 Úsalos también para tu búsqueda.\n\nDesde reclutamiento: muchas veces llamamos a una referencia y la persona ni sabía que la habían puesto. Eso no ayuda a nadie.\n\nUn mensaje sencillo:\n✉️ «¡Felices fiestas! Me acordé del proyecto de inventario que hicimos juntos. Estoy buscando empleo para enero, ¿puedo darte como referencia?»\n\nAsí la persona sabe que la pueden llamar y recuerda lo bueno que hiciste.\n\nGuarda la idea y etiqueta a quien te daría una buena referencia 👇\n\n#EmpleoRD #EnlaceLaboral #Referencias #BuscarEmpleo",
+   "linkedin": "Una idea práctica para estos días: las felicitaciones de fin de año son una buena excusa para retomar contacto con exjefes y excompañeros.\n\nDesde reclutamiento vemos con frecuencia referencias que no sabían que alguien las había incluido. Un mensaje breve que recuerde en qué trabajaron juntos y pregunte si se puede contar con esa persona como referencia evita ese momento incómodo.\n\nUna buena referencia se prepara antes de necesitarla.\n\n#EmpleoRD #Referencias #Empleabilidad"
+  },
+  {
+   "slug": "encuesta-mejor-entrevista",
+   "dia": "2026-12-23",
+   "hora": "noche",
+   "paleta": "azul",
+   "formato": "Encuesta",
+   "laminas": [
+    {
+     "tipo": "encuesta",
+     "slug": "mejor-entrevista",
+     "modo": "pregunta"
+    }
+   ],
+   "caption": "¿Dónde te hicieron la mejor entrevista de tu vida? 🤝\n\nEsa en la que te escucharon, te explicaron el puesto y te dieron respuesta a tiempo, aunque fuera un no.\n\nQueremos reconocer a las empresas que entrevistan bien. Es anónimo y tarda 10 segundos. Al votar ves al momento qué respondieron los demás.\n\n👉 enlacelaboralrd.com/encuestas (enlace en la bio)\nSolo nombres de empresas, nunca de personas.\n\n💬 ¿Qué hizo que esa entrevista fuera tan buena?\n\n#EmpleoRD #EnlaceLaboral #Entrevista #PreguntaDeLaSemana"
+  },
+  {
+   "slug": "dato-mujeres-empleo-nuevo",
+   "dia": "2026-12-24",
+   "hora": "mediodia",
+   "paleta": "crema",
+   "formato": "Dato",
+   "laminas": [
+    {
+     "tipo": "dato",
+     "kicker": "empleo nuevo en RD",
+     "grande": "86.6 %",
+     "texto": "de los 147,456 nuevos ocupados del último año fueron mujeres (abril-junio 2026). Fuente: Banco Central, 2026."
+    }
+   ],
+   "caption": "Un dato que dice mucho del año que termina 👩‍💼\n\nEntre abril-junio de 2025 y abril-junio de 2026, RD sumó 147,456 personas ocupadas. De ellas, 127,742 fueron mujeres: el 86.6 %.\n\nDetrás de ese número hay madres que volvieron a trabajar, jóvenes que consiguieron su primer empleo y mujeres que emprendieron. También queda una pregunta abierta: cuántos de esos empleos tienen seguridad social, porque el dato no lo separa.\n\nSi estás volviendo al mercado laboral, tu experiencia de estos años también cuenta 💙\n\nFuente: Banco Central de la República Dominicana, Encuesta Nacional Continua de Fuerza de Trabajo, 2026.\n\nComparte este dato con una mujer que está buscando empleo.\n\n#EmpleoRD #EnlaceLaboral #MujeresQueTrabajan #MercadoLaboral",
+   "linkedin": "De las 147,456 personas que se sumaron a la ocupación en RD entre abril-junio de 2025 y abril-junio de 2026, 127,742 fueron mujeres: el 86.6 % (Banco Central, ENCFT 2026).\n\nEs una buena noticia con una pregunta pendiente: el informe no muestra qué parte de esos empleos femeninos es formal. Para quienes trabajamos en Gestión Humana, vale mirar cómo reclutamos y retenemos a mujeres que vuelven al mercado laboral: horarios, cuidado, valoración de la experiencia previa.\n\n#EmpleoRD #MujeresEnElTrabajo #GestiónHumana",
+   "fuentes": [
+    "https://www.diariolibre.com/economia/empleo/2026/09/20/numero-de-ocupados-en-la-economia-dominicana-crece-29--interanual/3664685",
+    "https://elseis.do/noticias/mercado-laboral-de-rd-sumo-147-456-ocupados-en-un-ano-y-la-informalidad-bajo-a-53-8"
+   ]
+  },
+  {
+   "slug": "versus-empezar-antes-o-despues-de-reyes",
+   "dia": "2026-12-24",
+   "hora": "noche",
+   "paleta": "oro",
+   "formato": "Juego",
+   "laminas": [
+    {
+     "tipo": "versus",
+     "pregunta": "Si te ofrecen el empleo hoy, ¿cuándo empiezas?",
+     "a": {
+      "texto": "Mañana mismo",
+      "emoji": "⚡"
+     },
+     "b": {
+      "texto": "Después de Reyes",
+      "emoji": "👑"
+     },
+     "cta": "Comenta A o B"
+    }
+   ],
+   "caption": "Nochebuena, el celular suena y es la empresa: «El puesto es tuyo». ¿Cuándo arrancas? 😄\n\n⚡ A: Mañana mismo, aunque sea 25\n👑 B: Después de Reyes, que en 2027 el feriado se pasa al lunes 4 de enero (Ministerio de Trabajo, 2026)\n\nDato útil: si te ofrecen empleo, preguntar la fecha de inicio es normal. Negociar unos días también, siempre que lo digas con tiempo y con respeto.\n\n💬 Comenta A o B y etiqueta a quien diría «mañana mismo» 👇\n\n¡Feliz Nochebuena de parte de Enlace Laboral! 🎄\n\n#EmpleoRD #EnlaceLaboral #Navidad #NuevoEmpleo",
+   "fuentes": [
+    "https://revistamercado.do/money-invest/daily-news/feriados-2027-calendario-oficial-ministerio-de-trabajo/",
+    "https://inmobiliario.do/dominicanos-tendran-12-dias-feriados-en-2027-pero-contara-con-menos-fines-de-semana-largos-que-en-2026/"
+   ]
+  },
+  {
+   "slug": "frase-lo-que-aguantaste-este-ano",
+   "dia": "2026-12-25",
+   "hora": "mediodia",
+   "paleta": "azul",
+   "formato": "Frase",
+   "laminas": [
+    {
+     "tipo": "frase",
+     "texto": "Esta Navidad, celebra también lo que aguantaste este año: las entrevistas, los «no», los días largos y las ganas de seguir.",
+     "resaltar": "las ganas de seguir",
+     "firma": "Equipo Enlace Laboral"
+    }
+   ],
+   "caption": "Hoy se celebra lo que llegó, y también lo que te costó llegar hasta aquí 🎄\n\nSi este año buscaste empleo, aguantaste más de lo que mucha gente ve.\n\n💬 ¿A quién se la mandas hoy?\n\n¡Feliz Navidad! 💙\n\n#EmpleoRD #EnlaceLaboral #Navidad #BienestarLaboral #FrasesDeTrabajo",
+   "linkedin": "Esta Navidad, celebra también lo que aguantaste este año: las entrevistas, los «no», los días largos y las ganas de seguir.\n\nFeliz Navidad de parte del Equipo Enlace Laboral.\n\n#EmpleoRD #Navidad"
+  },
+  {
+   "slug": "volver-despues-de-navidad",
+   "dia": "2026-12-25",
+   "hora": "noche",
+   "paleta": "crema",
+   "formato": "Meme",
+   "laminas": [
+    {
+     "tipo": "expectativa",
+     "titulo": "Volver al trabajo después de las fiestas",
+     "expectativa": "Llego descansado, con energía y una lista de metas para el año",
+     "realidad": "Llego y no me acuerdo de la contraseña de la computadora",
+     "emojis": [
+      "😎",
+      "🫠"
+     ]
+    }
+   ],
+   "caption": "Cuéntanos que no somos los únicos 😅\n\nUn truco de quien ha vivido muchos eneros en una oficina: antes de irte de vacaciones, deja anotados tus pendientes, tus contraseñas en un lugar seguro y lo primero que harás al volver. Tu yo de enero te lo va a agradecer.\n\n💬 ¿Qué es lo primero que se te olvida al volver de vacaciones?\n\nEtiqueta a quien llega así en enero 👇\n\n#EmpleoRD #EnlaceLaboral #VidaDeOficina #HumorLaboral"
+  },
+  {
+   "slug": "dos-lados-de-la-mesa",
+   "dia": "2026-12-26",
+   "hora": "mediodia",
+   "paleta": "cielo",
+   "formato": "Carrusel",
+   "laminas": [
+    {
+     "tipo": "foto",
+     "buscar": "frustrated man laptop",
+     "lineas": [
+      "Tú no encuentras",
+      "empleo.",
+      "Ellos no encuentran",
+      "a quién contratar."
+     ],
+     "resaltar": [
+      "a quién contratar."
+     ]
+    },
+    {
+     "tipo": "punto",
+     "n": 1,
+     "titulo": "Lo que dicen los dos lados",
+     "texto": "En una encuesta global de LinkedIn, 65 % de las personas dijo que conseguir empleo se volvió más difícil y 66 % de reclutadores dijo lo mismo de encontrar talento."
+    },
+    {
+     "tipo": "punto",
+     "n": 2,
+     "titulo": "Muchas veces falta traducción",
+     "texto": "Tienes la habilidad, pero tu CV no la dice con las palabras de la vacante. Toma los requisitos clave y muestra dónde los aplicaste, con un ejemplo."
+    },
+    {
+     "tipo": "punto",
+     "n": 3,
+     "titulo": "La primera lectura es rápida",
+     "texto": "Cuando una vacante recibe muchas aplicaciones, se revisa primero lo de arriba. Pon ahí la experiencia que más se parece al puesto."
+    },
+    {
+     "tipo": "punto",
+     "n": 4,
+     "titulo": "La IA ayuda si tú pones el criterio",
+     "texto": "81 % de las personas encuestadas usa o piensa usar IA para buscar empleo. Úsala para ajustar tu CV, y revisa que diga la verdad y suene a ti."
+    },
+    {
+     "tipo": "cierre",
+     "titulo": "Que tu CV hable el idioma de la vacante",
+     "texto": "Créalo gratis en enlacelaboralrd.com/cv"
+    }
+   ],
+   "caption": "Tú sientes que nadie te llama. La empresa siente que nadie encaja. ¿Cómo puede pasar las dos cosas a la vez? 🤔\n\nUna encuesta global de LinkedIn lo midió: 65 % de las personas dijo que conseguir empleo se volvió más difícil y 66 % de los reclutadores dijo que encontrar talento también.\n\nDesde el lado de quien revisa CV, muchas veces el talento está, pero no se ve:\n🔎 El CV no usa las palabras de la vacante\n⏱️ Lo más importante está enterrado en la segunda página\n🤖 La IA escribió algo genérico que no suena a la persona\n\nAprovecha estos días tranquilos para ajustar tu CV. Guarda el post para cuando lo hagas 📌\n\nFuente: LinkedIn, encuesta global a 19,113 personas y 6,554 profesionales de recursos humanos, 2026.\n\n#EmpleoRD #EnlaceLaboral #TuCV #InteligenciaArtificial #BuscarEmpleo",
+   "linkedin": "Una paradoja que vemos todos los días en reclutamiento: candidatos que no consiguen empleo y empresas que no consiguen talento.\n\nLa encuesta global de LinkedIn de 2026 lo puso en números: 65 % de las personas dice que conseguir empleo se volvió más difícil y 66 % de los reclutadores dice que encontrar talento calificado también. Además, 81 % de las personas usa o piensa usar IA en su búsqueda y 93 % de los reclutadores planea usar más IA.\n\nParte de la brecha es de comunicación: habilidades que existen pero que el CV no muestra en el idioma de la vacante, y vacantes que no explican con claridad qué buscan. Las dos partes podemos mejorar ahí.\n\n#Reclutamiento #EmpleoRD #IA",
+   "fuentes": [
+    "https://news.linkedin.com/2026/LinkedIn-Research-Talent-2026"
+   ]
+  },
+  {
+   "slug": "meme-cv-el-26-de-diciembre",
+   "dia": "2026-12-26",
+   "hora": "noche",
+   "paleta": "oro",
+   "formato": "Meme",
+   "laminas": [
+    {
+     "tipo": "foto",
+     "buscar": "woman laptop sofa",
+     "arriba": [
+      "Yo actualizando el CV",
+      "el 26 de diciembre"
+     ],
+     "lineas": [
+      "mientras todos",
+      "comen sobras",
+      "de la cena."
+     ],
+     "resaltar": [
+      "de la cena."
+     ]
+    }
+   ],
+   "caption": "Mientras unos recalientan el puerco, otros recalientan el CV 😂\n\nTiene sentido: estos días hay menos ruido, más tiempo y en enero muchas personas salen a buscar al mismo tiempo. Quien llega con el CV listo aplica primero.\n\n✅ Actualiza tu último puesto\n✅ Pon logros con números\n✅ Revisa que tu teléfono y correo estén bien\n\nHazlo gratis en enlacelaboralrd.com/cv (enlace en la bio)\n\n💬 ¿Tú en qué equipo estás hoy: sobras o CV?\n\n#EmpleoRD #EnlaceLaboral #TuCV #HumorLaboral"
+  },
+  {
+   "slug": "tu-primera-semana-en-el-trabajo",
+   "dia": "2026-12-27",
+   "paleta": "azul",
+   "formato": "Carrusel",
+   "laminas": [
+    {
+     "tipo": "portada",
+     "kicker": "Nuevo empleo",
+     "titulo": "¿Empiezas en enero? Tu primera semana",
+     "resaltar": "Tu primera semana",
+     "sub": "Lo que te ayuda a entrar con calma y a dejar buena impresión."
+    },
+    {
+     "tipo": "punto",
+     "n": 1,
+     "titulo": "Pregunta sin miedo",
+     "texto": "Nadie espera que lo sepas todo el primer día. Preguntar a tiempo muestra interés y evita errores. Anota las respuestas para no repetir la misma duda."
+    },
+    {
+     "tipo": "punto",
+     "n": 2,
+     "titulo": "Aprende los nombres",
+     "texto": "Haz una lista con nombres y funciones de tu equipo. Saludar a alguien por su nombre crea confianza más rápido de lo que imaginas."
+    },
+    {
+     "tipo": "punto",
+     "n": 3,
+     "titulo": "Observa antes de proponer cambios",
+     "texto": "Entiende primero cómo y por qué se hacen las cosas. Tus ideas tendrán más fuerza cuando conozcas el contexto."
+    },
+    {
+     "tipo": "punto",
+     "n": 4,
+     "titulo": "Dale nombre a la inseguridad",
+     "texto": "Sentir que «no das la talla» al principio es muy común. Es parte de adaptarte y suele bajar cuando ya conoces el ritmo del equipo."
+    },
+    {
+     "tipo": "cierre",
+     "titulo": "Un buen comienzo se construye con paciencia",
+     "texto": "Más consejos y vacantes en enlacelaboralrd.com"
+    }
+   ],
+   "caption": "¿Conseguiste empleo y empiezas en enero? ¡Felicidades! 🎉 Ya falta poco.\n\nLa primera semana pone nervioso a cualquiera. Aquí van cuatro ideas para vivirla mejor:\n\n1️⃣ Pregunta sin miedo y anota las respuestas\n2️⃣ Aprende los nombres de tu equipo\n3️⃣ Observa antes de proponer cambios\n4️⃣ Si sientes que «no das la talla», recuerda que es parte de adaptarte\n\nDesde la psicología: la inseguridad del inicio baja cuando te das permiso de estar aprendiendo.\n\nEtiqueta a alguien que empieza trabajo nuevo pronto 👇 y guarda el post.\n\n#EmpleoRD #NuevoEmpleo #PrimerEmpleo #EnlaceLaboral #TrabajoRD",
+   "linkedin": "Muchas personas comienzan un nuevo empleo en enero. La primera semana marca el tono de la adaptación.\n\nCuatro ideas que suelen ayudar: preguntar sin miedo y tomar nota, aprender los nombres del equipo, observar antes de proponer cambios y reconocer que sentirse inseguro al inicio es normal.\n\nPara los líderes: un buen recibimiento y una persona de referencia en la primera semana hacen una gran diferencia.\n\n#EmpleoRD #Onboarding #NuevoEmpleo",
+   "hora": "mediodia"
+  },
+  {
+   "slug": "frase-te-reconocen-sin-pedirlo",
+   "dia": "2026-12-27",
+   "hora": "noche",
+   "paleta": "noche",
+   "formato": "Frase",
+   "laminas": [
+    {
+     "tipo": "frase",
+     "texto": "Busca un lugar donde te enseñen con paciencia, te corrijan con respeto y te reconozcan sin que lo tengas que pedir.",
+     "resaltar": "te reconozcan sin que lo tengas que pedir",
+     "firma": "Equipo Enlace Laboral"
+    }
+   ],
+   "caption": "Para el trabajo que viene en 2027 ✨\n\nUn buen equipo se nota en cómo enseña, cómo corrige y cómo reconoce.\n\n💬 ¿A quién se la mandas? Etiqueta a ese jefe o compañero que sí lo hace 👇\n\n#EmpleoRD #EnlaceLaboral #BuenosJefes #BienestarLaboral #FrasesDeTrabajo"
+  }
+ ]
+}
