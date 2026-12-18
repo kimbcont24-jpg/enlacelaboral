@@ -1,0 +1,31 @@
+[
+ {
+  "titulo": "Customer Service",
+  "empresa": "Schad",
+  "provincia": "Santo Domingo",
+  "area": "Servicio al Cliente",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Schad busca Customer Service para el departamento Comercial Upstream, en su oficina principal (ubicación por confirmar). Ofrecerás servicio a los clientes actuales y prospectos con respuestas rápidas y oportunas.",
+  "requisitos": "Estudiante de Negocios Internacionales, Mercadeo, Administración o carreras afines | Inglés (intermedio - avanzado) | 6 meses en funciones similares (deseable) | Microsoft Office (intermedio) | Comunicación efectiva (oral y escrita) | Técnicas de ventas y atención al cliente | Trabajo en equipo | Conocimientos logísticos",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "rys@schad.do",
+  "imagen": "https://enlace-rd.vercel.app/flyers/schad-customer-service.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Cobrador Motorizado",
+  "empresa": "FDD",
+  "provincia": "Santo Domingo",
+  "area": "Contabilidad y Finanzas",
+  "modalidad": "Campo",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "FDD busca Cobrador Motorizado en Santo Domingo para gestionar la recuperación de cartera: visitar clientes con créditos vencidos (desde 31 días de atraso), ejecutar rutas de cobro en Santo Domingo y San Cristóbal cuando se requiera, recibir pagos y emitir recibos, hacer el cuadre y depósito diario y presentar reportes diarios de gestión.",
+  "requisitos": "Experiencia previa en cobros externos y manejo de efectivo | Motor propio con documentación al día | Disponibilidad para trasladarse en Santo Domingo y San Cristóbal | Bachiller técnico o estudiante universitario | Habilidades de negociación, integridad y excelente servicio al cliente",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "chespiritu@fdd.org.do (Asunto: Vacante Cobrador)",
+  "redes": "si"
+ }
+]
