@@ -11,16 +11,12 @@
    "formato": "Carrusel",
    "laminas": [
     {
-     "tipo": "foto",
-     "buscar": "woman laptop stressed",
-     "lineas": [
-      "Hay más empleos",
-      "y aun así",
-      "cuesta conseguir uno."
-     ],
-     "resaltar": [
-      "cuesta conseguir uno."
-     ]
+     "tipo": "portada",
+     "kicker": "datos de empleo",
+     "titulo": "Hay más empleos y aun así cuesta conseguir uno",
+     "resaltar": "cuesta conseguir uno",
+     "sub": "Lo que dicen el Banco Central y la OIT, y qué puedes hacer tú.",
+     "icono": "maletin"
     },
     {
      "tipo": "punto",
@@ -314,8 +310,7 @@
      ],
      "resaltar": [
       "de la cena."
-     ],
-     "n": 1
+     ]
     }
    ],
    "caption": "Mientras unos recalientan el puerco, otros recalientan el CV 😂\n\nTiene sentido: estos días hay menos ruido, más tiempo y en enero muchas personas salen a buscar al mismo tiempo. Quien llega con el CV listo aplica primero.\n\n✅ Actualiza tu último puesto\n✅ Pon logros con números\n✅ Revisa que tu teléfono y correo estén bien\n\nHazlo gratis en enlacelaboralrd.com/cv (enlace en la bio)\n\n💬 ¿Tú en qué equipo estás hoy: sobras o CV?\n\n#EmpleoRD #EnlaceLaboral #TuCV #HumorLaboral"
