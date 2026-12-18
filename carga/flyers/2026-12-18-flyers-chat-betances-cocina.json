@@ -1,0 +1,49 @@
+[
+ {
+  "titulo": "Data Engineer",
+  "empresa": "FL Betances & Asociados",
+  "provincia": "Santo Domingo",
+  "area": "Tecnología",
+  "modalidad": "Remoto",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "FL Betances & Asociados busca 2 Data Engineer, modalidad remota (Santo Domingo, RD), para procesos de integración, transformación y manejo de datos. Conocimientos valorados (opcionales): Python para gestión de datos, administración de bases de datos Microsoft SQL Server, Power BI (on-premises y en la nube), Databricks y Azure Data Factory / Microsoft Fabric.",
+  "requisitos": "Profesional en Ingeniería en Sistemas, Ciencia de Datos, Ingeniería de Software o áreas afines | Experiencia en procesos de integración, transformación y manejo de datos | Conocimientos sólidos en Microsoft SQL Server Integration Services (SSIS) (indispensable) | Capacidad analítica, atención al detalle y orientación a la calidad de los datos | Habilidad para trabajar en equipos colaborativos y bajo enfoque de resultados",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "vacantes@flbetances.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/fl-betances-data-engineer.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Cocinero/a de Plancha",
+  "empresa": "Empresa (confidencial)",
+  "provincia": "Distrito Nacional",
+  "area": "Hotelería y Turismo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "salario": "RD$17,000 + propina RD$7,500 + propina diaria",
+  "descripcion": "Se busca Cocinero/a de Plancha, sin experiencia (te enseñan), en 2 lugares de trabajo: Km 8 de la Av. Independencia y Av. Leopoldo Navarro. Horario de 11:00 p. m. a 7:00 a. m. Salario RD$17,000 + propina de RD$7,500 + propina diaria. Importante: tienes que poder llegar a las 11 de la noche. El flyer no trae el nombre de la empresa.",
+  "requisitos": "Poder llegar a las 11:00 p. m. | Disponibilidad para el turno de noche (11:00 p. m. a 7:00 a. m.)",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "WhatsApp 829-599-5490",
+  "imagen": "https://enlace-rd.vercel.app/flyers/empresa-confidencial-cocinero-plancha.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Ayudante de Cocina (tarde-noche)",
+  "empresa": "Empresa (confidencial)",
+  "provincia": "Distrito Nacional",
+  "area": "Hotelería y Turismo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "salario": "RD$22,000 al mes + propina diaria",
+  "descripcion": "Ayudante de Cocina sin experiencia (te entrenan), turno tarde-noche de 3:00 p. m. a 11:00 p. m. Salario RD$22,000 al mes + propina diaria. Solo si vives en Independencia Km 6, Honduras, El Portal, Herrera, Leopoldo Navarro, Villa Consuelo, San Juan Bosco o Villa Juana. Al escribir por WhatsApp pon la palabra TARDE. El flyer no trae el nombre de la empresa.",
+  "requisitos": "Vivir en uno de los sectores indicados | Disponibilidad para el turno de 3:00 p. m. a 11:00 p. m.",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "WhatsApp 829-599-5490 (escribir: TARDE)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/empresa-confidencial-ayudante-cocina-tarde.jpg",
+  "redes": "si"
+ }
+]
