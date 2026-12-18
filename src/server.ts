@@ -1,6 +1,6 @@
 import "./lib/error-capture";
 import { TALENTO_LISTO_ACTIVO } from "@/lib/talento-listo-flag";
-import { asuntoAplicacion, correoAplicacion, EJEMPLO_APLICACION, responderA, type AplicacionReenvio } from "@/lib/correo-aplicacion";
+import { asuntoAplicacion, correoAplicacion, EJEMPLO_APLICACION, responderA, textoAplicacion, type AplicacionReenvio } from "@/lib/correo-aplicacion";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
 import { asuntoAviso, correoAviso, ejemploAviso, textoPush, type AvisoCandidato } from "@/lib/correo-candidato";
 import webpush from "web-push";
@@ -521,7 +521,7 @@ async function alertasCron(request: Request, url: URL): Promise<Response> {
  */
 async function aplicacionesReenvio(request: Request, url: URL): Promise<Response> {
   const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
-  if (url.pathname.endsWith("/ejemplo")) return new Response(correoAplicacion(EJEMPLO_APLICACION), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
+  if (url.pathname.endsWith("/ejemplo")) return new Response(correoAplicacion(EJEMPLO_APLICACION, url.searchParams.get("via") === "directo" ? "directo" : "equipo"), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
   const ip = (request.headers.get("x-forwarded-for") ?? "local").split(",")[0]!.trim();
   if (!pasaLimite(`reenvio:${ip}`, 60, 3600e3)) return json({ error: "limite" }, 429);
   const h = { apikey: SB_KEY, authorization: `Bearer ${SB_KEY}`, "content-type": "application/json" };
@@ -823,18 +823,16 @@ async function respaldoAplicar(request: Request): Promise<Response> {
   const clave = process.env["RESEND_API_KEY"], desde = process.env["RESEND_FROM"];
   if (!v.correo || !clave || !desde) { await pasarABase(false); return json({ ok: true, enviado: false }); }
 
-  const esCorreo = /^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(contacto);
-  const cuerpo = [
-    `Hola, ${nombre} aplicó a tu vacante «${v.titulo ?? "tu vacante"}» desde Enlace Laboral.`, "",
-    `Nombre: ${nombre}`, `Contacto: ${contacto}`, "",
-    mensaje || "(Sin mensaje adicional)", "", "—",
-    esCorreo ? "Puedes responder directamente a este correo para contactar al candidato." : "Contacta al candidato con los datos de arriba.",
-    `Vacante: ${SITIO}/vacantes/${vac}`,
-    "Enlace Laboral solo reenvía los datos que la persona escribió.",
-  ].join("\n");
+  let empresa = "";
   try {
-    const e = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${clave}`, "content-type": "application/json" }, body: JSON.stringify({ from: desde, to: [v.correo], subject: `Nueva aplicación: ${v.titulo ?? "tu vacante"} — ${nombre}`, text: cuerpo, ...(esCorreo ? { reply_to: contacto } : {}) }) });
-    if (!e.ok) { console.error("respaldo-aplicar resend", e.status, await e.text().catch(() => "")); await pasarABase(false); return json({ ok: true, enviado: false }); }
+    const rv = await fetch(`${SB_URL}/rest/v1/vacantes?select=etiquetas&id=eq.${vac}&limit=1`, { headers: { apikey: SB_KEY }, signal: AbortSignal.timeout(5000) });
+    const fv = rv.ok ? ((await rv.json()) as { etiquetas: string[] | null }[])[0] : undefined;
+    const e = fv ? leerMeta(fv.etiquetas).meta["empresa"] : undefined;
+    if (e) empresa = empresaDe(e);
+  } catch { /* sin empresa: el correo saluda sin nombre */ }
+  const ap: AplicacionReenvio = { id, vacante_id: vac, titulo: v.titulo ?? "su vacante", empresa, correo: v.correo, nombre, contacto, mensaje: mensaje || null, respuestas: respuestasSeguras(b.respuestas), aplico: new Date().toISOString() };
+  try {
+    if (!(await enviarNuevoCandidato(clave, desde, ap))) { await pasarABase(false); return json({ ok: true, enviado: false }); }
   } catch (err) { console.error("respaldo-aplicar", err); await pasarABase(false); return json({ ok: true, enviado: false }); }
   await crmRpc("respaldo_marcar_enviada", { p_id: id }).catch(() => undefined);
   await pasarABase(true);
@@ -866,10 +864,23 @@ async function respaldoBorrador(request: Request): Promise<Response> {
   return json({ ok: true });
 }
 
+/** Respuestas de las preguntas de la vacante, tal como llegan del formulario (lista corta de {pregunta, respuesta}). */
+const respuestasSeguras = (r: unknown) => (Array.isArray(r) ? r.slice(0, 20) : null);
+/** Envía «Nuevo candidato» por Resend con la plantilla de correo-aplicacion.ts (HTML + texto). */
+async function enviarNuevoCandidato(clave: string, desde: string, a: AplicacionReenvio): Promise<boolean> {
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { authorization: `Bearer ${clave}`, "content-type": "application/json" },
+    body: JSON.stringify({ from: desde, to: [a.correo], subject: asuntoAplicacion(a), html: correoAplicacion(a, "directo"), text: textoAplicacion(a, "directo"), ...(responderA(a) ? { reply_to: responderA(a) } : {}) }),
+  });
+  if (!r.ok) console.error("resend", r.status, await r.text().catch(() => ""));
+  return r.ok;
+}
+
 /** POST /api/aplicar → manda la aplicación al correo que la empresa puso en su vacante. Solo a ese correo. */
 async function aplicar(request: Request): Promise<Response> {
   const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
-  let b: { vacante_id?: string; nombre?: string; contacto?: string; mensaje?: string };
+  let b: { id?: string; vacante_id?: string; nombre?: string; contacto?: string; mensaje?: string; respuestas?: unknown };
   try { b = (await request.json()) as typeof b; } catch { return json({ enviado: false, error: "datos" }, 400); }
   const id = String(b.vacante_id ?? ""), nombre = String(b.nombre ?? "").trim().slice(0, 100), contacto = String(b.contacto ?? "").trim().slice(0, 150), mensaje = String(b.mensaje ?? "").trim().slice(0, 8000);
   if (!/^[0-9a-f-]{36}$/i.test(id) || nombre.length < 2 || contacto.length < 5) return json({ enviado: false, error: "datos" }, 400);
@@ -889,23 +900,13 @@ async function aplicar(request: Request): Promise<Response> {
   const correo = (meta["aplicar"] ?? "").match(/[\w.+-]+@[\w-]+\.[\w.-]+/)?.[0];
   if (!correo) return json({ enviado: false, motivo: "sin_correo" });
 
-  const esCorreo = /^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(contacto);
-  const cuerpo = [
-    `Hola, ${nombre} aplicó a tu vacante «${fila.titulo}» desde Enlace Laboral.`,
-    "",
-    `Nombre: ${nombre}`,
-    `Contacto: ${contacto}`,
-    "",
-    mensaje || "(Sin mensaje adicional)",
-    "",
-    "—",
-    esCorreo ? "Puedes responder directamente a este correo para contactar al candidato." : "Contacta al candidato con los datos de arriba.",
-    `Vacante: ${new URL(request.url).origin}/vacantes/${id}`,
-    "Enlace Laboral solo reenvía los datos que la persona escribió.",
-  ].join("\n");
+  const ap: AplicacionReenvio = {
+    id: /^[0-9a-f-]{36}$/i.test(String(b.id ?? "")) ? String(b.id) : crypto.randomUUID(),
+    vacante_id: id, titulo: fila.titulo, empresa: meta["empresa"] ? empresaDe(meta["empresa"]) : "", correo,
+    nombre, contacto, mensaje: mensaje || null, respuestas: respuestasSeguras(b.respuestas), aplico: new Date().toISOString(),
+  };
   try {
-    const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${clave}`, "content-type": "application/json" }, body: JSON.stringify({ from: desde, to: [correo], subject: `Nueva aplicación: ${fila.titulo} — ${nombre}`, text: cuerpo, ...(esCorreo ? { reply_to: contacto } : {}) }) });
-    if (!r.ok) { console.error("resend", r.status, await r.text().catch(() => "")); return json({ enviado: false, motivo: "fallo_envio" }); }
+    if (!(await enviarNuevoCandidato(clave, desde, ap))) return json({ enviado: false, motivo: "fallo_envio" });
   } catch (e) { console.error(e); return json({ enviado: false, motivo: "fallo_envio" }); }
   // Ya le llegó: se marca entregada para que la tarea de cada hora (Zoho) no la mande otra vez.
   const claveReenvio = process.env["REENVIO_CLAVE"];

@@ -180,7 +180,7 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
     let llego = false;
     if (via.clave === "correo") {
       try {
-        const r = await fetch("/api/aplicar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ vacante_id: job.id, nombre: nombre.trim(), contacto: contacto.trim(), mensaje: cuerpo }) });
+        const r = await fetch("/api/aplicar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: idAplicacion, vacante_id: job.id, nombre: nombre.trim(), contacto: contacto.trim(), mensaje: cuerpo, respuestas: fila.respuestas }) });
         llego = r.ok && ((await r.json()) as { enviado?: boolean }).enviado === true;
       } catch { llego = false; }
     }
