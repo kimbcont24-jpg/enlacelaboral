@@ -1,15 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowRight, BadgeCheck, BedDouble, Briefcase, Building2, Calculator, ChefHat, ConciergeBell, Flower2, Hotel, MapPin, Megaphone, Mic, Palmtree, Users, Waves, Wine, Wrench, X, type LucideIcon } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, Inbox, Mail, Send, UserPlus, BedDouble, Briefcase, Building2, Calculator, ChefHat, ConciergeBell, Flower2, Hotel, MapPin, Megaphone, Mic, Palmtree, Users, Waves, Wine, Wrench, X, type LucideIcon } from "lucide-react";
 
 import { EscenaPlaya, PalmeraSol, Postal } from "@/components/site/EscenaPlaya";
+import { LogoTurismo, SelloTurismo } from "@/components/site/MarcaTurismo";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { iniciarFx } from "@/lib/fx-pagina";
 import { imagenLanding, metaImagen } from "@/lib/og-meta";
 import { AREAS_TURISMO, EMPRESA_TURISTICA, OFICIOS, POLOS, areaTurismoDe, esTuristica, poloDe } from "@/lib/turismo";
 import { slug } from "@/lib/empleos";
-import { fetchPublicadas, hace, SITIO, type Vacante } from "@/lib/vacantes";
+import { CORREO_EMPRESAS, CORREO_INFO, fetchPublicadas, hace, SITIO, type Vacante } from "@/lib/vacantes";
 
 type Busqueda = { polo?: string; area?: string; empresa?: string };
 const str = (v: unknown, max = 80) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
@@ -77,6 +78,7 @@ function Turismo() {
     return [...m.values()].sort((a, b) => b.n - a.n).slice(0, 13)
       .map((h) => ({ ...h, top: [...h.areas.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([a]) => a) }));
   }, [filas]);
+  const totalHoteles = useMemo(() => new Set(filas.filter((v) => !v.confidencial && EMPRESA_TURISTICA.test(v.empresa)).map((v) => v.empresa)).size, [filas]);
   const recientes = useMemo(() => [...filas].filter((v) => !v.confidencial && EMPRESA_TURISTICA.test(v.empresa)).sort((a, b) => b.creado.localeCompare(a.creado)).slice(0, 3), [filas]);
   const polo = POLOS.find((p) => p.id === s.polo);
   const hayFiltro = !!(s.polo || s.area || s.empresa);
@@ -92,8 +94,8 @@ function Turismo() {
         <div className="relative mx-auto max-w-6xl px-5 pb-56 pt-10 sm:px-6 md:pt-14 lg:pb-[21rem]">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)] lg:items-center">
             <div className="min-w-0">
-              <div className="fx-up flex flex-wrap gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffd84d] px-3 py-1 text-xs font-extrabold uppercase tracking-widest text-[#0a2f5c]"><Palmtree className="size-3.5" aria-hidden="true" /> Enlace Turismo</span>
+              <div className="fx-up flex flex-wrap items-center gap-x-4 gap-y-3">
+                <LogoTurismo claro />
                 <span className="rounded-full bg-[#0f7a43] px-3 py-1 text-xs font-extrabold uppercase tracking-widest text-white">100 % gratis</span>
               </div>
               <h1 aria-label="Somos el número 1 del Caribe en turismo. Aquí trabajan los mejores del turismo." className="fx-up mt-5 text-balance text-[2.5rem] font-extrabold leading-[1.05] tracking-tight [animation-delay:.1s] sm:text-6xl lg:text-[4rem]">
@@ -171,7 +173,7 @@ function Turismo() {
                       <Link to="/empresa/$id" params={{ id: slug(h.nombre) }} className="fx-tilt group flex h-full w-full flex-col overflow-hidden rounded-3xl border border-border bg-surface text-left shadow-[0_18px_40px_-30px_rgba(10,47,92,.55)]">
                         <span className="relative block overflow-hidden">
                           <Postal polo={h.polo} className={`block w-full transition-transform duration-700 group-hover:scale-105 ${grande ? "h-40 md:h-64" : "h-24 md:h-28"}`} />
-                          <span className={`absolute left-3 top-3 grid place-items-center rounded-xl bg-white/90 text-[#0a2f5c] shadow-md backdrop-blur ${grande ? "size-11" : "size-9"}`}><Hotel className={grande ? "size-6" : "size-5"} aria-hidden="true" /></span>
+                          <span className={`absolute left-2.5 top-2.5 drop-shadow-[0_6px_12px_rgba(6,20,42,.45)] transition-transform duration-500 group-hover:rotate-[20deg] ${grande ? "size-16 md:size-20" : "size-12"}`} title="Hotel aliado Enlace Turismo"><SelloTurismo className="size-full" /></span>
                           <span className="absolute right-3 top-3 rounded-full bg-[#0a2f5c] px-2.5 py-1 text-xs font-extrabold text-white shadow-md">{h.n} {h.n === 1 ? "vacante" : "vacantes"}</span>
                           {grande && <span className="absolute bottom-3 left-3 rounded-full bg-[#ffd84d] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#0a2f5c] shadow-md">El que más contrata</span>}
                         </span>
@@ -266,6 +268,58 @@ function Turismo() {
             {lista.length > visibles && (
               <div className="mt-6 text-center"><button type="button" onClick={() => setVisibles((n) => n + POR_PAGINA)} className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-[#0a2f5c] px-6 font-extrabold text-white">Ver más vacantes ({lista.length - visibles})</button></div>
             )}
+          </section>
+
+          {/* ---------- Para quien recluta: entradas desde los lados + sello que gira + pasos que se encienden ---------- */}
+          <section id="reclutadores" aria-labelledby="rec-t" className="relative scroll-mt-24 overflow-hidden rounded-[40px] bg-[#0a2f5c] px-5 py-12 text-white sm:px-8 md:px-12 md:py-16">
+            <div aria-hidden="true" className="fx-blob pointer-events-none absolute -left-24 -top-24 size-96 rounded-full bg-[#1d6ff2]/35 blur-[100px]" />
+            <div aria-hidden="true" className="fx-blob pointer-events-none absolute -bottom-32 right-0 size-96 rounded-full bg-[#ffd84d]/15 blur-[100px] [animation-delay:-7s]" />
+            <div className="relative grid items-center gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,.65fr)]">
+              <div className="fx-reveal fx-left min-w-0">
+                <p className="text-sm font-extrabold uppercase tracking-widest text-[#ffd84d]">Para quien recluta en turismo</p>
+                <h2 id="rec-t" className="mt-3 text-balance text-3xl font-extrabold tracking-tight md:text-5xl md:leading-[1.06]">¿Reclutas para un hotel, un resort o una empresa turística? Esto es contigo.</h2>
+                <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/85">Tú eres quien llena los hoteles del país de gente buena. Publica <b className="text-white">cada vacante</b> en Enlace Turismo: sale en esta vitrina con el sello de <b className="text-[#ffd84d]">Hotel aliado</b>, llega a candidatos de todo el país y no te cuesta nada. Mientras más vacantes publiques, más arriba sale tu hotel.</p>
+                <dl className="mt-7 flex flex-wrap gap-3">
+                  <div className="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15"><dt className="sr-only">Hoteles y empresas turísticas que publican</dt><dd className="text-3xl font-extrabold tabular-nums text-[#ffd84d]"><span data-count={totalHoteles}>{totalHoteles}</span></dd><dd className="text-sm text-white/75">hoteles y empresas turísticas ya publican</dd></div>
+                  <div className="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15"><dt className="sr-only">Vacantes turísticas abiertas</dt><dd className="text-3xl font-extrabold tabular-nums text-[#ffd84d]"><span data-count={filas.length}>{filas.length}</span></dd><dd className="text-sm text-white/75">vacantes turísticas abiertas hoy</dd></div>
+                  <div className="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15"><dt className="sr-only">Costo</dt><dd className="text-3xl font-extrabold text-[#ffd84d]">RD$0</dd><dd className="text-sm text-white/75">por publicar, siempre</dd></div>
+                </dl>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <Link to="/empresas" className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-[#ffd84d] px-6 font-extrabold text-[#0a2f5c] shadow-[0_12px_24px_-12px_rgba(255,216,77,.9)]"><UserPlus className="size-4" aria-hidden="true" /> Registrar mi hotel gratis</Link>
+                  <a href={`mailto:${CORREO_EMPRESAS}?subject=${encodeURIComponent("Quiero publicar vacantes de mi hotel en Enlace Turismo")}`} className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-white/10 px-5 font-bold ring-1 ring-white/25 hover:bg-white/20"><Mail className="size-4" aria-hidden="true" /> Escríbenos</a>
+                </div>
+                <p className="mt-4 text-sm text-white/70">¿Tienes una apertura o muchas vacantes a la vez? Envía el listado o el flyer a <a href={`mailto:${CORREO_INFO}`} className="font-bold text-[#ffd84d] underline underline-offset-4">{CORREO_INFO}</a> y lo publicamos por ti.</p>
+              </div>
+              <div className="fx-reveal fx-right flex flex-col items-center gap-4 text-center">
+                <div className="relative">
+                  <div aria-hidden="true" className="absolute inset-0 scale-110 rounded-full bg-[#ffd84d]/25 blur-2xl" />
+                  <SelloTurismo gira className="relative size-56 drop-shadow-[0_24px_50px_rgba(0,0,0,.45)] md:size-64" />
+                </div>
+                <p className="max-w-xs text-sm text-white/80"><b className="text-white">El sello Hotel aliado</b> lo lleva cada hotel y empresa turística que publica sus vacantes en Enlace.</p>
+              </div>
+            </div>
+
+            <div data-scrub="steps" className="fx-steps relative mt-14" style={{ "--n": 3 } as Css}>
+              <div aria-hidden="true" className="fx-track !bg-white/15"><span /></div>
+              <ol className="relative grid gap-5 md:grid-cols-3">
+                {[
+                  { I: UserPlus, t: "Registra tu hotel", sub: "Gratis, en 2 minutos", c: "#1d6ff2", items: ["Crea la cuenta de empresa de tu hotel.", "Completa tu perfil: quiénes son, dónde están y por qué trabajar con ustedes."] },
+                  { I: Send, t: "Publica tus vacantes", sub: "Todas las que tengas", c: "#0f7a43", items: ["Recepción, housekeeping, A&B, cocina, spa, animación…", "Las que dicen salario y beneficios reciben más aplicaciones."] },
+                  { I: Inbox, t: "Recibe candidatos", sub: "Y vuelve por más", c: "#e0a800", items: ["Las aplicaciones te llegan a tu panel.", "Tu hotel sale en esta vitrina con su sello y tus vacantes en nuestras redes."] },
+                ].map((p, i) => (
+                  <li key={p.t} className="fx-step relative rounded-3xl bg-white p-6 pl-16 text-[#0a2f5c] md:pl-6 md:pt-16" style={{ "--i": i, "--c": p.c } as Css}>
+                    <span aria-hidden="true" className="fx-dot absolute left-4 top-6 size-[22px] rounded-full ring-4 ring-white md:left-1/2 md:top-4 md:-translate-x-1/2" />
+                    <div className="flex items-center gap-3">
+                      <span className="grid size-12 shrink-0 place-items-center rounded-2xl text-white" style={{ background: p.c }}><p.I className="size-5" aria-hidden="true" /></span>
+                      <div><h3 className="text-xl font-extrabold leading-tight">{i + 1}. {p.t}</h3><p className="text-sm font-bold" style={{ color: p.c === "#e0a800" ? "#8a6400" : p.c }}>{p.sub}</p></div>
+                    </div>
+                    <ul className="mt-4 space-y-2.5 text-[15px] leading-relaxed text-[#3b4a63]">
+                      {p.items.map((it) => <li key={it} className="flex gap-2"><Check className="mt-1 size-4 shrink-0" style={{ color: p.c }} aria-hidden="true" /><span>{it}</span></li>)}
+                    </ul>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </section>
 
           {/* ---------- Talento: cortina que se levanta + íconos que entran girando ---------- */}
