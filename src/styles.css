@@ -1412,3 +1412,27 @@ html.a11y-quieto .mm-panel { transition: none; } html.a11y-quieto .mm-item { ani
 .tur-olas { animation: tur-olas 22s linear infinite; }
 svg g.fx-orbit { transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: reduce) { .tur-rueda, .tur-olas, svg g.fx-orbit { animation: none !important; } }
+/* Escena de playa de /turismo (palmeras, mar, sol, velero, aves) */
+@keyframes tur-mar { to { transform: translateX(-720px); } }
+@keyframes tur-palma { 0%,100% { transform: rotate(-1.6deg); } 50% { transform: rotate(2.2deg); } }
+@keyframes tur-hojas { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3.5deg); } }
+@keyframes tur-sol { 0%,100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+@keyframes tur-destello { 0%,100% { opacity: .15; } 50% { opacity: .9; } }
+@keyframes tur-estrella { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes tur-barco { from { transform: translateX(-380px); } to { transform: translateX(1500px); } }
+@keyframes tur-aves { from { transform: translate(-760px, 40px); } to { transform: translate(1100px, -90px); } }
+@keyframes tur-ala { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(.35); } }
+@keyframes tur-espuma { to { stroke-dashoffset: -92; } }
+.tur-mar-1 { animation: tur-mar 30s linear infinite; }
+.tur-mar-2 { animation: tur-mar 20s linear infinite reverse; }
+.tur-mar-3 { animation: tur-mar 13s linear infinite; }
+.tur-palma { transform-box: fill-box; transform-origin: 50% 100%; animation: tur-palma 7s ease-in-out infinite; }
+.tur-hojas { transform-box: fill-box; transform-origin: 50% 50%; animation: tur-hojas 4.5s ease-in-out infinite; }
+.tur-sol { transform-box: fill-box; transform-origin: center; animation: tur-sol 6s ease-in-out infinite; }
+.tur-destello { animation: tur-destello 3s ease-in-out infinite; }
+.tur-estrella { animation: tur-estrella 4s ease-in-out infinite; }
+.tur-barco { animation: tur-barco 80s linear infinite; }
+.tur-aves { animation: tur-aves 38s linear infinite; }
+.tur-ala { transform-box: fill-box; transform-origin: 50% 100%; animation: tur-ala .9s ease-in-out infinite; }
+.tur-espuma { animation: tur-espuma 4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .tur-mar, .tur-palma, .tur-hojas, .tur-sol, .tur-destello, .tur-estrella, .tur-barco, .tur-aves, .tur-ala, .tur-espuma { animation: none !important; } }

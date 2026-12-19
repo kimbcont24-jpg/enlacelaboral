@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { ArrowRight, BadgeCheck, Building2, Calculator, Hotel, MapPin, Mic, Palmtree, Sparkles, Users, X } from "lucide-react";
 
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
+import { EscenaPlaya, PalmeraSol } from "@/components/site/EscenaPlaya";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { iniciarFx } from "@/lib/fx-pagina";
@@ -71,25 +72,10 @@ function Turismo() {
       <Header />
 
       {/* ---------- Portada: cascada, palabra que rueda, números que cuentan, avisos que flotan, profundidad ---------- */}
-      <section data-fx-stack-first data-fx-depth className="relative overflow-hidden bg-[#0a2f5c] text-white">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="fx-blob absolute -right-32 -top-40 size-[34rem] rounded-full bg-[#1d6ff2]/35 blur-[110px]" />
-          <div className="fx-blob absolute -bottom-40 left-[18%] size-[26rem] rounded-full bg-[#ffd84d]/15 blur-[110px] [animation-delay:-6s]" />
-          <svg viewBox="0 0 400 400" className="fx-depth-back absolute -right-24 top-6 hidden size-[30rem] opacity-60 lg:block">
-            <circle cx="200" cy="200" r="70" fill="none" stroke="#ffd84d" strokeWidth="2" />
-            <g className="fx-orbit"><circle cx="200" cy="200" r="120" fill="none" stroke="#ffd84d" strokeOpacity=".7" strokeWidth="1.5" strokeDasharray="4 12" /></g>
-            <g className="fx-orbit [animation-direction:reverse]"><circle cx="200" cy="200" r="175" fill="none" stroke="#8fc1ff" strokeOpacity=".5" strokeWidth="1" strokeDasharray="2 18" /></g>
-          </svg>
-          <div className="absolute inset-x-0 bottom-0 h-28 overflow-hidden opacity-60">
-            <svg viewBox="0 0 2880 120" preserveAspectRatio="none" className="tur-olas block h-28 w-[200%]">
-              <path d="M0 50 q180 -36 360 0 t360 0 t360 0 t360 0 t360 0 t360 0 t360 0 t360 0" fill="none" stroke="#8fc1ff" strokeWidth="2" />
-              <path d="M0 78 q180 -36 360 0 t360 0 t360 0 t360 0 t360 0 t360 0 t360 0 t360 0" fill="none" stroke="#8fc1ff" strokeOpacity=".6" strokeWidth="1.5" />
-              <path d="M0 106 q180 -36 360 0 t360 0 t360 0 t360 0 t360 0 t360 0 t360 0 t360 0" fill="none" stroke="#8fc1ff" strokeOpacity=".35" strokeWidth="1" />
-            </svg>
-          </div>
-        </div>
+      <section data-fx-stack-first data-fx-depth className="relative overflow-hidden bg-[#06142a] text-white">
+        <div aria-hidden="true" className="fx-depth-back pointer-events-none absolute -inset-x-4 -bottom-2 flex justify-end"><EscenaPlaya className="block w-full min-w-[1100px] shrink-0" /></div>
 
-        <div className="relative mx-auto max-w-6xl px-5 pb-28 pt-10 sm:px-6 md:pt-14">
+        <div className="relative mx-auto max-w-6xl px-5 pb-56 pt-10 sm:px-6 md:pt-14 lg:pb-[21rem]">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)] lg:items-center">
             <div className="min-w-0">
               <div className="fx-up flex flex-wrap gap-2">
@@ -132,7 +118,7 @@ function Turismo() {
               { n: 94, v: "94", s: " %", t: "de los turistas volvería: lo que recuerdan es el trato de nuestra gente", f: "Mitur, encuesta de satisfacción" },
               { n: filas.length, v: String(filas.length), t: "vacantes turísticas abiertas hoy en Enlace", f: "Enlace Laboral, al momento" },
             ].map((x, i) => (
-              <div key={x.t} className="fx-pop rounded-2xl bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur-sm md:p-5" style={{ animationDelay: `${.55 + i * .12}s, ${1.4 + i * .5}s` }}>
+              <div key={x.t} className="fx-pop rounded-2xl bg-[#06142a]/70 p-4 ring-1 ring-white/20 backdrop-blur-md md:p-5" style={{ animationDelay: `${.55 + i * .12}s, ${1.4 + i * .5}s` }}>
                 <dt className="sr-only">{x.t}</dt>
                 <dd className="text-2xl font-extrabold tabular-nums text-[#ffd84d] md:text-3xl">{x.n === null ? x.v : <span data-count={x.n} data-fmt="miles">{x.v}</span>}{x.s}</dd>
                 <dd className="mt-1 text-xs font-semibold leading-snug text-white/75 md:text-sm">{x.t}</dd>
@@ -149,7 +135,7 @@ function Turismo() {
           <ul>
             {[...OFICIOS, ...OFICIOS].map((o, i) => (
               <li key={i} aria-hidden={i >= OFICIOS.length || undefined} className="flex shrink-0 items-center gap-3 px-4 text-base font-extrabold md:text-lg">
-                <Sparkles className="size-4 shrink-0 opacity-60" aria-hidden="true" /> {o}
+                <Palmtree className="size-4 shrink-0 opacity-70" aria-hidden="true" /> {o}
               </li>
             ))}
           </ul>
@@ -285,7 +271,7 @@ function Turismo() {
               </div>
               <div aria-hidden="true" className="fx-zoom-art relative mx-auto hidden size-44 place-items-center md:grid">
                 <svg viewBox="0 0 200 200" className="fx-orbit absolute inset-0 size-full"><circle cx="100" cy="100" r="94" fill="none" stroke="#ffd84d" strokeOpacity=".5" strokeWidth="2" strokeDasharray="4 10" /></svg>
-                <span className="grid size-28 place-items-center rounded-full bg-[#ffd84d] text-[#0a2f5c] shadow-[0_20px_50px_-15px_rgba(255,216,77,.8)]"><Palmtree className="size-12" /></span>
+                <PalmeraSol className="relative size-40 drop-shadow-[0_20px_40px_rgba(255,216,77,.35)]" />
               </div>
             </div>
           </section>
