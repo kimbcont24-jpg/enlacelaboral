@@ -10,8 +10,11 @@ export const EMPRESA_TURISTICA = new RegExp(
   "i",
 );
 
+/** Puestos que solo existen en turismo (el área «Hotelería y Turismo» sola mete gimnasios, eventos y hospitales). */
+const PUESTO_TURISTICO = /camarist|ama de llaves|gobernant|housekeep|houseman|pasiller|front ?desk|front office|concierge|botones|bell ?boy|maletero|guest|hu[eé]sped|animador|animaci[oó]n tur|entertainment|salvavidas|socorrista|resort|hotel|turis|excursi|\btour|\bspa\b|buceo|tripulant|azafat|aerol[ií]nea/i;
+
 export const esTuristica = (v: Pick<Vacante, "area" | "empresa" | "titulo">) =>
-  v.area === "Hotelería y Turismo" || EMPRESA_TURISTICA.test(v.empresa) || /\b(hotel|resort|turist)/i.test(v.titulo);
+  EMPRESA_TURISTICA.test(v.empresa) || PUESTO_TURISTICO.test(v.titulo);
 
 export type Polo = { id: string; nombre: string; region: string; resumen: string };
 export const POLOS: Polo[] = [

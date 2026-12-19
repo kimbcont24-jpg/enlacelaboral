@@ -88,3 +88,34 @@ export function PalmeraSol({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/** Colores de cada polo para las postales de los hoteles. */
+const POSTALES: Record<string, { cielo: [string, string]; sol: string; mar: string; mar2: string }> = {
+  "punta-cana": { cielo: ["#ff9f43", "#ffd84d"], sol: "#fff3c4", mar: "#1d6ff2", mar2: "#5aa0ff" },
+  "cap-cana": { cielo: ["#0b6e7a", "#7fd6c9"], sol: "#ffd84d", mar: "#0a4f8f", mar2: "#1d9fbf" },
+  miches: { cielo: ["#5b2a86", "#ff8fa3"], sol: "#ffd84d", mar: "#1d4fa8", mar2: "#6a8ff2" },
+  "la-romana": { cielo: ["#1d6ff2", "#8fc1ff"], sol: "#ffd84d", mar: "#0b3a72", mar2: "#1d9fbf" },
+  "santo-domingo": { cielo: ["#a1274a", "#ffb36b"], sol: "#ffe08a", mar: "#0a2f5c", mar2: "#1d6ff2" },
+  samana: { cielo: ["#0f7a43", "#9be3b4"], sol: "#ffd84d", mar: "#0b5e7a", mar2: "#2bb3c0" },
+  "puerto-plata": { cielo: ["#e0a800", "#ffe7a3"], sol: "#fff", mar: "#0b3a72", mar2: "#1d6ff2" },
+  otros: { cielo: ["#0a2f5c", "#5aa0ff"], sol: "#ffd84d", mar: "#0b3a72", mar2: "#1d6ff2" },
+};
+
+/** Postal pequeña de playa con los colores del polo (cabecera de la tarjeta de cada hotel). */
+export function Postal({ polo, className }: { polo: string; className?: string }) {
+  const p = POSTALES[polo] ?? POSTALES.otros!;
+  const id = `tur-postal-${polo}`;
+  return (
+    <svg aria-hidden="true" viewBox="0 0 300 120" preserveAspectRatio="xMaxYMax slice" className={className}>
+      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={p.cielo[0]} /><stop offset="1" stopColor={p.cielo[1]} /></linearGradient></defs>
+      <rect width="300" height="120" fill={`url(#${id})`} />
+      <circle className="tur-sol" cx="190" cy="78" r="30" fill={p.sol} />
+      <path className="tur-ala" d="M70 34 q6 -6 12 0 q6 -6 12 0" fill="none" stroke="#06142a" strokeOpacity=".5" strokeWidth="2" strokeLinecap="round" />
+      <rect y="80" width="300" height="40" fill={p.mar} />
+      <path d="M0 92 q25 -6 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V120 H0Z" fill={p.mar2} fillOpacity=".85" />
+      <path d="M120 120 C 170 100 230 96 300 98 V120Z" fill="#f6d58e" />
+      <Palma x={276} y={112} s={.13} inclina={-8} color="#06142a" />
+      <Palma x={252} y={116} s={.09} inclina={12} retraso={1} color="#06142a" />
+    </svg>
+  );
+}

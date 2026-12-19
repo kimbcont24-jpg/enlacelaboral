@@ -1,9 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowRight, BadgeCheck, Building2, Calculator, Hotel, MapPin, Mic, Palmtree, Sparkles, Users, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, BedDouble, Briefcase, Building2, Calculator, ChefHat, ConciergeBell, Flower2, Hotel, MapPin, Megaphone, Mic, Palmtree, Users, Waves, Wine, Wrench, X, type LucideIcon } from "lucide-react";
 
-import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
-import { EscenaPlaya, PalmeraSol } from "@/components/site/EscenaPlaya";
+import { EscenaPlaya, PalmeraSol, Postal } from "@/components/site/EscenaPlaya";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { iniciarFx } from "@/lib/fx-pagina";
@@ -38,6 +37,17 @@ export const Route = createFileRoute("/turismo")({
   component: Turismo,
 });
 
+/** Ícono del oficio (en lugar de la inicial de la empresa). */
+const ICONO_AREA: Record<string, { I: LucideIcon; c: string }> = {
+  recepcion: { I: ConciergeBell, c: "#1d6ff2" }, housekeeping: { I: BedDouble, c: "#0b6e7a" }, ayb: { I: Wine, c: "#a1274a" },
+  cocina: { I: ChefHat, c: "#c2410c" }, spa: { I: Flower2, c: "#5b2a86" }, animacion: { I: Waves, c: "#0f7a43" },
+  ventas: { I: Megaphone, c: "#b45309" }, mantenimiento: { I: Wrench, c: "#475569" }, administracion: { I: Briefcase, c: "#0a2f5c" },
+};
+function IconoOficio({ area, className = "size-12" }: { area: string; className?: string }) {
+  const { I, c } = ICONO_AREA[area] ?? ICONO_AREA.administracion!;
+  return <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-2xl text-white shadow-[0_10px_20px_-10px_rgba(10,47,92,.6)] ${className}`} style={{ backgroundColor: c }}><I className="size-[48%]" strokeWidth={2.2} /></span>;
+}
+
 const PALABRAS = "Tu próximo trabajo tiene vista al mar".split(" ");
 const RUEDA = ["recepcionistas.", "chefs.", "bartenders.", "camaristas.", "guías.", "recepcionistas."];
 
@@ -58,10 +68,9 @@ function Turismo() {
   const porArea = useMemo(() => { const m = new Map<string, number>(); filas.filter((v) => !s.polo || v.polo === s.polo).forEach((v) => m.set(v.areaT, (m.get(v.areaT) ?? 0) + 1)); return m; }, [filas, s.polo]);
   const hoteles = useMemo(() => {
     const m = new Map<string, { nombre: string; n: number; polo: string }>();
-    filas.forEach((v) => { if (!v.empresa || v.empresa === "Empresa no indicada" || v.confidencial) return; const h = m.get(v.empresa) ?? { nombre: v.empresa, n: 0, polo: v.polo }; h.n++; m.set(v.empresa, h); });
-    // Primero los hoteles, resorts y marcas turísticas; luego el resto (restaurantes, etc.).
-    const peso = (n: string) => (EMPRESA_TURISTICA.test(n) ? 1 : 0);
-    return [...m.values()].sort((a, b) => peso(b.nombre) - peso(a.nombre) || b.n - a.n).slice(0, 16);
+    filas.forEach((v) => { if (!v.empresa || v.confidencial || !EMPRESA_TURISTICA.test(v.empresa)) return; const h = m.get(v.empresa) ?? { nombre: v.empresa, n: 0, polo: v.polo }; h.n++; m.set(v.empresa, h); });
+    // Solo hoteles, resorts y marcas turísticas, de más a menos vacantes.
+    return [...m.values()].sort((a, b) => b.n - a.n).slice(0, 16);
   }, [filas]);
   const recientes = useMemo(() => [...filas].filter((v) => !v.confidencial && EMPRESA_TURISTICA.test(v.empresa)).sort((a, b) => b.creado.localeCompare(a.creado)).slice(0, 3), [filas]);
   const polo = POLOS.find((p) => p.id === s.polo);
@@ -99,7 +108,7 @@ function Turismo() {
               <div className="fx-depth-front hidden flex-col gap-3.5 lg:flex" aria-label="Vacantes turísticas recientes">
                 {recientes.map((v, i) => (
                   <Link key={v.id} to="/vacantes/$id" params={{ id: v.id }} className="fx-pop flex max-w-sm items-center gap-3.5 rounded-2xl bg-white p-4 text-[#0a2f5c] shadow-[0_24px_50px_-24px_rgba(0,0,0,.6)] transition hover:-translate-y-1" style={{ marginLeft: [0, 44, 16][i], animationDelay: `${.5 + i * .18}s, ${1.3 + i * .6}s` }}>
-                    <EmpresaAvatar nombre={v.empresa} className="size-11 text-lg" />
+                    <IconoOficio area={v.areaT} className="size-11" />
                     <span className="min-w-0">
                       <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0f7a43]">Nueva vacante · {hace(v.creado)}</span>
                       <span className="block truncate font-extrabold">{v.titulo}</span>
@@ -151,12 +160,15 @@ function Turismo() {
               <ul data-fx-seen className="fx-cards mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
                 {hoteles.map((h, i) => (
                   <li key={h.nombre} className="fx-flip" style={{ animationDelay: `${(i % 8) * 80}ms` }}>
-                    <button type="button" onClick={() => { filtrar({ empresa: h.nombre, polo: undefined, area: undefined }); irAVacantes(); }} className="fx-tilt flex h-full w-full flex-col items-start gap-3 rounded-3xl border border-border bg-surface p-4 text-left md:p-5">
-                      <EmpresaAvatar nombre={h.nombre} className="size-12 text-xl" />
-                      <span className="line-clamp-2 font-extrabold leading-snug">{h.nombre}</span>
-                      <span className="mt-auto flex w-full items-center justify-between gap-2 text-sm">
-                        <span className="flex items-center gap-1 text-muted-foreground"><MapPin className="size-3.5" aria-hidden="true" />{POLOS.find((p) => p.id === h.polo)?.nombre}</span>
-                        <span className="rounded-full bg-[#0a2f5c] px-2.5 py-0.5 text-xs font-extrabold text-white">{h.n}</span>
+                    <button type="button" onClick={() => { filtrar({ empresa: h.nombre, polo: undefined, area: undefined }); irAVacantes(); }} className="fx-tilt flex h-full w-full flex-col overflow-hidden rounded-3xl border border-border bg-surface text-left">
+                      <span className="relative block">
+                        <Postal polo={h.polo} className="block h-24 w-full md:h-28" />
+                        <span className="absolute left-3 top-3 grid size-9 place-items-center rounded-xl bg-white/90 text-[#0a2f5c] shadow-md backdrop-blur"><Hotel className="size-5" aria-hidden="true" /></span>
+                        <span className="absolute right-3 top-3 rounded-full bg-[#0a2f5c] px-2.5 py-1 text-xs font-extrabold text-white shadow-md">{h.n} {h.n === 1 ? "vacante" : "vacantes"}</span>
+                      </span>
+                      <span className="flex flex-1 flex-col gap-2 p-4 md:p-5">
+                        <span className="line-clamp-2 font-extrabold leading-snug">{h.nombre}</span>
+                        <span className="mt-auto flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-3.5" aria-hidden="true" />{POLOS.find((p) => p.id === h.polo)?.nombre}</span>
                       </span>
                     </button>
                   </li>
@@ -205,7 +217,7 @@ function Turismo() {
                 {lista.slice(0, visibles).map((v, i) => (
                   <li key={v.id} className="fx-reveal" style={{ "--fx-d": `${(i % 3) * 90}ms` } as Css}>
                     <Link to="/vacantes/$id" params={{ id: v.id }} className="group flex h-full gap-4 rounded-3xl border border-border bg-surface p-5 transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-30px_rgba(10,47,92,.55)]">
-                      <EmpresaAvatar nombre={v.confidencial ? "" : v.empresa} className="size-12 text-xl" />
+                      <IconoOficio area={v.areaT} />
                       <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                         <span className="font-extrabold leading-snug group-hover:text-[#1557c4]">{v.titulo}</span>
                         <span className="truncate text-sm text-muted-foreground">{v.empresa}</span>
