@@ -15,7 +15,7 @@ const PUESTO_INDUSTRIAL = /operari|producci[oó]n|ensambl|montacarg|calidad|insp
 
 /** Puestos que no son de planta aunque la empresa sea industrial (ventas, TI, salud, gasolineras…). */
 const NO_INDUSTRIAL = /vend|ventas|mercaderist|promotor|cajer|\bTI\b|software|datos|sistemas|desarroll|psic[oó]log|m[eé]dic|enfermer|farmac[eé]utic[oa] (regente|de mostrador)|pista|estaci[oó]n de servicio|combustible|call center|servicio al cliente/i;
-const SALUD_U_OFICINA = /medicina|cl[ií]nica|hospital|centro m[eé]dico|impuestos|ministerio|direcci[oó]n general|banco|seguros/i;
+const SALUD_U_OFICINA = /medicina|cirug|est[eé]tic|odontol|dental|cl[ií]nica|hospital|centro m[eé]dico|impuestos|ministerio|direcci[oó]n general|banco|seguros/i;
 
 export const esIndustrial = (v: Pick<Vacante, "area" | "empresa" | "titulo">) =>
   !esTuristica(v) && !NO_INDUSTRIAL.test(v.titulo) && !SALUD_U_OFICINA.test(v.empresa) &&
