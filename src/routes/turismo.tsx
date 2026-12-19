@@ -1,9 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowRight, BadgeCheck, Check, Inbox, Mail, Send, UserPlus, BedDouble, Briefcase, Building2, Calculator, ChefHat, ConciergeBell, Flower2, Hotel, MapPin, Megaphone, Mic, Palmtree, Users, Waves, Wine, Wrench, X, type LucideIcon } from "lucide-react";
+import { ArrowRight, BadgeCheck, BellRing, Check, Inbox, Mail, Send, UserPlus, BedDouble, Briefcase, Building2, Calculator, ChefHat, ConciergeBell, Flower2, Hotel, MapPin, Megaphone, Mic, Palmtree, Users, Waves, Wine, Wrench, X, type LucideIcon } from "lucide-react";
 
 import { EscenaPlaya, PalmeraSol, Postal } from "@/components/site/EscenaPlaya";
-import { LogoTurismo, SelloTurismo } from "@/components/site/MarcaTurismo";
+import { LogoTurismo, SelloTurismo, SimboloTurismo } from "@/components/site/MarcaTurismo";
+import { AlertaSector } from "@/components/site/AlertaSector";
 import { DirectorioSector } from "@/components/site/DirectorioSector";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
@@ -114,6 +115,7 @@ function Turismo() {
               <p className="fx-up mt-6 max-w-xl text-lg leading-relaxed text-white/80 [animation-delay:.22s]">La casa del talento turístico dominicano. Los hoteles y resorts del país publican aquí sus vacantes y la gente que hace al país el número uno las encuentra primero. Gratis para empresas y candidatos.</p>
               <div className="fx-up mt-7 flex flex-wrap gap-3 [animation-delay:.34s]">
                 <a href="#vacantes" className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-[#ffd84d] px-6 font-extrabold text-[#0a2f5c] shadow-[0_12px_24px_-12px_rgba(255,216,77,.9)]">Ver vacantes turísticas <ArrowRight className="size-4" aria-hidden="true" /></a>
+                <a href="#alertas" className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-white/10 px-5 font-bold text-white ring-1 ring-white/25 hover:bg-white/20"><BellRing className="size-4" aria-hidden="true" /> Activar alertas</a>
                 <Link to="/empresas" className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-white/10 px-5 font-bold text-white ring-1 ring-white/25 hover:bg-white/20"><Hotel className="size-4" aria-hidden="true" /> Publicar gratis mi vacante</Link>
               </div>
             </div>
@@ -278,6 +280,9 @@ function Turismo() {
               <div className="mt-6 text-center"><button type="button" onClick={() => setVisibles((n) => n + POR_PAGINA)} className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-[#0a2f5c] px-6 font-extrabold text-white">Ver más vacantes ({lista.length - visibles})</button></div>
             )}
           </section>
+
+          {/* ---------- Alertas del sector: bloque amarillo con campana que suena ---------- */}
+          <AlertaSector coleccion="turismo" nombre="Enlace Turismo" Simbolo={SimboloTurismo} frase="Recibe las vacantes nuevas de hoteles, resorts, restaurantes, excursiones y aerolíneas en tu correo." />
 
           {/* ---------- Para quien recluta: entradas desde los lados + sello que gira + pasos que se encienden ---------- */}
           <section id="reclutadores" aria-labelledby="rec-t" className="relative scroll-mt-24 overflow-hidden rounded-[40px] bg-[#0a2f5c] px-5 py-12 text-white sm:px-8 md:px-12 md:py-16">

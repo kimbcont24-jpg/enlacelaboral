@@ -1469,3 +1469,8 @@ svg g.fx-orbit { transform-box: fill-box; transform-origin: center; }
 @keyframes dir-abre { from { opacity: 0; transform: translateY(-10px); } }
 .dir-abre { animation: dir-abre .45s cubic-bezier(.2,.7,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { .dir-abre { animation: none; } }
+
+/* Alertas por sector (Enlace Turismo, Enlace Industria): la campana suena cada tanto */
+@keyframes alerta-campana { 0%, 70%, 100% { transform: rotate(0); } 74% { transform: rotate(16deg); } 78% { transform: rotate(-14deg); } 82% { transform: rotate(10deg); } 86% { transform: rotate(-6deg); } 90% { transform: rotate(3deg); } }
+.alerta-campana > svg { animation: alerta-campana 3.2s ease-in-out infinite; transform-origin: 50% 10%; }
+@media (prefers-reduced-motion: reduce) { .alerta-campana > svg { animation: none; } }
