@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentType } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation, type LinkProps } from "@tanstack/react-router";
 import {
-  Accessibility, ArrowRight, Award, BadgeCheck, Bookmark, Building2, Calculator, CalendarDays, ChartColumn,
+  Accessibility, Activity, ArrowRight, Award, BadgeCheck, Bookmark, Building2, Calculator, CalendarDays, ChartColumn,
   ChevronDown, Compass, ChevronRight, FileText, Handshake, Layers, LayoutDashboard, Lightbulb, Map, Megaphone,
   MessagesSquare, Newspaper, Search, Sparkles, Wallet, X,
 } from "lucide-react";
@@ -32,6 +32,7 @@ const GRUPOS: { id: string; titulo: string; linea: string; color: string; fondo:
   {
     id: "busca", titulo: "Busca", linea: "Otras formas de encontrar empleo", color: "#1d6ff2", fondo: "rgb(29 111 242 / .1)", icono: Compass,
     opciones: [
+      { to: "/pulso", label: "El Pulso del empleo", icono: Activity },
       { to: "/descubrir", label: "Descubrir deslizando", icono: Layers },
       { to: "/explorar", label: "Mapa del empleo", icono: Map },
       { to: "/empleo-para-todos", label: "Empleo para todos", icono: Accessibility },

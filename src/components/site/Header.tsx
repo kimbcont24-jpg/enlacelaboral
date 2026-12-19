@@ -22,6 +22,7 @@ const nav = [
   { to: "/alianzas", label: "Alianzas" },
   { to: "/jornadas", label: "Ferias de empleo", corto: "Ferias" },
   // «Más», en tres grupos para escanear de un vistazo (29 nov 2026): Busca · Calcula · Aprende.
+  { to: "/pulso", label: "El Pulso del empleo", grupo: "Busca" },
   { to: "/turismo", label: "Enlace Turismo", grupo: "Busca" },
   { to: "/banco-de-talento", label: "Banco de Talento", grupo: "Busca" },
   { to: "/descubrir", label: "Descubrir deslizando", grupo: "Busca" },
@@ -120,7 +121,7 @@ export function Header() {
             {GRUPOS.map((g, i) => (
               <div key={g} className={i ? "mt-1 border-t border-border pt-1" : ""}>
                 <p className="px-4 pb-0.5 pt-2 text-[10px] font-extrabold uppercase tracking-[.14em] text-muted-foreground">{g}</p>
-                {nav.filter((item) => item.grupo === g).map((item) => <Link key={item.to} to={item.to} onClick={(e) => (e.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open")} className="block px-4 py-2 hover:bg-secondary hover:text-primary" activeProps={{ className: "text-primary" }}>{item.label}{item.to === "/banco-de-talento" && <span className="ml-2 rounded-full bg-[#ffd84d] px-1.5 py-0.5 align-[1px] text-[10px] font-extrabold uppercase text-[#071a3d]">Nuevo</span>}</Link>)}
+                {nav.filter((item) => item.grupo === g).map((item) => <Link key={item.to} to={item.to} onClick={(e) => (e.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open")} className="block px-4 py-2 hover:bg-secondary hover:text-primary" activeProps={{ className: "text-primary" }}>{item.label}{(item.to === "/banco-de-talento" || item.to === "/pulso") && <span className="ml-2 rounded-full bg-[#ffd84d] px-1.5 py-0.5 align-[1px] text-[10px] font-extrabold uppercase text-[#071a3d]">Nuevo</span>}</Link>)}
               </div>
             ))}
           </div>
