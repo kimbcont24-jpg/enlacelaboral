@@ -178,3 +178,46 @@ export function letraDe(nombre: string): string {
 }
 
 export const sinAcentos = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+/**
+ * Paquete compacto para mandar el directorio al navegador.
+ * Antes cada empresa viajaba como objeto con nombres de campo (≈580 KB en total);
+ * así viaja como una fila de valores y las áreas y provincias como números de una lista.
+ */
+export type PaqueteDirectorio = { a: string[]; p: string[]; f: (string | number)[][] };
+
+const SECTORES: Sector[] = ["privado", "publico", "zona-franca"];
+
+export function empacar(filas: FilaDirectorio[]): PaqueteDirectorio {
+  const a: string[] = [], p: string[] = [];
+  const ia = new Map<string, number>(), ip = new Map<string, number>();
+  const idx = (lista: string[], m: Map<string, number>, v: string) => { let i = m.get(v); if (i === undefined) { i = lista.length; lista.push(v); m.set(v, i); } return i; };
+  const f = filas.map((x) => {
+    const fila: (string | number)[] = [
+      x.nombre, x.vacantes, x.nuevas, x.ultima.slice(0, 16),
+      x.areas.map((v) => idx(a, ia, v)).join("."), x.provincias.map((v) => idx(p, ip, v)).join("."), x.puestos.slice(0, 4).join("|"),
+      x.conSueldo, x.topSueldo, x.sinExperiencia, x.remotas, SECTORES.indexOf(x.sector),
+      (x.aliada ? 1 : 0) | (x.recluta ? 2 : 0) | (x.abierta ? 4 : 0), x.puntaje,
+    ];
+    if (x.portal) fila.push(x.portal);
+    return fila;
+  });
+  return { a, p, f };
+}
+
+export function desempacar({ a, p, f }: PaqueteDirectorio): FilaDirectorio[] {
+  const lista = (s: unknown, dic: string[]) => (s ? String(s).split(".").map((i) => dic[Number(i)]!).filter(Boolean) : []);
+  return f.map((r) => {
+    const [nombre, vacantes, nuevas, ultima, ar, pr, pu, conSueldo, topSueldo, sinExperiencia, remotas, sector, banderas, puntaje, portal] = r as [string, number, number, string, string, string, string, number, number, number, number, number, number, number, string?];
+    const abierta = (banderas & 4) > 0;
+    const s = abierta ? selloDe(puntaje, vacantes) : null;
+    return {
+      slug: slug(nombre), nombre, vacantes, nuevas, ultima: ultima.length === 16 ? `${ultima}:00Z` : ultima,
+      areas: lista(ar, a), provincias: lista(pr, p), puestos: pu ? pu.split("|") : [],
+      conSueldo, topSueldo, sinExperiencia, remotas, sector: SECTORES[sector] ?? "privado",
+      aliada: (banderas & 1) > 0, recluta: (banderas & 2) > 0, abierta, puntaje,
+      sello: s ? { nivel: s.nivel, t: s.t, color: s.color, fondo: s.fondo, borde: s.borde, siguiente: s.siguiente } : null,
+      portal: portal ?? null,
+    };
+  });
+}
