@@ -27,6 +27,8 @@ const nav = [
   { to: "/industria", label: "Enlace Industria", grupo: "Busca" },
   { to: "/primer-empleo", label: "Enlace Primer Empleo", grupo: "Busca" },
   { to: "/salud", label: "Enlace Salud", grupo: "Busca" },
+  { to: "/mandos-medios", label: "Enlace Mandos Medios", grupo: "Busca" },
+  { to: "/directivos", label: "Enlace Directivos", grupo: "Busca" },
   { to: "/banco-de-talento", label: "Banco de Talento", grupo: "Busca" },
   { to: "/descubrir", label: "Descubrir deslizando", grupo: "Busca" },
   { to: "/explorar", label: "Mapa del empleo", grupo: "Busca" },
