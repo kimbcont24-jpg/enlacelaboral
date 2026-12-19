@@ -332,7 +332,7 @@ function Vitrina({ f, grande }: { f: FilaDirectorio; grande: boolean }) {
           <EmpresaAvatar nombre={f.nombre} className={grande ? "size-16 text-2xl md:size-20 md:text-3xl" : "size-11 text-lg"} />
           {f.sello ? <SelloEmpresa s={f.sello} /> : <span className="rounded-full bg-[#0a2f5c] px-2.5 py-1 text-xs font-extrabold text-white">{f.vacantes} {f.vacantes === 1 ? "vacante" : "vacantes"}</span>}
         </span>
-        {grande && <span className="mt-4 w-fit rounded-full bg-[#ffd84d] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#0a2f5c]">La que más contrata</span>}
+        {grande && <span className="mt-4 w-fit rounded-full bg-[#ffd84d] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#0a2f5c]">Destacada de la semana</span>}
         <span className={`mt-3 font-extrabold leading-snug text-[#0a2f5c] group-hover:text-[#1557c4] ${grande ? "text-2xl md:text-3xl md:leading-tight" : "line-clamp-2"}`}>{f.nombre}</span>
         {f.provincias[0] && <span className="mt-1 flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-3.5 shrink-0" aria-hidden="true" /><span className="truncate">{f.provincias[0]}</span></span>}
         {grande && f.puestos.length > 0 && (
