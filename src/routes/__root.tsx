@@ -137,7 +137,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "manifest", href: "/site.webmanifest" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
-    scripts: [{ children: scriptRescate }, { children: scriptApariencia }, { children: scriptEntrada }, { children: scriptAviso }, { type: "application/ld+json", children: MARCA_LD }],
+    scripts: [
+      // Vercel Web Analytics: visitas, páginas, origen y dispositivo (sin cookies).
+      { children: "window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};" },
+      { src: "/_vercel/insights/script.js", defer: true },
+      { children: scriptRescate },{ children: scriptApariencia }, { children: scriptEntrada }, { children: scriptAviso }, { type: "application/ld+json", children: MARCA_LD }],
   }),
   shellComponent: RootShell,
   component: RootComponent,
