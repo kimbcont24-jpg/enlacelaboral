@@ -111,7 +111,7 @@ export function PaginaLiderazgo({ seccion, filas, s, filtrar }: { seccion: Secci
       ]
     : [
         { n: filas.length, t: "posiciones directivas abiertas hoy" },
-        { n: nConf, t: nConf === 1 ? "búsqueda confidencial y verificada" : "búsquedas confidenciales y verificadas" },
+        nConf > 0 ? { n: nConf, t: nConf === 1 ? "búsqueda confidencial y verificada" : "búsquedas confidenciales y verificadas" } : { n: porArea.length, t: "áreas buscan hoy quién las dirija" },
         { n: directorio.length, t: T.stat3 },
         { n: null, v: "RD$0", t: "te cuesta aplicar. Siempre" },
       ];
