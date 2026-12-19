@@ -4,7 +4,7 @@ import { PaginaLiderazgo, type BusquedaL, type FilaL } from "@/components/site/P
 import { areaDe } from "@/lib/clasificacion";
 import { esDirectivo } from "@/lib/liderazgo";
 import { imagenLanding, metaImagen } from "@/lib/og-meta";
-import { fetchPublicadas, SITIO, type Vacante } from "@/lib/vacantes";
+import { publicadasCompartidas, SITIO, type Vacante } from "@/lib/vacantes";
 
 /** Enlace Directivos (19 dic 2026): direcciones, vicepresidencias y gerencias generales. Reglas en src/lib/liderazgo.ts. */
 const str = (v: unknown, max = 80) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
@@ -13,8 +13,8 @@ const DESC = "Posiciones de alta dirección en República Dominicana: directores
 
 export const Route = createFileRoute("/directivos")({
   validateSearch: (s: Record<string, unknown>): BusquedaL => ({ area: str(s["area"], 60), provincia: str(s["provincia"], 40), empresa: str(s["empresa"], 100) }),
-  loader: async () => {
-    const todas = await fetchPublicadas().catch(() => [] as Vacante[]);
+  loader: async ({ context }) => {
+    const todas = await publicadasCompartidas(context.queryClient).catch(() => [] as Vacante[]);
     return { filas: todas.filter(esDirectivo).map((v) => ({ ...v, area: areaDe(v.titulo, v.area) })) as FilaL[] };
   },
   head: () => ({

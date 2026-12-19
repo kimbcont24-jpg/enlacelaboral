@@ -4,7 +4,7 @@ import { PaginaLiderazgo, type BusquedaL, type FilaL } from "@/components/site/P
 import { areaDe } from "@/lib/clasificacion";
 import { escalonDe } from "@/lib/liderazgo";
 import { imagenLanding, metaImagen } from "@/lib/og-meta";
-import { fetchPublicadas, SITIO, type Vacante } from "@/lib/vacantes";
+import { publicadasCompartidas, SITIO, type Vacante } from "@/lib/vacantes";
 
 /** Enlace Mandos Medios (19 dic 2026): supervisión, coordinación y gerencia media. Reglas en src/lib/liderazgo.ts. */
 const str = (v: unknown, max = 80) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
@@ -16,8 +16,8 @@ export const Route = createFileRoute("/mandos-medios")({
     const e = str(s["escalon"], 20);
     return { escalon: e === "gerencia" || e === "supervision" ? e : undefined, area: str(s["area"], 60), provincia: str(s["provincia"], 40), empresa: str(s["empresa"], 100) };
   },
-  loader: async () => {
-    const todas = await fetchPublicadas().catch(() => [] as Vacante[]);
+  loader: async ({ context }) => {
+    const todas = await publicadasCompartidas(context.queryClient).catch(() => [] as Vacante[]);
     const filas: FilaL[] = [];
     for (const v of todas) { const esc = escalonDe(v); if (esc) filas.push({ ...v, esc, area: areaDe(v.titulo, v.area) }); }
     return { filas };

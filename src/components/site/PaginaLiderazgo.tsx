@@ -12,6 +12,7 @@ import { slug } from "@/lib/empleos";
 import { iniciarFx } from "@/lib/fx-pagina";
 import { CLAVES_DIRECTIVO, COMPETENCIAS_MANDO, ESCALONES, PUESTOS_DIRECTIVO, PUESTOS_MANDO, SALTOS, type Escalon } from "@/lib/liderazgo";
 import { CORREO_EMPRESAS, hace, type Vacante } from "@/lib/vacantes";
+import { useAhora } from "@/lib/reloj";
 
 /**
  * Página compartida de Enlace Mandos Medios (/mandos-medios) y Enlace Directivos (/directivos) · 19 dic 2026.
@@ -64,6 +65,8 @@ const TEMA = {
 };
 
 export function PaginaLiderazgo({ seccion, filas, s, filtrar }: { seccion: Seccion; filas: FilaL[]; s: BusquedaL; filtrar: (c: BusquedaL) => void }) {
+  // La hora con que se calculan los tiempos («hace 3 h»): la de la página al conectarla; después, la real (ver lib/reloj).
+  const ahora = useAhora();
   const T = TEMA[seccion];
   const mandos = seccion === "mandos";
   const raiz = useRef<HTMLDivElement>(null);
@@ -149,7 +152,7 @@ export function PaginaLiderazgo({ seccion, filas, s, filtrar }: { seccion: Secci
                   <Link key={v.id} to="/vacantes/$id" params={{ id: v.id }} className="fx-pop relative flex max-w-sm items-center gap-3.5 rounded-2xl bg-white/95 p-4 text-[#0a1430] shadow-[0_24px_50px_-20px_rgba(0,0,0,.7)] ring-1 ring-white/40 transition hover:-translate-y-1" style={{ marginLeft: [0, 44, 16][i], animationDelay: `${.5 + i * .18}s, ${1.3 + i * .6}s` }}>
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl" style={{ background: T.noche }}><T.Simbolo className="size-8" /></span>
                     <span className="min-w-0">
-                      <span className="block text-[11px] font-extrabold uppercase tracking-wider" style={{ color: T.acento }}>{v.esc ? ESCALONES.find((e) => e.id === v.esc)!.corto : "Directivo"} · {hace(v.creado)}</span>
+                      <span className="block text-[11px] font-extrabold uppercase tracking-wider" style={{ color: T.acento }}>{v.esc ? ESCALONES.find((e) => e.id === v.esc)!.corto : "Directivo"} · {hace(v.creado, ahora)}</span>
                       <span className="block truncate font-extrabold">{v.titulo}</span>
                       <span className="block truncate text-sm text-[#4b5672]">{v.confidencial ? "Empresa confidencial verificada" : v.empresa}</span>
                     </span>
@@ -310,7 +313,7 @@ export function PaginaLiderazgo({ seccion, filas, s, filtrar }: { seccion: Secci
                           <span className="rounded-full px-2.5 py-1 font-semibold" style={{ background: T.suave }}>{v.provincia}</span>
                           {v.area && <span className="rounded-full bg-muted px-2.5 py-1 font-semibold text-muted-foreground">{v.area}</span>}
                           {v.salario && <span className="rounded-full bg-[#e6f4ec] px-2.5 py-1 font-semibold text-[#0b5e33]">{v.salario}</span>}
-                          <span className="rounded-full bg-muted px-2.5 py-1 font-semibold text-muted-foreground">{hace(v.creado)}</span>
+                          <span className="rounded-full bg-muted px-2.5 py-1 font-semibold text-muted-foreground">{hace(v.creado, ahora)}</span>
                         </span>
                         <span className="mt-auto pt-2 text-sm font-extrabold" style={{ color: T.acento }}>Ver y aplicar gratis <ArrowRight className="inline size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></span>
                       </Link>
