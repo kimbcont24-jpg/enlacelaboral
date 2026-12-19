@@ -438,6 +438,10 @@ export function enlaceAplicar(a: string): { href: string; label: string } | null
 
 export const SITIO = "https://enlacelaboralrd.com";
 
+/** Marca un enlace con el canal por donde se comparte (Vercel Analytics lo separa por utm_source). */
+export const conCanal = (url: string, canal: string, medio = "social") =>
+  `${url}${url.includes("?") ? "&" : "?"}utm_source=${canal}&utm_medium=${medio}`;
+
 export function textoWhatsApp(job: Vacante, origen = SITIO): string {
   const lineas = [
     `*${job.titulo}*`,
@@ -446,7 +450,7 @@ export function textoWhatsApp(job: Vacante, origen = SITIO): string {
     job.salarioMin > 0 ? `💰 ${job.salario}` : null,
     "",
     "Mira los requisitos y cómo aplicar (gratis):",
-    `${origen}/vacantes/${job.id}`,
+    conCanal(`${origen}/vacantes/${job.id}`, "whatsapp", "compartir"),
     "",
     "Más vacantes en el canal de Enlace Laboral:",
     CANAL_WHATSAPP,

@@ -291,7 +291,7 @@ async function telegram(): Promise<Response> {
   const errores: string[] = [];
   for (const v of filas) {
     const sal = v.salario_min ? `RD$${v.salario_min.toLocaleString("es-DO")}${v.salario_max ? " – RD$" + v.salario_max.toLocaleString("es-DO") : ""}` : "";
-    const texto = [`<b>${esc(v.titulo)}</b>`, v.empresa ? esc(v.empresa) : "", `📍 ${esc(v.provincia)} · ${esc(v.modalidad)} · ${esc(v.tipo)}`, sal ? `💰 ${sal}` : "", "", `Ver y aplicar: ${v.enlace}`].filter((x, i) => x || i === 4).join("\n");
+    const texto = [`<b>${esc(v.titulo)}</b>`, v.empresa ? esc(v.empresa) : "", `📍 ${esc(v.provincia)} · ${esc(v.modalidad)} · ${esc(v.tipo)}`, sal ? `💰 ${sal}` : "", "", `Ver y aplicar: ${v.enlace}${v.enlace.includes("?") ? "&" : "?"}utm_source=telegram&utm_medium=canal`].filter((x, i) => x || i === 4).join("\n");
     const t = await fetch(`https://api.telegram.org/bot${bot}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: "@enlacelaboral", text: texto, parse_mode: "HTML" }) });
     if (t.ok) {
       await fetch(`${SB_URL}/rest/v1/rpc/redes_marcar`, { method: "POST", headers: h, body: JSON.stringify({ p_id: v.id }) });
@@ -687,7 +687,7 @@ async function avisoCorto(request: Request, codigo: string): Promise<Response> {
   if (id && !/bot|crawler|spider|preview|facebookexternalhit|slack|whatsapp|telegram|embedly|linkedin/i.test(ua)) {
     try { await fetch(`${SB_URL}/rest/v1/rpc/aviso_evento`, { method: "POST", headers: h, body: JSON.stringify({ p_codigo: codigo, p_tipo: "vacante" }) }); } catch { /* sin conteo */ }
   }
-  return new Response(null, { status: 302, headers: { location: id ? `${SITIO}/vacantes/${id}` : `${SITIO}/vacantes`, ...sin } });
+  return new Response(null, { status: 302, headers: { location: id ? `${SITIO}/vacantes/${id}?utm_source=avisos&utm_medium=reclutadores` : `${SITIO}/vacantes`, ...sin } });
 }
 
 // Copia en memoria de la función (11 dic 2026): si la CDN no la tiene en una región, no se vuelve a pedir a la base

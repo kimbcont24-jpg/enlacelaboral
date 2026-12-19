@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Check, Share2 } from "lucide-react";
 
-import { enlaceWhatsApp, SITIO, type Vacante } from "@/lib/vacantes";
+import { conCanal, enlaceWhatsApp, SITIO, type Vacante } from "@/lib/vacantes";
 
 /** Comparte con el menú del teléfono si existe; si no, abre WhatsApp. */
 export function CompartirBoton({ job, solo = false, className = "" }: { job: Vacante; solo?: boolean; className?: string }) {
   const [copiado, setCopiado] = useState(false);
   const compartir = async () => {
-    const url = `${SITIO}/vacantes/${job.id}`;
+    const url = conCanal(`${SITIO}/vacantes/${job.id}`, "compartir", "boton");
     try {
       if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
         await navigator.share({ title: `${job.titulo} en ${job.provincia}`, text: job.salario ? `${job.titulo} · ${job.salario}` : job.titulo, url });
