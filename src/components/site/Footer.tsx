@@ -78,6 +78,7 @@ export function Footer() {
             <li><Link to="/turismo" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos en turismo</Link></li>
             <li><Link to="/industria" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos en zonas francas</Link></li>
             <li><Link to="/primer-empleo" className="block py-1.5 hover:text-white md:inline md:py-0">Primer empleo y pasantías</Link></li>
+            <li><Link to="/salud" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos en salud</Link></li>
             <li><Link to="/entrevista" className="block py-1.5 hover:text-white md:inline md:py-0">Prepárate para tu entrevista</Link></li>
             <li><Link to="/recursos" className="block py-1.5 hover:text-white md:inline md:py-0">Consejos y guías</Link></li>
           </ul>

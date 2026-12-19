@@ -1,3 +1,5 @@
+import { EscenaSaludCompacta, LogoSalud, SelloSalud, SimboloSalud } from "@/components/site/EscenaSalud";
+import { EMPRESA_SALUD, esSalud } from "@/lib/salud";
 import { SimboloPrimerEmpleo } from "@/components/site/EscenaPrimerEmpleo";
 import { esPrimerEmpleo } from "@/lib/primer-empleo";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
@@ -155,7 +157,12 @@ function PerfilEmpresa() {
   const nInd = planta.filter(esIndustrial).length;
   const industrial = EMPRESA_INDUSTRIAL.test(d.nombre) || (planta.length > 0 && nInd / planta.length >= .5);
   // La escena de la portada es la del sector principal: el que más vacantes tiene (si el nombre es de hotel, turismo).
-  const principal: "turismo" | "industria" | null = turistica && (!industrial || EMPRESA_TURISTICA.test(d.nombre) || nTur >= nInd) ? "turismo" : industrial ? "industria" : turistica ? "turismo" : null;
+  const nSal = v.filter(esSalud).length;
+  const saludNombre = EMPRESA_SALUD.test(d.nombre) && !EMPRESA_INDUSTRIAL.test(d.nombre) && !EMPRESA_TURISTICA.test(d.nombre);
+  const salud = saludNombre || (v.length > 0 && nSal / v.length >= .5);
+  const sectorPrevio: "turismo" | "industria" | null = turistica && (!industrial || EMPRESA_TURISTICA.test(d.nombre) || nTur >= nInd) ? "turismo" : industrial ? "industria" : turistica ? "turismo" : null;
+  // Salud gana si el nombre es de una institución de salud (hospital, clínica, laboratorio, farmacia…).
+  const principal: "turismo" | "industria" | "salud" | null = saludNombre ? "salud" : sectorPrevio ?? (salud ? "salud" : null);
   // Sello dorado «aliada» y marco que gira: solo empresas que registraron su cuenta (no el perfil de la propia plataforma).
   // Mismo criterio que la vitrina: tiene cuenta enlazada al perfil o publica directo con su cuenta («Publicada por la empresa»).
   const registrada = (!!e || v.some((x) => x.fuente === "Publicada por la empresa")) && d.slug !== PERFIL_PROPIO;
@@ -182,6 +189,12 @@ function PerfilEmpresa() {
           <EscenaPlaya compacta className="absolute inset-0 size-full" />
           <Link to="/turismo" className="absolute left-4 top-4 rounded-2xl bg-[#06142a]/60 px-3 py-2 ring-1 ring-white/15 backdrop-blur-md transition hover:bg-[#06142a]/80 sm:left-6 sm:top-6" aria-label="Volver a Enlace Turismo"><LogoTurismo claro className="scale-90 sm:scale-100" /></Link>
         </div>
+      ) : principal === "salud" ? (
+        /* Portada Enlace Salud: monitor cardíaco */
+        <div className="relative h-60 overflow-hidden bg-[#04212b] sm:h-80">
+          <EscenaSaludCompacta className="absolute inset-0 size-full" />
+          <Link to="/salud" className="absolute left-4 top-4 rounded-2xl bg-[#04212b]/60 px-3 py-2 ring-1 ring-white/15 backdrop-blur-md transition hover:bg-[#04212b]/80 sm:left-6 sm:top-6" aria-label="Volver a Enlace Salud"><LogoSalud claro className="scale-90 sm:scale-100" /></Link>
+        </div>
       ) : principal === "industria" ? (
         /* Portada Enlace Industria: parque industrial al amanecer */
         <div className="relative h-60 overflow-hidden bg-[#06142a] sm:h-80">
@@ -205,7 +218,7 @@ function PerfilEmpresa() {
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
             <div className="relative -mt-16 w-fit sm:-mt-24">
               {registrada && principal && marca?.logo && <svg aria-hidden="true" viewBox="0 0 100 100" className="fx-orbit pointer-events-none absolute -inset-3 size-[calc(100%+1.5rem)]"><circle cx="50" cy="50" r="48" fill="none" stroke="#ffd84d" strokeWidth="2.5" strokeDasharray="2 5" /></svg>}
-              <div className="rounded-[1.75rem] bg-white p-2 shadow-xl">{marca?.logo ? <img src={marca.logo} alt={`Logo de ${d.nombre}`} className="size-20 rounded-2xl object-contain sm:size-28" /> : principal === "turismo" ? <SelloTurismo aliado={registrada} gira={registrada} className="size-20 sm:size-28" /> : principal === "industria" ? <SelloIndustria aliado={registrada} gira={registrada} className="size-20 sm:size-28" /> : <EmpresaAvatar nombre={d.nombre} className="size-20 text-4xl sm:size-28 sm:text-6xl" />}</div>
+              <div className="rounded-[1.75rem] bg-white p-2 shadow-xl">{marca?.logo ? <img src={marca.logo} alt={`Logo de ${d.nombre}`} className="size-20 rounded-2xl object-contain sm:size-28" /> : principal === "turismo" ? <SelloTurismo aliado={registrada} gira={registrada} className="size-20 sm:size-28" /> : principal === "industria" ? <SelloIndustria aliado={registrada} gira={registrada} className="size-20 sm:size-28" /> : principal === "salud" ? <SelloSalud aliado={registrada} gira={registrada} className="size-20 sm:size-28" /> : <EmpresaAvatar nombre={d.nombre} className="size-20 text-4xl sm:size-28 sm:text-6xl" />}</div>
               {contratando && <span className="absolute -bottom-2 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0f7a43] px-2.5 py-1 text-[11px] font-extrabold text-white shadow-lg"><span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-white opacity-75" /><span className="relative inline-flex size-2 rounded-full bg-white" /></span> Contratando</span>}
             </div>
             <div className="min-w-0 flex-1">
@@ -215,6 +228,7 @@ function PerfilEmpresa() {
                 {sello && <a href="#transparencia"><SelloEmpresa s={sello} /></a>}
                 {turistica && <Link to="/turismo" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloTurismo className="size-5" />{registrada ? "Hotel aliado · Enlace Turismo" : "Enlace Turismo"}</Link>}
                 {industrial && <Link to="/industria" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloIndustria className="size-5" />{registrada ? "Empresa aliada · Enlace Industria" : "Enlace Industria"}</Link>}
+                {salud && <Link to="/salud" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloSalud className="size-5" />{registrada ? "Institución aliada · Enlace Salud" : "Enlace Salud"}</Link>}
                 {nPE > 0 && <Link to="/primer-empleo" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloPrimerEmpleo className="size-5" />{registrada ? "Empresa aliada · Enlace Primer Empleo" : "Abre puertas · Enlace Primer Empleo"}</Link>}
               </h1>
               <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
