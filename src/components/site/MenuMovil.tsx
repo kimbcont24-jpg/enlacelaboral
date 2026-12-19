@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link, useLocation, type LinkProps } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import {
-  Accessibility, Activity, ArrowRight, Award, BadgeCheck, Bookmark, Building2, Calculator, CalendarDays, ChartColumn,
-  ChevronDown, Compass, ChevronRight, FileText, Handshake, Layers, LayoutDashboard, Lightbulb, Map, Megaphone,
-  MessagesSquare, Newspaper, Search, Sparkles, Wallet, X,
+  ArrowRight, Bookmark, Building2, CalendarDays, ChevronDown, ChevronRight, FileText, Handshake, LayoutDashboard,
+  Megaphone, Search, Sparkles, X,
 } from "lucide-react";
 
 import { Logo } from "@/components/site/Logo";
+import { GRUPOS_MAS, SECCIONES_ENLACE, type GrupoMenu, type Icono, type Ruta } from "@/lib/menu-sitio";
 import { cn } from "@/lib/utils";
 
 /**
@@ -18,8 +18,6 @@ import { cn } from "@/lib/utils";
  * pocas opciones visibles y el resto agrupado en tres secciones que se abren al tocarlas
  * (menos opciones a la vista = decisiones más rápidas), y el botón de publicar siempre fijo abajo.
  */
-type Ruta = NonNullable<LinkProps["to"]>;
-type Icono = ComponentType<{ className?: string; style?: React.CSSProperties }>;
 type Opcion = { to: Ruta; label: string; icono: Icono; nota?: string };
 
 const PRINCIPALES: Opcion[] = [
@@ -28,35 +26,8 @@ const PRINCIPALES: Opcion[] = [
   { to: "/alianzas", label: "Alianzas", icono: Handshake },
 ];
 
-const GRUPOS: { id: string; titulo: string; linea: string; color: string; fondo: string; icono: Icono; opciones: Opcion[] }[] = [
-  {
-    id: "busca", titulo: "Busca", linea: "Otras formas de encontrar empleo", color: "#1d6ff2", fondo: "rgb(29 111 242 / .1)", icono: Compass,
-    opciones: [
-      { to: "/pulso", label: "El Pulso del empleo", icono: Activity },
-      { to: "/descubrir", label: "Descubrir deslizando", icono: Layers },
-      { to: "/explorar", label: "Mapa del empleo", icono: Map },
-      { to: "/empleo-para-todos", label: "Empleo para todos", icono: Accessibility },
-      { to: "/empresas-claras", label: "Empresas que publican claro", icono: BadgeCheck },
-    ],
-  },
-  {
-    id: "calcula", titulo: "Calcula", linea: "Salarios, datos y calculadoras", color: "#7c5cff", fondo: "rgb(124 92 255 / .1)", icono: Calculator,
-    opciones: [
-      { to: "/salarios", label: "Salarios", icono: Wallet },
-      { to: "/observatorio", label: "Observatorio laboral", icono: ChartColumn },
-      { to: "/herramientas", label: "Calculadoras y herramientas", icono: Calculator },
-    ],
-  },
-  {
-    id: "aprende", titulo: "Aprende", linea: "Entrevistas, consejos y blog", color: "#c98a00", fondo: "rgb(255 201 60 / .18)", icono: Lightbulb,
-    opciones: [
-      { to: "/entrevista", label: "Prepárate para tu entrevista", icono: MessagesSquare },
-      { to: "/recursos", label: "Consejos", icono: Lightbulb },
-      { to: "/blog", label: "Blog", icono: Newspaper },
-      { to: "/insignias", label: "Insignias", icono: Award },
-    ],
-  },
-];
+// Secciones Enlace (sector y nivel) primero, luego Busca · Calcula · Aprende. Misma lista que la computadora.
+const GRUPOS: GrupoMenu[] = [SECCIONES_ENLACE, ...GRUPOS_MAS];
 
 export function MenuMovil({ abierto, onCerrar, total, guardadas, cuenta }: {
   abierto: boolean;
@@ -196,8 +167,16 @@ export function MenuMovil({ abierto, onCerrar, total, guardadas, cuenta }: {
                       <li className="px-2 pb-2">
                         {g.opciones.map((o) => (
                           <Link key={o.to} to={o.to} onClick={onCerrar} className="flex min-h-[46px] items-center gap-3 rounded-xl px-2.5 py-2 text-[14.5px] font-semibold active:bg-secondary" activeProps={{ className: "bg-secondary text-primary" }}>
-                            <o.icono className="size-[18px] shrink-0" style={{ color: g.color } as React.CSSProperties} aria-hidden="true" />
-                            <span className="flex-1">{o.label}</span>
+                            {o.fondo ? (
+                              <span className="grid size-8 shrink-0 place-items-center rounded-lg" style={{ background: o.fondo, color: o.color }}><o.icono className="size-[17px]" aria-hidden="true" /></span>
+                            ) : (
+                              <o.icono className="size-[18px] shrink-0" style={{ color: g.color } as React.CSSProperties} aria-hidden="true" />
+                            )}
+                            <span className="min-w-0 flex-1 leading-tight">
+                              <span className="block">{o.label}</span>
+                              {o.linea && <span className="block text-[12px] font-medium text-muted-foreground">{o.linea}</span>}
+                            </span>
+                            {o.nuevo && <span className="shrink-0 rounded-full bg-[#ffd84d] px-1.5 py-0.5 text-[10px] font-extrabold uppercase leading-none text-[#071a3d]">Nuevo</span>}
                           </Link>
                         ))}
                       </li>

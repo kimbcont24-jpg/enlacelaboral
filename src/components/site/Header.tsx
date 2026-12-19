@@ -6,7 +6,8 @@ import { Logo } from "@/components/site/Logo";
 import { MenuMovil } from "@/components/site/MenuMovil";
 import { useEsAdmin } from "@/components/site/AdminAcciones";
 import { useGuardados } from "@/lib/guardados";
-import { ArrowRight, Bookmark, ChevronDown, Menu, Search } from "lucide-react";
+import { ArrowRight, Bookmark, Menu, Search } from "lucide-react";
+import { MenuMas } from "@/components/site/MenuMas";
 import { useTotalVacantes } from "@/lib/vacantes";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,29 +22,8 @@ const nav = [
   { to: "/empresas-contratando", label: "Empresas" },
   { to: "/alianzas", label: "Alianzas" },
   { to: "/jornadas", label: "Ferias de empleo", corto: "Ferias" },
-  // «Más», en tres grupos para escanear de un vistazo (29 nov 2026): Busca · Calcula · Aprende.
-  { to: "/pulso", label: "El Pulso del empleo", grupo: "Busca" },
-  { to: "/turismo", label: "Enlace Turismo", grupo: "Busca" },
-  { to: "/industria", label: "Enlace Industria", grupo: "Busca" },
-  { to: "/primer-empleo", label: "Enlace Primer Empleo", grupo: "Busca" },
-  { to: "/salud", label: "Enlace Salud", grupo: "Busca" },
-  { to: "/mandos-medios", label: "Enlace Mandos Medios", grupo: "Busca" },
-  { to: "/directivos", label: "Enlace Directivos", grupo: "Busca" },
-  { to: "/banco-de-talento", label: "Banco de Talento", grupo: "Busca" },
-  { to: "/descubrir", label: "Descubrir deslizando", grupo: "Busca" },
-  { to: "/explorar", label: "Mapa del empleo", grupo: "Busca" },
-  { to: "/empleo-para-todos", label: "Empleo para todos", grupo: "Busca" },
-  { to: "/empresas-claras", label: "Empresas que publican claro", grupo: "Busca" },
-  { to: "/salarios", label: "Salarios", grupo: "Calcula" },
-  { to: "/observatorio", label: "Observatorio", grupo: "Calcula" },
-  { to: "/herramientas", label: "Calculadoras y herramientas", grupo: "Calcula" },
-  { to: "/entrevista", label: "Prepárate para tu entrevista", grupo: "Aprende" },
-  { to: "/recursos", label: "Consejos", grupo: "Aprende" },
-  { to: "/blog", label: "Blog", grupo: "Aprende" },
-  { to: "/insignias", label: "Insignias", grupo: "Aprende" },
   // { to: "/impulso", label: "Impulso" }, // oculto temporalmente — no cobrar por ahora
-] as { to: NonNullable<LinkProps["to"]>; label: string; corto?: string; grupo?: "Busca" | "Calcula" | "Aprende" }[];
-const GRUPOS = ["Busca", "Calcula", "Aprende"] as const;
+] as { to: NonNullable<LinkProps["to"]>; label: string; corto?: string }[];
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -120,17 +100,7 @@ export function Header() {
           <Link key={item.to} to={item.to} className={cn("rounded-full px-2.5 py-2 transition-colors hover:bg-secondary hover:text-primary 2xl:px-3", item.to === "/empresas" && "hidden xl:inline-block")} activeProps={{ className: "bg-secondary text-primary" }}>{"corto" in item && item.corto ? <><span className="xl:hidden">{item.corto}</span><span className="hidden xl:inline">{item.label}</span></> : item.label}</Link>
           )
         ))}
-        <details className="group relative">
-          <summary className="flex cursor-pointer list-none items-center gap-1 rounded-full px-2.5 py-2 transition-colors hover:bg-secondary hover:text-primary [&::-webkit-details-marker]:hidden">Más <span aria-hidden="true" className="size-1.5 rounded-full bg-[#ff5c8a]" /><ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" /></summary>
-          <div className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-border bg-surface py-1.5 shadow-xl">
-            {GRUPOS.map((g, i) => (
-              <div key={g} className={i ? "mt-1 border-t border-border pt-1" : ""}>
-                <p className="px-4 pb-0.5 pt-2 text-[10px] font-extrabold uppercase tracking-[.14em] text-muted-foreground">{g}</p>
-                {nav.filter((item) => item.grupo === g).map((item) => <Link key={item.to} to={item.to} onClick={(e) => (e.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open")} className="block px-4 py-2 hover:bg-secondary hover:text-primary" activeProps={{ className: "text-primary" }}>{item.label}{(item.to === "/banco-de-talento" || item.to === "/pulso") && <span className="ml-2 rounded-full bg-[#ffd84d] px-1.5 py-0.5 align-[1px] text-[10px] font-extrabold uppercase text-[#071a3d]">Nuevo</span>}</Link>)}
-              </div>
-            ))}
-          </div>
-        </details>
+        <MenuMas />
         <Link to="/guardadas" aria-label="Mi búsqueda: guardadas y aplicaciones" title="Mi búsqueda" className="relative ml-1 grid size-10 place-items-center rounded-full transition-colors hover:bg-secondary hover:text-primary" activeProps={{ className: "bg-secondary text-primary" }}><Bookmark className="size-[18px]" aria-hidden="true" />{ids.length > 0 && <span className="absolute -right-0.5 -top-0.5 rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">{ids.length}</span>}</Link>
         {cuenta ? (
           <Link to={cuenta.to} className="ml-1 rounded-full bg-foreground px-4 py-2.5 2xl:ml-2 2xl:px-5 text-background hover:bg-primary">{cuenta.t}</Link>

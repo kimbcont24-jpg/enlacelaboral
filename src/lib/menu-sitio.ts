@@ -1,0 +1,65 @@
+import type { ComponentType, CSSProperties } from "react";
+import type { LinkProps } from "@tanstack/react-router";
+import {
+  Accessibility, Activity, Award, BadgeCheck, Calculator, ChartColumn, Compass, Crown, Factory,
+  GraduationCap, Layers, Lightbulb, Map, MessagesSquare, Newspaper, Palmtree, Sparkles, Stethoscope, Users, Wallet,
+} from "lucide-react";
+
+/**
+ * Menú «Más» del sitio: una sola lista para computadora (Header) y celular (MenuMovil),
+ * así lo nuevo sale en los dos a la vez (19 dic 2026).
+ *
+ * Cuatro grupos:
+ * - Secciones Enlace: las secciones por sector y por nivel del puesto (Turismo, Industria, Salud,
+ *   Primer Empleo, Mandos Medios, Directivos). Cada una con su color e ícono.
+ * - Busca · Calcula · Aprende (orden del 29 nov 2026).
+ */
+export type Ruta = NonNullable<LinkProps["to"]>;
+export type Icono = ComponentType<{ className?: string; style?: CSSProperties }>;
+export type OpcionMenu = { to: Ruta; label: string; corto?: string; icono: Icono; linea?: string; color?: string; fondo?: string; nuevo?: boolean };
+export type GrupoMenu = { id: string; titulo: string; linea: string; color: string; fondo: string; icono: Icono; opciones: OpcionMenu[] };
+
+export const SECCIONES_ENLACE: GrupoMenu = {
+  id: "secciones", titulo: "Secciones Enlace", linea: "Por sector y por nivel del puesto", color: "#0a2f5c", fondo: "rgb(10 47 92 / .09)", icono: Sparkles,
+  opciones: [
+    { to: "/turismo", label: "Enlace Turismo", corto: "Turismo", linea: "Hoteles y resorts", icono: Palmtree, color: "#0b8f8a", fondo: "rgb(11 143 138 / .12)" },
+    { to: "/industria", label: "Enlace Industria", corto: "Industria", linea: "Zonas francas y fábricas", icono: Factory, color: "#d9630f", fondo: "rgb(217 99 15 / .12)" },
+    { to: "/salud", label: "Enlace Salud", corto: "Salud", linea: "Clínicas y hospitales", icono: Stethoscope, color: "#d6336c", fondo: "rgb(214 51 108 / .11)" },
+    { to: "/primer-empleo", label: "Enlace Primer Empleo", corto: "Primer Empleo", linea: "Sin experiencia y pasantías", icono: GraduationCap, color: "#15803d", fondo: "rgb(21 128 61 / .12)" },
+    { to: "/mandos-medios", label: "Enlace Mandos Medios", corto: "Mandos Medios", linea: "Gerentes y supervisores", icono: Users, color: "#7c3aed", fondo: "rgb(124 58 237 / .11)" },
+    { to: "/directivos", label: "Enlace Directivos", corto: "Directivos", linea: "Alta dirección", icono: Crown, color: "#a77800", fondo: "rgb(201 150 20 / .16)" },
+  ],
+};
+
+export const GRUPOS_MAS: GrupoMenu[] = [
+  {
+    id: "busca", titulo: "Busca", linea: "Otras formas de encontrar empleo", color: "#1d6ff2", fondo: "rgb(29 111 242 / .1)", icono: Compass,
+    opciones: [
+      { to: "/pulso", label: "El Pulso del empleo", icono: Activity, nuevo: true },
+      { to: "/descubrir", label: "Descubrir deslizando", icono: Layers },
+      { to: "/explorar", label: "Mapa del empleo", icono: Map },
+      { to: "/empleo-para-todos", label: "Empleo para todos", icono: Accessibility },
+      { to: "/empresas-claras", label: "Empresas que publican claro", icono: BadgeCheck },
+    ],
+  },
+  {
+    id: "calcula", titulo: "Calcula", linea: "Salarios, datos y calculadoras", color: "#7c5cff", fondo: "rgb(124 92 255 / .1)", icono: Calculator,
+    opciones: [
+      { to: "/salarios", label: "Salarios", icono: Wallet },
+      { to: "/observatorio", label: "Observatorio laboral", icono: ChartColumn },
+      { to: "/herramientas", label: "Calculadoras y herramientas", icono: Calculator },
+    ],
+  },
+  {
+    id: "aprende", titulo: "Aprende", linea: "Entrevistas, consejos y blog", color: "#c98a00", fondo: "rgb(255 201 60 / .18)", icono: Lightbulb,
+    opciones: [
+      { to: "/entrevista", label: "Prepárate para tu entrevista", icono: MessagesSquare },
+      { to: "/recursos", label: "Consejos", icono: Lightbulb },
+      { to: "/blog", label: "Blog", icono: Newspaper },
+      { to: "/insignias", label: "Insignias", icono: Award },
+    ],
+  },
+];
+
+/** Para marcar «Más» como activo cuando la persona está en una de sus páginas. */
+export const RUTAS_MAS: string[] = [SECCIONES_ENLACE, ...GRUPOS_MAS].flatMap((g) => g.opciones.map((o) => o.to as string)).concat("/banco-de-talento");
