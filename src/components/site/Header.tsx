@@ -24,6 +24,7 @@ const nav = [
   // «Más», en tres grupos para escanear de un vistazo (29 nov 2026): Busca · Calcula · Aprende.
   { to: "/pulso", label: "El Pulso del empleo", grupo: "Busca" },
   { to: "/turismo", label: "Enlace Turismo", grupo: "Busca" },
+  { to: "/industria", label: "Enlace Industria", grupo: "Busca" },
   { to: "/banco-de-talento", label: "Banco de Talento", grupo: "Busca" },
   { to: "/descubrir", label: "Descubrir deslizando", grupo: "Busca" },
   { to: "/explorar", label: "Mapa del empleo", grupo: "Busca" },

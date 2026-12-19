@@ -1446,3 +1446,22 @@ svg g.fx-orbit { transform-box: fill-box; transform-origin: center; }
 .pl-linea::before { content: ""; position: absolute; left: .45rem; top: .5rem; bottom: 1.5rem; width: 2px; background: linear-gradient(#1d6ff2, #8ec1ff 70%, transparent); }
 @media (min-width: 768px) { .pl-linea::before { left: .8rem; } }
 @media (prefers-reduced-motion: reduce) { .pl-latido path { animation: none; stroke-dashoffset: 0; } .pl-punto::after { animation: none; } }
+
+/* Escena de Enlace Industria (/industria): engranajes, vapor, cajas, montacargas, grúa y ventanas */
+@keyframes ind-gira { to { transform: rotate(360deg); } }
+@keyframes ind-cajas { to { transform: translateX(160px); } }
+@keyframes ind-montacargas { from { transform: translateX(-220px); } to { transform: translateX(1640px); } }
+@keyframes ind-grua { 0%,100% { transform: translateX(0); } 50% { transform: translateX(110px); } }
+@keyframes ind-vapor { from { transform: translateY(0) scale(.6); opacity: .75; } to { transform: translateY(-90px) scale(1.9); opacity: 0; } }
+@keyframes ind-ventana { 0%,100% { opacity: 1; } 45% { opacity: .35; } 55% { opacity: .9; } }
+@keyframes ind-via { to { stroke-dashoffset: -148; } }
+.ind-gira { transform-box: fill-box; transform-origin: center; animation: ind-gira 9s linear infinite; }
+.ind-gira.ind-reverso { animation-direction: reverse; animation-duration: 5.3s; }
+.ind-gira.ind-lento { animation-duration: 18s; }
+.ind-cajas { animation: ind-cajas 3.2s linear infinite; }
+.ind-montacargas { animation: ind-montacargas 38s linear infinite; }
+.ind-grua { animation: ind-grua 9s ease-in-out infinite; }
+.ind-vapor { transform-box: fill-box; transform-origin: center; animation: ind-vapor 4s ease-out infinite; }
+.ind-ventana { animation: ind-ventana 6s ease-in-out infinite; }
+.ind-via { animation: ind-via 3s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .ind-gira, .ind-cajas, .ind-montacargas, .ind-grua, .ind-vapor, .ind-ventana, .ind-via { animation: none !important; } .ind-vapor { opacity: .35; } }
