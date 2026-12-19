@@ -8,6 +8,7 @@ import { Header } from "@/components/site/Header";
 import { iniciarFx } from "@/lib/fx-pagina";
 import { imagenLanding, metaImagen } from "@/lib/og-meta";
 import { AREAS_TURISMO, EMPRESA_TURISTICA, OFICIOS, POLOS, areaTurismoDe, esTuristica, poloDe } from "@/lib/turismo";
+import { slug } from "@/lib/empleos";
 import { fetchPublicadas, hace, SITIO, type Vacante } from "@/lib/vacantes";
 
 type Busqueda = { polo?: string; area?: string; empresa?: string };
@@ -61,16 +62,20 @@ function Turismo() {
   useEffect(() => setVisibles(POR_PAGINA), [s.polo, s.area, s.empresa]);
 
   const filtrar = (cambio: Busqueda) => void navigate({ search: (p) => ({ ...p, ...cambio }), replace: true, resetScroll: false });
-  const irAVacantes = () => document.getElementById("vacantes")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 
   const lista = useMemo(() => filas.filter((v) => (!s.polo || v.polo === s.polo) && (!s.area || v.areaT === s.area) && (!s.empresa || v.empresa === s.empresa)), [filas, s.polo, s.area, s.empresa]);
   const porPolo = useMemo(() => { const m = new Map<string, number>(); filas.forEach((v) => m.set(v.polo, (m.get(v.polo) ?? 0) + 1)); return m; }, [filas]);
   const porArea = useMemo(() => { const m = new Map<string, number>(); filas.filter((v) => !s.polo || v.polo === s.polo).forEach((v) => m.set(v.areaT, (m.get(v.areaT) ?? 0) + 1)); return m; }, [filas, s.polo]);
   const hoteles = useMemo(() => {
-    const m = new Map<string, { nombre: string; n: number; polo: string }>();
-    filas.forEach((v) => { if (!v.empresa || v.confidencial || !EMPRESA_TURISTICA.test(v.empresa)) return; const h = m.get(v.empresa) ?? { nombre: v.empresa, n: 0, polo: v.polo }; h.n++; m.set(v.empresa, h); });
-    // Solo hoteles, resorts y marcas turísticas, de más a menos vacantes.
-    return [...m.values()].sort((a, b) => b.n - a.n).slice(0, 16);
+    const m = new Map<string, { nombre: string; n: number; polo: string; areas: Map<string, number>; puestos: string[] }>();
+    filas.forEach((v) => {
+      if (!v.empresa || v.confidencial || !EMPRESA_TURISTICA.test(v.empresa)) return;
+      const h = m.get(v.empresa) ?? { nombre: v.empresa, n: 0, polo: v.polo, areas: new Map<string, number>(), puestos: [] };
+      h.n++; if (h.puestos.length < 3 && !h.puestos.includes(v.titulo)) h.puestos.push(v.titulo); h.areas.set(v.areaT, (h.areas.get(v.areaT) ?? 0) + 1); m.set(v.empresa, h);
+    });
+    // Solo hoteles, resorts y marcas turísticas, de más a menos vacantes. Cada uno con las áreas en que más contrata.
+    return [...m.values()].sort((a, b) => b.n - a.n).slice(0, 13)
+      .map((h) => ({ ...h, top: [...h.areas.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([a]) => a) }));
   }, [filas]);
   const recientes = useMemo(() => [...filas].filter((v) => !v.confidencial && EMPRESA_TURISTICA.test(v.empresa)).sort((a, b) => b.creado.localeCompare(a.creado)).slice(0, 3), [filas]);
   const polo = POLOS.find((p) => p.id === s.polo);
@@ -156,23 +161,42 @@ function Turismo() {
             <section aria-labelledby="hot-t">
               <p className="fx-reveal text-sm font-extrabold uppercase tracking-widest text-[#0f7a43]">Ya contratan con Enlace</p>
               <h2 id="hot-t" className="fx-reveal mt-2 max-w-3xl text-balance text-3xl font-extrabold tracking-tight md:text-5xl md:leading-[1.08]">Los hoteles que reciben al mundo buscan su equipo aquí</h2>
-              <p className="fx-reveal mt-3 max-w-2xl text-lg text-muted-foreground">Toca uno para ver sus vacantes.</p>
-              <ul data-fx-seen className="fx-cards mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-                {hoteles.map((h, i) => (
-                  <li key={h.nombre} className="fx-flip" style={{ animationDelay: `${(i % 8) * 80}ms` }}>
-                    <button type="button" onClick={() => { filtrar({ empresa: h.nombre, polo: undefined, area: undefined }); irAVacantes(); }} className="fx-tilt flex h-full w-full flex-col overflow-hidden rounded-3xl border border-border bg-surface text-left">
-                      <span className="relative block">
-                        <Postal polo={h.polo} className="block h-24 w-full md:h-28" />
-                        <span className="absolute left-3 top-3 grid size-9 place-items-center rounded-xl bg-white/90 text-[#0a2f5c] shadow-md backdrop-blur"><Hotel className="size-5" aria-hidden="true" /></span>
-                        <span className="absolute right-3 top-3 rounded-full bg-[#0a2f5c] px-2.5 py-1 text-xs font-extrabold text-white shadow-md">{h.n} {h.n === 1 ? "vacante" : "vacantes"}</span>
-                      </span>
-                      <span className="flex flex-1 flex-col gap-2 p-4 md:p-5">
-                        <span className="line-clamp-2 font-extrabold leading-snug">{h.nombre}</span>
-                        <span className="mt-auto flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-3.5" aria-hidden="true" />{POLOS.find((p) => p.id === h.polo)?.nombre}</span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
+              <p className="fx-reveal mt-3 max-w-2xl text-lg text-muted-foreground">Toca uno para conocer el hotel, lo que dicen de él y todas sus vacantes.</p>
+              <ul data-fx-seen className="fx-cards mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
+                {hoteles.map((h, i) => {
+                  const grande = i === 0;
+                  const polo = POLOS.find((p) => p.id === h.polo)?.nombre;
+                  return (
+                    <li key={h.nombre} className={`fx-flip ${grande ? "col-span-2 md:row-span-2" : ""}`} style={{ animationDelay: `${(i % 8) * 80}ms` }}>
+                      <Link to="/empresa/$id" params={{ id: slug(h.nombre) }} className="fx-tilt group flex h-full w-full flex-col overflow-hidden rounded-3xl border border-border bg-surface text-left shadow-[0_18px_40px_-30px_rgba(10,47,92,.55)]">
+                        <span className="relative block overflow-hidden">
+                          <Postal polo={h.polo} className={`block w-full transition-transform duration-700 group-hover:scale-105 ${grande ? "h-40 md:h-64" : "h-24 md:h-28"}`} />
+                          <span className={`absolute left-3 top-3 grid place-items-center rounded-xl bg-white/90 text-[#0a2f5c] shadow-md backdrop-blur ${grande ? "size-11" : "size-9"}`}><Hotel className={grande ? "size-6" : "size-5"} aria-hidden="true" /></span>
+                          <span className="absolute right-3 top-3 rounded-full bg-[#0a2f5c] px-2.5 py-1 text-xs font-extrabold text-white shadow-md">{h.n} {h.n === 1 ? "vacante" : "vacantes"}</span>
+                          {grande && <span className="absolute bottom-3 left-3 rounded-full bg-[#ffd84d] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#0a2f5c] shadow-md">El que más contrata</span>}
+                        </span>
+                        <span className={`flex flex-1 flex-col gap-2 ${grande ? "p-5 md:p-7" : "p-4 md:p-5"}`}>
+                          <span className={`font-extrabold leading-snug ${grande ? "text-xl md:text-3xl md:leading-tight" : "line-clamp-2"}`}>{h.nombre}</span>
+                          <span className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-3.5 shrink-0" aria-hidden="true" />{polo}</span>
+                          <span className="flex flex-wrap gap-1.5" aria-label="Áreas en las que contrata">
+                            {h.top.slice(0, grande ? 4 : 3).map((a) => <IconoOficio key={a} area={a} className={grande ? "size-10" : "size-7 rounded-xl"} />)}
+                            {grande && <span className="ml-1 self-center text-sm text-muted-foreground">{h.top.map((a) => AREAS_TURISMO.find((x) => x.id === a)?.nombre).join(" · ")}</span>}
+                          </span>
+                          {grande && h.puestos.length > 0 && (
+                            <span className="mt-3 hidden flex-col gap-2 md:flex">
+                              <span className="text-xs font-extrabold uppercase tracking-widest text-[#0f7a43]">Está buscando</span>
+                              {h.puestos.map((t) => <span key={t} className="flex items-center gap-2 rounded-2xl bg-background px-3.5 py-2.5 text-[15px] font-semibold"><Palmtree className="size-4 shrink-0 text-[#0f7a43]" aria-hidden="true" />{t}</span>)}
+                            </span>
+                          )}
+                          <span className={`mt-auto flex items-center justify-between gap-2 pt-2 text-sm font-extrabold text-[#1557c4] ${grande ? "" : "translate-y-1 opacity-80 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100"}`}>
+                            Ver perfil y vacantes
+                            <span className="grid size-8 place-items-center rounded-full bg-[#eef5ff] transition-colors duration-300 group-hover:bg-[#1557c4] group-hover:text-white"><ArrowRight className="size-4" aria-hidden="true" /></span>
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           )}
