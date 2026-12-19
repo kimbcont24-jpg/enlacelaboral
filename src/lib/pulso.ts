@@ -106,10 +106,12 @@ export function armarPulso(todas: Vacante[], ahora = Date.now()): Pulso {
     const k = `${slugDe(j.empresa)}|${diaRD(j.creado)}`;
     if (vistas.has(k)) continue;
     vistas.add(k);
+    const viaConsultora = CONSULTORA.test(j.empresa);
     const sueldo = j.salarioMax && j.salarioMax > j.salarioMin ? `${rd(j.salarioMin)} a ${rd(j.salarioMax)}` : rd(j.salarioMin);
     avisos.push({
       id: `clara-${j.id}`, tipo: "clara", fecha: j.creado, area: j.area, provincia: j.provincia,
-      empresa: { nombre: j.empresa, slug: slugDe(j.empresa) },
+      // Si llega por una consultora («Empresa X (vía Y)») no hay página de empresa a la que mandar.
+      empresa: viaConsultora ? undefined : { nombre: j.empresa, slug: slugDe(j.empresa) },
       titulo: `${j.titulo} en ${j.empresa}`,
       texto: `Vacante clara: dice el sueldo (${sueldo}), los requisitos, las funciones y cómo aplicar. ${nombreCorto(j.provincia)}.`,
       enlace: { t: "Ver la vacante", vacante: j.id },
@@ -119,8 +121,8 @@ export function armarPulso(todas: Vacante[], ahora = Date.now()): Pulso {
   }
 
   // 4 · Dato de la semana por área: cuántas dicen el sueldo y el piso típico (mediana del mínimo), desde 12 vacantes.
-  for (const [area, n] of mas(semana, (j) => j.area).slice(0, 5)) {
-    if (n < 12) continue;
+  for (const [area, n] of mas(semana, (j) => j.area).slice(0, 6)) {
+    if (n < 12 || /^otr/i.test(area)) continue; // «Otros» no dice nada útil
     const js = semana.filter((j) => j.area === area);
     const con = js.filter((j) => j.salarioMin > 0).map((j) => j.salarioMin).sort((a, b) => a - b);
     const pct = Math.round((con.length / js.length) * 100);
