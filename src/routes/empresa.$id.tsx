@@ -191,9 +191,9 @@ function PerfilEmpresa() {
         </div>
       ) : principal === "salud" ? (
         /* Portada Enlace Salud: monitor cardíaco */
-        <div className="relative h-60 overflow-hidden bg-[#04212b] sm:h-80">
+        <div className="relative h-60 overflow-hidden bg-[#f4fbf9] sm:h-80">
           <EscenaSaludCompacta className="absolute inset-0 size-full" />
-          <Link to="/salud" className="absolute left-4 top-4 rounded-2xl bg-[#04212b]/60 px-3 py-2 ring-1 ring-white/15 backdrop-blur-md transition hover:bg-[#04212b]/80 sm:left-6 sm:top-6" aria-label="Volver a Enlace Salud"><LogoSalud claro className="scale-90 sm:scale-100" /></Link>
+          <Link to="/salud" className="absolute left-4 top-4 rounded-2xl bg-white/75 px-3 py-2 ring-1 ring-[#0f8b8d]/15 backdrop-blur-md transition hover:bg-white sm:left-6 sm:top-6" aria-label="Volver a Enlace Salud"><LogoSalud className="scale-90 sm:scale-100" /></Link>
         </div>
       ) : principal === "industria" ? (
         /* Portada Enlace Industria: parque industrial al amanecer */
