@@ -14,7 +14,8 @@ import { area as ogArea, empresa as ogEmpresa, imagenPagina, provincia as ogProv
 import { NOMBRE_PUESTO, calcularObservatorio, esMesValido, mesActual, mesesObservatorio, nombreMes, rangoMes, type FilaObs, type Observatorio } from "./lib/observatorio";
 import { imagenArticulo, imagenDuelo, imagenObservatorio, imagenPortadaIG, imagenVacante, imagenVacanteIG } from "./lib/og";
 import { categoria, minutosLectura } from "./lib/blog";
-import { empresaDe, leerMeta, SELECT as SELECT_VACANTES, SITIO, type VacanteRow } from "./lib/vacantes";
+import { aligerar, empresaDe, fetchPublicadas, leerMeta, publicadasServidor, rowToVacante, SELECT as SELECT_VACANTES, SITIO, type VacanteRow } from "./lib/vacantes";
+import { MAX_OTRAS, otrasDe, parecidasA, parecidasACerrada, type InfoCerrada, type RespuestaParecidas } from "./lib/parecidas";
 import { asuntoGracias, correoGracias, EJEMPLO_GRACIAS, type VacanteGracias } from "./lib/correo-gracias";
 import { correoAvisoReclamo, correoCodigoReclamo } from "./lib/correo-reclamo";
 
@@ -691,29 +692,123 @@ async function avisoCorto(request: Request, codigo: string): Promise<Response> {
 
 // Copia en memoria de la función (11 dic 2026): si la CDN no la tiene en una región, no se vuelve a pedir a la base
 // mientras la función siga viva. Junto con la CDN, la base contesta pocas veces por hora.
-let listaMemoria: { hasta: number; json: string } | null = null;
+type ListaMemoria = { hasta: number; filas: VacanteRow[]; json?: string; liviana?: { json: string; etag: string } };
+let listaMemoria: ListaMemoria | null = null;
+let listaEnCurso: Promise<ListaMemoria> | null = null;
 
-async function vacantesLista(): Promise<Response> {
-  const cabeceras = { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=60", "vercel-cdn-cache-control": "public, s-maxage=600, stale-while-revalidate=3600" };
-  if (listaMemoria && listaMemoria.hasta > Date.now()) return new Response(listaMemoria.json, { headers: cabeceras });
-  const desde = new Date(Date.now() - 30 * 864e5).toISOString();
-  const filas: unknown[] = [];
-  try {
+/** Las vacantes abiertas, de la memoria o de la base. Varias visitas a la vez comparten una sola consulta. */
+function listaDeLaBase(): Promise<ListaMemoria> {
+  if (listaMemoria && listaMemoria.hasta > Date.now()) return Promise.resolve(listaMemoria);
+  listaEnCurso ??= (async () => {
+    const desde = new Date(Date.now() - 30 * 864e5).toISOString();
+    const filas: VacanteRow[] = [];
     for (let d = 0; d < 20_000; d += 1000) {
       const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=${SELECT_VACANTES}&estado=eq.publicada&created_at=gte.${encodeURIComponent(desde)}&order=destacada.desc,created_at.desc,id.asc&offset=${d}&limit=1000`, { headers: { apikey: SB_KEY } });
       if (!r.ok) throw new Error(`base ${r.status}`);
-      const lote = (await r.json()) as unknown[];
+      const lote = (await r.json()) as VacanteRow[];
       filas.push(...lote);
       if (lote.length < 1000) break;
     }
-  } catch (e) {
+    const m: ListaMemoria = { hasta: Date.now() + 5 * 60_000, filas };
+    if (filas.length) listaMemoria = m;
+    return m;
+  })().finally(() => { listaEnCurso = null; });
+  return listaEnCurso;
+}
+
+const SIN_GUARDAR = { "content-type": "application/json", "cache-control": "no-store" };
+
+/** Lista completa, formato de siempre. La siguen pidiendo las pestañas que quedaron abiertas con la versión anterior del sitio. */
+async function vacantesLista(): Promise<Response> {
+  const cabeceras = { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=60", "vercel-cdn-cache-control": "public, s-maxage=600, stale-while-revalidate=3600" };
+  let m: ListaMemoria;
+  try { m = await listaDeLaBase(); } catch (e) {
     console.error("vacantes-lista", e);
-    return new Response(JSON.stringify({ error: "base" }), { status: 503, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+    return new Response(JSON.stringify({ error: "base" }), { status: 503, headers: SIN_GUARDAR });
   }
-  if (!filas.length) return new Response("[]", { status: 503, headers: { "content-type": "application/json", "cache-control": "no-store" } });
-  const json = JSON.stringify(filas);
-  listaMemoria = { hasta: Date.now() + 5 * 60_000, json };
-  return new Response(json, { headers: cabeceras });
+  if (!m.filas.length) return new Response("[]", { status: 503, headers: SIN_GUARDAR });
+  m.json ??= JSON.stringify(m.filas);
+  return new Response(m.json, { headers: cabeceras });
+}
+
+/** Huella corta de un texto (FNV-1a), para saber si la lista cambió sin volver a mandarla. */
+function huella(t: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(36);
+}
+
+/**
+ * /api/vacantes-v2 (19 dic 2026) → la misma lista, más liviana: sin etiquetas internas ni campos vacíos (ver `aligerar`).
+ * El navegador la guarda 5 minutos (antes 1): al pasar de una página a otra ya no se vuelve a bajar.
+ * Lleva una huella (ETag): si al revisar no cambió, la respuesta es un «sigue igual» de pocos bytes.
+ */
+async function vacantesLiviana(request: Request): Promise<Response> {
+  let m: ListaMemoria;
+  try { m = await listaDeLaBase(); } catch (e) {
+    console.error("vacantes-v2", e);
+    return new Response(JSON.stringify({ error: "base" }), { status: 503, headers: SIN_GUARDAR });
+  }
+  if (!m.filas.length) return new Response("[]", { status: 503, headers: SIN_GUARDAR });
+  if (!m.liviana) { const json = JSON.stringify(m.filas.map(aligerar)); m.liviana = { json, etag: `W/"${json.length.toString(36)}-${huella(json)}"` }; }
+  const cabeceras = { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300", "vercel-cdn-cache-control": "public, s-maxage=600, stale-while-revalidate=3600", etag: m.liviana.etag };
+  if (request.headers.get("if-none-match") === m.liviana.etag) return new Response(null, { status: 304, headers: cabeceras });
+  return new Response(m.liviana.json, { headers: cabeceras });
+}
+
+/**
+ * /api/vacantes-total (19 dic 2026) → cuántas vacantes abiertas hay: el número del menú. Sale de la copia en memoria
+ * (el mismo número que da la lista), pesa unos bytes y no toca la base. Antes cada visita le pedía ese conteo a la base.
+ */
+async function vacantesTotal(): Promise<Response> {
+  try {
+    const total = (await fetchPublicadas()).length;
+    if (!total) throw new Error("lista vacía");
+    return new Response(JSON.stringify({ total }), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300", "vercel-cdn-cache-control": "public, s-maxage=600, stale-while-revalidate=3600" } });
+  } catch (e) {
+    console.error("vacantes-total", e);
+    return new Response(JSON.stringify({ error: "lista" }), { status: 503, headers: SIN_GUARDAR });
+  }
+}
+
+/**
+ * /api/vacantes-parecidas?id=<vacante> (19 dic 2026) → solo las vacantes que la página de una vacante necesita:
+ * las 4 parecidas y unas pocas «otras» para la ventana de Aplicar. Con &cerrada=1: datos de una vacante cerrada
+ * y las abiertas que más se le parecen. Pocos KB en lugar de la lista entera (≈500 KB). Misma cuenta que hacía el navegador.
+ */
+async function vacantesParecidas(url: URL): Promise<Response> {
+  const id = (url.searchParams.get("id") ?? "").toLowerCase();
+  const cerrada = url.searchParams.get("cerrada") === "1";
+  const json = (o: RespuestaParecidas, cache = true) => new Response(JSON.stringify(o), { headers: cache ? { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300", "vercel-cdn-cache-control": "public, s-maxage=600, stale-while-revalidate=3600" } : SIN_GUARDAR });
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)) return new Response(JSON.stringify({ parecidas: [], filas: [] }), { status: 400, headers: SIN_GUARDAR });
+  try {
+    const { vacantes, filas } = await publicadasServidor();
+    // Si la lista vino del respaldo (sin filas a mano), se contesta igual pero la respuesta no se guarda.
+    const completa = vacantes.length > 0 && filas.size > 0;
+    const empacar = (...grupos: { id: string }[][]) => { const ids = new Set(grupos.flat().map((j) => j.id)); return [...ids].map((x) => filas.get(x)).filter((f): f is VacanteRow => !!f).map(aligerar); };
+    const cab = { apikey: SB_KEY, "content-type": "application/json" };
+    if (cerrada) {
+      const r = await fetch(`${SB_URL}/rest/v1/rpc/vacante_cerrada_info`, { method: "POST", headers: cab, body: JSON.stringify({ p_id: id }), signal: AbortSignal.timeout(4000) });
+      const info = r.ok ? (((await r.json()) as InfoCerrada[] | null) ?? [])[0] ?? null : null;
+      if (!info) return json({ parecidas: [], info: null, filas: [] }, r.ok);
+      const p = parecidasACerrada(info, vacantes, id);
+      return json({ parecidas: p.map((j) => j.id), info: { titulo: info.titulo, area: info.area, provincia: info.provincia }, filas: empacar(p) }, completa);
+    }
+    let base = vacantes.find((j) => j.id === id) ?? null;
+    if (!base) {
+      // No está en la lista (ya cerró o tiene más de 30 días): se trae solo esa vacante para poder comparar.
+      const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=${SELECT_VACANTES}&id=eq.${id}&limit=1`, { headers: { apikey: SB_KEY }, signal: AbortSignal.timeout(4000) });
+      const f = r.ok ? ((await r.json()) as VacanteRow[])[0] : undefined;
+      if (f) base = rowToVacante(f);
+    }
+    if (!base) return json({ parecidas: [], otras: [], filas: [] }, completa);
+    const p = parecidasA(base, vacantes);
+    const o = otrasDe(base, vacantes, MAX_OTRAS);
+    return json({ parecidas: p.map((j) => j.id), otras: o.map((j) => j.id), filas: empacar(p, o) }, completa);
+  } catch (e) {
+    console.error("vacantes-parecidas", e);
+    return new Response(JSON.stringify({ parecidas: [], filas: [] }), { status: 503, headers: SIN_GUARDAR });
+  }
 }
 
 /**
@@ -1004,6 +1099,9 @@ export default {
     }
     if (url.pathname.startsWith("/e/") && (request.method === "GET" || request.method === "HEAD")) return avisoCorto(request, url.pathname.slice(3).replace(/\/$/, ""));
     if (url.pathname === "/api/vacantes-lista") return vacantesLista();
+    if (url.pathname === "/api/vacantes-v2") return vacantesLiviana(request);
+    if (url.pathname === "/api/vacantes-parecidas") return vacantesParecidas(url);
+    if (url.pathname === "/api/vacantes-total") return vacantesTotal();
     if (url.pathname === "/api/observatorio") return observatorioApi(url);
     if (url.pathname === "/api/telegram") return telegram();
     if (url.pathname === "/api/gracias-empresas" || url.pathname === "/api/gracias-empresas/ejemplo") return graciasEmpresas(request, url);

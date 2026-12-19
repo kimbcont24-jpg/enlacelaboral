@@ -12,7 +12,8 @@ import { iniciarFx } from "@/lib/fx-pagina";
 import { imagenLanding, metaImagen } from "@/lib/og-meta";
 import { AREAS_TURISMO, EMPRESA_TURISTICA, OFICIOS, POLOS, areaTurismoDe, esTuristica, poloDe } from "@/lib/turismo";
 import { slug } from "@/lib/empleos";
-import { CORREO_EMPRESAS, CORREO_INFO, fetchPublicadas, hace, SITIO, type Vacante } from "@/lib/vacantes";
+import { CORREO_EMPRESAS, CORREO_INFO, publicadasCompartidas, hace, SITIO, type Vacante } from "@/lib/vacantes";
+import { useAhora } from "@/lib/reloj";
 
 type Busqueda = { polo?: string; area?: string; empresa?: string };
 const str = (v: unknown, max = 80) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
@@ -25,8 +26,8 @@ const DESC = "Vacantes de hoteles, resorts, excursiones y aerolíneas en Punta C
 
 export const Route = createFileRoute("/turismo")({
   validateSearch: (s: Record<string, unknown>): Busqueda => ({ polo: str(s["polo"], 30), area: str(s["area"], 30), empresa: str(s["empresa"], 100) }),
-  loader: async () => {
-    const todas = await fetchPublicadas().catch(() => [] as Vacante[]);
+  loader: async ({ context }) => {
+    const todas = await publicadasCompartidas(context.queryClient).catch(() => [] as Vacante[]);
     const filas: Fila[] = todas.filter(esTuristica).map((v) => ({ ...v, polo: poloDe(v), areaT: areaTurismoDe(v) }));
     return { filas };
   },
@@ -56,6 +57,8 @@ const PALABRAS = "Tu próximo trabajo tiene vista al mar".split(" ");
 const RUEDA = ["recepcionistas.", "chefs.", "bartenders.", "camaristas.", "guías.", "recepcionistas."];
 
 function Turismo() {
+  // La hora con que se calculan los tiempos («hace 3 h», «Nueva»…): la de la página al conectarla; después, la real (ver lib/reloj).
+  const ahora = useAhora();
   const { filas } = Route.useLoaderData();
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/turismo" });
@@ -126,7 +129,7 @@ function Turismo() {
                   <Link key={v.id} to="/vacantes/$id" params={{ id: v.id }} className="fx-pop flex max-w-sm items-center gap-3.5 rounded-2xl bg-white p-4 text-[#0a2f5c] shadow-[0_24px_50px_-24px_rgba(0,0,0,.6)] transition hover:-translate-y-1" style={{ marginLeft: [0, 44, 16][i], animationDelay: `${.5 + i * .18}s, ${1.3 + i * .6}s` }}>
                     <IconoOficio area={v.areaT} className="size-11" />
                     <span className="min-w-0">
-                      <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0f7a43]">Nueva vacante · {hace(v.creado)}</span>
+                      <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0f7a43]">Nueva vacante · {hace(v.creado, ahora)}</span>
                       <span className="block truncate font-extrabold">{v.titulo}</span>
                       <span className="block truncate text-sm text-[#3b4a63]">{v.empresa}</span>
                     </span>
@@ -261,7 +264,7 @@ function Turismo() {
                         <span className="mt-1 flex flex-wrap gap-1.5 text-xs">
                           <span className="rounded-full bg-[#eef5ff] px-2.5 py-1 font-semibold text-[#0a2f5c]">{POLOS.find((p) => p.id === v.polo)?.nombre}</span>
                           {v.salario && <span className="rounded-full bg-[#e6f4ec] px-2.5 py-1 font-semibold text-[#0b5e33]">{v.salario}</span>}
-                          <span className="rounded-full bg-muted px-2.5 py-1 font-semibold text-muted-foreground">{hace(v.creado)}</span>
+                          <span className="rounded-full bg-muted px-2.5 py-1 font-semibold text-muted-foreground">{hace(v.creado, ahora)}</span>
                         </span>
                         <span className="mt-auto pt-2 text-sm font-extrabold text-[#1557c4]">Ver y aplicar gratis <ArrowRight className="inline size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></span>
                       </span>

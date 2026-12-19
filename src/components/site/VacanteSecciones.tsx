@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useAhora } from "@/lib/reloj";
 import { useMemo, useState } from "react";
 import { MapPin, Bus, CalendarClock, Check, Clock, FileText, Gift, GraduationCap, Heart, Info, ListChecks, type LucideIcon, Plus, Send, ShieldCheck, Sparkles, Star, Target, TrendingUp, UtensilsCrossed, Wallet } from "lucide-react";
 
@@ -185,7 +186,7 @@ export function PasosAplicar({ via, onAplicar, directo }: { via: string; onAplic
 
 /** Barra de vigencia: cuánto le queda a la vacante (30 días desde que se publicó). */
 export function Vigencia({ job }: { job: Pick<Vacante, "creado"> }) {
-  const d = diasRestantes(job);
+  const d = diasRestantes(job, useAhora());
   const pct = Math.max(4, Math.min(100, (d / 30) * 100));
   const urgente = d <= 5;
   return (

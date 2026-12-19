@@ -10,17 +10,23 @@ import { textosPorDefecto, useContenido } from "@/lib/contenido";
 import { CANAL_WHATSAPP, useVacantes, type Vacante } from "@/lib/vacantes";
 import { useMasBuscado } from "@/lib/busquedas";
 import { BadgeCheck, Banknote, UserRoundCheck } from "lucide-react";
+import { useAhora } from "@/lib/reloj";
 
 const populares = ["Recepcionista", "Cajero", "Call center", "Asistente administrativo", "Ventas", "Chofer"];
 
-type Props = { puesto: string; provincia: string; onPuesto: (v: string) => void; onProvincia: (v: string) => void; onBuscar: () => void; total: number; provincias: number; jobs?: Vacante[] };
+type Props = {
+  puesto: string; provincia: string; onPuesto: (v: string) => void; onProvincia: (v: string) => void; onBuscar: () => void; total: number; provincias: number; jobs?: Vacante[];
+  /** Lo que vino dentro de la página (lo calculó el servidor): se muestra mientras llegan la lista y la configuración. */
+  inicial?: { tarjetas: Vacante[]; buscado: string[] } | null;
+};
 
 function TarjetaPortada({ job }: { job: Vacante }) {
+  const ahora = useAhora();
   const aplicar = useApply();
   const conSueldo = job.salarioMin > 0;
   return (
     <div className="w-full rounded-3xl border-t-[6px] border-t-[#ffd84d] bg-surface p-5 text-foreground shadow-[0_34px_60px_-26px_rgba(0,0,0,0.75)]">
-      {esNueva(job) && <span className="mb-3 inline-block rounded-full bg-cta px-2.5 py-0.5 text-xs font-bold text-cta-foreground">Nueva</span>}
+      {esNueva(job, ahora) && <span className="mb-3 inline-block rounded-full bg-cta px-2.5 py-0.5 text-xs font-bold text-cta-foreground">Nueva</span>}
       <div className="flex items-center gap-3">
         <EmpresaAvatar nombre={job.empresa} className="size-11 text-lg" />
         <div className="min-w-0">
@@ -40,17 +46,18 @@ function TarjetaPortada({ job }: { job: Vacante }) {
   );
 }
 
-export function Hero({ puesto, provincia, onPuesto, onProvincia, onBuscar, total, provincias, jobs = [] }: Props) {
+export function Hero({ puesto, provincia, onPuesto, onProvincia, onBuscar, total, provincias, jobs = [], inicial }: Props) {
   const portada = usePortada();
+  const { jobs: todas } = useVacantes();
   // Primero las fijadas en Admin → Control, luego aliadas con buen salario, luego las de siempre.
-  const tarjetas = elegirPortada(jobs, portada.config, portada.aliadasAMano).map((x) => x.job);
+  // Mientras llegan la lista y esa configuración, salen las mismas tarjetas que ya vinieron en la página.
+  const tarjetas = inicial && (todas.length === 0 || portada.cargando) ? inicial.tarjetas : elegirPortada(jobs, portada.config, portada.aliadasAMano).map((x) => x.job);
   const t = useContenido();
   // Textos de versiones anteriores guardados en el panel: se reemplazan por los nuevos.
   const viejo = (v: string) => v.startsWith("Encuentra tu próximo empleo") || v.startsWith("Conectamos talento con oportunidades reales") || v.startsWith("Tu enlace con el empleo");
   const titulo = viejo(t.hero_titulo) ? textosPorDefecto.hero_titulo : t.hero_titulo;
   // Búsquedas reales de la semana (si hay suficientes); si no, las de siempre.
-  const { jobs: todas } = useVacantes();
-  const reales = useMasBuscado(todas);
+  const reales = useMasBuscado(todas, 6, 4, inicial?.buscado);
   const chips = reales.length ? reales : populares;
   const etiquetaChips = reales.length ? "Lo más buscado esta semana:" : "Búsquedas populares:";
   const subtitulo = viejo(t.hero_subtitulo) || t.hero_subtitulo.startsWith("Reunimos vacantes") ? textosPorDefecto.hero_subtitulo : t.hero_subtitulo;

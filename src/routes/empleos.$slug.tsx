@@ -11,11 +11,11 @@ import { JobCard } from "@/components/site/JobCard";
 import { CONCURSA_GUIA, CONCURSA_URL, colecciones } from "@/lib/colecciones";
 import { DatosLanding } from "@/components/site/DatosLanding";
 import { combosActivos, descripcionLanding, empresaIndexable, empresasActivas, filtrarLanding, landingsArea, landingsNivel, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, tituloLanding, type Landing } from "@/lib/empleos";
-import { fetchPublicadas, SITIO } from "@/lib/vacantes";
+import { publicadasCompartidas, SITIO } from "@/lib/vacantes";
 
 export const Route = createFileRoute("/empleos/$slug")({
-  loader: async ({ params }) => {
-    const jobs = await fetchPublicadas().catch(() => []);
+  loader: async ({ params, context }) => {
+    const jobs = await publicadasCompartidas(context.queryClient).catch(() => []);
     const landing = resolverLanding(params.slug, jobs);
     if (!landing) throw notFound();
     const lista = filtrarLanding(landing, jobs);

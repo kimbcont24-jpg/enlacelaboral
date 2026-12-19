@@ -11,7 +11,8 @@ import { slug } from "@/lib/empleos";
 import { iniciarFx } from "@/lib/fx-pagina";
 import { imagenLanding, metaImagen } from "@/lib/og-meta";
 import { AREAS_SALUD, CENSO_SALUD, OFICIOS_SALUD, TIPOS_SALUD, areaSaludDe, esSalud, tipoSaludDe } from "@/lib/salud";
-import { CORREO_EMPRESAS, CORREO_INFO, fetchPublicadas, hace, SITIO, type Vacante } from "@/lib/vacantes";
+import { CORREO_EMPRESAS, CORREO_INFO, publicadasCompartidas, hace, SITIO, type Vacante } from "@/lib/vacantes";
+import { useAhora } from "@/lib/reloj";
 
 type Busqueda = { tipo?: string; area?: string; empresa?: string };
 const str = (v: unknown, max = 80) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
@@ -24,8 +25,8 @@ const DESC = "Vacantes de medicina, enfermería, bioanálisis, farmacia, imágen
 
 export const Route = createFileRoute("/salud")({
   validateSearch: (s: Record<string, unknown>): Busqueda => ({ tipo: str(s["tipo"], 30), area: str(s["area"], 30), empresa: str(s["empresa"], 100) }),
-  loader: async () => {
-    const todas = await fetchPublicadas().catch(() => [] as Vacante[]);
+  loader: async ({ context }) => {
+    const todas = await publicadasCompartidas(context.queryClient).catch(() => [] as Vacante[]);
     const filas: Fila[] = todas.filter(esSalud).map((v) => ({ ...v, tipoS: tipoSaludDe(v), areaS: areaSaludDe(v) }));
     return { filas };
   },
@@ -70,6 +71,8 @@ const PROFESIONES: Record<string, { t: string; s: string; I: LucideIcon; c: stri
 const POSICION = [{ x: "0%", y: "6%", r: -6 }, { x: "26%", y: "34%", r: 3 }, { x: "4%", y: "62%", r: -2 }];
 
 function Salud() {
+  // La hora con que se calculan los tiempos («hace 3 h», «Nueva»…): la de la página al conectarla; después, la real (ver lib/reloj).
+  const ahora = useAhora();
   const { filas } = Route.useLoaderData();
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/salud" });
@@ -312,7 +315,7 @@ function Salud() {
                         <span className="mt-1 flex flex-wrap gap-1.5 text-xs">
                           <span className="rounded-full bg-[#e6fbf5] px-2.5 py-1 font-semibold text-[#061826]">{v.provincia}</span>
                           {v.salario && <span className="rounded-full bg-[#e6f4ec] px-2.5 py-1 font-semibold text-[#0b5e33]">{v.salario}</span>}
-                          <span className="rounded-full bg-muted px-2.5 py-1 font-semibold text-muted-foreground">{hace(v.creado)}</span>
+                          <span className="rounded-full bg-muted px-2.5 py-1 font-semibold text-muted-foreground">{hace(v.creado, ahora)}</span>
                         </span>
                         <span className="mt-auto pt-2 text-sm font-extrabold text-[#0f8b8d]">Ver y aplicar gratis <ArrowRight className="inline size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></span>
                       </span>

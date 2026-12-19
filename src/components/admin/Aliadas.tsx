@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { olvidarContenidoSitio } from "@/lib/contenido-sitio";
 import { BadgeCheck, Camera, ExternalLink, FileText, Heart, ImageIcon, Inbox, Loader2, Mail, MessageCircle, Plus, Search, Sparkles, Star, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -130,6 +131,7 @@ export function Aliadas() {
   const guardarSeg = async (nuevo: Record<string, Seg>) => {
     setSeg(nuevo);
     const { error } = await supabase.from("contenido_sitio").upsert({ clave: CLAVE, valor: JSON.stringify(nuevo), updated_at: new Date().toISOString() });
+    olvidarContenidoSitio();
     if (error) toast.error("No se pudo guardar. Intenta otra vez.");
   };
   const marcar = (nombre: string, campoSeg: "gracias" | "instagram") => {

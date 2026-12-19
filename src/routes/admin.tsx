@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { olvidarContenidoSitio } from "@/lib/contenido-sitio";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { COMPROMISOS } from "@/lib/inclusion";
 import { guardarFicha, leerFicha, nombreEnTexto, porVerificar, resumenFicha, type Ficha } from "@/lib/confidencial";
@@ -1168,6 +1169,7 @@ function Textos() {
   const guardar = async () => {
     const filas = Object.keys(textosEditables).map((clave) => ({ clave, valor: valores[clave] ?? "", updated_at: new Date().toISOString() }));
     const { error } = await supabase.from("contenido_sitio").upsert(filas);
+    olvidarContenidoSitio();
     if (error) toast.error("No se pudieron guardar los textos"); else toast.success("Textos actualizados en la página");
   };
   return (

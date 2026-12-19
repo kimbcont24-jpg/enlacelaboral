@@ -52,6 +52,13 @@ export function faltaParaSello(puntaje: number, vacantes: number): { t: string; 
 
 export type FilaRanking = { slug: string; nombre: string; vacantes: number; puntaje: number; conSueldo: number; areas: string[]; sello: Sello | null; claras: number };
 
+/** Lo que muestra la banda del ranking: el podio, cuántas tienen sello y cuántas son Oro. */
+export type ResumenClaras = { podio: FilaRanking[]; total: number; oro: number };
+export function resumirClaras(todas: Vacante[]): ResumenClaras {
+  const conSello = rankingEmpresas(todas).filter((f) => f.sello);
+  return { podio: conSello.slice(0, 3), total: conSello.length, oro: conSello.filter((f) => f.sello?.nivel === "oro").length };
+}
+
 export function rankingEmpresas(todas: Vacante[]): FilaRanking[] {
   const grupos = new Map<string, { nombre: string; js: Vacante[] }>();
   for (const j of todas) {

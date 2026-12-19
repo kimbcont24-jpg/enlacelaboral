@@ -10,9 +10,11 @@ import { viaAplicar } from "@/lib/mensajes";
 import type { Vacante } from "@/lib/vacantes";
 import { nombreEmpresa } from "@/lib/presentar";
 import { ChipCercania } from "@/components/site/CercaDeTi";
+import { useAhora } from "@/lib/reloj";
 
 /** Tarjeta compacta para cuadrículas (portada). */
 export function VacanteTarjeta({ job }: { job: Vacante }) {
+  const ahora = useAhora();
   const aplicar = useApply();
   const etiqueta = job.modalidad === "Remoto" ? "Desde casa" : job.tipo;
   const conSueldo = job.salarioMin > 0;
@@ -42,8 +44,8 @@ export function VacanteTarjeta({ job }: { job: Vacante }) {
         <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-bold text-primary">{etiqueta}</span>
         <ChipLinkedIn job={job} />
         {job.destacada && <span className="rounded-md bg-[#ffd84d] px-2 py-0.5 text-xs font-extrabold text-[#3d2f00]">Destacada</span>}
-        {esNueva(job) && <span className="rounded-md bg-cta px-2 py-0.5 text-xs font-bold text-cta-foreground">Nueva</span>}
-        {diasRestantes(job) <= 5 && <span className="text-xs font-bold text-destructive">{venceTexto(job)}</span>}
+        {esNueva(job, ahora) && <span className="rounded-md bg-cta px-2 py-0.5 text-xs font-bold text-cta-foreground">Nueva</span>}
+        {diasRestantes(job, ahora) <= 5 && <span className="text-xs font-bold text-destructive">{venceTexto(job, ahora)}</span>}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         <ClaridadPill job={job} />

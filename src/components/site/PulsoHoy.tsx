@@ -38,24 +38,36 @@ function useCuenta(objetivo: number, activo: boolean, ms = 1100) {
   return v;
 }
 
-export function PulsoHoy({ jobs, className = "" }: { jobs: Vacante[]; className?: string }) {
-  const c = useMemo(() => {
-    if (!jobs.length) return null;
-    const hoy = diaRD(new Date());
-    const ayer = diaRD(new Date(Date.now() - 864e5));
-    const porDia = new Map<string, number>();
-    for (const j of jobs) { const d = diaRD(new Date(j.creado)); porDia.set(d, (porDia.get(d) ?? 0) + 1); }
-    const nuevasHoy = porDia.get(hoy) ?? 0;
-    const nuevasAyer = porDia.get(ayer) ?? 0;
-    // Últimos 7 días, del más viejo a hoy.
-    const dias = Array.from({ length: 7 }, (_, i) => porDia.get(diaRD(new Date(Date.now() - (6 - i) * 864e5))) ?? 0);
-    const semana = jobs.filter((j) => Date.now() - new Date(j.creado).getTime() < 7 * 864e5).length;
-    const salarios = jobs.filter((j) => j.salarioMin > 0).map((j) => j.salarioMin).sort((a, b) => a - b);
-    const mediana = salarios.length ? salarios[Math.floor(salarios.length / 2)]! : 0;
-    const empresas = new Set(jobs.map((j) => j.empresa.trim().toLowerCase()).filter(Boolean)).size;
-    const provincias = new Set(jobs.map((j) => j.provincia).filter(Boolean)).size;
-    return { nuevas: nuevasHoy || nuevasAyer, deHoy: nuevasHoy > 0, semana, dias, mediana, empresas, provincias, total: jobs.length };
-  }, [jobs]);
+export type CifrasPulso = { nuevas: number; deHoy: boolean; semana: number; dias: number[]; mediana: number; empresas: number; provincias: number; total: number };
+
+/** Las cifras del pulso a partir de la lista. También las calcula el servidor para que salgan en la página desde el primer momento. */
+export function calcularPulso(jobs: Vacante[]): CifrasPulso | null {
+  if (!jobs.length) return null;
+  const hoy = diaRD(new Date());
+  const ayer = diaRD(new Date(Date.now() - 864e5));
+  const porDia = new Map<string, number>();
+  for (const j of jobs) { const d = diaRD(new Date(j.creado)); porDia.set(d, (porDia.get(d) ?? 0) + 1); }
+  const nuevasHoy = porDia.get(hoy) ?? 0;
+  const nuevasAyer = porDia.get(ayer) ?? 0;
+  // Últimos 7 días, del más viejo a hoy.
+  const dias = Array.from({ length: 7 }, (_, i) => porDia.get(diaRD(new Date(Date.now() - (6 - i) * 864e5))) ?? 0);
+  const semana = jobs.filter((j) => Date.now() - new Date(j.creado).getTime() < 7 * 864e5).length;
+  const salarios = jobs.filter((j) => j.salarioMin > 0).map((j) => j.salarioMin).sort((a, b) => a - b);
+  const mediana = salarios.length ? salarios[Math.floor(salarios.length / 2)]! : 0;
+  const empresas = new Set(jobs.map((j) => j.empresa.trim().toLowerCase()).filter(Boolean)).size;
+  const provincias = new Set(jobs.map((j) => j.provincia).filter(Boolean)).size;
+  return { nuevas: nuevasHoy || nuevasAyer, deHoy: nuevasHoy > 0, semana, dias, mediana, empresas, provincias, total: jobs.length };
+}
+
+/** «19 dic»: la fecha corta de RD que sale en el sello EN VIVO. */
+export const fechaPulso = (d: Date | number = new Date()) => new Date(d).toLocaleDateString("es-DO", { day: "numeric", month: "short", timeZone: "America/Santo_Domingo" }).replace(".", "");
+
+/**
+ * `inicial`: cifras que vinieron dentro de la página (las calculó el servidor). Se muestran mientras llega la lista,
+ * así el pulso está desde el primer pintado en vez de aparecer después y empujar lo de abajo.
+ */
+export function PulsoHoy({ jobs, className = "", inicial }: { jobs: Vacante[]; className?: string; inicial?: { cifras: CifrasPulso | null; fecha: string } | null }) {
+  const c = useMemo(() => (jobs.length ? calcularPulso(jobs) : inicial?.cifras ?? null), [jobs, inicial]);
 
   const ref = useRef<HTMLElement>(null);
   const [visto, setVisto] = useState(false);
@@ -76,7 +88,8 @@ export function PulsoHoy({ jobs, className = "" }: { jobs: Vacante[]; className?
   if (!c) return null;
 
   const max = Math.max(1, ...c.dias);
-  const fecha = new Date().toLocaleDateString("es-DO", { day: "numeric", month: "short", timeZone: "America/Santo_Domingo" }).replace(".", "");
+  // Mientras se muestra lo que vino en la página, también la fecha es la de la página (servidor y navegador pintan igual).
+  const fecha = !jobs.length && inicial ? inicial.fecha : fechaPulso();
   const num = "font-display text-xl font-extrabold leading-none tracking-tight tabular-nums sm:text-2xl lg:text-[2rem]";
   // Cada cifra es un enlace: lleva a la lista de vacantes que la cifra cuenta.
   const celda = "group relative flex flex-col justify-center px-2 py-3 text-center transition-colors hover:bg-cta/[.06] focus-visible:bg-cta/[.06] lg:px-5 lg:py-4 lg:text-left";

@@ -14,9 +14,11 @@ import type { Vacante } from "@/lib/vacantes";
 import { ParaTiChip, useAfinidad } from "@/lib/afinidad";
 import { registrarVista } from "@/lib/vistas";
 import { nombreEmpresa, presentar } from "@/lib/presentar";
+import { useAhora } from "@/lib/reloj";
 
 /** Fila compacta del listado en computadora: al tocarla se ve la vacante al lado. */
 export function FilaVacante({ job, activa, onElegir }: { job: Vacante; activa: boolean; onElegir: () => void }) {
+  const ahora = useAhora();
   const { yaAplico } = usePostulaciones();
   const afin = useAfinidad(job);
   return (
@@ -28,7 +30,7 @@ export function FilaVacante({ job, activa, onElegir }: { job: Vacante; activa: b
           <span className="flex flex-wrap items-center gap-1.5">
             <ChipLinkedIn job={job} className="!text-[10px]" />
             {job.destacada && <span className="rounded-full bg-[#ffd84d] px-2 py-0.5 text-[10px] font-extrabold text-[#3d2f00]">Destacada</span>}
-            {esNueva(job) && <span className="rounded-full bg-cta px-2 py-0.5 text-[10px] font-bold text-cta-foreground">Nueva</span>}
+            {esNueva(job, ahora) && <span className="rounded-full bg-cta px-2 py-0.5 text-[10px] font-bold text-cta-foreground">Nueva</span>}
             {esClara(job) && <span className="inline-flex items-center gap-1 rounded-full bg-[#0a7a4b] px-2 py-0.5 text-[10px] font-extrabold text-white"><BadgeCheck className="size-3" aria-hidden="true" /> Clara 6/6</span>}
             {yaAplico(job.id) && <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-bold text-success">Ya aplicaste</span>}
             <ParaTiChip r={afin} />
@@ -49,9 +51,10 @@ export function FilaVacante({ job, activa, onElegir }: { job: Vacante; activa: b
 
 /** La vacante elegida, a la derecha del listado (solo en computadora). */
 export function VistaPrevia({ job }: { job: Vacante }) {
+  const ahora = useAhora();
   const aplicar = useApply();
   const via = viaAplicar(job);
-  const pronto = diasRestantes(job) <= 5;
+  const pronto = diasRestantes(job, ahora) <= 5;
   const p = presentar(job);
   const afin = useAfinidad(job);
   const H = ({ I, t }: { I: typeof Target; t: string }) => <h3 className="flex items-center gap-2 text-[1.05rem] font-extrabold"><span className="grid size-7 place-items-center rounded-lg bg-[#e6efff] text-[#1557c4]"><I className="size-4" aria-hidden="true" /></span>{t}</h3>;
@@ -79,7 +82,7 @@ export function VistaPrevia({ job }: { job: Vacante }) {
           <div className="[&_button]:size-12"><BotonGuardar id={job.id} /></div>
           <CompartirBoton job={job} solo className="size-12" />
         </div>
-        <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1"><ShieldCheck className="size-3.5" /> Gratis · {via.texto}</span><span className="inline-flex items-center gap-1"><Clock className="size-3" /> {job.publicado}</span><span className={pronto ? "font-bold text-destructive" : ""}>{venceTexto(job)}</span></p>
+        <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1"><ShieldCheck className="size-3.5" /> Gratis · {via.texto}</span><span className="inline-flex items-center gap-1"><Clock className="size-3" /> {job.publicado}</span><span className={pronto ? "font-bold text-destructive" : ""}>{venceTexto(job, ahora)}</span></p>
       </div>
       <div className="flex-1 space-y-7 overflow-y-auto p-6">
         <div className="flex flex-wrap gap-1.5"><ClaridadPill job={job} /><InclusionPills categorias={job.categorias} max={5} /></div>

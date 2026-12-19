@@ -8,11 +8,12 @@ import { colecciones } from "@/lib/colecciones";
 import { areas, nivelesExperiencia } from "@/lib/data";
 import { NIVELES_INFO, nivelDe } from "@/lib/clasificacion";
 import { empresasActivas, slug } from "@/lib/empleos";
-import { fetchPublicadas, SITIO, type Vacante } from "@/lib/vacantes";
+import { publicadasCompartidas, SITIO, type Vacante } from "@/lib/vacantes";
 import { cn } from "@/lib/utils";
+import { useAhora } from "@/lib/reloj";
 
 export const Route = createFileRoute("/explorar")({
-  loader: async () => ({ jobs: await fetchPublicadas().catch(() => [] as Vacante[]) }),
+  loader: async ({ context }) => ({ jobs: await publicadasCompartidas(context.queryClient).catch(() => [] as Vacante[]) }),
   head: () => ({
     meta: [
       { title: "Mapa del empleo en RD: vacantes por área, sector y provincia | Enlace Laboral" },
@@ -60,11 +61,11 @@ function agrupar(jobs: Vacante[], lente: Lente): Grupo[] {
   return resto.length ? [...top, { key: "otras", nombre: `Otras ${orden.length - 11} provincias`, slug: null, jobs: resto }] : top;
 }
 
-const semana = () => Date.now() - 7 * 864e5;
+const semana = (ahora: number) => ahora - 7 * 864e5;
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 
-function resumen(g: Grupo) {
-  const s = semana();
+function resumen(g: Grupo, ahora: number) {
+  const s = semana(ahora);
   const sueldos = g.jobs.filter((j) => j.salarioMin > 0).map((j) => (j.salarioMax ? (j.salarioMin + j.salarioMax) / 2 : j.salarioMin)).sort((a, b) => a - b);
   const mediana = sueldos.length >= 3 ? sueldos[Math.floor(sueldos.length / 2)] : null;
   return {
@@ -84,7 +85,7 @@ function Ranking({ grupos, activo, onElegir }: { grupos: Grupo[]; activo: string
   const visibles = grupos.filter((g) => g.jobs.length > 0).sort((a, b) => b.jobs.length - a.jobs.length);
   const total = visibles.reduce((a, g) => a + g.jobs.length, 0);
   const max = Math.max(1, ...visibles.map((g) => g.jobs.length));
-  const s = semana();
+  const s = semana(useAhora());
   if (!visibles.length) return <p className="rounded-2xl bg-secondary/60 p-8 text-center text-sm text-muted-foreground">Cargando vacantes…</p>;
   return (
     <ol className="space-y-1.5">
@@ -127,6 +128,8 @@ function Ranking({ grupos, activo, onElegir }: { grupos: Grupo[]; activo: string
 /* ───────── Página ───────── */
 
 function Explorar() {
+  // La hora con que se calculan los tiempos («hace 3 h», «Nueva»…): la de la página al conectarla; después, la real (ver lib/reloj).
+  const ahora = useAhora();
   const { jobs } = Route.useLoaderData();
   const [lente, setLente] = useState<Lente>("area");
   const grupos = useMemo(() => agrupar(jobs, lente), [jobs, lente]);
@@ -134,9 +137,9 @@ function Explorar() {
   const [elegido, setElegido] = useState<string | null>(null);
   const activo = grupos.find((g) => g.key === elegido) ? (elegido as string) : mayor;
   const g = grupos.find((x) => x.key === activo);
-  const r = g ? resumen(g) : null;
+  const r = g ? resumen(g, ahora) : null;
 
-  const s = semana();
+  const s = semana(ahora);
   const totales = {
     vacantes: jobs.length,
     empresas: empresasActivas(jobs).length,

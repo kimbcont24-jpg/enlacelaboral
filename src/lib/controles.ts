@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { contenidoInicial, contenidoSitio, olvidarContenidoSitio, type ContenidoSitio } from "@/lib/contenido-sitio";
 
 /** Interruptores del sitio. Se guardan en contenido_sitio y los respeta también el servidor. */
 export const CONTROLES = [
@@ -45,9 +46,8 @@ const porDefecto: Controles = {
   aviso: { visible: false, texto: "", tipo: "info", hasta: "", mensajes: [] },
 };
 
-async function leer(): Promise<Controles> {
-  const { data } = await supabase.from("contenido_sitio").select("clave,valor").or("clave.like.ctl_*,clave.like.aviso_*");
-  const m = new Map((data ?? []).map((r) => [r.clave, r.valor]));
+function aControles(contenido: ContenidoSitio): Controles {
+  const m = new Map(Object.entries(contenido));
   const activos = { ...porDefecto.activos };
   for (const c of CONTROLES) activos[c.clave] = m.get(c.clave) !== "off";
   const texto = (m.get("aviso_texto") ?? "").trim();
@@ -58,8 +58,18 @@ async function leer(): Promise<Controles> {
   return { activos, aviso: { visible: m.get("ctl_aviso") === "on" && mensajes.length > 0 && !vencido, texto, tipo: m.get("aviso_tipo") === "alerta" ? "alerta" : "info", hasta, mensajes } };
 }
 
+/**
+ * El contenido llega con la página (ver lib/contenido-sitio): el aviso de arriba sale desde el primer pintado
+ * en lugar de aparecer después y empujar la página. Luego se confirma con la base (una consulta compartida).
+ */
 export function useControles() {
-  const q = useQuery({ queryKey: ["controles"], queryFn: leer, staleTime: 30_000 });
+  const q = useQuery({
+    queryKey: ["controles"],
+    queryFn: async () => aControles(await contenidoSitio()),
+    staleTime: 30_000,
+    initialData: () => { const c = contenidoInicial(); return c ? aControles(c) : undefined; },
+    initialDataUpdatedAt: 0,
+  });
   return { ...(q.data ?? porDefecto), cargando: q.isLoading };
 }
 
@@ -67,7 +77,7 @@ export function useGuardarControl() {
   const qc = useQueryClient();
   return async (clave: string, valor: string) => {
     const { error } = await supabase.from("contenido_sitio").upsert({ clave, valor, updated_at: new Date().toISOString() });
-    if (!error) await qc.invalidateQueries({ queryKey: ["controles"] });
+    if (!error) { olvidarContenidoSitio(); await qc.invalidateQueries({ queryKey: ["controles"] }); }
     return !error;
   };
 }

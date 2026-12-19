@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { contenidoSitio, olvidarContenidoSitio } from "@/lib/contenido-sitio";
 
 /**
  * Apariencia del sitio editable desde Admin → Sitio → Apariencia.
@@ -133,9 +134,10 @@ export function guardarLocal(a: Apariencia) {
 export const scriptApariencia = `try{var a=JSON.parse(localStorage.getItem(${JSON.stringify(CLAVE_LOCAL)})||"null");if(a){if(a.url){var l=document.createElement("link");l.id="apariencia-fuentes";l.rel="stylesheet";l.href=a.url;document.head.appendChild(l)}var s=document.createElement("style");s.id="apariencia-css";s.textContent=a.css;document.head.appendChild(s)}}catch(e){}`;
 
 export async function leerApariencia(): Promise<Apariencia> {
-  const { data } = await supabase.from("contenido_sitio").select("valor").eq("clave", CLAVE_APARIENCIA).maybeSingle();
-  if (!data?.valor?.trim()) return aparienciaOriginal;
-  try { return limpiarApariencia(JSON.parse(data.valor)); } catch { return aparienciaOriginal; }
+  // Sale de la consulta compartida del contenido del sitio (antes era una consulta aparte en cada página).
+  const valor = (await contenidoSitio())[CLAVE_APARIENCIA];
+  if (!valor?.trim()) return aparienciaOriginal;
+  try { return limpiarApariencia(JSON.parse(valor)); } catch { return aparienciaOriginal; }
 }
 
 /** Al abrir el sitio: trae la apariencia guardada, la aplica y la recuerda para la próxima visita. */
@@ -150,6 +152,6 @@ export async function iniciarApariencia() {
 export async function guardarApariencia(a: Apariencia) {
   const limpia = limpiarApariencia(a);
   const { error } = await supabase.from("contenido_sitio").upsert({ clave: CLAVE_APARIENCIA, valor: esOriginal(limpia) ? "" : JSON.stringify(limpia), updated_at: new Date().toISOString() });
-  if (!error) guardarLocal(limpia);
+  if (!error) { olvidarContenidoSitio(); guardarLocal(limpia); }
   return error;
 }

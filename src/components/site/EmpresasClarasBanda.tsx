@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Award, Trophy } from "lucide-react";
 
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
-import { NIVELES_SELLO, NOMBRE_SELLO, rankingEmpresas } from "@/lib/motivar-empresas";
+import { NIVELES_SELLO, NOMBRE_SELLO, rankingEmpresas, resumirClaras, type ResumenClaras } from "@/lib/motivar-empresas";
 import { useVacantes } from "@/lib/vacantes";
 
 const MES = new Intl.DateTimeFormat("es-DO", { month: "long", timeZone: "America/Santo_Domingo" });
@@ -24,12 +24,24 @@ export function useHayRanking(): boolean {
 
 // «enBloque»: en la portada va dentro del bloque azul con olas y no lleva fondo propio.
 // Fuera de ese bloque (p. ej. /empresas) lleva su propio azul: sin él, las letras blancas quedaban sobre fondo claro.
-export function EmpresasClarasBanda({ variante = "completa", enBloque = false }: { variante?: "completa" | "compacta"; enBloque?: boolean }) {
+type Props = { variante?: "completa" | "compacta"; enBloque?: boolean };
+
+/**
+ * `resumen`: el ranking ya calculado (lo manda el servidor con la página). Con él, la banda no necesita bajar
+ * la lista completa de vacantes; sin él, la calcula con la lista como siempre.
+ */
+export function EmpresasClarasBanda({ resumen, ...resto }: Props & { resumen?: ResumenClaras | null }) {
+  return resumen ? <Banda datos={resumen} {...resto} /> : <BandaConLista {...resto} />;
+}
+
+function BandaConLista(props: Props) {
   const { jobs } = useVacantes();
-  const { podio, total, oro } = useMemo(() => {
-    const conSello = rankingEmpresas(jobs).filter((f) => f.sello);
-    return { podio: conSello.slice(0, 3), total: conSello.length, oro: conSello.filter((f) => f.sello?.nivel === "oro").length };
-  }, [jobs]);
+  const datos = useMemo(() => resumirClaras(jobs), [jobs]);
+  return <Banda datos={datos} {...props} />;
+}
+
+function Banda({ variante = "completa", enBloque = false, datos }: Props & { datos: ResumenClaras }) {
+  const { podio, total, oro } = datos;
   if (podio.length < 3) return null;
   const mes = MES.format(new Date());
 

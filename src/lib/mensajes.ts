@@ -67,10 +67,10 @@ const nombreCorto = (n: string) => {
 /** Número estable a partir de un texto: la misma persona y vacante siempre reciben la misma versión. */
 const semilla = (t: string) => [...t].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
 const elegir = <T,>(xs: T[], n: number) => xs[Math.abs(Math.floor(n)) % xs.length];
-/** Saludo según la hora de República Dominicana. */
-function saludoHora(): string {
+/** Saludo según la hora de República Dominicana. `ahora`: la hora con que se calcula (por defecto, la real; ver lib/reloj). */
+function saludoHora(ahora = Date.now()): string {
   let h = 9;
-  try { h = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: "America/Santo_Domingo" }).format(new Date())); } catch { /* sin Intl */ }
+  try { h = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: "America/Santo_Domingo" }).format(new Date(ahora))); } catch { /* sin Intl */ }
   return h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
 }
 /** Pasa a minúscula la primera letra solo si es una palabra común (no «Excel», «Word», «SAP»…). */
@@ -93,7 +93,7 @@ const esCorreo = (t: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t.trim());
 export function correoAplicacion(
   job: Pick<Vacante, "titulo" | "empresa"> & { id?: string },
   cv: CV | null,
-  opciones: { asuntoPedido?: string; nombre?: string; contacto?: string } = {},
+  opciones: { asuntoPedido?: string; nombre?: string; contacto?: string; ahora?: number } = {},
 ): { asunto: string; cuerpo: string } {
   const nombre = arreglarNombre(cv?.nombre || opciones.nombre || "");
   const empresa = sinEmpresa(job.empresa) ? "" : limpio(job.empresa);
@@ -130,7 +130,7 @@ export function correoAplicacion(
   // Evita repetir «quedo pendiente/a la espera» si el párrafo ya lo dice.
   if (/pendiente|espera|noticias/.test(cuerpoTexto) && /pendiente/.test(cierre)) cierre = cierres[0];
   const cuerpo = [
-    `${saludoHora()}${empresa ? `, equipo de ${empresa}` : ""}:`,
+    `${saludoHora(opciones.ahora)}${empresa ? `, equipo de ${empresa}` : ""}:`,
     "",
     cuerpoTexto,
     "",

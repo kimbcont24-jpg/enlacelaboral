@@ -9,7 +9,7 @@ import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { NIVELES_SELLO, NOMBRE_SELLO, rankingEmpresas, type FilaRanking } from "@/lib/motivar-empresas";
 import { iniciarFx } from "@/lib/fx-pagina";
-import { fetchPublicadas, SITIO } from "@/lib/vacantes";
+import { publicadasCompartidas, SITIO } from "@/lib/vacantes";
 
 type Css = CSSProperties & Record<`--${string}`, string | number>;
 const MEDALLA = ["#f5a700", "#9aa6b8", "#c9763a"] as const;
@@ -19,8 +19,8 @@ const FRASE = "Saber lo que te espera quita la ansiedad de aplicar a ciegas.";
 const MES = new Intl.DateTimeFormat("es-DO", { month: "long", year: "numeric", timeZone: "America/Santo_Domingo" });
 
 export const Route = createFileRoute("/empresas-claras")({
-  loader: async () => {
-    const todas = await fetchPublicadas().catch(() => []);
+  loader: async ({ context }) => {
+    const todas = await publicadasCompartidas(context.queryClient).catch(() => []);
     const filas = rankingEmpresas(todas);
     const conSueldo = todas.length ? Math.round((todas.filter((j) => j.salarioMin > 0).length / todas.length) * 100) : 0;
     return { filas, vacantes: todas.length, conSueldo, mes: MES.format(new Date()) };

@@ -12,7 +12,9 @@ import { desempacar, directorioEmpresas, empacar, filasHistorial, letraDe, ORDEN
 import { iniciarFx } from "@/lib/fx-pagina";
 import { landingsArea } from "@/lib/empleos";
 import { supabase } from "@/integrations/supabase/client";
-import { fetchPublicadas, hace, SITIO } from "@/lib/vacantes";
+import { publicadasCompartidas, hace, SITIO } from "@/lib/vacantes";
+import { resumirClaras } from "@/lib/motivar-empresas";
+import { useAhora } from "@/lib/reloj";
 
 type Busqueda = { q?: string; area?: string; provincia?: string; f?: string; orden?: string; letra?: string };
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim().slice(0, 80) : undefined);
@@ -34,16 +36,17 @@ export const Route = createFileRoute("/empresas-contratando")({
     q: str(s["q"]), area: str(s["area"]), provincia: str(s["provincia"]), f: str(s["f"]), orden: str(s["orden"]),
     letra: (() => { const l = str(s["letra"])?.toUpperCase(); return l && LETRAS.includes(l) ? l : undefined; })(),
   }),
-  loader: async () => {
+  loader: async ({ context }) => {
     const [jobs, historial] = await Promise.all([
-      fetchPublicadas().catch(() => []),
+      publicadasCompartidas(context.queryClient).catch(() => []),
       // Empresas que ya publicaron pero hoy no tienen vacantes en las listas. Si falla, el directorio sigue con las activas.
       Promise.resolve(supabase.rpc("directorio_historial" as never)).then((r) => ((r as { data: FilaHistorial[] | null }).data ?? []), () => [] as FilaHistorial[]),
     ]);
     const activas = directorioEmpresas(jobs);
     const filas = [...activas, ...filasHistorial(historial, activas)];
     // Viaja empacado (≈3 veces más liviano) y se arma en el navegador.
-    return { paquete: empacar(filas), abiertas: activas.length, vacantes: activas.reduce((s, f) => s + f.vacantes, 0) };
+    // El ranking de la banda de abajo sale de esta misma lista: así el navegador no la vuelve a bajar entera solo para eso.
+    return { paquete: empacar(filas), abiertas: activas.length, vacantes: activas.reduce((s, f) => s + f.vacantes, 0), claras: jobs.length ? resumirClaras(jobs) : null };
   },
   head: ({ loaderData }) => {
     const n = loaderData?.abiertas ?? 0;
@@ -58,6 +61,8 @@ export const Route = createFileRoute("/empresas-contratando")({
 });
 
 function Directorio() {
+  // La hora con que se calculan los tiempos («hace 3 h», «Nueva»…): la de la página al conectarla; después, la real (ver lib/reloj).
+  const ahora = useAhora();
   const d = Route.useLoaderData();
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/empresas-contratando" });
@@ -172,7 +177,7 @@ function Directorio() {
                   <Link key={f.slug} to="/empleos/$slug" params={{ slug: f.slug }} className="fx-pop flex max-w-sm items-center gap-3.5 rounded-2xl bg-white p-4 text-[#0a2f5c] shadow-[0_24px_50px_-24px_rgba(0,0,0,.6)] transition hover:-translate-y-1" style={{ marginLeft: [0, 44, 16][i], animationDelay: `${.5 + i * .18}s, ${1.3 + i * .6}s` }}>
                     <EmpresaAvatar nombre={f.nombre} className="size-11 text-lg" />
                     <span className="min-w-0">
-                      <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0f7a43]">Publicó {hace(f.ultima)}</span>
+                      <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0f7a43]">Publicó {hace(f.ultima, ahora)}</span>
                       <span className="block truncate font-extrabold">{f.nombre}</span>
                       <span className="block truncate text-sm text-[#3b4a63]">{f.vacantes} {f.vacantes === 1 ? "vacante" : "vacantes"}{f.puestos[0] ? ` · ${f.puestos[0]}` : ""}</span>
                     </span>
@@ -303,7 +308,7 @@ function Directorio() {
             </div>
           </section>
 
-          <EmpresasClarasBanda variante="compacta" />
+          <EmpresasClarasBanda variante="compacta" resumen={d.claras} />
         </main>
         <Footer />
       </div>
@@ -361,6 +366,7 @@ function Insignia({ ico: Ico, t, c }: { ico: typeof Flame; t: string; c: string 
 
 /** Tarjeta del directorio: plana, sin franja de color ni brillos. */
 function Tarjeta({ f }: { f: FilaDirectorio }) {
+  const ahora = useAhora();
   if (!f.abierta) return <TarjetaSinVacantes f={f} i={0} />;
   const lugar = [f.provincias[0], f.areas[0]].filter(Boolean).join(" · ");
   return (
@@ -388,7 +394,7 @@ function Tarjeta({ f }: { f: FilaDirectorio }) {
             {f.sello && <span className="inline-flex items-center gap-1 font-semibold" style={{ color: f.sello.color }}><Star className="size-3.5" aria-hidden="true" />Sello {f.sello.t}</span>}
             {f.nuevas > 0
               ? <span className="inline-flex items-center gap-1.5 font-semibold text-[#15803d]"><span className="size-1.5 rounded-full bg-[#22c55e]" />{f.nuevas === 1 ? "1 nueva" : `${f.nuevas} nuevas`}</span>
-              : <span className="text-muted-foreground">Última {hace(f.ultima)}</span>}
+              : <span className="text-muted-foreground">Última {hace(f.ultima, ahora)}</span>}
             {f.conSueldo > 0 && <span className="inline-flex items-center gap-1 text-muted-foreground"><Banknote className="size-3.5" aria-hidden="true" />{f.conSueldo}% con sueldo</span>}
           </span>
           <Link to="/empresa/$id" params={{ id: f.slug }} className="relative z-10 font-semibold text-muted-foreground hover:text-[#0a2f5c] hover:underline">Perfil</Link>

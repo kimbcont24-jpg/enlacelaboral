@@ -13,6 +13,7 @@ import { esDeLinkedIn, type Vacante } from "@/lib/vacantes";
 import { ParaTiChip, useAfinidad } from "@/lib/afinidad";
 import { lema, nombreEmpresa } from "@/lib/presentar";
 import { ChipCercania } from "@/components/site/CercaDeTi";
+import { useAhora } from "@/lib/reloj";
 
 export function ClaridadPill({ job, className = "" }: { job: Vacante; className?: string }) {
   const c = claridad(job);
@@ -66,16 +67,17 @@ export function BotonGuardar({ id, grande = false }: { id: string; grande?: bool
 
 /** «Verificada hace 2 días»: solo si se comprobó en la última semana (en la ficha se ve siempre, con su detalle). */
 function Verificada({ job }: { job: Vacante }) {
-  const v = verificacion(job);
+  const v = verificacion(job, useAhora());
   if (!v.fresca) return null;
   return <span title={v.quien} className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-1 text-xs font-bold text-success"><BadgeCheck className="size-3.5" aria-hidden="true" />{v.corto}</span>;
 }
 
 export function JobCard({ job }: { job: Vacante }) {
+  const ahora = useAhora();
   const aplicar = useApply();
-  const nueva = esNueva(job);
+  const nueva = esNueva(job, ahora);
   const afin = useAfinidad(job);
-  const pronto = diasRestantes(job) <= 5;
+  const pronto = diasRestantes(job, ahora) <= 5;
   const conSueldo = job.salarioMin > 0;
   const via = viaAplicar(job);
   const { yaAplico } = usePostulaciones();
@@ -132,7 +134,7 @@ export function JobCard({ job }: { job: Vacante }) {
         <div className="[&_button]:size-11"><BotonGuardar id={job.id} /></div>
         <span className="ml-auto flex shrink-0 flex-col items-end text-right text-xs leading-tight text-muted-foreground">
           <span className="inline-flex items-center gap-1"><Clock className="size-3.5" aria-hidden="true" /> {job.publicado}</span>
-          <span className={pronto ? "mt-0.5 font-bold text-destructive" : "mt-0.5"}>{venceTexto(job)}</span>
+          <span className={pronto ? "mt-0.5 font-bold text-destructive" : "mt-0.5"}>{venceTexto(job, ahora)}</span>
         </span>
       </div>
       <div className="relative z-10"><AdminAcciones job={job} /></div>

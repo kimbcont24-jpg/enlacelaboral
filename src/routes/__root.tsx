@@ -10,13 +10,20 @@ import { AvisoInstagram } from "@/components/site/SigueInstagram";
 import { iniciarInstalable } from "@/components/site/InstalarApp";
 import { Accesibilidad } from "@/components/site/Accesibilidad";
 import { Header } from "@/components/site/Header";
+import { scriptAviso } from "@/components/site/AvisoGlobal";
 import { Footer } from "@/components/site/Footer";
 import { Toaster } from "@/components/ui/sonner";
 import { iniciarNube } from "@/lib/nube";
 import { iniciarApariencia, scriptApariencia } from "@/lib/apariencia";
+import { contenidoParaPagina, sembrarContenido } from "@/lib/contenido-sitio";
+import { sembrarTotal, totalParaPagina } from "@/lib/vacantes";
+import { fijarHoraDePagina, soltarHoraDePagina } from "@/lib/reloj";
 import { scriptRescate } from "@/lib/rescate";
 import { PantallaError } from "@/components/site/PantallaError";
 import appCss from "../styles.css?url";
+// La letra del texto, que usa toda página: se precarga para que el texto salga ya con su letra.
+// (La de titulares, Unbounded, se precarga solo donde abre la página: ver routes/index.tsx.)
+import figtreeUrl from "../fuentes/figtree-latin-wght-normal.woff2?url";
 
 /** Quién es el sitio, para que Google muestre «Enlace Laboral RD» como nombre y no lo confunda con otras marcas parecidas. */
 const MARCA_LD = JSON.stringify({
@@ -87,6 +94,16 @@ function NotFoundComponent() {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // Lo que toda página necesita para pintarse completa desde el primer momento (aviso de arriba, textos y
+  // el número de vacantes del menú) viaja dentro de la página. Solo lo arma el servidor, de su copia en memoria;
+  // al navegar dentro del sitio no se vuelve a pedir.
+  // `hora`: el momento en que se escribió la página (ver lib/reloj: evita que React la reconstruya al abrir una copia guardada).
+  loader: async () => {
+    const hora = Date.now();
+    const [contenido, total] = await Promise.all([contenidoParaPagina(), totalParaPagina()]);
+    return { contenido, total, hora };
+  },
+  staleTime: Infinity,
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -109,20 +126,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "google-site-verification", content: "nAeJKgDNM-yYtt0zmC-2lKd0eo_y-u7L07Re10v9NVg" },
     ],
     links: [
-      // Abre la conexión con las letras de Google y con la base de vacantes desde el primer momento,
-      // en paralelo con el resto: ahorra varias idas y vueltas en celular (DNS + seguridad) sin cambiar nada visible.
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      // Abre la conexión con la base de vacantes desde el primer momento, en paralelo con el resto:
+      // ahorra varias idas y vueltas en celular (DNS + seguridad) sin cambiar nada visible.
       ...(import.meta.env["VITE_SUPABASE_URL"] ? [{ rel: "preconnect", href: String(import.meta.env["VITE_SUPABASE_URL"]), crossOrigin: "anonymous" as const }] : []),
       { rel: "stylesheet", href: appCss },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=Unbounded:wght@700;800&display=swap" },
+      // 19 dic 2026 · Las letras (Figtree y Unbounded) ya no se piden a Google: son los mismos archivos, servidos
+      // desde el propio dominio (src/fuentes). Antes había que conectarse a dos servidores más y esperar una hoja
+      // de estilos de fuera antes de poder pintar la página.
+      { rel: "preload", href: figtreeUrl, as: "font", type: "font/woff2", crossOrigin: "anonymous" as const },
       { rel: "icon", href: "/icon-192.png", type: "image/png", sizes: "192x192" },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
       { rel: "manifest", href: "/site.webmanifest" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
-    scripts: [{ children: scriptRescate }, { children: scriptApariencia }, { children: scriptEntrada }, { type: "application/ld+json", children: MARCA_LD }],
+    scripts: [{ children: scriptRescate }, { children: scriptApariencia }, { children: scriptEntrada }, { children: scriptAviso }, { type: "application/ld+json", children: MARCA_LD }],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -139,8 +157,23 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/** El navegador ya conectó el marco de la página que mandó el servidor (lo de adentro se conecta enseguida, aparte). */
+let conectada = false;
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // Antes de pintar nada: lo que vino con la página queda a mano para el encabezado y la portada.
+  const inicio = Route.useLoaderData();
+  sembrarContenido(inicio?.contenido);
+  sembrarTotal(inicio?.total);
+  // Mientras la página se arma (servidor) o se conecta (navegador), los tiempos se calculan con la hora en que se escribió
+  // (ver lib/reloj). La sueltan los propios componentes al quedar conectados; por si en la página no hay ninguno, a los 10 s.
+  if (typeof window === "undefined" || !conectada) fijarHoraDePagina(inicio?.hora);
+  useEffect(() => {
+    conectada = true;
+    const t = window.setTimeout(soltarHoraDePagina, 10_000);
+    return () => window.clearTimeout(t);
+  }, []);
   useEffect(() => { (window as unknown as { __enlaceListo?: boolean }).__enlaceListo = true; }, []);
   useEffect(() => iniciarNube(), []);
   useEffect(() => iniciarInstalable(), []);

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAhora } from "@/lib/reloj";
 import { Link } from "@tanstack/react-router";
 import { Check, Copy, ExternalLink, Link2, Mail, MessageCircle, Phone } from "lucide-react";
 
@@ -62,7 +63,9 @@ export function ContactoDirecto({ job, compacto = false, alUsar }: { job: Vacant
     return () => { window.removeEventListener(EVENTO_CV, cargar); window.removeEventListener("storage", cargar); };
   }, []);
   const conCv = cvCompleto(cv);
-  const { asunto, cuerpo } = correoAplicacion(job, conCv ? cv : null, { asuntoPedido: c.asunto || undefined });
+  // El saludo depende de la hora («Buenos días» / «Buenas tardes»): se calcula con la hora de la página al conectarla (ver lib/reloj).
+  const ahora = useAhora();
+  const { asunto, cuerpo } = correoAplicacion(job, conCv ? cv : null, { asuntoPedido: c.asunto || undefined, ahora });
   const fuenteVisible = (job.fuente && job.fuente !== "Enlace Laboral" && job.fuente !== "Carga masiva") || !!job.fuenteUrl;
   // Si el enlace para aplicar es la misma publicación original, se muestra un solo botón.
   const mismoEnlace = !!c.url && c.url === job.fuenteUrl;

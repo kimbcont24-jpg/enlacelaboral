@@ -21,7 +21,8 @@ import { esInsignia, textoInsignias } from "@/lib/insignias-datos";
 import { correoAplicacion, enlaceConMensaje, mensajeAplicacion, viaAplicar } from "@/lib/mensajes";
 import { usePostulaciones } from "@/lib/postulaciones";
 import { responder } from "@/lib/preguntas";
-import { conLimite, enlaceAplicar, useVacantes, type Vacante } from "@/lib/vacantes";
+import { conLimite, enlaceAplicar, type Vacante } from "@/lib/vacantes";
+import { useParecidas } from "@/lib/parecidas";
 
 /** Lo que la persona escribió la última vez: la próxima aplicación ya sale rellena. */
 const CLAVE_DATOS = "enlace-aplicante";
@@ -59,7 +60,9 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
   const [entrega, setEntrega] = useState<Entrega>("guardada");
   const [resp, setResp] = useState<Record<string, string>>({});
   const { registrar, yaAplico } = usePostulaciones();
-  const { jobs } = useVacantes();
+  // «También puedes aplicar a…»: unas pocas de la misma área o provincia. Si la lista ya está en memoria sale de ahí;
+  // si no, el servidor manda solo esas (antes abrir esta ventana bajaba la lista completa).
+  const { otras } = useParecidas(job);
 
   // Cada vez que se abre una vacante: pantalla limpia y datos recordados.
   useEffect(() => {
@@ -95,8 +98,8 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
 
   const parecidas = useMemo(() => {
     if (!job) return [];
-    return jobs.filter((j) => j.id !== job.id && !yaAplico(j.id) && (j.area === job.area || j.provincia === job.provincia)).slice(0, 3);
-  }, [jobs, job, yaAplico]);
+    return otras.filter((j) => !yaAplico(j.id)).slice(0, 3);
+  }, [otras, job, yaAplico]);
 
   if (!job) return null;
 

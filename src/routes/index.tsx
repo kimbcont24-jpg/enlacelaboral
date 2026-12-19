@@ -27,6 +27,9 @@ import { PulsoHoy } from "@/components/site/PulsoHoy";
 import { NuevasHoy, NUEVAS_EN_PORTADA } from "@/components/site/NuevasHoy";
 import { Capitulo, Ola } from "@/components/site/Capitulo";
 import { useAfinidades } from "@/lib/afinidad";
+import { paquetePortada } from "@/lib/paquete-portada";
+// El titular de la portada va en Unbounded: se precarga para que salga con su letra desde el primer pintado.
+import unboundedUrl from "../fuentes/unbounded-latin-wght-normal.woff2?url";
 
 /**
  * Las 6 vacantes más recientes ya vienen en el HTML que entrega el servidor (así Google y quien abre con
@@ -50,7 +53,13 @@ async function recientesServidor(): Promise<Vacante[]> {
 }
 
 export const Route = createFileRoute("/")({
-  loader: async () => ({ iniciales: await recientesServidor() }),
+  // 19 dic 2026 · El servidor manda con la página lo que se ve arriba (pulso, vacantes de hoy, tarjetas, total y las 12
+  // recientes), calculado con su copia de la lista (ver lib/paquete-portada). Si esa copia no está a tiempo, la portada
+  // sale como antes: con las 6 más recientes de la consulta corta, o con las tarjetas de carga.
+  loader: async () => {
+    const paquete = await paquetePortada();
+    return { paquete, iniciales: paquete ? paquete.recientes : await recientesServidor() };
+  },
   head: () => ({
     meta: [
       { title: "Empleos en República Dominicana | Enlace Laboral RD" },
@@ -58,7 +67,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Enlace Laboral RD · Empleos en República Dominicana" },
       { property: "og:url", content: "https://enlacelaboralrd.com/" },
     ],
-    links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/" }],
+    links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/" }, { rel: "preload", href: unboundedUrl, as: "font", type: "font/woff2", crossOrigin: "anonymous" as const }],
   }),
   component: Home,
 });
@@ -70,9 +79,11 @@ function Home() {
   const navigate = useNavigate();
   const t = useContenido();
   const { jobs, cargando: cargandoLista } = useVacantes();
-  const { iniciales } = Route.useLoaderData();
+  const { iniciales, paquete } = Route.useLoaderData();
   // Mientras llega la lista completa, se muestran las que ya trajo el servidor (si las hay).
   const cargando = cargandoLista && iniciales.length === 0;
+  // Lo que vino dentro de la página solo cuenta mientras la lista no ha llegado; después manda la lista, como siempre.
+  const p = cargandoLista ? paquete : null;
   const [puesto, setPuesto] = useState("");
   const [provincia, setProvincia] = useState(TODAS);
   const [filtros, setFiltros] = useState<Filtros>(filtrosVacios);
@@ -119,12 +130,12 @@ function Home() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
-      <Hero puesto={puesto} provincia={provincia} onPuesto={setPuesto} onProvincia={setProvincia} onBuscar={() => void buscar()} total={jobs.length} provincias={provinciasConVacantes.length} jobs={resultados} />
+      <Hero puesto={puesto} provincia={provincia} onPuesto={setPuesto} onProvincia={setProvincia} onBuscar={() => void buscar()} total={p ? p.total : jobs.length} provincias={p ? p.provincias : provinciasConVacantes.length} jobs={resultados} inicial={paquete ? { tarjetas: paquete.tarjetas, buscado: paquete.buscado } : null} />
 
-      <PulsoHoy jobs={jobs} className="pb-6" />
+      <PulsoHoy jobs={jobs} className="pb-6" inicial={paquete ? { cifras: paquete.pulso, fecha: paquete.fechaCorta } : null} />
 
       {/* Lo recién publicado, antes que todo: la gente vuelve por lo nuevo */}
-      <NuevasHoy hoy={delDia.hoy} ayer={delDia.ayer} />
+      <NuevasHoy hoy={p ? p.hoy : delDia.hoy} ayer={p ? p.ayer : delDia.ayer} resumen={p ? p.resumenDia : null} />
 
       <section className="mx-auto max-w-[75rem] px-4 pb-6 pt-12 sm:px-6 sm:pt-16">
         <div className="flex flex-wrap items-end justify-between gap-3">

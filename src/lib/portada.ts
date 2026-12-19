@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { contenidoSitio, olvidarContenidoSitio, type ContenidoSitio } from "@/lib/contenido-sitio";
 import { esDeLinkedIn, type Vacante } from "@/lib/vacantes";
 
 /**
@@ -27,13 +28,13 @@ export const FUENTES_ALIADAS = [
 export type ConfigPortada = { auto: boolean; minimo: number; fijas: string[] };
 export const portadaPorDefecto: ConfigPortada = { auto: true, minimo: 32000, fijas: [] };
 
-type Datos = { config: ConfigPortada; aliadasAMano: string[] };
+export type Datos = { config: ConfigPortada; aliadasAMano: string[] };
 
 const norm = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
 
-async function leer(): Promise<Datos> {
-  const { data } = await supabase.from("contenido_sitio").select("clave,valor").in("clave", [CLAVE_PORTADA, "aliadas_seguimiento"]);
-  const m = new Map((data ?? []).map((r) => [r.clave, r.valor]));
+/** Configuración de las tarjetas de la portada a partir del contenido del sitio (también la usa el servidor). */
+export function aPortada(contenido: ContenidoSitio): Datos {
+  const m = new Map(Object.entries(contenido));
   let config = { ...portadaPorDefecto };
   try {
     const c = JSON.parse(m.get(CLAVE_PORTADA) || "{}") as Partial<ConfigPortada>;
@@ -52,7 +53,7 @@ async function leer(): Promise<Datos> {
 }
 
 export function usePortada() {
-  const q = useQuery({ queryKey: ["portada"], queryFn: leer, staleTime: 30_000 });
+  const q = useQuery({ queryKey: ["portada"], queryFn: async () => aPortada(await contenidoSitio()), staleTime: 30_000 });
   return { config: q.data?.config ?? portadaPorDefecto, aliadasAMano: q.data?.aliadasAMano ?? [], cargando: q.isLoading };
 }
 
@@ -61,7 +62,7 @@ export function useGuardarPortada() {
   return async (config: ConfigPortada) => {
     const valor = JSON.stringify({ auto: config.auto, minimo: Math.round(config.minimo), fijas: config.fijas.slice(0, MAX_TARJETAS) });
     const { error } = await supabase.from("contenido_sitio").upsert({ clave: CLAVE_PORTADA, valor, updated_at: new Date().toISOString() });
-    if (!error) await qc.invalidateQueries({ queryKey: ["portada"] });
+    if (!error) { olvidarContenidoSitio(); await qc.invalidateQueries({ queryKey: ["portada"] }); }
     return !error;
   };
 }

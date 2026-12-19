@@ -5,26 +5,48 @@ import { useControles, type MensajeAviso } from "@/lib/controles";
 
 const ROTAR_MS = 5500;
 
+/** Huella corta del aviso (FNV-1a). La misma cuenta la hace `scriptAviso` antes de pintar. */
+function huella(t: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36);
+}
+
+/**
+ * Corre antes de pintar. El aviso ahora viene dentro de la página (ya no aparece tarde empujando todo);
+ * si la persona lo cerró en esta sesión, se marca aquí para que ni siquiera parpadee.
+ */
+export const scriptAviso = `(function(){try{var f=sessionStorage.getItem("aviso-cerrado");if(f){var h=2166136261;for(var i=0;i<f.length;i++){h^=f.charCodeAt(i);h=Math.imul(h,16777619)}document.documentElement.setAttribute("data-aviso-cerrado",(h>>>0).toString(36))}}catch(e){}})();`;
+
 /** Barra de aviso que se enciende desde Admin → Control. Varios mensajes rotan solos. */
 export function AvisoGlobal() {
   const { aviso } = useControles();
   const firma = aviso.mensajes.map((m) => m.texto).join("|");
+  const h = huella(firma);
   const [cerrado, setCerrado] = useState(false);
   useEffect(() => {
     try { setCerrado(sessionStorage.getItem("aviso-cerrado") === firma); } catch { /* sin almacenamiento */ }
   }, [firma]);
   if (!aviso.visible || cerrado) return null;
   return (
-    <BarraAviso
-      mensajes={aviso.mensajes}
-      tipo={aviso.tipo}
-      onCerrar={() => { try { sessionStorage.setItem("aviso-cerrado", firma); } catch { /* nada */ } setCerrado(true); }}
-    />
+    <>
+      {/* Si ya lo cerró en esta sesión (lo marca `scriptAviso`), no se muestra ni un instante. */}
+      <style>{`html[data-aviso-cerrado="${h}"] [data-aviso="${h}"]{display:none}`}</style>
+      <BarraAviso
+        mensajes={aviso.mensajes}
+        tipo={aviso.tipo}
+        marca={h}
+        onCerrar={() => {
+          try { sessionStorage.setItem("aviso-cerrado", firma); document.documentElement.setAttribute("data-aviso-cerrado", h); } catch { /* nada */ }
+          setCerrado(true);
+        }}
+      />
+    </>
   );
 }
 
 /** La barra en sí. También la usa la vista previa del panel. */
-export function BarraAviso({ mensajes, tipo, onCerrar, vistaPrevia = false }: { mensajes: MensajeAviso[]; tipo: "info" | "alerta"; onCerrar?: () => void; vistaPrevia?: boolean }) {
+export function BarraAviso({ mensajes, tipo, onCerrar, vistaPrevia = false, marca }: { mensajes: MensajeAviso[]; tipo: "info" | "alerta"; onCerrar?: () => void; vistaPrevia?: boolean; marca?: string }) {
   const [i, setI] = useState(0);
   const [pausa, setPausa] = useState(false);
   const total = mensajes.length;
@@ -47,6 +69,7 @@ export function BarraAviso({ mensajes, tipo, onCerrar, vistaPrevia = false }: { 
       role="region"
       aria-label="Aviso"
       aria-roledescription="anuncios"
+      data-aviso={marca}
       className={`aviso-barra ${alerta ? "aviso-amarillo" : "aviso-azul"} ${vistaPrevia ? "" : "aviso-entra"}`}
       onMouseEnter={() => setPausa(true)}
       onMouseLeave={() => setPausa(false)}

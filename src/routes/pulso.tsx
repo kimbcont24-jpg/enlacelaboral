@@ -10,7 +10,8 @@ import { Header } from "@/components/site/Header";
 import { iniciarFx } from "@/lib/fx-pagina";
 import { nombreCorto } from "@/lib/empleos";
 import { armarPulso, TIPOS_PULSO, type AvisoPulso, type TipoPulso } from "@/lib/pulso";
-import { fetchPublicadas, hace, SITIO } from "@/lib/vacantes";
+import { publicadasCompartidas, hace, SITIO } from "@/lib/vacantes";
+import { useAhora } from "@/lib/reloj";
 
 type Css = CSSProperties & Record<`--${string}`, string | number>;
 const ICONO: Record<TipoPulso, typeof MapPin> = { zona: MapPin, contratando: Building2, clara: Sparkles, dato: BarChart3 };
@@ -18,7 +19,7 @@ const DIA = new Intl.DateTimeFormat("es-DO", { weekday: "long", day: "numeric", 
 const CLAVE = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santo_Domingo" });
 
 export const Route = createFileRoute("/pulso")({
-  loader: async () => armarPulso(await fetchPublicadas().catch(() => [])),
+  loader: async ({ context }) => armarPulso(await publicadasCompartidas(context.queryClient).catch(() => [])),
   head: ({ loaderData }) => {
     const title = "El Pulso del empleo RD: lo que se mueve hoy | Enlace Laboral";
     const desc = `Qué zonas y empresas están contratando, vacantes con sueldo y datos de la semana en República Dominicana.${loaderData?.nuevas7 ? ` ${loaderData.nuevas7.toLocaleString("es-DO")} vacantes nuevas en 7 días.` : ""}`;
@@ -44,8 +45,10 @@ function PulsoPagina() {
     for (const a of lista) { const k = CLAVE.format(new Date(a.fecha)); m.set(k, [...(m.get(k) ?? []), a]); }
     return [...m.entries()];
   }, [lista]);
-  const hoy = CLAVE.format(new Date());
-  const ayer = CLAVE.format(new Date(Date.now() - 86_400_000));
+  // «Hoy» y «Ayer» se calculan con la hora de la página al conectarla (ver lib/reloj); después, con la real.
+  const ahora = useAhora();
+  const hoy = CLAVE.format(new Date(ahora));
+  const ayer = CLAVE.format(new Date(ahora - 86_400_000));
   const nombreDia = (k: string, a: AvisoPulso) => (k === hoy ? "Hoy" : k === ayer ? "Ayer" : DIA.format(new Date(a.fecha)));
 
   const pedirAlerta = (a: AvisoPulso) => {
@@ -186,6 +189,8 @@ function PulsoPagina() {
 }
 
 function Tarjeta({ a, i, onAlerta }: { a: AvisoPulso; i: number; onAlerta: (a: AvisoPulso) => void }) {
+  // La hora con que se calculan los tiempos («hace 3 h», «Nueva»…): la de la página al conectarla; después, la real (ver lib/reloj).
+  const ahora = useAhora();
   const t = TIPOS_PULSO.find((x) => x.tipo === a.tipo)!;
   const Icono = ICONO[a.tipo];
   const url = a.enlace.vacante ? `${SITIO}/vacantes/${a.enlace.vacante}` : a.enlace.empleos ? `${SITIO}/empleos/${a.enlace.empleos}` : a.empresa ? `${SITIO}/empresa/${a.empresa.slug}` : `${SITIO}/pulso`;
@@ -197,7 +202,7 @@ function Tarjeta({ a, i, onAlerta }: { a: AvisoPulso; i: number; onAlerta: (a: A
           <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide" style={{ color: t.color, backgroundColor: t.fondo }}>
             <Icono className="size-3.5" aria-hidden="true" /> {t.t}
           </span>
-          <time dateTime={a.fecha} className="text-xs font-semibold text-muted-foreground">{hace(a.fecha)}</time>
+          <time dateTime={a.fecha} className="text-xs font-semibold text-muted-foreground">{hace(a.fecha, ahora)}</time>
         </div>
         <div className="mt-3 flex items-start gap-3">
           {a.empresa ? <EmpresaAvatar nombre={a.empresa.nombre} className="size-11 shrink-0 text-base" /> : a.cifra ? <span className="grid min-w-11 shrink-0 place-items-center rounded-2xl px-2 py-2 font-display text-lg font-bold tabular-nums" style={{ color: t.color, backgroundColor: t.fondo }}>{a.cifra}</span> : null}

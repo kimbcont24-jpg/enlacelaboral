@@ -1,6 +1,6 @@
 import { fechaLimite } from "@/lib/claridad";
 import { leerPreguntas, type Pregunta } from "@/lib/preguntas";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type QueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -72,6 +72,35 @@ export type VacanteRow = {
 
 export const SELECT = "id,titulo,area,provincia,modalidad,tipo,experiencia,salario_min,salario_max,descripcion,requisitos,etiquetas,estado,created_at,verificada_at,destacada,destacada_hasta,preguntas";
 
+// ── Lista liviana (19 dic 2026) ──────────────────────────────────────────────────────────────────
+// La lista de vacantes abiertas viaja sin lo que el sitio no usa: etiquetas internas (m:hoja, m:crm…),
+// campos vacíos y valores que son siempre iguales («publicada», sin destacar, sin salario en ficha).
+// `aligerar` la prepara en el servidor y `completar` la deja igual que antes al llegar al navegador.
+// Una fila completa (de la base o del respaldo) pasa por `completar` sin cambiar.
+const ETIQUETA_INTERNA = /^m:(hoja|crm|consultora|telefono):/;
+export type FilaLiviana = Partial<VacanteRow> & Pick<VacanteRow, "id" | "titulo">;
+
+export function aligerar(f: VacanteRow): FilaLiviana {
+  const o: Record<string, unknown> = { ...f };
+  if (f.etiquetas) o["etiquetas"] = f.etiquetas.filter((e) => !ETIQUETA_INTERNA.test(e));
+  // La fecha de verificación solo cuenta cuando es posterior a la de publicación (ver rowToVacante).
+  if (!f.verificada_at || f.verificada_at <= f.created_at) delete o["verificada_at"];
+  if (f.estado === "publicada") delete o["estado"];
+  if (!f.destacada) { delete o["destacada"]; delete o["destacada_hasta"]; }
+  if (f.salario_min === 0) delete o["salario_min"];
+  // Solo se quitan los vacíos de los campos que `completar` devuelve tal cual estaban (null).
+  for (const k of ["salario_max", "requisitos", "etiquetas", "preguntas", "destacada_hasta"]) if (o[k] === null) delete o[k];
+  return o as FilaLiviana;
+}
+
+export const completar = (f: FilaLiviana): VacanteRow => ({
+  salario_min: 0, salario_max: null, requisitos: null, etiquetas: null, estado: "publicada",
+  verificada_at: null, destacada: false, destacada_hasta: null, preguntas: null, ...f,
+} as VacanteRow);
+
+/** Cuánto se considera reciente la lista en el navegador: igual que la copia de la CDN (antes 30 s: se volvía a bajar al cambiar de página). */
+export const LISTA_FRESCA_MS = 5 * 60_000;
+
 /** Las empresas sin nombre («… (confidencial)», «Confidencial», «Empresa») se guardan todas igual. */
 const SIN_NOMBRE = /^(…|\.\.\.)|^\s*(empresa\s+)?confidencial\s*$|\(confidencial\)\s*$|^\s*(tu|mi|nombre de (la|tu))\s+empresa\s*$|^\s*(una\s+)?((importante|reconocida|prestigiosa|gran)\s+)?(empresa|compa[ñn][ií]a)\s*$/i;
 /**
@@ -103,8 +132,9 @@ export function leerMeta(etiquetas: string[] | null) {
   return { meta, tags };
 }
 
-export function hace(fecha: string) {
-  const min = Math.max(1, Math.round((Date.now() - new Date(fecha).getTime()) / 60000));
+/** `ahora`: la hora con que se calcula. Quien pinta pasa la de `useAhora()` (ver lib/reloj); por defecto, la hora real. */
+export function hace(fecha: string, ahora = Date.now()) {
+  const min = Math.max(1, Math.round((ahora - new Date(fecha).getTime()) / 60000));
   if (min < 60) return `hace ${min} min`;
   if (min < 1440) return `hace ${Math.round(min / 60)} h`;
   const d = Math.round(min / 1440);
@@ -275,8 +305,18 @@ export const marcarCaida = () => { try { sessionStorage.setItem(CAIDA, String(Da
 export async function fetchPublicadas(): Promise<Vacante[]> {
   if (!baseCaida()) {
     try {
-      const desdeBase = await conLimite(fetchPublicadasBase(), 4000);
-      if (desdeBase.length > 0) return sinCerradas(desdeBase);
+      // Los límites de espera van por dentro (ver filasPublicadas): en el navegador ya no se corta una descarga lenta.
+      // En el servidor sí hay un tope, para que ninguna página se quede esperando si algo anda mal.
+      const desdeBase = EN_SERVIDOR ? await conLimite(fetchPublicadasBase(), 6000) : await fetchPublicadasBase();
+      if (desdeBase.length > 0) {
+        if (!EN_SERVIDOR) return sinCerradas(desdeBase);
+        // Servidor: la lista sin cerradas se calcula una vez por copia en memoria. Cada quien recibe su propio
+        // arreglo (por si lo ordena), con las mismas vacantes.
+        const e = listaServidor;
+        if (!e || !e.vacantes) return sinCerradas(desdeBase);
+        e.abiertas ??= e.vacantes.then(sinCerradas);
+        return [...(await e.abiertas)];
+      }
     } catch { marcarCaida(); /* la base no respondió: seguimos con el respaldo */ }
   }
   return sinCerradas(await fetchRespaldo());
@@ -292,34 +332,67 @@ const sinCerradas = (lista: Vacante[]) => { const fuera = lista.filter((j) => { 
 // y la guarda 5 minutos en memoria. La base solo se toca si la CDN falla.
 const EN_SERVIDOR = typeof window === "undefined";
 const MEMORIA_MS = 5 * 60_000;
-let listaServidor: { hasta: number; filas: Promise<VacanteRow[]> } | null = null;
+
+// Con internet lento la lista puede tardar más de 4 s en BAJAR aunque el servidor conteste al instante.
+// Antes ese caso se tomaba como «la base no responde»: se abandonaba la descarga y se bajaba todo otra vez
+// del respaldo (el doble de datos, justo a quien peor conexión tiene). Ahora el límite corto es solo para que
+// el servidor EMPIECE a contestar; la descarga puede tardar lo que tarde la conexión.
+const ESPERA_RESPUESTA_MS = 5000;
+const ESPERA_DESCARGA_MS = 60_000;
+const ESPERA_BASE_MS = 4000;
+
+async function filasDeLaCDN(): Promise<VacanteRow[] | null> {
+  try {
+    const r = await conLimite(fetch(`${EN_SERVIDOR ? SITIO : ""}/api/vacantes-v2`), ESPERA_RESPUESTA_MS);
+    if (!r.ok) return null;
+    const filas = (await conLimite(r.json(), ESPERA_DESCARGA_MS)) as FilaLiviana[];
+    return Array.isArray(filas) && filas.length ? filas.map(completar) : null;
+  } catch { return null; }
+}
 
 async function filasPublicadas(): Promise<VacanteRow[]> {
   // Primero la copia de la CDN (rápida, comprimida y no gasta la base). Si falla, directo a la base.
-  try {
-    const r = await fetch(`${EN_SERVIDOR ? SITIO : ""}/api/vacantes-lista`);
-    if (r.ok) {
-      const filas = (await r.json()) as VacanteRow[];
-      if (Array.isArray(filas) && filas.length) return filas;
-    }
-  } catch { /* seguimos con la base */ }
+  const deCDN = await filasDeLaCDN();
+  if (deCDN) return deCDN;
   const desde = new Date(Date.now() - 30 * 864e5).toISOString();
   // Antes: .limit(1000) → Supabase nunca devuelve más de 1000 filas y todos los contadores se quedaban en 1000.
-  const filas = await todasLasFilas((a, b) =>
+  const filas = await conLimite(todasLasFilas((a, b) =>
     supabase.from("vacantes").select(SELECT, { count: "exact" }).eq("estado", "publicada").gte("created_at", desde).order("destacada", { ascending: false }).order("created_at", { ascending: false }).order("id").range(a, b),
-  );
+  ), ESPERA_BASE_MS);
   return filas as unknown as VacanteRow[];
+}
+
+// En el servidor la lista ya convertida también se guarda esos 5 minutos: antes cada página que la usa
+// (empleos/…, empresa/…, turismo, industria…) volvía a convertir las ~2,600 vacantes en cada visita.
+let listaServidor: { hasta: number; filas: Promise<VacanteRow[]>; vacantes?: Promise<Vacante[]>; abiertas?: Promise<Vacante[]>; porId?: Promise<Map<string, VacanteRow>> } | null = null;
+
+function entradaServidor() {
+  if (!listaServidor || listaServidor.hasta < Date.now()) {
+    const filas = filasPublicadas();
+    const entrada: NonNullable<typeof listaServidor> = { hasta: Date.now() + MEMORIA_MS, filas };
+    listaServidor = entrada;
+    filas.catch(() => { if (listaServidor === entrada) listaServidor = null; });
+  }
+  return listaServidor;
 }
 
 async function fetchPublicadasBase(): Promise<Vacante[]> {
   if (!EN_SERVIDOR) return (await filasPublicadas()).map(rowToVacante);
-  if (!listaServidor || listaServidor.hasta < Date.now()) {
-    const filas = filasPublicadas();
-    const entrada = { hasta: Date.now() + MEMORIA_MS, filas };
-    listaServidor = entrada;
-    filas.catch(() => { if (listaServidor === entrada) listaServidor = null; });
-  }
-  return (await listaServidor.filas).map(rowToVacante);
+  const e = entradaServidor();
+  e.vacantes ??= e.filas.then((f) => f.map(rowToVacante));
+  return e.vacantes;
+}
+
+/**
+ * Solo servidor: la lista abierta (ya sin las cerradas) y sus filas originales por id, desde la copia en memoria.
+ * La usan las rutas livianas (/api/vacantes-parecidas) para contestar con pocas vacantes en vez de mandar la lista entera.
+ */
+export async function publicadasServidor(): Promise<{ vacantes: Vacante[]; filas: Map<string, VacanteRow> }> {
+  const vacantes = await fetchPublicadas();
+  const e = listaServidor;
+  if (!e) return { vacantes, filas: new Map() };
+  e.porId ??= e.filas.then((fs) => new Map(fs.map((f) => [f.id, f] as const)), () => new Map<string, VacanteRow>());
+  return { vacantes, filas: await e.porId };
 }
 
 export async function fetchVacante(id: string): Promise<Vacante | null> {
@@ -334,8 +407,17 @@ export async function fetchVacante(id: string): Promise<Vacante | null> {
   }
 }
 
+/**
+ * Para los `loader` de las páginas. En el navegador usa la misma copia en memoria que el resto del sitio
+ * (antes cada página con loader volvía a bajar y a convertir la lista al entrar). En el servidor, la copia del servidor.
+ */
+export function publicadasCompartidas(qc: QueryClient): Promise<Vacante[]> {
+  if (EN_SERVIDOR) return fetchPublicadas();
+  return qc.ensureQueryData({ queryKey: ["vacantes"], queryFn: fetchPublicadas, staleTime: LISTA_FRESCA_MS, gcTime: 30 * 60_000, revalidateIfStale: true });
+}
+
 export function useVacantes() {
-  const q = useQuery({ queryKey: ["vacantes"], queryFn: fetchPublicadas, staleTime: 30_000 });
+  const q = useQuery({ queryKey: ["vacantes"], queryFn: fetchPublicadas, staleTime: LISTA_FRESCA_MS, gcTime: 30 * 60_000 });
   return { jobs: q.data ?? [], cargando: q.isLoading, error: q.isError, reintentar: () => void q.refetch() };
 }
 
@@ -423,21 +505,63 @@ export const CORREO_EMPRESAS = "empresas@enlacelaboralrd.com";
 // ---------- Total de vacantes abiertas (para el menú) ----------
 // Consulta liviana (solo cuenta, sin traer las vacantes) y se recuerda en la sesión.
 let totalEnMemoria: number | null = null;
+// 19 dic 2026 · Cuando el servidor ya tiene la lista en memoria, el total viaja dentro de la página:
+// el número del menú sale desde el primer pintado y no hace falta preguntarle a la base en cada visita.
+let totalInicial: number | null = null;
+let pedidoTotal: Promise<number | null> | null = null;
+
+/** Solo servidor: el total, si la lista ya está en memoria (no la manda a buscar: ninguna página espera por esto). */
+export async function totalParaPagina(): Promise<number | undefined> {
+  if (!EN_SERVIDOR) return undefined;
+  const e = listaServidor;
+  if (!e || e.hasta < Date.now() || !e.abiertas) return undefined;
+  try { return (await Promise.race([e.abiertas, new Promise<Vacante[]>((ok) => setTimeout(() => ok([]), 50))])).length || undefined; } catch { return undefined; }
+}
+
+/** Deja a mano el total que vino con la página (servidor: el de esa página; navegador: solo la primera vez). */
+export function sembrarTotal(n: number | undefined | null) {
+  if (EN_SERVIDOR) { totalInicial = typeof n === "number" ? n : null; return; }
+  if (typeof n === "number" && totalInicial === null) totalInicial = n;
+}
+
+/**
+ * Cuántas vacantes abiertas hay ahora, para confirmar el número que vino en la página (que puede tener unos minutos).
+ * Una sola consulta aunque la pidan varias piezas a la vez (el menú y Nexa la pedían cada uno). Primero la copia de la CDN
+ * (/api/vacantes-total: pocos bytes, el mismo número que da la lista y sin tocar la base); si falla, el conteo de la base.
+ */
+function contarAbiertas(): Promise<number | null> {
+  pedidoTotal ??= (async () => {
+    try {
+      const r = await fetch("/api/vacantes-total");
+      if (r.ok) { const d = (await r.json()) as { total?: unknown }; if (typeof d.total === "number" && d.total > 0) return d.total; }
+    } catch { /* seguimos con la base */ }
+    try {
+      const { count } = await supabase.from("vacantes").select("id", { count: "exact", head: true }).eq("estado", "publicada").gte("created_at", new Date(Date.now() - 30 * 864e5).toISOString());
+      return typeof count === "number" ? count : null;
+    } catch { return null; }
+  })();
+  return pedidoTotal;
+}
+
 export function useTotalVacantes(): number | null {
-  // Empieza vacío igual que en el servidor (si no, React ve dos páginas distintas: error #418) y se llena al montar.
-  const [n, setN] = useState<number | null>(null);
+  // Empieza igual que en el servidor (si no, React ve dos páginas distintas: error #418): con el total que vino
+  // en la página o vacío, y se confirma al montar.
+  const [n, setN] = useState<number | null>(totalInicial);
   useEffect(() => {
     if (totalEnMemoria !== null) { setN(totalEnMemoria); return; }
-    try { const v = sessionStorage.getItem("enlace:total-vacantes"); if (v) setN(Number(v)); } catch { /* sin almacenamiento */ }
-    void supabase.from("vacantes").select("id", { count: "exact", head: true }).eq("estado", "publicada").gte("created_at", new Date(Date.now() - 30 * 864e5).toISOString())
-      .then(({ count }) => {
-        if (typeof count !== "number") return;
-        totalEnMemoria = count; setN(count);
-        try { sessionStorage.setItem("enlace:total-vacantes", String(count)); } catch { /* sin almacenamiento */ }
-      });
+    if (totalInicial === null) { try { const v = sessionStorage.getItem("enlace:total-vacantes"); if (v) setN(Number(v)); } catch { /* sin almacenamiento */ } }
+    let vivo = true;
+    void contarAbiertas().then((count) => {
+      // Si mientras tanto llegó la lista, manda la lista.
+      if (count === null || totalEnMemoria !== null) return;
+      totalEnMemoria = count;
+      if (vivo) setN(count);
+      try { sessionStorage.setItem("enlace:total-vacantes", String(count)); } catch { /* sin almacenamiento */ }
+    });
+    return () => { vivo = false; };
   }, []);
   // Si la lista de vacantes ya está cargada, se usa ese mismo número: así el menú y la lista dicen lo mismo.
-  const lista = useQuery({ queryKey: ["vacantes"], queryFn: fetchPublicadas, enabled: false, staleTime: 30_000 });
+  const lista = useQuery({ queryKey: ["vacantes"], queryFn: fetchPublicadas, enabled: false, staleTime: LISTA_FRESCA_MS, gcTime: 30 * 60_000 });
   const deLista = lista.data?.length;
   useEffect(() => {
     if (!deLista) return;

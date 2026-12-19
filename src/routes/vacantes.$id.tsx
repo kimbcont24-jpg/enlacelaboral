@@ -1,7 +1,6 @@
 import { EspacioMarca } from "@/components/site/EspacioMarca";
 import { InsigniaVacante } from "@/components/insignias/InsigniaVacante";
 import { CalificacionCorta } from "@/components/empresa/CalificacionCorta";
-import { palabras, relevancia } from "@/lib/buscar";
 import { viaAplicar } from "@/lib/mensajes";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -18,7 +17,8 @@ import { InclusionBloque } from "@/components/site/InclusionPills";
 import { useApply } from "@/components/site/apply-context";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { enlaceAplicar, fetchVacante, jobPostingLd, SITIO, useVacantes, type Vacante } from "@/lib/vacantes";
+import { enlaceAplicar, fetchVacante, jobPostingLd, SITIO, type Vacante } from "@/lib/vacantes";
+import { useParecidas } from "@/lib/parecidas";
 import { claridad } from "@/lib/claridad";
 import { slug } from "@/lib/empleos";
 import { cierreDe, diasRestantes, esNueva, nivelDe, venceTexto, verificacion, yaVencio } from "@/lib/claridad";
@@ -38,6 +38,7 @@ import { ContactoDirecto, tieneContactoDirecto } from "@/components/site/Contact
 import { revisarVacante } from "@/lib/inclusion";
 import { empresaOculta, nombreEmpresa, presentar } from "@/lib/presentar";
 import { Beneficios, Funciones, Lugares, Notas, PasosAplicar, Requisitos, Seccion, SeccionTitulo, Vigencia } from "@/components/site/VacanteSecciones";
+import { useAhora } from "@/lib/reloj";
 
 export const Route = createFileRoute("/vacantes/$id")({
   loader: async ({ params }) => {
@@ -94,7 +95,7 @@ function comoAplicar(job: Vacante): { Icono: typeof Mail; texto: string } {
 
 /** Cuándo se comprobó que sigue abierta y de dónde sale la fecha de cierre: así nadie aplica a ciegas a una vacante vieja. */
 function Confianza({ job }: { job: Vacante }) {
-  const v = verificacion(job);
+  const v = verificacion(job, useAhora());
   const c = cierreDe(job);
   return (
     <div className="-mt-8 flex flex-wrap gap-2 text-sm" aria-label="Estado de la vacante">
@@ -148,25 +149,23 @@ function Sueldo({ job, texto }: { job: Vacante; texto: string }) {
 }
 
 function Detalle() {
+  // La hora con que se calculan los tiempos («hace 3 h», «Nueva»…): la de la página al conectarla; después, la real (ver lib/reloj).
+  const ahora = useAhora();
   const { job } = Route.useLoaderData();
   const aplicar = useApply();
   const fecha = new Date(job.creado).toLocaleDateString("es-DO", { day: "numeric", month: "short", year: "numeric" }).replace(".", "");
   const c = claridad(job);
-  const { jobs } = useVacantes();
   // Parecidas: primero misma área y misma provincia, luego misma área, luego misma provincia; con palabras del título en común suma.
-  const similares = useMemo(() => {
-    const ps = palabras(job.titulo).filter((w) => w.length > 3);
-    const puntos = (j: typeof job) => (j.area === job.area ? 2 : 0) + (j.provincia === job.provincia ? 1.5 : 0) + (ps.length && relevancia(j, ps.slice(0, 1)) >= 2 ? 1 : 0);
-    return jobs.filter((j) => j.id !== job.id).map((j) => [j, puntos(j)] as const).filter(([, n]) => n >= 1.5).sort((a, b) => b[1] - a[1] || b[0].creado.localeCompare(a[0].creado)).slice(0, 4).map(([j]) => j);
-  }, [jobs, job]);
+  // Ya no se baja la lista completa para esto: el servidor manda solo las 4 que se muestran (ver lib/parecidas).
+  const { parecidas: similares } = useParecidas(job);
   const { Icono: IconoAplicar, texto: textoAplicar } = comoAplicar(job);
   const directo = tieneContactoDirecto(job);
   const exclusiones = revisarVacante(job);
   const sinEmpresa = empresaOculta(job.empresa);
   const empresa = nombreEmpresa(job.empresa);
-  const urgente = diasRestantes(job) <= 5;
+  const urgente = diasRestantes(job, ahora) <= 5;
   const cerrada = job.estado !== "publicada";
-  const vencio = !cerrada && yaVencio(job);
+  const vencio = !cerrada && yaVencio(job, ahora);
   const p = useMemo(() => presentar(job), [job]);
   const textos = parrafos(p.resumen);
   const lede = textos[0] && textos[0].length <= 240 && !/^para /i.test(textos[0]) ? textos[0] : "";
@@ -265,7 +264,7 @@ function Detalle() {
             <div className="mt-6 flex flex-wrap gap-1.5">
               <ChipLinkedIn job={job} grande />
               {job.destacada && <span className="rounded-full bg-[#ffd84d] px-3 py-1 text-xs font-extrabold text-[#3d2f00]">Destacada</span>}
-              {esNueva(job) && <span className="rounded-full bg-[#5aa0ff] px-3 py-1 text-xs font-extrabold text-[#062048]">Nueva</span>}
+              {esNueva(job, ahora) && <span className="rounded-full bg-[#5aa0ff] px-3 py-1 text-xs font-extrabold text-[#062048]">Nueva</span>}
               {job.salarioMin > 0 && <span className="rounded-full bg-[#2ecc85]/20 px-3 py-1 text-xs font-bold text-[#a8f0cc] ring-1 ring-[#2ecc85]/40">Salario publicado</span>}
               <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white ring-1 ring-white/20"><ShieldCheck className="size-3.5" aria-hidden="true" /> Aplicar es gratis</span>
             </div>
@@ -348,7 +347,7 @@ function Detalle() {
             <Dato Icono={Layers} etiqueta="Área" valor={job.area} />
             <Dato Icono={TrendingUp} etiqueta="Nivel" valor={nivelDe(job)} />
             <Dato Icono={CalendarDays} etiqueta="Publicada" valor={fecha} />
-            <Dato Icono={CalendarClock} etiqueta="Cierre" valor={venceTexto(job)} alerta={urgente} />
+            <Dato Icono={CalendarClock} etiqueta="Cierre" valor={venceTexto(job, ahora)} alerta={urgente} />
           </dl>
           {!cerrada && <Confianza job={job} />}
 

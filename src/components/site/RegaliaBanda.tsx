@@ -1,12 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Gift } from "lucide-react";
 
+import { useAhora } from "@/lib/reloj";
+
 /** Franja de temporada: del 1 de noviembre al 20 de diciembre invita a calcular la regalía pascual. */
 export function RegaliaBanda() {
-  const hoy = new Date();
-  const m = hoy.getMonth();
-  if (!(m === 10 || (m === 11 && hoy.getDate() <= 20))) return null;
-  const faltan = Math.ceil((new Date(hoy.getFullYear(), 11, 20).getTime() - new Date(hoy.getFullYear(), m, hoy.getDate()).getTime()) / 864e5);
+  // La fecha es la de República Dominicana (UTC−4) y con la hora de la página al conectarla (ver lib/reloj): así el
+  // servidor y el navegador cuentan los mismos días. Antes cada uno usaba su propia zona horaria (el servidor va 4 horas adelante).
+  const hoy = new Date(useAhora() - 4 * 3600e3);
+  const m = hoy.getUTCMonth();
+  if (!(m === 10 || (m === 11 && hoy.getUTCDate() <= 20))) return null;
+  const faltan = Math.ceil((Date.UTC(hoy.getUTCFullYear(), 11, 20) - Date.UTC(hoy.getUTCFullYear(), m, hoy.getUTCDate())) / 864e5);
   return (
     <section className="px-4 pb-10 sm:px-6" aria-label="Regalía pascual">
       {/* Mismo lenguaje que el aviso amarillo de arriba (pedido de Kim, 29 nov): fondo que se mueve, luz que cruza, chispas, ícono que se sacude y botón con flecha viva. */}

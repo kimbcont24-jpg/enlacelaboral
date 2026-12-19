@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { contenidoInicial, contenidoSitio, type CLAVES_TEXTOS, type ContenidoSitio } from "@/lib/contenido-sitio";
 
 export const textosEditables = {
   hero_badge: { etiqueta: "Portada · etiqueta superior", valor: "Tu próximo paso comienza aquí" },
@@ -14,22 +14,27 @@ export const textosEditables = {
 } as const;
 
 export type ClaveTexto = keyof typeof textosEditables;
+// Si se agrega un texto aquí, también va en CLAVES_TEXTOS (lib/contenido-sitio.ts): si falta, esta línea no compila.
+const _listaCompleta: [ClaveTexto] extends [(typeof CLAVES_TEXTOS)[number]] ? true : never = true;
+void _listaCompleta;
 type Mapa = Record<ClaveTexto, string>;
 
 const base = Object.fromEntries(Object.entries(textosEditables).map(([k, v]) => [k, v.valor])) as Mapa;
 
+const aTextos = (c: ContenidoSitio | null): Mapa => {
+  if (!c) return base;
+  const nuevo = { ...base };
+  for (const [clave, valor] of Object.entries(c)) if (clave in nuevo && valor.trim()) nuevo[clave as ClaveTexto] = valor;
+  return nuevo;
+};
+
+/** Textos editables. Empiezan con lo que vino en la página (sin parpadeo) y se confirman con la base. */
 export function useContenido(): Mapa {
-  const [textos, setTextos] = useState<Mapa>(base);
+  const [textos, setTextos] = useState<Mapa>(() => aTextos(contenidoInicial()));
   useEffect(() => {
-    void supabase
-      .from("contenido_sitio")
-      .select("clave,valor")
-      .then(({ data }) => {
-        if (!data) return;
-        const nuevo = { ...base };
-        for (const r of data) if (r.clave in nuevo && r.valor.trim()) nuevo[r.clave as ClaveTexto] = r.valor;
-        setTextos(nuevo);
-      });
+    let vivo = true;
+    void contenidoSitio().then((c) => { if (vivo) setTextos((antes) => { const n = aTextos(c); return JSON.stringify(n) === JSON.stringify(antes) ? antes : n; }); }, () => undefined);
+    return () => { vivo = false; };
   }, []);
   return textos;
 }

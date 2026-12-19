@@ -162,9 +162,10 @@ export function colorEmpresa(nombre: string): string {
   return COLORES[h % COLORES.length]!;
 }
 
-export const haceDias = (f: string | null) => {
+/** `ahora`: la hora con que se calcula. Quien pinta pasa la de `useAhora()` (ver lib/reloj); por defecto, la hora real. */
+export const haceDias = (f: string | null, ahora = Date.now()) => {
   if (!f) return null;
-  const d = Math.floor((Date.now() - new Date(f).getTime()) / 864e5);
+  const d = Math.floor((ahora - new Date(f).getTime()) / 864e5);
   return d <= 0 ? "hoy" : d === 1 ? "ayer" : `hace ${d} días`;
 };
 

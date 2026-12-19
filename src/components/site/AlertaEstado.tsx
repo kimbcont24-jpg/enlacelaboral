@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useAhora } from "@/lib/reloj";
 import { BellRing, CheckCircle2, Clock, Landmark, Loader2, Mail, MessageCircle, ShieldCheck, Sunrise } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -14,8 +15,8 @@ const LLAVE = "enlace:alerta-estado";
 const yaActiva = () => { try { return localStorage.getItem(LLAVE) === "1"; } catch { return false; } };
 const marcarActiva = () => { try { localStorage.setItem(LLAVE, "1"); } catch { /* sin almacenamiento */ } };
 
-const hace = (iso: string) => {
-  const h = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 36e5));
+const hace = (iso: string, ahora: number) => {
+  const h = Math.max(1, Math.round((ahora - new Date(iso).getTime()) / 36e5));
   if (h < 24) return `hace ${h} h`;
   const d = Math.round(h / 24);
   return d === 1 ? "ayer" : `hace ${d} días`;
@@ -46,13 +47,15 @@ export function AlertaEstado({ jobs, id = "alerta-estado" }: { jobs: Vacante[]; 
   const [provincia, setProvincia] = useState("");
   const { estado, setEstado, enviar } = useSuscribirEstado();
   const [seguidores, setSeguidores] = useState<number | null>(null);
+  // La hora con que se calculan los tiempos: la de la página al conectarla; después, la real (ver lib/reloj).
+  const ahora = useAhora();
 
   useEffect(() => {
     void supabase.rpc("total_alertas_estado").then(({ data }) => { if (typeof data === "number") setSeguidores(data); });
   }, []);
 
   const ultima = useMemo(() => [...jobs].sort((a, b) => +new Date(b.creado) - +new Date(a.creado))[0], [jobs]);
-  const nuevasSemana = useMemo(() => jobs.filter((j) => Date.now() - new Date(j.creado).getTime() < 7 * 864e5).length, [jobs]);
+  const nuevasSemana = useMemo(() => jobs.filter((j) => ahora - new Date(j.creado).getTime() < 7 * 864e5).length, [jobs, ahora]);
 
   const compartir = `https://wa.me/?text=${encodeURIComponent(`¿Quieres trabajar en el Estado? En Enlace Laboral te avisan por correo el mismo día que sale una plaza pública. Gratis: ${SITIO}/empleos/sector-publico#alerta-estado`)}`;
 
@@ -148,7 +151,7 @@ export function AlertaEstado({ jobs, id = "alerta-estado" }: { jobs: Vacante[]; 
             </div>
             <div className="estado-aviso-2 mt-2 rounded-2xl bg-white/90 px-4 py-3 text-[#0b1f44]">
               <p className="text-xs font-bold">{nuevasSemana > 0 ? `+${nuevasSemana} ${nuevasSemana === 1 ? "plaza nueva" : "plazas nuevas"} esta semana` : "Rastreo diario de plazas públicas"}</p>
-              <p className="text-[11px] text-[#5b6b80]">{ultima ? `Última publicada ${hace(ultima.creado)}` : "Te escribimos solo cuando hay algo nuevo"}</p>
+              <p className="text-[11px] text-[#5b6b80]">{ultima ? `Última publicada ${hace(ultima.creado, ahora)}` : "Te escribimos solo cuando hay algo nuevo"}</p>
             </div>
           </div>
           <ol className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px] font-semibold text-white/75">

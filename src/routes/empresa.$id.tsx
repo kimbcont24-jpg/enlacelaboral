@@ -30,7 +30,8 @@ import { slug as slugDe } from "@/lib/empleos";
 import { senalesEmpresa, sitioSeguro, type EmpresaPublica } from "@/lib/empresa-publica";
 import { cargarOpiniones, general, useOpiniones, type OpinionesEmpresa, type TipoOpinion } from "@/lib/opiniones";
 import { colorEmpresa, haceDias, radiografia, useSeguirEmpresa, type Radiografia } from "@/lib/perfil-empresa";
-import { empresaDe, fetchPublicadas, rowToVacante, SELECT, SITIO, type Vacante, type VacanteRow } from "@/lib/vacantes";
+import { empresaDe, publicadasCompartidas, rowToVacante, SELECT, SITIO, type Vacante, type VacanteRow } from "@/lib/vacantes";
+import { useAhora } from "@/lib/reloj";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -41,12 +42,12 @@ type Datos = { slug: string; nombre: string; cuenta: EmpresaPublica | null; vaca
  * Datos, vacantes abiertas y calificaciones (proceso de selección y trabajar aquí).
  */
 export const Route = createFileRoute("/empresa/$id")({
-  loader: async ({ params }): Promise<Datos> => {
+  loader: async ({ params, context }): Promise<Datos> => {
     const id = params.id.toLowerCase();
     let cuenta: EmpresaPublica | null = null;
     let vacantes: Vacante[] = [];
     let nombre = "";
-    const todas = await fetchPublicadas().catch(() => [] as Vacante[]);
+    const todas = await publicadasCompartidas(context.queryClient).catch(() => [] as Vacante[]);
     if (UUID.test(id)) {
       const { data } = await supabase.rpc("empresa_publica", { p_empresa: id, p_vacante: null });
       cuenta = ((data ?? []) as EmpresaPublica[])[0] ?? null;
@@ -120,6 +121,8 @@ const CHIP_SECTOR = "inline-flex items-center gap-1.5 rounded-full bg-white py-1
 const SECCIONES: [string, string][] = [["sobre", "Resumen"], ["cultura", "Por qué aquí"], ["vacantes", "Vacantes"], ["transparencia", "Transparencia"], ["salarios", "Lo que paga"], ["clima", "Clima"], ["calificaciones", "Opiniones"], ["preparate", "Entrevista"]];
 
 function PerfilEmpresa() {
+  // La hora con que se calculan los tiempos: la de la página al conectarla; después, la real (ver lib/reloj).
+  const horaPintado = useAhora();
   const d = Route.useLoaderData();
   const { data: opiniones } = useOpiniones(d.slug, d.opiniones ?? undefined);
   const [opinar, setOpinar] = useState<TipoOpinion | null>(null);
@@ -146,8 +149,8 @@ function PerfilEmpresa() {
   const visibles = todas ? ordenadas : ordenadas.slice(0, 6);
 
   const pctSueldo = v.length ? Math.round((rx.conSalario / v.length) * 100) : 0;
-  const ultima = haceDias(rx.ultima);
-  const contratando = rx.ultima != null && Date.now() - new Date(rx.ultima).getTime() < 7 * 864e5;
+  const ultima = haceDias(rx.ultima, horaPintado);
+  const contratando = rx.ultima != null && horaPintado - new Date(rx.ultima).getTime() < 7 * 864e5;
   const provincias = rx.provincias.map((p) => p.nombre);
   // Sectores (una empresa puede ser de varios: un hotel, una planta de consumo masivo…). Cada sector da su sello y su enlace.
   const nPE = v.filter(esPrimerEmpleo).length;

@@ -1,40 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
-import { supabase } from "@/integrations/supabase/client";
-import { raices } from "@/lib/radar-salarial";
-import { useVacantes } from "@/lib/vacantes";
-
-type Info = { titulo: string; area: string; provincia: string };
+import { useCerrada } from "@/lib/parecidas";
 
 /**
  * Enlace viejo a una vacante cerrada (muy común desde WhatsApp y Facebook): en lugar de un «Ups» seco,
  * decimos cuál era y ofrecemos las abiertas más parecidas. Convierte la frustración en el siguiente paso.
+ * El servidor manda solo esas pocas vacantes (antes se bajaba la lista completa para elegirlas).
  */
 export function VacanteNoDisponible({ id }: { id: string }) {
-  const [info, setInfo] = useState<Info | null>(null);
-  const { jobs } = useVacantes();
-  useEffect(() => {
-    if (!/^[0-9a-f-]{36}$/i.test(id)) return;
-    void supabase.rpc("vacante_cerrada_info" as never, { p_id: id } as never).then(({ data }) => {
-      const fila = ((data ?? []) as unknown as Info[])[0];
-      if (fila) setInfo(fila);
-    });
-  }, [id]);
-  const parecidas = useMemo(() => {
-    if (!info) return [];
-    const st = new Set(raices(info.titulo));
-    return jobs
-      .filter((j) => j.id !== id)
-      .map((j) => ({ j, p: raices(j.titulo).filter((s) => st.has(s)).length * 3 + (j.area === info.area ? 2 : 0) + (j.provincia === info.provincia ? 1 : 0) }))
-      .filter((x) => x.p >= 3)
-      .sort((a, b) => b.p - a.p)
-      .slice(0, 5)
-      .map((x) => x.j);
-  }, [info, jobs, id]);
+  const { info, parecidas } = useCerrada(id);
 
   return (
     <div className="min-h-screen bg-background text-foreground">

@@ -12,7 +12,8 @@ import { slug } from "@/lib/empleos";
 import { iniciarFx } from "@/lib/fx-pagina";
 import { imagenLanding, metaImagen } from "@/lib/og-meta";
 import { LO_QUE_YA_SABES, PRIMEROS_PUESTOS, TIPOS_PE, tipoPrimerEmpleo, type TipoPE } from "@/lib/primer-empleo";
-import { CORREO_EMPRESAS, fetchPublicadas, hace, SITIO, type Vacante } from "@/lib/vacantes";
+import { CORREO_EMPRESAS, publicadasCompartidas, hace, SITIO, type Vacante } from "@/lib/vacantes";
+import { useAhora } from "@/lib/reloj";
 
 type Busqueda = { tipo?: TipoPE; provincia?: string; empresa?: string };
 const str = (v: unknown, max = 80) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
@@ -28,8 +29,8 @@ export const Route = createFileRoute("/primer-empleo")({
     const t = str(s["tipo"], 20);
     return { tipo: TIPOS_PE.some((x) => x.id === t) ? (t as TipoPE) : undefined, provincia: str(s["provincia"], 40), empresa: str(s["empresa"], 100) };
   },
-  loader: async () => {
-    const todas = await fetchPublicadas().catch(() => [] as Vacante[]);
+  loader: async ({ context }) => {
+    const todas = await publicadasCompartidas(context.queryClient).catch(() => [] as Vacante[]);
     const filas: Fila[] = [];
     for (const v of todas) { const t = tipoPrimerEmpleo(v); if (t) filas.push({ ...v, tpe: t }); }
     return { filas };
@@ -71,6 +72,8 @@ const RUTA: { I: LucideIcon; t: string; d: string; c: string; to: string; b: str
 ];
 
 function PrimerEmpleo() {
+  // La hora con que se calculan los tiempos («hace 3 h», «Nueva»…): la de la página al conectarla; después, la real (ver lib/reloj).
+  const ahora = useAhora();
   const { filas } = Route.useLoaderData();
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/primer-empleo" });
@@ -139,7 +142,7 @@ function PrimerEmpleo() {
                   <Link key={v.id} to="/vacantes/$id" params={{ id: v.id }} className={`fx-pop relative flex max-w-sm items-center gap-3.5 rounded-2xl bg-white p-4 text-[#1b0b3a] transition hover:-translate-y-1 ${STICKER}`} style={{ marginLeft: [0, 44, 16][i], animationDelay: `${.5 + i * .18}s, ${1.3 + i * .6}s` }}>
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl border-2 border-[#1b0b3a]" style={{ background: TIPO[v.tpe].color }}><Sparkles className="size-5 text-white" aria-hidden="true" /></span>
                     <span className="min-w-0">
-                      <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#7c3aed]">{TIPO[v.tpe].corto} · {hace(v.creado)}</span>
+                      <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#7c3aed]">{TIPO[v.tpe].corto} · {hace(v.creado, ahora)}</span>
                       <span className="block truncate font-extrabold">{v.titulo}</span>
                       <span className="block truncate text-sm text-[#4b3f63]">{v.empresa}</span>
                     </span>
@@ -275,7 +278,7 @@ function PrimerEmpleo() {
                       <span className="mt-1 flex flex-wrap gap-1.5 text-xs">
                         <span className="rounded-full bg-[#f4f0ff] px-2.5 py-1 font-semibold">{v.provincia}</span>
                         {v.salario && <span className="rounded-full bg-[#ecffd0] px-2.5 py-1 font-semibold text-[#2f5200]">{v.salario}</span>}
-                        <span className="rounded-full bg-muted px-2.5 py-1 font-semibold text-muted-foreground">{hace(v.creado)}</span>
+                        <span className="rounded-full bg-muted px-2.5 py-1 font-semibold text-muted-foreground">{hace(v.creado, ahora)}</span>
                       </span>
                       <span className="mt-auto pt-3 text-sm font-extrabold text-[#7c3aed]">Ver y aplicar gratis <ArrowRight className="inline size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></span>
                     </Link>

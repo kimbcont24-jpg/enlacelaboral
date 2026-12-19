@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { contenidoSitio, olvidarContenidoSitio } from "@/lib/contenido-sitio";
 
 /**
  * Espacios de marcas: lugares del sitio donde se muestran las marcas propias de Kim
@@ -252,8 +253,8 @@ export function useConfigMarcas() {
   const q = useQuery({
     queryKey: ["espacios_marcas"],
     queryFn: async () => {
-      const { data } = await supabase.from("contenido_sitio").select("valor").eq("clave", CLAVE_MARCAS).maybeSingle();
-      return leerConfig(data?.valor);
+      // Sale de la consulta compartida del contenido del sitio (antes era una consulta aparte en cada página).
+      return leerConfig((await contenidoSitio())[CLAVE_MARCAS]);
     },
     staleTime: 5 * 60_000,
   });
@@ -265,7 +266,7 @@ export function useGuardarMarcas() {
   return async (c: ConfigMarcas) => {
     const valor = JSON.stringify({ activo: c.activo, etiqueta: c.etiqueta, espacios: c.espacios, marcas: c.marcas });
     const { error } = await supabase.from("contenido_sitio").upsert({ clave: CLAVE_MARCAS, valor, updated_at: new Date().toISOString() });
-    if (!error) qc.setQueryData(["espacios_marcas"], leerConfig(valor));
+    if (!error) { olvidarContenidoSitio(); qc.setQueryData(["espacios_marcas"], leerConfig(valor)); }
     return !error;
   };
 }

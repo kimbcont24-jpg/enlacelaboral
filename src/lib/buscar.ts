@@ -30,16 +30,25 @@ const tiene = (texto: string, p: string) => variantes(p).some((v) => texto.inclu
 
 export type Buscable = { titulo: string; empresa: string; area: string; provincia?: string; categorias: string[]; descripcion?: string; requisitos?: string[] };
 
+// 19 dic 2026 · El texto de cada vacante ya pasado a minúsculas y sin tildes se guarda la primera vez que se usa.
+// Antes se volvía a calcular para las ~2,600 vacantes en cada búsqueda y en cada cálculo de «parecidas»
+// (era lo que más tardaba). El resultado es exactamente el mismo.
+const NORMAL = new WeakMap<object, { titulo: string; principal: string; todo?: string }>();
+
 /**
  * 0 = no coincide. Mientras más alto, más relevante:
  * 3 todas las palabras en el título, 2 en título/empresa/área, 1 aparecen en descripción o requisitos.
  */
 export function relevancia(j: Buscable, ps: string[]): number {
   if (!ps.length) return 1;
-  const titulo = sinTildes(j.titulo);
-  const principal = sinTildes(`${j.titulo} ${j.empresa} ${j.area} ${j.provincia ?? ""} ${j.categorias.join(" ")}`);
+  let n = NORMAL.get(j);
+  if (!n) {
+    n = { titulo: sinTildes(j.titulo), principal: sinTildes(`${j.titulo} ${j.empresa} ${j.area} ${j.provincia ?? ""} ${j.categorias.join(" ")}`) };
+    NORMAL.set(j, n);
+  }
+  const { titulo, principal } = n;
   if (ps.every((p) => tiene(titulo, p))) return 3;
   if (ps.every((p) => tiene(principal, p))) return 2;
-  const todo = `${principal} ${sinTildes(`${j.descripcion ?? ""} ${(j.requisitos ?? []).join(" ")}`)}`;
+  const todo = (n.todo ??= `${principal} ${sinTildes(`${j.descripcion ?? ""} ${(j.requisitos ?? []).join(" ")}`)}`);
   return ps.every((p) => tiene(todo, p)) ? 1 : 0;
 }
