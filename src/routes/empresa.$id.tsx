@@ -16,7 +16,7 @@ import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { EscenaPlaya } from "@/components/site/EscenaPlaya";
 import { LogoTurismo, SelloTurismo } from "@/components/site/MarcaTurismo";
 import { EscenaIndustria, LogoIndustria, SelloIndustria } from "@/components/site/EscenaIndustria";
-import { EMPRESA_INDUSTRIAL, esIndustrial } from "@/lib/industria";
+import { EMPRESA_INDUSTRIAL, ROL_COMERCIAL, esIndustrial } from "@/lib/industria";
 import { EMPRESA_TURISTICA, esTuristica } from "@/lib/turismo";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
@@ -145,7 +145,8 @@ function PerfilEmpresa() {
   // Hoteles, resorts y empresas turísticas llevan la marca Enlace Turismo (playa, sello «Hotel aliado» y enlace a /turismo).
   const turistica = EMPRESA_TURISTICA.test(d.nombre) || (v.length > 0 && v.filter(esTuristica).length / v.length >= .5);
   // Zonas francas, plantas y manufactura llevan la marca Enlace Industria (si no son turísticas).
-  const industrial = !turistica && (EMPRESA_INDUSTRIAL.test(d.nombre) || (v.length > 0 && v.filter(esIndustrial).length / v.length >= .5));
+  const planta = v.filter((x) => !ROL_COMERCIAL.test(x.titulo)); // mercaderistas y vendedores no deciden
+  const industrial = !turistica && (EMPRESA_INDUSTRIAL.test(d.nombre) || (planta.length > 0 && planta.filter(esIndustrial).length / planta.length >= .5));
 
   const compartir = async () => {
     const url = `${SITIO}/empresa/${d.slug}`;
