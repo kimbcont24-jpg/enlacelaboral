@@ -131,15 +131,17 @@ export function LogoIndustria({ claro = false, className = "" }: { claro?: boole
   );
 }
 
-/** Sello circular «Enlace Industria · Empresa aliada». */
-export function SelloIndustria({ className, gira = false }: { className?: string; gira?: boolean }) {
+/** Sello circular. Dorado «Empresa aliada» solo para empresas registradas; blanco «Enlace Industria» para cualquier empresa del sector. */
+export function SelloIndustria({ className, gira = false, aliado = true }: { className?: string; gira?: boolean; aliado?: boolean }) {
+  const texto = aliado ? "ENLACE INDUSTRIA · EMPRESA ALIADA · " : "ENLACE INDUSTRIA · EMPLEOS INDUSTRIALES · ";
+  const fs = Math.min(17, 560 / texto.length);
   return (
     <svg aria-hidden="true" viewBox="0 0 200 200" className={className}>
       <defs><path id="ind-sello-curva" d="M100 100 m-74 0 a74 74 0 1 1 148 0 a74 74 0 1 1 -148 0" /></defs>
-      <circle cx="100" cy="100" r="98" fill="#ffd84d" />
-      <circle cx="100" cy="100" r="90" fill="none" stroke="#0a2f5c" strokeWidth="2" strokeDasharray="3 6" />
+      <circle cx="100" cy="100" r="98" fill={aliado ? "#ffd84d" : "#ffffff"} />
+      <circle cx="100" cy="100" r="90" fill="none" stroke={aliado ? "#0a2f5c" : "#1d6ff2"} strokeWidth="2" strokeDasharray={aliado ? "3 6" : "1 0"} />
       <g className={gira ? "fx-orbit" : undefined}>
-        <text fill="#0a2f5c" fontSize="17" fontWeight="800" letterSpacing="2.6"><textPath href="#ind-sello-curva">ENLACE INDUSTRIA · EMPRESA ALIADA · </textPath></text>
+        <text fill="#0a2f5c" fontSize={fs} fontWeight="800" letterSpacing={fs * .15}><textPath href="#ind-sello-curva">{texto}</textPath></text>
       </g>
       <SimboloIndustria x={40} y={40} size={120} />
     </svg>

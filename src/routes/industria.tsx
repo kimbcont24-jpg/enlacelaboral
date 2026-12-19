@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { ArrowRight, BadgeCheck, Check, ClipboardCheck, Cog, DraftingCompass, Factory, Forklift, HardHat, Inbox, Mail, Send, UserPlus, Briefcase, Building2, Calculator, MapPin, Mic, Users, Wrench, X, type LucideIcon } from "lucide-react";
 
 import { EscenaIndustria, LogoIndustria, PostalIndustria, SelloIndustria, SimboloIndustria } from "@/components/site/EscenaIndustria";
+import { DirectorioSector } from "@/components/site/DirectorioSector";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { iniciarFx } from "@/lib/fx-pagina";
@@ -66,17 +67,23 @@ function Industria() {
   const lista = useMemo(() => filas.filter((v) => (!s.polo || v.polo === s.polo) && (!s.area || v.areaT === s.area) && (!s.empresa || v.empresa === s.empresa)), [filas, s.polo, s.area, s.empresa]);
   const porPolo = useMemo(() => { const m = new Map<string, number>(); filas.forEach((v) => m.set(v.polo, (m.get(v.polo) ?? 0) + 1)); return m; }, [filas]);
   const porArea = useMemo(() => { const m = new Map<string, number>(); filas.filter((v) => !s.polo || v.polo === s.polo).forEach((v) => m.set(v.areaT, (m.get(v.areaT) ?? 0) + 1)); return m; }, [filas, s.polo]);
-  const hoteles = useMemo(() => {
-    const m = new Map<string, { nombre: string; n: number; polo: string; areas: Map<string, number>; puestos: string[] }>();
+  // Todas las empresas del sector (sin confidenciales). «aliado»: registró su cuenta y publica directo en Enlace.
+  const directorio = useMemo(() => {
+    const m = new Map<string, { nombre: string; n: number; polo: string; aliado: boolean; areas: Map<string, number>; puestos: string[] }>();
     filas.forEach((v) => {
       if (!v.empresa || v.confidencial || /no indicada/i.test(v.empresa)) return;
-      const h = m.get(v.empresa) ?? { nombre: v.empresa, n: 0, polo: v.polo, areas: new Map<string, number>(), puestos: [] };
-      h.n++; if (h.puestos.length < 3 && !h.puestos.includes(v.titulo)) h.puestos.push(v.titulo); h.areas.set(v.areaT, (h.areas.get(v.areaT) ?? 0) + 1); m.set(v.empresa, h);
+      const h = m.get(v.empresa) ?? { nombre: v.empresa, n: 0, polo: v.polo, aliado: false, areas: new Map<string, number>(), puestos: [] };
+      h.n++; if (v.fuente === "Publicada por la empresa") h.aliado = true;
+      if (h.puestos.length < 3 && !h.puestos.includes(v.titulo)) h.puestos.push(v.titulo); h.areas.set(v.areaT, (h.areas.get(v.areaT) ?? 0) + 1); m.set(v.empresa, h);
     });
-    // Empresas con nombre (sin confidenciales), de más a menos vacantes. Cada uno con las áreas en que más contrata.
-    return [...m.values()].sort((a, b) => b.n - a.n).slice(0, 13)
-      .map((h) => ({ ...h, top: [...h.areas.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([a]) => a) }));
+    return [...m.values()].map((h) => ({ ...h, top: [...h.areas.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([a]) => a) }));
   }, [filas]);
+  // Vitrina: la que más contrata en grande; luego las aliadas (registradas) y después las demás, de más a menos vacantes.
+  const hoteles = useMemo(() => {
+    const base = directorio.filter((e) => true).sort((a, b) => b.n - a.n);
+    const [primera, ...resto] = base;
+    return primera ? [primera, ...resto.sort((a, b) => Number(b.aliado) - Number(a.aliado) || b.n - a.n)].slice(0, 13) : [];
+  }, [directorio]);
   const totalHoteles = useMemo(() => new Set(filas.filter((v) => !v.confidencial && !/no indicada/i.test(v.empresa)).map((v) => v.empresa)).size, [filas]);
   const recientes = useMemo(() => [...filas].filter((v) => !v.confidencial && !/no indicada/i.test(v.empresa)).sort((a, b) => b.creado.localeCompare(a.creado)).slice(0, 3), [filas]);
   const polo = POLOS.find((p) => p.id === s.polo);
@@ -172,13 +179,14 @@ function Industria() {
                       <Link to="/empresa/$id" params={{ id: slug(h.nombre) }} className="fx-tilt group flex h-full w-full flex-col overflow-hidden rounded-3xl border border-border bg-surface text-left shadow-[0_18px_40px_-30px_rgba(10,47,92,.55)]">
                         <span className="relative block overflow-hidden">
                           <PostalIndustria parque={h.polo} className={`block w-full transition-transform duration-700 group-hover:scale-105 ${grande ? "h-40 md:h-64" : "h-24 md:h-28"}`} />
-                          <span className={`absolute left-2.5 top-2.5 drop-shadow-[0_6px_12px_rgba(6,20,42,.45)] transition-transform duration-500 group-hover:rotate-[20deg] ${grande ? "size-16 md:size-20" : "size-12"}`} title="Empresa aliada Enlace Industria"><SelloIndustria className="size-full" /></span>
+                          <span className={`absolute left-2.5 top-2.5 drop-shadow-[0_6px_12px_rgba(6,20,42,.45)] transition-transform duration-500 group-hover:rotate-[20deg] ${grande ? "size-16 md:size-20" : "size-12"}`} title={h.aliado ? "Empresa aliada · empresa registrada en Enlace" : "Enlace Industria"}><SelloIndustria aliado={h.aliado} className="size-full" /></span>
                           <span className="absolute right-3 top-3 rounded-full bg-[#0a2f5c] px-2.5 py-1 text-xs font-extrabold text-white shadow-md">{h.n} {h.n === 1 ? "vacante" : "vacantes"}</span>
                           {grande && <span className="absolute bottom-3 left-3 rounded-full bg-[#ffd84d] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#0a2f5c] shadow-md">La que más contrata</span>}
                         </span>
                         <span className={`flex flex-1 flex-col gap-2 ${grande ? "p-5 md:p-7" : "p-4 md:p-5"}`}>
                           <span className={`font-extrabold leading-snug ${grande ? "text-xl md:text-3xl md:leading-tight" : "line-clamp-2"}`}>{h.nombre}</span>
                           <span className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-3.5 shrink-0" aria-hidden="true" />{polo}</span>
+                          {h.aliado && <span className="w-fit rounded-full bg-[#ffd84d] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0a2f5c]">Empresa aliada</span>}
                           <span className="flex flex-wrap gap-1.5" aria-label="Áreas en las que contrata">
                             {h.top.slice(0, grande ? 4 : 3).map((a) => <IconoOficio key={a} area={a} className={grande ? "size-10" : "size-7 rounded-xl"} />)}
                             {grande && <span className="ml-1 self-center text-sm text-muted-foreground">{h.top.map((a) => AREAS_INDUSTRIA.find((x) => x.id === a)?.nombre).join(" · ")}</span>}
@@ -199,6 +207,7 @@ function Industria() {
                   );
                 })}
               </ul>
+              <DirectorioSector empresas={directorio} nombrePolo={(id) => POLOS.find((p) => p.id === id)?.nombre} Sello={SelloIndustria} aliadoTexto="Empresa aliada" sector="la industria" />
             </section>
           )}
 
@@ -277,7 +286,7 @@ function Industria() {
               <div className="fx-reveal fx-left min-w-0">
                 <p className="text-sm font-extrabold uppercase tracking-widest text-[#ffd84d]">Para quien recluta en la industria</p>
                 <h2 id="rec-t" className="mt-3 text-balance text-3xl font-extrabold tracking-tight md:text-5xl md:leading-[1.06]">¿Reclutas para una zona franca, una planta o una fábrica? Esto es contigo.</h2>
-                <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/85">Tú eres quien mantiene las líneas llenas y las máquinas andando. Publica <b className="text-white">cada vacante</b> en Enlace Industria: sale en esta vitrina con el sello de <b className="text-[#ffd84d]">Empresa aliada</b>, llega a candidatos de todo el país y no te cuesta nada. Mientras más vacantes publiques, más arriba sale tu empresa.</p>
+                <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/85">Tú eres quien mantiene las líneas llenas y las máquinas andando. Publica <b className="text-white">cada vacante</b> en Enlace Industria: llega a candidatos de todo el país y no te cuesta nada. Y si <b className="text-white">registras tu empresa</b>, ganas el sello dorado de <b className="text-[#ffd84d]">Empresa aliada</b>: sales antes en esta vitrina y en el directorio. Mientras más vacantes publiques, más arriba sale tu empresa.</p>
                 <dl className="mt-7 flex flex-wrap gap-3">
                   <div className="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15"><dt className="sr-only">Empresas industriales que publican</dt><dd className="text-3xl font-extrabold tabular-nums text-[#ffd84d]"><span data-count={totalHoteles}>{totalHoteles}</span></dd><dd className="text-sm text-white/75">plantas y empresas industriales ya publican</dd></div>
                   <div className="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15"><dt className="sr-only">Vacantes industriales abiertas</dt><dd className="text-3xl font-extrabold tabular-nums text-[#ffd84d]"><span data-count={filas.length}>{filas.length}</span></dd><dd className="text-sm text-white/75">vacantes industriales abiertas hoy</dd></div>
@@ -294,7 +303,7 @@ function Industria() {
                   <div aria-hidden="true" className="absolute inset-0 scale-110 rounded-full bg-[#ffd84d]/25 blur-2xl" />
                   <SelloIndustria gira className="relative size-56 drop-shadow-[0_24px_50px_rgba(0,0,0,.45)] md:size-64" />
                 </div>
-                <p className="max-w-xs text-sm text-white/80"><b className="text-white">El sello Empresa aliada</b> lo lleva cada planta y empresa industrial que publica sus vacantes en Enlace.</p>
+                <p className="max-w-xs text-sm text-white/80"><b className="text-white">El sello dorado de Empresa aliada</b> es solo para las plantas y empresas industriales que registran su cuenta en Enlace.</p>
               </div>
             </div>
 
@@ -304,7 +313,7 @@ function Industria() {
                 {[
                   { I: UserPlus, t: "Registra tu empresa", sub: "Gratis, en 2 minutos", c: "#1d6ff2", items: ["Crea la cuenta de tu planta o zona franca.", "Completa tu perfil: quiénes son, dónde están y por qué trabajar con ustedes."] },
                   { I: Send, t: "Publica tus vacantes", sub: "Todas las que tengas", c: "#0f7a43", items: ["Operarios, calidad, mantenimiento, almacén, ingeniería…", "Las que dicen salario y beneficios reciben más aplicaciones."] },
-                  { I: Inbox, t: "Recibe candidatos", sub: "Y vuelve por más", c: "#e0a800", items: ["Las aplicaciones te llegan a tu panel.", "Tu empresa sale en esta vitrina con su sello y tus vacantes en nuestras redes."] },
+                  { I: Inbox, t: "Recibe candidatos", sub: "Y vuelve por más", c: "#e0a800", items: ["Las aplicaciones te llegan a tu panel.", "Ganas el sello dorado de Empresa aliada y tus vacantes salen en nuestras redes."] },
                 ].map((p, i) => (
                   <li key={p.t} className="fx-step relative rounded-3xl bg-white p-6 pl-16 text-[#0a2f5c] md:pl-6 md:pt-16" style={{ "--i": i, "--c": p.c } as Css}>
                     <span aria-hidden="true" className="fx-dot absolute left-4 top-6 size-[22px] rounded-full ring-4 ring-white md:left-1/2 md:top-4 md:-translate-x-1/2" />

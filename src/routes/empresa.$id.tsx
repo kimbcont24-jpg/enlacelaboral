@@ -14,8 +14,8 @@ import { SelloEmpresa } from "@/components/empresa/Sello";
 import { PERFIL_PROPIO, selloDe, useAudiencia, useMarca } from "@/lib/motivar-empresas";
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { EscenaPlaya } from "@/components/site/EscenaPlaya";
-import { LogoTurismo, SelloTurismo } from "@/components/site/MarcaTurismo";
-import { EscenaIndustria, LogoIndustria, SelloIndustria } from "@/components/site/EscenaIndustria";
+import { LogoTurismo, SelloTurismo, SimboloTurismo } from "@/components/site/MarcaTurismo";
+import { EscenaIndustria, LogoIndustria, SelloIndustria, SimboloIndustria } from "@/components/site/EscenaIndustria";
 import { EMPRESA_INDUSTRIAL, ROL_COMERCIAL, esIndustrial } from "@/lib/industria";
 import { EMPRESA_TURISTICA, esTuristica } from "@/lib/turismo";
 import { Footer } from "@/components/site/Footer";
@@ -110,6 +110,9 @@ export const Route = createFileRoute("/empresa/$id")({
   component: PerfilEmpresa,
 });
 
+const CHIP_ALIADA = "inline-flex items-center gap-1.5 rounded-full bg-[#ffd84d] py-1 pl-1 pr-2.5 font-sans text-xs font-extrabold text-[#0a2f5c] shadow-sm hover:brightness-95";
+const CHIP_SECTOR = "inline-flex items-center gap-1.5 rounded-full bg-white py-1 pl-1 pr-2.5 font-sans text-xs font-extrabold text-[#0a2f5c] ring-1 ring-[#0a2f5c]/20 hover:ring-[#0a2f5c]/50";
+
 const SECCIONES: [string, string][] = [["sobre", "Resumen"], ["cultura", "Por qué aquí"], ["vacantes", "Vacantes"], ["transparencia", "Transparencia"], ["salarios", "Lo que paga"], ["clima", "Clima"], ["calificaciones", "Opiniones"], ["preparate", "Entrevista"]];
 
 function PerfilEmpresa() {
@@ -142,11 +145,16 @@ function PerfilEmpresa() {
   const ultima = haceDias(rx.ultima);
   const contratando = rx.ultima != null && Date.now() - new Date(rx.ultima).getTime() < 7 * 864e5;
   const provincias = rx.provincias.map((p) => p.nombre);
-  // Hoteles, resorts y empresas turísticas llevan la marca Enlace Turismo (playa, sello «Hotel aliado» y enlace a /turismo).
-  const turistica = EMPRESA_TURISTICA.test(d.nombre) || (v.length > 0 && v.filter(esTuristica).length / v.length >= .5);
-  // Zonas francas, plantas y manufactura llevan la marca Enlace Industria (si no son turísticas).
+  // Sectores (una empresa puede ser de varios: un hotel, una planta de consumo masivo…). Cada sector da su sello y su enlace.
+  const nTur = v.filter(esTuristica).length;
+  const turistica = EMPRESA_TURISTICA.test(d.nombre) || (v.length > 0 && nTur / v.length >= .5);
   const planta = v.filter((x) => !ROL_COMERCIAL.test(x.titulo)); // mercaderistas y vendedores no deciden
-  const industrial = !turistica && (EMPRESA_INDUSTRIAL.test(d.nombre) || (planta.length > 0 && planta.filter(esIndustrial).length / planta.length >= .5));
+  const nInd = planta.filter(esIndustrial).length;
+  const industrial = EMPRESA_INDUSTRIAL.test(d.nombre) || (planta.length > 0 && nInd / planta.length >= .5);
+  // La escena de la portada es la del sector principal: el que más vacantes tiene (si el nombre es de hotel, turismo).
+  const principal: "turismo" | "industria" | null = turistica && (!industrial || EMPRESA_TURISTICA.test(d.nombre) || nTur >= nInd) ? "turismo" : industrial ? "industria" : turistica ? "turismo" : null;
+  // Sello dorado «aliada» y marco que gira: solo empresas que registraron su cuenta (no el perfil de la propia plataforma).
+  const registrada = !!e && d.slug !== PERFIL_PROPIO;
 
   const compartir = async () => {
     const url = `${SITIO}/empresa/${d.slug}`;
@@ -164,13 +172,13 @@ function PerfilEmpresa() {
   return (
     <div className="min-h-screen bg-[#f3f6fb] text-foreground">
       <Header />
-      {turistica ? (
+      {principal === "turismo" ? (
         /* Portada Enlace Turismo: playa al atardecer */
         <div className="relative h-60 overflow-hidden bg-[#06142a] sm:h-80">
           <EscenaPlaya compacta className="absolute inset-0 size-full" />
           <Link to="/turismo" className="absolute left-4 top-4 rounded-2xl bg-[#06142a]/60 px-3 py-2 ring-1 ring-white/15 backdrop-blur-md transition hover:bg-[#06142a]/80 sm:left-6 sm:top-6" aria-label="Volver a Enlace Turismo"><LogoTurismo claro className="scale-90 sm:scale-100" /></Link>
         </div>
-      ) : industrial ? (
+      ) : principal === "industria" ? (
         /* Portada Enlace Industria: parque industrial al amanecer */
         <div className="relative h-60 overflow-hidden bg-[#06142a] sm:h-80">
           <EscenaIndustria compacta className="absolute inset-0 size-full" />
@@ -192,7 +200,8 @@ function PerfilEmpresa() {
         <section className="relative rounded-3xl border border-white/60 bg-surface/95 p-5 shadow-[0_30px_60px_-35px_rgb(10_47_92/0.55)] backdrop-blur sm:p-7">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
             <div className="relative -mt-16 w-fit sm:-mt-24">
-              <div className="rounded-[1.75rem] bg-white p-2 shadow-xl">{marca?.logo ? <img src={marca.logo} alt={`Logo de ${d.nombre}`} className="size-20 rounded-2xl object-contain sm:size-28" /> : turistica ? <SelloTurismo gira className="size-20 sm:size-28" /> : industrial ? <SelloIndustria gira className="size-20 sm:size-28" /> : <EmpresaAvatar nombre={d.nombre} className="size-20 text-4xl sm:size-28 sm:text-6xl" />}</div>
+              {registrada && principal && marca?.logo && <svg aria-hidden="true" viewBox="0 0 100 100" className="fx-orbit pointer-events-none absolute -inset-3 size-[calc(100%+1.5rem)]"><circle cx="50" cy="50" r="48" fill="none" stroke="#ffd84d" strokeWidth="2.5" strokeDasharray="2 5" /></svg>}
+              <div className="rounded-[1.75rem] bg-white p-2 shadow-xl">{marca?.logo ? <img src={marca.logo} alt={`Logo de ${d.nombre}`} className="size-20 rounded-2xl object-contain sm:size-28" /> : principal === "turismo" ? <SelloTurismo aliado={registrada} gira={registrada} className="size-20 sm:size-28" /> : principal === "industria" ? <SelloIndustria aliado={registrada} gira={registrada} className="size-20 sm:size-28" /> : <EmpresaAvatar nombre={d.nombre} className="size-20 text-4xl sm:size-28 sm:text-6xl" />}</div>
               {contratando && <span className="absolute -bottom-2 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0f7a43] px-2.5 py-1 text-[11px] font-extrabold text-white shadow-lg"><span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-white opacity-75" /><span className="relative inline-flex size-2 rounded-full bg-white" /></span> Contratando</span>}
             </div>
             <div className="min-w-0 flex-1">
@@ -200,8 +209,8 @@ function PerfilEmpresa() {
                 {d.nombre}
                 {e?.verificada && <span className="inline-flex items-center gap-1 rounded-full bg-[#0f7a43]/10 px-2.5 py-1 font-sans text-xs font-bold text-[#0f7a43]"><BadgeCheck className="size-4" /> Verificada</span>}
                 {sello && <a href="#transparencia"><SelloEmpresa s={sello} /></a>}
-                {turistica && <Link to="/turismo" className="inline-flex items-center gap-1.5 rounded-full bg-[#ffd84d] px-2.5 py-1 font-sans text-xs font-extrabold text-[#0a2f5c] shadow-sm hover:brightness-95">Hotel aliado · Enlace Turismo</Link>}
-                {industrial && <Link to="/industria" className="inline-flex items-center gap-1.5 rounded-full bg-[#ffd84d] px-2.5 py-1 font-sans text-xs font-extrabold text-[#0a2f5c] shadow-sm hover:brightness-95">Empresa aliada · Enlace Industria</Link>}
+                {turistica && <Link to="/turismo" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloTurismo className="size-5" />{registrada ? "Hotel aliado · Enlace Turismo" : "Enlace Turismo"}</Link>}
+                {industrial && <Link to="/industria" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloIndustria className="size-5" />{registrada ? "Empresa aliada · Enlace Industria" : "Enlace Industria"}</Link>}
               </h1>
               <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
                 {e?.sector && <span className="inline-flex items-center gap-1.5"><Briefcase className="size-4" /> {e.sector}</span>}

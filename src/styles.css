@@ -1465,3 +1465,7 @@ svg g.fx-orbit { transform-box: fill-box; transform-origin: center; }
 .ind-ventana { animation: ind-ventana 6s ease-in-out infinite; }
 .ind-via { animation: ind-via 3s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .ind-gira, .ind-cajas, .ind-montacargas, .ind-grua, .ind-vapor, .ind-ventana, .ind-via { animation: none !important; } .ind-vapor { opacity: .35; } }
+/* Directorio «Ver todas las empresas del sector» (/turismo, /industria) */
+@keyframes dir-abre { from { opacity: 0; transform: translateY(-10px); } }
+.dir-abre { animation: dir-abre .45s cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .dir-abre { animation: none; } }

@@ -36,15 +36,20 @@ export function LogoTurismo({ claro = false, className = "" }: { claro?: boolean
   );
 }
 
-/** Sello circular «Enlace Turismo · Hotel aliado» con texto en círculo. */
-export function SelloTurismo({ className, gira = false, texto = "ENLACE TURISMO · HOTEL ALIADO · " }: { className?: string; gira?: boolean; texto?: string }) {
+/**
+ * Sello circular. Dorado «Hotel aliado» (y girando en el perfil) solo para empresas registradas;
+ * blanco «Enlace Turismo» para cualquier empresa del sector.
+ */
+export function SelloTurismo({ className, gira = false, aliado = true }: { className?: string; gira?: boolean; aliado?: boolean }) {
+  const texto = aliado ? "ENLACE TURISMO · HOTEL ALIADO · " : "ENLACE TURISMO · EMPLEOS EN TURISMO · ";
+  const fs = Math.min(19, 560 / texto.length);
   return (
     <svg aria-hidden="true" viewBox="0 0 200 200" className={className}>
       <defs><path id="tur-sello-curva" d="M100 100 m-74 0 a74 74 0 1 1 148 0 a74 74 0 1 1 -148 0" /></defs>
-      <circle cx="100" cy="100" r="98" fill="#ffd84d" />
-      <circle cx="100" cy="100" r="90" fill="none" stroke="#0a2f5c" strokeWidth="2" strokeDasharray="3 6" />
+      <circle cx="100" cy="100" r="98" fill={aliado ? "#ffd84d" : "#ffffff"} />
+      <circle cx="100" cy="100" r="90" fill="none" stroke={aliado ? "#0a2f5c" : "#1d6ff2"} strokeWidth="2" strokeDasharray={aliado ? "3 6" : "1 0"} />
       <g className={gira ? "fx-orbit" : undefined}>
-        <text fill="#0a2f5c" fontSize="19" fontWeight="800" letterSpacing="3.2"><textPath href="#tur-sello-curva">{texto}</textPath></text>
+        <text fill="#0a2f5c" fontSize={fs} fontWeight="800" letterSpacing={fs * .16}><textPath href="#tur-sello-curva">{texto}</textPath></text>
       </g>
       <SimboloTurismo x={40} y={40} size={120} />
     </svg>
