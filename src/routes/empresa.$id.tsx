@@ -154,7 +154,8 @@ function PerfilEmpresa() {
   // La escena de la portada es la del sector principal: el que más vacantes tiene (si el nombre es de hotel, turismo).
   const principal: "turismo" | "industria" | null = turistica && (!industrial || EMPRESA_TURISTICA.test(d.nombre) || nTur >= nInd) ? "turismo" : industrial ? "industria" : turistica ? "turismo" : null;
   // Sello dorado «aliada» y marco que gira: solo empresas que registraron su cuenta (no el perfil de la propia plataforma).
-  const registrada = !!e && d.slug !== PERFIL_PROPIO;
+  // Mismo criterio que la vitrina: tiene cuenta enlazada al perfil o publica directo con su cuenta («Publicada por la empresa»).
+  const registrada = (!!e || v.some((x) => x.fuente === "Publicada por la empresa")) && d.slug !== PERFIL_PROPIO;
 
   const compartir = async () => {
     const url = `${SITIO}/empresa/${d.slug}`;
