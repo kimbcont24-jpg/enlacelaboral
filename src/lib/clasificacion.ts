@@ -122,7 +122,7 @@ export const NIVELES = NIVELES_INFO.map((n) => n.nivel);
 const AUX_OPERATIVO = String.raw`(?! (de )?(almacen|limpieza|cocina|mantenimiento|fregado|panaderia|servicios|produccion|bodega|carga|suministros?|recepcion de mercancia|carniceria|despacho|ruta|instalacion|refrigeracion|montaje|tecnic))`;
 
 /** Cada patrón se busca en el título; gana el que aparece primero (la palabra que nombra el puesto suele ir delante). */
-const PATRONES_NIVEL: [Nivel, RegExp][] = [
+export const PATRONES_NIVEL: [Nivel, RegExp][] = [
   ["Directivo", /\bdirector(a|es)?\b|vicepresident|\bvp\b|\bpresidente|\bceo\b|\bcfo\b|\bcoo\b|\bcto\b|country manager|gerente (general|pais|de pais)|\bgeneral manager/],
   ["Gerencial", /assistant (general )?manager|gerente|gerencia\b|sub ?gerente|sub ?director|\bmanager|head of|jef[ea] de (departamento|division|area|unidad|seccion)|encargad[oa](\/a|\(a\))? de (departamento|division|unidad|seccion)/],
   ["Supervisión", /supervisor|coordinador|\blider|\bleader|\blead\b|\bjef[ea]s?\b|encargad|sous chef|\bchef\b(?! de partida)|capitan|gobernant|mayordom|capataz|maestro de obra/],
@@ -132,7 +132,7 @@ const PATRONES_NIVEL: [Nivel, RegExp][] = [
   ["Operativo", new RegExp(String.raw`operari|operador|ayudante|auxiliar|chofer|conductor|driver|mensajer|delivery|repartid|motorista|montacarg|almacenista|despachador|empacador|estibador|cargador|seguridad(?! (y salud|industrial|ocupacional|en el trabajo))|vigilan|guardian|agente|conserje|limpieza|jardiner|camarist|houseman|steward|stuart|pasiller|gondoler|mercaderista|promotor|vendedor|cajer|mesero|mesera|camarer|\bhost|anfitri|botones|valet|salvavidas|socorrista|lavador|domestic|ninera|cuidador|utility|cobrador|representante|asesor|dependiente|personal de|personal para|recibidor|guardalmacen|ensamblador|armador|montador|costurer|cristaler|fregad|lavaplatos|obrer|\bpeon|jornalero|concierge|guest service|customer service|call center|teleoperador|patanista|gondolero|servicio al cliente|empleada`)],
 ];
 
-const PASANTIA = /pasante|pasantia|practicante|trainee|\bintern\b|internship|\bco-op\b|aprendiz/;
+export const PASANTIA = /pasante|pasantia|practicante|trainee|\bintern\b|internship|\bco-op\b|aprendiz/;
 
 /** Áreas donde un título que no dice el nivel casi siempre es un puesto operativo. */
 const AREAS_OPERATIVAS = new Set(["Ventas", "Servicio al Cliente", "Seguridad", "Limpieza y Servicios Generales", "Gastronomía y Restaurantes", "Logística", "Producción", "Hotelería y Turismo"]);

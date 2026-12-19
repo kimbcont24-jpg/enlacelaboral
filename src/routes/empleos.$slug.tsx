@@ -113,6 +113,11 @@ function Empleos() {
               <ul className="mt-3 flex flex-wrap gap-2">
                 {[...landingsNivel, { slug: "pasantia", nombre: "Pasantías y trainee" }].map((l) => <li key={l.slug}><Link to="/empleos/$slug" params={{ slug: l.slug }} className={`inline-block rounded-full border px-3 py-1 text-sm font-medium hover:border-primary hover:text-primary ${l.slug === landing.slug ? "border-primary bg-secondary text-primary" : "border-border"}`}>{l.nombre}</Link></li>)}
               </ul>
+              {/* Secciones especiales por nivel (19 dic 2026) */}
+              <div className="mt-3 flex flex-wrap gap-2 border-t border-border pt-3">
+                <Link to="/mandos-medios" className="inline-block rounded-full bg-[#1e0b4b] px-3 py-1 text-sm font-bold text-[#ffd84d] hover:opacity-90">Enlace Mandos Medios</Link>
+                <Link to="/directivos" className="inline-block rounded-full bg-[#0b1530] px-3 py-1 text-sm font-bold text-[#d4a64a] hover:opacity-90">Enlace Directivos</Link>
+              </div>
             </nav>
             <nav className="rounded-2xl border border-border bg-surface p-5" aria-label="Empleos por área">
               <p className="font-bold">Por área</p>
