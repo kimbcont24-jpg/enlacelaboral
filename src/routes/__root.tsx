@@ -21,9 +21,6 @@ import { fijarHoraDePagina, soltarHoraDePagina } from "@/lib/reloj";
 import { scriptRescate } from "@/lib/rescate";
 import { PantallaError } from "@/components/site/PantallaError";
 import appCss from "../styles.css?url";
-// La letra del texto, que usa toda página: se precarga para que el texto salga ya con su letra.
-// (La de titulares, Unbounded, se precarga solo donde abre la página: ver routes/index.tsx.)
-import figtreeUrl from "../fuentes/figtree-latin-wght-normal.woff2?url";
 
 /** Quién es el sitio, para que Google muestre «Enlace Laboral RD» como nombre y no lo confunda con otras marcas parecidas. */
 const MARCA_LD = JSON.stringify({
@@ -132,8 +129,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       // 19 dic 2026 · Las letras (Figtree y Unbounded) ya no se piden a Google: son los mismos archivos, servidos
       // desde el propio dominio (src/fuentes). Antes había que conectarse a dos servidores más y esperar una hoja
-      // de estilos de fuera antes de poder pintar la página.
-      { rel: "preload", href: figtreeUrl, as: "font", type: "font/woff2", crossOrigin: "anonymous" as const },
+      // de estilos de fuera antes de poder pintar la página. No se precargan a propósito: medido en celular con
+      // internet lento, precargarlas le quitaba ancho de banda a lo que pinta primero (hasta 1 s más tarde).
       { rel: "icon", href: "/icon-192.png", type: "image/png", sizes: "192x192" },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon.ico", sizes: "48x48" },

@@ -12,7 +12,7 @@ import { FilaVacante, VistaPrevia } from "@/components/site/VistaPrevia";
 import { SearchBar } from "@/components/site/SearchBar";
 import { FiltrosRapidos, filtrosVacios, type Filtros } from "@/components/site/Filtros";
 import { useVacantes } from "@/lib/vacantes";
-import { fechaFiltro, filtrosDeBusqueda, primerasDelListado, resultadosListado, TANDA_LISTADO, type Orden } from "@/lib/listado";
+import { fechaFiltro, filtrosDeBusqueda, resultadosListado, TANDA_LISTADO, type Orden } from "@/lib/listado";
 import { AlertaForm } from "@/components/site/AlertaForm";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
 import { InvitaBanco } from "@/components/site/InvitaBanco";
@@ -27,8 +27,10 @@ export const Route = createFileRoute("/vacantes/")({
   validateSearch: (s: Record<string, unknown>): Search => ({ q: str(s["q"]), provincia: str(s["provincia"]), area: str(s["area"]), modalidad: str(s["modalidad"]), tipo: str(s["tipo"]), experiencia: str(s["experiencia"]), salarioMin: str(s["salarioMin"]), incl: str(s["incl"]), fecha: ["hoy", "ayer", "semana"].includes(String(s["fecha"])) ? String(s["fecha"]) : undefined }),
   // El servidor manda con la página las primeras 30 vacantes de esa búsqueda (ver lib/listado): el listado se ve
   // desde el primer momento. En el navegador no se pide nada aquí: la lista completa llega como siempre.
+  // Solo lo arma el servidor, y se importa aquí adentro a propósito: lo que usa un `loader` viaja en el arranque de TODAS
+  // las páginas (y este trae los filtros y la búsqueda). En el navegador esta rama ni siquiera existe.
   loaderDeps: ({ search }) => search,
-  loader: async ({ deps }) => ({ primeras: await primerasDelListado(deps) }),
+  loader: async ({ deps }) => ({ primeras: import.meta.env.SSR ? await (await import("@/lib/listado")).primerasDelListado(deps) : null }),
   head: () => ({ meta: [{ title: "Vacantes en República Dominicana | Enlace Laboral" }, { name: "description", content: "Busca vacantes en toda República Dominicana. Filtra por área, ubicación, salario y modalidad." }, ...metaImagen(imagenPagina("vacantes"), "Vacantes de empleo en RD. Vacantes nuevas todos los días en todo el país.")], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/vacantes" }] }),
   component: Vacantes,
 });

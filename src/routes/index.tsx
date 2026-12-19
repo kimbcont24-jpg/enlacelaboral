@@ -27,9 +27,6 @@ import { PulsoHoy } from "@/components/site/PulsoHoy";
 import { NuevasHoy, NUEVAS_EN_PORTADA } from "@/components/site/NuevasHoy";
 import { Capitulo, Ola } from "@/components/site/Capitulo";
 import { useAfinidades } from "@/lib/afinidad";
-import { paquetePortada } from "@/lib/paquete-portada";
-// El titular de la portada va en Unbounded: se precarga para que salga con su letra desde el primer pintado.
-import unboundedUrl from "../fuentes/unbounded-latin-wght-normal.woff2?url";
 
 /**
  * Las 6 vacantes más recientes ya vienen en el HTML que entrega el servidor (así Google y quien abre con
@@ -56,8 +53,10 @@ export const Route = createFileRoute("/")({
   // 19 dic 2026 · El servidor manda con la página lo que se ve arriba (pulso, vacantes de hoy, tarjetas, total y las 12
   // recientes), calculado con su copia de la lista (ver lib/paquete-portada). Si esa copia no está a tiempo, la portada
   // sale como antes: con las 6 más recientes de la consulta corta, o con las tarjetas de carga.
+  // El paquete solo lo arma el servidor, y se importa aquí adentro a propósito: lo que usa un `loader` viaja en el arranque
+  // de TODAS las páginas, y este trae consigo las piezas de la portada. En el navegador esta rama ni siquiera existe.
   loader: async () => {
-    const paquete = await paquetePortada();
+    const paquete = import.meta.env.SSR ? await (await import("@/lib/paquete-portada")).paquetePortada() : null;
     return { paquete, iniciales: paquete ? paquete.recientes : await recientesServidor() };
   },
   head: () => ({
@@ -67,7 +66,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Enlace Laboral RD · Empleos en República Dominicana" },
       { property: "og:url", content: "https://enlacelaboralrd.com/" },
     ],
-    links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/" }, { rel: "preload", href: unboundedUrl, as: "font", type: "font/woff2", crossOrigin: "anonymous" as const }],
+    links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/" }],
   }),
   component: Home,
 });
