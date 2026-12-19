@@ -9,6 +9,7 @@ import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { provincias } from "@/lib/data";
 import { slug } from "@/lib/empleos";
+import { useAliadas } from "@/lib/aliadas";
 import { iniciarFx } from "@/lib/fx-pagina";
 import { imagenLanding, metaImagen } from "@/lib/og-meta";
 import { LO_QUE_YA_SABES, PRIMEROS_PUESTOS, TIPOS_PE, tipoPrimerEmpleo, type TipoPE } from "@/lib/primer-empleo";
@@ -75,6 +76,7 @@ function PrimerEmpleo() {
   // La hora con que se calculan los tiempos («hace 3 h», «Nueva»…): la de la página al conectarla; después, la real (ver lib/reloj).
   const ahora = useAhora();
   const { filas } = Route.useLoaderData();
+  const { esAliada } = useAliadas();
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/primer-empleo" });
   const raiz = useRef<HTMLDivElement>(null);
@@ -95,10 +97,10 @@ function PrimerEmpleo() {
     filas.forEach((v) => {
       if (!v.empresa || v.confidencial || /no indicada/i.test(v.empresa)) return;
       const e = m.get(v.empresa) ?? { nombre: v.empresa, n: 0, polo: v.provincia, aliado: false, tipos: new Set<TipoPE>() };
-      e.n++; e.tipos.add(v.tpe); if (v.fuente === "Publicada por la empresa") e.aliado = true; m.set(v.empresa, e);
+      e.n++; e.tipos.add(v.tpe); if (esAliada(v.empresa, v.fuente)) e.aliado = true; m.set(v.empresa, e);
     });
     return [...m.values()];
-  }, [filas]);
+  }, [filas, esAliada]);
   const vitrina = useMemo(() => [...directorio].sort((a, b) => Number(b.aliado) - Number(a.aliado) || b.n - a.n).slice(0, 8), [directorio]);
   const recientes = useMemo(() => [...filas].filter((v) => !v.confidencial).sort((a, b) => b.creado.localeCompare(a.creado)).slice(0, 3), [filas]);
   const nPas = filas.filter((v) => v.tpe === "pasantia").length;

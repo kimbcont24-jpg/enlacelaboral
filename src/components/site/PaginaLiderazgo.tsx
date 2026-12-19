@@ -9,6 +9,7 @@ import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { provincias } from "@/lib/data";
 import { slug } from "@/lib/empleos";
+import { useAliadas } from "@/lib/aliadas";
 import { iniciarFx } from "@/lib/fx-pagina";
 import { CLAVES_DIRECTIVO, COMPETENCIAS_MANDO, ESCALONES, PUESTOS_DIRECTIVO, PUESTOS_MANDO, SALTOS, type Escalon } from "@/lib/liderazgo";
 import { CORREO_EMPRESAS, hace, type Vacante } from "@/lib/vacantes";
@@ -81,15 +82,16 @@ export function PaginaLiderazgo({ seccion, filas, s, filtrar }: { seccion: Secci
   const porEsc = useMemo(() => { const m = new Map<Escalon, number>(); filas.forEach((v) => v.esc && m.set(v.esc, (m.get(v.esc) ?? 0) + 1)); return m; }, [filas]);
   const porArea = useMemo(() => { const m = new Map<string, number>(); base.forEach((v) => v.area && m.set(v.area, (m.get(v.area) ?? 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1]); }, [base]);
   const provs = useMemo(() => { const m = new Map<string, number>(); base.forEach((v) => m.set(v.provincia, (m.get(v.provincia) ?? 0) + 1)); return provincias.filter((p) => m.get(p)).map((p) => ({ p, n: m.get(p)! })); }, [base]);
+  const { esAliada } = useAliadas();
   const directorio = useMemo(() => {
     const m = new Map<string, { nombre: string; n: number; polo: string; aliado: boolean; puestos: string[] }>();
     filas.forEach((v) => {
       if (!v.empresa || v.confidencial || /no indicada|confidencial/i.test(v.empresa)) return;
       const e = m.get(v.empresa) ?? { nombre: v.empresa, n: 0, polo: v.provincia, aliado: false, puestos: [] };
-      e.n++; if (e.puestos.length < 3 && !e.puestos.includes(v.titulo)) e.puestos.push(v.titulo); if (v.fuente === "Publicada por la empresa") e.aliado = true; m.set(v.empresa, e);
+      e.n++; if (e.puestos.length < 3 && !e.puestos.includes(v.titulo)) e.puestos.push(v.titulo); if (esAliada(v.empresa, v.fuente)) e.aliado = true; m.set(v.empresa, e);
     });
     return [...m.values()];
-  }, [filas]);
+  }, [filas, esAliada]);
   const vitrina = useMemo(() => [...directorio].sort((a, b) => Number(b.aliado) - Number(a.aliado) || b.n - a.n).slice(0, 8), [directorio]);
   const recientes = useMemo(() => [...filas].sort((a, b) => b.creado.localeCompare(a.creado)).slice(0, 3), [filas]);
   const nConf = filas.filter((v) => v.confidencial).length;

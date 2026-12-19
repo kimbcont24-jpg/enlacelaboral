@@ -7,6 +7,7 @@ import { AlertaSector } from "@/components/site/AlertaSector";
 import { DirectorioSector } from "@/components/site/DirectorioSector";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
+import { useAliadas } from "@/lib/aliadas";
 import { iniciarFx } from "@/lib/fx-pagina";
 import { imagenLanding, metaImagen } from "@/lib/og-meta";
 import { AREAS_INDUSTRIA, OFICIOS_INDUSTRIA as OFICIOS, PARQUES as POLOS, areaIndustriaDe, esIndustrial, parqueDe } from "@/lib/industria";
@@ -59,6 +60,7 @@ function Industria() {
   // La hora con que se calculan los tiempos («hace 3 h», «Nueva»…): la de la página al conectarla; después, la real (ver lib/reloj).
   const ahora = useAhora();
   const { filas } = Route.useLoaderData();
+  const { esAliada } = useAliadas();
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/industria" });
   const raiz = useRef<HTMLDivElement>(null);
@@ -77,11 +79,11 @@ function Industria() {
     filas.forEach((v) => {
       if (!v.empresa || v.confidencial || /no indicada/i.test(v.empresa)) return;
       const h = m.get(v.empresa) ?? { nombre: v.empresa, n: 0, polo: v.polo, aliado: false, areas: new Map<string, number>(), puestos: [] };
-      h.n++; if (v.fuente === "Publicada por la empresa") h.aliado = true;
+      h.n++; if (esAliada(v.empresa, v.fuente)) h.aliado = true;
       if (h.puestos.length < 3 && !h.puestos.includes(v.titulo)) h.puestos.push(v.titulo); h.areas.set(v.areaT, (h.areas.get(v.areaT) ?? 0) + 1); m.set(v.empresa, h);
     });
     return [...m.values()].map((h) => ({ ...h, top: [...h.areas.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([a]) => a) }));
-  }, [filas]);
+  }, [filas, esAliada]);
   // Vitrina: la que más contrata en grande; luego las aliadas (registradas) y después las demás, de más a menos vacantes.
   const hoteles = useMemo(() => {
     const base = directorio.filter((e) => true).sort((a, b) => b.n - a.n);
