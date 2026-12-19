@@ -1,0 +1,303 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowRight, BadgeCheck, Building2, Calculator, Hotel, MapPin, Mic, Palmtree, Sparkles, Users, X } from "lucide-react";
+
+import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
+import { Footer } from "@/components/site/Footer";
+import { Header } from "@/components/site/Header";
+import { iniciarFx } from "@/lib/fx-pagina";
+import { imagenLanding, metaImagen } from "@/lib/og-meta";
+import { AREAS_TURISMO, EMPRESA_TURISTICA, OFICIOS, POLOS, areaTurismoDe, esTuristica, poloDe } from "@/lib/turismo";
+import { fetchPublicadas, hace, SITIO, type Vacante } from "@/lib/vacantes";
+
+type Busqueda = { polo?: string; area?: string; empresa?: string };
+const str = (v: unknown, max = 80) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
+type Css = CSSProperties & Record<`--${string}`, string | number>;
+type Fila = Vacante & { polo: string; areaT: string };
+
+const POR_PAGINA = 24;
+const TITULO = "Empleos en turismo en República Dominicana: hoteles, resorts y Punta Cana | Enlace Turismo";
+const DESC = "Vacantes de hoteles, resorts, excursiones y aerolíneas en Punta Cana, Bávaro, Cap Cana, Miches, La Romana, Samaná, Puerto Plata y Santo Domingo. Gratis para candidatos y para empresas.";
+
+export const Route = createFileRoute("/turismo")({
+  validateSearch: (s: Record<string, unknown>): Busqueda => ({ polo: str(s["polo"], 30), area: str(s["area"], 30), empresa: str(s["empresa"], 100) }),
+  loader: async () => {
+    const todas = await fetchPublicadas().catch(() => [] as Vacante[]);
+    const filas: Fila[] = todas.filter(esTuristica).map((v) => ({ ...v, polo: poloDe(v), areaT: areaTurismoDe(v) }));
+    return { filas };
+  },
+  head: () => ({
+    meta: [
+      { title: TITULO }, { name: "description", content: DESC },
+      { property: "og:title", content: "Enlace Turismo · Empleos en hoteles y resorts de RD" }, { property: "og:description", content: DESC },
+      ...metaImagen(imagenLanding("hoteleria-y-turismo"), "Empleos en hotelería y turismo en República Dominicana"),
+    ],
+    links: [{ rel: "canonical", href: `${SITIO}/turismo` }],
+  }),
+  component: Turismo,
+});
+
+const PALABRAS = "Tu próximo trabajo tiene vista al mar".split(" ");
+const RUEDA = ["recepcionistas.", "chefs.", "bartenders.", "camaristas.", "guías.", "recepcionistas."];
+
+function Turismo() {
+  const { filas } = Route.useLoaderData();
+  const s = Route.useSearch();
+  const navigate = useNavigate({ from: "/turismo" });
+  const raiz = useRef<HTMLDivElement>(null);
+  const [visibles, setVisibles] = useState(POR_PAGINA);
+  useEffect(() => (raiz.current ? iniciarFx(raiz.current) : undefined), []);
+  useEffect(() => setVisibles(POR_PAGINA), [s.polo, s.area, s.empresa]);
+
+  const filtrar = (cambio: Busqueda) => void navigate({ search: (p) => ({ ...p, ...cambio }), replace: true, resetScroll: false });
+  const irAVacantes = () => document.getElementById("vacantes")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+
+  const lista = useMemo(() => filas.filter((v) => (!s.polo || v.polo === s.polo) && (!s.area || v.areaT === s.area) && (!s.empresa || v.empresa === s.empresa)), [filas, s.polo, s.area, s.empresa]);
+  const porPolo = useMemo(() => { const m = new Map<string, number>(); filas.forEach((v) => m.set(v.polo, (m.get(v.polo) ?? 0) + 1)); return m; }, [filas]);
+  const porArea = useMemo(() => { const m = new Map<string, number>(); filas.filter((v) => !s.polo || v.polo === s.polo).forEach((v) => m.set(v.areaT, (m.get(v.areaT) ?? 0) + 1)); return m; }, [filas, s.polo]);
+  const hoteles = useMemo(() => {
+    const m = new Map<string, { nombre: string; n: number; polo: string }>();
+    filas.forEach((v) => { if (!v.empresa || v.empresa === "Empresa no indicada" || v.confidencial) return; const h = m.get(v.empresa) ?? { nombre: v.empresa, n: 0, polo: v.polo }; h.n++; m.set(v.empresa, h); });
+    // Primero los hoteles, resorts y marcas turísticas; luego el resto (restaurantes, etc.).
+    const peso = (n: string) => (EMPRESA_TURISTICA.test(n) ? 1 : 0);
+    return [...m.values()].sort((a, b) => peso(b.nombre) - peso(a.nombre) || b.n - a.n).slice(0, 16);
+  }, [filas]);
+  const recientes = useMemo(() => [...filas].filter((v) => !v.confidencial && EMPRESA_TURISTICA.test(v.empresa)).sort((a, b) => b.creado.localeCompare(a.creado)).slice(0, 3), [filas]);
+  const polo = POLOS.find((p) => p.id === s.polo);
+  const hayFiltro = !!(s.polo || s.area || s.empresa);
+
+  return (
+    <div ref={raiz} className="min-h-screen bg-[#06142a] text-foreground">
+      <Header />
+
+      {/* ---------- Portada: cascada, palabra que rueda, números que cuentan, avisos que flotan, profundidad ---------- */}
+      <section data-fx-stack-first data-fx-depth className="relative overflow-hidden bg-[#0a2f5c] text-white">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="fx-blob absolute -right-32 -top-40 size-[34rem] rounded-full bg-[#1d6ff2]/35 blur-[110px]" />
+          <div className="fx-blob absolute -bottom-40 left-[18%] size-[26rem] rounded-full bg-[#ffd84d]/15 blur-[110px] [animation-delay:-6s]" />
+          <svg viewBox="0 0 400 400" className="fx-depth-back absolute -right-24 top-6 hidden size-[30rem] opacity-60 lg:block">
+            <circle cx="200" cy="200" r="70" fill="none" stroke="#ffd84d" strokeWidth="2" />
+            <g className="fx-orbit"><circle cx="200" cy="200" r="120" fill="none" stroke="#ffd84d" strokeOpacity=".7" strokeWidth="1.5" strokeDasharray="4 12" /></g>
+            <g className="fx-orbit [animation-direction:reverse]"><circle cx="200" cy="200" r="175" fill="none" stroke="#8fc1ff" strokeOpacity=".5" strokeWidth="1" strokeDasharray="2 18" /></g>
+          </svg>
+          <div className="absolute inset-x-0 bottom-0 h-28 overflow-hidden opacity-60">
+            <svg viewBox="0 0 2880 120" preserveAspectRatio="none" className="tur-olas block h-28 w-[200%]">
+              <path d="M0 50 q180 -36 360 0 t360 0 t360 0 t360 0 t360 0 t360 0 t360 0 t360 0" fill="none" stroke="#8fc1ff" strokeWidth="2" />
+              <path d="M0 78 q180 -36 360 0 t360 0 t360 0 t360 0 t360 0 t360 0 t360 0 t360 0" fill="none" stroke="#8fc1ff" strokeOpacity=".6" strokeWidth="1.5" />
+              <path d="M0 106 q180 -36 360 0 t360 0 t360 0 t360 0 t360 0 t360 0 t360 0 t360 0" fill="none" stroke="#8fc1ff" strokeOpacity=".35" strokeWidth="1" />
+            </svg>
+          </div>
+        </div>
+
+        <div className="relative mx-auto max-w-6xl px-5 pb-28 pt-10 sm:px-6 md:pt-14">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)] lg:items-center">
+            <div className="min-w-0">
+              <div className="fx-up flex flex-wrap gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffd84d] px-3 py-1 text-xs font-extrabold uppercase tracking-widest text-[#0a2f5c]"><Palmtree className="size-3.5" aria-hidden="true" /> Enlace Turismo</span>
+                <span className="rounded-full bg-[#0f7a43] px-3 py-1 text-xs font-extrabold uppercase tracking-widest text-white">100 % gratis</span>
+              </div>
+              <h1 aria-label="Somos el número 1 del Caribe en turismo. Aquí trabajan los mejores del turismo." className="fx-up mt-5 text-balance text-[2.5rem] font-extrabold leading-[1.05] tracking-tight [animation-delay:.1s] sm:text-6xl lg:text-[4rem]">
+                <span aria-hidden="true">Somos el #1 del Caribe en turismo. Aquí trabajan los mejores</span>
+                <span aria-hidden="true" className="block h-[1.12em] overflow-hidden text-[#ffd84d]">
+                  <span className="tur-rueda flex flex-col">{RUEDA.map((w, i) => <span key={i} className="h-[1.12em]">{w}</span>)}</span>
+                </span>
+              </h1>
+              <p className="fx-up mt-6 max-w-xl text-lg leading-relaxed text-white/80 [animation-delay:.22s]">La casa del talento turístico dominicano. Los hoteles y resorts del país publican aquí sus vacantes y la gente que hace al país el número uno las encuentra primero. Gratis para empresas y candidatos.</p>
+              <div className="fx-up mt-7 flex flex-wrap gap-3 [animation-delay:.34s]">
+                <a href="#vacantes" className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-[#ffd84d] px-6 font-extrabold text-[#0a2f5c] shadow-[0_12px_24px_-12px_rgba(255,216,77,.9)]">Ver vacantes turísticas <ArrowRight className="size-4" aria-hidden="true" /></a>
+                <Link to="/empresas" className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-white/10 px-5 font-bold text-white ring-1 ring-white/25 hover:bg-white/20"><Hotel className="size-4" aria-hidden="true" /> Publicar gratis mi vacante</Link>
+              </div>
+            </div>
+
+            {recientes.length > 0 && (
+              <div className="fx-depth-front hidden flex-col gap-3.5 lg:flex" aria-label="Vacantes turísticas recientes">
+                {recientes.map((v, i) => (
+                  <Link key={v.id} to="/vacantes/$id" params={{ id: v.id }} className="fx-pop flex max-w-sm items-center gap-3.5 rounded-2xl bg-white p-4 text-[#0a2f5c] shadow-[0_24px_50px_-24px_rgba(0,0,0,.6)] transition hover:-translate-y-1" style={{ marginLeft: [0, 44, 16][i], animationDelay: `${.5 + i * .18}s, ${1.3 + i * .6}s` }}>
+                    <EmpresaAvatar nombre={v.empresa} className="size-11 text-lg" />
+                    <span className="min-w-0">
+                      <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0f7a43]">Nueva vacante · {hace(v.creado)}</span>
+                      <span className="block truncate font-extrabold">{v.titulo}</span>
+                      <span className="block truncate text-sm text-[#3b4a63]">{v.empresa}</span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <dl className="mt-12 grid grid-cols-2 gap-3 md:grid-cols-4">
+            {[
+              { n: null, v: "#1 · #2", t: "primer destino del Caribe y segundo de América Latina, solo detrás de México", f: "ONU Turismo, datos 2025" },
+              { n: 11093248, v: "11,093,248", t: "visitantes de enero a noviembre de 2026, récord histórico", f: "Mitur" },
+              { n: 94, v: "94", s: " %", t: "de los turistas volvería: lo que recuerdan es el trato de nuestra gente", f: "Mitur, encuesta de satisfacción" },
+              { n: filas.length, v: String(filas.length), t: "vacantes turísticas abiertas hoy en Enlace", f: "Enlace Laboral, al momento" },
+            ].map((x, i) => (
+              <div key={x.t} className="fx-pop rounded-2xl bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur-sm md:p-5" style={{ animationDelay: `${.55 + i * .12}s, ${1.4 + i * .5}s` }}>
+                <dt className="sr-only">{x.t}</dt>
+                <dd className="text-2xl font-extrabold tabular-nums text-[#ffd84d] md:text-3xl">{x.n === null ? x.v : <span data-count={x.n} data-fmt="miles">{x.v}</span>}{x.s}</dd>
+                <dd className="mt-1 text-xs font-semibold leading-snug text-white/75 md:text-sm">{x.t}</dd>
+                <dd className="mt-2 text-[11px] text-white/55">Fuente: {x.f}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* ---------- Todo lo demás se monta sobre la portada ---------- */}
+      <div data-fx-stack className="relative z-10 rounded-t-[40px] bg-background">
+        <div className="fx-marquee rounded-t-[40px] bg-[#ffd84d] py-4 text-[#0a2f5c]" aria-label="Oficios del turismo">
+          <ul>
+            {[...OFICIOS, ...OFICIOS].map((o, i) => (
+              <li key={i} aria-hidden={i >= OFICIOS.length || undefined} className="flex shrink-0 items-center gap-3 px-4 text-base font-extrabold md:text-lg">
+                <Sparkles className="size-4 shrink-0 opacity-60" aria-hidden="true" /> {o}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <main className="mx-auto max-w-6xl space-y-24 px-5 py-16 sm:px-6 md:space-y-28 md:py-20">
+          {/* ---------- Hoteles: volteo al entrar + inclinación con brillo ---------- */}
+          {hoteles.length > 0 && (
+            <section aria-labelledby="hot-t">
+              <p className="fx-reveal text-sm font-extrabold uppercase tracking-widest text-[#0f7a43]">Ya contratan con Enlace</p>
+              <h2 id="hot-t" className="fx-reveal mt-2 max-w-3xl text-balance text-3xl font-extrabold tracking-tight md:text-5xl md:leading-[1.08]">Los hoteles que reciben al mundo buscan su equipo aquí</h2>
+              <p className="fx-reveal mt-3 max-w-2xl text-lg text-muted-foreground">Toca uno para ver sus vacantes.</p>
+              <ul data-fx-seen className="fx-cards mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+                {hoteles.map((h, i) => (
+                  <li key={h.nombre} className="fx-flip" style={{ animationDelay: `${(i % 8) * 80}ms` }}>
+                    <button type="button" onClick={() => { filtrar({ empresa: h.nombre, polo: undefined, area: undefined }); irAVacantes(); }} className="fx-tilt flex h-full w-full flex-col items-start gap-3 rounded-3xl border border-border bg-surface p-4 text-left md:p-5">
+                      <EmpresaAvatar nombre={h.nombre} className="size-12 text-xl" />
+                      <span className="line-clamp-2 font-extrabold leading-snug">{h.nombre}</span>
+                      <span className="mt-auto flex w-full items-center justify-between gap-2 text-sm">
+                        <span className="flex items-center gap-1 text-muted-foreground"><MapPin className="size-3.5" aria-hidden="true" />{POLOS.find((p) => p.id === h.polo)?.nombre}</span>
+                        <span className="rounded-full bg-[#0a2f5c] px-2.5 py-0.5 text-xs font-extrabold text-white">{h.n}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* ---------- Vacantes: título que se enciende + filtros ---------- */}
+          <section id="vacantes" aria-labelledby="vac-t" className="scroll-mt-24">
+            <p className="fx-reveal text-sm font-extrabold uppercase tracking-widest text-[#0f7a43]">Vacantes turísticas</p>
+            <h2 id="vac-t" data-scrub="steps" aria-label={PALABRAS.join(" ")} className="fx-words mt-2 max-w-4xl text-balance text-4xl font-extrabold tracking-tight md:text-6xl md:leading-[1.04]" style={{ "--n": PALABRAS.length } as Css}>
+              {PALABRAS.map((w, i) => <span key={i} aria-hidden="true" style={{ "--i": i } as Css} className={i >= 5 ? "text-[#1557c4]" : undefined}>{w}{" "}</span>)}
+            </h2>
+
+            <div className="mt-8 space-y-4">
+              <div>
+                <p className="mb-2 text-sm font-bold">Polo turístico</p>
+                <div role="group" aria-label="Polo turístico" className="flex flex-wrap gap-2">
+                  <Chip activo={!s.polo} onClick={() => filtrar({ polo: undefined, area: undefined, empresa: undefined })}>Todos <b className="opacity-60">{filas.length}</b></Chip>
+                  {POLOS.filter((p) => porPolo.get(p.id)).map((p) => (
+                    <Chip key={p.id} activo={s.polo === p.id} onClick={() => filtrar({ polo: s.polo === p.id ? undefined : p.id, area: undefined, empresa: undefined })}>{p.nombre} <b className="opacity-60">{porPolo.get(p.id)}</b></Chip>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="mb-2 text-sm font-bold">Área</p>
+                <div role="group" aria-label="Área" className="flex flex-wrap gap-2">
+                  <Chip activo={!s.area} onClick={() => filtrar({ area: undefined, empresa: undefined })}>Todas</Chip>
+                  {AREAS_TURISMO.filter((a) => porArea.get(a.id)).map((a) => (
+                    <Chip key={a.id} activo={s.area === a.id} onClick={() => filtrar({ area: s.area === a.id ? undefined : a.id, empresa: undefined })}>{a.nombre} <b className="opacity-60">{porArea.get(a.id)}</b></Chip>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {polo && <p className="mt-6 rounded-2xl bg-[#eef5ff] p-4 text-[15px] text-[#0a2f5c]"><b>{polo.nombre}</b> · {polo.resumen}</p>}
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted-foreground" aria-live="polite">{lista.length === 1 ? "1 vacante" : `${lista.length} vacantes`}{s.empresa ? ` de ${s.empresa}` : ""}</p>
+              {hayFiltro && <button type="button" onClick={() => filtrar({ polo: undefined, area: undefined, empresa: undefined })} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[#1557c4]"><X className="size-4" aria-hidden="true" /> Quitar filtros</button>}
+            </div>
+
+            {lista.length > 0 ? (
+              <ul className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                {lista.slice(0, visibles).map((v, i) => (
+                  <li key={v.id} className="fx-reveal" style={{ "--fx-d": `${(i % 3) * 90}ms` } as Css}>
+                    <Link to="/vacantes/$id" params={{ id: v.id }} className="group flex h-full gap-4 rounded-3xl border border-border bg-surface p-5 transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-30px_rgba(10,47,92,.55)]">
+                      <EmpresaAvatar nombre={v.confidencial ? "" : v.empresa} className="size-12 text-xl" />
+                      <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                        <span className="font-extrabold leading-snug group-hover:text-[#1557c4]">{v.titulo}</span>
+                        <span className="truncate text-sm text-muted-foreground">{v.empresa}</span>
+                        <span className="mt-1 flex flex-wrap gap-1.5 text-xs">
+                          <span className="rounded-full bg-[#eef5ff] px-2.5 py-1 font-semibold text-[#0a2f5c]">{POLOS.find((p) => p.id === v.polo)?.nombre}</span>
+                          {v.salario && <span className="rounded-full bg-[#e6f4ec] px-2.5 py-1 font-semibold text-[#0b5e33]">{v.salario}</span>}
+                          <span className="rounded-full bg-muted px-2.5 py-1 font-semibold text-muted-foreground">{hace(v.creado)}</span>
+                        </span>
+                        <span className="mt-auto pt-2 text-sm font-extrabold text-[#1557c4]">Ver y aplicar gratis <ArrowRight className="inline size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="mt-4 rounded-3xl bg-[#0a2f5c] p-7 text-white">
+                <p className="text-xl font-extrabold">Aún no hay vacantes con estos filtros</p>
+                <p className="mt-2 max-w-xl text-white/80">¿Tienes un hotel o negocio turístico aquí? Publica gratis y sé el primero que el talento de la zona va a ver.</p>
+                <Link to="/empresas" className="fx-btn mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-[#ffd84d] px-5 font-extrabold text-[#0a2f5c]">Publicar gratis <ArrowRight className="size-4" aria-hidden="true" /></Link>
+              </div>
+            )}
+            {lista.length > visibles && (
+              <div className="mt-6 text-center"><button type="button" onClick={() => setVisibles((n) => n + POR_PAGINA)} className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-[#0a2f5c] px-6 font-extrabold text-white">Ver más vacantes ({lista.length - visibles})</button></div>
+            )}
+          </section>
+
+          {/* ---------- Talento: cortina que se levanta + íconos que entran girando ---------- */}
+          <section aria-labelledby="tal-t">
+            <p className="fx-reveal text-sm font-extrabold uppercase tracking-widest text-[#0f7a43]">El mejor talento turístico</p>
+            <h2 id="tal-t" className="fx-reveal mt-2 max-w-3xl text-balance text-3xl font-extrabold tracking-tight md:text-5xl md:leading-[1.08]">El turista vuelve por la playa. Y por la gente.</h2>
+            <p className="fx-reveal mt-3 max-w-2xl text-lg text-muted-foreground">La calidez dominicana es nuestra mejor marca. En Enlace la hacemos visible para que cada hotel encuentre a quien sabe recibir.</p>
+            <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {[
+                { I: Users, t: "Banco de Talento", d: "Camaristas, chefs, recepcionistas y guías se inscriben para que los hoteles los encuentren aunque hoy no haya una vacante abierta.", to: "/banco-de-talento" as const, b: "Inscribirme gratis" },
+                { I: BadgeCheck, t: "Insignias de competencias", d: "Servicio al cliente, trabajo en equipo, idiomas: el candidato demuestra lo que sabe hacer y lo lleva en su CV.", to: "/insignias" as const, b: "Ver insignias" },
+                { I: Mic, t: "Listos para la entrevista", d: "Preguntas reales, cómo hablar de salario y cómo calmar los nervios antes de la entrevista en el hotel.", to: "/entrevista" as const, b: "Prepararme" },
+                { I: Calculator, t: "Cuentas claras", d: "Calcula tu salario neto, tu regalía y tu liquidación. En turismo, saber cuánto llega al bolsillo lo cambia todo.", to: "/herramientas" as const, b: "Calcular" },
+                { I: Building2, t: "Hoteles que publican claro", d: "Las empresas que dicen salario y beneficios se destacan. Así el que acepta llega sabiendo y se queda.", to: "/empresas-claras" as const, b: "Ver empresas" },
+                { I: Hotel, t: "Gratis para hoteles", d: "Hoteles, resorts, marinas, restaurantes, excursiones y aerolíneas publican sin pagar y llegan a candidatos de todo el país.", to: "/empresas" as const, b: "Publicar vacante" },
+              ].map(({ I, t, d, to, b }, i) => (
+                <article key={t} className="fx-reveal fx-wipe flex flex-col rounded-3xl border border-border bg-surface p-6" style={{ "--fx-d": `${(i % 3) * 110}ms` } as Css}>
+                  <span className="ent-ico grid size-12 place-items-center rounded-2xl bg-[#0a2f5c] text-[#ffd84d]"><I className="size-6" aria-hidden="true" /></span>
+                  <h3 className="mt-4 text-xl font-extrabold">{t}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{d}</p>
+                  <Link to={to} className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-extrabold text-[#1557c4]">{b} <ArrowRight className="size-4" aria-hidden="true" /></Link>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          {/* ---------- Cierre: zoom que se abre ---------- */}
+          <section data-scrub className="fx-zoom relative overflow-hidden bg-[#0a2f5c] px-7 py-10 text-white md:px-12 md:py-14">
+            <div aria-hidden="true" className="fx-blob pointer-events-none absolute -right-20 -top-24 size-80 rounded-full bg-[#1d6ff2]/40 blur-[90px]" />
+            <div className="relative grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
+              <div className="fx-zoom-text">
+                <p className="text-sm font-extrabold uppercase tracking-widest text-[#ffd84d]">Gratis para todos</p>
+                <h2 className="mt-2 text-balance text-3xl font-extrabold tracking-tight md:text-4xl">Tu próxima temporada alta empieza hoy</h2>
+                <p className="mt-3 max-w-xl text-lg text-white/80">Publica tu vacante turística sin pagar un peso, o inscríbete para que los mejores hoteles del país te encuentren.</p>
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <Link to="/empresas" className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-[#ffd84d] px-6 font-extrabold text-[#0a2f5c]">Publicar gratis <ArrowRight className="size-4" aria-hidden="true" /></Link>
+                  <Link to="/banco-de-talento" className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-white/10 px-5 font-bold ring-1 ring-white/25 hover:bg-white/20">Unirme al Banco de Talento</Link>
+                </div>
+              </div>
+              <div aria-hidden="true" className="fx-zoom-art relative mx-auto hidden size-44 place-items-center md:grid">
+                <svg viewBox="0 0 200 200" className="fx-orbit absolute inset-0 size-full"><circle cx="100" cy="100" r="94" fill="none" stroke="#ffd84d" strokeOpacity=".5" strokeWidth="2" strokeDasharray="4 10" /></svg>
+                <span className="grid size-28 place-items-center rounded-full bg-[#ffd84d] text-[#0a2f5c] shadow-[0_20px_50px_-15px_rgba(255,216,77,.8)]"><Palmtree className="size-12" /></span>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+      <div className="relative z-10"><Footer /></div>
+    </div>
+  );
+}
+
+function Chip({ activo, onClick, children }: { activo: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" aria-pressed={activo} onClick={onClick} className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold ring-1 transition duration-300 ${activo ? "bg-[#0a2f5c] text-white ring-[#0a2f5c] shadow-[0_8px_20px_-10px_rgba(10,47,92,.8)]" : "bg-surface text-foreground ring-border hover:-translate-y-0.5 hover:ring-[#0a2f5c]/40"}`}>{children}</button>
+  );
+}

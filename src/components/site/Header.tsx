@@ -22,6 +22,7 @@ const nav = [
   { to: "/alianzas", label: "Alianzas" },
   { to: "/jornadas", label: "Ferias de empleo", corto: "Ferias" },
   // «Más», en tres grupos para escanear de un vistazo (29 nov 2026): Busca · Calcula · Aprende.
+  { to: "/turismo", label: "Enlace Turismo", grupo: "Busca" },
   { to: "/banco-de-talento", label: "Banco de Talento", grupo: "Busca" },
   { to: "/descubrir", label: "Descubrir deslizando", grupo: "Busca" },
   { to: "/explorar", label: "Mapa del empleo", grupo: "Busca" },

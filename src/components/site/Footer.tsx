@@ -75,6 +75,7 @@ export function Footer() {
             <li><Link to="/empresas" className="block py-1.5 hover:text-white md:inline md:py-0">Publicar una vacante</Link></li>
             {TALENTO_LISTO_ACTIVO && <li><a href="/talento-listo?o=pie" className="block py-1.5 font-semibold text-[#ffd84d] hover:text-white md:inline md:py-0">Talento Listo: candidatos en 72 h</a></li>}
             <li><Link to="/blog" className="block py-1.5 hover:text-white md:inline md:py-0">Blog «Entre líneas»</Link></li>
+            <li><Link to="/turismo" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos en turismo</Link></li>
             <li><Link to="/entrevista" className="block py-1.5 hover:text-white md:inline md:py-0">Prepárate para tu entrevista</Link></li>
             <li><Link to="/recursos" className="block py-1.5 hover:text-white md:inline md:py-0">Consejos y guías</Link></li>
           </ul>

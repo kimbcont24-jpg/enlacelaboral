@@ -42,7 +42,7 @@ export function iniciarFx(root: HTMLElement): () => void {
   // ---------- Números que cuentan ----------
   const numeros = [...root.querySelectorAll<HTMLElement>("[data-count]")];
   if (quieto) {
-    numeros.forEach((el) => { el.textContent = el.dataset.count ?? el.textContent; });
+    numeros.forEach((el) => { el.textContent = el.dataset.fmt === "miles" ? Number(el.dataset.count).toLocaleString("en-US") : (el.dataset.count ?? el.textContent); });
   } else if (numeros.length) {
     const ioN = new IntersectionObserver((es) => es.forEach((e) => {
       if (!e.isIntersecting) return;
@@ -52,13 +52,14 @@ export function iniciarFx(root: HTMLElement): () => void {
       const t0 = performance.now();
       const tick = (t: number) => {
         const k = Math.min(1, (t - t0) / 1400);
-        el.textContent = String(Math.round(meta * (1 - (1 - k) ** 3)));
+        const n = Math.round(meta * (1 - (1 - k) ** 3));
+        el.textContent = el.dataset.fmt === "miles" ? n.toLocaleString("en-US") : String(n);
         if (k < 1) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     }), { threshold: .4 });
     numeros.forEach((el) => { el.textContent = "0"; ioN.observe(el); });
-    limpiar.push(() => { ioN.disconnect(); numeros.forEach((el) => { el.textContent = el.dataset.count ?? ""; }); });
+    limpiar.push(() => { ioN.disconnect(); numeros.forEach((el) => { el.textContent = el.dataset.fmt === "miles" ? Number(el.dataset.count).toLocaleString("en-US") : (el.dataset.count ?? ""); }); });
   }
 
   if (quieto) {
