@@ -28,9 +28,11 @@ export function Palma({ x, y, s = 1, inclina = 0, retraso = 0, color = "#041a33"
 
 const ola = (y: number, alto: number) => `M0 ${y} ${Array.from({ length: 8 }, (_, i) => (i === 0 ? `q180 ${-alto} 360 0` : "t360 0")).join(" ")} V900 H0Z`;
 
-export function EscenaPlaya({ className }: { className?: string }) {
+/** compacta: franja baja (portada del perfil de un hotel): se recorta al horizonte y las palmeras son más pequeñas. */
+export function EscenaPlaya({ className, compacta = false }: { className?: string; compacta?: boolean }) {
+  const k = compacta ? .55 : 1;
   return (
-    <svg aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMax meet" className={className}>
+    <svg aria-hidden="true" viewBox={compacta ? "0 420 1440 480" : "0 0 1440 900"} preserveAspectRatio={compacta ? "xMaxYMid slice" : "xMaxYMax meet"} className={className}>
       <defs>
         <linearGradient id="tur-cielo" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#06142a" /><stop offset=".45" stopColor="#0a2f5c" /><stop offset=".68" stopColor="#24548f" />
@@ -70,9 +72,9 @@ export function EscenaPlaya({ className }: { className?: string }) {
       <path d="M640 900 C 820 820 1080 760 1440 768 V900Z" fill="url(#tur-arena)" />
       <path className="tur-espuma" d="M640 900 C 820 820 1080 760 1440 768" fill="none" stroke="#fff" strokeOpacity=".8" strokeWidth="5" strokeLinecap="round" strokeDasharray="30 16" />
       {/* Palmeras */}
-      <Palma x={1300} y={806} s={.8} inclina={-8} />
-      <Palma x={1395} y={798} s={.62} inclina={10} retraso={1.2} />
-      <Palma x={1205} y={830} s={.42} inclina={-16} retraso={2.1} />
+      <Palma x={1300} y={806} s={.8 * k} inclina={-8} />
+      <Palma x={1395} y={798} s={.62 * k} inclina={10} retraso={1.2} />
+      <Palma x={1205} y={830} s={.42 * k} inclina={-16} retraso={2.1} />
     </svg>
   );
 }
