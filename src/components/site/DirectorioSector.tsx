@@ -12,12 +12,14 @@ export type EmpresaSector = { nombre: string; n: number; polo: string; aliado: b
 
 const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-export function DirectorioSector({ empresas, nombrePolo, Sello, aliadoTexto, sector }: {
+export function DirectorioSector({ empresas, nombrePolo, Sello, aliadoTexto, sector, boton }: {
   empresas: EmpresaSector[];
   nombrePolo: (id: string) => string | undefined;
   Sello: ComponentType<{ className?: string; aliado?: boolean }>;
   aliadoTexto: string;
   sector: string;
+  /** Texto del botón; por defecto «Ver todas las empresas de {sector}». */
+  boton?: string;
 }) {
   const [abierto, setAbierto] = useState(false);
   const [q, setQ] = useState("");
@@ -30,7 +32,7 @@ export function DirectorioSector({ empresas, nombrePolo, Sello, aliadoTexto, sec
     <div className="mt-8">
       <div className="flex justify-center">
         <button type="button" aria-expanded={abierto} aria-controls="directorio-sector" onClick={() => setAbierto((x) => !x)} className="fx-btn inline-flex h-12 items-center gap-2.5 rounded-xl bg-[#0a2f5c] px-6 font-extrabold text-white shadow-[0_14px_30px_-14px_rgba(10,47,92,.8)]">
-          {abierto ? "Ocultar el directorio" : `Ver todas las empresas de ${sector}`}
+          {abierto ? "Ocultar el directorio" : (boton ?? `Ver todas las empresas de ${sector}`)}
           <span className="rounded-full bg-[#ffd84d] px-2.5 py-0.5 text-sm text-[#0a2f5c]">{empresas.length}</span>
           <ChevronDown className={`size-4 transition-transform duration-300 ${abierto ? "rotate-180" : ""}`} aria-hidden="true" />
         </button>

@@ -1,3 +1,4 @@
+import { esPrimerEmpleo } from "@/lib/primer-empleo";
 import type { Vacante } from "@/lib/vacantes";
 
 /**
@@ -80,7 +81,7 @@ export const colecciones: Coleccion[] = [
   {
     id: "sin-experiencia", slug: "sin-experiencia", nombre: "Sin experiencia", corto: "Primer empleo",
     frase: "Para empezar: no piden años de experiencia.",
-    color: "#0f7a43", landingNueva: true, enColeccion: (j) => j.experiencia === "Sin experiencia" || j.categorias.includes("incl:primer-empleo"),
+    color: "#0f7a43", landingNueva: true, enColeccion: esPrimerEmpleo, // misma regla que /primer-empleo y las alertas (19 dic 2026)
   },
   {
     id: "con-salario", slug: "con-salario-visible", nombre: "Con salario visible", corto: "Con salario",

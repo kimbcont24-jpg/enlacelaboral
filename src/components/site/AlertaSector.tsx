@@ -9,8 +9,10 @@ import { provincias } from "@/lib/data";
  * Usa la misma suscripción de alertas del sitio con su «colección» (turismo, industria…): varias veces por semana
  * llega un resumen con las vacantes nuevas del sector. Gratis y sin cuenta.
  */
-export function AlertaSector({ coleccion, nombre, frase, Simbolo }: {
-  coleccion: "turismo" | "industria";
+export function AlertaSector({ coleccion, nombre, frase, Simbolo, fondo = "#ffd84d" }: {
+  coleccion: "turismo" | "industria" | "sin-experiencia";
+  /** Color del bloque (amarillo por defecto; lima en Primer Empleo). */
+  fondo?: string;
   nombre: string;
   frase: string;
   Simbolo: ComponentType<{ className?: string }>;
@@ -30,13 +32,13 @@ export function AlertaSector({ coleccion, nombre, frase, Simbolo }: {
   const campo = "h-12 w-full min-w-0 rounded-xl border-0 bg-white px-4 text-base text-[#0a2f5c] shadow-sm outline-none ring-1 ring-[#0a2f5c]/15 focus-visible:ring-2 focus-visible:ring-[#0a2f5c]";
 
   return (
-    <section id="alertas" aria-labelledby={`alerta-${coleccion}-t`} className="fx-reveal relative scroll-mt-24 overflow-hidden rounded-[40px] bg-[#ffd84d] px-5 py-10 text-[#0a2f5c] sm:px-8 md:px-12 md:py-12">
+    <section id="alertas" aria-labelledby={`alerta-${coleccion}-t`} style={{ backgroundColor: fondo }} className="fx-reveal relative scroll-mt-24 overflow-hidden rounded-[40px] px-5 py-10 text-[#0a2f5c] sm:px-8 md:px-12 md:py-12">
       <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 size-72 rounded-full bg-white/35 blur-2xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-1/3 size-72 rounded-full bg-[#ff9f43]/30 blur-3xl" />
       <div className="relative grid items-center gap-8 lg:grid-cols-[auto_minmax(0,1fr)]">
         <div aria-hidden="true" className="relative mx-auto grid size-32 place-items-center md:size-40">
           <Simbolo className="absolute inset-0 size-full drop-shadow-[0_18px_30px_rgba(10,47,92,.35)]" />
-          <span className="alerta-campana absolute -right-1 -top-1 grid size-14 place-items-center rounded-full bg-[#0a2f5c] text-[#ffd84d] shadow-lg ring-4 ring-[#ffd84d] md:size-16"><BellRing className="size-7" /></span>
+          <span className="alerta-campana absolute -right-1 -top-1 grid size-14 place-items-center rounded-full bg-[#0a2f5c] shadow-lg md:size-16" style={{ boxShadow: `0 0 0 4px ${fondo}`, color: fondo }}><BellRing className="size-7" /></span>
         </div>
         <div className="min-w-0">
           <p className="text-sm font-extrabold uppercase tracking-widest">Alertas de {nombre}</p>

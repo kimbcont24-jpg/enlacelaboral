@@ -1,3 +1,5 @@
+import { SimboloPrimerEmpleo } from "@/components/site/EscenaPrimerEmpleo";
+import { esPrimerEmpleo } from "@/lib/primer-empleo";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { imagenLanding, metaImagen } from "@/lib/og-meta";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -146,6 +148,7 @@ function PerfilEmpresa() {
   const contratando = rx.ultima != null && Date.now() - new Date(rx.ultima).getTime() < 7 * 864e5;
   const provincias = rx.provincias.map((p) => p.nombre);
   // Sectores (una empresa puede ser de varios: un hotel, una planta de consumo masivo…). Cada sector da su sello y su enlace.
+  const nPE = v.filter(esPrimerEmpleo).length;
   const nTur = v.filter(esTuristica).length;
   const turistica = EMPRESA_TURISTICA.test(d.nombre) || (v.length > 0 && nTur / v.length >= .5);
   const planta = v.filter((x) => !ROL_COMERCIAL.test(x.titulo)); // mercaderistas y vendedores no deciden
@@ -212,6 +215,7 @@ function PerfilEmpresa() {
                 {sello && <a href="#transparencia"><SelloEmpresa s={sello} /></a>}
                 {turistica && <Link to="/turismo" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloTurismo className="size-5" />{registrada ? "Hotel aliado · Enlace Turismo" : "Enlace Turismo"}</Link>}
                 {industrial && <Link to="/industria" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloIndustria className="size-5" />{registrada ? "Empresa aliada · Enlace Industria" : "Enlace Industria"}</Link>}
+                {nPE > 0 && <Link to="/primer-empleo" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloPrimerEmpleo className="size-5" />{registrada ? "Empresa aliada · Enlace Primer Empleo" : "Abre puertas · Enlace Primer Empleo"}</Link>}
               </h1>
               <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
                 {e?.sector && <span className="inline-flex items-center gap-1.5"><Briefcase className="size-4" /> {e.sector}</span>}

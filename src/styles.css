@@ -1474,3 +1474,34 @@ svg g.fx-orbit { transform-box: fill-box; transform-origin: center; }
 @keyframes alerta-campana { 0%, 70%, 100% { transform: rotate(0); } 74% { transform: rotate(16deg); } 78% { transform: rotate(-14deg); } 82% { transform: rotate(10deg); } 86% { transform: rotate(-6deg); } 90% { transform: rotate(3deg); } }
 .alerta-campana > svg { animation: alerta-campana 3.2s ease-in-out infinite; transform-origin: 50% 10%; }
 @media (prefers-reduced-motion: reduce) { .alerta-campana > svg { animation: none; } }
+
+/* Enlace Primer Empleo (/primer-empleo) · 19 dic 2026: estilo juvenil */
+@keyframes pe-brilla { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes pe-ventana { 0%,60%,100% { opacity: 1; } 70%,90% { opacity: .2; } }
+@keyframes pe-sol { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes pe-camino { to { stroke-dashoffset: -64; } }
+@keyframes pe-parada { 0% { opacity: 0; transform: scale(.3); } 70% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: none; } }
+@keyframes pe-pulso { from { transform: scale(.7); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
+@keyframes pe-birrete { 0%,100% { transform: translate(360px, 250px) rotate(-6deg); } 50% { transform: translate(360px, 226px) rotate(5deg); } }
+@keyframes pe-iris { from { clip-path: circle(0% at 30% 20%); } to { clip-path: circle(150% at 30% 20%); } }
+.pe-estrella { animation: pe-brilla 3.2s ease-in-out infinite; }
+.pe-ventana { animation: pe-ventana 6s steps(1) infinite; }
+.pe-sol { animation: pe-sol 7s ease-in-out infinite; }
+.pe-camino { animation: pe-camino 2.4s linear infinite; }
+.pe-parada { transform-box: fill-box; transform-origin: center; animation: pe-parada .7s cubic-bezier(.2,.8,.3,1.3) both; }
+.pe-pulso { transform-box: fill-box; transform-origin: center; animation: pe-pulso 2.4s ease-out infinite; }
+.pe-birrete { animation: pe-birrete 5s ease-in-out infinite; }
+.pe-iris { animation: pe-iris .8s cubic-bezier(.7,0,.2,1) both; }
+.fx-anim .fx-reveal.pe-wipe::after { background: #7c3aed; }
+/* La ruta: 5 pasos. Línea vertical hasta pantallas grandes; horizontal en 5 columnas desde 1024 px. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pe-ruta .fx-track { left: 27px; right: auto; top: 28px; bottom: 28px; width: 3px; height: auto; }
+  .pe-ruta .fx-track > span { background: linear-gradient(180deg, #3de0ff, #c6ff3d, #ff4fa3); transform-origin: top; transform: scaleY(var(--p, 1)); }
+}
+@media (min-width: 1024px) { .pe-ruta .fx-track { left: 10%; right: 10%; } }
+.pe-ruta .fx-track { background: rgb(27 11 58 / .12); }
+.pe-ruta .fx-track > span { background-image: linear-gradient(90deg, #3de0ff, #c6ff3d, #ffd84d, #ff4fa3, #c4b5fd); }
+@media (max-width: 1023px) { .pe-ruta .fx-track > span { background-image: linear-gradient(180deg, #3de0ff, #c6ff3d, #ffd84d, #ff4fa3, #c4b5fd); } }
+@media (prefers-reduced-motion: reduce) {
+  .pe-estrella, .pe-ventana, .pe-sol, .pe-camino, .pe-parada, .pe-pulso, .pe-birrete, .pe-iris { animation: none !important; }
+}
