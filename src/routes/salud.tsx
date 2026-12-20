@@ -9,6 +9,8 @@ import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { slug } from "@/lib/empleos";
 import { useAliadas } from "@/lib/aliadas";
+import { claveEmpresa, historialEmpresas, NOMBRE_GENERICO } from "@/lib/historial";
+import { CONSULTORA } from "@/lib/motivar-empresas";
 import { iniciarFx } from "@/lib/fx-pagina";
 import { imagenLanding, metaImagen } from "@/lib/og-meta";
 import { AREAS_SALUD, CENSO_SALUD, OFICIOS_SALUD, TIPOS_SALUD, areaSaludDe, esSalud, tipoSaludDe } from "@/lib/salud";
@@ -27,9 +29,11 @@ const DESC = "Vacantes de medicina, enfermería, bioanálisis, farmacia, imágen
 export const Route = createFileRoute("/salud")({
   validateSearch: (s: Record<string, unknown>): Busqueda => ({ tipo: str(s["tipo"], 30), area: str(s["area"], 30), empresa: str(s["empresa"], 100) }),
   loader: async ({ context }) => {
-    const todas = await publicadasCompartidas(context.queryClient).catch(() => [] as Vacante[]);
+    const [todas, hist] = await Promise.all([publicadasCompartidas(context.queryClient).catch(() => [] as Vacante[]), historialEmpresas(context.queryClient)]);
     const filas: Fila[] = todas.filter(esSalud).map((v) => ({ ...v, tipoS: tipoSaludDe(v), areaS: areaSaludDe(v) }));
-    return { filas };
+    // Instituciones de salud que publicaron en el último año: salen aunque hoy no tengan vacantes abiertas (20 dic, pedido de Kim).
+    const historial = hist.filter((h) => !NOMBRE_GENERICO.test(h.empresa) && !CONSULTORA.test(h.empresa) && esSalud({ empresa: h.empresa, area: "", titulo: "" }));
+    return { filas, historial };
   },
   head: () => ({
     meta: [
@@ -74,7 +78,7 @@ const POSICION = [{ x: "0%", y: "6%", r: -6 }, { x: "26%", y: "34%", r: 3 }, { x
 function Salud() {
   // La hora con que se calculan los tiempos («hace 3 h», «Nueva»…): la de la página al conectarla; después, la real (ver lib/reloj).
   const ahora = useAhora();
-  const { filas } = Route.useLoaderData();
+  const { filas, historial } = Route.useLoaderData();
   const { esAliada } = useAliadas();
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/salud" });
@@ -89,21 +93,37 @@ function Salud() {
   const porTipo = useMemo(() => { const m = new Map<string, number>(); filas.forEach((v) => m.set(v.tipoS, (m.get(v.tipoS) ?? 0) + 1)); return m; }, [filas]);
   const porArea = useMemo(() => { const m = new Map<string, number>(); filas.filter((v) => !s.tipo || v.tipoS === s.tipo).forEach((v) => m.set(v.areaS, (m.get(v.areaS) ?? 0) + 1)); return m; }, [filas, s.tipo]);
   // Todas las instituciones (sin confidenciales). «aliado»: registró su cuenta y publica directo en Enlace.
+  // «n»: vacantes abiertas hoy; «total»: las que publicó en el último año (abiertas y cerradas).
   const directorio = useMemo(() => {
-    const m = new Map<string, { nombre: string; n: number; polo: string; aliado: boolean; areas: Map<string, number>; puestos: string[]; provincia: string }>();
+    const m = new Map<string, { nombre: string; n: number; total: number; polo: string; aliado: boolean; areas: Map<string, number>; puestos: string[]; provincia: string }>();
     filas.forEach((v) => {
       if (!v.empresa || v.confidencial || /no indicada|confidencial/i.test(v.empresa)) return;
-      const h = m.get(v.empresa) ?? { nombre: v.empresa, n: 0, polo: v.tipoS, aliado: false, areas: new Map<string, number>(), puestos: [], provincia: v.provincia };
+      const h = m.get(v.empresa) ?? { nombre: v.empresa, n: 0, total: 0, polo: v.tipoS, aliado: false, areas: new Map<string, number>(), puestos: [], provincia: v.provincia };
       h.n++; if (esAliada(v.empresa, v.fuente)) h.aliado = true;
       if (h.puestos.length < 3 && !h.puestos.includes(v.titulo)) h.puestos.push(v.titulo); h.areas.set(v.areaS, (h.areas.get(v.areaS) ?? 0) + 1); m.set(v.empresa, h);
     });
+    // Historial: suma lo publicado en el año a la misma institución («FarmaValue RD S. R. L.» = «FarmaValue»)
+    // y agrega las que hoy no tienen vacantes abiertas (CEDIMAT…), para que no desaparezcan de la sección.
+    const porClave = new Map([...m.values()].map((h) => [claveEmpresa(h.nombre), h]));
+    historial.forEach((e) => {
+      const k = claveEmpresa(e.empresa);
+      let h = porClave.get(k);
+      if (!h) {
+        h = { nombre: e.empresa, n: 0, total: 0, polo: tipoSaludDe({ empresa: e.empresa, titulo: e.titulos[0] ?? "" }), aliado: esAliada(e.empresa), areas: new Map<string, number>(), puestos: [], provincia: e.provincia };
+        e.titulos.forEach((t) => { const a = areaSaludDe({ titulo: t }); h!.areas.set(a, (h!.areas.get(a) ?? 0) + 1); });
+        porClave.set(k, h); m.set(e.empresa, h);
+      } else if (esAliada(e.empresa)) h.aliado = true;
+      h.total += e.total;
+    });
+    m.forEach((h) => { h.total = Math.max(h.total, h.n); });
     return [...m.values()].map((h) => ({ ...h, top: [...h.areas.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([a]) => a) }));
-  }, [filas, esAliada]);
-  // Vitrina: la que más contrata en grande; luego las aliadas y después las demás, de más a menos vacantes.
+  }, [filas, historial, esAliada]);
+  // Vitrina: la que más contrata hoy en grande; luego las aliadas y después las demás, de más a menos vacantes
+  // publicadas en el año (así una institución grande sigue en su lugar aunque hoy no tenga vacantes abiertas).
   const vitrina = useMemo(() => {
-    const base = [...directorio].sort((a, b) => b.n - a.n);
+    const base = [...directorio].sort((a, b) => b.n - a.n || b.total - a.total);
     const [primera, ...resto] = base;
-    return primera ? [primera, ...resto.sort((a, b) => Number(b.aliado) - Number(a.aliado) || b.n - a.n)].slice(0, 13) : [];
+    return primera ? [primera, ...resto.sort((a, b) => Number(b.aliado) - Number(a.aliado) || b.total - a.total || b.n - a.n)].slice(0, 13) : [];
   }, [directorio]);
   const recientes = useMemo(() => [...filas].filter((v) => !v.confidencial && !/confidencial/i.test(v.empresa)).sort((a, b) => b.creado.localeCompare(a.creado)).slice(0, 3), [filas]);
   const porAreaTotal = useMemo(() => { const m = new Map<string, number>(); filas.forEach((v) => m.set(v.areaS, (m.get(v.areaS) ?? 0) + 1)); return m; }, [filas]);
@@ -205,7 +225,7 @@ function Salud() {
                         <span className="relative block overflow-hidden">
                           <PostalSalud tipo={h.polo} className={`block w-full transition-transform duration-700 group-hover:scale-105 ${grande ? "h-40 md:h-64" : "h-24 md:h-28"}`} />
                           <span className={`absolute left-2.5 top-2.5 drop-shadow-[0_6px_12px_rgba(6,24,38,.45)] transition-transform duration-500 group-hover:rotate-[20deg] ${grande ? "size-16 md:size-20" : "size-12"}`} title={h.aliado ? "Institución aliada · registrada en Enlace" : "Enlace Salud"}><SelloSalud aliado={h.aliado} className="size-full" /></span>
-                          <span className="absolute right-3 top-3 rounded-full bg-[#061826] px-2.5 py-1 text-xs font-extrabold text-white shadow-md">{h.n} {h.n === 1 ? "vacante" : "vacantes"}</span>
+                          <span className="absolute right-3 top-3 rounded-full bg-[#061826] px-2.5 py-1 text-xs font-extrabold text-white shadow-md">{h.n === 0 ? "Sin vacantes hoy" : `${h.n} ${h.n === 1 ? "vacante" : "vacantes"}`}</span>
                           {grande && <span className="absolute bottom-3 left-3 rounded-full bg-[#ff6b6b] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-white shadow-md">La que más contrata</span>}
                         </span>
                         <span className={`flex flex-1 flex-col gap-2 ${grande ? "p-5 md:p-7" : "p-4 md:p-5"}`}>
@@ -223,7 +243,7 @@ function Salud() {
                             </span>
                           )}
                           <span className={`mt-auto flex items-center justify-between gap-2 pt-2 text-sm font-extrabold text-[#0f8b8d] ${grande ? "" : "translate-y-1 opacity-80 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100"}`}>
-                            Ver perfil y vacantes
+                            {h.n === 0 ? "Conocer la institución" : "Ver perfil y vacantes"}
                             <span className="grid size-8 place-items-center rounded-full bg-[#e6fbf5] transition-colors duration-300 group-hover:bg-[#0f8b8d] group-hover:text-white"><ArrowRight className="size-4" aria-hidden="true" /></span>
                           </span>
                         </span>

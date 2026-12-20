@@ -68,7 +68,7 @@ export function DirectorioSector({ empresas, nombrePolo, Sello, aliadoTexto, sec
                     <Sello aliado={e.aliado} className="size-12 shrink-0 transition-transform duration-500 group-hover:rotate-[20deg]" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-extrabold group-hover:text-[#1557c4]">{e.nombre}</span>
-                      <span className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground"><MapPin className="size-3 shrink-0" aria-hidden="true" />{nombrePolo(e.polo)} · {e.n === 1 ? "1 vacante" : `${e.n} vacantes`}</span>
+                      <span className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground"><MapPin className="size-3 shrink-0" aria-hidden="true" />{nombrePolo(e.polo)} · {e.n === 0 ? "Sin vacantes abiertas hoy" : e.n === 1 ? "1 vacante" : `${e.n} vacantes`}</span>
                       {e.aliado && <span className="mt-1 inline-block rounded-full bg-[#ffd84d] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0a2f5c]">{aliadoTexto}</span>}
                     </span>
                   </Link>
