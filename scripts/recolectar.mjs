@@ -453,10 +453,15 @@ for (const f of resultado) {
 const flyers = [];
 try {
   const lim = Date.now() - 10 * 864e5;
+  const hoyRD = new Date(Date.now() - 4 * 36e5).toISOString().slice(0, 10);
   // Más nuevos primero: la base acepta máximo 300 filas por carga (ver el recorte al final).
   for (const n of readdirSync("carga/flyers").filter((x) => /^\d{4}-\d{2}-\d{2}.*\.json$/.test(x)).sort().reverse()) {
     if (new Date(n.slice(0, 10)).getTime() < lim) continue;
-    try { const a = JSON.parse(readFileSync(`carga/flyers/${n}`, "utf8")); if (Array.isArray(a)) flyers.push(...a); } catch (e) { log("flyers", n, String(e).slice(0, 60)); }
+    try {
+      const a = JSON.parse(readFileSync(`carga/flyers/${n}`, "utf8"));
+      // 20 dic 2026 (Kim): una fila con "vence" (AAAA-MM-DD) ya pasado NO se vuelve a cargar (error DGII del 20 dic).
+      if (Array.isArray(a)) for (const f of a) { if (f.vence && f.vence < hoyRD) continue; delete f.vence; flyers.push(f); }
+    } catch (e) { log("flyers", n, String(e).slice(0, 60)); }
   }
 } catch {}
 for (const f of flyers) salarioAlCampo(f);
