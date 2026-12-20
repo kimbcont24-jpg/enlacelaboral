@@ -200,7 +200,7 @@ function Remoto() {
               <li className="fx-flip">
                 <div className={`flex h-full flex-col rounded-3xl bg-[#1f120a] p-5 text-white ${STICKER} shadow-[5px_5px_0_#ffb547]`}>
                   <span className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-[#ffb547]"><Home className="size-4" aria-hidden="true" /> Tú, en RD</span>
-                  <span className="mt-3 text-4xl font-black tabular-nums" suppressHydrationWarning>{horaEn(ahora, "America/Santo_Domingo")}</span>
+                  <span className="mt-3 whitespace-nowrap text-[1.9rem] font-black tabular-nums lg:text-[1.65rem] xl:text-[1.9rem]" suppressHydrationWarning>{horaEn(ahora, "America/Santo_Domingo")}</span>
                   <span className="mt-auto pt-3 text-sm text-white/70">Hora de República Dominicana</span>
                 </div>
               </li>
@@ -210,7 +210,7 @@ function Remoto() {
                   <li key={c.zona} className="fx-flip" style={{ animationDelay: `${(i + 1) * 90}ms` }}>
                     <div className={`flex h-full flex-col rounded-3xl bg-white p-5 ${STICKER}`}>
                       <span className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-[#d9480f]"><Clock className="size-4" aria-hidden="true" /> {c.nombre}</span>
-                      <span className="mt-3 text-4xl font-black tabular-nums" suppressHydrationWarning>{horaEn(ahora, c.zona)}</span>
+                      <span className="mt-3 whitespace-nowrap text-[1.9rem] font-black tabular-nums lg:text-[1.65rem] xl:text-[1.9rem]" suppressHydrationWarning>{horaEn(ahora, c.zona)}</span>
                       <span className="mt-2 inline-flex w-fit rounded-full bg-[#fff3e0] px-2.5 py-0.5 text-xs font-extrabold" suppressHydrationWarning>{d === null ? "…" : d === 0 ? "Misma hora que RD" : `${d > 0 ? "+" : "−"}${Math.abs(d)} h que RD`}</span>
                       <span className="mt-auto pt-3 text-sm text-[#5b4636]">{c.nota}</span>
                     </div>
