@@ -1,6 +1,19 @@
 {
- "fecha": "2026-12-19T22:52:48.951Z",
+ "fecha": "2026-12-20T15:25:33.861Z",
  "vacantes": [
+  {
+   "id": "a4e3637b-4b53-40be-b612-9a2e5daac4ba",
+   "titulo": "Dependiente/a de Farmacia",
+   "empresa": "DAV Pharma",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 18500,
+   "salario_max": null,
+   "creada": "2026-12-20T14:44:00.238781+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/a4e3637b-4b53-40be-b612-9a2e5daac4ba?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/a4e3637b-4b53-40be-b612-9a2e5daac4ba.png"
+  },
   {
    "id": "f40c7501-2e8e-4e65-86f7-fcf927cbf2d0",
    "titulo": "Cajero/a",
@@ -11,7 +24,7 @@
    "salario_min": 129848,
    "salario_max": null,
    "creada": "2026-12-19T21:24:00.270085+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/f40c7501-2e8e-4e65-86f7-fcf927cbf2d0",
+   "enlace": "https://enlacelaboralrd.com/vacantes/f40c7501-2e8e-4e65-86f7-fcf927cbf2d0?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/f40c7501-2e8e-4e65-86f7-fcf927cbf2d0.png"
   },
   {
@@ -24,21 +37,8 @@
    "salario_min": 25000,
    "salario_max": null,
    "creada": "2026-12-19T19:57:06.885034+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/5240d0ab-d68f-40d5-b566-3d379d2b44c0",
+   "enlace": "https://enlacelaboralrd.com/vacantes/5240d0ab-d68f-40d5-b566-3d379d2b44c0?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/5240d0ab-d68f-40d5-b566-3d379d2b44c0.png"
-  },
-  {
-   "id": "000c1c54-a81f-459f-ae1e-774b0eb44850",
-   "titulo": "Gerente de Operaciones de Planta",
-   "empresa": "Uniquems",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 150000,
-   "salario_max": null,
-   "creada": "2026-12-19T19:24:00.271093+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/000c1c54-a81f-459f-ae1e-774b0eb44850",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/000c1c54-a81f-459f-ae1e-774b0eb44850.png"
   },
   {
    "id": "a2fb98f2-5de9-4247-a119-5759cd640a01",
@@ -50,8 +50,21 @@
    "salario_min": 150000,
    "salario_max": null,
    "creada": "2026-12-19T19:24:00.271093+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/a2fb98f2-5de9-4247-a119-5759cd640a01",
+   "enlace": "https://enlacelaboralrd.com/vacantes/a2fb98f2-5de9-4247-a119-5759cd640a01?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/a2fb98f2-5de9-4247-a119-5759cd640a01.png"
+  },
+  {
+   "id": "000c1c54-a81f-459f-ae1e-774b0eb44850",
+   "titulo": "Gerente de Operaciones de Planta",
+   "empresa": "Uniquems",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 150000,
+   "salario_max": null,
+   "creada": "2026-12-19T19:24:00.271093+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/000c1c54-a81f-459f-ae1e-774b0eb44850?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/000c1c54-a81f-459f-ae1e-774b0eb44850.png"
   },
   {
    "id": "21aa240e-ad0a-4c88-92d8-ddf08a74eba7",
@@ -63,7 +76,7 @@
    "salario_min": 90000,
    "salario_max": null,
    "creada": "2026-12-19T14:22:37.696138+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/21aa240e-ad0a-4c88-92d8-ddf08a74eba7",
+   "enlace": "https://enlacelaboralrd.com/vacantes/21aa240e-ad0a-4c88-92d8-ddf08a74eba7?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/21aa240e-ad0a-4c88-92d8-ddf08a74eba7.png"
   },
   {
@@ -76,7 +89,7 @@
    "salario_min": 65000,
    "salario_max": null,
    "creada": "2026-12-19T12:24:53.022735+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/ca125c3d-2dbc-4a56-9e6c-323d187ecac9",
+   "enlace": "https://enlacelaboralrd.com/vacantes/ca125c3d-2dbc-4a56-9e6c-323d187ecac9?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/ca125c3d-2dbc-4a56-9e6c-323d187ecac9.png"
   },
   {
@@ -89,7 +102,7 @@
    "salario_min": 48000,
    "salario_max": null,
    "creada": "2026-12-19T01:44:00.27442+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/fb56dfbd-32ea-44a8-bf71-6cffc59d82df",
+   "enlace": "https://enlacelaboralrd.com/vacantes/fb56dfbd-32ea-44a8-bf71-6cffc59d82df?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/fb56dfbd-32ea-44a8-bf71-6cffc59d82df.png"
   },
   {
@@ -102,7 +115,7 @@
    "salario_min": 14000,
    "salario_max": null,
    "creada": "2026-12-19T01:39:55.869601+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/059da0bf-e064-458c-91db-bd4019935bd4",
+   "enlace": "https://enlacelaboralrd.com/vacantes/059da0bf-e064-458c-91db-bd4019935bd4?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/059da0bf-e064-458c-91db-bd4019935bd4.png"
   },
   {
@@ -115,7 +128,7 @@
    "salario_min": 35000,
    "salario_max": null,
    "creada": "2026-12-18T22:56:49.804381+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/f5152bb5-abe0-487c-a892-ba3bbd01f88c",
+   "enlace": "https://enlacelaboralrd.com/vacantes/f5152bb5-abe0-487c-a892-ba3bbd01f88c?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/f5152bb5-abe0-487c-a892-ba3bbd01f88c.png"
   },
   {
@@ -128,21 +141,8 @@
    "salario_min": 20000,
    "salario_max": null,
    "creada": "2026-12-18T19:44:00.461057+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/1953ee59-fb7f-4d59-befc-160d6311a0fb",
+   "enlace": "https://enlacelaboralrd.com/vacantes/1953ee59-fb7f-4d59-befc-160d6311a0fb?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/1953ee59-fb7f-4d59-befc-160d6311a0fb.png"
-  },
-  {
-   "id": "14238d6e-3cc4-48b0-81d3-624e900cc645",
-   "titulo": "Asesor/a de Ventas y Servicio al Cliente",
-   "empresa": "UNYKO Afina SRL",
-   "provincia": "Puerto Plata",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 18500,
-   "salario_max": null,
-   "creada": "2026-12-18T16:44:00.302337+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/14238d6e-3cc4-48b0-81d3-624e900cc645",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/14238d6e-3cc4-48b0-81d3-624e900cc645.png"
   },
   {
    "id": "70f285f6-de4c-4255-a737-ce49aa80b60b",
@@ -154,8 +154,21 @@
    "salario_min": 17000,
    "salario_max": null,
    "creada": "2026-12-18T16:44:00.302337+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/70f285f6-de4c-4255-a737-ce49aa80b60b",
+   "enlace": "https://enlacelaboralrd.com/vacantes/70f285f6-de4c-4255-a737-ce49aa80b60b?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/70f285f6-de4c-4255-a737-ce49aa80b60b.png"
+  },
+  {
+   "id": "14238d6e-3cc4-48b0-81d3-624e900cc645",
+   "titulo": "Asesor/a de Ventas y Servicio al Cliente",
+   "empresa": "UNYKO Afina SRL",
+   "provincia": "Puerto Plata",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 18500,
+   "salario_max": null,
+   "creada": "2026-12-18T16:44:00.302337+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/14238d6e-3cc4-48b0-81d3-624e900cc645?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/14238d6e-3cc4-48b0-81d3-624e900cc645.png"
   },
   {
    "id": "8bb18b36-a07d-4a4c-865d-b0ac56c7225f",
@@ -167,7 +180,7 @@
    "salario_min": 85000,
    "salario_max": null,
    "creada": "2026-12-18T01:57:26.370808+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/8bb18b36-a07d-4a4c-865d-b0ac56c7225f",
+   "enlace": "https://enlacelaboralrd.com/vacantes/8bb18b36-a07d-4a4c-865d-b0ac56c7225f?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/8bb18b36-a07d-4a4c-865d-b0ac56c7225f.png"
   },
   {
@@ -180,7 +193,7 @@
    "salario_min": 70000,
    "salario_max": null,
    "creada": "2026-12-18T01:53:50.06903+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/3dd41661-3bfe-4fc8-8bd1-1c8797c7ce27",
+   "enlace": "https://enlacelaboralrd.com/vacantes/3dd41661-3bfe-4fc8-8bd1-1c8797c7ce27?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/3dd41661-3bfe-4fc8-8bd1-1c8797c7ce27.png"
   },
   {
@@ -193,7 +206,7 @@
    "salario_min": 19000,
    "salario_max": null,
    "creada": "2026-12-17T17:36:03.282466+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/6a8bcd64-beff-445c-83b4-02d5e9353797",
+   "enlace": "https://enlacelaboralrd.com/vacantes/6a8bcd64-beff-445c-83b4-02d5e9353797?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/6a8bcd64-beff-445c-83b4-02d5e9353797.png"
   },
   {
@@ -206,34 +219,281 @@
    "salario_min": 25000,
    "salario_max": null,
    "creada": "2026-12-17T17:36:03.282466+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/ec3e67de-aa02-4aa9-9b52-4bf8f832c1b2",
+   "enlace": "https://enlacelaboralrd.com/vacantes/ec3e67de-aa02-4aa9-9b52-4bf8f832c1b2?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/ec3e67de-aa02-4aa9-9b52-4bf8f832c1b2.png"
   },
   {
-   "id": "7da2c592-141b-4141-b4d3-98343da3305c",
-   "titulo": "Encargado(a) de Contabilidad",
-   "empresa": "Empresa (vía Consultores de Productividad)",
-   "provincia": "Santiago",
+   "id": "61adf79a-e271-4605-ad8f-5418070c829b",
+   "titulo": "Secretaria(o) A",
+   "empresa": "Dirección General de Impuestos Internos (DGII)",
+   "provincia": "Hermanas Mirabal (Salcedo)",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
-   "salario_min": 50000,
+   "salario_min": 0,
    "salario_max": null,
-   "creada": "2026-12-17T12:57:24.26987+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/7da2c592-141b-4141-b4d3-98343da3305c",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/7da2c592-141b-4141-b4d3-98343da3305c.png"
+   "creada": "2026-12-20T15:04:00.279707+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/61adf79a-e271-4605-ad8f-5418070c829b?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/61adf79a-e271-4605-ad8f-5418070c829b.png"
   },
   {
-   "id": "fa0f7c5f-3d74-42cb-938b-de282d5badd6",
-   "titulo": "Cajero(a)",
-   "empresa": "Empresa de importación y distribución (confidencial)",
+   "id": "b4312e00-d9bd-4f89-afb5-3155542abc60",
+   "titulo": "Encargado/a de Farmacia",
+   "empresa": "DAV Pharma",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-20T15:04:00.279707+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/b4312e00-d9bd-4f89-afb5-3155542abc60?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/b4312e00-d9bd-4f89-afb5-3155542abc60.png"
+  },
+  {
+   "id": "ccddafb5-2dc2-4844-a292-474dd5be30db",
+   "titulo": "Programador",
+   "empresa": "Dirección General de Impuestos Internos (DGII)",
    "provincia": "Distrito Nacional",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
-   "salario_min": 34000,
+   "salario_min": 0,
    "salario_max": null,
-   "creada": "2026-12-16T23:53:55.696172+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/fa0f7c5f-3d74-42cb-938b-de282d5badd6",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/fa0f7c5f-3d74-42cb-938b-de282d5badd6.png"
+   "creada": "2026-12-20T15:04:00.279707+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/ccddafb5-2dc2-4844-a292-474dd5be30db?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/ccddafb5-2dc2-4844-a292-474dd5be30db.png"
+  },
+  {
+   "id": "92662cc6-1535-4883-9b83-17531c9ac2cc",
+   "titulo": "Médico/a Coordinador/a de Auditoría Médica",
+   "empresa": "Hospiten Bávaro",
+   "provincia": "La Altagracia",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-20T00:44:39.080011+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/92662cc6-1535-4883-9b83-17531c9ac2cc?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/92662cc6-1535-4883-9b83-17531c9ac2cc.png"
+  },
+  {
+   "id": "96a2c6e7-95d9-4305-b399-2fb678127d7f",
+   "titulo": "Líder Operativo/a de Clínica Dental",
+   "empresa": "Centro de Odontología Moderna",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-20T00:44:39.080011+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/96a2c6e7-95d9-4305-b399-2fb678127d7f?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/96a2c6e7-95d9-4305-b399-2fb678127d7f.png"
+  },
+  {
+   "id": "5fd26ac0-ccb8-49db-b59b-a0b061307014",
+   "titulo": "Representante de Servicio al Cliente (clínica dental)",
+   "empresa": "Centro de Odontología Moderna",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-20T00:44:39.080011+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/5fd26ac0-ccb8-49db-b59b-a0b061307014?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/5fd26ac0-ccb8-49db-b59b-a0b061307014.png"
+  },
+  {
+   "id": "5f81b6a3-6946-4bd5-a892-61e00e0845ee",
+   "titulo": "Supervisor/a de Centros de Procesos de Laboratorio Clínico",
+   "empresa": "Laboratorio clínico (vía People Working Corp)",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-20T00:44:39.080011+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/5f81b6a3-6946-4bd5-a892-61e00e0845ee?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/5f81b6a3-6946-4bd5-a892-61e00e0845ee.png"
+  },
+  {
+   "id": "f6b8dabe-c869-471e-abfc-f98e2015be7c",
+   "titulo": "Gerente de Gestión de Calidad de Laboratorio Clínico",
+   "empresa": "Laboratorio clínico (vía People Working Corp)",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-20T00:44:39.080011+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/f6b8dabe-c869-471e-abfc-f98e2015be7c?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/f6b8dabe-c869-471e-abfc-f98e2015be7c.png"
+  },
+  {
+   "id": "f37562c9-d9a0-4c3c-910c-9cbba0612123",
+   "titulo": "Líder de Turno Nocturno (digitalización, autorizaciones y facturación)",
+   "empresa": "Medipath RD",
+   "provincia": "Santiago",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-20T00:44:39.080011+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/f37562c9-d9a0-4c3c-910c-9cbba0612123?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/f37562c9-d9a0-4c3c-910c-9cbba0612123.png"
+  },
+  {
+   "id": "89b998e6-5793-46de-8b37-ae5da1d6a1c1",
+   "titulo": "Auxiliar de Archivo e Inventario de Muestras Biológicas",
+   "empresa": "Medipath RD",
+   "provincia": "Santiago",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-20T00:44:39.080011+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/89b998e6-5793-46de-8b37-ae5da1d6a1c1?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/89b998e6-5793-46de-8b37-ae5da1d6a1c1.png"
+  },
+  {
+   "id": "0419a03c-a1c5-48b2-91e8-f19f35af4661",
+   "titulo": "Agente de Seguridad y Parqueo",
+   "empresa": "Medipath RD",
+   "provincia": "Santiago",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-20T00:44:39.080011+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/0419a03c-a1c5-48b2-91e8-f19f35af4661?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/0419a03c-a1c5-48b2-91e8-f19f35af4661.png"
+  },
+  {
+   "id": "fb15fe95-fae2-4a02-8a2d-04e58c5b3ceb",
+   "titulo": "Representante de Servicio al Cliente (flotante)",
+   "empresa": "Amadita Laboratorio Clínico",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-20T00:44:39.080011+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/fb15fe95-fae2-4a02-8a2d-04e58c5b3ceb?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/fb15fe95-fae2-4a02-8a2d-04e58c5b3ceb.png"
+  },
+  {
+   "id": "8171bb0a-f9ca-44a4-81ee-20ff6915273e",
+   "titulo": "Representante de Servicio al Cliente (fines de semana)",
+   "empresa": "Amadita Laboratorio Clínico",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Medio tiempo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-20T00:44:39.080011+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/8171bb0a-f9ca-44a4-81ee-20ff6915273e?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/8171bb0a-f9ca-44a4-81ee-20ff6915273e.png"
+  },
+  {
+   "id": "af7c3041-e652-4e54-998c-30d335c05c93",
+   "titulo": "Representante de Servicio al Cliente · Bávaro",
+   "empresa": "Amadita Laboratorio Clínico",
+   "provincia": "La Altagracia",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-20T00:44:39.080011+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/af7c3041-e652-4e54-998c-30d335c05c93?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/af7c3041-e652-4e54-998c-30d335c05c93.png"
+  },
+  {
+   "id": "7597cc00-2e7b-4497-9fc2-ea7ccdf07fb4",
+   "titulo": "Representante de Servicio al Cliente · Higüey",
+   "empresa": "Amadita Laboratorio Clínico",
+   "provincia": "La Altagracia",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-20T00:44:39.080011+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/7597cc00-2e7b-4497-9fc2-ea7ccdf07fb4?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/7597cc00-2e7b-4497-9fc2-ea7ccdf07fb4.png"
+  },
+  {
+   "id": "464fb65c-fa06-421e-bb96-6d29ca69aa86",
+   "titulo": "Representante de Servicio al Cliente · Jarabacoa",
+   "empresa": "Amadita Laboratorio Clínico",
+   "provincia": "La Vega",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-20T00:44:39.080011+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/464fb65c-fa06-421e-bb96-6d29ca69aa86?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/464fb65c-fa06-421e-bb96-6d29ca69aa86.png"
+  },
+  {
+   "id": "a95710e8-0801-4791-946f-634f535659b5",
+   "titulo": "Bioanalista (hematología)",
+   "empresa": "Amadita Laboratorio Clínico",
+   "provincia": "Distrito Nacional",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-20T00:44:39.080011+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/a95710e8-0801-4791-946f-634f535659b5?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/a95710e8-0801-4791-946f-634f535659b5.png"
+  },
+  {
+   "id": "ed95e05a-c30d-442b-b91d-a875b93a96fb",
+   "titulo": "Auxiliar de Farmacia (medio tiempo)",
+   "empresa": "FarmaValue",
+   "provincia": "La Altagracia",
+   "modalidad": "Presencial",
+   "tipo": "Medio tiempo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-20T00:44:39.080011+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/ed95e05a-c30d-442b-b91d-a875b93a96fb?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/ed95e05a-c30d-442b-b91d-a875b93a96fb.png"
+  },
+  {
+   "id": "83f54293-3d64-4fca-8975-a02e85de2626",
+   "titulo": "Mensajero/a",
+   "empresa": "FarmaValue",
+   "provincia": "La Altagracia",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-20T00:44:39.080011+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/83f54293-3d64-4fca-8975-a02e85de2626?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/83f54293-3d64-4fca-8975-a02e85de2626.png"
+  },
+  {
+   "id": "99da8e56-b887-426a-86fd-b7354be2e351",
+   "titulo": "Oficial de Negocios de Relevo",
+   "empresa": "Banco Adopem",
+   "provincia": "Duarte (San Francisco)",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-19T22:24:00.283278+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/99da8e56-b887-426a-86fd-b7354be2e351?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/99da8e56-b887-426a-86fd-b7354be2e351.png"
+  },
+  {
+   "id": "88f5658f-4bc7-4a08-814f-f007371673d2",
+   "titulo": "Supervisor/a de Servicios",
+   "empresa": "Nocciola",
+   "provincia": "Santiago",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-19T22:24:00.283278+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/88f5658f-4bc7-4a08-814f-f007371673d2?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/88f5658f-4bc7-4a08-814f-f007371673d2.png"
   },
   {
    "id": "1e59cb78-8713-46b7-96d0-58df692de5ed",
@@ -245,7 +505,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/1e59cb78-8713-46b7-96d0-58df692de5ed",
+   "enlace": "https://enlacelaboralrd.com/vacantes/1e59cb78-8713-46b7-96d0-58df692de5ed?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/1e59cb78-8713-46b7-96d0-58df692de5ed.png"
   },
   {
@@ -258,21 +518,8 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/828619bd-dfc0-4563-bb22-0e4fd791d7e0",
+   "enlace": "https://enlacelaboralrd.com/vacantes/828619bd-dfc0-4563-bb22-0e4fd791d7e0?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/828619bd-dfc0-4563-bb22-0e4fd791d7e0.png"
-  },
-  {
-   "id": "88f5658f-4bc7-4a08-814f-f007371673d2",
-   "titulo": "Supervisor/a de Servicios",
-   "empresa": "Nocciola",
-   "provincia": "Santiago",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/88f5658f-4bc7-4a08-814f-f007371673d2",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/88f5658f-4bc7-4a08-814f-f007371673d2.png"
   },
   {
    "id": "ceeb7d8a-4349-4a04-9b10-3080bbf94c5a",
@@ -284,7 +531,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/ceeb7d8a-4349-4a04-9b10-3080bbf94c5a",
+   "enlace": "https://enlacelaboralrd.com/vacantes/ceeb7d8a-4349-4a04-9b10-3080bbf94c5a?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/ceeb7d8a-4349-4a04-9b10-3080bbf94c5a.png"
   },
   {
@@ -297,7 +544,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/f2ec5c4f-ed03-4a26-ab5c-ae85215c5250",
+   "enlace": "https://enlacelaboralrd.com/vacantes/f2ec5c4f-ed03-4a26-ab5c-ae85215c5250?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/f2ec5c4f-ed03-4a26-ab5c-ae85215c5250.png"
   },
   {
@@ -310,7 +557,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/63f5888f-9ea2-49ed-bf61-8552b5014464",
+   "enlace": "https://enlacelaboralrd.com/vacantes/63f5888f-9ea2-49ed-bf61-8552b5014464?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/63f5888f-9ea2-49ed-bf61-8552b5014464.png"
   },
   {
@@ -323,7 +570,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/2149d0ca-b3da-4344-b4e1-bf005e98375c",
+   "enlace": "https://enlacelaboralrd.com/vacantes/2149d0ca-b3da-4344-b4e1-bf005e98375c?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/2149d0ca-b3da-4344-b4e1-bf005e98375c.png"
   },
   {
@@ -336,7 +583,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/edac1790-dd84-4048-a764-da1a8eb90a1c",
+   "enlace": "https://enlacelaboralrd.com/vacantes/edac1790-dd84-4048-a764-da1a8eb90a1c?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/edac1790-dd84-4048-a764-da1a8eb90a1c.png"
   },
   {
@@ -349,7 +596,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/131cab51-0787-48fe-98b4-a223e7190dfe",
+   "enlace": "https://enlacelaboralrd.com/vacantes/131cab51-0787-48fe-98b4-a223e7190dfe?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/131cab51-0787-48fe-98b4-a223e7190dfe.png"
   },
   {
@@ -362,7 +609,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/9254424d-3a61-417c-be56-6f09af98b7b4",
+   "enlace": "https://enlacelaboralrd.com/vacantes/9254424d-3a61-417c-be56-6f09af98b7b4?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/9254424d-3a61-417c-be56-6f09af98b7b4.png"
   },
   {
@@ -375,7 +622,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/72f38a5a-24b7-4cf2-bd29-3c909fc6d005",
+   "enlace": "https://enlacelaboralrd.com/vacantes/72f38a5a-24b7-4cf2-bd29-3c909fc6d005?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/72f38a5a-24b7-4cf2-bd29-3c909fc6d005.png"
   },
   {
@@ -388,7 +635,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/26fd28ea-f793-4ef3-bd0d-ef22a62ebcce",
+   "enlace": "https://enlacelaboralrd.com/vacantes/26fd28ea-f793-4ef3-bd0d-ef22a62ebcce?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/26fd28ea-f793-4ef3-bd0d-ef22a62ebcce.png"
   },
   {
@@ -401,7 +648,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/39f1bbe2-8f09-4e4d-951d-12f3f8b6b913",
+   "enlace": "https://enlacelaboralrd.com/vacantes/39f1bbe2-8f09-4e4d-951d-12f3f8b6b913?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/39f1bbe2-8f09-4e4d-951d-12f3f8b6b913.png"
   },
   {
@@ -414,7 +661,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/fba8868f-0e82-4943-a396-8570b82a6bb6",
+   "enlace": "https://enlacelaboralrd.com/vacantes/fba8868f-0e82-4943-a396-8570b82a6bb6?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/fba8868f-0e82-4943-a396-8570b82a6bb6.png"
   },
   {
@@ -427,21 +674,8 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/dedb5f1f-092c-419c-bffe-55e70712b2da",
+   "enlace": "https://enlacelaboralrd.com/vacantes/dedb5f1f-092c-419c-bffe-55e70712b2da?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/dedb5f1f-092c-419c-bffe-55e70712b2da.png"
-  },
-  {
-   "id": "99da8e56-b887-426a-86fd-b7354be2e351",
-   "titulo": "Oficial de Negocios de Relevo",
-   "empresa": "Banco Adopem",
-   "provincia": "Duarte (San Francisco)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/99da8e56-b887-426a-86fd-b7354be2e351",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/99da8e56-b887-426a-86fd-b7354be2e351.png"
   },
   {
    "id": "5bf47db8-5ead-4272-9bfd-f690ebbdf916",
@@ -453,7 +687,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/5bf47db8-5ead-4272-9bfd-f690ebbdf916",
+   "enlace": "https://enlacelaboralrd.com/vacantes/5bf47db8-5ead-4272-9bfd-f690ebbdf916?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/5bf47db8-5ead-4272-9bfd-f690ebbdf916.png"
   },
   {
@@ -466,7 +700,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/abdc2b7b-3015-45f1-9319-381ee3bb0d6f",
+   "enlace": "https://enlacelaboralrd.com/vacantes/abdc2b7b-3015-45f1-9319-381ee3bb0d6f?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/abdc2b7b-3015-45f1-9319-381ee3bb0d6f.png"
   },
   {
@@ -479,7 +713,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/572db051-cefa-4698-ae7e-2588c974fcbc",
+   "enlace": "https://enlacelaboralrd.com/vacantes/572db051-cefa-4698-ae7e-2588c974fcbc?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/572db051-cefa-4698-ae7e-2588c974fcbc.png"
   },
   {
@@ -492,7 +726,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/8d29eb64-7891-4910-8023-a05132ef1015",
+   "enlace": "https://enlacelaboralrd.com/vacantes/8d29eb64-7891-4910-8023-a05132ef1015?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/8d29eb64-7891-4910-8023-a05132ef1015.png"
   },
   {
@@ -505,7 +739,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/56811a3c-5121-4208-9bed-ba11681b77b5",
+   "enlace": "https://enlacelaboralrd.com/vacantes/56811a3c-5121-4208-9bed-ba11681b77b5?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/56811a3c-5121-4208-9bed-ba11681b77b5.png"
   },
   {
@@ -518,21 +752,8 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:24:00.283278+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/b4c92338-6a61-45d8-be69-2c13e36054eb",
+   "enlace": "https://enlacelaboralrd.com/vacantes/b4c92338-6a61-45d8-be69-2c13e36054eb?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/b4c92338-6a61-45d8-be69-2c13e36054eb.png"
-  },
-  {
-   "id": "67824b05-e6ca-4fe8-98ed-85451b78ebc5",
-   "titulo": "Dependiente/a de Farmacia",
-   "empresa": "Farma Extra",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T22:04:00.302829+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/67824b05-e6ca-4fe8-98ed-85451b78ebc5",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/67824b05-e6ca-4fe8-98ed-85451b78ebc5.png"
   },
   {
    "id": "9e1e2550-11e8-4202-bbd5-c5bf0c53a780",
@@ -544,8 +765,34 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T22:04:00.302829+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/9e1e2550-11e8-4202-bbd5-c5bf0c53a780",
+   "enlace": "https://enlacelaboralrd.com/vacantes/9e1e2550-11e8-4202-bbd5-c5bf0c53a780?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/9e1e2550-11e8-4202-bbd5-c5bf0c53a780.png"
+  },
+  {
+   "id": "67824b05-e6ca-4fe8-98ed-85451b78ebc5",
+   "titulo": "Dependiente/a de Farmacia",
+   "empresa": "Farma Extra",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-19T22:04:00.302829+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/67824b05-e6ca-4fe8-98ed-85451b78ebc5?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/67824b05-e6ca-4fe8-98ed-85451b78ebc5.png"
+  },
+  {
+   "id": "0b3e6d81-c34e-4d2f-ba33-7cd8f4b51c98",
+   "titulo": "Montacarguista – Turno B",
+   "empresa": "Velvety",
+   "provincia": "San Cristóbal",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-19T21:44:00.256085+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/0b3e6d81-c34e-4d2f-ba33-7cd8f4b51c98?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/0b3e6d81-c34e-4d2f-ba33-7cd8f4b51c98.png"
   },
   {
    "id": "ffc72970-642a-4555-b66c-8794f4b16b2a",
@@ -557,7 +804,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T21:44:00.256085+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/ffc72970-642a-4555-b66c-8794f4b16b2a",
+   "enlace": "https://enlacelaboralrd.com/vacantes/ffc72970-642a-4555-b66c-8794f4b16b2a?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/ffc72970-642a-4555-b66c-8794f4b16b2a.png"
   },
   {
@@ -570,21 +817,8 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T21:44:00.256085+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/d18a4933-98f1-4570-9b63-e9c358c5dbe0",
+   "enlace": "https://enlacelaboralrd.com/vacantes/d18a4933-98f1-4570-9b63-e9c358c5dbe0?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/d18a4933-98f1-4570-9b63-e9c358c5dbe0.png"
-  },
-  {
-   "id": "0b3e6d81-c34e-4d2f-ba33-7cd8f4b51c98",
-   "titulo": "Montacarguista – Turno B",
-   "empresa": "Velvety",
-   "provincia": "San Cristóbal",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T21:44:00.256085+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/0b3e6d81-c34e-4d2f-ba33-7cd8f4b51c98",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/0b3e6d81-c34e-4d2f-ba33-7cd8f4b51c98.png"
   },
   {
    "id": "4d01ff93-3751-4dd4-b2df-d87d33b815f2",
@@ -596,7 +830,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T21:44:00.256085+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/4d01ff93-3751-4dd4-b2df-d87d33b815f2",
+   "enlace": "https://enlacelaboralrd.com/vacantes/4d01ff93-3751-4dd4-b2df-d87d33b815f2?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/4d01ff93-3751-4dd4-b2df-d87d33b815f2.png"
   },
   {
@@ -609,7 +843,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T21:44:00.256085+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/bc663321-84be-403a-864f-eb611a36ac81",
+   "enlace": "https://enlacelaboralrd.com/vacantes/bc663321-84be-403a-864f-eb611a36ac81?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/bc663321-84be-403a-864f-eb611a36ac81.png"
   },
   {
@@ -622,7 +856,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T21:44:00.256085+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/a45cba69-481a-4312-a9f5-e4322cf36e01",
+   "enlace": "https://enlacelaboralrd.com/vacantes/a45cba69-481a-4312-a9f5-e4322cf36e01?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/a45cba69-481a-4312-a9f5-e4322cf36e01.png"
   },
   {
@@ -635,8 +869,21 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T21:44:00.256085+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/55749c79-177f-410c-872c-5a616c161fdf",
+   "enlace": "https://enlacelaboralrd.com/vacantes/55749c79-177f-410c-872c-5a616c161fdf?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/55749c79-177f-410c-872c-5a616c161fdf.png"
+  },
+  {
+   "id": "54ac844c-36d5-43f8-9093-e994adbcf758",
+   "titulo": "Asistente Administrativo/a de Gerencia",
+   "empresa": "Impressive Resorts & Spas",
+   "provincia": "La Altagracia (Punta Cana)",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-19T21:24:00.270085+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/54ac844c-36d5-43f8-9093-e994adbcf758?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/54ac844c-36d5-43f8-9093-e994adbcf758.png"
   },
   {
    "id": "0418b073-79d8-4157-b5fe-ec5c5de610fd",
@@ -648,7 +895,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T21:24:00.270085+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/0418b073-79d8-4157-b5fe-ec5c5de610fd",
+   "enlace": "https://enlacelaboralrd.com/vacantes/0418b073-79d8-4157-b5fe-ec5c5de610fd?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/0418b073-79d8-4157-b5fe-ec5c5de610fd.png"
   },
   {
@@ -661,7 +908,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T21:24:00.270085+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/6a20d0e1-c978-4763-9490-8cdf53122fd8",
+   "enlace": "https://enlacelaboralrd.com/vacantes/6a20d0e1-c978-4763-9490-8cdf53122fd8?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/6a20d0e1-c978-4763-9490-8cdf53122fd8.png"
   },
   {
@@ -674,7 +921,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T21:24:00.270085+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/8bd03ad6-16cb-4291-a6e4-a360651b0547",
+   "enlace": "https://enlacelaboralrd.com/vacantes/8bd03ad6-16cb-4291-a6e4-a360651b0547?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/8bd03ad6-16cb-4291-a6e4-a360651b0547.png"
   },
   {
@@ -687,7 +934,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T21:24:00.270085+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/c26790c8-b5c4-4c78-bf6c-b15c198b0c7d",
+   "enlace": "https://enlacelaboralrd.com/vacantes/c26790c8-b5c4-4c78-bf6c-b15c198b0c7d?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/c26790c8-b5c4-4c78-bf6c-b15c198b0c7d.png"
   },
   {
@@ -700,21 +947,8 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T21:24:00.270085+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/9507a528-9a29-4dea-903e-2ed79c152cc4",
+   "enlace": "https://enlacelaboralrd.com/vacantes/9507a528-9a29-4dea-903e-2ed79c152cc4?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/9507a528-9a29-4dea-903e-2ed79c152cc4.png"
-  },
-  {
-   "id": "54ac844c-36d5-43f8-9093-e994adbcf758",
-   "titulo": "Asistente Administrativo/a de Gerencia",
-   "empresa": "Impressive Resorts & Spas",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T21:24:00.270085+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/54ac844c-36d5-43f8-9093-e994adbcf758",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/54ac844c-36d5-43f8-9093-e994adbcf758.png"
   },
   {
    "id": "9c7d255a-a38c-4b9f-a764-35187d9a1b6d",
@@ -726,7 +960,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T21:04:00.28767+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/9c7d255a-a38c-4b9f-a764-35187d9a1b6d",
+   "enlace": "https://enlacelaboralrd.com/vacantes/9c7d255a-a38c-4b9f-a764-35187d9a1b6d?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/9c7d255a-a38c-4b9f-a764-35187d9a1b6d.png"
   },
   {
@@ -739,7 +973,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T21:04:00.28767+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/af17c9b8-bd4c-409e-b5d4-0f5329d989ce",
+   "enlace": "https://enlacelaboralrd.com/vacantes/af17c9b8-bd4c-409e-b5d4-0f5329d989ce?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/af17c9b8-bd4c-409e-b5d4-0f5329d989ce.png"
   },
   {
@@ -752,7 +986,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T19:57:06.885034+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/4d20eb9c-a3f9-4119-ad63-1102ef5cc424",
+   "enlace": "https://enlacelaboralrd.com/vacantes/4d20eb9c-a3f9-4119-ad63-1102ef5cc424?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/4d20eb9c-a3f9-4119-ad63-1102ef5cc424.png"
   },
   {
@@ -765,7 +999,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T19:57:06.885034+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/3cc263fb-507c-433f-82b0-5f37c33fb3b0",
+   "enlace": "https://enlacelaboralrd.com/vacantes/3cc263fb-507c-433f-82b0-5f37c33fb3b0?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/3cc263fb-507c-433f-82b0-5f37c33fb3b0.png"
   },
   {
@@ -778,7 +1012,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T19:55:47.781642+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/17e39572-60c6-4da4-bafd-04261b243664",
+   "enlace": "https://enlacelaboralrd.com/vacantes/17e39572-60c6-4da4-bafd-04261b243664?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/17e39572-60c6-4da4-bafd-04261b243664.png"
   },
   {
@@ -791,7 +1025,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T19:55:47.781642+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/0598bcd4-ed6c-40f5-8fa0-5b7e36ccd7eb",
+   "enlace": "https://enlacelaboralrd.com/vacantes/0598bcd4-ed6c-40f5-8fa0-5b7e36ccd7eb?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/0598bcd4-ed6c-40f5-8fa0-5b7e36ccd7eb.png"
   },
   {
@@ -804,7 +1038,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T19:55:47.781642+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/f7d5ba4f-17f9-40bd-a88f-84adf564ec3f",
+   "enlace": "https://enlacelaboralrd.com/vacantes/f7d5ba4f-17f9-40bd-a88f-84adf564ec3f?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/f7d5ba4f-17f9-40bd-a88f-84adf564ec3f.png"
   },
   {
@@ -817,7 +1051,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T19:51:50.683725+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/67aef5ac-b607-414f-a2b6-61482402ef04",
+   "enlace": "https://enlacelaboralrd.com/vacantes/67aef5ac-b607-414f-a2b6-61482402ef04?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/67aef5ac-b607-414f-a2b6-61482402ef04.png"
   },
   {
@@ -830,7 +1064,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T19:51:50.683725+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/e313423f-bc11-43c8-8e5a-e3e332cda7da",
+   "enlace": "https://enlacelaboralrd.com/vacantes/e313423f-bc11-43c8-8e5a-e3e332cda7da?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/e313423f-bc11-43c8-8e5a-e3e332cda7da.png"
   },
   {
@@ -843,7 +1077,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T19:51:50.683725+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/f260bb61-acdc-4544-8511-afc619f34ccb",
+   "enlace": "https://enlacelaboralrd.com/vacantes/f260bb61-acdc-4544-8511-afc619f34ccb?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/f260bb61-acdc-4544-8511-afc619f34ccb.png"
   },
   {
@@ -856,7 +1090,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T19:51:50.683725+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/c629986d-9ffa-4e8c-9990-0931761aa5d9",
+   "enlace": "https://enlacelaboralrd.com/vacantes/c629986d-9ffa-4e8c-9990-0931761aa5d9?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/c629986d-9ffa-4e8c-9990-0931761aa5d9.png"
   },
   {
@@ -869,7 +1103,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T19:49:19.737697+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/2ac23402-28e9-411e-9f0f-c7998a318fe2",
+   "enlace": "https://enlacelaboralrd.com/vacantes/2ac23402-28e9-411e-9f0f-c7998a318fe2?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/2ac23402-28e9-411e-9f0f-c7998a318fe2.png"
   },
   {
@@ -882,7 +1116,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T19:49:19.737697+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/3c58d6ba-3e4e-4c51-bf06-7a880fcdc32a",
+   "enlace": "https://enlacelaboralrd.com/vacantes/3c58d6ba-3e4e-4c51-bf06-7a880fcdc32a?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/3c58d6ba-3e4e-4c51-bf06-7a880fcdc32a.png"
   },
   {
@@ -895,7 +1129,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T19:49:19.737697+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/90c3c447-7433-4b70-97ae-3cbe4ecc233a",
+   "enlace": "https://enlacelaboralrd.com/vacantes/90c3c447-7433-4b70-97ae-3cbe4ecc233a?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/90c3c447-7433-4b70-97ae-3cbe4ecc233a.png"
   },
   {
@@ -908,7 +1142,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T19:49:19.737697+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/1a5a3fda-3a39-4925-a131-e89f3353115b",
+   "enlace": "https://enlacelaboralrd.com/vacantes/1a5a3fda-3a39-4925-a131-e89f3353115b?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/1a5a3fda-3a39-4925-a131-e89f3353115b.png"
   },
   {
@@ -921,7 +1155,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T19:44:00.270405+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/50335416-ed6e-4638-8d04-b30d35713086",
+   "enlace": "https://enlacelaboralrd.com/vacantes/50335416-ed6e-4638-8d04-b30d35713086?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/50335416-ed6e-4638-8d04-b30d35713086.png"
   },
   {
@@ -934,7 +1168,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T17:44:00.271442+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/7d0a371c-2c8f-49d2-b79e-05e3f67007dc",
+   "enlace": "https://enlacelaboralrd.com/vacantes/7d0a371c-2c8f-49d2-b79e-05e3f67007dc?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/7d0a371c-2c8f-49d2-b79e-05e3f67007dc.png"
   },
   {
@@ -947,7 +1181,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T17:44:00.271442+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/e27f1011-3519-483b-a3b6-370ab634e1ed",
+   "enlace": "https://enlacelaboralrd.com/vacantes/e27f1011-3519-483b-a3b6-370ab634e1ed?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/e27f1011-3519-483b-a3b6-370ab634e1ed.png"
   },
   {
@@ -960,7 +1194,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T14:24:31.05318+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/e4c660cb-11b5-4859-bab9-52228f53e0b6",
+   "enlace": "https://enlacelaboralrd.com/vacantes/e4c660cb-11b5-4859-bab9-52228f53e0b6?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/e4c660cb-11b5-4859-bab9-52228f53e0b6.png"
   },
   {
@@ -973,7 +1207,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T14:24:31.05318+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/523899b5-3fca-41f4-90e5-1c6d082b71ea",
+   "enlace": "https://enlacelaboralrd.com/vacantes/523899b5-3fca-41f4-90e5-1c6d082b71ea?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/523899b5-3fca-41f4-90e5-1c6d082b71ea.png"
   },
   {
@@ -986,7 +1220,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T14:22:37.696138+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/cd149b25-cf87-4d67-8bab-1b78802c65ff",
+   "enlace": "https://enlacelaboralrd.com/vacantes/cd149b25-cf87-4d67-8bab-1b78802c65ff?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/cd149b25-cf87-4d67-8bab-1b78802c65ff.png"
   },
   {
@@ -999,7 +1233,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T14:22:37.696138+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/45906fc5-0597-4d2d-8c3e-bcd005f429ed",
+   "enlace": "https://enlacelaboralrd.com/vacantes/45906fc5-0597-4d2d-8c3e-bcd005f429ed?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/45906fc5-0597-4d2d-8c3e-bcd005f429ed.png"
   },
   {
@@ -1012,21 +1246,8 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T14:22:37.696138+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/aaf268eb-802b-4c32-a927-7b6209102506",
+   "enlace": "https://enlacelaboralrd.com/vacantes/aaf268eb-802b-4c32-a927-7b6209102506?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/aaf268eb-802b-4c32-a927-7b6209102506.png"
-  },
-  {
-   "id": "041b6578-795f-4de4-aa79-4b505db53f99",
-   "titulo": "Oficial de Seguridad",
-   "empresa": "The Butcher Shop",
-   "provincia": "Santo Domingo",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T14:22:37.696138+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/041b6578-795f-4de4-aa79-4b505db53f99",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/041b6578-795f-4de4-aa79-4b505db53f99.png"
   },
   {
    "id": "1f879a99-af6d-43fd-a3b3-c195eca78250",
@@ -1038,7 +1259,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T14:22:37.696138+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/1f879a99-af6d-43fd-a3b3-c195eca78250",
+   "enlace": "https://enlacelaboralrd.com/vacantes/1f879a99-af6d-43fd-a3b3-c195eca78250?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/1f879a99-af6d-43fd-a3b3-c195eca78250.png"
   },
   {
@@ -1051,8 +1272,21 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T14:22:37.696138+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/6ef6a347-d057-469b-a7e4-1a8e75f0ae81",
+   "enlace": "https://enlacelaboralrd.com/vacantes/6ef6a347-d057-469b-a7e4-1a8e75f0ae81?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/6ef6a347-d057-469b-a7e4-1a8e75f0ae81.png"
+  },
+  {
+   "id": "041b6578-795f-4de4-aa79-4b505db53f99",
+   "titulo": "Oficial de Seguridad",
+   "empresa": "The Butcher Shop",
+   "provincia": "Santo Domingo",
+   "modalidad": "Presencial",
+   "tipo": "Tiempo completo",
+   "salario_min": 0,
+   "salario_max": null,
+   "creada": "2026-12-19T14:22:37.696138+00:00",
+   "enlace": "https://enlacelaboralrd.com/vacantes/041b6578-795f-4de4-aa79-4b505db53f99?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/041b6578-795f-4de4-aa79-4b505db53f99.png"
   },
   {
    "id": "c17a4287-4964-48b8-9f8e-a73c95e0a892",
@@ -1064,7 +1298,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T04:04:00.240786+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/c17a4287-4964-48b8-9f8e-a73c95e0a892",
+   "enlace": "https://enlacelaboralrd.com/vacantes/c17a4287-4964-48b8-9f8e-a73c95e0a892?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/c17a4287-4964-48b8-9f8e-a73c95e0a892.png"
   },
   {
@@ -1077,7 +1311,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T04:04:00.240786+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/58dbf29b-2a66-47f7-86d4-4fbe55956e26",
+   "enlace": "https://enlacelaboralrd.com/vacantes/58dbf29b-2a66-47f7-86d4-4fbe55956e26?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/58dbf29b-2a66-47f7-86d4-4fbe55956e26.png"
   },
   {
@@ -1090,7 +1324,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T04:04:00.240786+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/b31a71fa-ffb1-4568-89a9-c43353d96358",
+   "enlace": "https://enlacelaboralrd.com/vacantes/b31a71fa-ffb1-4568-89a9-c43353d96358?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/b31a71fa-ffb1-4568-89a9-c43353d96358.png"
   },
   {
@@ -1103,7 +1337,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T04:04:00.240786+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/ffb102ca-1a5d-4d9a-a742-ff0e8e4d21cc",
+   "enlace": "https://enlacelaboralrd.com/vacantes/ffb102ca-1a5d-4d9a-a742-ff0e8e4d21cc?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/ffb102ca-1a5d-4d9a-a742-ff0e8e4d21cc.png"
   },
   {
@@ -1116,7 +1350,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T04:04:00.240786+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/163c6311-dcd4-4b93-9049-15e651986e13",
+   "enlace": "https://enlacelaboralrd.com/vacantes/163c6311-dcd4-4b93-9049-15e651986e13?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/163c6311-dcd4-4b93-9049-15e651986e13.png"
   },
   {
@@ -1129,7 +1363,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T04:04:00.240786+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/73bbc4a8-5154-4acf-9157-58ff687a40ec",
+   "enlace": "https://enlacelaboralrd.com/vacantes/73bbc4a8-5154-4acf-9157-58ff687a40ec?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/73bbc4a8-5154-4acf-9157-58ff687a40ec.png"
   },
   {
@@ -1142,47 +1376,8 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T04:04:00.240786+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/23049160-351e-4c05-b04d-a1cffa5aff26",
+   "enlace": "https://enlacelaboralrd.com/vacantes/23049160-351e-4c05-b04d-a1cffa5aff26?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/23049160-351e-4c05-b04d-a1cffa5aff26.png"
-  },
-  {
-   "id": "84fbe821-253b-48a7-8c66-bb8115e71b45",
-   "titulo": "Recepcionista",
-   "empresa": "Secrets / Dreams Macao Beach Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/84fbe821-253b-48a7-8c66-bb8115e71b45",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/84fbe821-253b-48a7-8c66-bb8115e71b45.png"
-  },
-  {
-   "id": "198fb304-90c9-4e68-96de-b3fce02fd693",
-   "titulo": "Supervisor/a de Stewards",
-   "empresa": "Secrets / Dreams Macao Beach Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/198fb304-90c9-4e68-96de-b3fce02fd693",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/198fb304-90c9-4e68-96de-b3fce02fd693.png"
-  },
-  {
-   "id": "96d7fd5e-22cd-4165-b4d7-2b94fc82a48c",
-   "titulo": "Steward",
-   "empresa": "Secrets / Dreams Macao Beach Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/96d7fd5e-22cd-4165-b4d7-2b94fc82a48c",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/96d7fd5e-22cd-4165-b4d7-2b94fc82a48c.png"
   },
   {
    "id": "4840e535-d9d0-49e6-a43a-11de3784af0f",
@@ -1194,86 +1389,8 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/4840e535-d9d0-49e6-a43a-11de3784af0f",
+   "enlace": "https://enlacelaboralrd.com/vacantes/4840e535-d9d0-49e6-a43a-11de3784af0f?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/4840e535-d9d0-49e6-a43a-11de3784af0f.png"
-  },
-  {
-   "id": "0b66bed3-6e7d-4c85-a04a-f404f9d8fbf4",
-   "titulo": "Encargado/a de Recepción de Mercancía",
-   "empresa": "Secrets / Dreams Macao Beach Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/0b66bed3-6e7d-4c85-a04a-f404f9d8fbf4",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/0b66bed3-6e7d-4c85-a04a-f404f9d8fbf4.png"
-  },
-  {
-   "id": "78f2ab27-f743-4995-9d01-c72530268e66",
-   "titulo": "Concierge de Preferred Club",
-   "empresa": "Secrets / Dreams Macao Beach Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/78f2ab27-f743-4995-9d01-c72530268e66",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/78f2ab27-f743-4995-9d01-c72530268e66.png"
-  },
-  {
-   "id": "b92e0fd5-840a-4e95-9823-7048636e748e",
-   "titulo": "Chief Concierge",
-   "empresa": "Secrets / Dreams Macao Beach Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/b92e0fd5-840a-4e95-9823-7048636e748e",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/b92e0fd5-840a-4e95-9823-7048636e748e.png"
-  },
-  {
-   "id": "0c5ae55f-26b3-4630-aa2a-8f95d311a68b",
-   "titulo": "Concierge",
-   "empresa": "Secrets / Dreams Macao Beach Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/0c5ae55f-26b3-4630-aa2a-8f95d311a68b",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/0c5ae55f-26b3-4630-aa2a-8f95d311a68b.png"
-  },
-  {
-   "id": "6282f314-0c7d-416a-8d3e-bc23ec25877e",
-   "titulo": "Asistente de Concierge",
-   "empresa": "Secrets / Dreams Macao Beach Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/6282f314-0c7d-416a-8d3e-bc23ec25877e",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/6282f314-0c7d-416a-8d3e-bc23ec25877e.png"
-  },
-  {
-   "id": "2aafce08-7a53-4c61-9df8-3865088fb374",
-   "titulo": "Supervisor/a de Recepción",
-   "empresa": "Secrets / Dreams Macao Beach Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/2aafce08-7a53-4c61-9df8-3865088fb374",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/2aafce08-7a53-4c61-9df8-3865088fb374.png"
   },
   {
    "id": "67977fa9-9950-4179-95e6-0d6a838049eb",
@@ -1285,47 +1402,8 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/67977fa9-9950-4179-95e6-0d6a838049eb",
+   "enlace": "https://enlacelaboralrd.com/vacantes/67977fa9-9950-4179-95e6-0d6a838049eb?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/67977fa9-9950-4179-95e6-0d6a838049eb.png"
-  },
-  {
-   "id": "7ca0f11c-d2f3-47fe-aeb5-d3608c0467f5",
-   "titulo": "Supervisor/a de Habitaciones (Mantenimiento)",
-   "empresa": "Secrets / Dreams Macao Beach Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/7ca0f11c-d2f3-47fe-aeb5-d3608c0467f5",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/7ca0f11c-d2f3-47fe-aeb5-d3608c0467f5.png"
-  },
-  {
-   "id": "98895d84-78c8-4959-b922-813f2b758690",
-   "titulo": "Supervisor/a de Entretenimiento",
-   "empresa": "Secrets / Dreams Macao Beach Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/98895d84-78c8-4959-b922-813f2b758690",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/98895d84-78c8-4959-b922-813f2b758690.png"
-  },
-  {
-   "id": "6db58375-876a-4932-acd5-ade2388b1e23",
-   "titulo": "Asistente de Tenis Pro",
-   "empresa": "Secrets / Dreams Macao Beach Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/6db58375-876a-4932-acd5-ade2388b1e23",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/6db58375-876a-4932-acd5-ade2388b1e23.png"
   },
   {
    "id": "1466c39d-3351-416c-a4a6-f81fda130866",
@@ -1337,73 +1415,8 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/1466c39d-3351-416c-a4a6-f81fda130866",
+   "enlace": "https://enlacelaboralrd.com/vacantes/1466c39d-3351-416c-a4a6-f81fda130866?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/1466c39d-3351-416c-a4a6-f81fda130866.png"
-  },
-  {
-   "id": "142b1edb-0ecc-4a37-b18d-ecab387d1461",
-   "titulo": "Escenógrafo/a",
-   "empresa": "Secrets / Dreams Macao Beach Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/142b1edb-0ecc-4a37-b18d-ecab387d1461",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/142b1edb-0ecc-4a37-b18d-ecab387d1461.png"
-  },
-  {
-   "id": "793b7f17-29ce-4a05-a987-7893a6c15834",
-   "titulo": "Entretenedor/a",
-   "empresa": "Secrets / Dreams Macao Beach Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/793b7f17-29ce-4a05-a987-7893a6c15834",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/793b7f17-29ce-4a05-a987-7893a6c15834.png"
-  },
-  {
-   "id": "7608ba37-aba5-4ec2-8247-9f79e981038b",
-   "titulo": "Director/a de Servicios de Restaurantes",
-   "empresa": "Secrets / Dreams Macao Beach Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/7608ba37-aba5-4ec2-8247-9f79e981038b",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/7608ba37-aba5-4ec2-8247-9f79e981038b.png"
-  },
-  {
-   "id": "418ce1a0-2300-4b57-b2d3-3df6b0dd386b",
-   "titulo": "Gerente de Restaurante",
-   "empresa": "Secrets / Dreams Macao Beach Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/418ce1a0-2300-4b57-b2d3-3df6b0dd386b",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/418ce1a0-2300-4b57-b2d3-3df6b0dd386b.png"
-  },
-  {
-   "id": "5a3ed394-7847-405f-80b0-5f3a536af206",
-   "titulo": "Operador/a de Sala de Máquinas",
-   "empresa": "Secrets / Dreams Macao Beach Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/5a3ed394-7847-405f-80b0-5f3a536af206",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/5a3ed394-7847-405f-80b0-5f3a536af206.png"
   },
   {
    "id": "0c4dff1e-c6ea-4558-902e-6e765695b04c",
@@ -1415,7 +1428,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/0c4dff1e-c6ea-4558-902e-6e765695b04c",
+   "enlace": "https://enlacelaboralrd.com/vacantes/0c4dff1e-c6ea-4558-902e-6e765695b04c?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/0c4dff1e-c6ea-4558-902e-6e765695b04c.png"
   },
   {
@@ -1428,7 +1441,7 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/20dd15ad-451f-4f2f-9b7a-da7668d9d4fb",
+   "enlace": "https://enlacelaboralrd.com/vacantes/20dd15ad-451f-4f2f-9b7a-da7668d9d4fb?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/20dd15ad-451f-4f2f-9b7a-da7668d9d4fb.png"
   },
   {
@@ -1441,12 +1454,12 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/9fb2d92d-0349-43a8-b7a1-c667ef50d4ec",
+   "enlace": "https://enlacelaboralrd.com/vacantes/9fb2d92d-0349-43a8-b7a1-c667ef50d4ec?utm_source=facebook&utm_medium=pagina",
    "imagen": "https://enlacelaboralrd.com/og/vacantes/9fb2d92d-0349-43a8-b7a1-c667ef50d4ec.png"
   },
   {
-   "id": "9bf26afe-a14f-49de-aa49-3920c68c13db",
-   "titulo": "Supervisor/a de Restaurante",
+   "id": "7c447d46-2fd5-4525-8ee0-e0b2f178f77e",
+   "titulo": "Surtidor/a de Minibares",
    "empresa": "Secrets / Dreams Macao Beach Punta Cana",
    "provincia": "La Altagracia (Punta Cana)",
    "modalidad": "Presencial",
@@ -1454,25 +1467,25 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/9bf26afe-a14f-49de-aa49-3920c68c13db",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/9bf26afe-a14f-49de-aa49-3920c68c13db.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/7c447d46-2fd5-4525-8ee0-e0b2f178f77e?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/7c447d46-2fd5-4525-8ee0-e0b2f178f77e.png"
   },
   {
-   "id": "22bde37c-7255-46db-a7c9-14bb983ec82c",
-   "titulo": "Cantinero/a",
-   "empresa": "Secrets / Dreams Macao Beach Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
+   "id": "01138fd0-5890-4cd6-9b42-e3936579c29c",
+   "titulo": "Auxiliar de Laboratorio de Informática · Campus Santiago",
+   "empresa": "Pontificia Universidad Católica Madre y Maestra (PUCMM)",
+   "provincia": "Santiago",
    "modalidad": "Presencial",
    "tipo": "Tiempo completo",
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/22bde37c-7255-46db-a7c9-14bb983ec82c",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/22bde37c-7255-46db-a7c9-14bb983ec82c.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/01138fd0-5890-4cd6-9b42-e3936579c29c?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/01138fd0-5890-4cd6-9b42-e3936579c29c.png"
   },
   {
-   "id": "2840ca18-73e8-48b2-8e64-0db5b3fb1f71",
-   "titulo": "Jefe/a de Partida",
+   "id": "a0ee6e7d-a825-4f91-93be-bbf4f412688e",
+   "titulo": "Asistente de Chief Steward",
    "empresa": "Secrets / Dreams Macao Beach Punta Cana",
    "provincia": "La Altagracia (Punta Cana)",
    "modalidad": "Presencial",
@@ -1480,12 +1493,12 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/2840ca18-73e8-48b2-8e64-0db5b3fb1f71",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/2840ca18-73e8-48b2-8e64-0db5b3fb1f71.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/a0ee6e7d-a825-4f91-93be-bbf4f412688e?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/a0ee6e7d-a825-4f91-93be-bbf4f412688e.png"
   },
   {
-   "id": "6f9bb55e-ac18-40dd-a2ad-e0585eba8f10",
-   "titulo": "Pantrista",
+   "id": "36d2cce6-f0db-499f-b065-7406bece6120",
+   "titulo": "Guardavidas",
    "empresa": "Secrets / Dreams Macao Beach Punta Cana",
    "provincia": "La Altagracia (Punta Cana)",
    "modalidad": "Presencial",
@@ -1493,12 +1506,12 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/6f9bb55e-ac18-40dd-a2ad-e0585eba8f10",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/6f9bb55e-ac18-40dd-a2ad-e0585eba8f10.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/36d2cce6-f0db-499f-b065-7406bece6120?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/36d2cce6-f0db-499f-b065-7406bece6120.png"
   },
   {
-   "id": "10ed71b9-407b-4b90-b798-461031c13d6c",
-   "titulo": "Pastelero/a",
+   "id": "25aabd0e-5d19-469d-aa1e-4251aa441a33",
+   "titulo": "Supervisor/a Nocturno de Mantenimiento",
    "empresa": "Secrets / Dreams Macao Beach Punta Cana",
    "provincia": "La Altagracia (Punta Cana)",
    "modalidad": "Presencial",
@@ -1506,12 +1519,12 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/10ed71b9-407b-4b90-b798-461031c13d6c",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/10ed71b9-407b-4b90-b798-461031c13d6c.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/25aabd0e-5d19-469d-aa1e-4251aa441a33?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/25aabd0e-5d19-469d-aa1e-4251aa441a33.png"
   },
   {
-   "id": "7c7178ee-45d7-4927-9f76-447347f99afe",
-   "titulo": "Panadero/a",
+   "id": "c9423e0a-f58f-4926-8f93-3d5d176325a6",
+   "titulo": "Técnico/a de Habitaciones",
    "empresa": "Secrets / Dreams Macao Beach Punta Cana",
    "provincia": "La Altagracia (Punta Cana)",
    "modalidad": "Presencial",
@@ -1519,12 +1532,12 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/7c7178ee-45d7-4927-9f76-447347f99afe",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/7c7178ee-45d7-4927-9f76-447347f99afe.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/c9423e0a-f58f-4926-8f93-3d5d176325a6?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/c9423e0a-f58f-4926-8f93-3d5d176325a6.png"
   },
   {
-   "id": "30ce97b4-3ef8-46b5-b5b1-a5dd08a2a060",
-   "titulo": "Cocinero/a",
+   "id": "427b8120-afb3-4d59-af41-fcbfd573dbdf",
+   "titulo": "Disc Jockey",
    "empresa": "Secrets / Dreams Macao Beach Punta Cana",
    "provincia": "La Altagracia (Punta Cana)",
    "modalidad": "Presencial",
@@ -1532,12 +1545,12 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/30ce97b4-3ef8-46b5-b5b1-a5dd08a2a060",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/30ce97b4-3ef8-46b5-b5b1-a5dd08a2a060.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/427b8120-afb3-4d59-af41-fcbfd573dbdf?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/427b8120-afb3-4d59-af41-fcbfd573dbdf.png"
   },
   {
-   "id": "a9f3b354-674b-409f-890d-ec112fb14335",
-   "titulo": "Ayudante de Cocina",
+   "id": "788cde76-50bd-4367-af1f-6d60dab2b59f",
+   "titulo": "Costurero/a",
    "empresa": "Secrets / Dreams Macao Beach Punta Cana",
    "provincia": "La Altagracia (Punta Cana)",
    "modalidad": "Presencial",
@@ -1545,21 +1558,8 @@
    "salario_min": 0,
    "salario_max": null,
    "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/a9f3b354-674b-409f-890d-ec112fb14335",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/a9f3b354-674b-409f-890d-ec112fb14335.png"
-  },
-  {
-   "id": "20ed366c-3c85-4908-ac06-98558b20a59f",
-   "titulo": "Steward de Comedor de Colegas",
-   "empresa": "Secrets / Dreams Macao Beach Punta Cana",
-   "provincia": "La Altagracia (Punta Cana)",
-   "modalidad": "Presencial",
-   "tipo": "Tiempo completo",
-   "salario_min": 0,
-   "salario_max": null,
-   "creada": "2026-12-19T03:44:00.275983+00:00",
-   "enlace": "https://enlacelaboralrd.com/vacantes/20ed366c-3c85-4908-ac06-98558b20a59f",
-   "imagen": "https://enlacelaboralrd.com/og/vacantes/20ed366c-3c85-4908-ac06-98558b20a59f.png"
+   "enlace": "https://enlacelaboralrd.com/vacantes/788cde76-50bd-4367-af1f-6d60dab2b59f?utm_source=facebook&utm_medium=pagina",
+   "imagen": "https://enlacelaboralrd.com/og/vacantes/788cde76-50bd-4367-af1f-6d60dab2b59f.png"
   }
  ]
 }
