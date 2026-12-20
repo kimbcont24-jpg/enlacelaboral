@@ -8,7 +8,7 @@ import {
 } from "@/lib/espacios-marcas";
 
 /** Lee la vista previa de la administradora solo en el navegador (evita diferencias con el servidor). */
-function usePrueba() {
+export function usePrueba() {
   const [prueba, setPrueba] = useState(false);
   useEffect(() => { setPrueba(enPrueba()); }, []);
   return prueba;
@@ -22,14 +22,14 @@ function useSemilla(extra = 0) {
 }
 
 /** Día de hoy (solo en el navegador) para rotar los ganchos de reclutadores. */
-function useDia() {
+export function useDia() {
   const [d, setD] = useState(0);
   useEffect(() => { setD(diaRD()); }, []);
   return d;
 }
 
 /** Cuenta una vista cuando al menos la mitad del bloque entra en pantalla. */
-function useVista(clave: string | null, espacio: EspacioId) {
+export function useVista(clave: string | null, espacio: EspacioId) {
   const ref = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const el = ref.current;
@@ -223,12 +223,12 @@ export function FranjaReclutador({ area, ocultar, className }: { area?: string; 
 }
 
 /** Un espacio con una sola marca (rota entre las que apliquen). Si no hay nada que mostrar, no ocupa lugar. */
-export function EspacioMarca({ turno, ...props }: { espacio: Exclude<EspacioId, "empresas" | "pie" | "reclutador">; area?: string; indice?: number; /** Solo listado: qué número de tarjeta es (0, 1, 2…). */ turno?: number; className?: string }) {
+export function EspacioMarca({ turno, ...props }: { espacio: Exclude<EspacioId, "empresas" | "pie" | "reclutador" | "sector">; area?: string; indice?: number; /** Solo listado: qué número de tarjeta es (0, 1, 2…). */ turno?: number; className?: string }) {
   if (props.espacio === "listado") return <EspacioListado area={props.area} indice={props.indice ?? 0} turno={turno} className={props.className} />;
   return <EspacioGeneral {...props} />;
 }
 
-function EspacioGeneral({ espacio, area, indice = 0, className }: { espacio: Exclude<EspacioId, "empresas" | "pie" | "reclutador">; area?: string; indice?: number; className?: string }) {
+function EspacioGeneral({ espacio, area, indice = 0, className }: { espacio: Exclude<EspacioId, "empresas" | "pie" | "reclutador" | "sector">; area?: string; indice?: number; className?: string }) {
   const { config } = useConfigMarcas();
   const prueba = usePrueba();
   const semilla = useSemilla(indice);

@@ -72,7 +72,7 @@ export type Marca = {
   ganchos: Gancho[];
 };
 
-export type EspacioId = "aplicacion" | "listado" | "reclutador" | "ficha" | "empresas" | "publicar" | "blog" | "pie" | "insignias";
+export type EspacioId = "aplicacion" | "listado" | "reclutador" | "ficha" | "empresas" | "publicar" | "blog" | "pie" | "insignias" | "sector";
 
 export const ESPACIOS: { id: EspacioId; nombre: string; donde: string; publico: "candidatos" | "empresas" | "todos"; por: string }[] = [
   { id: "aplicacion", nombre: "Después de aplicar", donde: "Pantalla de «¡Aplicación enviada!»", publico: "candidatos", por: "El momento de más atención: la persona ya aplicó y queda esperando. Se le ofrece algo útil que hacer." },
@@ -83,6 +83,7 @@ export const ESPACIOS: { id: EspacioId; nombre: string; donde: string; publico: 
   { id: "publicar", nombre: "Al publicar una vacante", donde: "Panel de empresa, junto al formulario de publicar", publico: "empresas", por: "La empresa acaba de elegir el área del puesto: se le ofrece la línea de la marca que cubre justo ese perfil." },
   { id: "blog", nombre: "Al final de cada artículo", donde: "Blog «Entre líneas»", publico: "candidatos", por: "Quien termina un artículo está con la mente abierta a aprender algo más." },
   { id: "insignias", nombre: "Ruta de las insignias", donde: "/insignias (ruta de crecimiento), resultado de la prueba y verificación pública", publico: "todos", por: "La insignia es la puerta de entrada: quien la gana quiere subir de nivel (capacitación) y la empresa que la verifica quiere evaluar a fondo (Perfila). Solo salen Perfila y CENTALIA, cada una en su escalón." },
+  { id: "sector", nombre: "Secciones por sector", donde: "/tech (Enlace Tech): bloque para quien recluta tech, tarjeta dentro de las vacantes y paso «Demuéstralo»", publico: "todos", por: "Quien entra a una sección de un sector busca justo ese perfil. Se le ofrece la línea de la marca para ese sector: a la empresa, finalistas evaluados; a quien busca empleo, entrar al banco de talento." },
   { id: "pie", nombre: "Pie de página", donde: "Todas las páginas, franja «Proyectos aliados»", publico: "todos", por: "Discreto y siempre presente: da a conocer el ecosistema completo." },
 ];
 
@@ -149,7 +150,7 @@ export const NST_EJEMPLO: Marca = {
 export const marcasPorDefecto: ConfigMarcas = {
   activo: false,
   etiqueta: "Proyecto aliado",
-  espacios: { aplicacion: true, listado: true, reclutador: true, ficha: true, empresas: true, publicar: true, blog: true, pie: true, insignias: true },
+  espacios: { aplicacion: true, listado: true, reclutador: true, ficha: true, empresas: true, publicar: true, blog: true, pie: true, insignias: true, sector: true },
   marcas: [NST_EJEMPLO],
 };
 
@@ -410,18 +411,18 @@ export type AnuncioRecluta = {
  * `base` corre la rotación de ganchos (cambia cada día y evita que la franja y la tarjeta digan lo mismo).
  * Devuelve null si la marca no tiene nada para empresas (entonces se usa la tarjeta de siempre).
  */
-export function anuncioRecluta(m: Marca, espacio: "listado" | "reclutador", area: string | undefined, turno: number, base = 0): AnuncioRecluta | null {
+export function anuncioRecluta(m: Marca, espacio: "listado" | "reclutador" | "sector", area: string | undefined, turno: number, base = 0): AnuncioRecluta | null {
   if (m.publico === "candidatos") return null;
   const d = destinoDe(m, area);
   const linea = d && d.fraseEmpresas ? d : null;
   const ganchos = m.ganchos;
   const candidatos = (): AnuncioRecluta["candidatos"] => {
-    if (espacio !== "listado" || m.publico !== "ambos") return null;
+    if (espacio === "reclutador" || m.publico !== "ambos") return null;
     if (d && d.frase) return { clave: claveDe(m, d), frase: d.frase, boton: d.boton || m.boton, href: enlaceLinea(m, d, espacio, "candidatos") };
     return m.frase ? { clave: m.id, frase: m.frase, boton: m.boton, href: enlaceCon(m, espacio) } : null;
   };
   // En el listado la tarjeta tiene dos puertas: el clic de reclutadores se cuenta aparte.
-  const deEmpresas = (clave: string) => (espacio === "listado" ? claveEmpresas(clave) : clave);
+  const deEmpresas = (clave: string) => (espacio !== "reclutador" ? claveEmpresas(clave) : clave);
   const usarGancho = ganchos.length > 0 && (!linea || Math.abs(turno) % 2 === 1);
   if (usarGancho) {
     const g = ganchos[(Math.abs(base) + Math.abs(turno)) % ganchos.length]!;

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { ArrowRight, BadgeCheck, BellRing, Code2, Compass, Cpu, Database, FileText, LifeBuoy, Mail, MapPin, Mic, PenTool, Server, ShieldCheck, Terminal, UserPlus, Users, X, type LucideIcon } from "lucide-react";
 
 import { AlertaSector } from "@/components/site/AlertaSector";
+import { AliadoTechBloque, AliadoTechRuta, AliadoTechTarjeta } from "@/components/site/AliadoTech";
 import { DirectorioSector } from "@/components/site/DirectorioSector";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
@@ -262,9 +263,11 @@ function Tech() {
 
             {lista.length > 0 ? (
               <ul className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {lista.slice(0, visibles).map((v, i) => {
+                {lista.slice(0, visibles).flatMap((v, i) => {
                   const e = ESP[v.esp];
-                  return (
+                  // Aliado (NST) después de la 5.ª y de la 17.ª vacante: nunca en las primeras posiciones.
+                  const aliado = i === 5 || i === 17 ? [<li key={`aliado-${i}`} className="fx-reveal"><AliadoTechTarjeta turno={i === 5 ? 0 : 1} /></li>] : [];
+                  return [...aliado, (
                     <li key={v.id} className="fx-reveal" style={{ "--fx-d": `${(i % 3) * 90}ms` } as Css}>
                       <Link to="/vacantes/$id" params={{ id: v.id }} className="group flex h-full flex-col overflow-hidden rounded-2xl border-2 border-[#070b14] bg-white text-[#070b14] shadow-[5px_5px_0_#070b14] transition duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0_#070b14]">
                         <span className="flex items-center gap-2 bg-[#070b14] px-4 py-2 font-mono text-xs text-white/70"><span className="size-2.5 rounded-full" style={{ background: e.color }} />{e.corto.toLowerCase()}.vacante <span className="ml-auto text-white/50">{hace(v.creado)}</span></span>
@@ -283,7 +286,7 @@ function Tech() {
                         </span>
                       </Link>
                     </li>
-                  );
+                  )];
                 })}
               </ul>
             ) : (
@@ -320,6 +323,7 @@ function Tech() {
                     <span className="grid size-12 place-items-center rounded-xl border-2 border-[#070b14]" style={{ background: p.c }}><p.I className="size-6" aria-hidden="true" /></span>
                     <h3 className="mt-3 text-lg font-extrabold leading-tight"><span className="font-mono text-[#7c3aed]">0{i + 1}.</span> {p.t}</h3>
                     <p className="mt-2 text-[15px] leading-relaxed text-[#4b5578]">{p.d}</p>
+                    {i === 2 && <AliadoTechRuta />}
                     {p.to.startsWith("#")
                       ? <a href={p.to} onClick={p.click} className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-extrabold text-[#7c3aed] hover:underline">{p.b} <ArrowRight className="size-4" aria-hidden="true" /></a>
                       : <Link to={p.to as "/insignias"} className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-extrabold text-[#7c3aed] hover:underline">{p.b} <ArrowRight className="size-4" aria-hidden="true" /></Link>}
@@ -390,6 +394,9 @@ function Tech() {
               </div>
             </div>
           </section>
+
+          {/* ---------- Aliado para quien recluta tech (hoy Neuro STEM Talent); se maneja en Espacios de marcas ---------- */}
+          <AliadoTechBloque vacantes={filas.length} />
 
           {/* ---------- Herramientas: aparecen al bajar ---------- */}
           <section aria-labelledby="her-t">
