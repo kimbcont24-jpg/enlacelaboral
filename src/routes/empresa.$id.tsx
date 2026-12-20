@@ -1,5 +1,5 @@
 import { EscenaSaludCompacta, LogoSalud, SelloSalud, SimboloSalud } from "@/components/site/EscenaSalud";
-import { EMPRESA_SALUD, esSalud } from "@/lib/salud";
+import { EMPRESA_NO_SALUD, EMPRESA_SALUD, esSalud } from "@/lib/salud";
 import { SimboloPrimerEmpleo } from "@/components/site/EscenaPrimerEmpleo";
 import { esPrimerEmpleo } from "@/lib/primer-empleo";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
@@ -161,7 +161,7 @@ function PerfilEmpresa() {
   const industrial = EMPRESA_INDUSTRIAL.test(d.nombre) || (planta.length > 0 && nInd / planta.length >= .5);
   // La escena de la portada es la del sector principal: el que más vacantes tiene (si el nombre es de hotel, turismo).
   const nSal = v.filter(esSalud).length;
-  const saludNombre = EMPRESA_SALUD.test(d.nombre) && !EMPRESA_INDUSTRIAL.test(d.nombre) && !EMPRESA_TURISTICA.test(d.nombre);
+  const saludNombre = EMPRESA_SALUD.test(d.nombre) && !EMPRESA_NO_SALUD.test(d.nombre) && !EMPRESA_INDUSTRIAL.test(d.nombre) && !EMPRESA_TURISTICA.test(d.nombre);
   const salud = saludNombre || (v.length > 0 && nSal / v.length >= .5);
   const sectorPrevio: "turismo" | "industria" | null = turistica && (!industrial || EMPRESA_TURISTICA.test(d.nombre) || nTur >= nInd) ? "turismo" : industrial ? "industria" : turistica ? "turismo" : null;
   // Salud gana si el nombre es de una institución de salud (hospital, clínica, laboratorio, farmacia…).

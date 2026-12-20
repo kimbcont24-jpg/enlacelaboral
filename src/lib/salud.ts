@@ -13,12 +13,23 @@ export const EMPRESA_SALUD = /hospital(?!ity)|cl[ií]nic|policl[ií]nic|centro m
 
 export const PUESTO_SALUD = /m[eé]dic[oa]\b|m[eé]dico\/a|enfermer|bioanal|flebotom|farmac[eé]utic|auxiliar de farmacia|dependiente de farmacia|regente|odont[oó]log|dentist|higienista dental|radi[oó]log|sonograf|tecn[oó]log[oa] (m[eé]dic|de imagen|en imagen)|imagenolog|fisioterap|terapeuta|terapia (f[ií]sica|ocupacional|del lenguaje|respiratoria)|rehabilitaci|nutricion|nutri[oó]log|psic[oó]log[oa] cl[ií]nic|param[eé]dic|camiller|cuidador|envejecient|geri[aá]tr|optometr|opt[oó]metr|pediatr|ginec|cardi[oó]log|dermat[oó]log|endocrin|anestesi|cirujan|intensivist|urgenci|emergenci[oó]log|laboratorio cl[ií]nico|visita m[eé]dica|visitador m[eé]dic|neumolog|gastroenter|otorrino|ur[oó]log|internista|bionalista|histotecn|citotecn/i;
 
+/**
+ * No son instituciones de salud aunque contraten un médico o una enfermera (19 dic 2026, pedido de Kim):
+ * colegios y universidades («Médico escolar» de Carol Morgan), cuidado infantil y veterinarias.
+ */
+export const EMPRESA_NO_SALUD = /school|colegio|escuela|liceo|universidad|\buapa\b|\bpucmm\b|\bintec\b|\bunibe\b|\bunphu\b|\bapec\b|\buasd\b|\bitla\b|educa|cuidado infantil|guarder[ií]a|daycare|kinder|veterinari|\bcoaves/i;
+export const PUESTO_NO_SALUD = /veterinari/i;
+
+/** Quita del nombre lo que es un lugar («Empresa en Santiago, próximo al Hospital…»): un lugar no hace a nadie de salud. */
+const sinLugar = (empresa: string) => empresa.replace(/,?\s*\b(pr[oó]xim[oa]s?|cerca|frente|al lado|detr[aá]s|esquina)\b.*$/i, "");
+
 /** Lo que se ve de una vacante para decidir. */
 type VacanteSalud = Pick<Vacante, "area" | "empresa" | "titulo">;
 
 export const esSalud = (v: VacanteSalud) =>
   !esTuristica(v) && !EMPRESA_INDUSTRIAL.test(v.empresa) && v.area !== "Belleza y Cuidado Personal" &&
-  (v.area === "Salud" || EMPRESA_SALUD.test(v.empresa) || PUESTO_SALUD.test(v.titulo));
+  !EMPRESA_NO_SALUD.test(v.empresa) && !PUESTO_NO_SALUD.test(v.titulo) &&
+  (v.area === "Salud" || EMPRESA_SALUD.test(sinLugar(v.empresa)) || PUESTO_SALUD.test(v.titulo));
 
 /** Tipo de institución (para filtrar y para la postal de cada tarjeta). */
 export type TipoSalud = { id: string; nombre: string; frase: string; re: RegExp };
