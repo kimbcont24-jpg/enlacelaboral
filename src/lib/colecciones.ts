@@ -1,3 +1,4 @@
+import { esBilingue } from "@/lib/bilingue";
 import { esPrimerEmpleo } from "@/lib/primer-empleo";
 import type { Vacante } from "@/lib/vacantes";
 
@@ -60,7 +61,6 @@ export function esZonaFranca(j: Vacante): boolean {
   return ZONA_FRANCA_EMPRESA.test(sinAcentos(j.empresa)) || /\bzona franca\b|\bparque industrial\b/.test(texto(j));
 }
 
-const BILINGUE = /\b(bilingue|ingles (avanzado|intermedio|fluido|conversacional|b2|c1)|dominio del ingles|nivel de ingles|english|bilingual)\b/;
 
 export const colecciones: Coleccion[] = [
   {
@@ -91,7 +91,7 @@ export const colecciones: Coleccion[] = [
   {
     id: "bilingues", slug: "empleos-bilingues", nombre: "Bilingües", corto: "Inglés",
     frase: "Puestos donde el inglés te abre la puerta.",
-    color: "#1d4ed8", landingNueva: true, enColeccion: (j) => BILINGUE.test(texto(j)),
+    color: "#1d4ed8", landingNueva: true, enColeccion: esBilingue, // misma regla que /bilingue y las alertas (20 dic 2026)
   },
 ];
 

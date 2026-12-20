@@ -79,6 +79,7 @@ export function Footer() {
             <li><Link to="/industria" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos en zonas francas</Link></li>
             <li><Link to="/primer-empleo" className="block py-1.5 hover:text-white md:inline md:py-0">Primer empleo y pasantías</Link></li>
             <li><Link to="/salud" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos en salud</Link></li>
+            <li><Link to="/bilingue" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos bilingües</Link></li>
             <li><Link to="/mandos-medios" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos de supervisión y gerencia</Link></li>
             <li><Link to="/directivos" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos directivos</Link></li>
             <li><Link to="/entrevista" className="block py-1.5 hover:text-white md:inline md:py-0">Prepárate para tu entrevista</Link></li>

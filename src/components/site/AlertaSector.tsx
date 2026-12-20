@@ -10,7 +10,7 @@ import { provincias } from "@/lib/data";
  * llega un resumen con las vacantes nuevas del sector. Gratis y sin cuenta.
  */
 export function AlertaSector({ coleccion, nombre, frase, Simbolo, fondo = "#ffd84d" }: {
-  coleccion: "turismo" | "industria" | "sin-experiencia" | "salud" | "mandos-medios" | "directivos";
+  coleccion: "turismo" | "industria" | "sin-experiencia" | "salud" | "mandos-medios" | "directivos" | "bilingues";
   /** Color del bloque (amarillo por defecto; lima en Primer Empleo). */
   fondo?: string;
   nombre: string;

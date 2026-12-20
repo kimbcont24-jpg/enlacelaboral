@@ -1,6 +1,6 @@
 import type { ComponentType, CSSProperties } from "react";
 import type { LinkProps } from "@tanstack/react-router";
-import {
+import { Languages,
   Accessibility, Activity, Award, BadgeCheck, Calculator, ChartColumn, Compass, Crown, Factory,
   GraduationCap, Layers, Lightbulb, Map, MessagesSquare, Newspaper, Palmtree, Sparkles, Stethoscope, Users, Wallet,
 } from "lucide-react";
@@ -25,6 +25,7 @@ export const SECCIONES_ENLACE: GrupoMenu = {
     { to: "/turismo", label: "Enlace Turismo", corto: "Turismo", linea: "Hoteles y resorts", icono: Palmtree, color: "#0b8f8a", fondo: "rgb(11 143 138 / .12)" },
     { to: "/industria", label: "Enlace Industria", corto: "Industria", linea: "Zonas francas y fábricas", icono: Factory, color: "#d9630f", fondo: "rgb(217 99 15 / .12)" },
     { to: "/salud", label: "Enlace Salud", corto: "Salud", linea: "Clínicas y hospitales", icono: Stethoscope, color: "#d6336c", fondo: "rgb(214 51 108 / .11)" },
+    { to: "/bilingue", label: "Enlace Bilingüe", corto: "Bilingüe", linea: "Call centers, remoto e idiomas", icono: Languages, color: "#2b59ff", fondo: "rgb(43 89 255 / .11)", nuevo: true },
     { to: "/primer-empleo", label: "Enlace Primer Empleo", corto: "Primer Empleo", linea: "Sin experiencia y pasantías", icono: GraduationCap, color: "#15803d", fondo: "rgb(21 128 61 / .12)" },
     { to: "/mandos-medios", label: "Enlace Mandos Medios", corto: "Mandos Medios", linea: "Gerentes y supervisores", icono: Users, color: "#7c3aed", fondo: "rgb(124 58 237 / .11)" },
     { to: "/directivos", label: "Enlace Directivos", corto: "Directivos", linea: "Alta dirección", icono: Crown, color: "#a77800", fondo: "rgb(201 150 20 / .16)" },
