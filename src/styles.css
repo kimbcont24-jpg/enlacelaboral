@@ -1570,3 +1570,20 @@ details[open] > .menu-mas { animation: menu-mas-entra .18s ease-out; }
   .bi-palabras, .bi-msg, .bi-punto { animation: none !important; }
   .bi-carta-in { transition: none; }
 }
+
+/* Enlace Tech (/tech) · 20 dic 2026: terminal que se escribe sola, rejilla de circuito y lluvia de código */
+@keyframes te-parpadeo { 0%,49% { opacity: 1; } 50%,100% { opacity: 0; } }
+@keyframes te-lluvia { from { transform: translateY(-60%); } to { transform: translateY(110%); } }
+@keyframes te-escribe { from { clip-path: inset(0 100% 0 0); opacity: 1; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+.te-rejilla { background-image: linear-gradient(rgb(57 255 136 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(57 255 136 / .07) 1px, transparent 1px); background-size: 32px 32px; -webkit-mask-image: radial-gradient(80% 80% at 70% 30%, #000, transparent); mask-image: radial-gradient(80% 80% at 70% 30%, #000, transparent); }
+.te-cursor { animation: te-parpadeo 1s steps(1) infinite; }
+.te-columna { animation: te-lluvia 10s linear infinite; }
+.te-linea { opacity: 0; animation: te-escribe .6s steps(24) both; }
+.te-barra > span { display: block; height: 100%; transform-origin: left; transform: scaleX(calc(var(--p, 1) * var(--v, 1))); transition: transform .2s linear; box-shadow: 0 0 14px currentColor; }
+.te-ruta .fx-track > span { background-image: linear-gradient(90deg, #ffd23f, #22d3ee, #a78bfa, #ff4fd8); }
+@media (max-width: 767px) { .te-ruta .fx-track > span { background-image: linear-gradient(180deg, #ffd23f, #22d3ee, #a78bfa, #ff4fd8); } }
+.fx-anim .fx-reveal.te-wipe::after { background: #39ff88; }
+@media (prefers-reduced-motion: reduce) {
+  .te-cursor, .te-columna { animation: none !important; }
+  .te-linea { animation: none !important; opacity: 1; }
+}
