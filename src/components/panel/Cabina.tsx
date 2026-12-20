@@ -3,8 +3,8 @@
  * qué tan atractiva se ve para los candidatos (Índice de atracción) y qué hacer para mejorar.
  * Todo se calcula con sus propios datos: vacantes, candidatos, vistas y perfil.
  */
-import { useMemo } from "react";
-import { ArrowDownRight, ArrowUpRight, CalendarCheck2, CalendarDays, Check, ChevronRight, Copy, Eye, Lightbulb, Minus, Plus, ShieldCheck, Sparkles, Timer, Users, Zap } from "lucide-react";
+import { useEffect, useMemo } from "react";
+import { ArrowDownRight, ArrowUpRight, CalendarCheck2, CalendarDays, Check, ChevronRight, Copy, Eye, Flag, Lightbulb, Minus, Plus, ShieldCheck, Sparkles, Timer, Users, Zap } from "lucide-react";
 import { toast } from "sonner";
 
 import { usePanel, type Seccion } from "@/components/panel/contexto";
@@ -12,6 +12,7 @@ import { esClara } from "@/lib/claridad";
 import { marcaDe, pasosPerfil, porcentajePerfil } from "@/lib/motivar-empresas";
 import { estadoVacante, horasRespuesta, textoHoras } from "@/lib/panel";
 import { SITIO } from "@/lib/vacantes";
+import { hitoVistas, sumarVistas } from "@/lib/vistas";
 
 const DIA = 864e5;
 const n0 = (n: number) => Math.round(n).toLocaleString("es-DO");
@@ -94,12 +95,13 @@ export function Cabina({ onRapida }: { onRapida?: () => void }) {
     const en = (ini: number, fin: number) => p.candidatos.filter((c) => { const t = new Date(c.created_at).getTime(); return t >= ini && t < fin; });
     const ult = en(ahora - 30 * DIA, ahora + DIA), ant = en(ahora - 60 * DIA, ahora - 30 * DIA);
     const serie = Array.from({ length: 30 }, (_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); const ini = d.getTime() - (29 - i) * DIA; return en(ini, ini + DIA).length; });
-    const vistas = Object.values(p.vistas).reduce((s, v) => s + v.total, 0);
+    const tv = sumarVistas(p.vistas);
+    const vistas = tv.mes;
     const vistasSerie = Array.from({ length: 30 }, (_, i) => { const d = new Date(ahora - (29 - i) * DIA).toISOString().slice(0, 10); return Object.values(p.vistas).reduce((s, v) => s + (v.porDia[d] ?? 0), 0); });
     const contratados = p.candidatos.filter((c) => c.etapa === "contratado" && c.etapa_at && new Date(c.etapa_at).getTime() > ahora - 30 * DIA).length;
     const entrevista = p.candidatos.filter((c) => c.etapa === "entrevista").length;
     const h = horasRespuesta(p.candidatos);
-    return { ult: ult.length, ant: ant.length, serie, vistas, vistasSerie, conv: vistas >= 10 ? Math.round((ult.length / vistas) * 100) : null, contratados, entrevista, h };
+    return { ult: ult.length, ant: ant.length, serie, vistas, tv, vistasSerie, conv: vistas >= 10 ? Math.round((ult.length / vistas) * 100) : null, contratados, entrevista, h };
   }, [p.candidatos, p.vistas, ahora]);
 
   const nuevos = p.candidatos.filter((c) => c.etapa === "nuevo").length;
@@ -115,7 +117,7 @@ export function Cabina({ onRapida }: { onRapida?: () => void }) {
 
   const kpis = [
     { t: "Candidatos", I: Users, v: n0(k.ult), sub: `últimos 30 días · antes ${n0(k.ant)}`, delta: <Delta ahora={k.ult} antes={k.ant} />, serie: k.serie, ir: "candidatos" as Seccion },
-    { t: "Vieron tus vacantes", I: Eye, v: n0(k.vistas), sub: k.conv !== null ? `${k.conv} de cada 100 aplicaron` : "últimos 30 días", serie: k.vistasSerie, ir: "vacantes" as Seccion },
+    { t: "Vieron tus vacantes", I: Eye, v: n0(k.tv.siempre), delta: k.tv.mes > 0 ? <span className="inline-flex items-center gap-0.5 rounded-full bg-[#5fd49a]/20 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-[#a6f0c8]" title="Vistas de los últimos 30 días"><ArrowUpRight className="size-3" aria-hidden="true" />+{n0(k.tv.mes)} este mes</span> : undefined, sub: k.conv !== null ? `en total · este mes aplicó el ${k.conv}%` : "en total, desde que llegaste", serie: k.vistasSerie, ir: "vacantes" as Seccion },
     { t: "Respondes en", I: Timer, v: k.h === null ? "—" : textoHoras(k.h), sub: k.h === null ? "aún sin respuestas" : k.h <= 24 ? "¡Excelente ritmo!" : "Meta: menos de 24 h", ir: "candidatos" as Seccion },
     { t: "En entrevista", I: CalendarCheck2, v: n0(k.entrevista), sub: `${k.contratados} contratado${k.contratados === 1 ? "" : "s"} en 30 días`, ir: "agenda" as Seccion },
   ];
@@ -179,6 +181,7 @@ export function Cabina({ onRapida }: { onRapida?: () => void }) {
               </button>
             ))}
           </div>
+          <HitoVistas siempre={k.tv.siempre} mes={k.tv.mes} antes={k.tv.antes} semana={k.tv.semana} clave={p.empresa.id} onIr={() => p.ir("vacantes")} />
           {mejoras.length > 0 ? (
             <div className="pnl-vidrio rounded-2xl p-4">
               <p className="flex items-center gap-2 text-[13px] font-bold text-[#ffe08a]"><Lightbulb className="size-4" aria-hidden="true" />Para subir tu índice</p>
@@ -199,5 +202,42 @@ export function Cabina({ onRapida }: { onRapida?: () => void }) {
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Meta de vistas. Usa a favor tres ideas de psicología:
+ * - Progreso que no se pierde: el total acumulado nunca baja (no hay sensación de «empezar de cero» cada mes).
+ * - Meta próxima: «te faltan 37 para 500» motiva más que un número suelto (efecto gradiente de meta).
+ * - Logro reconocido: al pasar un hito se celebra una vez, y el impulso del mes se muestra en verde.
+ * Si el mes va más lento, se dice en positivo y con una acción concreta, nunca como castigo.
+ */
+function HitoVistas({ siempre, mes, antes, semana, clave, onIr }: { siempre: number; mes: number; antes: number; semana: number; clave: string; onIr: () => void }) {
+  const h = hitoVistas(siempre);
+  useEffect(() => {
+    if (h.anterior < 25) return;
+    const k = `enlace-hito-vistas-${clave}`;
+    try {
+      const ya = Number(localStorage.getItem(k) ?? 0);
+      if (ya >= h.anterior) return;
+      localStorage.setItem(k, String(h.anterior));
+      if (ya > 0) toast.success(`¡Tus vacantes pasaron las ${n0(h.anterior)} vistas en Enlace!`, { description: "Cada vista es una persona que conoció tu empresa." });
+    } catch { /* sin almacenamiento */ }
+  }, [h.anterior, clave]);
+  if (!siempre) return null;
+  const lento = antes >= 30 && mes < antes * 0.7;
+  return (
+    <div className="pnl-vidrio rounded-2xl p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <p className="flex min-w-0 items-start gap-2.5 text-sm">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#5fd49a]/20 text-[#a6f0c8]"><Flag className="size-4" aria-hidden="true" /></span>
+          <span className="min-w-0"><span className="block font-bold"><span className="tabular-nums">{n0(siempre)}</span> {siempre === 1 ? "persona ha visto" : "personas han visto"} tus vacantes desde que llegaste a Enlace</span>
+          <span className="mt-0.5 block text-white/70">Te {h.falta === 1 ? "falta 1" : `faltan ${n0(h.falta)}`} para llegar a <b className="text-white">{n0(h.siguiente)}</b>.{semana > 0 ? ` Esta semana te vieron ${n0(semana)} ${semana === 1 ? "persona" : "personas"}.` : ""}</span></span>
+        </p>
+        {mes > 0 && <span className="rounded-full bg-[#5fd49a]/15 px-2.5 py-1 text-[12px] font-bold tabular-nums text-[#a6f0c8] ring-1 ring-[#5fd49a]/25">+{n0(mes)} este mes</span>}
+      </div>
+      <span className="mt-3 block h-2 rounded-full bg-white/10" role="progressbar" aria-valuemin={h.anterior} aria-valuemax={h.siguiente} aria-valuenow={siempre} aria-label={`Meta de ${n0(h.siguiente)} vistas`}><span className="mando-barra block h-2 rounded-full bg-gradient-to-r from-[#5fd49a] to-[#8ec5ff]" style={{ width: `${Math.max(3, h.pct)}%` }} /></span>
+      {lento && <button type="button" onClick={onIr} className="pnl-foco mt-3 w-full rounded-xl bg-black/10 p-3 text-left text-[13px] leading-snug text-white/80 transition hover:bg-black/20"><b className="text-[#ffe08a]">Este mes tus vacantes van más despacio.</b> Publicar el salario, renovar una vacante o destacarla suele traer más miradas otra vez.</button>}
+    </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { BadgeCheck, Loader2 } from "lucide-react";
+import { BadgeCheck, ExternalLink, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,59 @@ import { supabase } from "@/integrations/supabase/client";
 
 type E = { id: string; nombre: string; rnc: string; sector: string | null; provincia: string | null; contacto_nombre: string | null; contacto_email: string | null; contacto_telefono: string | null; verificada: boolean; created_at: string; plan: string; plan_hasta: string | null };
 type S = { id: string; empresa_id: string; tipo: string; estado: string; created_at: string; vacante_id: string | null; detalle: string | null; vacantes: { titulo: string } | null };
+
+/** Actividad de cada cuenta (RPC admin_cuentas_empresas, 19 dic 2026). */
+type A = { correo_cuenta: string | null; ingreso: string | null; confirmado: boolean; tel_perfil: string | null; propias: number; activas: number; reunidas: number; ultima_vacante: string | null; vistas_total: number; vistas_30: number; apps: number; apps_30: number; sin_revisar: number; contratados: number; miembros: number; seguidores: number; marca: boolean; descripcion: boolean; sitio_web: string | null; perfil_slug: string | null; admin: boolean };
+const n0 = (n: number) => n.toLocaleString("es-DO");
+const diasDesde = (f: string | null) => (f ? Math.floor((Date.now() - new Date(f).getTime()) / 864e5) : null);
+
+function Dato({ n, t, extra, alerta }: { n: number | string; t: string; extra?: string; alerta?: boolean }) {
+  return (
+    <div className={`rounded-xl px-3 py-2 ${alerta ? "bg-destructive/10" : "bg-muted/50"}`}>
+      <p className={`text-lg font-extrabold tabular-nums ${alerta ? "text-destructive" : ""}`}>{typeof n === "number" ? n0(n) : n}</p>
+      <p className="text-[11px] leading-tight text-muted-foreground">{t}{extra ? <span className="block font-semibold text-success">{extra}</span> : null}</p>
+    </div>
+  );
+}
+
+/** Ficha con todo lo que se sabe de la cuenta: acceso, contacto, actividad y perfil. */
+function FichaCuenta({ e, a }: { e: E; a: A | undefined }) {
+  if (!a) return <p className="mt-2 text-xs text-muted-foreground">Cargando actividad…</p>;
+  const sinEntrar = diasDesde(a.ingreso);
+  const tel = e.contacto_telefono || a.tel_perfil;
+  const perfil = [a.marca && "logo y marca", a.descripcion && "descripción", a.sitio_web && "sitio web"].filter(Boolean) as string[];
+  const avisos = [
+    !a.confirmado && "No ha confirmado su correo",
+    a.propias === 0 && a.reunidas === 0 && "Aún no ha publicado",
+    a.sin_revisar > 0 && `${a.sin_revisar} candidato${a.sin_revisar === 1 ? "" : "s"} sin revisar`,
+    sinEntrar !== null && sinEntrar >= 14 && `No entra hace ${sinEntrar} días`,
+    !tel && "Sin teléfono",
+  ].filter(Boolean) as string[];
+  return (
+    <div className="mt-3 space-y-3 border-t border-border pt-3 text-sm">
+      <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+        <p><span className="text-muted-foreground">Correo de acceso:</span> <b className="break-all">{a.correo_cuenta ?? "—"}</b>{a.confirmado ? "" : <span className="ml-1 text-xs text-destructive">(sin confirmar)</span>}</p>
+        <p><span className="text-muted-foreground">Último ingreso:</span> <b>{a.ingreso ? haceDesde(a.ingreso) : "nunca"}</b></p>
+        <p><span className="text-muted-foreground">Contacto:</span> <b>{e.contacto_nombre ?? "—"}</b>{e.contacto_email && e.contacto_email !== a.correo_cuenta ? ` · ${e.contacto_email}` : ""}</p>
+        <p><span className="text-muted-foreground">Teléfono:</span> {tel ? <a className="font-bold text-primary underline" href={`https://wa.me/${tel.replace(/\D/g, "").replace(/^(8[024]9)/, "1$1")}`} target="_blank" rel="noopener noreferrer">{tel}</a> : <b>—</b>}</p>
+        <p><span className="text-muted-foreground">Sector y provincia:</span> <b>{[e.sector, e.provincia].filter(Boolean).join(" · ") || "no lo indicó"}</b></p>
+        <p><span className="text-muted-foreground">Perfil:</span> <b>{perfil.length ? perfil.join(", ") : "sin completar"}</b>{a.perfil_slug && <a className="ml-1.5 inline-flex items-center gap-0.5 font-semibold text-primary underline" href={`/empresa/${a.perfil_slug}`} target="_blank" rel="noopener noreferrer">ver página <ExternalLink className="size-3" aria-hidden="true" /></a>}</p>
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
+        <Dato n={a.propias} t="vacantes que publicó" extra={a.reunidas ? `+${n0(a.reunidas)} reunidas por Enlace` : undefined} />
+        <Dato n={a.activas} t="activas ahora" />
+        <Dato n={a.vistas_total} t="vistas en total" extra={a.vistas_30 ? `+${n0(a.vistas_30)} en 30 días` : undefined} />
+        <Dato n={a.apps} t="aplicaciones" extra={a.apps_30 ? `+${n0(a.apps_30)} en 30 días` : undefined} />
+        <Dato n={a.sin_revisar} t="sin revisar" alerta={a.sin_revisar > 0} />
+        <Dato n={a.contratados} t="contratados" />
+        <Dato n={a.miembros + 1} t="personas en su equipo" />
+        <Dato n={a.seguidores} t="seguidores" />
+      </div>
+      {a.ultima_vacante && <p className="text-xs text-muted-foreground">Última vacante: {haceDesde(a.ultima_vacante)}.</p>}
+      {avisos.length > 0 && <p className="flex flex-wrap gap-1.5">{avisos.map((x) => <span key={x} className="rounded-full bg-[#c27803]/10 px-2 py-0.5 text-xs font-semibold text-[#8a5200]">{x}</span>)}</p>}
+    </div>
+  );
+}
 
 const CORREO_PERSONAL = /@(gmail|hotmail|outlook|live|yahoo|icloud|aol|protonmail|msn)\./i;
 const normal = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\b(srl|s\.r\.l|sa|s\.a|eirl|sas|dominicana|rd|group|grupo)\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
@@ -96,6 +149,8 @@ export function Empresas() {
   const [sol, setSol] = useState<S[]>([]);
   const [recl, setRecl] = useState<R[]>([]);
   const [cargando, setCargando] = useState(true);
+  const [act, setAct] = useState<Record<string, A>>({});
+  const [buscar, setBuscar] = useState("");
   const [ali, setAli] = useState<{ id: string; tipo: string; institucion: string; contacto_nombre: string; contacto_cargo: string | null; correo: string; telefono: string | null; provincia: string | null; interes: string[]; mensaje: string | null; created_at: string }[]>([]);
   const [datos, setDatos] = useState<{ id: string; tipo: string; nombre: string; contacto: string; detalle: string | null; vacante: string | null; cuenta: string | null; created_at: string }[]>([]);
   const [jor, setJor] = useState<{ id: string; titulo: string; fecha: string; lugar: string; provincia: string; empresa_id: string }[]>([]);
@@ -111,6 +166,10 @@ export function Empresas() {
     setAli((a2 ?? []) as typeof ali);
     setJor((j2 ?? []) as typeof jor);
     setFilas((data ?? []) as unknown as E[]);
+    void supabase.rpc("admin_cuentas_empresas" as never).then(({ data: ac, error: er }) => {
+      if (er) toast.error("No se pudo cargar la actividad de las cuentas.");
+      else setAct((ac ?? {}) as unknown as Record<string, A>);
+    });
     setSol((s2 ?? []) as unknown as S[]);
     const ids = ((s2 ?? []) as unknown as S[]).filter((x) => x.tipo === "reclamo").map((x) => x.id);
     if (ids.length) {
@@ -221,8 +280,29 @@ export function Empresas() {
           })}
         </div>
       )}
+      {filas.length > 0 && (() => {
+        const reales = filas.filter((e) => !act[e.id]?.admin && !/\(prueba\)/i.test(e.nombre));
+        const publicaron = reales.filter((e) => (act[e.id]?.propias ?? 0) > 0).length;
+        const activas30 = reales.filter((e) => (diasDesde(act[e.id]?.ingreso ?? null) ?? 999) <= 30).length;
+        const vistas = reales.reduce((x, e) => x + (act[e.id]?.vistas_total ?? 0), 0);
+        const apps = reales.reduce((x, e) => x + (act[e.id]?.apps ?? 0), 0);
+        return (
+          <div className="rounded-2xl border border-border bg-surface p-4">
+            <p className="font-bold">Cuentas de empresas registradas</p>
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+              <Dato n={reales.length} t="cuentas (sin admin ni pruebas)" />
+              <Dato n={reales.filter((e) => e.verificada).length} t="verificadas" />
+              <Dato n={publicaron} t="ya publicaron" />
+              <Dato n={activas30} t="entraron en 30 días" />
+              <Dato n={vistas} t="vistas de sus vacantes" />
+              <Dato n={apps} t="aplicaciones recibidas" />
+            </div>
+            <input value={buscar} onChange={(x) => setBuscar(x.target.value)} placeholder="Buscar por empresa, persona, correo o RNC" className="mt-3 h-10 w-full rounded-xl border border-border bg-background px-3 text-sm" aria-label="Buscar cuenta de empresa" />
+          </div>
+        );
+      })()}
       {filas.length === 0 && <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">Todavía no se ha registrado ninguna empresa con cuenta.</p>}
-      {filas.map((e) => (
+      {filas.filter((e) => { const q = normal(buscar); return !q || normal([e.nombre, e.contacto_nombre, e.contacto_email, e.rnc, act[e.id]?.correo_cuenta].filter(Boolean).join(" ")).includes(q); }).map((e) => (
         <Tarjeta key={e.id}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
@@ -235,6 +315,7 @@ export function Empresas() {
               {e.plan === "empresa" ? <Button size="sm" variant="outline" onClick={() => void darPlan(e, 0)}>Plan Empresa{e.plan_hasta ? ` hasta ${e.plan_hasta}` : ""} · quitar</Button> : <Button size="sm" variant="outline" onClick={() => void darPlan(e, 1)}>Dar Plan Empresa 1 mes</Button>}
             </div>
           </div>
+          <FichaCuenta e={e} a={act[e.id]} />
         </Tarjeta>
       ))}
     </div>

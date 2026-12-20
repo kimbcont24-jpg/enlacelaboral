@@ -175,7 +175,7 @@ export function Inicio() {
       ) : !pro && floja && floja.n < 5 ? (
         <button type="button" onClick={() => p.ir("planes")} className="flex w-full items-center gap-4 rounded-2xl border border-border bg-surface p-4 text-left hover:border-[#e0b400]">
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#ffd84d]/30 text-[#6b5000]"><Eye className="size-5" /></span>
-          <span className="min-w-0 flex-1 text-sm"><span className="block font-extrabold">«{floja.v.titulo}» tiene {floja.n === 0 ? "pocas aplicaciones" : `${floja.n} ${floja.n === 1 ? "aplicación" : "aplicaciones"}`}{p.vistas[floja.v.id]?.total ? ` y ${p.vistas[floja.v.id]!.total} vistas` : ""}</span><span className="text-muted-foreground">Destacada sale primero en el listado y la compartimos en nuestros canales. {p.empresa.prueba_usada ? "Desde RD$500." : "Pruébalo 14 días gratis."}</span></span>
+          <span className="min-w-0 flex-1 text-sm"><span className="block font-extrabold">«{floja.v.titulo}» tiene {floja.n === 0 ? "pocas aplicaciones" : `${floja.n} ${floja.n === 1 ? "aplicación" : "aplicaciones"}`}{p.vistas[floja.v.id]?.siempre ? ` y ${p.vistas[floja.v.id]!.siempre} vistas` : ""}</span><span className="text-muted-foreground">Destacada sale primero en el listado y la compartimos en nuestros canales. {p.empresa.prueba_usada ? "Desde RD$500." : "Pruébalo 14 días gratis."}</span></span>
           <span className="hidden shrink-0 text-sm font-bold text-[#1557c4] sm:inline">Ver opciones</span>
           <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
         </button>
@@ -209,7 +209,7 @@ export function Inicio() {
                     <td className="max-w-[18rem] truncate px-4 py-3.5 font-semibold">{v.titulo}</td>
                     <td className="px-3 py-3"><span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${e.tono}`}>{e.label}</span></td>
                     <td className="px-3 py-3"><Barra candidatos={suyos} /></td>
-                    <td className="px-3 py-3 text-right tabular-nums text-muted-foreground">{p.vistas[v.id]?.total ?? 0}</td>
+                    <td className="px-3 py-3 text-right tabular-nums text-muted-foreground" title="Desde que se publicó · nunca se reinicia"><span className="font-semibold text-foreground">{(p.vistas[v.id]?.siempre ?? 0).toLocaleString("es-DO")}</span>{(p.vistas[v.id]?.total ?? 0) > 0 && <span className="ml-1 text-[11px] font-bold text-success">+{p.vistas[v.id]!.total}</span>}</td>
                     <td className="px-3 py-3 text-right font-bold tabular-nums">{suyos.length}{suyos.some((c) => c.etapa === "nuevo") && <span className="ml-1.5 rounded-full bg-[#1d6ff2] px-1.5 text-[10px] text-white">{suyos.filter((c) => c.etapa === "nuevo").length}</span>}</td>
                   </tr>
                 );

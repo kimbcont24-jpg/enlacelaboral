@@ -9,7 +9,7 @@ import { faltaParaSello, guardarReclamo, type Audiencia, type Sello } from "@/li
  */
 export function ReclamaEmpresa({ slug, nombre, a, vacantes, puntaje, sello }: { slug: string; nombre: string; a: Audiencia | null | undefined; vacantes: number; puntaje: number | null; sello: Sello | null }) {
   const cifras = [
-    a && a.vistas > 0 && { I: Eye, n: a.vistas, t: a.vistas === 1 ? "vista de sus vacantes este mes" : "vistas de sus vacantes este mes" },
+    a && a.vistasTotal > 0 && { I: Eye, n: a.vistasTotal, t: a.vistasTotal === 1 ? "persona ya vio sus vacantes en Enlace" : "personas ya vieron sus vacantes en Enlace" },
     a && a.aplicaciones > 0 && { I: Send, n: a.aplicaciones, t: a.aplicaciones === 1 ? "persona aplicó desde Enlace" : "personas aplicaron desde Enlace" },
     a && a.seguidores > 0 && { I: Users, n: a.seguidores, t: a.seguidores === 1 ? "persona sigue a la empresa" : "personas siguen a la empresa" },
   ].filter(Boolean) as { I: typeof Eye; n: number; t: string }[];

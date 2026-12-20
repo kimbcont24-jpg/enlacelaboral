@@ -93,7 +93,7 @@ export function MarcaPanel() {
       {/* Lo que ya tienes en Enlace */}
       <div className="grid gap-4 md:grid-cols-3">
         <Cifra I={Users} n={aud?.seguidores ?? 0} t={(aud?.seguidores ?? 0) === 1 ? "persona sigue a tu empresa" : "personas siguen a tu empresa"} d={(aud?.seguidores ?? 0) > 0 ? "Esperan tu próxima vacante: se les marca como nueva." : "Cuando alguien te siga, lo verás aquí."} />
-        <Cifra I={Eye} n={aud?.vistas ?? 0} t="vistas de tus vacantes en 30 días" d="Incluye las vacantes tuyas que Enlace reunió de otras fuentes." />
+        <Cifra I={Eye} n={aud?.vistasTotal ?? 0} t="vistas de tus vacantes en total" d={`${(aud?.vistas ?? 0) > 0 ? `+${(aud?.vistas ?? 0).toLocaleString("es-DO")} en los últimos 30 días. ` : ""}Este número nunca se reinicia e incluye las vacantes tuyas que Enlace reunió de otras fuentes.`} />
         <div className="rounded-2xl border border-border bg-surface p-5">
           {sello ? <SelloEmpresa s={sello} tam="grande" /> : <p className="flex items-center gap-2 font-extrabold"><Award className="size-5 text-muted-foreground" /> Sin sello todavía</p>}
           <p className="mt-2 text-sm text-muted-foreground">

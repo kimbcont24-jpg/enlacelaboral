@@ -84,7 +84,7 @@ export function rankingEmpresas(todas: Vacante[]): FilaRanking[] {
 
 /* ───────── Audiencia: lo que Enlace ya le dio a una empresa ───────── */
 
-export type Audiencia = { vistas: number; aplicaciones: number; seguidores: number; empresa_id: string | null };
+export type Audiencia = { vistas: number; vistasTotal: number; aplicaciones: number; seguidores: number; empresa_id: string | null };
 
 export function useAudiencia(slug: string | null) {
   return useQuery({
@@ -94,8 +94,8 @@ export function useAudiencia(slug: string | null) {
     queryFn: async (): Promise<Audiencia | null> => {
       const { data, error } = await supabase.rpc("empresa_audiencia" as never, { p_slug: slug } as never);
       if (error || !data) return null;
-      const d = data as unknown as Partial<Audiencia>;
-      return { vistas: Number(d.vistas) || 0, aplicaciones: Number(d.aplicaciones) || 0, seguidores: Number(d.seguidores) || 0, empresa_id: d.empresa_id ?? null };
+      const d = data as unknown as Partial<Audiencia> & { vistas_total?: number };
+      return { vistas: Number(d.vistas) || 0, vistasTotal: Math.max(Number(d.vistas_total) || 0, Number(d.vistas) || 0), aplicaciones: Number(d.aplicaciones) || 0, seguidores: Number(d.seguidores) || 0, empresa_id: d.empresa_id ?? null };
     },
   });
 }

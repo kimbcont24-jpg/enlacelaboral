@@ -54,6 +54,7 @@ export function Planes() {
   // Lo que Enlace ya le dio a la empresa (datos reales del panel).
   const hace30 = Date.now() - 30 * 864e5;
   const vistas30 = Object.values(p.vistas).reduce((a, v) => a + v.total, 0);
+  const vistasSiempre = Object.values(p.vistas).reduce((a, v) => a + v.siempre, 0);
   const recibidos30 = p.candidatos.filter((c) => new Date(c.created_at).getTime() >= hace30).length;
   const contratados = p.candidatos.filter((c) => c.etapa === "contratado").length;
 
@@ -105,7 +106,7 @@ export function Planes() {
       {/* Lo que ya lograste */}
       <section aria-label="Lo que lograste en Enlace Laboral" className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
         {[
-          { I: Eye, n: vistas30, t: "personas vieron tus vacantes", s: "últimos 30 días" },
+          { I: Eye, n: vistasSiempre, t: "personas vieron tus vacantes", s: vistas30 ? `en total · +${vistas30.toLocaleString("es-DO")} en 30 días` : "en total" },
           { I: Users, n: recibidos30, t: "candidatos te aplicaron", s: "últimos 30 días" },
           { I: Handshake, n: contratados, t: contratados === 1 ? "persona contratada" : "personas contratadas", s: "desde que usas el panel" },
         ].map(({ I, n, t, s }) => (
