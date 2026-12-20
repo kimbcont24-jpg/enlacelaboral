@@ -1641,3 +1641,11 @@ details[open] > .menu-mas { animation: menu-mas-entra .18s ease-out; }
 @media (max-width: 767px) { .re-ruta .fx-track > span { background-image: linear-gradient(180deg, #ffb547, #ff6b8b, #7ee2b8, #8fd3ff); } }
 .fx-anim .fx-reveal.re-wipe::after { background: #ffb547; }
 @media (prefers-reduced-motion: reduce) { .re-luz, .re-vivo, .re-tile, .re-habla, .re-onda { animation: none !important; } }
+
+/* Enlace Salud · portada «Pulso de luz» (20 dic 2026): el latido se dibuja y luego se dibuja la cruz */
+@keyframes sa-luz { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+@keyframes sa-halo { 0%,100% { opacity: .8; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+.sa-luz { stroke-dasharray: 1000; animation: sa-luz 1.6s cubic-bezier(.6,0,.2,1) .3s both; }
+.sa-luz-cruz { animation-delay: 1.5s; animation-duration: 1.2s; }
+.sa-halo { animation: sa-halo 8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .sa-luz, .sa-halo { animation: none !important; stroke-dashoffset: 0; } }

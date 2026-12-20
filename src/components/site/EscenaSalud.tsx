@@ -36,13 +36,17 @@ export function LatidoPortada({ className }: { className?: string }) {
 /* ---------------------------- Marca Enlace Salud ---------------------------- */
 
 /** Símbolo: cuadrado redondeado en degradado menta → cielo con una cruz blanca y un latido. */
-export function SimboloSalud({ className, x, y, size }: { className?: string; x?: number; y?: number; size?: number }) {
+/**
+ * Ícono de Enlace Salud (20 dic 2026, opción A elegida por Kim): corazón de línea fina con el latido adentro.
+ * `oscuro` para fondos oscuros (menta y celeste); sin él, tonos fuertes para fondos claros (sello, alertas, chips).
+ */
+export function SimboloSalud({ className, x, y, size, oscuro = false }: { className?: string; x?: number; y?: number; size?: number; oscuro?: boolean }) {
+  const corazon = oscuro ? "#2ee6c1" : "#0f8b8d";
+  const pulso = oscuro ? "#7fd8ff" : "#2563eb";
   return (
     <svg aria-hidden="true" viewBox="0 0 120 120" className={className} x={x} y={y} width={size} height={size}>
-      <defs><linearGradient id="sa-simbolo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#14b8a6" /><stop offset="1" stopColor="#38bdf8" /></linearGradient></defs>
-      <rect x="4" y="4" width="112" height="112" rx="32" fill="url(#sa-simbolo)" />
-      <path d="M48 26 h24 a4 4 0 0 1 4 4 v18 h18 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-18 v18 a4 4 0 0 1 -4 4 h-24 a4 4 0 0 1 -4 -4 v-18 h-18 a4 4 0 0 1 -4 -4 v-16 a4 4 0 0 1 4 -4 h18 v-18 a4 4 0 0 1 4 -4z" fill="#fff" />
-      <path d="M30 60 H50 L55 52 L61 70 L67 46 L72 60 H90" fill="none" stroke="#0f8b8d" strokeWidth="4.5" strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M60 102 C20 76 10 56 10 39 C10 22 22 12 36 12 C47 12 55 18 60 27 C65 18 73 12 84 12 C98 12 110 22 110 39 C110 56 100 76 60 102Z" fill="none" stroke={corazon} strokeWidth="7" strokeLinejoin="round" />
+      <path d="M22 57h22l7-12 10 24 8-16 5 4h24" fill="none" stroke={pulso} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -50,11 +54,8 @@ export function SimboloSalud({ className, x, y, size }: { className?: string; x?
 export function LogoSalud({ claro = false, className = "" }: { claro?: boolean; className?: string }) {
   return (
     <span className={`inline-flex items-center gap-3 ${className}`}>
-      <SimboloSalud className="size-11 shrink-0 drop-shadow-[0_10px_24px_rgba(46,230,193,.35)] md:size-12" />
-      <span className="flex flex-col leading-none">
-        <span className={`text-[10px] font-bold uppercase tracking-[.34em] ${claro ? "text-white/60" : "text-[#0f8b8d]"}`}>Enlace</span>
-        <span className="mt-1 text-2xl font-extrabold tracking-tight md:text-[1.7rem]"><span className={claro ? "text-white" : "text-[#0b2535]"}>Sa</span><span className={claro ? "text-[#2ee6c1]" : "text-[#0f8b8d]"}>lud</span></span>
-      </span>
+      <SimboloSalud oscuro={claro} className={`size-10 shrink-0 md:size-11 ${claro ? "drop-shadow-[0_0_14px_rgba(46,230,193,.55)]" : ""}`} />
+      <span className={`text-2xl tracking-tight md:text-[1.7rem] ${claro ? "text-white" : "text-[#0b2535]"}`}><span className="font-light">Enlace </span><span className="font-extrabold">Salud</span></span>
     </span>
   );
 }
@@ -72,7 +73,7 @@ export function SelloSalud({ className, gira = false, aliado = false }: { classN
       <g className={gira ? "fx-orbit" : undefined}>
         <text fill={SA.noche} fontSize={fs} fontWeight="800" letterSpacing={fs * .16}><textPath href={`#${id}-curva`}>{texto}</textPath></text>
       </g>
-      <SimboloSalud x={52} y={52} size={96} />
+      <SimboloSalud x={58} y={58} size={84} />
     </svg>
   );
 }

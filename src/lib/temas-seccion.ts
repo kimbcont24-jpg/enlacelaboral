@@ -10,7 +10,7 @@ export const TEMAS: Record<string, TemaSeccion> = {
   "/turismo": { fondo: "#06142a", panel: "#0d2244", acento: "#ffd84d", sobreAcento: "#0a2f5c", sombra: "#3de0c8" },
   "/industria": { fondo: "#06142a", panel: "#0d2244", acento: "#ffd84d", sobreAcento: "#0a2f5c", sombra: "#ff8a3d" },
   "/primer-empleo": { fondo: "#1b0b3a", panel: "#2a1458", acento: "#c6ff3d", sobreAcento: "#1b0b3a", sombra: "#ff4fa3" },
-  "/salud": { fondo: "#061826", panel: "#0b2535", acento: "#2ee6c1", sobreAcento: "#061826", sombra: "#ff6b6b" },
+  "/salud": { fondo: "#030d14", panel: "#071a24", acento: "#2ee6c1", sobreAcento: "#030d14", sombra: "#7fd8ff" },
   "/bilingue": { fondo: "#0d1440", panel: "#18227a", acento: "#ffd23f", sobreAcento: "#0d1440", sombra: "#ff3b5c" },
   "/remoto": { fondo: "#1f120a", panel: "#2d1b10", acento: "#ffb547", sobreAcento: "#1f120a", sombra: "#ff6b8b" },
   "/tech": { fondo: "#070b14", panel: "#0f1626", acento: "#39ff88", sobreAcento: "#070b14", sombra: "#ff4fd8" },

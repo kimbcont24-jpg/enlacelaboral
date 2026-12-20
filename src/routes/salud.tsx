@@ -4,7 +4,7 @@ import { Activity, Ambulance, ArrowRight, BadgeCheck, BellRing, Calculator, Chec
 
 import { AlertaSector } from "@/components/site/AlertaSector";
 import { DirectorioSector } from "@/components/site/DirectorioSector";
-import { LatidoPortada, PostalSalud, SelloSalud, SimboloSalud } from "@/components/site/EscenaSalud";
+import { LogoSalud, PostalSalud, SelloSalud, SimboloSalud } from "@/components/site/EscenaSalud";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { slug } from "@/lib/empleos";
@@ -137,44 +137,47 @@ function Salud() {
   const nClinicas = filas.filter((v) => ["enfermeria", "medicina", "bioanalisis", "imagenes", "farmacia", "terapia", "odontologia", "cuidado"].includes(v.areaS)).length;
 
   return (
-    <div ref={raiz} className="min-h-screen bg-[#061826] text-foreground">
+    <div ref={raiz} className="min-h-screen bg-[#030d14] text-foreground">
       <Header />
 
-      {/* ---------- Portada «Credenciales»: rejilla de monitor, latido luminoso y credenciales de hospital que caen colgadas ---------- */}
-      <section data-fx-stack-first data-fx-depth className="relative overflow-hidden bg-[radial-gradient(70%_80%_at_78%_30%,#0d3b4f_0%,#061826_65%)] text-white">
-        <div aria-hidden="true" className="sa-rejilla pointer-events-none absolute inset-0" />
-        <div aria-hidden="true" className="fx-depth-back pointer-events-none absolute inset-x-0 top-[58%] h-56 md:top-[52%] md:h-64"><LatidoPortada className="size-full" /></div>
+      {/* ---------- Portada «Pulso de luz» (20 dic 2026, opción 3): letra fina y negrita, un latido de luz que se dibuja
+           y termina en una cruz, y las tres profesiones con más vacantes como fichas de cristal que filtran ---------- */}
+      <section data-fx-stack-first data-fx-depth className="relative overflow-hidden bg-[#030d14] text-white">
+        <div aria-hidden="true" className="sa-halo pointer-events-none absolute -right-40 -top-40 size-[46rem] rounded-full bg-[radial-gradient(circle,rgba(46,230,193,.2),transparent_62%)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-48 -left-40 size-[36rem] rounded-full bg-[radial-gradient(circle,rgba(127,216,255,.08),transparent_65%)]" />
 
         <div className="relative mx-auto max-w-6xl px-5 pb-12 pt-12 sm:px-6 md:pt-16">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] lg:items-center">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] lg:items-center">
             <div className="min-w-0">
-              <p className="fx-up inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.22em] text-[#2ee6c1]"><span className="sa-punto size-2 rounded-full bg-[#2ee6c1]" /> Enlace Salud · Gratis</p>
-              <h1 className="fx-up mt-5 text-balance text-[2.6rem] font-extrabold leading-[1.03] tracking-[-0.025em] [animation-delay:.1s] sm:text-6xl lg:text-[4.4rem]">
-                Aquí trabaja la gente que <span className="bg-gradient-to-r from-[#2ee6c1] to-[#7fd8ff] bg-clip-text text-transparent">cuida al país.</span>
+              <LogoSalud claro className="fx-up" />
+              <h1 className="fx-up mt-7 text-balance text-[2.75rem] font-light leading-[1.02] tracking-[-0.035em] [animation-delay:.1s] sm:text-6xl lg:text-[4.5rem]">
+                Cuidar es <b className="bg-gradient-to-r from-[#2ee6c1] to-[#7fd8ff] bg-clip-text font-extrabold text-transparent">tu vocación.</b> Encontrar dónde, es lo nuestro.
               </h1>
               <p className="fx-up mt-6 max-w-xl text-lg leading-relaxed text-[#b9cfd8] [animation-delay:.22s]">Hospitales, clínicas, laboratorios y farmacias de toda la República Dominicana publican sus vacantes aquí. Médicos, enfermeras y bioanalistas las encuentran primero.</p>
               <div className="fx-up mt-8 flex flex-wrap gap-3 [animation-delay:.34s]">
-                <a href="#vacantes" className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-[#2ee6c1] px-6 font-bold text-[#061826] shadow-[0_14px_30px_-14px_rgba(46,230,193,.9)]">Ver {filas.length} vacantes de salud <ArrowRight className="size-4" aria-hidden="true" /></a>
-                <a href="#alertas" className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl px-5 font-bold text-white ring-1 ring-white/25 hover:bg-white/10"><BellRing className="size-4" aria-hidden="true" /> Activar alertas</a>
-                <Link to="/empresas" className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl px-5 font-bold text-white ring-1 ring-white/25 hover:bg-white/10"><Hospital className="size-4" aria-hidden="true" /> Publicar gratis</Link>
+                <a href="#vacantes" className="fx-btn inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 font-bold text-[#030d14] shadow-[0_14px_34px_-14px_rgba(46,230,193,.9)]">Ver {filas.length} vacantes de salud <ArrowRight className="size-4" aria-hidden="true" /></a>
+                <a href="#alertas" className="fx-btn inline-flex h-12 items-center gap-2 rounded-full px-5 font-bold text-white ring-1 ring-white/25 hover:bg-white/10"><BellRing className="size-4" aria-hidden="true" /> Activar alertas</a>
+                <Link to="/empresas" className="fx-btn inline-flex h-12 items-center gap-2 rounded-full px-5 font-bold text-white ring-1 ring-white/25 hover:bg-white/10"><Hospital className="size-4" aria-hidden="true" /> Publicar gratis</Link>
               </div>
             </div>
 
-            {/* Credenciales por profesión (con las vacantes reales de hoy) */}
-            <div className="fx-depth-front relative mx-auto h-[25rem] w-full max-w-[26rem] sm:h-[34rem]" aria-label="Vacantes de hoy por profesión">
-              {credenciales.map((c, i) => (
-                <a key={c.area} href="#vacantes" onClick={() => filtrar({ area: c.area, tipo: undefined, empresa: undefined })}
-                  className="sa-credencial absolute block w-[16.5rem] overflow-hidden rounded-[22px] bg-white text-[#0b2535] shadow-[0_40px_80px_-30px_rgba(0,0,0,.8)] transition-shadow hover:shadow-[0_40px_80px_-24px_rgba(46,230,193,.6)] sm:w-[19rem]"
-                  style={{ left: c.x, top: c.y, zIndex: i + 1, "--r": `${c.r}deg`, animationDelay: `${.4 + i * .22}s, ${1.6 + i * .7}s` } as Css}>
-                  <span aria-hidden="true" className="absolute -top-28 left-1/2 h-28 w-1 -translate-x-1/2 bg-gradient-to-b from-transparent to-[#2ee6c1]" />
-                  <span className="flex h-11 items-center justify-between px-4 text-[11px] font-bold uppercase tracking-[.2em] text-white" style={{ background: `linear-gradient(90deg, ${c.c}, ${c.c2})` }}>Credencial<span aria-hidden="true" className="h-2 w-11 rounded-full bg-white/40" /></span>
-                  <span className="flex items-center gap-4 px-4 pb-3 pt-4">
-                    <span className="grid size-14 shrink-0 place-items-center rounded-2xl" style={{ background: `${c.c}18`, color: c.c }}><c.I className="size-7" aria-hidden="true" /></span>
-                    <span><span className="block text-xl font-extrabold tracking-tight">{c.t}</span><span className="block text-[13px] text-[#5b7482]">{c.s}</span></span>
-                  </span>
-                  <span className="mx-4 mb-4 flex items-center justify-between rounded-xl bg-[#f2f7f8] px-3.5 py-2.5 text-sm font-semibold">Vacantes hoy <b className="text-xl font-extrabold tabular-nums" style={{ color: c.c }}>{porAreaTotal.get(c.area) ?? 0}</b></span>
-                </a>
-              ))}
+            {/* Latido de luz que termina en cruz + profesiones con las vacantes reales de hoy */}
+            <div className="fx-depth-front relative mx-auto w-full max-w-[34rem]">
+              <svg aria-hidden="true" viewBox="0 0 520 380" className="w-full drop-shadow-[0_0_18px_rgba(46,230,193,.55)]">
+                <path className="sa-luz" pathLength={1000} d="M0 210h110l18-36 24 100 32-200 28 172 16-36h82" fill="none" stroke="#2ee6c1" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                <path className="sa-luz sa-luz-cruz" pathLength={1000} d="M370 110h50v50h50v50h-50v50h-50v-50h-50v-50h50z" fill="none" stroke="#7fd8ff" strokeWidth="3" strokeLinejoin="round" />
+              </svg>
+              <ul className="mt-2 flex flex-wrap gap-2.5 sm:-mt-10" aria-label="Vacantes de hoy por profesión">
+                {credenciales.map((c, i) => (
+                  <li key={c.area} className="fx-pop" style={{ animationDelay: `${1.6 + i * .15}s, ${2.4 + i * .6}s` }}>
+                    <a href="#vacantes" onClick={() => filtrar({ area: c.area, tipo: undefined, empresa: undefined })} className="group flex items-center gap-3 rounded-2xl bg-white/[.06] px-4 py-3 ring-1 ring-white/12 backdrop-blur-md transition hover:bg-white/[.1] hover:ring-[#2ee6c1]/50">
+                      <span className="text-3xl font-extrabold tabular-nums">{porAreaTotal.get(c.area) ?? 0}</span>
+                      <span className="text-[13px] leading-tight text-white/70"><span className="block font-semibold text-white">{c.t}</span>vacantes hoy</span>
+                      <ArrowRight className="size-4 text-[#2ee6c1] transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
 
@@ -451,7 +454,7 @@ function Salud() {
               </div>
               <div aria-hidden="true" className="fx-zoom-art relative mx-auto hidden size-44 place-items-center md:grid">
                 <svg viewBox="0 0 200 200" className="fx-orbit absolute inset-0 size-full"><circle cx="100" cy="100" r="94" fill="none" stroke="#2ee6c1" strokeOpacity=".5" strokeWidth="2" strokeDasharray="4 10" /></svg>
-                <SimboloSalud className="relative size-36 drop-shadow-[0_20px_40px_rgba(46,230,193,.3)]" />
+                <SimboloSalud oscuro className="relative size-36 drop-shadow-[0_0_30px_rgba(46,230,193,.45)]" />
               </div>
             </div>
           </section>
