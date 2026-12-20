@@ -332,7 +332,7 @@ function Bilingue() {
                 { I: Mic, t: "Entrevista sin nervios", d: "Preguntas reales, qué responder y cómo calmarte antes de la llamada o la prueba de inglés.", to: "/entrevista" as const, b: "Prepararme" },
                 { I: BadgeCheck, t: "Insignias de competencias", d: "Servicio al cliente, comunicación, trabajo bajo presión: demuéstralo y llévalo en tu CV.", to: "/insignias" as const, b: "Ver insignias" },
                 { I: Users, t: "Banco de Talento", d: "Inscríbete y deja que las empresas que buscan bilingües te encuentren aunque hoy no apliques.", to: "/banco-de-talento" as const, b: "Inscribirme gratis" },
-                { I: Laptop, t: "Trabajo remoto", d: "Todas las vacantes para trabajar desde tu casa en República Dominicana.", to: "/empleos/$slug" as const, params: { slug: "remoto" }, b: "Ver empleos remotos" },
+                { I: Laptop, t: "Trabajo remoto", d: "Todas las vacantes para trabajar desde tu casa en República Dominicana.", to: "/remoto" as const, b: "Ver Enlace Remoto" },
                 { I: ShieldCheck, t: "Nadie serio te cobra", d: "Ni el curso de inglés «obligatorio» ni la prueba. Si te piden dinero para contratarte, es estafa.", to: "/herramientas/verificar-oferta" as const, b: "Verificar una oferta" },
               ].map(({ I, t, d, to, b, ...resto }, i) => (
                 <article key={t} className="fx-reveal fx-wipe bi-wipe flex flex-col rounded-3xl border-2 border-[#0d1440] bg-white p-6 text-[#0d1440]" style={{ "--fx-d": `${(i % 3) * 110}ms` } as Css}>

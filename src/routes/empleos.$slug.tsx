@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { imagenLanding, metaImagen } from "@/lib/og-meta";
 
 import { AlertaEstado, AlertaEstadoFlotante } from "@/components/site/AlertaEstado";
@@ -15,6 +15,8 @@ import { publicadasCompartidas, SITIO } from "@/lib/vacantes";
 
 export const Route = createFileRoute("/empleos/$slug")({
   loader: async ({ params, context }) => {
+    // La página de empleos remotos ahora es la sección Enlace Remoto (20 dic 2026).
+    if (params.slug === "remoto") throw redirect({ to: "/remoto", statusCode: 301 });
     const jobs = await publicadasCompartidas(context.queryClient).catch(() => []);
     const landing = resolverLanding(params.slug, jobs);
     if (!landing) throw notFound();

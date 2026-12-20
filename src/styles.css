@@ -1624,3 +1624,20 @@ details[open] > .menu-mas { animation: menu-mas-entra .18s ease-out; }
 [data-tema] .robot-burbuja::after { background: var(--t-panel); bottom: -8px; box-shadow: 2px 2px 0 var(--t-acento); }
 /* Botón de accesibilidad */
 [data-tema] button[aria-controls="panel-accesibilidad"] { background: var(--t-fondo) !important; color: var(--t-acento) !important; box-shadow: 0 0 0 2px var(--t-acento), 0 8px 20px -6px rgb(0 0 0 / .5) !important; }
+
+/* Enlace Remoto (/remoto) · 20 dic 2026: videollamada de entrevista, luz de lámpara y puntitos de tela */
+@keyframes re-vivo { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+@keyframes re-luz { 0%,100% { opacity: .7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes re-tile { from { opacity: 0; transform: scale(.85) translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes re-habla { 0%,100% { box-shadow: 0 0 0 0 rgb(126 226 184 / .0); } 50% { box-shadow: 0 0 0 4px rgb(126 226 184 / .9); } }
+@keyframes re-onda { 0%,100% { transform: scaleY(.5); } 50% { transform: scaleY(1.4); } }
+.re-puntos { background-image: radial-gradient(rgb(255 181 71 / .12) 1.2px, transparent 1.3px); background-size: 22px 22px; }
+.re-luz { animation: re-luz 7s ease-in-out infinite; }
+.re-vivo { animation: re-vivo 1.4s ease-in-out infinite; }
+.re-tile { animation: re-tile .6s cubic-bezier(.2,.8,.3,1.2) both; }
+.re-habla { animation: re-tile .6s cubic-bezier(.2,.8,.3,1.2) .5s both, re-habla 1.8s ease-in-out 1.2s infinite; }
+.re-onda { display: block; transform-origin: bottom; animation: re-onda .8s ease-in-out infinite; }
+.re-ruta .fx-track > span { background-image: linear-gradient(90deg, #ffb547, #ff6b8b, #7ee2b8, #8fd3ff); }
+@media (max-width: 767px) { .re-ruta .fx-track > span { background-image: linear-gradient(180deg, #ffb547, #ff6b8b, #7ee2b8, #8fd3ff); } }
+.fx-anim .fx-reveal.re-wipe::after { background: #ffb547; }
+@media (prefers-reduced-motion: reduce) { .re-luz, .re-vivo, .re-tile, .re-habla, .re-onda { animation: none !important; } }

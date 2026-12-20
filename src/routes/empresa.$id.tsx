@@ -1,3 +1,5 @@
+import { SimboloRemoto } from "@/components/site/MarcaRemoto";
+import { esRemotoOHibrido } from "@/lib/remoto";
 import { SimboloTech } from "@/components/site/MarcaTech";
 import { esTech } from "@/lib/tech";
 import { SimboloBilingue } from "@/components/site/MarcaBilingue";
@@ -160,6 +162,7 @@ function PerfilEmpresa() {
   const nPE = v.filter(esPrimerEmpleo).length;
   const nBi = v.filter(esBilingue).length;
   const nTech = v.filter(esTech).length;
+  const nRemoto = v.filter(esRemotoOHibrido).length;
   const nTur = v.filter(esTuristica).length;
   const turistica = EMPRESA_TURISTICA.test(d.nombre) || (v.length > 0 && nTur / v.length >= .5);
   const planta = v.filter((x) => !ROL_COMERCIAL.test(x.titulo)); // mercaderistas y vendedores no deciden
@@ -238,6 +241,7 @@ function PerfilEmpresa() {
                 {turistica && <Link to="/turismo" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloTurismo className="size-5" />{registrada ? "Hotel aliado · Enlace Turismo" : "Enlace Turismo"}</Link>}
                 {industrial && <Link to="/industria" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloIndustria className="size-5" />{registrada ? "Empresa aliada · Enlace Industria" : "Enlace Industria"}</Link>}
                 {salud && <Link to="/salud" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloSalud className="size-5" />{registrada ? "Institución aliada · Enlace Salud" : "Enlace Salud"}</Link>}
+                {nRemoto > 0 && <Link to="/remoto" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloRemoto className="size-5" />{registrada ? "Empresa aliada · Enlace Remoto" : "Contrata remoto · Enlace Remoto"}</Link>}
                 {nTech > 0 && <Link to="/tech" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloTech className="size-5" />{registrada ? "Empresa aliada · Enlace Tech" : "Contrata tech · Enlace Tech"}</Link>}
                 {nBi > 0 && <Link to="/bilingue" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloBilingue className="size-5" />{registrada ? "Empresa aliada · Enlace Bilingüe" : "Contrata bilingües · Enlace Bilingüe"}</Link>}
                 {nPE > 0 && <Link to="/primer-empleo" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloPrimerEmpleo className="size-5" />{registrada ? "Empresa aliada · Enlace Primer Empleo" : "Abre puertas · Enlace Primer Empleo"}</Link>}

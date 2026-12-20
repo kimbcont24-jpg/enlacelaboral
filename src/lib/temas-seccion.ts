@@ -12,6 +12,7 @@ export const TEMAS: Record<string, TemaSeccion> = {
   "/primer-empleo": { fondo: "#1b0b3a", panel: "#2a1458", acento: "#c6ff3d", sobreAcento: "#1b0b3a", sombra: "#ff4fa3" },
   "/salud": { fondo: "#061826", panel: "#0b2535", acento: "#2ee6c1", sobreAcento: "#061826", sombra: "#ff6b6b" },
   "/bilingue": { fondo: "#0d1440", panel: "#18227a", acento: "#ffd23f", sobreAcento: "#0d1440", sombra: "#ff3b5c" },
+  "/remoto": { fondo: "#1f120a", panel: "#2d1b10", acento: "#ffb547", sobreAcento: "#1f120a", sombra: "#ff6b8b" },
   "/tech": { fondo: "#070b14", panel: "#0f1626", acento: "#39ff88", sobreAcento: "#070b14", sombra: "#ff4fd8" },
   "/mandos-medios": { fondo: "#1e0b4b", panel: "#2e1470", acento: "#ffd84d", sobreAcento: "#1e0b4b", sombra: "#a78bfa" },
   "/directivos": { fondo: "#0b1530", panel: "#132448", acento: "#d4a64a", sobreAcento: "#0b1530", sombra: "#f6f1e7" },
