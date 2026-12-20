@@ -85,15 +85,15 @@ export function Header() {
   return (
     <>
     <AvisoGlobal />
-    <nav className={cn("sticky top-0 z-50 flex flex-wrap items-center justify-between gap-x-3 border-b px-4 transition-all duration-500 sm:px-6", scrolled || menu ? "border-border/80 bg-surface/90 py-3 shadow-[var(--shadow-soft)] backdrop-blur-md" : "border-transparent bg-surface py-4")}>
+    <nav className={cn("hdr sticky top-0 z-50 flex flex-wrap items-center justify-between gap-x-3 border-b px-4 transition-all duration-500 sm:px-6", scrolled || menu ? "border-border/80 bg-surface/90 py-3 shadow-[var(--shadow-soft)] backdrop-blur-md" : "border-transparent bg-surface py-4")}>
       <Logo cabecera />
-      <div className="hidden items-center gap-0.5 whitespace-nowrap text-[14px] font-semibold lg:flex 2xl:gap-1 2xl:text-[15px]">
+      <div className="hdr-links hidden items-center gap-0.5 whitespace-nowrap text-[14px] font-semibold lg:flex 2xl:gap-1 2xl:text-[15px]">
         {nav.filter((item) => PRINCIPALES.includes(item.to)).map((item) => (
           item.to === "/vacantes" ? (
             // «Empleos» es la puerta principal del sitio: destaca sin competir con «Publicar vacante».
-            <Link key={item.to} to={item.to} className="mr-1 inline-flex items-center gap-1.5 rounded-full bg-[#1d6ff2]/10 px-3 py-2 font-bold text-[#1557c4] ring-1 ring-[#1d6ff2]/30 transition-all hover:bg-[#1d6ff2]/15 hover:ring-[#1d6ff2]/50 xl:px-4" activeProps={{ className: "!bg-[#1d6ff2] !text-white !ring-[#1d6ff2]" }}>
+            <Link key={item.to} to={item.to} className="hdr-empleos mr-1 inline-flex items-center gap-1.5 rounded-full bg-[#1d6ff2]/10 px-3 py-2 font-bold text-[#1557c4] ring-1 ring-[#1d6ff2]/30 transition-all hover:bg-[#1d6ff2]/15 hover:ring-[#1d6ff2]/50 xl:px-4" activeProps={{ className: "!bg-[#1d6ff2] !text-white !ring-[#1d6ff2]" }}>
               <Search className="size-4" aria-hidden="true" /> {item.label}
-              {total !== null && total > 0 && <span className="ml-0.5 rounded-full bg-[#1d6ff2] px-2 py-0.5 text-[11px] font-bold tabular-nums leading-none text-white in-data-[status=active]:bg-white in-data-[status=active]:text-[#1557c4]">{total.toLocaleString("es-DO")}</span>}
+              {total !== null && total > 0 && <span className="hdr-total ml-0.5 rounded-full bg-[#1d6ff2] px-2 py-0.5 text-[11px] font-bold tabular-nums leading-none text-white in-data-[status=active]:bg-white in-data-[status=active]:text-[#1557c4]">{total.toLocaleString("es-DO")}</span>}
             </Link>
           ) : (
           // En pantallas medianas (1024–1279 px) «Publica tu vacante» se esconde porque el botón azul de la derecha lleva al mismo lugar.
@@ -101,26 +101,26 @@ export function Header() {
           )
         ))}
         <MenuMas />
-        <Link to="/guardadas" aria-label="Mi búsqueda: guardadas y aplicaciones" title="Mi búsqueda" className="relative ml-1 grid size-10 place-items-center rounded-full transition-colors hover:bg-secondary hover:text-primary" activeProps={{ className: "bg-secondary text-primary" }}><Bookmark className="size-[18px]" aria-hidden="true" />{ids.length > 0 && <span className="absolute -right-0.5 -top-0.5 rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">{ids.length}</span>}</Link>
+        <Link to="/guardadas" aria-label="Mi búsqueda: guardadas y aplicaciones" title="Mi búsqueda" className="hdr-icono relative ml-1 grid size-10 place-items-center rounded-full transition-colors hover:bg-secondary hover:text-primary" activeProps={{ className: "bg-secondary text-primary" }}><Bookmark className="size-[18px]" aria-hidden="true" />{ids.length > 0 && <span className="absolute -right-0.5 -top-0.5 rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">{ids.length}</span>}</Link>
         {cuenta ? (
-          <Link to={cuenta.to} className="ml-1 rounded-full bg-foreground px-4 py-2.5 2xl:ml-2 2xl:px-5 text-background hover:bg-primary">{cuenta.t}</Link>
+          <Link to={cuenta.to} className="hdr-cta ml-1 rounded-full bg-foreground px-4 py-2.5 2xl:ml-2 2xl:px-5 text-background hover:bg-primary">{cuenta.t}</Link>
         ) : (
-          <Link to="/empresas" className="btn-aplicar ml-1 rounded-full px-4 py-2.5 2xl:ml-2 2xl:px-5">Publicar vacante</Link>
+          <Link to="/empresas" className="hdr-cta btn-aplicar ml-1 rounded-full px-4 py-2.5 2xl:ml-2 2xl:px-5">Publicar vacante</Link>
         )}
       </div>
       <div className="flex items-center gap-2 lg:hidden">
-        <Link to="/guardadas" aria-label="Vacantes guardadas" className="relative grid size-10 place-items-center rounded-full border border-border"><Bookmark className="size-4" />{ids.length > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">{ids.length}</span>}</Link>
-        <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-controls="menu-movil" aria-label="Abrir menú" className="grid size-10 place-items-center rounded-full bg-primary text-primary-foreground transition-transform active:scale-90">
+        <Link to="/guardadas" aria-label="Vacantes guardadas" className="hdr-icono relative grid size-10 place-items-center rounded-full border border-border"><Bookmark className="size-4" />{ids.length > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">{ids.length}</span>}</Link>
+        <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-controls="menu-movil" aria-label="Abrir menú" className="hdr-menu grid size-10 place-items-center rounded-full bg-primary text-primary-foreground transition-transform active:scale-90">
           <Menu className="size-5" />
         </button>
       </div>
       {!enVacantes && !menu && (
         <div className="pointer-events-none absolute inset-x-0 top-full overflow-hidden pb-4 lg:hidden" aria-hidden={!franja}>
-          <div className={cn("border-b px-4 pb-3 transition-[transform,opacity] duration-300 ease-out sm:px-6", "bg-surface", scrolled ? "border-border/80 shadow-[var(--shadow-soft)]" : "border-transparent", franja ? "pointer-events-auto translate-y-0 opacity-100" : "-translate-y-full opacity-0")}>
-          <Link to="/vacantes" tabIndex={franja ? 0 : -1} className="flex h-11 items-center gap-2.5 rounded-xl border border-[#1d6ff2]/30 bg-[#1d6ff2]/[0.07] pl-3.5 pr-1.5 text-[15px] font-semibold text-[#1557c4] active:scale-[0.99]">
+          <div className={cn("hdr-franja border-b px-4 pb-3 transition-[transform,opacity] duration-300 ease-out sm:px-6", "bg-surface", scrolled ? "border-border/80 shadow-[var(--shadow-soft)]" : "border-transparent", franja ? "pointer-events-auto translate-y-0 opacity-100" : "-translate-y-full opacity-0")}>
+          <Link to="/vacantes" tabIndex={franja ? 0 : -1} className="hdr-buscar flex h-11 items-center gap-2.5 rounded-xl border border-[#1d6ff2]/30 bg-[#1d6ff2]/[0.07] pl-3.5 pr-1.5 text-[15px] font-semibold text-[#1557c4] active:scale-[0.99]">
             <Search className="size-[18px] shrink-0" aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate">{total ? <>Ver <strong className="font-extrabold">{total.toLocaleString("es-DO")}</strong> empleos abiertos</> : "Buscar empleos"}</span>
-            <span aria-hidden="true" className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#1d6ff2] px-3 text-sm font-bold text-white">Ver <ArrowRight className="size-3.5" aria-hidden="true" /></span>
+            <span aria-hidden="true" className="hdr-buscar-ver inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#1d6ff2] px-3 text-sm font-bold text-white">Ver <ArrowRight className="size-3.5" aria-hidden="true" /></span>
           </Link>
           </div>
         </div>
@@ -128,7 +128,7 @@ export function Header() {
     </nav>
     <MenuMovil abierto={menu} onCerrar={cerrarMenu} total={total} guardadas={ids.length} cuenta={cuenta} />
     {/* Hueco para la franja de empleos; en la portada no hace falta porque la franja sale después del hero. */}
-    {!enVacantes && !enPortada && <div className="h-14 bg-surface lg:hidden" aria-hidden="true" />}
+    {!enVacantes && !enPortada && <div className="hdr-relleno h-14 bg-surface lg:hidden" aria-hidden="true" />}
     </>
   );
 }

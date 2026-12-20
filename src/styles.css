@@ -1587,3 +1587,40 @@ details[open] > .menu-mas { animation: menu-mas-entra .18s ease-out; }
   .te-cursor, .te-columna { animation: none !important; }
   .te-linea { animation: none !important; opacity: 1; }
 }
+
+/* ---------- Temas de sección (20 dic 2026, opción 1): en /tech, /salud, /bilingue, etc. el menú, el logo,
+   la franja de avisos, el robot y el botón de accesibilidad toman el fondo y el acento de la sección.
+   Variables desde src/lib/temas-seccion.ts. ---------- */
+[data-tema] .hdr { background: var(--t-fondo) !important; border-color: color-mix(in srgb, var(--t-acento) 18%, transparent) !important; }
+[data-tema] .hdr .logo-lockup { --l-persona: #ffffff; --l-maletin: var(--t-acento); --l-t1: #ffffff; --l-t2: var(--t-acento); }
+[data-tema] .hdr-links > a:not(.hdr-empleos):not(.hdr-cta), [data-tema] .hdr summary, [data-tema] .hdr-icono { color: rgb(255 255 255 / .85); }
+[data-tema] .hdr-links > a:not(.hdr-empleos):not(.hdr-cta):hover, [data-tema] .hdr summary:hover, [data-tema] .hdr-icono:hover,
+[data-tema] .hdr-links > a[data-status="active"]:not(.hdr-empleos):not(.hdr-cta) { background: rgb(255 255 255 / .1) !important; color: #fff !important; }
+[data-tema] .hdr summary { background: rgb(255 255 255 / .08); }
+[data-tema] .hdr details[open] summary { background: rgb(255 255 255 / .16) !important; color: #fff !important; }
+[data-tema] .hdr-icono { border-color: rgb(255 255 255 / .25) !important; }
+[data-tema] .hdr-empleos { background: color-mix(in srgb, var(--t-acento) 13%, transparent) !important; color: var(--t-acento) !important; --tw-ring-color: color-mix(in srgb, var(--t-acento) 45%, transparent) !important; }
+[data-tema] .hdr-empleos:hover { background: color-mix(in srgb, var(--t-acento) 22%, transparent) !important; }
+[data-tema] .hdr-total { background: var(--t-acento) !important; color: var(--t-sobre) !important; }
+[data-tema] .hdr-cta, [data-tema] .hdr-menu { background: var(--t-acento) !important; color: var(--t-sobre) !important; box-shadow: 3px 3px 0 var(--t-sombra) !important; }
+[data-tema] .hdr-cta:hover { filter: brightness(1.08); }
+[data-tema] .hdr-franja, [data-tema] .hdr-relleno { background: var(--t-fondo) !important; border-color: transparent !important; }
+[data-tema] .hdr-buscar { background: color-mix(in srgb, var(--t-acento) 10%, transparent) !important; border-color: color-mix(in srgb, var(--t-acento) 40%, transparent) !important; color: #fff !important; }
+[data-tema] .hdr-buscar-ver { background: var(--t-acento) !important; color: var(--t-sobre) !important; }
+/* Franja de avisos de arriba */
+[data-tema] .aviso-barra { --av-texto: #fff; --av-oscuro: var(--t-acento); --av-claro: var(--t-sobre); --av-luz: color-mix(in srgb, var(--t-acento) 60%, transparent);
+  color: #fff; background: linear-gradient(100deg, var(--t-fondo) 0%, var(--t-panel) 35%, var(--t-fondo) 60%, var(--t-panel) 85%, var(--t-fondo) 100%); background-size: 260% 100%;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--t-acento) 30%, transparent); }
+[data-tema] .aviso-barra .aviso-punto-carga { background: var(--t-acento); }
+/* Robot Nexa */
+[data-tema] .robot-dibujo stop { stop-color: var(--t-acento); }
+[data-tema] .robot-dibujo [fill="#0a2f5c"] { fill: var(--t-fondo); }
+[data-tema] .robot-dibujo [fill="#8ec1ff"] { fill: var(--t-acento); }
+[data-tema] .robot-dibujo [stroke="#8ec1ff"] { stroke: var(--t-acento); }
+[data-tema] .robot-dibujo [fill="#ffd84d"] { fill: var(--t-sombra); }
+[data-tema] .robot-dibujo [stroke="#ffd84d"] { stroke: var(--t-sombra); }
+[data-tema] .robot { filter: drop-shadow(0 8px 18px color-mix(in srgb, var(--t-acento) 40%, transparent)); }
+[data-tema] .robot-burbuja { background: var(--t-panel) !important; color: #fff !important; border: 2px solid var(--t-acento); box-shadow: 4px 4px 0 var(--t-acento) !important; }
+[data-tema] .robot-burbuja::after { background: var(--t-panel); bottom: -8px; box-shadow: 2px 2px 0 var(--t-acento); }
+/* Botón de accesibilidad */
+[data-tema] button[aria-controls="panel-accesibilidad"] { background: var(--t-fondo) !important; color: var(--t-acento) !important; box-shadow: 0 0 0 2px var(--t-acento), 0 8px 20px -6px rgb(0 0 0 / .5) !important; }

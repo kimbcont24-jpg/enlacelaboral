@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Outlet, Link, createRootRouteWithContext, HeadContent, Scripts } from "@tanstack/react-router";
-import { type ReactNode, useEffect } from "react";
+import { Outlet, Link, createRootRouteWithContext, HeadContent, Scripts, useRouterState } from "@tanstack/react-router";
+import { type ReactNode, useEffect, type CSSProperties } from "react";
 
 import { ApplyProvider } from "@/components/site/apply-context";
 import { EntradaLogo, scriptEntrada } from "@/components/site/EntradaLogo";
@@ -11,6 +11,7 @@ import { iniciarInstalable } from "@/components/site/InstalarApp";
 import { Accesibilidad } from "@/components/site/Accesibilidad";
 import { Header } from "@/components/site/Header";
 import { scriptAviso } from "@/components/site/AvisoGlobal";
+import { temaDe } from "@/lib/temas-seccion";
 import { Footer } from "@/components/site/Footer";
 import { Toaster } from "@/components/ui/sonner";
 import { iniciarNube } from "@/lib/nube";
@@ -179,9 +180,13 @@ function RootComponent() {
   useEffect(() => iniciarNube(), []);
   useEffect(() => iniciarInstalable(), []);
   useEffect(() => { void iniciarApariencia(); }, []);
+  const ruta = useRouterState({ select: (st) => st.location.pathname });
+  const tema = temaDe(ruta);
   return (
     <QueryClientProvider client={queryClient}>
       <ApplyProvider>
+        {/* En las secciones «Enlace X» todo lo fijo (menú, logo, avisos, robot, accesibilidad) toma sus colores. */}
+        <div className="contents" data-tema={tema?.id} style={tema?.vars as CSSProperties | undefined}>
         <EntradaLogo />
         <Outlet />
         <RobotNexa />
@@ -189,6 +194,7 @@ function RootComponent() {
         <AvisoInstagram />
         <Accesibilidad />
         <Toaster richColors position="top-center" />
+        </div>
       </ApplyProvider>
     </QueryClientProvider>
   );
