@@ -1,3 +1,5 @@
+import { PerfilOficial } from "@/components/empresa/PerfilOficial";
+import { calcularPulso, type CifrasPulso } from "@/components/site/PulsoHoy";
 import { SimboloRemoto } from "@/components/site/MarcaRemoto";
 import { esRemotoOHibrido } from "@/lib/remoto";
 import { SimboloTech } from "@/components/site/MarcaTech";
@@ -41,7 +43,7 @@ import { useAhora } from "@/lib/reloj";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-type Datos = { slug: string; nombre: string; cuenta: EmpresaPublica | null; vacantes: Vacante[]; opiniones: OpinionesEmpresa | null; rx: Radiografia };
+type Datos = { slug: string; nombre: string; cuenta: EmpresaPublica | null; vacantes: Vacante[]; opiniones: OpinionesEmpresa | null; rx: Radiografia; pulso: CifrasPulso | null };
 
 /**
  * Perfil de empresa: /empresa/<id> (empresa con cuenta) o /empresa/<slug> (cualquier empresa con vacantes en Enlace).
@@ -55,6 +57,10 @@ export const Route = createFileRoute("/empresa/$id")({
     let nombre = "";
     const todas = await publicadasCompartidas(context.queryClient).catch(() => [] as Vacante[]);
     if (UUID.test(id)) {
+      // La cuenta de la propia plataforma es dueña de las vacantes que se reúnen de otras empresas:
+      // su perfil es el oficial (/empresa/enlace-rd), que no las presenta como suyas.
+      const { data: casa } = await supabase.rpc("empresa_audiencia" as never, { p_slug: PERFIL_PROPIO } as never);
+      if ((casa as { empresa_id?: string | null } | null)?.empresa_id === id) throw redirect({ to: "/empresa/$id", params: { id: PERFIL_PROPIO }, statusCode: 301 });
       const { data } = await supabase.rpc("empresa_publica", { p_empresa: id, p_vacante: null });
       cuenta = ((data ?? []) as EmpresaPublica[])[0] ?? null;
       if (!cuenta) throw notFound();
@@ -71,6 +77,7 @@ export const Route = createFileRoute("/empresa/$id")({
         const { data } = await supabase.rpc("empresa_por_slug" as never, { p_slug: id } as never);
         nombre = typeof data === "string" ? empresaDe(data) : "";
       }
+      if (!nombre && id === PERFIL_PROPIO) nombre = "Enlace RD";
       if (!nombre || /confidencial|^empresa no indicada$/i.test(nombre)) throw notFound();
       // Si una empresa verificada reclamó este perfil, se muestran sus datos y también las vacantes que publica ella.
       const { data: aud } = await supabase.rpc("empresa_audiencia" as never, { p_slug: id } as never);
@@ -89,7 +96,7 @@ export const Route = createFileRoute("/empresa/$id")({
     }
     const slug = slugDe(nombre);
     const opiniones = await cargarOpiniones(slug).catch(() => null);
-    return { slug, nombre, cuenta, vacantes, opiniones, rx: radiografia(nombre, vacantes, todas) };
+    return { slug, nombre, cuenta, vacantes, opiniones, rx: radiografia(nombre, vacantes, todas), pulso: slug === PERFIL_PROPIO ? calcularPulso(todas) : null };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Empresa | Enlace Laboral" }, { name: "robots", content: "noindex" }] };
@@ -192,6 +199,11 @@ function PerfilEmpresa() {
     const ahora = seguir.alternar();
     toast.success(ahora ? `Sigues a ${d.nombre}` : `Dejaste de seguir a ${d.nombre}`, { description: ahora ? "Cuando vuelvas te marcamos las vacantes nuevas. Se guarda en este celular o computadora." : undefined });
   };
+
+  if (d.slug === PERFIL_PROPIO) {
+    return <PerfilOficial nombre={d.nombre} descripcion={e?.descripcion?.trim() || "Enlace Laboral conecta a personas que buscan empleo con empresas que necesitan talento en República Dominicana."}
+      marca={marca} pulso={d.pulso} vacantes={v} opiniones={opiniones} sigue={seguir.sigue} onSeguir={alternarSeguir} onCompartir={() => void compartir()} />;
+  }
 
   return (
     <div className="min-h-screen bg-[#f3f6fb] text-foreground">
