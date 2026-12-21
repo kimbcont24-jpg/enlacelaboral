@@ -159,9 +159,10 @@ export const BENEFICIOS_SUGERIDOS = [
 ];
 
 const texto = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : undefined);
-/** Perfil de la propia plataforma: su marca vive en /img/enlace-rd/ del sitio (no en el bucket de empresas). */
+/** Perfil de la propia plataforma: su marca vive en /img/enlace-rd/ del sitio (no en el bucket de empresas).
+ *  En /logos/ van los logos que carga la administradora a nombre de una empresa. */
 export const PERFIL_PROPIO = "enlace-rd";
-const urlFoto = (v: unknown) => (typeof v === "string" && (/^https:\/\/[a-z0-9.-]+\.supabase\.co\/storage\/v1\/object\/public\/empresas\//i.test(v) || /^https:\/\/enlacelaboralrd\.com\/img\/enlace-rd\/[a-z0-9-]+\.(jpg|png|webp)$/i.test(v)) ? v : null);
+const urlFoto = (v: unknown) => (typeof v === "string" && (/^https:\/\/[a-z0-9.-]+\.supabase\.co\/storage\/v1\/object\/public\/empresas\//i.test(v) || /^https:\/\/enlacelaboralrd\.com\/(img\/enlace-rd|logos)\/[a-z0-9-]+\.(jpg|png|webp)$/i.test(v)) ? v : null);
 
 /** Limpia lo que viene de la base para que nunca se muestre algo raro. */
 export function marcaDe(v: unknown): Marca {
