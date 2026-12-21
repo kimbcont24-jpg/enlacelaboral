@@ -15,22 +15,25 @@ export const NOMBRE_VITRINA = "Enlace Emprende";
 /** Mantiene ?vista=1 al moverse entre páginas mientras la sección está oculta. */
 export const conVista = (ruta: string, vista?: string) => (VITRINA_ACTIVA || vista !== "1" ? ruta : `${ruta}${ruta.includes("?") ? "&" : "?"}vista=1`);
 
+/** Un solo color de detalle en toda la sección (Kim, 21 dic: «demasiados colores»). */
+const AZUL = "#2f6bff";
+
 export type Categoria = { id: string; nombre: string; corto: string; ejemplos: string; color: string };
 
 /** Lo que Gestión Humana y las empresas le compran a independientes, mes tras mes. */
 export const CATEGORIAS: Categoria[] = [
-  { id: "celebraciones", nombre: "Celebraciones y detalles", corto: "Celebraciones", ejemplos: "Bizcochos, regalos, canastas, flores, decoración", color: "#ff6b8b" },
-  { id: "comida", nombre: "Comida para la oficina", corto: "Comida", ejemplos: "Almuerzos, catering, desayunos, coffee break", color: "#ffb547" },
-  { id: "uniformes", nombre: "Uniformes, bordado e impresión", corto: "Uniformes", ejemplos: "Polos, bordados, carnets, rótulos, promocionales", color: "#a78bfa" },
-  { id: "foto", nombre: "Foto, video y contenido", corto: "Foto y video", ejemplos: "Eventos, fotos del equipo, videos de marca empleadora", color: "#5aa2ff" },
-  { id: "talleres", nombre: "Talleres, capacitación y bienestar", corto: "Talleres", ejemplos: "Facilitadores, coaches, psicología, pausas activas", color: "#2ee6c1" },
-  { id: "digital", nombre: "Diseño, redes y páginas web", corto: "Digital", ejemplos: "Logos, artes, manejo de redes, páginas web", color: "#ff3d7f" },
-  { id: "eventos", nombre: "Eventos, sonido y montaje", corto: "Eventos", ejemplos: "Sonido, animación, montaje, team building", color: "#ffd84d" },
-  { id: "local", nombre: "Limpieza, mantenimiento y fumigación", corto: "Mantenimiento", ejemplos: "Limpieza profunda, aires, plomería, fumigación", color: "#7ee2a8" },
-  { id: "oficina", nombre: "Contabilidad, trámites y legal", corto: "Trámites", ejemplos: "Contabilidad, nómina, trámites DGII y TSS, notaría", color: "#9fb4ff" },
-  { id: "tecnologia", nombre: "Tecnología y soporte", corto: "Tecnología", ejemplos: "Computadoras, redes, cámaras, soporte técnico", color: "#3de0c8" },
-  { id: "transporte", nombre: "Transporte y mensajería", corto: "Transporte", ejemplos: "Mensajería, transporte de personal, mudanzas", color: "#ff8a3d" },
-  { id: "especializados", nombre: "Seguridad (SST), ingeniería y certificaciones", corto: "Especializados", ejemplos: "Seguridad y salud en el trabajo, ingeniería, gestión ambiental, normas ISO", color: "#c6f25c" },
+  { id: "celebraciones", nombre: "Celebraciones y detalles", corto: "Celebraciones", ejemplos: "Bizcochos, regalos, canastas, flores, decoración", color: AZUL },
+  { id: "comida", nombre: "Comida para la oficina", corto: "Comida", ejemplos: "Almuerzos, catering, desayunos, coffee break", color: AZUL },
+  { id: "uniformes", nombre: "Uniformes, bordado e impresión", corto: "Uniformes", ejemplos: "Polos, bordados, carnets, rótulos, promocionales", color: AZUL },
+  { id: "foto", nombre: "Foto, video y contenido", corto: "Foto y video", ejemplos: "Eventos, fotos del equipo, videos de marca empleadora", color: AZUL },
+  { id: "talleres", nombre: "Talleres, capacitación y bienestar", corto: "Talleres", ejemplos: "Facilitadores, coaches, psicología, pausas activas", color: AZUL },
+  { id: "digital", nombre: "Diseño, redes y páginas web", corto: "Digital", ejemplos: "Logos, artes, manejo de redes, páginas web", color: AZUL },
+  { id: "eventos", nombre: "Eventos, sonido y montaje", corto: "Eventos", ejemplos: "Sonido, animación, montaje, team building", color: AZUL },
+  { id: "local", nombre: "Limpieza, mantenimiento y fumigación", corto: "Mantenimiento", ejemplos: "Limpieza profunda, aires, plomería, fumigación", color: AZUL },
+  { id: "oficina", nombre: "Contabilidad, trámites y legal", corto: "Trámites", ejemplos: "Contabilidad, nómina, trámites DGII y TSS, notaría", color: AZUL },
+  { id: "tecnologia", nombre: "Tecnología y soporte", corto: "Tecnología", ejemplos: "Computadoras, redes, cámaras, soporte técnico", color: AZUL },
+  { id: "transporte", nombre: "Transporte y mensajería", corto: "Transporte", ejemplos: "Mensajería, transporte de personal, mudanzas", color: AZUL },
+  { id: "especializados", nombre: "Seguridad (SST), ingeniería y certificaciones", corto: "Especializados", ejemplos: "Seguridad y salud en el trabajo, ingeniería, gestión ambiental, normas ISO", color: AZUL },
 ];
 
 /** Sectores donde el proveedor tiene experiencia (y donde trabaja la empresa que pide). */
@@ -66,14 +69,14 @@ export type SelloId = "verificado" | "factura" | "registro" | "responde" | "reco
 
 /** Los sellos se ganan; los pone el equipo de Enlace (menos «Pro», que es el plan). */
 export const SELLOS: { id: SelloId; nombre: string; que: string; color: string }[] = [
-  { id: "verificado", nombre: "Identidad verificada", que: "Enlace revisó su cédula o RNC y habló con la persona.", color: "#7ee2a8" },
-  { id: "factura", nombre: "Factura con comprobante", que: "Puede emitir comprobante fiscal: Compras sí le puede pagar.", color: "#5aa2ff" },
-  { id: "registro", nombre: "Registro oficial revisado", que: "Enlace vio el documento de al menos un registro. En la ficha se ve cuál.", color: "#c6f25c" },
-  { id: "responde", nombre: "Responde rápido", que: "Contesta a las empresas el mismo día.", color: "#ffd84d" },
-  { id: "recomendado", nombre: "Recomendado por empresas", que: "Empresas que lo contrataron lo recomiendan.", color: "#ff8a3d" },
-  { id: "inclusivo", nombre: "Compra con impacto", que: "Emprendimiento de una persona con discapacidad o neurodivergente.", color: "#ff3d7f" },
-  { id: "fundador", nombre: "Proveedor fundador", que: "De los primeros 100 en creer en Enlace Emprende.", color: "#ffb72b" },
-  { id: "pro", nombre: "Emprende Pro", que: "Aparece primero en su categoría.", color: "#ffffff" },
+  { id: "verificado", nombre: "Identidad verificada", que: "Enlace revisó su cédula o RNC y habló con la persona.", color: AZUL },
+  { id: "factura", nombre: "Factura con comprobante", que: "Puede emitir comprobante fiscal: Compras sí le puede pagar.", color: AZUL },
+  { id: "registro", nombre: "Registro oficial revisado", que: "Enlace vio el documento de al menos un registro. En la ficha se ve cuál.", color: AZUL },
+  { id: "responde", nombre: "Responde rápido", que: "Contesta a las empresas el mismo día.", color: AZUL },
+  { id: "recomendado", nombre: "Recomendado por empresas", que: "Empresas que lo contrataron lo recomiendan.", color: AZUL },
+  { id: "inclusivo", nombre: "Compra con impacto", que: "Emprendimiento de una persona con discapacidad o neurodivergente.", color: AZUL },
+  { id: "fundador", nombre: "Proveedor fundador", que: "De los primeros 100 en creer en Enlace Emprende.", color: AZUL },
+  { id: "pro", nombre: "Emprende Pro", que: "Aparece primero en su categoría.", color: AZUL },
 ];
 export const sello = (id: string) => SELLOS.find((s) => s.id === id);
 

@@ -86,25 +86,24 @@ function Vitrina() {
   const alternar = (f: string) => setFiltros((s) => { const n = new Set(s); if (n.has(f)) n.delete(f); else n.add(f); return n; });
 
   return (
-    <div ref={raiz} className="min-h-screen overflow-x-clip bg-[#0a1045] text-white">
-      <div data-fx-progreso aria-hidden className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#ffb72b] via-[#ff3d7f] to-[#ff3d7f]" />
+    <div ref={raiz} className="min-h-screen overflow-x-clip bg-white text-[#0a1045]">
+      <div data-fx-progreso aria-hidden className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left scale-x-0 bg-[#ffb72b]" />
       <Header />
-      {!VITRINA_ACTIVA && <p className="bg-[#ff3d7f] px-4 py-2 text-center text-xs font-extrabold text-[#0a1045]">Vista previa privada · esta sección está oculta al público hasta que la lances</p>}
+      {!VITRINA_ACTIVA && <p className="bg-[#e9edfb] px-4 py-2 text-center text-xs font-bold text-[#0a1045]">Vista previa privada · esta sección está oculta al público hasta que la lances</p>}
 
       {/* ── Portada ─────────────────────────────────────────────────────── */}
-      <header data-fx-depth className="relative overflow-hidden px-4 pb-16 pt-10 sm:px-6 md:pb-24 md:pt-16">
+      <header data-fx-depth className="relative overflow-hidden bg-[#0a1045] px-4 text-white pb-16 pt-10 sm:px-6 md:pb-24 md:pt-16">
         <span aria-hidden className="fx-blob pointer-events-none absolute -left-32 top-0 size-[460px] rounded-full bg-[#3d4fd6]/45 blur-[120px]" />
         {/* Confeti de PeopleBox */}
-        {[["8%", "18%", "#ffb72b", 10], ["22%", "82%", "#ff3d7f", 8], ["70%", "6%", "#5aa2ff", 7], ["85%", "48%", "#ffb72b", 6], ["55%", "92%", "#7ee2a8", 9], ["12%", "60%", "#ff3d7f", 5]].map(([t, l, c, s], i) => (
+        {[["8%", "18%", "#ffb72b", 10], ["22%", "82%", "#ffb72b", 8], ["70%", "6%", "#ffffff", 7], ["85%", "48%", "#ffb72b", 6], ["55%", "92%", "#ffffff", 9], ["12%", "60%", "#ffb72b", 5]].map(([t, l, c, s], i) => (
           <span key={i} aria-hidden className="pb-confeti pointer-events-none absolute rounded-full" style={{ top: t as string, left: l as string, width: s as number, height: s as number, background: c as string, animationDelay: `${i * -1.3}s` }} />
         ))}
-        <span aria-hidden className="fx-blob pointer-events-none absolute -right-24 bottom-0 size-[380px] rounded-full bg-[#ff3d7f]/25 blur-[120px]" style={{ animationDelay: "-6s" }} />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
           <div>
-            <EtiquetaVitrina texto={`${NOMBRE_VITRINA} · Independientes para empresas`} />
+            <EtiquetaVitrina oscura texto={`${NOMBRE_VITRINA} · Independientes para empresas`} />
             <h1 style={{ animationDelay: ".1s" }} className="fx-up mt-5 font-display text-[2.25rem] font-extrabold leading-[1.05] tracking-tight md:text-[3.4rem]">
               Tu empresa necesita quien le resuelva{" "}
-              <span key={rota} className="vt-rota block bg-gradient-to-r from-[#ffb72b] via-[#ff8a3d] to-[#ff3d7f] bg-clip-text text-transparent">{ROTAN[rota]}.</span>
+              <span key={rota} className="vt-rota block text-[#ffb72b]">{ROTAN[rota]}.</span>
             </h1>
             <p style={{ animationDelay: ".25s" }} className="fx-up mt-5 max-w-xl text-lg text-white/80">
               Independientes y microempresas de toda República Dominicana, con <b className="text-white">Índice de confianza</b>, sellos que se ganan y precios a la vista. Tú dices qué necesitas; ellos te cotizan.
@@ -114,9 +113,9 @@ function Vitrina() {
               <Link to="/emprende/unete" search={vista === "1" ? { vista } : {}} className="fx-btn inline-flex h-12 items-center gap-2 rounded-2xl border border-white/30 px-5 font-bold text-white hover:bg-white/10"><Store className="size-4" /> Soy independiente: crear mi perfil</Link>
             </div>
             <ul style={{ animationDelay: ".55s" }} className="fx-up mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/75">
-              <li className="inline-flex items-center gap-1.5"><Check className="size-4 text-[#ff3d7f]" /> Gratis para empresas</li>
-              <li className="inline-flex items-center gap-1.5"><Check className="size-4 text-[#ff3d7f]" /> Proveedores verificados</li>
-              <li className="inline-flex items-center gap-1.5"><Check className="size-4 text-[#ff3d7f]" /> Filtra por quien emite factura</li>
+              <li className="inline-flex items-center gap-1.5"><Check className="size-4 text-[#ffb72b]" /> Gratis para empresas</li>
+              <li className="inline-flex items-center gap-1.5"><Check className="size-4 text-[#ffb72b]" /> Proveedores verificados</li>
+              <li className="inline-flex items-center gap-1.5"><Check className="size-4 text-[#ffb72b]" /> Filtra por quien emite factura</li>
             </ul>
           </div>
 
@@ -124,7 +123,7 @@ function Vitrina() {
             <div className="fx-depth-back absolute -inset-8 rounded-[3rem] bg-[#3d4fd6]/30 blur-3xl" />
             <div className="vt-pila relative">
               {[EJEMPLOS[3]!, EJEMPLOS[0]!, EJEMPLOS[1]!].map((p, i) => (
-                <div key={p.slug} className="vt-pila-item rounded-[1.6rem] bg-[#141b5c] shadow-2xl shadow-black/40" style={{ "--k": i } as CSSProperties}><TarjetaProveedor p={p} demo /></div>
+                <div key={p.slug} className="vt-pila-item rounded-[1.6rem] bg-white shadow-2xl shadow-black/40" style={{ "--k": i } as CSSProperties}><TarjetaProveedor p={p} demo /></div>
               ))}
             </div>
             {[
@@ -141,7 +140,7 @@ function Vitrina() {
       </header>
 
       {/* ── Dos puertas ─────────────────────────────────────────────────── */}
-      <section className="px-4 sm:px-6">
+      <section className="px-4 pt-16 sm:px-6">
         <div className="mx-auto grid max-w-6xl gap-4 md:grid-cols-2">
           <Link to="/emprende/pedir" search={vista === "1" ? { vista } : {}} className="fx-reveal group relative overflow-hidden rounded-[2rem] bg-[#ffb72b] p-7 text-[#0a1045] transition hover:-translate-y-1">
             <Building2 className="size-8" />
@@ -149,11 +148,11 @@ function Vitrina() {
             <p className="mt-2 max-w-md">Cuéntanos qué necesitas, cuántos y para cuándo. Te conectamos con hasta 3 proveedores que encajan. Gratis.</p>
             <span className="mt-5 inline-flex items-center gap-1 font-extrabold">Pedir cotización <ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
           </Link>
-          <Link to="/emprende/unete" search={vista === "1" ? { vista } : {}} className="fx-reveal group relative overflow-hidden rounded-[2rem] border border-white/15 bg-white/[0.06] p-7 transition hover:-translate-y-1 hover:border-[#ff3d7f]/60" style={{ transitionDelay: ".08s" }}>
-            <Store className="size-8 text-[#ff3d7f]" />
+          <Link to="/emprende/unete" search={vista === "1" ? { vista } : {}} className="fx-reveal group relative overflow-hidden rounded-[2rem] border border-[#e3e6f3] bg-white p-7 transition hover:-translate-y-1 hover:border-[#2f6bff]/50" style={{ transitionDelay: ".08s" }}>
+            <Store className="size-8 text-[#2f6bff]" />
             <p className="mt-4 font-display text-2xl font-extrabold">¿Eres independiente o microempresa?</p>
-            <p className="mt-2 max-w-md text-white/80">No contratas a nadie, pero tienes lo que las empresas necesitan. Crea tu perfil gratis y que te encuentren quienes compran.</p>
-            <span className="mt-5 inline-flex items-center gap-1 font-extrabold text-[#ff3d7f]">Crear mi perfil <ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
+            <p className="mt-2 max-w-md text-[#0a1045]/85">No contratas a nadie, pero tienes lo que las empresas necesitan. Crea tu perfil gratis y que te encuentren quienes compran.</p>
+            <span className="mt-5 inline-flex items-center gap-1 font-extrabold text-[#2f6bff]">Crear mi perfil <ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
           </Link>
         </div>
       </section>
@@ -161,20 +160,20 @@ function Vitrina() {
       {/* ── Lo que viene en tu empresa (calendario de Gestión Humana) ──────── */}
       <section className="px-4 py-20 sm:px-6">
         <div className="mx-auto max-w-6xl">
-          <p className="fx-reveal inline-flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-[#ff3d7f]"><CalendarHeart className="size-4" /> El calendario de Gestión Humana</p>
+          <p className="fx-reveal inline-flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-[#2f6bff]"><CalendarHeart className="size-4" /> El calendario de Gestión Humana</p>
           <h2 className="fx-reveal mt-2 max-w-2xl font-display text-3xl font-extrabold tracking-tight md:text-4xl">Lo que viene en tu empresa. Cotiza antes de que se agote.</h2>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {momentos.map((m, i) => (
-              <div key={m.momento} className="fx-reveal relative overflow-hidden rounded-[1.75rem] border border-white/12 bg-gradient-to-br from-white/[0.09] to-white/[0.02] p-6" style={{ transitionDelay: `${i * 0.08}s` }}>
-                <p className="text-xs font-extrabold uppercase tracking-wider text-[#ffb72b]">{i === 0 ? "Este mes" : `En ${MESES[(new Date().getMonth() + i) % 12]}`}</p>
+              <div key={m.momento} className="fx-reveal relative overflow-hidden rounded-[1.75rem] border border-[#e3e6f3] bg-white p-6" style={{ transitionDelay: `${i * 0.08}s` }}>
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#2f6bff]">{i === 0 ? "Este mes" : `En ${MESES[(new Date().getMonth() + i) % 12]}`}</p>
                 <p className="mt-2 font-display text-xl font-extrabold">{m.momento}</p>
-                <p className="mt-1 text-sm text-white/75">{m.idea}</p>
+                <p className="mt-1 text-sm text-[#5b6283]">{m.idea}</p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {m.cats.map((id) => {
                     const k = categoria(id);
                     return (
                       <Link key={id} to="/emprende/pedir" search={{ ...(vista === "1" ? { vista } : {}), c: id, o: m.momento }}
-                        className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold hover:bg-white/10" style={{ borderColor: `${k.color}66`, color: k.color }}>
+                        className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold hover:bg-[#e9edfb]" style={{ borderColor: `${k.color}66`, color: k.color }}>
                         {k.corto} <ArrowRight className="size-3" />
                       </Link>
                     );
@@ -187,42 +186,42 @@ function Vitrina() {
       </section>
 
       {/* ── Los emprendedores ──────────────────────────────────────────────────── */}
-      <section id="vitrina" className="px-4 pb-20 sm:px-6">
+      <section id="vitrina" className="bg-[#f4f5fb] px-4 py-20 sm:px-6">
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="fx-reveal text-sm font-extrabold uppercase tracking-wider text-[#ffb72b]">Los emprendedores</p>
+              <p className="fx-reveal text-sm font-extrabold uppercase tracking-wider text-[#2f6bff]">Los emprendedores</p>
               <h2 className="fx-reveal mt-2 font-display text-3xl font-extrabold tracking-tight md:text-4xl">Encuentra a quien le resuelve a tu empresa</h2>
             </div>
-            {sonEjemplos && <p className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white/80">Ejemplos para que veas cómo se verá</p>}
+            {sonEjemplos && <p className="rounded-full bg-[#e9edfb] px-3 py-1 text-xs font-bold text-[#0a1045]/85">Ejemplos para que veas cómo se verá</p>}
           </div>
 
           <div className="mt-6 grid gap-3 md:grid-cols-[1fr_220px]">
-            <label className="flex h-12 items-center gap-2 rounded-2xl border border-white/15 bg-white/[0.06] px-4 focus-within:border-[#ffb72b]">
-              <Search className="size-4 text-white/60" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Bizcochos, polos bordados, fotógrafo, taller de liderazgo…" className="w-full bg-transparent text-sm outline-none placeholder:text-white/45" />
-              {q && <button type="button" onClick={() => setQ("")} aria-label="Borrar búsqueda"><X className="size-4 text-white/60" /></button>}
+            <label className="flex h-12 items-center gap-2 rounded-2xl border border-[#e3e6f3] bg-white px-4 focus-within:border-[#2f6bff]">
+              <Search className="size-4 text-[#5b6283]" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Bizcochos, polos bordados, fotógrafo, taller de liderazgo…" className="w-full bg-transparent text-sm outline-none placeholder:text-[#8289a8]" />
+              {q && <button type="button" onClick={() => setQ("")} aria-label="Borrar búsqueda"><X className="size-4 text-[#5b6283]" /></button>}
             </label>
-            <select value={prov} onChange={(e) => setProv(e.target.value)} className="h-12 rounded-2xl border border-white/15 bg-[#141b5c] px-3 text-sm text-white outline-none">
+            <select value={prov} onChange={(e) => setProv(e.target.value)} className="h-12 rounded-2xl border border-[#e3e6f3] bg-white px-3 text-sm text-[#0a1045] outline-none">
               <option value="">Todo el país</option>
               {provincias.slice(1).map((p) => <option key={p} value={p}>{p}</option>)}
             </select>
           </div>
 
           <div className="vt-scroll mt-4 flex gap-2 overflow-x-auto pb-2">
-            <button type="button" onClick={() => setCat("")} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold ${!cat ? "bg-white text-[#0a1045]" : "bg-white/10 text-white hover:bg-white/15"}`}>Todo</button>
+            <button type="button" onClick={() => setCat("")} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold ${!cat ? "bg-[#0a1045] text-white" : "bg-[#e9edfb] text-[#0a1045] hover:bg-[#e9edfb]"}`}>Todo</button>
             {CATEGORIAS.map((k) => (
               <button key={k.id} type="button" onClick={() => setCat(cat === k.id ? "" : k.id)}
                 className="shrink-0 rounded-full border px-4 py-2 text-sm font-bold transition"
-                style={cat === k.id ? { background: k.color, color: "#0a1045", borderColor: k.color } : { borderColor: `${k.color}55`, color: k.color }}>{k.corto}</button>
+                style={cat === k.id ? { background: k.color, color: "#ffffff", borderColor: k.color } : { borderColor: `${k.color}55`, color: k.color }}>{k.corto}</button>
             ))}
           </div>
           <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:max-w-2xl">
-            <select aria-label="Sector donde tiene experiencia" value={sector} onChange={(e) => setSector(e.target.value)} className="h-11 w-full min-w-0 rounded-2xl border border-white/15 bg-[#141b5c] px-3 text-sm text-white outline-none">
+            <select aria-label="Sector donde tiene experiencia" value={sector} onChange={(e) => setSector(e.target.value)} className="h-11 w-full min-w-0 rounded-2xl border border-[#e3e6f3] bg-white px-3 text-sm text-[#0a1045] outline-none">
               <option value="">Experiencia en cualquier sector</option>
               {SECTORES.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}
             </select>
-            <select aria-label="Registro oficial" value={registro} onChange={(e) => setRegistro(e.target.value)} className="h-11 w-full min-w-0 rounded-2xl border border-white/15 bg-[#141b5c] px-3 text-sm text-white outline-none">
+            <select aria-label="Registro oficial" value={registro} onChange={(e) => setRegistro(e.target.value)} className="h-11 w-full min-w-0 rounded-2xl border border-[#e3e6f3] bg-white px-3 text-sm text-[#0a1045] outline-none">
               <option value="">Con o sin registro oficial</option>
               {REGISTROS.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}
             </select>
@@ -233,7 +232,7 @@ function Vitrina() {
               const on = filtros.has(id as string);
               return (
                 <button key={id as string} type="button" onClick={() => alternar(id as string)} aria-pressed={on}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${on ? "bg-[#ff3d7f] text-[#0a1045]" : "bg-white/[0.07] text-white/80 hover:bg-white/15"}`}>
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${on ? "bg-[#2f6bff] text-white" : "bg-white text-[#0a1045]/85 hover:bg-[#e9edfb]"}`}>
                   <Icono className="size-3.5" /> {t as string}
                 </button>
               );
@@ -245,9 +244,9 @@ function Vitrina() {
               {lista.map((p, i) => <div key={p.slug} className="fx-reveal" style={{ transitionDelay: `${(i % 3) * 0.06}s` }}><TarjetaProveedor p={p} vista={vista} /></div>)}
             </div>
           ) : (
-            <div className="mt-6 rounded-[1.75rem] border border-dashed border-white/20 p-10 text-center">
+            <div className="mt-6 rounded-[1.75rem] border border-dashed border-[#e3e6f3] p-10 text-center">
               <p className="font-display text-xl font-extrabold">Todavía no hay proveedores con esos filtros</p>
-              <p className="mt-1 text-white/70">Publica lo que necesitas y te buscamos quien te lo resuelva.</p>
+              <p className="mt-1 text-[#5b6283]">Publica lo que necesitas y te buscamos quien te lo resuelva.</p>
               <Link to="/emprende/pedir" search={{ ...(vista === "1" ? { vista } : {}), ...(cat ? { c: cat } : {}) }} className="mt-5 inline-flex h-11 items-center gap-2 rounded-2xl bg-[#ffb72b] px-5 font-extrabold text-[#0a1045]">Pedir cotización <ArrowRight className="size-4" /></Link>
             </div>
           )}
@@ -255,22 +254,22 @@ function Vitrina() {
       </section>
 
       {/* ── Índice de confianza ─────────────────────────────────────────── */}
-      <section className="bg-[#fff7e6] px-4 py-20 text-[#0a1045] sm:px-6">
+      <section className="bg-white px-4 py-20 text-[#0a1045] sm:px-6">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
           <div className="fx-reveal mx-auto flex flex-col items-center">
-            <AnilloIndice valor={muestra.total} size={220} grosor={16} claro />
+            <AnilloIndice valor={muestra.total} size={220} grosor={16} />
             <p className="mt-4 font-display text-xl font-extrabold">Índice de confianza</p>
-            <p className="text-sm text-[#0a1045]/65">Ejemplo: {EJEMPLOS[3]!.nombre_comercial}</p>
+            <p className="text-sm text-[#5b6283]">Ejemplo: {EJEMPLOS[3]!.nombre_comercial}</p>
           </div>
           <div>
-            <p className="fx-reveal text-sm font-extrabold uppercase tracking-wider text-[#3d4fd6]">Psicología de la confianza</p>
+            <p className="fx-reveal text-sm font-extrabold uppercase tracking-wider text-[#2f6bff]">Psicología de la confianza</p>
             <h2 className="fx-reveal mt-2 font-display text-3xl font-extrabold tracking-tight md:text-4xl">Contratar a alguien que no conoces da miedo. Por eso lo medimos.</h2>
-            <p className="fx-reveal mt-3 text-[#0a1045]/75">Cada proveedor tiene un número del 0 al 100 que resume lo que una empresa necesita saber antes de escribirle. No se compra: se gana.</p>
+            <p className="fx-reveal mt-3 text-[#5b6283]">Cada proveedor tiene un número del 0 al 100 que resume lo que una empresa necesita saber antes de escribirle. No se compra: se gana.</p>
             <ul className="mt-6 space-y-3">
               {muestra.partes.map((x, i) => (
                 <li key={x.t} className="fx-reveal" style={{ transitionDelay: `${i * 0.05}s` }}>
                   <div className="flex justify-between text-sm font-bold"><span>{x.t}</span><span>{x.v}/{x.max}</span></div>
-                  <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-[#0a1045]/10"><div className="h-full rounded-full bg-gradient-to-r from-[#3d4fd6] to-[#ff3d7f]" style={{ width: `${(x.v / x.max) * 100}%` }} /></div>
+                  <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-[#0a1045]/10"><div className="h-full rounded-full bg-[#2f6bff]" style={{ width: `${(x.v / x.max) * 100}%` }} /></div>
                 </li>
               ))}
             </ul>
@@ -279,16 +278,16 @@ function Vitrina() {
       </section>
 
       {/* ── Sellos ──────────────────────────────────────────────────────── */}
-      <section className="px-4 py-20 sm:px-6">
+      <section className="bg-[#f4f5fb] px-4 py-20 sm:px-6">
         <div className="mx-auto max-w-6xl">
-          <p className="fx-reveal text-sm font-extrabold uppercase tracking-wider text-[#ff3d7f]">Sellos que se ganan</p>
+          <p className="fx-reveal text-sm font-extrabold uppercase tracking-wider text-[#2f6bff]">Sellos que se ganan</p>
           <h2 className="fx-reveal mt-2 max-w-2xl font-display text-3xl font-extrabold tracking-tight md:text-4xl">Cada sello responde una duda de la empresa.</h2>
           <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {SELLOS.filter((s) => s.id !== "pro").map((s, i) => (
-              <div key={s.id} className="fx-reveal rounded-[1.5rem] border border-white/12 bg-white/[0.05] p-5" style={{ transitionDelay: `${i * 0.05}s` }}>
+              <div key={s.id} className="fx-reveal rounded-[1.5rem] border border-[#e3e6f3] bg-white p-5" style={{ transitionDelay: `${i * 0.05}s` }}>
                 <span className="grid size-10 place-items-center rounded-xl" style={{ background: `${s.color}22`, color: s.color }}><BadgeCheck className="size-5" /></span>
                 <p className="mt-3 font-display text-lg font-extrabold">{s.nombre}</p>
-                <p className="mt-1 text-sm text-white/70">{s.que}</p>
+                <p className="mt-1 text-sm text-[#5b6283]">{s.que}</p>
               </div>
             ))}
           </div>
@@ -297,31 +296,30 @@ function Vitrina() {
 
       {/* ── Pizarra de pedidos ──────────────────────────────────────────── */}
       <section className="relative overflow-hidden px-4 py-20 sm:px-6">
-        <span aria-hidden className="pointer-events-none absolute right-0 top-10 size-[420px] rounded-full bg-[#ff3d7f]/10 blur-[120px]" />
         <div className="relative mx-auto max-w-6xl">
-          <p className="fx-reveal inline-flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-[#ffb72b]"><Megaphone className="size-4" /> Pizarra de pedidos</p>
+          <p className="fx-reveal inline-flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-[#2f6bff]"><Megaphone className="size-4" /> Pizarra de pedidos</p>
           <h2 className="fx-reveal mt-2 max-w-3xl font-display text-3xl font-extrabold tracking-tight md:text-4xl">Las empresas publican lo que necesitan. Tú cotizas.</h2>
-          <p className="fx-reveal mt-3 max-w-2xl text-white/75">Como una vacante, pero al revés: la empresa dice qué busca, cuánto y para cuándo, y los proveedores de esa categoría reciben el pedido.</p>
+          <p className="fx-reveal mt-3 max-w-2xl text-[#5b6283]">Como una vacante, pero al revés: la empresa dice qué busca, cuánto y para cuándo, y los proveedores de esa categoría reciben el pedido.</p>
           <div className="mt-8 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {PEDIDOS_MUESTRA.map((x, i) => {
               const k = categoria(x.cat);
               return (
-                <div key={x.t} className="fx-reveal rounded-[1.5rem] border border-white/12 bg-[#141b5c] p-5" style={{ transitionDelay: `${i * 0.05}s` }}>
+                <div key={x.t} className="fx-reveal rounded-[1.5rem] border border-[#e3e6f3] bg-white p-5" style={{ transitionDelay: `${i * 0.05}s` }}>
                   <p className="text-[11px] font-extrabold uppercase tracking-wider" style={{ color: k.color }}>{k.corto} · {x.sector}</p>
                   <p className="mt-2 font-bold">{x.t}</p>
-                  <p className="mt-2 text-xs text-white/60">{x.lugar} · {x.cuando}</p>
+                  <p className="mt-2 text-xs text-[#5b6283]">{x.lugar} · {x.cuando}</p>
                 </div>
               );
             })}
           </div>
-          <p className="mt-3 text-xs text-white/50">Pedidos de ejemplo. Los reales muestran el sector, nunca los datos de la empresa sin su permiso.</p>
+          <p className="mt-3 text-xs text-[#5b6283]">Pedidos de ejemplo. Los reales muestran el sector, nunca los datos de la empresa sin su permiso.</p>
         </div>
       </section>
 
       {/* ── Para independientes: planes ─────────────────────────────────── */}
-      <section className="px-4 py-20 sm:px-6">
+      <section className="bg-[#f4f5fb] px-4 py-20 sm:px-6">
         <div className="mx-auto max-w-6xl">
-          <p className="fx-reveal text-sm font-extrabold uppercase tracking-wider text-[#ff3d7f]">Para independientes y microempresas</p>
+          <p className="fx-reveal text-sm font-extrabold uppercase tracking-wider text-[#2f6bff]">Para independientes y microempresas</p>
           <h2 className="fx-reveal mt-2 max-w-3xl font-display text-3xl font-extrabold tracking-tight md:text-4xl">No contratas a nadie, pero le resuelves a las empresas. Aquí te encuentran.</h2>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             <Plan nombre="Perfil" precio="Gratis" lista={["Tu ficha con servicios, precios y fotos", "Índice de confianza y sellos", "Empresas te escriben por WhatsApp"]} />
@@ -335,19 +333,19 @@ function Vitrina() {
       </section>
 
       {/* ── Preguntas ───────────────────────────────────────────────────── */}
-      <section className="px-4 pb-24 sm:px-6">
+      <section className="px-4 py-20 sm:px-6">
         <div className="mx-auto max-w-3xl">
           <h2 className="font-display text-3xl font-extrabold tracking-tight">Preguntas frecuentes</h2>
           <div className="mt-6 space-y-2">
             {PREGUNTAS.map((p) => (
-              <details key={p.q} className="group rounded-2xl border border-white/12 bg-white/[0.04] p-4 open:bg-white/[0.07]">
+              <details key={p.q} className="group rounded-2xl border border-[#e3e6f3] bg-white p-4 open:bg-white">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-bold">{p.q}<ChevronDown className="size-4 shrink-0 transition group-open:rotate-180" /></summary>
-                <p className="mt-2 text-white/75">{p.a}</p>
+                <p className="mt-2 text-[#5b6283]">{p.a}</p>
               </details>
             ))}
           </div>
           <div className="mt-10 flex flex-wrap justify-center gap-2">{SELLOS.slice(0, 4).map((s) => <ChipSello key={s.id} id={s.id} />)}</div>
-          <p className="mt-6 text-center text-sm text-white/60"><Sparkles className="mr-1 inline size-3.5" />Enlace conecta talento con oportunidades. También el talento que trabaja por su cuenta.</p>
+          <p className="mt-6 text-center text-sm text-[#5b6283]"><Sparkles className="mr-1 inline size-3.5" />Enlace conecta talento con oportunidades. También el talento que trabaja por su cuenta.</p>
         </div>
       </section>
       <div className="bg-background"><Footer /></div>
@@ -357,12 +355,12 @@ function Vitrina() {
 
 function Plan({ nombre, precio, lista, destacado = false, amarillo = false }: { nombre: string; precio: string; lista: string[]; destacado?: boolean; amarillo?: boolean }) {
   return (
-    <div className={`fx-reveal relative rounded-[1.75rem] p-6 ${destacado ? "bg-[#ffb72b] text-[#0a1045]" : amarillo ? "border-2 border-[#ff3d7f]/70 bg-[#ff3d7f]/[0.07]" : "border border-white/12 bg-white/[0.05]"}`}>
-      {destacado && <span className="absolute -top-3 right-5 rounded-full bg-[#0a1045] px-3 py-1 text-[11px] font-extrabold uppercase text-[#ff3d7f]">El que más vende</span>}
+    <div className={`fx-reveal relative rounded-[1.75rem] p-6 ${destacado ? "bg-[#ffb72b] text-[#0a1045]" : amarillo ? "border-2 border-[#e3e6f3] bg-[#f4f5fb]" : "border border-[#e3e6f3] bg-white"}`}>
+      {destacado && <span className="absolute -top-3 right-5 rounded-full bg-[#0a1045] px-3 py-1 text-[11px] font-extrabold uppercase text-white">Recomendado</span>}
       <p className="font-display text-xl font-extrabold">{nombre}</p>
-      <p className={`mt-1 font-display text-3xl font-extrabold ${amarillo ? "text-[#ff3d7f]" : ""}`}>{precio}</p>
+      <p className={`mt-1 font-display text-3xl font-extrabold ${amarillo ? "text-[#2f6bff]" : ""}`}>{precio}</p>
       <ul className="mt-4 space-y-2 text-sm">
-        {lista.map((x) => <li key={x} className="flex gap-2"><Check className={`mt-0.5 size-4 shrink-0 ${destacado ? "" : "text-[#ff3d7f]"}`} /> {x}</li>)}
+        {lista.map((x) => <li key={x} className="flex gap-2"><Check className={`mt-0.5 size-4 shrink-0 ${destacado ? "" : "text-[#2f6bff]"}`} /> {x}</li>)}
       </ul>
     </div>
   );

@@ -16,8 +16,8 @@ export const TEMAS: Record<string, TemaSeccion> = {
   "/tech": { fondo: "#070b14", panel: "#0f1626", acento: "#39ff88", sobreAcento: "#070b14", sombra: "#ff4fd8" },
   "/mandos-medios": { fondo: "#1e0b4b", panel: "#2e1470", acento: "#ffd84d", sobreAcento: "#1e0b4b", sombra: "#a78bfa" },
   "/directivos": { fondo: "#0b1530", panel: "#132448", acento: "#d4a64a", sobreAcento: "#0b1530", sombra: "#f6f1e7" },
-  // Enlace Emprende (21 dic 2026): la línea de PeopleBox (azul noche, mango y rosado).
-  "/emprende": { fondo: "#0a1045", panel: "#141b5c", acento: "#ffb72b", sobreAcento: "#0a1045", sombra: "#ff3d7f" },
+  // Enlace Emprende (21 dic 2026): la línea de PeopleBox (blanco, azul noche y mango).
+  "/emprende": { fondo: "#0a1045", panel: "#141b5c", acento: "#ffb72b", sobreAcento: "#0a1045", sombra: "#c98400" },
 };
 
 export function temaDe(ruta: string): { id: string; vars: Record<string, string> } | null {
