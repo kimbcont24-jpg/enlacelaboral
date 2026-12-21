@@ -54,7 +54,7 @@ begin
   if original = '' then return new; end if;
   new.descripcion := original;
   new.requisitos := '{}';
-  if not ('m:texto:empresa' = any(new.etiquetas)) then new.etiquetas := new.etiquetas || 'm:texto:empresa'; end if;
+  if not ('m:texto:empresa' = any(new.etiquetas)) then new.etiquetas := array_append(new.etiquetas, 'm:texto:empresa'::text); end if;
   return new;
 end $$;
 
