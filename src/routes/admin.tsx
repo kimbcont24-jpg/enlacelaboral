@@ -3,7 +3,7 @@ import { olvidarContenidoSitio } from "@/lib/contenido-sitio";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { COMPROMISOS } from "@/lib/inclusion";
 import { guardarFicha, leerFicha, nombreEnTexto, porVerificar, resumenFicha, type Ficha } from "@/lib/confidencial";
-import { ShieldCheck, RefreshCw, ExternalLink, Eye, ImageIcon, ImageUp, Inbox, Instagram, Share2, Star, Loader2, Pause, Pencil, Play, Save, Send, Trash2, Wand2, X, Settings, ToggleRight, Type, Palette, UserCog, History, Download, LayoutDashboard, Briefcase, SquarePen, ListChecks, FileSpreadsheet, ShieldAlert, Users, FileText, MessageSquareQuote, Building2, BadgeCheck, Sparkles, Mail, Megaphone, Rocket, Clapperboard, Newspaper, PartyPopper, Radar, Vote, LayoutGrid } from "lucide-react";
+import { ShieldCheck, RefreshCw, ExternalLink, Eye, ImageIcon, ImageUp, Inbox, Instagram, Share2, Star, Loader2, Pause, Pencil, Play, Save, Send, Trash2, Wand2, X, Settings, ToggleRight, Type, Palette, UserCog, History, Download, LayoutDashboard, Briefcase, SquarePen, ListChecks, FileSpreadsheet, ShieldAlert, Users, FileText, MessageSquareQuote, Building2, BadgeCheck, Sparkles, Mail, Megaphone, Rocket, Clapperboard, Newspaper, PartyPopper, Radar, Vote, LayoutGrid, Store } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -32,6 +32,7 @@ import { Insignias } from "@/components/admin/Insignias";
 import { Encuestas, contarNombresPendientes } from "@/components/admin/Encuestas";
 import { BancoTalento } from "@/components/admin/BancoTalento";
 import { TalentoListo } from "@/components/admin/TalentoListo";
+import { Vitrina } from "@/components/admin/Vitrina";
 import { FlyerVacante } from "@/components/admin/FlyerVacante";
 import { EspaciosMarcas } from "@/components/admin/EspaciosMarcas";
 import { Inicio } from "@/components/admin/Inicio";
@@ -252,6 +253,7 @@ function Admin() {
         { id: "marcaemp", label: "Marca empleadora", desc: "Beneficios, fotos y cultura", icono: Sparkles, aviso: marcaNueva, pistas: "marca empleadora employer branding beneficios fotos cultura meta 10" },
         { id: "crm", label: "Motor de empresas", desc: "Correos para atraer empresas nuevas", icono: Mail, pistas: "crm prospeccion correos alianzas inclusivas" },
         { id: "marcas", label: "Espacios de marcas", desc: "Anuncios de NST, Perfila y CENTALIA", icono: Megaphone, pistas: "anuncios publicidad marcas neuro stem talent perfila centalia patrocinio" },
+        { id: "vitrina", label: "Enlace Vitrina (oculta)", desc: "Independientes que le venden a empresas: aprobar, sellos y pedidos", icono: Store, pistas: "vitrina proveedores independientes microempresarios emprendedores pedidos cotizacion catering uniformes sellos fundador" },
       ],
     },
     {
@@ -328,6 +330,7 @@ function Admin() {
             {tab === "insignias" && <Insignias />}
             {tab === "banco" && <BancoTalento />}
             {tab === "talento" && <TalentoListo onCambio={() => void contar()} />}
+            {tab === "vitrina" && <Vitrina />}
             {tab === "pedidos" && <Pedidos />}
             {tab === "reportes" && <Reportes onCambio={() => void contar()} />}
             {tab === "empresas" && <Empresas />}

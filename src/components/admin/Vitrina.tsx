@@ -1,0 +1,145 @@
+import { Copy, ExternalLink, Eye, EyeOff, Loader2, MessageCircle, RefreshCw } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
+
+import { supabase } from "@/integrations/supabase/client";
+import { SELLOS, VITRINA_ACTIVA, categoria, indiceDe } from "@/lib/vitrina";
+import { Kpi, Tarjeta } from "./comun";
+
+type Fila = {
+  id: string; created_at: string; slug: string; nombre_comercial: string; responsable: string; categoria: string; servicios: string; descripcion: string | null;
+  provincia: string; cubre_todo_pais: boolean; desde_precio: number | null; unidad_precio: string | null; whatsapp: string; correo: string | null;
+  instagram: string | null; web: string | null; documento: string | null; emite_factura: boolean; inclusivo: boolean; clientes: string | null;
+  portafolio: string | null; tiempo_respuesta: string | null; estado: "pendiente" | "aprobado" | "oculto"; sellos: string[]; plan: "gratis" | "pro";
+  fundador: boolean; nota_admin: string | null; vistas: number; contactos: number;
+};
+type PedidoFila = {
+  id: string; created_at: string; empresa: string; contacto: string; correo: string | null; whatsapp: string | null; categoria: string; necesita: string;
+  cantidad: string | null; para_cuando: string | null; provincia: string; presupuesto: string | null; ocasion: string | null; estado: "nuevo" | "conectado" | "cerrado"; nota_admin: string | null;
+};
+
+const wa = (n: string, t: string) => { let d = n.replace(/\D/g, ""); if (d.length === 10) d = `1${d}`; return `https://wa.me/${d}?text=${encodeURIComponent(t)}`; };
+
+export function Vitrina() {
+  const [filas, setFilas] = useState<Fila[] | null>(null);
+  const [pedidos, setPedidos] = useState<PedidoFila[]>([]);
+  const [ver, setVer] = useState<"pendiente" | "aprobado" | "oculto" | "pedidos">("pendiente");
+
+  const cargar = useCallback(async () => {
+    const [a, b] = await Promise.all([
+      supabase.from("vitrina_proveedores" as never).select("*").order("created_at", { ascending: false }).limit(2000),
+      supabase.from("vitrina_pedidos" as never).select("*").order("created_at", { ascending: false }).limit(500),
+    ]);
+    if (a.error) toast.error("No se pudo leer la vitrina");
+    setFilas((a.data ?? []) as unknown as Fila[]);
+    setPedidos((b.data ?? []) as unknown as PedidoFila[]);
+  }, []);
+  useEffect(() => { void cargar(); }, [cargar]);
+
+  async function cambiar(f: Fila, cambio: Partial<Fila>) {
+    const { error } = await supabase.from("vitrina_proveedores" as never).update({ ...cambio, updated_at: new Date().toISOString() } as never).eq("id", f.id);
+    if (error) { toast.error("No se guardó"); return; }
+    setFilas((l) => (l ?? []).map((x) => (x.id === f.id ? { ...x, ...cambio } : x)));
+  }
+  async function estadoPedido(p: PedidoFila, estado: PedidoFila["estado"]) {
+    const { error } = await supabase.from("vitrina_pedidos" as never).update({ estado } as never).eq("id", p.id);
+    if (error) { toast.error("No se guardó"); return; }
+    setPedidos((l) => l.map((x) => (x.id === p.id ? { ...x, estado } : x)));
+  }
+
+  if (!filas) return <div className="grid place-items-center py-20"><Loader2 className="size-6 animate-spin text-muted-foreground" /></div>;
+  const n = (e: Fila["estado"]) => filas.filter((f) => f.estado === e).length;
+  const lista = ver === "pedidos" ? [] : filas.filter((f) => f.estado === ver);
+  const preview = `${typeof window !== "undefined" ? window.location.origin : ""}/vitrina?vista=1`;
+
+  return (
+    <div className="space-y-5">
+      <Tarjeta titulo="Enlace Vitrina" ayuda={VITRINA_ACTIVA ? "Pública." : "OCULTA al público. Las inscripciones y pedidos que lleguen por la vista previa sí se guardan. Para lanzarla: VITRINA_ACTIVA = true en src/lib/vitrina.ts."}>
+        <div className="grid gap-3 sm:grid-cols-4">
+          <Kpi titulo="Por aprobar" valor={n("pendiente")} />
+          <Kpi titulo="En la vitrina" valor={n("aprobado")} />
+          <Kpi titulo="Fundadores" valor={filas.filter((f) => f.fundador).length} />
+          <Kpi titulo="Pedidos nuevos" valor={pedidos.filter((p) => p.estado === "nuevo").length} />
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <a href={preview} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border px-3 text-sm font-semibold hover:border-primary"><ExternalLink className="size-4" /> Ver vista previa</a>
+          <button type="button" onClick={() => { void navigator.clipboard.writeText(`${preview.replace("/vitrina?", "/vitrina/unete?")}`); toast.success("Enlace de inscripción copiado (vista previa)"); }} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border px-3 text-sm font-semibold hover:border-primary"><Copy className="size-4" /> Copiar enlace para inscribir proveedores</button>
+          <button type="button" onClick={() => void cargar()} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border px-3 text-sm font-semibold hover:border-primary"><RefreshCw className="size-4" /> Actualizar</button>
+        </div>
+      </Tarjeta>
+
+      <div className="flex flex-wrap gap-2">
+        {([["pendiente", `Por aprobar (${n("pendiente")})`], ["aprobado", `En la vitrina (${n("aprobado")})`], ["oculto", `Ocultos (${n("oculto")})`], ["pedidos", `Pedidos de empresas (${pedidos.length})`]] as const).map(([id, t]) => (
+          <button key={id} type="button" onClick={() => setVer(id)} className={`rounded-full px-4 py-2 text-sm font-bold ${ver === id ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-muted/70"}`}>{t}</button>
+        ))}
+      </div>
+
+      {ver !== "pedidos" && (lista.length === 0 ? <p className="text-sm text-muted-foreground">Nada aquí todavía.</p> : lista.map((f) => {
+        const cat = categoria(f.categoria);
+        const ind = indiceDe({ ...f, desde_precio: f.desde_precio });
+        return (
+          <Tarjeta key={f.id}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase" style={{ color: cat.color }}>{cat.nombre}{f.fundador ? " · Fundador" : ""}</p>
+                <p className="text-lg font-extrabold">{f.nombre_comercial} <span className="text-sm font-normal text-muted-foreground">· {f.responsable}</span></p>
+                <p className="text-sm text-muted-foreground">{f.provincia}{f.cubre_todo_pais ? " · todo el país" : ""} · {new Date(f.created_at).toLocaleDateString("es-DO")} · Índice {ind.total} · {f.vistas} vistas · {f.contactos} contactos</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {f.estado !== "aprobado" && <button type="button" onClick={() => void cambiar(f, { estado: "aprobado" })} className="inline-flex h-9 items-center gap-1 rounded-xl bg-emerald-600 px-3 text-sm font-bold text-white"><Eye className="size-4" /> Aprobar</button>}
+                {f.estado !== "oculto" && <button type="button" onClick={() => void cambiar(f, { estado: "oculto" })} className="inline-flex h-9 items-center gap-1 rounded-xl border border-border px-3 text-sm font-bold"><EyeOff className="size-4" /> Ocultar</button>}
+                <a href={wa(f.whatsapp, `Hola, ${f.responsable.split(" ")[0]}. Te escribimos de Enlace Laboral por tu vitrina «${f.nombre_comercial}». Para darte el sello de Identidad verificada, ¿nos confirmas unos datos?`)} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1 rounded-xl border border-border px-3 text-sm font-bold"><MessageCircle className="size-4" /> WhatsApp</a>
+              </div>
+            </div>
+            <p className="mt-3 text-sm">{f.servicios}</p>
+            {f.descripcion && <p className="mt-1 text-sm text-muted-foreground">{f.descripcion}</p>}
+            <p className="mt-2 text-xs text-muted-foreground">
+              {[f.desde_precio != null && `Desde RD$${f.desde_precio.toLocaleString("es-DO")} ${f.unidad_precio ?? ""}`, f.tiempo_respuesta && `Responde ${f.tiempo_respuesta.toLowerCase()}`,
+                f.emite_factura && "Dice que factura", f.inclusivo && "Marcó emprendimiento inclusivo", f.documento && `Doc.: ${f.documento}`, f.correo, f.instagram, f.web, f.clientes && `Clientes: ${f.clientes}`].filter(Boolean).join(" · ")}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {SELLOS.filter((s) => s.id !== "pro").map((s) => {
+                const on = f.sellos.includes(s.id);
+                return (
+                  <button key={s.id} type="button" title={s.que} onClick={() => void cambiar(f, { sellos: on ? f.sellos.filter((x) => x !== s.id) : [...f.sellos, s.id] })}
+                    className={`rounded-full border px-2.5 py-1 text-xs font-bold ${on ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}>{on ? "✓ " : ""}{s.nombre}</button>
+                );
+              })}
+              <button type="button" onClick={() => void cambiar(f, { plan: f.plan === "pro" ? "gratis" : "pro" })} className={`rounded-full border px-2.5 py-1 text-xs font-bold ${f.plan === "pro" ? "border-amber-500 bg-amber-100 text-amber-800" : "border-border text-muted-foreground"}`}>{f.plan === "pro" ? "✓ Vitrina Pro" : "Vitrina Pro"}</button>
+            </div>
+          </Tarjeta>
+        );
+      }))}
+
+      {ver === "pedidos" && (pedidos.length === 0 ? <p className="text-sm text-muted-foreground">Todavía no hay pedidos.</p> : pedidos.map((p) => {
+        const cat = categoria(p.categoria);
+        const candidatos = filas.filter((f) => f.estado === "aprobado" && f.categoria === p.categoria && (f.provincia === p.provincia || f.cubre_todo_pais))
+          .sort((a, b) => indiceDe(b).total - indiceDe(a).total).slice(0, 3);
+        const fichas = candidatos.map((f) => `• ${f.nombre_comercial}: ${window.location.origin}/vitrina/${f.slug}`).join("\n");
+        const msg = `Hola, ${p.contacto.split(" ")[0]}. Te escribimos de Enlace Vitrina por tu pedido: «${p.necesita.slice(0, 120)}». ${candidatos.length ? `Estos proveedores encajan:\n${fichas}` : "Estamos buscando el proveedor indicado y te escribimos pronto."}`;
+        return (
+          <Tarjeta key={p.id}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase" style={{ color: cat.color }}>{cat.nombre}{p.ocasion ? ` · ${p.ocasion}` : ""}</p>
+                <p className="font-extrabold">{p.empresa} <span className="text-sm font-normal text-muted-foreground">· {p.contacto}</span></p>
+                <p className="text-sm text-muted-foreground">{p.provincia} · {new Date(p.created_at).toLocaleDateString("es-DO")}{p.para_cuando ? ` · para el ${new Date(`${p.para_cuando}T12:00:00`).toLocaleDateString("es-DO")}` : ""}{p.cantidad ? ` · ${p.cantidad}` : ""}{p.presupuesto ? ` · ${p.presupuesto}` : ""}</p>
+              </div>
+              <select value={p.estado} onChange={(e) => void estadoPedido(p, e.target.value as PedidoFila["estado"])} className="h-9 rounded-xl border border-border bg-background px-2 text-sm">
+                <option value="nuevo">Nuevo</option><option value="conectado">Conectado</option><option value="cerrado">Cerrado</option>
+              </select>
+            </div>
+            <p className="mt-2 text-sm">{p.necesita}</p>
+            <p className="mt-2 text-xs text-muted-foreground">{[p.whatsapp, p.correo].filter(Boolean).join(" · ")}</p>
+            <p className="mt-3 text-xs font-bold uppercase text-muted-foreground">Proveedores que encajan ({candidatos.length})</p>
+            <p className="text-sm">{candidatos.map((f) => f.nombre_comercial).join(", ") || "Ninguno aprobado todavía en esta categoría y zona."}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {p.whatsapp && <a href={wa(p.whatsapp, msg)} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1 rounded-xl bg-emerald-600 px-3 text-sm font-bold text-white"><MessageCircle className="size-4" /> Enviar por WhatsApp</a>}
+              <button type="button" onClick={() => { void navigator.clipboard.writeText(msg); toast.success("Mensaje copiado"); }} className="inline-flex h-9 items-center gap-1 rounded-xl border border-border px-3 text-sm font-bold"><Copy className="size-4" /> Copiar mensaje</button>
+            </div>
+          </Tarjeta>
+        );
+      }))}
+    </div>
+  );
+}

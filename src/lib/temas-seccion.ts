@@ -16,14 +16,18 @@ export const TEMAS: Record<string, TemaSeccion> = {
   "/tech": { fondo: "#070b14", panel: "#0f1626", acento: "#39ff88", sobreAcento: "#070b14", sombra: "#ff4fd8" },
   "/mandos-medios": { fondo: "#1e0b4b", panel: "#2e1470", acento: "#ffd84d", sobreAcento: "#1e0b4b", sombra: "#a78bfa" },
   "/directivos": { fondo: "#0b1530", panel: "#132448", acento: "#d4a64a", sobreAcento: "#0b1530", sombra: "#f6f1e7" },
+  // Enlace Vitrina (21 dic 2026): morado y lila, los colores de Kim, con chispa amarilla.
+  "/vitrina": { fondo: "#160a2e", panel: "#24124a", acento: "#d4b5ff", sobreAcento: "#160a2e", sombra: "#ffd84d" },
 };
 
 export function temaDe(ruta: string): { id: string; vars: Record<string, string> } | null {
   const limpia = ruta.replace(/\/+$/, "") || "/";
-  const t = TEMAS[limpia];
+  // Toda /vitrina/… (inscripción, pedido y fichas) lleva el tema de la vitrina.
+  const clave = limpia.startsWith("/vitrina") ? "/vitrina" : limpia;
+  const t = TEMAS[clave];
   if (!t) return null;
   return {
-    id: limpia.slice(1),
+    id: clave.slice(1),
     vars: { "--t-fondo": t.fondo, "--t-panel": t.panel, "--t-acento": t.acento, "--t-sobre": t.sobreAcento, "--t-sombra": t.sombra },
   };
 }
