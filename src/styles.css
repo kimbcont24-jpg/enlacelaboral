@@ -788,6 +788,9 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 .fx-ring { animation: fx-ring 1.8s cubic-bezier(.2,.7,.2,1) .6s both; }
 .fx-bar { transform-origin: left; animation: fx-bar 1.2s cubic-bezier(.2,.7,.2,1) both; }
 .fx-orbit { animation: fx-spin 60s linear infinite; transform-origin: center; }
+/* Aro punteado que recorre el borde del logo (misma forma del marco, 20 dic 2026) */
+.fx-marcha { animation: fx-marcha 7s linear infinite; }
+@keyframes fx-marcha { to { stroke-dashoffset: -70; } }
 .ent-punto { animation: ent-punto 1.6s ease-in-out infinite; }
 
 /* Aparecer al bajar */
@@ -870,7 +873,7 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 .fx-zoom-art { transform: rotate(calc((1 - var(--p, 1)) * -18deg)) scale(calc(.75 + var(--p, 1) * .25)); }
 
 @media (prefers-reduced-motion: reduce) {
-  .fx-ring, .fx-bar, .fx-orbit, .fx-flip, .fx-marquee > ul, .fx-qlist > li, .ent-ola, .ent-punto, .ent-cuenta { animation: none !important; }
+  .fx-ring, .fx-bar, .fx-orbit, .fx-marcha, .fx-flip, .fx-marquee > ul, .fx-qlist > li, .ent-ola, .ent-punto, .ent-cuenta { animation: none !important; }
   .fx-tilt, .fx-step, .fx-tilt3d, .fx-zoom, .fx-zoom-text, .fx-zoom-art { transform: none !important; }
   .fx-anim .fx-reveal { opacity: 1; transform: none; transition: none; }
   .fx-anim .fx-reveal.fx-wipe::after { display: none; }
