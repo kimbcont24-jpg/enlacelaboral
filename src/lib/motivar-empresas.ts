@@ -150,7 +150,7 @@ export const MENSAJE_RECLAMO: Record<string, string> = {
 
 /* ───────── Marca empleadora ───────── */
 
-export type Marca = { logo?: string; beneficios?: string[]; cultura?: string; dia?: string; fotos?: string[]; valores?: string[] };
+export type Marca = { logo?: string; portada?: string; beneficios?: string[]; cultura?: string; dia?: string; fotos?: string[]; valores?: string[] };
 
 export const BENEFICIOS_SUGERIDOS = [
   "Seguro médico complementario", "Transporte o dieta de transporte", "Almuerzo o comedor", "Bono por desempeño", "Comisiones",
@@ -170,6 +170,7 @@ export function marcaDe(v: unknown): Marca {
   const lista = (x: unknown, n: number, max: number) => (Array.isArray(x) ? x.map((s) => texto(s, max)).filter((s): s is string => !!s).slice(0, n) : []);
   return {
     logo: urlFoto(o["logo"]) ?? undefined,
+    portada: urlFoto(o["portada"]) ?? undefined,
     beneficios: lista(o["beneficios"], 12, 60),
     cultura: texto(o["cultura"], 900),
     dia: texto(o["dia"], 900),
