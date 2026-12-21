@@ -226,7 +226,13 @@ export function presentar(job: Pick<Vacante, "descripcion" | "requisitos" | "sal
 }
 
 /** Nombre de la empresa para mostrar (las confidenciales se dicen claro). */
+/** Quien publica es una familia o persona, no una empresa (Enlace Ya). «Familia (confidencial)», «Hogar particular (confidencial)», «Casa de familia»… */
+export const PARTICULAR = /^\s*(familia|casa de familia|hogar|particular|persona particular)( particular| familiar)?\s*(\(|$)/i;
+export const NOMBRE_PARTICULAR = "Hogar particular";
+export const esParticular = (empresa: string) => !!empresa && PARTICULAR.test(empresa);
+
 export function nombreEmpresa(empresa: string): string {
+  if (esParticular(empresa)) return NOMBRE_PARTICULAR;
   if (!empresa || empresa === "Empresa no indicada" || /^(…|\.\.\.)|confidencial/i.test(empresa)) {
     // Si la publicó una consultora, se dice cuál: «Empresa confidencial · vía Macros Consulting».
     const via = empresa?.match(/\(\s*v[ií]a\s+([^)]+?)\s*\)/i);
@@ -234,7 +240,7 @@ export function nombreEmpresa(empresa: string): string {
   }
   return empresa;
 }
-export const empresaOculta = (empresa: string) => nombreEmpresa(empresa).startsWith("Empresa confidencial");
+export const empresaOculta = (empresa: string) => { const n = nombreEmpresa(empresa); return n.startsWith("Empresa confidencial") || n === NOMBRE_PARTICULAR; };
 
 /** Primera idea de la vacante, para tarjetas y la portada de la página. */
 export function lema(job: Pick<Vacante, "descripcion" | "requisitos" | "salarioMin">, max = 180): string {

@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { VacanteNoDisponible } from "@/components/site/VacanteNoDisponible";
 import { MIN_RANGO, pesos, useReferenciaSalario } from "@/lib/radar-salarial";
 import { supabase } from "@/integrations/supabase/client";
-import { BadgeCheck, Briefcase, Building2, CalendarClock, CalendarDays, Calculator, ArrowLeft, CheckCircle2, ChevronRight, Circle, ExternalLink, FileText, GraduationCap, Image as ImageIcon, Layers, Link2, Mail, MapPin, MessageCircle, Mic, Monitor, Radar, ShieldCheck, Sparkles, TrendingUp } from "lucide-react";
+import { BadgeCheck, Briefcase, Building2, CalendarClock, CalendarDays, Calculator, ArrowLeft, CheckCircle2, ChevronRight, Circle, ExternalLink, FileText, GraduationCap, Image as ImageIcon, Layers, Link2, Mail, MapPin, MessageCircle, Mic, Monitor, Radar, ShieldCheck, Sparkles, TrendingUp, Zap } from "lucide-react";
 
 import { AdminAcciones } from "@/components/site/AdminAcciones";
 import { EscucharVacante } from "@/components/site/EscucharVacante";
@@ -36,7 +36,7 @@ import { BotonReportar, ReportarVacante } from "@/components/site/ReportarVacant
 import { registrarVista } from "@/lib/vistas";
 import { ContactoDirecto, tieneContactoDirecto } from "@/components/site/ContactoDirecto";
 import { revisarVacante } from "@/lib/inclusion";
-import { empresaOculta, nombreEmpresa, presentar } from "@/lib/presentar";
+import { empresaOculta, esParticular, nombreEmpresa, presentar } from "@/lib/presentar";
 import { Beneficios, Funciones, Lugares, Notas, PasosAplicar, Requisitos, Seccion, SeccionTitulo, Vigencia } from "@/components/site/VacanteSecciones";
 import { useAhora } from "@/lib/reloj";
 
@@ -162,6 +162,7 @@ function Detalle() {
   const directo = tieneContactoDirecto(job);
   const exclusiones = revisarVacante(job);
   const sinEmpresa = empresaOculta(job.empresa);
+  const particular = esParticular(job.empresa);
   const empresa = nombreEmpresa(job.empresa);
   const urgente = diasRestantes(job, ahora) <= 5;
   const cerrada = job.estado !== "publicada";
@@ -237,7 +238,16 @@ function Detalle() {
                   {sinEmpresa ? empresa : <Link to="/empresa/$id" params={{ id: slug(job.empresa) }} className="underline-offset-4 hover:underline">{empresa}</Link>}
                 </p>
                 {!sinEmpresa && <CalificacionCorta slug={slug(job.empresa)} />}
-                {sinEmpresa && (
+                {particular && (
+                  <div className="mt-1 text-sm text-white/80">
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <Link to="/ya" className="inline-flex items-center gap-1 rounded-full bg-[#ffd84d] px-2 py-0.5 text-xs font-extrabold text-[#0a2f5c] hover:brightness-95"><Zap className="size-3.5" aria-hidden="true" /> Enlace Ya</Link>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#7ee2a8]/15 px-2 py-0.5 text-xs font-bold text-[#7ee2a8]" title="Enlace Laboral confirmó el contacto de quien publica antes de publicar. No es una recomendación."><BadgeCheck className="size-3.5" aria-hidden="true" /> Contacto confirmado por Enlace</span>
+                    </p>
+                    <p className="mt-1 text-xs text-white/70">La publica una familia o persona, no una empresa. Confirmamos su contacto antes de publicarla y reservamos su nombre y dirección por privacidad.</p>
+                  </div>
+                )}
+                {sinEmpresa && !particular && (
                   <div className="mt-1 text-sm text-white/80">
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       {job.confidencial && [job.confidencial.sector, job.confidencial.tamano].filter(Boolean).join(" · ")}
@@ -387,7 +397,13 @@ function Detalle() {
               <h2 id="seguro" className="flex items-center gap-2 text-lg font-extrabold"><ShieldCheck className="size-5 text-primary" aria-hidden="true" /> Antes de aplicar</h2>
               <ul className="mt-3 space-y-2 text-sm leading-snug text-foreground/85">
                 <li>Una empresa seria no te cobra para contratarte. Si te piden dinero, no sigas y repórtalo.</li>
-                {sinEmpresa ? (
+                {particular ? (
+                  <>
+                    <li>La publica un hogar particular. Antes de ir, pide por WhatsApp el nombre de quien te contrata y la dirección exacta.</li>
+                    <li>Acuerden desde el principio el pago, el horario, los días libres y si es con dormida. Mejor si queda por escrito, aunque sea en un mensaje.</li>
+                    <li>A la primera visita, avísale a alguien de confianza a dónde vas y comparte tu ubicación.</li>
+                  </>
+                ) : sinEmpresa ? (
                   <li>Esta vacante es confidencial: la empresa prefiere no mostrar su nombre todavía (por ejemplo, porque reemplaza a alguien). Antes de publicarla, Enlace Laboral validó que es una empresa real y verificada; esto no es una recomendación de la empresa. Pregunta el nombre cuando te contacten.</li>
                 ) : <li>Confirma el nombre de la empresa y a quién le mandas tus datos.</li>}
                 <li>Enlace Laboral republica esta vacante. Los detalles finales los confirma la empresa.</li>
