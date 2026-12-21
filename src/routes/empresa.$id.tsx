@@ -11,7 +11,7 @@ import { esPrimerEmpleo } from "@/lib/primer-empleo";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { imagenLanding, metaImagen } from "@/lib/og-meta";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Award, BadgeCheck, Bell, BellRing, Briefcase, CheckCircle2, ChevronDown, Eye, Globe, TrendingUp, MapPin, PenLine, Share2, ShieldCheck, Sparkles, Star, Users } from "lucide-react";
+import { Award, BadgeCheck, Bell, BellRing, Briefcase, CheckCircle2, ChevronDown, Eye, Globe, Handshake, TrendingUp, MapPin, PenLine, Share2, ShieldCheck, Sparkles, Star, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { Calificaciones } from "@/components/empresa/Calificaciones";
@@ -236,17 +236,54 @@ function PerfilEmpresa() {
             </div>
             <div className="min-w-0 flex-1">
               <h1 className="font-display text-[1.7rem] font-bold leading-[1.05] tracking-tight md:text-[2.5rem]">{d.nombre}</h1>
-              <div className="mt-2.5 flex flex-wrap items-center gap-2" aria-label="Sellos y alianzas">
-                {e?.verificada && <span className={`${CHIP_BASE} bg-[#e9f8f0] text-[#0b5a32] ring-1 ring-[#0f7a43]/20`} title="Verificamos que existe con su RNC y un contacto real"><span className="grid size-6 place-items-center rounded-full bg-[#0f7a43] text-white"><BadgeCheck className="size-4" /></span>Verificada</span>}
-                {sello && <a href="#transparencia" className="transition hover:brightness-95"><SelloEmpresa s={sello} tam="fila" /></a>}
-                {turistica && <Link to="/turismo" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><span className="grid size-6 place-items-center rounded-full bg-white/70"><SimboloTurismo className="size-5" /></span>{registrada ? "Hotel aliado · Enlace Turismo" : "Enlace Turismo"}</Link>}
-                {industrial && <Link to="/industria" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><span className="grid size-6 place-items-center rounded-full bg-white/70"><SimboloIndustria className="size-5" /></span>{registrada ? "Empresa aliada · Enlace Industria" : "Enlace Industria"}</Link>}
-                {salud && <Link to="/salud" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><span className="grid size-6 place-items-center rounded-full bg-white/70"><SimboloSalud className="size-5" /></span>{registrada ? "Institución aliada · Enlace Salud" : "Enlace Salud"}</Link>}
-                {nRemoto > 0 && <Link to="/remoto" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><span className="grid size-6 place-items-center rounded-full bg-white/70"><SimboloRemoto className="size-5" /></span>{registrada ? "Empresa aliada · Enlace Remoto" : "Contrata remoto · Enlace Remoto"}</Link>}
-                {nTech > 0 && <Link to="/tech" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><span className="grid size-6 place-items-center rounded-full bg-white/70"><SimboloTech className="size-5" /></span>{registrada ? "Empresa aliada · Enlace Tech" : "Contrata tech · Enlace Tech"}</Link>}
-                {nBi > 0 && <Link to="/bilingue" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><span className="grid size-6 place-items-center rounded-full bg-white/70"><SimboloBilingue className="size-5" /></span>{registrada ? "Empresa aliada · Enlace Bilingüe" : "Contrata bilingües · Enlace Bilingüe"}</Link>}
-                {nPE > 0 && <Link to="/primer-empleo" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><span className="grid size-6 place-items-center rounded-full bg-white/70"><SimboloPrimerEmpleo className="size-5" /></span>{registrada ? "Empresa aliada · Enlace Primer Empleo" : "Abre puertas · Enlace Primer Empleo"}</Link>}
-              </div>
+              {/* 1) Sellos de confianza: lo que la empresa se ganó o demostró (20 dic 2026) */}
+              {(e?.verificada || sello || registrada) && (
+                <div className="mt-2.5 flex flex-wrap items-center gap-2" aria-label="Sellos de confianza">
+                  {e?.verificada && <span className={`${CHIP_BASE} bg-[#e9f8f0] text-[#0b5a32] ring-1 ring-[#0f7a43]/20`} title="Verificamos que existe con su RNC y un contacto real"><span className="grid size-6 place-items-center rounded-full bg-[#0f7a43] text-white"><BadgeCheck className="size-4" /></span>Verificada</span>}
+                  {sello && <a href="#transparencia" className="transition hover:brightness-95"><SelloEmpresa s={sello} tam="fila" /></a>}
+                  {registrada && <span className={`${CHIP_BASE} bg-[#0a2f5c] text-white ring-1 ring-[#0a2f5c]`} title="Tiene cuenta en Enlace y maneja su perfil y sus vacantes"><span className="grid size-6 place-items-center rounded-full bg-white/15 text-[#ffd84d]"><Handshake className="size-4" /></span>Aliada de Enlace</span>}
+                </div>
+              )}
+              {/* 2) Sección principal (su sector) y 3) las demás secciones donde también contrata */}
+              {(() => {
+                const sec = {
+                  turismo: { to: "/turismo", t: "Enlace Turismo", I: SimboloTurismo },
+                  industria: { to: "/industria", t: "Enlace Industria", I: SimboloIndustria },
+                  salud: { to: "/salud", t: "Enlace Salud", I: SimboloSalud },
+                  tech: { to: "/tech", t: "Enlace Tech", I: SimboloTech },
+                } as const;
+                const techFuerte = v.length > 0 && nTech / v.length >= .5;
+                const top: keyof typeof sec | null = principal ?? (techFuerte ? "tech" : null);
+                const otras: { to: string; t: string; I: (p: { className?: string }) => React.ReactNode }[] = [];
+                if (turistica && top !== "turismo") otras.push({ ...sec.turismo, t: "Turismo" });
+                if (industrial && top !== "industria") otras.push({ ...sec.industria, t: "Industria" });
+                if (salud && top !== "salud") otras.push({ ...sec.salud, t: "Salud" });
+                if (nTech > 0 && top !== "tech") otras.push({ ...sec.tech, t: "Tecnología" });
+                if (nPE > 0) otras.push({ to: "/primer-empleo", t: "Primer empleo", I: SimboloPrimerEmpleo });
+                if (nRemoto > 0) otras.push({ to: "/remoto", t: "Remoto", I: SimboloRemoto });
+                if (nBi > 0) otras.push({ to: "/bilingue", t: "Bilingüe", I: SimboloBilingue });
+                const P = top ? sec[top] : null;
+                return (
+                  <>
+                    {P && (
+                      <div className="mt-2">
+                        <Link to={P.to} className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><span className="grid size-6 place-items-center rounded-full bg-white/70"><P.I className="size-5" /></span>{registrada ? `${top === "salud" ? "Institución aliada" : "Aliada"} · ${P.t}` : P.t}</Link>
+                      </div>
+                    )}
+                    {otras.length > 0 && (
+                      <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
+                        <span className="font-semibold">{P ? "También contrata en:" : "Contrata en:"}</span>
+                        {otras.map((o, k) => (
+                          <span key={o.to} className="inline-flex items-center gap-2">
+                            {k > 0 && <span aria-hidden="true" className="text-border">·</span>}
+                            <Link to={o.to} className="inline-flex items-center gap-1 font-semibold text-[#1557c4] hover:underline"><o.I className="size-4" />{o.t}</Link>
+                          </span>
+                        ))}
+                      </p>
+                    )}
+                  </>
+                );
+              })()}
               <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
                 {e?.sector && <span className="inline-flex items-center gap-1.5"><Briefcase className="size-4" /> {e.sector}</span>}
                 {(e?.provincia || provincias[0]) && <span className="inline-flex items-center gap-1.5"><MapPin className="size-4" /> {e?.provincia ?? provincias[0]}{provincias.length > 1 ? ` y ${provincias.length - 1} más` : ""}</span>}
@@ -287,13 +324,13 @@ function PerfilEmpresa() {
           </nav>
         </section>
 
-        {e && (
+        {(e || registrada) && (
           <p className="mt-4 flex items-start gap-3 rounded-2xl border border-[#0f7a43]/20 bg-[#ecfaf2] p-4 text-sm text-[#0b5a32]">
             <TrendingUp className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-            <span><b>{d.nombre} tiene cuenta verificada en Enlace{sello ? ` y sello ${sello.t}` : ""}.</b> Las empresas con cuenta{sello ? " y sello" : ""} suelen tener más alcance en Enlace: sus vacantes reciben más visitas y más aplicaciones.</span>
+            <span><b>{d.nombre} tiene cuenta {e?.verificada ? "verificada " : ""}en Enlace{sello ? ` y sello ${sello.t}` : ""}.</b> Las empresas con cuenta{sello ? " y sello" : ""} suelen tener más alcance en Enlace: sus vacantes reciben más visitas y más aplicaciones.</span>
           </p>
         )}
-        {!e && <ReclamaEmpresa slug={d.slug} nombre={d.nombre} a={aud} vacantes={v.length} puntaje={rx.transparencia?.puntaje ?? null} sello={sello} />}
+        {!e && !registrada && <ReclamaEmpresa slug={d.slug} nombre={d.nombre} a={aud} vacantes={v.length} puntaje={rx.transparencia?.puntaje ?? null} sello={sello} />}
 
         {seguir.sigue && nuevas.size > 0 && (
           <a href="#vacantes" className="mt-4 flex items-center gap-3 rounded-2xl bg-[#0f7a43] p-4 font-bold text-white shadow-lg entra">
