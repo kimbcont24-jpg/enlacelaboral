@@ -376,10 +376,39 @@ function entradaServidor() {
   return listaServidor;
 }
 
+// Igual que `slug()` de empleos.ts (se repite aquí para no crear un ciclo de importaciones).
+const claveNombre = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\(.*?\)/g, "").replace(/&/g, " y ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+/**
+ * La misma empresa escrita de varias formas («OMEGATECH», «OmegaTech», «Omegatech») cuenta como una sola:
+ * todas sus vacantes toman el mismo nombre. Gana el que no está todo en mayúsculas; luego el más usado
+ * y, si empatan, el de menos mayúsculas.
+ */
+export function unificarEmpresas(lista: Vacante[]): Vacante[] {
+  const grupos = new Map<string, Map<string, number>>();
+  const claves = lista.map((v) => (v.empresa ? claveNombre(v.empresa) : ""));
+  lista.forEach((v, i) => {
+    const clave = claves[i]!;
+    if (!clave) return;
+    const g = grupos.get(clave) ?? new Map<string, number>();
+    g.set(v.empresa, (g.get(v.empresa) ?? 0) + 1);
+    grupos.set(clave, g);
+  });
+  const gritado = (n: string) => Number(n === n.toUpperCase());
+  const mayusculas = (n: string) => n.replace(/[^\p{Lu}]/gu, "").length;
+  const elegido = new Map<string, string>();
+  grupos.forEach((g, clave) => {
+    if (g.size < 2) return;
+    const [mejor] = [...g].sort(([a, na], [b, nb]) => gritado(a) - gritado(b) || nb - na || mayusculas(a) - mayusculas(b) || a.localeCompare(b));
+    elegido.set(clave, mejor![0]);
+  });
+  return lista.map((v, i) => { const n = elegido.get(claves[i]!); return n && n !== v.empresa ? { ...v, empresa: n } : v; });
+}
+
 async function fetchPublicadasBase(): Promise<Vacante[]> {
-  if (!EN_SERVIDOR) return (await filasPublicadas()).map(rowToVacante);
+  if (!EN_SERVIDOR) return unificarEmpresas((await filasPublicadas()).map(rowToVacante));
   const e = entradaServidor();
-  e.vacantes ??= e.filas.then((f) => f.map(rowToVacante));
+  e.vacantes ??= e.filas.then((f) => unificarEmpresas(f.map(rowToVacante)));
   return e.vacantes;
 }
 
