@@ -239,7 +239,8 @@ function PerfilEmpresa() {
         <section className="relative rounded-3xl border border-white/60 bg-surface/95 p-5 shadow-[0_30px_60px_-35px_rgb(10_47_92/0.55)] backdrop-blur sm:p-7">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
             <div className="relative -mt-16 w-fit sm:-mt-24">
-              {/* Con logo: un solo círculo (el aro). Nada de marco blanco ni punteado alrededor. */}
+              {/* Con logo: el aro y, alrededor, un punteado amarillo fino y suave. Sin marco blanco. */}
+              {marca?.logo && <svg aria-hidden="true" viewBox="0 0 100 100" className="pointer-events-none absolute -inset-[7px] size-[calc(100%+14px)]"><circle className="fx-marcha" cx="50" cy="50" r="49" fill="none" stroke="#ffd84d" strokeOpacity="0.75" strokeWidth="1.5" strokeDasharray="3 7" strokeLinecap="round" vectorEffect="non-scaling-stroke" /></svg>}
               {marca?.logo ? <LogoCirculo src={marca.logo} className="size-24 sm:size-32" /> : (
                 <div className="rounded-[1.75rem] bg-white p-2 shadow-xl">{principal === "turismo" ? <SelloTurismo aliado={registrada} gira={registrada} className="size-20 sm:size-28" /> : principal === "industria" ? <SelloIndustria aliado={registrada} gira={registrada} className="size-20 sm:size-28" /> : principal === "salud" ? <SelloSalud aliado={registrada} gira={registrada} className="size-20 sm:size-28" /> : <EmpresaAvatar nombre={d.nombre} className="size-20 text-4xl sm:size-28 sm:text-6xl" />}</div>
               )}
