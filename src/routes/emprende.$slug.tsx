@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Briefcase, Clock3, Loader2, MapPin, Receipt } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Briefcase, Clock3, Loader2, MapPin, Receipt } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { AnilloIndice, ChipSello, Contactos, FilaConfianza, Inicial, MuyProntoVitrina } from "@/components/vitrina/Comunes";
-import { NOMBRE_VITRINA, VITRINA_ACTIVA, categoria, contar, indiceDe, proveedoresPublicos, rd, type Proveedor } from "@/lib/vitrina";
+import { NOMBRE_VITRINA, VITRINA_ACTIVA, categoria, contar, indiceDe, nombreRegistro, nombreSector, proveedoresPublicos, rd, type Proveedor } from "@/lib/vitrina";
 
 export const Route = createFileRoute("/emprende/$slug")({
   validateSearch: (s: Record<string, unknown>): { vista?: string } => ({ vista: s["vista"] != null ? String(s["vista"]) : undefined }),
@@ -77,6 +77,18 @@ function Detalle({ p }: { p: Proveedor }) {
           <Dato titulo="Factura" valor={p.sellos.includes("factura") ? "Con comprobante" : p.emite_factura ? "Dice que sí" : "No indica"} I={Receipt} />
         </div>
         {p.clientes && <p className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-white/[0.06] px-4 py-2.5 text-sm"><Briefcase className="size-4 text-[#ffb72b]" /> Ha trabajado con: {p.clientes}</p>}
+        {(p.sectores ?? []).length > 0 && <p className="mt-4 text-sm text-white/80"><b className="text-white">Experiencia en:</b> {p.sectores!.map(nombreSector).join(", ")}</p>}
+        {(p.registros ?? []).length > 0 && (
+          <div className="mt-4">
+            <p className="text-sm font-bold">Registros oficiales</p>
+            <ul className="mt-2 space-y-1.5 text-sm">
+              {p.registros!.map((r) => {
+                const ok = (p.registros_ok ?? []).includes(r);
+                return <li key={r} className="flex items-start gap-2"><BadgeCheck className={`mt-0.5 size-4 shrink-0 ${ok ? "text-[#7ee2a8]" : "text-white/35"}`} /><span>{nombreRegistro(r)} · <span className={ok ? "font-bold text-[#7ee2a8]" : "text-white/60"}>{ok ? "revisado por Enlace" : "declarado por el proveedor, sin revisar"}</span></span></li>;
+              })}
+            </ul>
+          </div>
+        )}
         <div className="mt-6"><Contactos p={p} /></div>
       </section>
 
@@ -97,7 +109,7 @@ function Detalle({ p }: { p: Proveedor }) {
             <ul className="mt-2 flex flex-wrap gap-2">{enlaces.map((u) => <li key={u}><a href={u} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-bold hover:bg-white/15">{u.replace(/^https?:\/\/(www\.)?/, "").slice(0, 40)}</a></li>)}</ul>
           </div>
         )}
-        <p className="mt-6 text-xs text-white/50">Enlace verifica la identidad y revisa la factura, pero el acuerdo es entre tu empresa y el proveedor. Pide siempre cotización por escrito.</p>
+        <p className="mt-6 text-xs text-white/50">Enlace verifica la identidad y revisa la factura y los registros marcados como revisados, pero la vigencia puede cambiar: confírmala con la institución. Además, el acuerdo es entre tu empresa y el proveedor. Pide siempre cotización por escrito.</p>
       </section>
     </>
   );

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  ArrowRight, BadgeCheck, Building2, CalendarHeart, Check, ChevronDown, Clock3, HeartHandshake, Megaphone, Receipt, Search, Sparkles, Store, X,
+  ArrowRight, BadgeCheck, FileCheck2, Building2, CalendarHeart, Check, ChevronDown, Clock3, HeartHandshake, Megaphone, Receipt, Search, Sparkles, Store, X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
@@ -10,7 +10,7 @@ import { AnilloIndice, ChipSello, EtiquetaVitrina, MuyProntoVitrina, TarjetaProv
 import { provincias } from "@/lib/data";
 import { iniciarFx } from "@/lib/fx-pagina";
 import {
-  CATEGORIAS, EJEMPLOS, MESES, NOMBRE_VITRINA, PEDIDOS_MUESTRA, SELLOS, VITRINA_ACTIVA, categoria, indiceDe, proveedoresPublicos, proximosMomentos,
+  CATEGORIAS, EJEMPLOS, MESES, NOMBRE_VITRINA, PEDIDOS_MUESTRA, REGISTROS, SECTORES, SELLOS, VITRINA_ACTIVA, categoria, indiceDe, proveedoresPublicos, proximosMomentos,
   type Proveedor,
 } from "@/lib/vitrina";
 
@@ -51,6 +51,8 @@ function Vitrina() {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState(c ?? "");
   const [prov, setProv] = useState("");
+  const [sector, setSector] = useState("");
+  const [registro, setRegistro] = useState("");
   const [filtros, setFiltros] = useState<Set<string>>(new Set());
   const [rota, setRota] = useState(0);
 
@@ -69,11 +71,14 @@ function Vitrina() {
     return base.filter((p) =>
       (!cat || p.categoria === cat)
       && (!prov || p.provincia === prov || p.cubre_todo_pais)
+      && (!sector || (p.sectores ?? []).includes(sector))
+      && (!registro || (filtros.has("registro") ? p.registros_ok ?? [] : p.registros ?? []).includes(registro))
+      && (!filtros.has("registro") || (p.registros_ok ?? []).length > 0)
       && (!filtros.has("factura") || p.emite_factura || p.sellos.includes("factura"))
       && (!filtros.has("impacto") || p.inclusivo || p.sellos.includes("inclusivo"))
       && (!filtros.has("responde") || p.sellos.includes("responde"))
       && (!t || `${p.nombre_comercial} ${p.servicios} ${p.descripcion ?? ""} ${categoria(p.categoria).nombre}`.toLowerCase().includes(t)));
-  }, [base, q, cat, prov, filtros]);
+  }, [base, q, cat, prov, sector, registro, filtros]);
   const momentos = proximosMomentos();
   const muestra = indiceDe(EJEMPLOS[3]!);
 
@@ -212,8 +217,18 @@ function Vitrina() {
                 style={cat === k.id ? { background: k.color, color: "#0a1045", borderColor: k.color } : { borderColor: `${k.color}55`, color: k.color }}>{k.corto}</button>
             ))}
           </div>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {[["factura", "Emite factura con comprobante", Receipt], ["impacto", "Compra con impacto", HeartHandshake], ["responde", "Responde rápido", Clock3]].map(([id, t, I]) => {
+          <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:max-w-2xl">
+            <select aria-label="Sector donde tiene experiencia" value={sector} onChange={(e) => setSector(e.target.value)} className="h-11 w-full min-w-0 rounded-2xl border border-white/15 bg-[#141b5c] px-3 text-sm text-white outline-none">
+              <option value="">Experiencia en cualquier sector</option>
+              {SECTORES.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}
+            </select>
+            <select aria-label="Registro oficial" value={registro} onChange={(e) => setRegistro(e.target.value)} className="h-11 w-full min-w-0 rounded-2xl border border-white/15 bg-[#141b5c] px-3 text-sm text-white outline-none">
+              <option value="">Con o sin registro oficial</option>
+              {REGISTROS.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}
+            </select>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {[["registro", "Registro revisado por Enlace", FileCheck2], ["factura", "Emite factura con comprobante", Receipt], ["impacto", "Compra con impacto", HeartHandshake], ["responde", "Responde rápido", Clock3]].map(([id, t, I]) => {
               const Icono = I as typeof Receipt;
               const on = filtros.has(id as string);
               return (

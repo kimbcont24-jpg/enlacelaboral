@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
-import { SELLOS, VITRINA_ACTIVA, categoria, indiceDe } from "@/lib/vitrina";
+import { SELLOS, VITRINA_ACTIVA, categoria, indiceDe, nombreRegistro, nombreSector } from "@/lib/vitrina";
 import { Kpi, Tarjeta } from "./comun";
 
 type Fila = {
@@ -12,10 +12,11 @@ type Fila = {
   instagram: string | null; web: string | null; documento: string | null; emite_factura: boolean; inclusivo: boolean; clientes: string | null;
   portafolio: string | null; tiempo_respuesta: string | null; estado: "pendiente" | "aprobado" | "oculto"; sellos: string[]; plan: "gratis" | "pro";
   fundador: boolean; nota_admin: string | null; vistas: number; contactos: number;
+  sectores: string[]; registros: string[]; registros_ok: string[]; registro_detalle: string | null;
 };
 type PedidoFila = {
   id: string; created_at: string; empresa: string; contacto: string; correo: string | null; whatsapp: string | null; categoria: string; necesita: string;
-  cantidad: string | null; para_cuando: string | null; provincia: string; presupuesto: string | null; ocasion: string | null; estado: "nuevo" | "conectado" | "cerrado"; nota_admin: string | null;
+  cantidad: string | null; para_cuando: string | null; provincia: string; presupuesto: string | null; ocasion: string | null; sector: string | null; registro: string | null; estado: "nuevo" | "conectado" | "cerrado"; nota_admin: string | null;
 };
 
 const wa = (n: string, t: string) => { let d = n.replace(/\D/g, ""); if (d.length === 10) d = `1${d}`; return `https://wa.me/${d}?text=${encodeURIComponent(t)}`; };
@@ -95,10 +96,24 @@ export function Vitrina() {
             {f.descripcion && <p className="mt-1 text-sm text-muted-foreground">{f.descripcion}</p>}
             <p className="mt-2 text-xs text-muted-foreground">
               {[f.desde_precio != null && `Desde RD$${f.desde_precio.toLocaleString("es-DO")} ${f.unidad_precio ?? ""}`, f.tiempo_respuesta && `Responde ${f.tiempo_respuesta.toLowerCase()}`,
-                f.emite_factura && "Dice que factura", f.inclusivo && "Marcó emprendimiento inclusivo", f.documento && `Doc.: ${f.documento}`, f.correo, f.instagram, f.web, f.clientes && `Clientes: ${f.clientes}`].filter(Boolean).join(" · ")}
+                f.emite_factura && "Dice que factura", f.inclusivo && "Marcó emprendimiento inclusivo", f.documento && `Doc.: ${f.documento}`, f.correo, f.instagram, f.web, f.clientes && `Clientes: ${f.clientes}`, f.sectores.length > 0 && `Sectores: ${f.sectores.map(nombreSector).join(", ")}`].filter(Boolean).join(" · ")}
             </p>
+            {f.registros.length > 0 && (
+              <div className="mt-3 rounded-xl border border-border p-3">
+                <p className="text-xs font-bold">Registros que dice tener{f.registro_detalle ? ` · ${f.registro_detalle}` : ""}</p>
+                <p className="text-xs text-muted-foreground">Toca uno solo cuando hayas visto el documento. El sello «Registro oficial revisado» se pone y se quita solo.</p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {f.registros.map((r) => {
+                    const on = f.registros_ok.includes(r);
+                    const ok = on ? f.registros_ok.filter((x) => x !== r) : [...f.registros_ok, r];
+                    const otros = f.sellos.filter((x) => x !== "registro");
+                    return <button key={r} type="button" aria-pressed={on} onClick={() => void cambiar(f, { registros_ok: ok, sellos: ok.length ? ["registro", ...otros] : otros })} className={`rounded-full border px-2.5 py-1 text-xs font-bold ${on ? "border-emerald-600 bg-emerald-50 text-emerald-800" : "border-border text-muted-foreground"}`}>{on ? "✓ Revisado: " : "Sin revisar: "}{nombreRegistro(r)}</button>;
+                  })}
+                </div>
+              </div>
+            )}
             <div className="mt-3 flex flex-wrap gap-1.5">
-              {SELLOS.filter((s) => s.id !== "pro").map((s) => {
+              {SELLOS.filter((s) => s.id !== "pro" && s.id !== "registro").map((s) => {
                 const on = f.sellos.includes(s.id);
                 return (
                   <button key={s.id} type="button" title={s.que} onClick={() => void cambiar(f, { sellos: on ? f.sellos.filter((x) => x !== s.id) : [...f.sellos, s.id] })}
@@ -113,8 +128,9 @@ export function Vitrina() {
 
       {ver === "pedidos" && (pedidos.length === 0 ? <p className="text-sm text-muted-foreground">Todavía no hay pedidos.</p> : pedidos.map((p) => {
         const cat = categoria(p.categoria);
-        const candidatos = filas.filter((f) => f.estado === "aprobado" && f.categoria === p.categoria && (f.provincia === p.provincia || f.cubre_todo_pais))
-          .sort((a, b) => indiceDe(b).total - indiceDe(a).total).slice(0, 3);
+        const candidatos = filas.filter((f) => f.estado === "aprobado" && f.categoria === p.categoria && (f.provincia === p.provincia || f.cubre_todo_pais)
+          && (!p.registro || f.registros_ok.includes(p.registro)))
+          .sort((a, b) => Number(!!p.sector && b.sectores.includes(p.sector)) - Number(!!p.sector && a.sectores.includes(p.sector)) || indiceDe(b).total - indiceDe(a).total).slice(0, 3);
         const fichas = candidatos.map((f) => `• ${f.nombre_comercial}: ${window.location.origin}/emprende/${f.slug}`).join("\n");
         const msg = `Hola, ${p.contacto.split(" ")[0]}. Te escribimos de Enlace Emprende por tu pedido: «${p.necesita.slice(0, 120)}». ${candidatos.length ? `Estos proveedores encajan:\n${fichas}` : "Estamos buscando el proveedor indicado y te escribimos pronto."}`;
         return (
@@ -130,9 +146,10 @@ export function Vitrina() {
               </select>
             </div>
             <p className="mt-2 text-sm">{p.necesita}</p>
+            {(p.sector || p.registro) && <p className="mt-1 text-xs font-semibold">{[p.sector && `Experiencia en: ${nombreSector(p.sector)}`, p.registro && `Debe tener: ${nombreRegistro(p.registro)}`].filter(Boolean).join(" · ")}</p>}
             <p className="mt-2 text-xs text-muted-foreground">{[p.whatsapp, p.correo].filter(Boolean).join(" · ")}</p>
             <p className="mt-3 text-xs font-bold uppercase text-muted-foreground">Proveedores que encajan ({candidatos.length})</p>
-            <p className="text-sm">{candidatos.map((f) => f.nombre_comercial).join(", ") || "Ninguno aprobado todavía en esta categoría y zona."}</p>
+            <p className="text-sm">{candidatos.map((f) => f.nombre_comercial).join(", ") || "Ninguno aprobado todavía que cumpla con esto."}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {p.whatsapp && <a href={wa(p.whatsapp, msg)} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1 rounded-xl bg-emerald-600 px-3 text-sm font-bold text-white"><MessageCircle className="size-4" /> Enviar por WhatsApp</a>}
               <button type="button" onClick={() => { void navigator.clipboard.writeText(msg); toast.success("Mensaje copiado"); }} className="inline-flex h-9 items-center gap-1 rounded-xl border border-border px-3 text-sm font-bold"><Copy className="size-4" /> Copiar mensaje</button>

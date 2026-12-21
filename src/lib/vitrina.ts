@@ -30,16 +30,45 @@ export const CATEGORIAS: Categoria[] = [
   { id: "oficina", nombre: "Contabilidad, trámites y legal", corto: "Trámites", ejemplos: "Contabilidad, nómina, trámites DGII y TSS, notaría", color: "#9fb4ff" },
   { id: "tecnologia", nombre: "Tecnología y soporte", corto: "Tecnología", ejemplos: "Computadoras, redes, cámaras, soporte técnico", color: "#3de0c8" },
   { id: "transporte", nombre: "Transporte y mensajería", corto: "Transporte", ejemplos: "Mensajería, transporte de personal, mudanzas", color: "#ff8a3d" },
+  { id: "especializados", nombre: "Seguridad (SST), ingeniería y certificaciones", corto: "Especializados", ejemplos: "Seguridad y salud en el trabajo, ingeniería, gestión ambiental, normas ISO", color: "#c6f25c" },
 ];
+
+/** Sectores donde el proveedor tiene experiencia (y donde trabaja la empresa que pide). */
+export const SECTORES = [
+  { id: "electrico", nombre: "Eléctrico y energía" }, { id: "construccion", nombre: "Construcción" }, { id: "manufactura", nombre: "Manufactura y zonas francas" },
+  { id: "turismo", nombre: "Hoteles y turismo" }, { id: "salud", nombre: "Salud" }, { id: "alimentos", nombre: "Alimentos y bebidas" },
+  { id: "comercio", nombre: "Comercio" }, { id: "logistica", nombre: "Logística y transporte" }, { id: "banca", nombre: "Banca y seguros" },
+  { id: "mineria", nombre: "Minería" }, { id: "servicios", nombre: "Oficinas y call centers" }, { id: "estado", nombre: "Instituciones del Estado" },
+] as const;
+export const nombreSector = (id: string) => SECTORES.find((s) => s.id === id)?.nombre ?? id;
+
+/** Registros oficiales. El proveedor dice cuáles tiene; solo cuentan como revisados cuando Enlace ve el documento (registros_ok). */
+export const REGISTROS = [
+  { id: "dghsi", nombre: "Higiene y Seguridad Industrial (Ministerio de Trabajo)", corto: "Higiene y Seguridad" },
+  { id: "codia", nombre: "CODIA (ingeniería y arquitectura)", corto: "CODIA" },
+  { id: "ambiente", nombre: "Ministerio de Medio Ambiente", corto: "Medio Ambiente" },
+  { id: "infotep", nombre: "INFOTEP (capacitación)", corto: "INFOTEP" },
+  { id: "abogados", nombre: "Colegio de Abogados", corto: "Colegio de Abogados" },
+  { id: "contadores", nombre: "Instituto de Contadores (ICPARD)", corto: "ICPARD" },
+  { id: "iso", nombre: "Certificación en normas ISO", corto: "ISO" },
+  { id: "estado", nombre: "Proveedor del Estado", corto: "Proveedor del Estado" },
+  { id: "otro", nombre: "Otro registro o licencia", corto: "Otro registro" },
+] as const;
+export const nombreRegistro = (id: string) => REGISTROS.find((r) => r.id === id)?.nombre ?? id;
+export const registroCorto = (id: string) => REGISTROS.find((r) => r.id === id)?.corto ?? id;
+
+/** Categorías donde pedir sector y registros es lo normal (en las demás van opcionales y sin destacar). */
+export const PIDE_REGISTRO = new Set(["especializados", "oficina", "talleres", "local"]);
 
 export const categoria = (id: string) => CATEGORIAS.find((c) => c.id === id) ?? CATEGORIAS[0]!;
 
-export type SelloId = "verificado" | "factura" | "responde" | "recomendado" | "fundador" | "inclusivo" | "pro";
+export type SelloId = "verificado" | "factura" | "registro" | "responde" | "recomendado" | "fundador" | "inclusivo" | "pro";
 
 /** Los sellos se ganan; los pone el equipo de Enlace (menos «Pro», que es el plan). */
 export const SELLOS: { id: SelloId; nombre: string; que: string; color: string }[] = [
   { id: "verificado", nombre: "Identidad verificada", que: "Enlace revisó su cédula o RNC y habló con la persona.", color: "#7ee2a8" },
   { id: "factura", nombre: "Factura con comprobante", que: "Puede emitir comprobante fiscal: Compras sí le puede pagar.", color: "#5aa2ff" },
+  { id: "registro", nombre: "Registro oficial revisado", que: "Enlace vio el documento de al menos un registro. En la ficha se ve cuál.", color: "#c6f25c" },
   { id: "responde", nombre: "Responde rápido", que: "Contesta a las empresas el mismo día.", color: "#ffd84d" },
   { id: "recomendado", nombre: "Recomendado por empresas", que: "Empresas que lo contrataron lo recomiendan.", color: "#ff8a3d" },
   { id: "inclusivo", nombre: "Compra con impacto", que: "Emprendimiento de una persona con discapacidad o neurodivergente.", color: "#ff3d7f" },
@@ -77,6 +106,7 @@ export type Proveedor = {
   cubre_todo_pais: boolean; desde_precio: number | null; unidad_precio: string | null; whatsapp: string; instagram: string | null; web: string | null;
   emite_factura: boolean; inclusivo: boolean; clientes: string | null; portafolio: string | null; tiempo_respuesta: string | null;
   sellos: string[]; plan: "gratis" | "pro"; fundador: boolean; indice: number; desde: string; ejemplo?: boolean;
+  sectores?: string[]; registros?: string[]; registros_ok?: string[];
 };
 
 /** Mismo cálculo que public.vitrina_indice (para la vista previa mientras la persona llena su ficha). */
@@ -103,6 +133,7 @@ export const EJEMPLOS: Proveedor[] = [
   { slug: "ejemplo-pausa-viva", nombre_comercial: "Pausa Viva", categoria: "talleres", servicios: "Talleres de manejo del estrés, pausas activas y bienestar emocional", descripcion: "Psicóloga y facilitadora certificada. Talleres de 1 a 4 horas en tu empresa o en línea.", provincia: "Distrito Nacional", cubre_todo_pais: true, desde_precio: 12000, unidad_precio: "por taller", whatsapp: "", instagram: null, web: "pausaviva.do", emite_factura: true, inclusivo: false, clientes: "Banca y salud", portafolio: null, tiempo_respuesta: "En 24 horas", sellos: ["verificado", "factura", "recomendado"], plan: "pro", fundador: false, indice: 95, desde: "", ejemplo: true },
   { slug: "ejemplo-sabor-de-casa", nombre_comercial: "Sabor de Casa", categoria: "comida", servicios: "Almuerzos para el personal, desayunos de reunión y coffee break", descripcion: null, provincia: "Santo Domingo", cubre_todo_pais: false, desde_precio: 275, unidad_precio: "por almuerzo", whatsapp: "", instagram: "@sabordecasard", web: null, emite_factura: false, inclusivo: false, clientes: null, portafolio: null, tiempo_respuesta: "El mismo día", sellos: ["responde"], plan: "gratis", fundador: false, indice: 35, desde: "", ejemplo: true },
   { slug: "ejemplo-pixel-caribe", nombre_comercial: "Pixel Caribe", categoria: "digital", servicios: "Artes para redes, presentaciones y páginas web para empresas", descripcion: null, provincia: "La Romana", cubre_todo_pais: true, desde_precio: 3500, unidad_precio: "por paquete de artes", whatsapp: "", instagram: "@pixelcaribe", web: null, emite_factura: false, inclusivo: true, clientes: null, portafolio: null, tiempo_respuesta: "En 24 horas", sellos: ["verificado", "inclusivo", "fundador"], plan: "gratis", fundador: true, indice: 50, desde: "", ejemplo: true },
+  { slug: "ejemplo-prevencion-segura", nombre_comercial: "Prevención Segura", categoria: "especializados", servicios: "Programas de seguridad y salud en el trabajo, evaluación de riesgos y comités mixtos", descripcion: "Equipo de prevención para empresas de energía y construcción: diagnóstico, programa, capacitación y seguimiento.", provincia: "Santo Domingo", cubre_todo_pais: true, desde_precio: null, unidad_precio: null, whatsapp: "", instagram: null, web: null, emite_factura: true, inclusivo: false, clientes: "Empresas eléctricas y constructoras", portafolio: null, tiempo_respuesta: "En 24 horas", sellos: ["registro", "verificado", "factura"], plan: "gratis", fundador: false, indice: 55, desde: "", ejemplo: true, sectores: ["electrico", "construccion"], registros: ["dghsi", "iso"], registros_ok: ["dghsi"] },
 ];
 
 /** Pedidos de muestra (anónimos) para la pizarra: así se ve lo que las empresas buscan. */
@@ -113,6 +144,7 @@ export const PEDIDOS_MUESTRA = [
   { cat: "foto", t: "Fotos del equipo para la página de empleos", lugar: "La Altagracia", cuando: "En 2 semanas", sector: "Hotel" },
   { cat: "eventos", t: "Sonido y animación para fiesta de 200 personas", lugar: "Distrito Nacional", cuando: "Diciembre", sector: "Banca" },
   { cat: "comida", t: "Almuerzo diario para 25 personas", lugar: "Santo Domingo Oeste", cuando: "Desde ya", sector: "Logística" },
+  { cat: "especializados", t: "Proveedor de seguridad y salud en el trabajo, con registro oficial", lugar: "Santo Domingo", cuando: "Este mes", sector: "Construcción" },
 ];
 
 export async function proveedoresPublicos(): Promise<Proveedor[]> {
@@ -125,12 +157,14 @@ export type Inscripcion = {
   nombre_comercial: string; responsable: string; categoria: string; servicios: string; descripcion: string; provincia: string; cubre_todo_pais: boolean;
   desde_precio: string; unidad_precio: string; whatsapp: string; correo: string; instagram: string; web: string; documento: string;
   emite_factura: boolean; inclusivo: boolean; clientes: string; portafolio: string; tiempo_respuesta: string; acepta_terminos: boolean;
+  sectores: string[]; registros: string[]; registro_detalle: string;
 };
 
 export const inscripcionVacia: Inscripcion = {
   nombre_comercial: "", responsable: "", categoria: "", servicios: "", descripcion: "", provincia: "", cubre_todo_pais: false,
   desde_precio: "", unidad_precio: "", whatsapp: "", correo: "", instagram: "", web: "", documento: "",
   emite_factura: false, inclusivo: false, clientes: "", portafolio: "", tiempo_respuesta: "", acepta_terminos: false,
+  sectores: [], registros: [], registro_detalle: "",
 };
 
 export const TIEMPOS = ["El mismo día", "En 24 horas", "En 2 o 3 días"] as const;
@@ -155,10 +189,10 @@ export async function inscribir(f: Inscripcion): Promise<{ ok: true; slug: strin
 
 export type Pedido = {
   empresa: string; contacto: string; correo: string; whatsapp: string; categoria: string; necesita: string; cantidad: string;
-  para_cuando: string; provincia: string; presupuesto: string; ocasion: string; acepta_terminos: boolean;
+  para_cuando: string; provincia: string; presupuesto: string; ocasion: string; sector: string; registro: string; acepta_terminos: boolean;
 };
 
-export const pedidoVacio: Pedido = { empresa: "", contacto: "", correo: "", whatsapp: "", categoria: "", necesita: "", cantidad: "", para_cuando: "", provincia: "", presupuesto: "", ocasion: "", acepta_terminos: false };
+export const pedidoVacio: Pedido = { empresa: "", contacto: "", correo: "", whatsapp: "", categoria: "", necesita: "", cantidad: "", para_cuando: "", provincia: "", presupuesto: "", ocasion: "", sector: "", registro: "", acepta_terminos: false };
 
 export async function pedir(p: Pedido): Promise<{ ok: true } | { ok: false; error: string }> {
   const { error } = await supabase.rpc("vitrina_pedir" as never, { p } as never);
@@ -177,7 +211,7 @@ export function enlaceWhatsApp(p: Pick<Proveedor, "whatsapp" | "nombre_comercial
 }
 
 export const CONSENTIMIENTO_PROVEEDOR =
-  "Autorizo a Enlace Laboral a publicar mi ficha en Enlace Emprende (nombre comercial, servicios, provincia, precios de referencia, redes y WhatsApp) para que empresas me contacten. Mi cédula o RNC es privado: solo se usa para verificarme y nunca se publica. Puedo pedir que oculten o borren mi ficha cuando quiera.";
+  "Autorizo a Enlace Laboral a publicar mi ficha en Enlace Emprende (nombre comercial, servicios, provincia, precios de referencia, sectores, registros que digo tener, redes y WhatsApp) para que empresas me contacten. Mi cédula o RNC y mis números de registro son privados: solo se usan para verificarme y nunca se publican. Puedo pedir que oculten o borren mi ficha cuando quiera.";
 
 export const CONSENTIMIENTO_PEDIDO =
   "Autorizo a Enlace Laboral a compartir mi pedido y mi contacto con hasta 3 proveedores de Enlace Emprende que encajen, solo para cotizar lo que pedí.";
