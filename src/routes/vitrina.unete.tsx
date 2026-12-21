@@ -84,7 +84,7 @@ function Unete() {
               <div>
                 <EtiquetaVitrina texto="Crea tu vitrina gratis" />
                 <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight md:text-4xl">Que las empresas te encuentren.</h1>
-                <p className="mt-2 text-white/75">4 pasos, unos 3 minutos. Mientras llenas, mira a la derecha cómo te verá una empresa.</p>
+                <p className="mt-2 text-white/75">4 pasos, unos 3 minutos. Mientras llenas, ves cómo te verá una empresa.</p>
 
                 <ol className="mt-6 grid grid-cols-4 gap-2">
                   {PASOS.map((t, i) => (

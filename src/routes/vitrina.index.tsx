@@ -115,11 +115,11 @@ function Vitrina() {
             <div className="fx-depth-back absolute -inset-8 rounded-[3rem] bg-[#7c3aed]/30 blur-3xl" />
             <div className="vt-pila relative">
               {[EJEMPLOS[3]!, EJEMPLOS[0]!, EJEMPLOS[1]!].map((p, i) => (
-                <div key={p.slug} className="vt-pila-item" style={{ "--k": i } as CSSProperties}><TarjetaProveedor p={p} demo /></div>
+                <div key={p.slug} className="vt-pila-item rounded-[1.6rem] bg-[#24124a] shadow-2xl shadow-black/40" style={{ "--k": i } as CSSProperties}><TarjetaProveedor p={p} demo /></div>
               ))}
             </div>
             {[
-              { t: "Factura con comprobante", I: Receipt, cl: "-left-6 top-6 md:-left-16" },
+              { t: "Factura con comprobante", I: Receipt, cl: "-left-6 -top-5 md:-left-14" },
               { t: "Responde el mismo día", I: Clock3, cl: "-right-4 top-1/2 md:-right-14" },
               { t: "Identidad verificada", I: BadgeCheck, cl: "-left-4 -bottom-4 md:-left-10" },
             ].map((x, k) => (
