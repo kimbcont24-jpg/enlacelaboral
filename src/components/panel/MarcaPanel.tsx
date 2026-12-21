@@ -31,10 +31,11 @@ export function MarcaPanel() {
   const e = p.empresa;
   const [m, setM] = useState<Marca>(() => marcaDe(e.marca));
   const [guardando, setGuardando] = useState(false);
-  const [subiendo, setSubiendo] = useState<"logo" | "foto" | null>(null);
+  const [subiendo, setSubiendo] = useState<"logo" | "foto" | "portada" | null>(null);
   const [nuevoBen, setNuevoBen] = useState("");
   const [nuevoVal, setNuevoVal] = useState("");
   const inputLogo = useRef<HTMLInputElement>(null);
+  const inputPortada = useRef<HTMLInputElement>(null);
   const inputFoto = useRef<HTMLInputElement>(null);
   const cambiado = JSON.stringify(m) !== JSON.stringify(marcaDe(e.marca));
 
@@ -53,19 +54,19 @@ export function MarcaPanel() {
   const pct = porcentajePerfil(pasos);
   const urlPerfil = `${SITIO}/empresa/${e.perfil_slug ?? e.id}`;
 
-  const subir = async (file: File, tipo: "logo" | "foto") => {
+  const subir = async (file: File, tipo: "logo" | "foto" | "portada") => {
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return void toast.error("Sube una foto JPG, PNG o WEBP.");
     if (tipo === "foto" && (m.fotos?.length ?? 0) >= 6) return void toast.error("Máximo 6 fotos. Quita una para subir otra.");
     setSubiendo(tipo);
     try {
-      const blob = tipo === "logo" && file.type === "image/png" ? file : await achicar(file, tipo === "logo" ? 600 : 1600);
+      const blob = tipo === "logo" && file.type === "image/png" ? file : await achicar(file, tipo === "logo" ? 600 : tipo === "portada" ? 2000 : 1600);
       const ext = blob.type === "image/png" ? "png" : "jpg";
       const ruta = `${e.id}/${tipo}-${Date.now()}.${ext}`;
       const { error } = await supabase.storage.from("empresas").upload(ruta, blob, { contentType: blob.type, cacheControl: "31536000" });
       if (error) throw error;
       const url = supabase.storage.from("empresas").getPublicUrl(ruta).data.publicUrl;
-      setM((x) => (tipo === "logo" ? { ...x, logo: url } : { ...x, fotos: [...(x.fotos ?? []), url] }));
-      toast.success(tipo === "logo" ? "Logo listo. Toca «Guardar» para publicarlo." : "Foto lista. Toca «Guardar» para publicarla.");
+      setM((x) => (tipo === "logo" ? { ...x, logo: url } : tipo === "portada" ? { ...x, portada: url } : { ...x, fotos: [...(x.fotos ?? []), url] }));
+      toast.success(tipo === "logo" ? "Logo listo. Toca «Guardar» para publicarlo." : tipo === "portada" ? "Portada lista. Toca «Guardar» para publicarla." : "Foto lista. Toca «Guardar» para publicarla.");
     } catch {
       toast.error("No se pudo subir la foto. Prueba con otra o revisa tu internet.");
     } finally { setSubiendo(null); }
@@ -130,6 +131,28 @@ export function MarcaPanel() {
               <button type="button" onClick={() => inputLogo.current?.click()} disabled={subiendo === "logo"} className="inline-flex h-10 items-center gap-2 rounded-xl border border-border px-4 text-sm font-bold hover:bg-secondary">{subiendo === "logo" ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />} {m.logo ? "Cambiar logo" : "Subir logo"}</button>
               {m.logo && <button type="button" onClick={() => setM((x) => ({ ...x, logo: undefined }))} className="inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-muted-foreground hover:bg-muted"><Trash2 className="size-4" /> Quitar</button>}
               <input ref={inputLogo} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(x) => { const f = x.target.files?.[0]; x.target.value = ""; if (f) void subir(f, "logo"); }} />
+            </div>
+          </div>
+
+          {/* Portada (20 dic 2026) */}
+          <div>
+            <p className="text-sm font-bold">Foto de portada <span className="font-normal text-muted-foreground">(opcional)</span></p>
+            <p className="text-xs text-muted-foreground">Sale grande arriba de tu página. Una foto horizontal de tu equipo, tu local o tu planta. Si no subes una, usamos la escena de tu sector en Enlace.</p>
+            <div className="mt-2.5 overflow-hidden rounded-xl border border-border bg-muted">
+              {m.portada ? (
+                <div className="relative">
+                  <img src={m.portada} alt="Tu portada" className="aspect-[3/1] w-full object-cover" />
+                  <div className="absolute right-2 top-2 flex gap-2">
+                    <button type="button" onClick={() => inputPortada.current?.click()} disabled={subiendo === "portada"} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-black/60 px-3 text-sm font-semibold text-white">{subiendo === "portada" ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />} Cambiar</button>
+                    <button type="button" onClick={() => setM((x) => ({ ...x, portada: undefined }))} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-black/60 px-3 text-sm font-semibold text-white"><Trash2 className="size-4" /> Quitar</button>
+                  </div>
+                </div>
+              ) : (
+                <button type="button" onClick={() => inputPortada.current?.click()} disabled={subiendo === "portada"} className="grid aspect-[3/1] w-full place-items-center border-2 border-dashed border-border text-sm font-semibold text-muted-foreground hover:border-[#1d6ff2] hover:text-[#1557c4]">
+                  <span className="flex flex-col items-center gap-1">{subiendo === "portada" ? <Loader2 className="size-5 animate-spin" /> : <ImagePlus className="size-5" />} Subir foto de portada</span>
+                </button>
+              )}
+              <input ref={inputPortada} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(x) => { const f = x.target.files?.[0]; x.target.value = ""; if (f) void subir(f, "portada"); }} />
             </div>
           </div>
 
