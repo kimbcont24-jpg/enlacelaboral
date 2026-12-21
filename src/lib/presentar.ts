@@ -226,7 +226,7 @@ export function presentar(job: Pick<Vacante, "descripcion" | "requisitos" | "sal
 }
 
 /** Nombre de la empresa para mostrar (las confidenciales se dicen claro). */
-/** Quien publica es una familia o persona, no una empresa (Enlace Ya). «Familia (confidencial)», «Hogar particular (confidencial)», «Casa de familia»… */
+/** Quien publica es una familia o persona, no una empresa (Enlace Directo). «Familia (confidencial)», «Hogar particular (confidencial)», «Casa de familia»… */
 export const PARTICULAR = /^\s*(familia|casa de familia|hogar|particular|persona particular)( particular| familiar)?\s*(\(|$)/i;
 export const NOMBRE_PARTICULAR = "Hogar particular";
 export const esParticular = (empresa: string) => !!empresa && PARTICULAR.test(empresa);

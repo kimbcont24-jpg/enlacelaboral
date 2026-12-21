@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { ArrowRight, Baby, Car, CheckCircle2, HandHeart, Home, MapPin, MessageCircle, ShieldCheck, Sparkles, Wrench, Zap, type LucideIcon } from "lucide-react";
+import { ArrowRight, Baby, Car, CheckCircle2, HandHeart, Home, MapPin, MessageCircle, ShieldCheck, Sparkles, Wrench, Handshake, type LucideIcon } from "lucide-react";
 
 import { Consentimiento } from "@/components/site/Consentimiento";
 import { Footer } from "@/components/site/Footer";
@@ -18,13 +18,13 @@ type Busqueda = { oficio?: OficioYa; provincia?: string };
 type Fila = Vacante & { oficio: OficioYa };
 const str = (v: unknown, max = 60) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
 
-const TITULO = "Trabajos en casas de familia en RD: niñera, doméstica, cuidado de adultos mayores, chofer | Enlace Ya";
+const TITULO = "Trabajos en casas de familia en RD: niñera, doméstica, cuidado de adultos mayores, chofer | Enlace Directo";
 const DESC = "Trabajos que publican familias y particulares en República Dominicana: cuidado de adultos mayores, niñeras, domésticas, choferes y jardineros. Para empezar ya, aplicando por WhatsApp y sin pagar nada.";
 const POR_PAGINA = 24;
 
 const ICONO: Record<OficioYa, LucideIcon> = { cuidado: HandHeart, ninos: Baby, hogar: Home, chofer: Car, mantenimiento: Wrench, otros: Sparkles };
 
-export const Route = createFileRoute("/ya")({
+export const Route = createFileRoute("/directo")({
   validateSearch: (s: Record<string, unknown>): Busqueda => {
     const o = str(s["oficio"], 20);
     return { oficio: OFICIOS_YA.some((x) => x.id === o) ? (o as OficioYa) : undefined, provincia: str(s["provincia"], 40) };
@@ -37,10 +37,10 @@ export const Route = createFileRoute("/ya")({
   head: () => ({
     meta: [
       { title: TITULO }, { name: "description", content: DESC },
-      { property: "og:title", content: "Enlace Ya · Trabajos en hogares, para empezar ya" }, { property: "og:description", content: DESC },
+      { property: "og:title", content: "Enlace Directo · Trabajos con familias y particulares, trato directo" }, { property: "og:description", content: DESC },
       ...metaImagen(imagenLanding("sin-experiencia"), "Trabajos en casas de familia en República Dominicana"),
     ],
-    links: [{ rel: "canonical", href: `${SITIO}/ya` }],
+    links: [{ rel: "canonical", href: `${SITIO}/directo` }],
   }),
   component: EnlaceYa,
 });
@@ -56,7 +56,7 @@ const CONSEJOS: { t: string; d: string }[] = [
 function EnlaceYa() {
   const { filas } = Route.useLoaderData();
   const s = Route.useSearch();
-  const ir = useNavigate({ from: "/ya" });
+  const ir = useNavigate({ from: "/directo" });
   const [ver, setVer] = useState(POR_PAGINA);
 
   const lista = useMemo(
@@ -72,9 +72,9 @@ function EnlaceYa() {
       <main id="contenido">
         <section className="hero-dark pb-14 pt-10 lg:pb-20 lg:pt-14">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <p className="inline-flex items-center gap-2 rounded-full bg-[#ffd84d] px-3 py-1 text-sm font-extrabold text-[#0a2f5c]"><Zap className="size-4" aria-hidden="true" /> Enlace Ya</p>
-            <h1 className="mt-4 max-w-3xl text-balance text-4xl font-extrabold leading-[1.05] text-white sm:text-5xl">Trabajos en hogares y con particulares, para empezar ya.</h1>
-            <p className="mt-4 max-w-2xl text-lg text-white/80">Familias y personas que necesitan a alguien pronto: cuidar a un adulto mayor, una niñera, ayuda en la casa, un chofer o un jardinero. Aplicas por WhatsApp y no pagas nada.</p>
+            <p className="inline-flex items-center gap-2 rounded-full bg-[#ffd84d] px-3 py-1 text-sm font-extrabold text-[#0a2f5c]"><Handshake className="size-4" aria-hidden="true" /> Enlace Directo</p>
+            <h1 className="mt-4 max-w-3xl text-balance text-4xl font-extrabold leading-[1.05] text-white sm:text-5xl">Trabajos con familias y particulares, trato directo.</h1>
+            <p className="mt-4 max-w-2xl text-lg text-white/80">Familias y personas que contratan sin empresa en el medio: cuidar a un adulto mayor, una niñera, ayuda en la casa, un chofer o un jardinero. Aplicas por WhatsApp y no pagas nada.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a href="#trabajos" className="inline-flex items-center gap-2 rounded-2xl bg-[#ffd84d] px-5 py-3 font-extrabold text-[#0a2f5c] hover:brightness-95">Ver {filas.length} {filas.length === 1 ? "trabajo" : "trabajos"} <ArrowRight className="size-4" aria-hidden="true" /></a>
               <a href="#publicar" className="inline-flex items-center gap-2 rounded-2xl border border-white/40 px-5 py-3 font-bold text-white hover:bg-white/10">Necesito a alguien en mi casa</a>
@@ -168,7 +168,7 @@ function FormularioHogar() {
     if (malas.length) return void toast.error(`Quita «${malas[0]!.frase}»: ${malas[0]!.motivo} En Enlace Laboral no se publican avisos que discriminan.`);
     const oficio = OFICIOS_YA.find((o) => o.id === f.oficio)?.nombre ?? "";
     const texto = [
-      "Enlace Ya: aviso de un hogar particular. Confirmar el WhatsApp antes de publicar. Publicar con empresa «Hogar particular (confidencial)» y aplicar por WhatsApp.",
+      "Enlace Directo: aviso de un hogar particular. Confirmar el WhatsApp antes de publicar. Publicar con empresa «Hogar particular (confidencial)» y aplicar por WhatsApp.",
       `Puesto: ${f.titulo.trim()}`, `Oficio: ${oficio}`, `Empresa: ${EMPRESA_PARTICULAR}`, `Ubicación: ${f.provincia}${f.zona.trim() ? ` (${f.zona.trim()})` : ""}`,
       `Con dormida: ${f.dormida === "si" ? "sí" : f.dormida === "aveces" ? "algunos días" : "no"}`, f.pago.trim() ? `Pago: ${f.pago.trim()}` : "Pago: a conversar",
       "", f.detalle.trim(), "", `Aplicar: WhatsApp ${f.whatsapp.trim()}`,
@@ -178,7 +178,7 @@ function FormularioHogar() {
     try {
       error = (await conLimite(supabase.from("borradores").insert({
         origen: "empresa", texto, titulo: f.titulo.trim(), empresa: EMPRESA_PARTICULAR, provincia: f.provincia,
-        contacto_nombre: f.nombre.trim() || null, contacto_email: f.correo.trim().toLowerCase() || null, contacto_telefono: f.whatsapp.trim(), fuente: "Enlace Ya (hogar particular)",
+        contacto_nombre: f.nombre.trim() || null, contacto_email: f.correo.trim().toLowerCase() || null, contacto_telefono: f.whatsapp.trim(), fuente: "Enlace Directo (hogar particular)",
       }), 12000)).error;
     } catch { error = { message: "tiempo" }; }
     setEnviando(false);
@@ -191,7 +191,7 @@ function FormularioHogar() {
     <section id="publicar" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-14 sm:px-6" aria-labelledby="publicar-ya">
       <div className="grid gap-8 lg:grid-cols-[1fr_1.3fr]">
         <div>
-          <p className="inline-flex items-center gap-2 rounded-full bg-[#ffd84d]/30 px-3 py-1 text-sm font-extrabold text-[#0a2f5c]"><Zap className="size-4" aria-hidden="true" /> Para familias</p>
+          <p className="inline-flex items-center gap-2 rounded-full bg-[#ffd84d]/30 px-3 py-1 text-sm font-extrabold text-[#0a2f5c]"><Handshake className="size-4" aria-hidden="true" /> Para familias</p>
           <h2 id="publicar-ya" className="mt-3 text-3xl font-extrabold">¿Necesitas a alguien en tu casa?</h2>
           <p className="mt-3 text-foreground/80">Publica gratis sin crear cuenta. Te escribimos por WhatsApp para confirmar tu número y la publicamos. Tu nombre y tu dirección no salen en la página: la gente te escribe al WhatsApp que nos dejes.</p>
           <ul className="mt-5 space-y-2 text-sm">
@@ -240,7 +240,7 @@ function FormularioHogar() {
             </label>
             <div className="sm:col-span-2"><Consentimiento para="empresa" /></div>
             <button type="submit" disabled={enviando} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0a2f5c] px-5 py-3 font-extrabold text-white hover:bg-[#0a2f5c]/90 disabled:opacity-60 sm:col-span-2">
-              <Zap className="size-4" aria-hidden="true" /> {enviando ? "Enviando…" : "Publicar mi aviso gratis"}
+              <Handshake className="size-4" aria-hidden="true" /> {enviando ? "Enviando…" : "Publicar mi aviso gratis"}
             </button>
           </form>
         )}

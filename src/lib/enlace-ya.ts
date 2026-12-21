@@ -1,11 +1,11 @@
 /**
- * Enlace Ya (/ya) · 21 dic 2026.
+ * Enlace Directo (/directo) · 21 dic 2026.
  * Trabajos que publica una familia o persona particular (no una empresa): cuidar a un adulto mayor,
  * niñera, doméstica, chofer, jardinero… Suelen ser para empezar ya y se aplica por WhatsApp.
  *
  * Entra una vacante si quien publica es un particular: el nombre de empresa empieza por Familia, Hogar,
  * Casa de familia o Particular (ver PARTICULAR en presentar.ts) o lleva la etiqueta m:particular:si.
- * El formulario de /ya manda la empresa como «Hogar particular (confidencial)», así entra sola al publicarse.
+ * El formulario de /directo manda la empresa como «Hogar particular (confidencial)», así entra sola al publicarse.
  */
 import { normalizar } from "@/lib/clasificacion";
 import { esParticular } from "@/lib/presentar";

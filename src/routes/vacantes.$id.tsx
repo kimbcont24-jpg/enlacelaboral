@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { VacanteNoDisponible } from "@/components/site/VacanteNoDisponible";
 import { MIN_RANGO, pesos, useReferenciaSalario } from "@/lib/radar-salarial";
 import { supabase } from "@/integrations/supabase/client";
-import { BadgeCheck, Briefcase, Building2, CalendarClock, CalendarDays, Calculator, ArrowLeft, CheckCircle2, ChevronRight, Circle, ExternalLink, FileText, GraduationCap, Image as ImageIcon, Layers, Link2, Mail, MapPin, MessageCircle, Mic, Monitor, Radar, ShieldCheck, Sparkles, TrendingUp, Zap } from "lucide-react";
+import { BadgeCheck, Briefcase, Building2, CalendarClock, CalendarDays, Calculator, ArrowLeft, CheckCircle2, ChevronRight, Circle, ExternalLink, FileText, GraduationCap, Image as ImageIcon, Layers, Link2, Mail, MapPin, MessageCircle, Mic, Monitor, Radar, ShieldCheck, Sparkles, TrendingUp, Handshake } from "lucide-react";
 
 import { AdminAcciones } from "@/components/site/AdminAcciones";
 import { EscucharVacante } from "@/components/site/EscucharVacante";
@@ -241,7 +241,7 @@ function Detalle() {
                 {particular && (
                   <div className="mt-1 text-sm text-white/80">
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <Link to="/ya" className="inline-flex items-center gap-1 rounded-full bg-[#ffd84d] px-2 py-0.5 text-xs font-extrabold text-[#0a2f5c] hover:brightness-95"><Zap className="size-3.5" aria-hidden="true" /> Enlace Ya</Link>
+                      <Link to="/directo" className="inline-flex items-center gap-1 rounded-full bg-[#ffd84d] px-2 py-0.5 text-xs font-extrabold text-[#0a2f5c] hover:brightness-95"><Handshake className="size-3.5" aria-hidden="true" /> Enlace Directo</Link>
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#7ee2a8]/15 px-2 py-0.5 text-xs font-bold text-[#7ee2a8]" title="Enlace Laboral confirmó el contacto de quien publica antes de publicar. No es una recomendación."><BadgeCheck className="size-3.5" aria-hidden="true" /> Contacto confirmado por Enlace</span>
                     </p>
                     <p className="mt-1 text-xs text-white/70">La publica una familia o persona, no una empresa. Confirmamos su contacto antes de publicarla y reservamos su nombre y dirección por privacidad.</p>
