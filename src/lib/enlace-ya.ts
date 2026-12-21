@@ -8,13 +8,14 @@
  * El formulario de /directo manda la empresa como «Hogar particular (confidencial)», así entra sola al publicarse.
  */
 import { normalizar } from "@/lib/clasificacion";
-import { esParticular } from "@/lib/presentar";
+import type { Vacante } from "@/lib/vacantes";
 
 export type OficioYa = "cuidado" | "ninos" | "hogar" | "chofer" | "mantenimiento" | "otros";
 
-type VacanteYa = { titulo: string; empresa: string; categorias?: string[]; descripcion?: string };
+type VacanteYa = { titulo: string; descripcion?: string };
 
-export const esEnlaceYa = (v: VacanteYa) => esParticular(v.empresa) || !!v.categorias?.includes("m:particular:si");
+/** La marca `particular` la pone rowToVacante (vacantes.ts) leyendo el nombre crudo de la empresa o m:particular:si. */
+export const esEnlaceYa = (v: Pick<Vacante, "particular">) => !!v.particular;
 
 export const EMPRESA_PARTICULAR = "Hogar particular (confidencial)";
 

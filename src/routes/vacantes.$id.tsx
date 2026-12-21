@@ -162,8 +162,8 @@ function Detalle() {
   const directo = tieneContactoDirecto(job);
   const exclusiones = revisarVacante(job);
   const sinEmpresa = empresaOculta(job.empresa);
-  const particular = esParticular(job.empresa);
-  const empresa = nombreEmpresa(job.empresa);
+  const particular = !!job.particular || esParticular(job.empresa);
+  const empresa = particular ? "Hogar particular" : nombreEmpresa(job.empresa);
   const urgente = diasRestantes(job, ahora) <= 5;
   const cerrada = job.estado !== "publicada";
   const vencio = !cerrada && yaVencio(job, ahora);

@@ -88,7 +88,7 @@ export function JobCard({ job }: { job: Vacante }) {
       <div className="flex items-start gap-3.5">
         <EmpresaAvatar nombre={job.empresa} className="size-12 text-xl" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-muted-foreground">{nombreEmpresa(job.empresa)}</p>
+          <p className="truncate text-sm font-semibold text-muted-foreground">{job.particular ? "Hogar particular" : nombreEmpresa(job.empresa)}</p>
           <h3 className="mt-0.5 text-[1.15rem] font-extrabold leading-[1.25] tracking-[-0.01em]">
             <Link to="/vacantes/$id" params={{ id: job.id }} className="text-balance after:absolute after:inset-0 after:rounded-3xl group-hover:text-[#1557c4]">{job.titulo}</Link>
           </h3>

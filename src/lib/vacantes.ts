@@ -47,6 +47,8 @@ export type Vacante = {
   preguntas?: Pregunta[];
   /** Solo en vacantes confidenciales: lo que se puede mostrar sin revelar la empresa. */
   confidencial?: { sector: string; tamano: string; verificada: boolean };
+  /** La publica una familia o persona, no una empresa (Enlace Directo). La empresa queda «Empresa no indicada». */
+  particular?: boolean;
 };
 
 export type VacanteRow = {
@@ -108,6 +110,9 @@ const SIN_NOMBRE = /^(…|\.\.\.)|^\s*(empresa\s+)?confidencial\s*$|\(confidenci
  * se trata como confidencial y se conserva la consultora. Antes todas caían en el mismo perfil /empresa/empresa.
  */
 const VIA_SIN_CLIENTE = /^\s*(una\s+)?((importante|reconocida|prestigiosa|gran)\s+)?(empresa|compa[ñn][ií]a|cliente)\s*\(\s*v[ií]a\s+([^)]+?)\s*\)\s*$/i;
+/** «Familia (confidencial)», «Hogar particular (confidencial)», «Casa de familia»…: quien publica es un particular (Enlace Directo). */
+export const PARTICULAR = /^\s*(familia|casa de familia|hogar|particular|persona particular)( particular| familiar)?\s*(\(|$)/i;
+
 export const empresaDe = (e?: string) => {
   if (!e || SIN_NOMBRE.test(e.trim())) return "Empresa no indicada";
   const via = e.match(VIA_SIN_CLIENTE);
@@ -212,6 +217,7 @@ export function rowToVacante(r: VacanteRow): Vacante {
     redes: meta["redes"] === "si",
     imagen: meta["imagen"] || "",
     preguntas: leerPreguntas(r.preguntas),
+    ...(PARTICULAR.test(meta["empresa"] ?? "") || meta["particular"] === "si" ? { particular: true } : {}),
     ...(meta["confidencial"] === "si" ? { confidencial: { sector: meta["conf_sector"] || "", tamano: meta["conf_tamano"] || "", verificada: meta["conf_verificada"] === "si" } } : {}),
   };
 }
