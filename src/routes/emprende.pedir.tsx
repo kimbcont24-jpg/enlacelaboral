@@ -7,7 +7,7 @@ import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { EtiquetaVitrina, MuyProntoVitrina } from "@/components/vitrina/Comunes";
 import { provincias } from "@/lib/data";
-import { CATEGORIAS, CONSENTIMIENTO_PEDIDO, NOMBRE_VITRINA, VITRINA_ACTIVA, categoria, pedidoVacio, pedir, proximosMomentos, type Pedido } from "@/lib/vitrina";
+import { CATEGORIAS, CONSENTIMIENTO_PEDIDO, NOMBRE_VITRINA, REGISTROS, SECTORES, VITRINA_ACTIVA, categoria, pedidoVacio, pedir, proximosMomentos, type Pedido } from "@/lib/vitrina";
 
 export const Route = createFileRoute("/emprende/pedir")({
   validateSearch: (s: Record<string, unknown>): { vista?: string; c?: string; o?: string } => ({
@@ -94,6 +94,18 @@ function Pedir() {
                       </select>
                     </label>
                     <label className="block"><span className={rotulo}>Ocasión <span className="normal-case text-white/50">(opcional)</span></span><input className={campo} value={f.ocasion} onChange={(e) => set("ocasion", e.target.value)} placeholder="Ej.: Día de las Madres" maxLength={60} /></label>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <label className="block"><span className={rotulo}>Con experiencia en <span className="normal-case text-white/50">(opcional)</span></span>
+                      <select className={`${campo} bg-[#141b5c]`} value={f.sector} onChange={(e) => set("sector", e.target.value)}>
+                        <option value="">Cualquier sector</option>{SECTORES.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}
+                      </select>
+                    </label>
+                    <label className="block"><span className={rotulo}>Registro que debe tener <span className="normal-case text-white/50">(opcional)</span></span>
+                      <select className={`${campo} bg-[#141b5c]`} value={f.registro} onChange={(e) => set("registro", e.target.value)}>
+                        <option value="">Ninguno en especial</option>{REGISTROS.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}
+                      </select>
+                    </label>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <label className="block"><span className={rotulo}>Empresa</span><input className={campo} value={f.empresa} onChange={(e) => set("empresa", e.target.value)} maxLength={120} /></label>

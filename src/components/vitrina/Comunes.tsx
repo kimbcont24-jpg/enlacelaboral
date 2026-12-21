@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
-import { categoria, contar, enlaceWhatsApp, rd, sello, type Proveedor } from "@/lib/vitrina";
+import { categoria, contar, enlaceWhatsApp, nombreSector, rd, registroCorto, sello, type Proveedor } from "@/lib/vitrina";
 
 /** Anillo del Índice de confianza (0–100). */
 export function AnilloIndice({ valor, size = 64, grosor = 7, claro = false }: { valor: number; size?: number; grosor?: number; claro?: boolean }) {
@@ -58,6 +58,9 @@ export function TarjetaProveedor({ p, vista, demo = false }: { p: Proveedor; vis
         <AnilloIndice valor={p.indice} size={52} grosor={6} />
       </div>
       <p className="mt-3 line-clamp-2 text-sm text-white/85">{p.servicios}</p>
+      {((p.sectores ?? []).length > 0 || (p.registros_ok ?? []).length > 0) && (
+        <p className="mt-2 text-xs text-white/65">{[(p.registros_ok ?? []).length > 0 && `Registro revisado: ${p.registros_ok!.map(registroCorto).join(", ")}`, (p.sectores ?? []).length > 0 && p.sectores!.slice(0, 2).map(nombreSector).join(", ")].filter(Boolean).join(" · ")}</p>
+      )}
       <div className="mt-3 flex flex-wrap gap-1.5">{sellos.slice(0, 4).map((s) => <ChipSello key={s} id={s} />)}</div>
       <div className="mt-4 flex items-end justify-between gap-3 border-t border-white/10 pt-3">
         <div>

@@ -8,7 +8,7 @@ import { Header } from "@/components/site/Header";
 import { AnilloIndice, EtiquetaVitrina, MuyProntoVitrina, TarjetaProveedor } from "@/components/vitrina/Comunes";
 import { provincias } from "@/lib/data";
 import {
-  CATEGORIAS, CONSENTIMIENTO_PROVEEDOR, NOMBRE_VITRINA, TIEMPOS, VITRINA_ACTIVA, indiceDe, inscribir, inscripcionVacia, type Inscripcion, type Proveedor,
+  CATEGORIAS, CONSENTIMIENTO_PROVEEDOR, NOMBRE_VITRINA, PIDE_REGISTRO, REGISTROS, SECTORES, TIEMPOS, VITRINA_ACTIVA, indiceDe, inscribir, inscripcionVacia, type Inscripcion, type Proveedor,
 } from "@/lib/vitrina";
 
 export const Route = createFileRoute("/emprende/unete")({
@@ -22,6 +22,20 @@ export const Route = createFileRoute("/emprende/unete")({
 const PASOS = ["Tu negocio", "Dónde y cuánto", "Confianza", "Muéstrate"] as const;
 const campo = "mt-1 w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/40 focus:border-[#ffb72b]";
 const rotulo = "text-xs font-bold uppercase tracking-wide text-white/65";
+
+function Opciones({ titulo, lista, valor, cambiar }: { titulo: string; lista: readonly { id: string; nombre: string }[]; valor: string[]; cambiar: (v: string[]) => void }) {
+  return (
+    <div role="group" aria-label={titulo}>
+      <span className={rotulo}>{titulo} <span className="normal-case text-white/50">(opcional)</span></span>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {lista.map((x) => {
+          const on = valor.includes(x.id);
+          return <button key={x.id} type="button" aria-pressed={on} onClick={() => cambiar(on ? valor.filter((y) => y !== x.id) : [...valor, x.id])} className={`rounded-full px-3 py-1.5 text-left text-xs font-bold ${on ? "bg-[#ffb72b] text-[#0a1045]" : "bg-white/10 hover:bg-white/15"}`}>{x.nombre}</button>;
+        })}
+      </div>
+    </div>
+  );
+}
 
 function Unete() {
   const { vista } = Route.useSearch();
@@ -40,6 +54,7 @@ function Unete() {
     unidad_precio: f.unidad_precio || null, whatsapp: "", instagram: f.instagram || null, web: f.web || null, emite_factura: f.emite_factura,
     inclusivo: f.inclusivo, clientes: f.clientes || null, portafolio: f.portafolio || null, tiempo_respuesta: f.tiempo_respuesta || null,
     sellos: f.inclusivo ? ["inclusivo", "fundador"] : ["fundador"], plan: "gratis", fundador: true, indice: 0, desde: "", ejemplo: false,
+    sectores: f.sectores, registros: f.registros, registros_ok: [],
   }), [f]);
   const hoy = indiceDe(vistaPrevia);
   const verificado = indiceDe({ ...vistaPrevia, sellos: [...vistaPrevia.sellos, "verificado", ...(f.tiempo_respuesta === "El mismo día" ? ["responde"] : []), ...(f.emite_factura ? ["factura"] : [])] });
@@ -152,6 +167,16 @@ function Unete() {
                         <span className="mt-1 inline-flex items-center gap-1 text-xs text-white/55"><Lock className="size-3" /> Nunca se publica. Solo lo usamos para darte el sello de Identidad verificada.</span>
                       </label>
                       <label className="block"><span className={rotulo}>¿Con qué empresas o sectores has trabajado? <span className="normal-case text-white/50">(opcional)</span></span><input className={campo} value={f.clientes} onChange={(e) => set("clientes", e.target.value)} placeholder="Ej.: dos call centers y una aseguradora" maxLength={300} /></label>
+                      <Opciones titulo="Sectores donde tienes experiencia" lista={SECTORES} valor={f.sectores} cambiar={(v) => set("sectores", v)} />
+                      <div className={PIDE_REGISTRO.has(f.categoria) ? "rounded-2xl border border-[#c6f25c]/40 bg-[#c6f25c]/[0.06] p-4" : ""}>
+                        <Opciones titulo="Registros oficiales que tienes" lista={REGISTROS} valor={f.registros} cambiar={(v) => set("registros", v)} />
+                        {f.registros.length > 0 && (
+                          <label className="mt-3 block"><span className={rotulo}>Número o nombre registrado <span className="normal-case text-white/50">(privado)</span></span>
+                            <input className={campo} value={f.registro_detalle} onChange={(e) => set("registro_detalle", e.target.value)} placeholder="Ej.: registro No. 0000, a nombre de…" maxLength={200} />
+                          </label>
+                        )}
+                        <p className="mt-2 text-xs text-white/55">Te pediremos el documento. Hasta que lo revisemos, en tu ficha dirá «declarado»; después, «revisado por Enlace».</p>
+                      </div>
                       <label className="flex items-start gap-3 rounded-2xl border border-[#ff3d7f]/30 bg-[#ff3d7f]/[0.06] p-4">
                         <input type="checkbox" className="mt-1" checked={f.inclusivo} onChange={(e) => set("inclusivo", e.target.checked)} />
                         <span><span className="inline-flex items-center gap-1.5 font-bold"><HeartHandshake className="size-4 text-[#ff3d7f]" /> Mi emprendimiento es de una persona con discapacidad o neurodivergente</span><span className="mt-0.5 block text-sm text-white/65">Opcional. Lleva el sello «Compra con impacto» y las empresas que buscan comprar con propósito te encuentran primero. Solo lo marcas si quieres.</span></span>
