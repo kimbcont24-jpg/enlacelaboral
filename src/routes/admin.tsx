@@ -253,7 +253,7 @@ function Admin() {
         { id: "marcaemp", label: "Marca empleadora", desc: "Beneficios, fotos y cultura", icono: Sparkles, aviso: marcaNueva, pistas: "marca empleadora employer branding beneficios fotos cultura meta 10" },
         { id: "crm", label: "Motor de empresas", desc: "Correos para atraer empresas nuevas", icono: Mail, pistas: "crm prospeccion correos alianzas inclusivas" },
         { id: "marcas", label: "Espacios de marcas", desc: "Anuncios de NST, Perfila y CENTALIA", icono: Megaphone, pistas: "anuncios publicidad marcas neuro stem talent perfila centalia patrocinio" },
-        { id: "vitrina", label: "Enlace Vitrina (oculta)", desc: "Independientes que le venden a empresas: aprobar, sellos y pedidos", icono: Store, pistas: "vitrina proveedores independientes microempresarios emprendedores pedidos cotizacion catering uniformes sellos fundador" },
+        { id: "vitrina", label: "Enlace Emprende (oculta)", desc: "Independientes que le venden a empresas: aprobar, sellos y pedidos", icono: Store, pistas: "emprende vitrina proveedores independientes microempresarios emprendedores pedidos cotizacion catering uniformes sellos fundador" },
       ],
     },
     {

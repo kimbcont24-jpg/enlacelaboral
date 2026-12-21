@@ -16,14 +16,14 @@ export const TEMAS: Record<string, TemaSeccion> = {
   "/tech": { fondo: "#070b14", panel: "#0f1626", acento: "#39ff88", sobreAcento: "#070b14", sombra: "#ff4fd8" },
   "/mandos-medios": { fondo: "#1e0b4b", panel: "#2e1470", acento: "#ffd84d", sobreAcento: "#1e0b4b", sombra: "#a78bfa" },
   "/directivos": { fondo: "#0b1530", panel: "#132448", acento: "#d4a64a", sobreAcento: "#0b1530", sombra: "#f6f1e7" },
-  // Enlace Vitrina (21 dic 2026): morado y lila, los colores de Kim, con chispa amarilla.
-  "/vitrina": { fondo: "#160a2e", panel: "#24124a", acento: "#d4b5ff", sobreAcento: "#160a2e", sombra: "#ffd84d" },
+  // Enlace Emprende (21 dic 2026): la línea de PeopleBox (azul noche, mango y rosado).
+  "/emprende": { fondo: "#0a1045", panel: "#141b5c", acento: "#ffb72b", sobreAcento: "#0a1045", sombra: "#ff3d7f" },
 };
 
 export function temaDe(ruta: string): { id: string; vars: Record<string, string> } | null {
   const limpia = ruta.replace(/\/+$/, "") || "/";
-  // Toda /vitrina/… (inscripción, pedido y fichas) lleva el tema de la vitrina.
-  const clave = limpia.startsWith("/vitrina") ? "/vitrina" : limpia;
+  // Toda /emprende/… (inscripción, pedido y fichas) lleva el tema de Enlace Emprende.
+  const clave = limpia.startsWith("/emprende") ? "/emprende" : limpia;
   const t = TEMAS[clave];
   if (!t) return null;
   return {

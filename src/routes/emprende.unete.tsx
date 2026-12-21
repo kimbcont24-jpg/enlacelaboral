@@ -11,16 +11,16 @@ import {
   CATEGORIAS, CONSENTIMIENTO_PROVEEDOR, NOMBRE_VITRINA, TIEMPOS, VITRINA_ACTIVA, indiceDe, inscribir, inscripcionVacia, type Inscripcion, type Proveedor,
 } from "@/lib/vitrina";
 
-export const Route = createFileRoute("/vitrina/unete")({
+export const Route = createFileRoute("/emprende/unete")({
   validateSearch: (s: Record<string, unknown>): { vista?: string } => ({ vista: s["vista"] != null ? String(s["vista"]) : undefined }),
   head: () => (VITRINA_ACTIVA
-    ? { meta: [{ title: `Crea tu vitrina gratis | ${NOMBRE_VITRINA}` }, { name: "description", content: "Si eres independiente o microempresa, muestra lo que haces a las empresas de República Dominicana. Gratis." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/vitrina/unete" }] }
+    ? { meta: [{ title: `Crea tu perfil gratis | ${NOMBRE_VITRINA}` }, { name: "description", content: "Si eres independiente o microempresa, muestra lo que haces a las empresas de República Dominicana. Gratis." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/emprende/unete" }] }
     : { meta: [{ title: "Muy pronto | Enlace Laboral" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: Unete,
 });
 
 const PASOS = ["Tu negocio", "Dónde y cuánto", "Confianza", "Muéstrate"] as const;
-const campo = "mt-1 w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/40 focus:border-[#d4b5ff]";
+const campo = "mt-1 w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/40 focus:border-[#ffb72b]";
 const rotulo = "text-xs font-bold uppercase tracking-wide text-white/65";
 
 function Unete() {
@@ -62,34 +62,34 @@ function Unete() {
 
   if (!visible) return <MuyProntoVitrina />;
   return (
-    <div className="min-h-screen bg-[#160a2e] text-white">
+    <div className="min-h-screen bg-[#0a1045] text-white">
       <Header />
-      {!VITRINA_ACTIVA && <p className="bg-[#ffd84d] px-4 py-2 text-center text-xs font-extrabold text-[#160a2e]">Vista previa privada · las inscripciones sí se guardan en la base</p>}
+      {!VITRINA_ACTIVA && <p className="bg-[#ff3d7f] px-4 py-2 text-center text-xs font-extrabold text-[#0a1045]">Vista previa privada · las inscripciones sí se guardan en la base</p>}
       <main className="relative overflow-hidden px-4 pb-20 pt-10 sm:px-6">
-        <span aria-hidden className="pointer-events-none absolute -left-32 top-0 size-[420px] rounded-full bg-[#7c3aed]/40 blur-[120px]" />
+        <span aria-hidden className="pointer-events-none absolute -left-32 top-0 size-[420px] rounded-full bg-[#3d4fd6]/40 blur-[120px]" />
         <div className="relative mx-auto max-w-6xl">
-          <Link to="/vitrina" search={vista === "1" ? { vista } : {}} className="inline-flex items-center gap-1 text-sm font-bold text-white/70 hover:text-white"><ArrowLeft className="size-4" /> Volver a la vitrina</Link>
+          <Link to="/emprende" search={vista === "1" ? { vista } : {}} className="inline-flex items-center gap-1 text-sm font-bold text-white/70 hover:text-white"><ArrowLeft className="size-4" /> Volver a Enlace Emprende</Link>
 
           {listo ? (
             <div className="mx-auto mt-10 max-w-xl text-center">
-              <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-[#ffd84d] text-[#160a2e]"><PartyPopper className="size-8" /></span>
-              <h1 className="mt-5 font-display text-3xl font-extrabold md:text-4xl">¡Tu vitrina está en camino!</h1>
-              {listo.fundador && <p className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full bg-[#d4b5ff] px-4 py-1.5 font-extrabold text-[#160a2e]"><Sparkles className="size-4" /> Eres Proveedor Fundador</p>}
-              <p className="mt-4 text-white/80">El equipo de Enlace te escribe por WhatsApp para verificar tu identidad. Cuando lo hagamos, tu ficha sale en la vitrina con el sello de <b className="text-white">Identidad verificada</b> y tu Índice de confianza sube a {verificado.total}.</p>
+              <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-[#ff3d7f] text-[#0a1045]"><PartyPopper className="size-8" /></span>
+              <h1 className="mt-5 font-display text-3xl font-extrabold md:text-4xl">¡Tu perfil está en camino!</h1>
+              {listo.fundador && <p className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full bg-[#ffb72b] px-4 py-1.5 font-extrabold text-[#0a1045]"><Sparkles className="size-4" /> Eres Proveedor Fundador</p>}
+              <p className="mt-4 text-white/80">El equipo de Enlace te escribe por WhatsApp para verificar tu identidad. Cuando lo hagamos, tu ficha sale en Enlace Emprende con el sello de <b className="text-white">Identidad verificada</b> y tu Índice de confianza sube a {verificado.total}.</p>
               <div className="mx-auto mt-8 max-w-sm text-left"><TarjetaProveedor p={{ ...vistaPrevia, indice: verificado.total, sellos: [...vistaPrevia.sellos, "verificado"] }} demo /></div>
               <p className="mt-6 text-sm text-white/60">Mientras tanto: ten a mano fotos de tus trabajos y, si facturas, tu RNC. Eso te pone por delante.</p>
             </div>
           ) : (
             <div className="mt-6 grid gap-10 lg:grid-cols-[1.15fr_1fr]">
               <div>
-                <EtiquetaVitrina texto="Crea tu vitrina gratis" />
+                <EtiquetaVitrina texto="Crea tu perfil gratis" />
                 <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight md:text-4xl">Que las empresas te encuentren.</h1>
                 <p className="mt-2 text-white/75">4 pasos, unos 3 minutos. Mientras llenas, ves cómo te verá una empresa.</p>
 
                 <ol className="mt-6 grid grid-cols-4 gap-2">
                   {PASOS.map((t, i) => (
                     <li key={t}>
-                      <div className={`h-1.5 rounded-full ${i <= paso ? "bg-[#d4b5ff]" : "bg-white/15"}`} />
+                      <div className={`h-1.5 rounded-full ${i <= paso ? "bg-[#ffb72b]" : "bg-white/15"}`} />
                       <p className={`mt-1.5 text-[11px] font-bold ${i === paso ? "text-white" : "text-white/50"}`}>{t}</p>
                     </li>
                   ))}
@@ -123,7 +123,7 @@ function Unete() {
                     <>
                       <div className="grid gap-4 sm:grid-cols-2">
                         <label className="block"><span className={rotulo}>Provincia</span>
-                          <select className={`${campo} bg-[#24124a]`} value={f.provincia} onChange={(e) => set("provincia", e.target.value)}>
+                          <select className={`${campo} bg-[#141b5c]`} value={f.provincia} onChange={(e) => set("provincia", e.target.value)}>
                             <option value="">Elige</option>{provincias.slice(1).map((p) => <option key={p}>{p}</option>)}
                           </select>
                         </label>
@@ -136,7 +136,7 @@ function Unete() {
                       <p className="text-xs text-white/55">Poner un precio de referencia sube tu Índice de confianza: a las empresas les da tranquilidad saber el rango antes de escribirte.</p>
                       <div>
                         <span className={rotulo}>¿Cuándo respondes a una empresa?</span>
-                        <div className="mt-2 flex flex-wrap gap-2">{TIEMPOS.map((t) => <button key={t} type="button" onClick={() => set("tiempo_respuesta", t)} className={`rounded-full px-4 py-2 text-sm font-bold ${f.tiempo_respuesta === t ? "bg-[#d4b5ff] text-[#160a2e]" : "bg-white/10 hover:bg-white/15"}`}>{t}</button>)}</div>
+                        <div className="mt-2 flex flex-wrap gap-2">{TIEMPOS.map((t) => <button key={t} type="button" onClick={() => set("tiempo_respuesta", t)} className={`rounded-full px-4 py-2 text-sm font-bold ${f.tiempo_respuesta === t ? "bg-[#ffb72b] text-[#0a1045]" : "bg-white/10 hover:bg-white/15"}`}>{t}</button>)}</div>
                       </div>
                     </>
                   )}
@@ -152,9 +152,9 @@ function Unete() {
                         <span className="mt-1 inline-flex items-center gap-1 text-xs text-white/55"><Lock className="size-3" /> Nunca se publica. Solo lo usamos para darte el sello de Identidad verificada.</span>
                       </label>
                       <label className="block"><span className={rotulo}>¿Con qué empresas o sectores has trabajado? <span className="normal-case text-white/50">(opcional)</span></span><input className={campo} value={f.clientes} onChange={(e) => set("clientes", e.target.value)} placeholder="Ej.: dos call centers y una aseguradora" maxLength={300} /></label>
-                      <label className="flex items-start gap-3 rounded-2xl border border-[#ff7ae0]/30 bg-[#ff7ae0]/[0.06] p-4">
+                      <label className="flex items-start gap-3 rounded-2xl border border-[#ff3d7f]/30 bg-[#ff3d7f]/[0.06] p-4">
                         <input type="checkbox" className="mt-1" checked={f.inclusivo} onChange={(e) => set("inclusivo", e.target.checked)} />
-                        <span><span className="inline-flex items-center gap-1.5 font-bold"><HeartHandshake className="size-4 text-[#ff7ae0]" /> Mi emprendimiento es de una persona con discapacidad o neurodivergente</span><span className="mt-0.5 block text-sm text-white/65">Opcional. Lleva el sello «Compra con impacto» y las empresas que buscan comprar con propósito te encuentran primero. Solo lo marcas si quieres.</span></span>
+                        <span><span className="inline-flex items-center gap-1.5 font-bold"><HeartHandshake className="size-4 text-[#ff3d7f]" /> Mi emprendimiento es de una persona con discapacidad o neurodivergente</span><span className="mt-0.5 block text-sm text-white/65">Opcional. Lleva el sello «Compra con impacto» y las empresas que buscan comprar con propósito te encuentran primero. Solo lo marcas si quieres.</span></span>
                       </label>
                     </>
                   )}
@@ -177,14 +177,14 @@ function Unete() {
                   <div className="flex items-center justify-between gap-3 pt-2">
                     {paso > 0 ? <button type="button" onClick={() => setPaso(paso - 1)} className="inline-flex h-11 items-center gap-1 rounded-xl px-4 font-bold text-white/80 hover:bg-white/10"><ArrowLeft className="size-4" /> Atrás</button> : <span />}
                     {paso < PASOS.length - 1
-                      ? <button type="button" disabled={faltan} onClick={() => setPaso(paso + 1)} className="fx-btn inline-flex h-11 items-center gap-1 rounded-xl bg-[#d4b5ff] px-5 font-extrabold text-[#160a2e] disabled:opacity-40">Siguiente <ArrowRight className="size-4" /></button>
-                      : <button type="button" disabled={faltan || enviando} onClick={() => void enviar()} className="fx-btn inline-flex h-11 items-center gap-2 rounded-xl bg-[#ffd84d] px-5 font-extrabold text-[#160a2e] disabled:opacity-40">{enviando ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} Crear mi vitrina</button>}
+                      ? <button type="button" disabled={faltan} onClick={() => setPaso(paso + 1)} className="fx-btn pb-btn inline-flex h-11 items-center gap-1 rounded-xl bg-[#ffb72b] px-5 font-extrabold text-[#0a1045] disabled:opacity-40">Siguiente <ArrowRight className="size-4" /></button>
+                      : <button type="button" disabled={faltan || enviando} onClick={() => void enviar()} className="fx-btn inline-flex h-11 items-center gap-2 rounded-xl bg-[#ff3d7f] px-5 font-extrabold text-[#0a1045] disabled:opacity-40">{enviando ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} Crear mi perfil</button>}
                   </div>
                 </div>
               </div>
 
               <aside className="lg:sticky lg:top-24 lg:self-start">
-                <p className="text-sm font-extrabold uppercase tracking-wider text-[#d4b5ff]">Así te verá una empresa</p>
+                <p className="text-sm font-extrabold uppercase tracking-wider text-[#ffb72b]">Así te verá una empresa</p>
                 <div className="mt-3"><TarjetaProveedor p={vistaPrevia} demo /></div>
                 <div className="mt-5 rounded-[1.5rem] border border-white/12 bg-white/[0.04] p-5">
                   <div className="flex items-center gap-4">

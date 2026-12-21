@@ -1653,7 +1653,12 @@ details[open] > .menu-mas { animation: menu-mas-entra .18s ease-out; }
 .sa-halo { animation: sa-halo 8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .sa-luz, .sa-halo { animation: none !important; stroke-dashoffset: 0; } }
 
-/* ---------- Enlace Vitrina (21 dic 2026) ---------- */
+/* ---------- Enlace Emprende (21 dic 2026, línea de PeopleBox) ---------- */
+.pb-btn { box-shadow: 0 5px 0 #c98400; border-radius: 20px; }
+.pb-btn:not(:disabled):active { transform: translateY(3px); box-shadow: 0 2px 0 #c98400; }
+@keyframes pb-confeti { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-14px) rotate(90deg); } }
+.pb-confeti { animation: pb-confeti 7s ease-in-out infinite; opacity: .85; }
+@media (prefers-reduced-motion: reduce) { .pb-confeti { animation: none; } }
 @keyframes vt-rota { from { opacity: 0; transform: translateY(.45em); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 .vt-rota { animation: vt-rota .6s cubic-bezier(.2,.7,.2,1) both; min-height: 1.1em; }
 .vt-pila { display: grid; }

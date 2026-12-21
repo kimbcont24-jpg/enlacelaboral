@@ -7,7 +7,7 @@ import { Header } from "@/components/site/Header";
 import { AnilloIndice, ChipSello, Contactos, FilaConfianza, Inicial, MuyProntoVitrina } from "@/components/vitrina/Comunes";
 import { NOMBRE_VITRINA, VITRINA_ACTIVA, categoria, contar, indiceDe, proveedoresPublicos, rd, type Proveedor } from "@/lib/vitrina";
 
-export const Route = createFileRoute("/vitrina/$slug")({
+export const Route = createFileRoute("/emprende/$slug")({
   validateSearch: (s: Record<string, unknown>): { vista?: string } => ({ vista: s["vista"] != null ? String(s["vista"]) : undefined }),
   head: () => ({ meta: [{ title: `${NOMBRE_VITRINA} | Enlace Laboral` }, ...(VITRINA_ACTIVA ? [] : [{ name: "robots", content: "noindex, nofollow" }])] }),
   component: Ficha,
@@ -29,18 +29,18 @@ function Ficha() {
   }, [slug, visible]);
 
   if (!visible) return <MuyProntoVitrina />;
-  const volver = <Link to="/vitrina" search={vista === "1" ? { vista } : {}} className="inline-flex items-center gap-1 text-sm font-bold text-white/70 hover:text-white"><ArrowLeft className="size-4" /> Volver a la vitrina</Link>;
+  const volver = <Link to="/emprende" search={vista === "1" ? { vista } : {}} className="inline-flex items-center gap-1 text-sm font-bold text-white/70 hover:text-white"><ArrowLeft className="size-4" /> Volver a Enlace Emprende</Link>;
   return (
-    <div className="min-h-screen bg-[#160a2e] text-white">
+    <div className="min-h-screen bg-[#0a1045] text-white">
       <Header />
       <main className="relative overflow-hidden px-4 pb-20 pt-10 sm:px-6">
-        <span aria-hidden className="pointer-events-none absolute -left-32 top-0 size-[420px] rounded-full bg-[#7c3aed]/40 blur-[120px]" />
+        <span aria-hidden className="pointer-events-none absolute -left-32 top-0 size-[420px] rounded-full bg-[#3d4fd6]/40 blur-[120px]" />
         <div className="relative mx-auto max-w-4xl">
           {volver}
           {p === undefined && <div className="grid place-items-center py-24"><Loader2 className="size-6 animate-spin text-white/60" /></div>}
           {p === null && (
             <div className="py-20 text-center">
-              <p className="font-display text-2xl font-extrabold">Este proveedor no está en la vitrina</p>
+              <p className="font-display text-2xl font-extrabold">Este emprendedor no está publicado</p>
               <p className="mt-2 text-white/70">Puede que todavía no lo hayamos verificado.</p>
             </div>
           )}
@@ -76,7 +76,7 @@ function Detalle({ p }: { p: Proveedor }) {
           <Dato titulo="Responde" valor={p.tiempo_respuesta ?? "—"} I={Clock3} />
           <Dato titulo="Factura" valor={p.sellos.includes("factura") ? "Con comprobante" : p.emite_factura ? "Dice que sí" : "No indica"} I={Receipt} />
         </div>
-        {p.clientes && <p className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-white/[0.06] px-4 py-2.5 text-sm"><Briefcase className="size-4 text-[#d4b5ff]" /> Ha trabajado con: {p.clientes}</p>}
+        {p.clientes && <p className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-white/[0.06] px-4 py-2.5 text-sm"><Briefcase className="size-4 text-[#ffb72b]" /> Ha trabajado con: {p.clientes}</p>}
         <div className="mt-6"><Contactos p={p} /></div>
       </section>
 
@@ -87,7 +87,7 @@ function Detalle({ p }: { p: Proveedor }) {
           {ind.partes.map((x) => (
             <li key={x.t}>
               <div className="flex justify-between text-sm"><span className="text-white/80">{x.t}</span><span className="font-bold">{x.v}/{x.max}</span></div>
-              <div className="mt-1 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-[#d4b5ff] to-[#ff7ae0]" style={{ width: `${(x.v / x.max) * 100}%` }} /></div>
+              <div className="mt-1 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-[#ffb72b] to-[#ff3d7f]" style={{ width: `${(x.v / x.max) * 100}%` }} /></div>
             </li>
           ))}
         </ul>
@@ -107,7 +107,7 @@ function Dato({ titulo, valor, nota, I }: { titulo: string; valor: string; nota?
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
       <p className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-white/55">{I && <I className="size-3.5" />} {titulo}</p>
-      <p className="mt-1 font-display text-xl font-extrabold text-[#d4b5ff]">{valor}</p>
+      <p className="mt-1 font-display text-xl font-extrabold text-[#ffb72b]">{valor}</p>
       {nota && <p className="text-xs text-white/55">{nota}</p>}
     </div>
   );

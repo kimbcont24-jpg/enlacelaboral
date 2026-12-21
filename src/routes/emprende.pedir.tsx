@@ -9,19 +9,19 @@ import { EtiquetaVitrina, MuyProntoVitrina } from "@/components/vitrina/Comunes"
 import { provincias } from "@/lib/data";
 import { CATEGORIAS, CONSENTIMIENTO_PEDIDO, NOMBRE_VITRINA, VITRINA_ACTIVA, categoria, pedidoVacio, pedir, proximosMomentos, type Pedido } from "@/lib/vitrina";
 
-export const Route = createFileRoute("/vitrina/pedir")({
+export const Route = createFileRoute("/emprende/pedir")({
   validateSearch: (s: Record<string, unknown>): { vista?: string; c?: string; o?: string } => ({
     vista: s["vista"] != null ? String(s["vista"]) : undefined,
     c: typeof s["c"] === "string" ? (s["c"] as string).slice(0, 30) : undefined,
     o: typeof s["o"] === "string" ? (s["o"] as string).slice(0, 60) : undefined,
   }),
   head: () => (VITRINA_ACTIVA
-    ? { meta: [{ title: `Pide cotización a proveedores verificados | ${NOMBRE_VITRINA}` }, { name: "description", content: "Dinos qué necesita tu empresa, cuánto y para cuándo. Te conectamos con hasta 3 proveedores verificados de República Dominicana. Gratis." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/vitrina/pedir" }] }
+    ? { meta: [{ title: `Pide cotización a proveedores verificados | ${NOMBRE_VITRINA}` }, { name: "description", content: "Dinos qué necesita tu empresa, cuánto y para cuándo. Te conectamos con hasta 3 proveedores verificados de República Dominicana. Gratis." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/emprende/pedir" }] }
     : { meta: [{ title: "Muy pronto | Enlace Laboral" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: Pedir,
 });
 
-const campo = "mt-1 w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/40 focus:border-[#d4b5ff]";
+const campo = "mt-1 w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/40 focus:border-[#ffb72b]";
 const rotulo = "text-xs font-bold uppercase tracking-wide text-white/65";
 
 function Pedir() {
@@ -46,20 +46,20 @@ function Pedir() {
   if (!visible) return <MuyProntoVitrina />;
   const k = f.categoria ? categoria(f.categoria) : null;
   return (
-    <div className="min-h-screen bg-[#160a2e] text-white">
+    <div className="min-h-screen bg-[#0a1045] text-white">
       <Header />
-      {!VITRINA_ACTIVA && <p className="bg-[#ffd84d] px-4 py-2 text-center text-xs font-extrabold text-[#160a2e]">Vista previa privada · los pedidos sí se guardan en la base</p>}
+      {!VITRINA_ACTIVA && <p className="bg-[#ff3d7f] px-4 py-2 text-center text-xs font-extrabold text-[#0a1045]">Vista previa privada · los pedidos sí se guardan en la base</p>}
       <main className="relative overflow-hidden px-4 pb-20 pt-10 sm:px-6">
-        <span aria-hidden className="pointer-events-none absolute -right-32 top-0 size-[420px] rounded-full bg-[#ff7ae0]/25 blur-[120px]" />
+        <span aria-hidden className="pointer-events-none absolute -right-32 top-0 size-[420px] rounded-full bg-[#ff3d7f]/25 blur-[120px]" />
         <div className="relative mx-auto max-w-5xl">
-          <Link to="/vitrina" search={vista === "1" ? { vista } : {}} className="inline-flex items-center gap-1 text-sm font-bold text-white/70 hover:text-white"><ArrowLeft className="size-4" /> Volver a la vitrina</Link>
+          <Link to="/emprende" search={vista === "1" ? { vista } : {}} className="inline-flex items-center gap-1 text-sm font-bold text-white/70 hover:text-white"><ArrowLeft className="size-4" /> Volver a Enlace Emprende</Link>
           {listo ? (
             <div className="mx-auto mt-12 max-w-xl text-center">
-              <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-[#7ee2a8] text-[#160a2e]"><Check className="size-8" /></span>
+              <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-[#7ee2a8] text-[#0a1045]"><Check className="size-8" /></span>
               <h1 className="mt-5 font-display text-3xl font-extrabold md:text-4xl">Recibimos tu pedido</h1>
-              <p className="mt-3 text-white/80">En menos de 48 horas te conectamos con hasta 3 proveedores de {k?.nombre.toLowerCase() ?? "la vitrina"} que encajan con lo que pediste. Te escribimos por WhatsApp o correo.</p>
+              <p className="mt-3 text-white/80">En menos de 48 horas te conectamos con hasta 3 proveedores de {k?.nombre.toLowerCase() ?? "Enlace Emprende"} que encajan con lo que pediste. Te escribimos por WhatsApp o correo.</p>
               <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <Link to="/vitrina" search={vista === "1" ? { vista } : {}} className="inline-flex h-12 items-center rounded-2xl bg-[#d4b5ff] px-6 font-extrabold text-[#160a2e]">Ver la vitrina</Link>
+                <Link to="/emprende" search={vista === "1" ? { vista } : {}} className="inline-flex h-12 items-center rounded-2xl bg-[#ffb72b] px-6 font-extrabold text-[#0a1045]">Ver Enlace Emprende</Link>
                 <Link to="/empresas" className="inline-flex h-12 items-center rounded-2xl border border-white/25 px-5 font-bold hover:bg-white/10">Publicar una vacante</Link>
               </div>
             </div>
@@ -77,7 +77,7 @@ function Pedir() {
                       {CATEGORIAS.map((x) => (
                         <button key={x.id} type="button" onClick={() => set("categoria", x.id)} aria-pressed={f.categoria === x.id}
                           className="rounded-full border px-3 py-1.5 text-sm font-bold transition"
-                          style={f.categoria === x.id ? { background: x.color, color: "#160a2e", borderColor: x.color } : { borderColor: `${x.color}55`, color: x.color }}>{x.corto}</button>
+                          style={f.categoria === x.id ? { background: x.color, color: "#0a1045", borderColor: x.color } : { borderColor: `${x.color}55`, color: x.color }}>{x.corto}</button>
                       ))}
                     </div>
                   </div>
@@ -89,7 +89,7 @@ function Pedir() {
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <label className="block"><span className={rotulo}>Provincia</span>
-                      <select className={`${campo} bg-[#24124a]`} value={f.provincia} onChange={(e) => set("provincia", e.target.value)}>
+                      <select className={`${campo} bg-[#141b5c]`} value={f.provincia} onChange={(e) => set("provincia", e.target.value)}>
                         <option value="">Elige</option>{provincias.slice(1).map((p) => <option key={p}>{p}</option>)}
                       </select>
                     </label>
@@ -104,7 +104,7 @@ function Pedir() {
                     <label className="block"><span className={rotulo}>Correo</span><input className={campo} type="email" value={f.correo} onChange={(e) => set("correo", e.target.value)} placeholder="tu@empresa.com" maxLength={120} /></label>
                   </div>
                   <label className="flex items-start gap-3 text-sm text-white/80"><input type="checkbox" className="mt-1" checked={f.acepta_terminos} onChange={(e) => set("acepta_terminos", e.target.checked)} /><span>{CONSENTIMIENTO_PEDIDO} Acepto los <Link to="/terminos" className="font-bold underline">términos</Link> y la <Link to="/privacidad" className="font-bold underline">política de privacidad</Link>.</span></label>
-                  <button type="button" disabled={!ok || enviando} onClick={() => void enviar()} className="fx-btn inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#d4b5ff] font-extrabold text-[#160a2e] disabled:opacity-40 sm:w-auto sm:px-7">
+                  <button type="button" disabled={!ok || enviando} onClick={() => void enviar()} className="fx-btn pb-btn inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#ffb72b] font-extrabold text-[#0a1045] disabled:opacity-40 sm:w-auto sm:px-7">
                     {enviando ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Enviar pedido
                   </button>
                 </div>
@@ -114,13 +114,13 @@ function Pedir() {
                 <div className="rounded-[1.5rem] border border-white/12 bg-white/[0.05] p-5">
                   <p className="font-display text-lg font-extrabold">Qué pasa después</p>
                   <ol className="mt-3 space-y-3 text-sm text-white/80">
-                    <li className="flex gap-2"><Users className="mt-0.5 size-4 shrink-0 text-[#d4b5ff]" /> Escogemos hasta 3 proveedores de tu categoría y zona, empezando por los de mayor Índice de confianza.</li>
-                    <li className="flex gap-2"><MessageCircle className="mt-0.5 size-4 shrink-0 text-[#d4b5ff]" /> Te los enviamos con su ficha en menos de 48 horas.</li>
-                    <li className="flex gap-2"><CalendarDays className="mt-0.5 size-4 shrink-0 text-[#d4b5ff]" /> Tú decides con quién trabajar. Sin compromiso y gratis.</li>
+                    <li className="flex gap-2"><Users className="mt-0.5 size-4 shrink-0 text-[#ffb72b]" /> Escogemos hasta 3 proveedores de tu categoría y zona, empezando por los de mayor Índice de confianza.</li>
+                    <li className="flex gap-2"><MessageCircle className="mt-0.5 size-4 shrink-0 text-[#ffb72b]" /> Te los enviamos con su ficha en menos de 48 horas.</li>
+                    <li className="flex gap-2"><CalendarDays className="mt-0.5 size-4 shrink-0 text-[#ffb72b]" /> Tú decides con quién trabajar. Sin compromiso y gratis.</li>
                   </ol>
                 </div>
-                <div className="rounded-[1.5rem] border border-[#ffd84d]/40 bg-[#ffd84d]/[0.07] p-5">
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-[#ffd84d]">Lo que viene</p>
+                <div className="rounded-[1.5rem] border border-[#ff3d7f]/40 bg-[#ff3d7f]/[0.07] p-5">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-[#ff3d7f]">Lo que viene</p>
                   <ul className="mt-2 space-y-1.5 text-sm text-white/85">{proximosMomentos().map((m) => <li key={m.momento}>• {m.momento}</li>)}</ul>
                   <p className="mt-2 text-xs text-white/60">Pide con tiempo: en temporada los buenos proveedores se llenan.</p>
                 </div>

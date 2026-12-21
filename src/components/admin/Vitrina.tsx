@@ -30,7 +30,7 @@ export function Vitrina() {
       supabase.from("vitrina_proveedores" as never).select("*").order("created_at", { ascending: false }).limit(2000),
       supabase.from("vitrina_pedidos" as never).select("*").order("created_at", { ascending: false }).limit(500),
     ]);
-    if (a.error) toast.error("No se pudo leer la vitrina");
+    if (a.error) toast.error("No se pudo leer Enlace Emprende");
     setFilas((a.data ?? []) as unknown as Fila[]);
     setPedidos((b.data ?? []) as unknown as PedidoFila[]);
   }, []);
@@ -50,26 +50,26 @@ export function Vitrina() {
   if (!filas) return <div className="grid place-items-center py-20"><Loader2 className="size-6 animate-spin text-muted-foreground" /></div>;
   const n = (e: Fila["estado"]) => filas.filter((f) => f.estado === e).length;
   const lista = ver === "pedidos" ? [] : filas.filter((f) => f.estado === ver);
-  const preview = `${typeof window !== "undefined" ? window.location.origin : ""}/vitrina?vista=1`;
+  const preview = `${typeof window !== "undefined" ? window.location.origin : ""}/emprende?vista=1`;
 
   return (
     <div className="space-y-5">
-      <Tarjeta titulo="Enlace Vitrina" ayuda={VITRINA_ACTIVA ? "Pública." : "OCULTA al público. Las inscripciones y pedidos que lleguen por la vista previa sí se guardan. Para lanzarla: VITRINA_ACTIVA = true en src/lib/vitrina.ts."}>
+      <Tarjeta titulo="Enlace Emprende" ayuda={VITRINA_ACTIVA ? "Pública." : "OCULTA al público. Las inscripciones y pedidos que lleguen por la vista previa sí se guardan. Para lanzarla: VITRINA_ACTIVA = true en src/lib/vitrina.ts."}>
         <div className="grid gap-3 sm:grid-cols-4">
           <Kpi titulo="Por aprobar" valor={n("pendiente")} />
-          <Kpi titulo="En la vitrina" valor={n("aprobado")} />
+          <Kpi titulo="Publicados" valor={n("aprobado")} />
           <Kpi titulo="Fundadores" valor={filas.filter((f) => f.fundador).length} />
           <Kpi titulo="Pedidos nuevos" valor={pedidos.filter((p) => p.estado === "nuevo").length} />
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           <a href={preview} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border px-3 text-sm font-semibold hover:border-primary"><ExternalLink className="size-4" /> Ver vista previa</a>
-          <button type="button" onClick={() => { void navigator.clipboard.writeText(`${preview.replace("/vitrina?", "/vitrina/unete?")}`); toast.success("Enlace de inscripción copiado (vista previa)"); }} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border px-3 text-sm font-semibold hover:border-primary"><Copy className="size-4" /> Copiar enlace para inscribir proveedores</button>
+          <button type="button" onClick={() => { void navigator.clipboard.writeText(`${preview.replace("/emprende?", "/emprende/unete?")}`); toast.success("Enlace de inscripción copiado (vista previa)"); }} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border px-3 text-sm font-semibold hover:border-primary"><Copy className="size-4" /> Copiar enlace para inscribir proveedores</button>
           <button type="button" onClick={() => void cargar()} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border px-3 text-sm font-semibold hover:border-primary"><RefreshCw className="size-4" /> Actualizar</button>
         </div>
       </Tarjeta>
 
       <div className="flex flex-wrap gap-2">
-        {([["pendiente", `Por aprobar (${n("pendiente")})`], ["aprobado", `En la vitrina (${n("aprobado")})`], ["oculto", `Ocultos (${n("oculto")})`], ["pedidos", `Pedidos de empresas (${pedidos.length})`]] as const).map(([id, t]) => (
+        {([["pendiente", `Por aprobar (${n("pendiente")})`], ["aprobado", `Publicados (${n("aprobado")})`], ["oculto", `Ocultos (${n("oculto")})`], ["pedidos", `Pedidos de empresas (${pedidos.length})`]] as const).map(([id, t]) => (
           <button key={id} type="button" onClick={() => setVer(id)} className={`rounded-full px-4 py-2 text-sm font-bold ${ver === id ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-muted/70"}`}>{t}</button>
         ))}
       </div>
@@ -88,7 +88,7 @@ export function Vitrina() {
               <div className="flex flex-wrap gap-2">
                 {f.estado !== "aprobado" && <button type="button" onClick={() => void cambiar(f, { estado: "aprobado" })} className="inline-flex h-9 items-center gap-1 rounded-xl bg-emerald-600 px-3 text-sm font-bold text-white"><Eye className="size-4" /> Aprobar</button>}
                 {f.estado !== "oculto" && <button type="button" onClick={() => void cambiar(f, { estado: "oculto" })} className="inline-flex h-9 items-center gap-1 rounded-xl border border-border px-3 text-sm font-bold"><EyeOff className="size-4" /> Ocultar</button>}
-                <a href={wa(f.whatsapp, `Hola, ${f.responsable.split(" ")[0]}. Te escribimos de Enlace Laboral por tu vitrina «${f.nombre_comercial}». Para darte el sello de Identidad verificada, ¿nos confirmas unos datos?`)} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1 rounded-xl border border-border px-3 text-sm font-bold"><MessageCircle className="size-4" /> WhatsApp</a>
+                <a href={wa(f.whatsapp, `Hola, ${f.responsable.split(" ")[0]}. Te escribimos de Enlace Laboral por tu perfil «${f.nombre_comercial}». Para darte el sello de Identidad verificada, ¿nos confirmas unos datos?`)} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1 rounded-xl border border-border px-3 text-sm font-bold"><MessageCircle className="size-4" /> WhatsApp</a>
               </div>
             </div>
             <p className="mt-3 text-sm">{f.servicios}</p>
@@ -105,7 +105,7 @@ export function Vitrina() {
                     className={`rounded-full border px-2.5 py-1 text-xs font-bold ${on ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}>{on ? "✓ " : ""}{s.nombre}</button>
                 );
               })}
-              <button type="button" onClick={() => void cambiar(f, { plan: f.plan === "pro" ? "gratis" : "pro" })} className={`rounded-full border px-2.5 py-1 text-xs font-bold ${f.plan === "pro" ? "border-amber-500 bg-amber-100 text-amber-800" : "border-border text-muted-foreground"}`}>{f.plan === "pro" ? "✓ Vitrina Pro" : "Vitrina Pro"}</button>
+              <button type="button" onClick={() => void cambiar(f, { plan: f.plan === "pro" ? "gratis" : "pro" })} className={`rounded-full border px-2.5 py-1 text-xs font-bold ${f.plan === "pro" ? "border-amber-500 bg-amber-100 text-amber-800" : "border-border text-muted-foreground"}`}>{f.plan === "pro" ? "✓ Emprende Pro" : "Emprende Pro"}</button>
             </div>
           </Tarjeta>
         );
@@ -115,8 +115,8 @@ export function Vitrina() {
         const cat = categoria(p.categoria);
         const candidatos = filas.filter((f) => f.estado === "aprobado" && f.categoria === p.categoria && (f.provincia === p.provincia || f.cubre_todo_pais))
           .sort((a, b) => indiceDe(b).total - indiceDe(a).total).slice(0, 3);
-        const fichas = candidatos.map((f) => `• ${f.nombre_comercial}: ${window.location.origin}/vitrina/${f.slug}`).join("\n");
-        const msg = `Hola, ${p.contacto.split(" ")[0]}. Te escribimos de Enlace Vitrina por tu pedido: «${p.necesita.slice(0, 120)}». ${candidatos.length ? `Estos proveedores encajan:\n${fichas}` : "Estamos buscando el proveedor indicado y te escribimos pronto."}`;
+        const fichas = candidatos.map((f) => `• ${f.nombre_comercial}: ${window.location.origin}/emprende/${f.slug}`).join("\n");
+        const msg = `Hola, ${p.contacto.split(" ")[0]}. Te escribimos de Enlace Emprende por tu pedido: «${p.necesita.slice(0, 120)}». ${candidatos.length ? `Estos proveedores encajan:\n${fichas}` : "Estamos buscando el proveedor indicado y te escribimos pronto."}`;
         return (
           <Tarjeta key={p.id}>
             <div className="flex flex-wrap items-start justify-between gap-3">

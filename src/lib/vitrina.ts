@@ -1,16 +1,16 @@
 import { supabase } from "@/integrations/supabase/client";
 
 /**
- * Enlace Vitrina (21 dic 2026) · idea de Kim: que Enlace conecte TODO, también a los independientes y
+ * Enlace Emprende (21 dic 2026) · idea de Kim: que Enlace conecte TODO, también a los independientes y
  * microempresarios que no contratan a nadie pero le venden a empresas (catering, uniformes, foto, talleres…).
  * No es un directorio de oficios para el barrio: es la vitrina donde las EMPRESAS encuentran proveedores confiables.
  *
  * Interruptor de lanzamiento: en false todas las páginas muestran «Muy pronto» (noindex) y no hay enlaces públicos.
- * Vista previa completa con ?vista=1 en cualquier página de /vitrina. Para lanzarla: cambiar a true.
+ * Vista previa completa con ?vista=1 en cualquier página de /emprende. Para lanzarla: cambiar a true.
  */
 export const VITRINA_ACTIVA = false;
 
-export const NOMBRE_VITRINA = "Enlace Vitrina";
+export const NOMBRE_VITRINA = "Enlace Emprende";
 
 /** Mantiene ?vista=1 al moverse entre páginas mientras la sección está oculta. */
 export const conVista = (ruta: string, vista?: string) => (VITRINA_ACTIVA || vista !== "1" ? ruta : `${ruta}${ruta.includes("?") ? "&" : "?"}vista=1`);
@@ -24,7 +24,7 @@ export const CATEGORIAS: Categoria[] = [
   { id: "uniformes", nombre: "Uniformes, bordado e impresión", corto: "Uniformes", ejemplos: "Polos, bordados, carnets, rótulos, promocionales", color: "#a78bfa" },
   { id: "foto", nombre: "Foto, video y contenido", corto: "Foto y video", ejemplos: "Eventos, fotos del equipo, videos de marca empleadora", color: "#5aa2ff" },
   { id: "talleres", nombre: "Talleres, capacitación y bienestar", corto: "Talleres", ejemplos: "Facilitadores, coaches, psicología, pausas activas", color: "#2ee6c1" },
-  { id: "digital", nombre: "Diseño, redes y páginas web", corto: "Digital", ejemplos: "Logos, artes, manejo de redes, páginas web", color: "#ff7ae0" },
+  { id: "digital", nombre: "Diseño, redes y páginas web", corto: "Digital", ejemplos: "Logos, artes, manejo de redes, páginas web", color: "#ff3d7f" },
   { id: "eventos", nombre: "Eventos, sonido y montaje", corto: "Eventos", ejemplos: "Sonido, animación, montaje, team building", color: "#ffd84d" },
   { id: "local", nombre: "Limpieza, mantenimiento y fumigación", corto: "Mantenimiento", ejemplos: "Limpieza profunda, aires, plomería, fumigación", color: "#7ee2a8" },
   { id: "oficina", nombre: "Contabilidad, trámites y legal", corto: "Trámites", ejemplos: "Contabilidad, nómina, trámites DGII y TSS, notaría", color: "#9fb4ff" },
@@ -42,9 +42,9 @@ export const SELLOS: { id: SelloId; nombre: string; que: string; color: string }
   { id: "factura", nombre: "Factura con comprobante", que: "Puede emitir comprobante fiscal: Compras sí le puede pagar.", color: "#5aa2ff" },
   { id: "responde", nombre: "Responde rápido", que: "Contesta a las empresas el mismo día.", color: "#ffd84d" },
   { id: "recomendado", nombre: "Recomendado por empresas", que: "Empresas que lo contrataron lo recomiendan.", color: "#ff8a3d" },
-  { id: "inclusivo", nombre: "Compra con impacto", que: "Emprendimiento de una persona con discapacidad o neurodivergente.", color: "#ff7ae0" },
-  { id: "fundador", nombre: "Proveedor fundador", que: "De los primeros 100 en creer en la vitrina.", color: "#d4b5ff" },
-  { id: "pro", nombre: "Vitrina Pro", que: "Aparece primero en su categoría.", color: "#ffffff" },
+  { id: "inclusivo", nombre: "Compra con impacto", que: "Emprendimiento de una persona con discapacidad o neurodivergente.", color: "#ff3d7f" },
+  { id: "fundador", nombre: "Proveedor fundador", que: "De los primeros 100 en creer en Enlace Emprende.", color: "#ffb72b" },
+  { id: "pro", nombre: "Emprende Pro", que: "Aparece primero en su categoría.", color: "#ffffff" },
 ];
 export const sello = (id: string) => SELLOS.find((s) => s.id === id);
 
@@ -177,7 +177,7 @@ export function enlaceWhatsApp(p: Pick<Proveedor, "whatsapp" | "nombre_comercial
 }
 
 export const CONSENTIMIENTO_PROVEEDOR =
-  "Autorizo a Enlace Laboral a publicar mi ficha en Enlace Vitrina (nombre comercial, servicios, provincia, precios de referencia, redes y WhatsApp) para que empresas me contacten. Mi cédula o RNC es privado: solo se usa para verificarme y nunca se publica. Puedo pedir que oculten o borren mi ficha cuando quiera.";
+  "Autorizo a Enlace Laboral a publicar mi ficha en Enlace Emprende (nombre comercial, servicios, provincia, precios de referencia, redes y WhatsApp) para que empresas me contacten. Mi cédula o RNC es privado: solo se usa para verificarme y nunca se publica. Puedo pedir que oculten o borren mi ficha cuando quiera.";
 
 export const CONSENTIMIENTO_PEDIDO =
-  "Autorizo a Enlace Laboral a compartir mi pedido y mi contacto con hasta 3 proveedores de la vitrina que encajen, solo para cotizar lo que pedí.";
+  "Autorizo a Enlace Laboral a compartir mi pedido y mi contacto con hasta 3 proveedores de Enlace Emprende que encajen, solo para cotizar lo que pedí.";
