@@ -1,0 +1,32 @@
+[
+ {
+  "titulo": "Chofer (motor propio)",
+  "empresa": "Alterra Grupo",
+  "provincia": "Santo Domingo",
+  "area": "Logística",
+  "modalidad": "Campo",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Alterra Grupo busca Chofer en Santo Domingo Oeste. Ofrece salario base, combustible y depreciación de motor.",
+  "requisitos": "Licencia de conducir categoría 1 y 2 | Motor propio | Experiencia conduciendo vehículos mecánicos | Responsabilidad y disponibilidad",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "gestionhumana2@grupoalterra.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/alterra-chofer-motor-propio.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Analista de Gestión Humana",
+  "empresa": "Albagas",
+  "provincia": "Santo Domingo",
+  "area": "Recursos Humanos",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "1-3 años",
+  "descripcion": "Albagas busca Analista de Gestión Humana con disponibilidad inmediata. Ubicación por confirmar; se pide residir en Santo Domingo Norte, Santo Domingo Oeste, Distrito Nacional o zonas aledañas.",
+  "requisitos": "Estudiante de término de Psicología, Administración de Empresas o afines | Microsoft Office (Excel, Word, Outlook) | Mínimo 1 año en reclutamiento y selección de personal | Conocimientos básicos de los subsistemas de RR. HH. | Manejo de TSS, Sirla (DGT3-DGT4), IDOPPRIL y SISALRIL | Disponibilidad inmediata",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamiento@albagas.com.do (indica la posición a la que aplicas)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/albagas-analista-gestion-humana.jpg",
+  "redes": "si"
+ }
+]
