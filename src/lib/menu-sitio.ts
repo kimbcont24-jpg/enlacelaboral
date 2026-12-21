@@ -1,8 +1,9 @@
 import type { ComponentType, CSSProperties } from "react";
 import type { LinkProps } from "@tanstack/react-router";
+import { VITRINA_ACTIVA } from "@/lib/vitrina-flag";
 import { Code2, House, Languages,
   Accessibility, Activity, Award, BadgeCheck, Calculator, ChartColumn, Compass, Crown, Factory,
-  GraduationCap, Layers, Lightbulb, Map, MessagesSquare, Newspaper, Palmtree, Sparkles, Stethoscope, Users, Wallet, Handshake } from "lucide-react";
+  GraduationCap, Layers, Lightbulb, Map, MessagesSquare, Newspaper, Palmtree, Sparkles, Stethoscope, Users, Wallet, Handshake, Store } from "lucide-react";
 
 /**
  * Menú «Más» del sitio: una sola lista para computadora (Header) y celular (MenuMovil),
@@ -28,6 +29,7 @@ export const SECCIONES_ENLACE: GrupoMenu = {
     { to: "/tech", label: "Enlace Tech", corto: "Tech", linea: "Desarrollo, datos y soporte TI", icono: Code2, color: "#16a34a", fondo: "rgb(22 163 74 / .12)", nuevo: true },
     { to: "/remoto", label: "Enlace Remoto", corto: "Remoto", linea: "Trabajo desde casa, sin estafas", icono: House, color: "#d9480f", fondo: "rgb(217 72 15 / .1)", nuevo: true },
     { to: "/directo", label: "Enlace Directo", corto: "Directo", linea: "Familias y particulares, trato directo", icono: Handshake, color: "#b45309", fondo: "rgb(255 216 77 / .3)", nuevo: true },
+    ...(VITRINA_ACTIVA ? [{ to: "/emprende" as const, label: "Enlace Emprende", corto: "Emprende", linea: "Proveedores para empresas", icono: Store, color: "#0a1045", fondo: "rgb(255 183 43 / .25)", nuevo: true }] : []),
     { to: "/primer-empleo", label: "Enlace Primer Empleo", corto: "Primer Empleo", linea: "Sin experiencia y pasantías", icono: GraduationCap, color: "#15803d", fondo: "rgb(21 128 61 / .12)" },
     { to: "/mandos-medios", label: "Enlace Mandos Medios", corto: "Mandos Medios", linea: "Gerentes y supervisores", icono: Users, color: "#7c3aed", fondo: "rgb(124 58 237 / .11)" },
     { to: "/directivos", label: "Enlace Directivos", corto: "Directivos", linea: "Alta dirección", icono: Crown, color: "#a77800", fondo: "rgb(201 150 20 / .16)" },

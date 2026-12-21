@@ -43,7 +43,7 @@ function Unete() {
   const [f, setF] = useState<Inscripcion>(inscripcionVacia);
   const [paso, setPaso] = useState(0);
   const [enviando, setEnviando] = useState(false);
-  const [listo, setListo] = useState<{ slug: string; fundador: boolean } | null>(null);
+  const [listo, setListo] = useState<{ slug: string; fundador: boolean; publicada: boolean } | null>(null);
   const set = <K extends keyof Inscripcion>(k: K, v: Inscripcion[K]) => setF((x) => ({ ...x, [k]: v }));
 
   // Cómo la verá una empresa, mientras la llena.
@@ -63,7 +63,7 @@ function Unete() {
   const faltan = [
     paso === 0 && (!f.nombre_comercial.trim() || !f.responsable.trim() || !f.categoria || f.servicios.trim().length < 3),
     paso === 1 && !f.provincia,
-    paso === 3 && (f.whatsapp.replace(/\D/g, "").length < 10 || !f.acepta_terminos),
+    paso === 3 && (f.whatsapp.replace(/\D/g, "").length < 10 || !/^\S+@\S+\.\S+$/.test(f.correo.trim()) || !f.acepta_terminos),
   ].some(Boolean);
 
   async function enviar() {
@@ -71,7 +71,7 @@ function Unete() {
     const r = await inscribir(f);
     setEnviando(false);
     if (!r.ok) { toast.error(r.error); return; }
-    setListo({ slug: r.slug, fundador: r.fundador });
+    setListo({ slug: r.slug, fundador: r.fundador, publicada: r.publicada });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -87,9 +87,9 @@ function Unete() {
           {listo ? (
             <div className="mx-auto mt-10 max-w-xl text-center">
               <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-[#2f6bff] text-white"><PartyPopper className="size-8" /></span>
-              <h1 className="mt-5 font-display text-3xl font-extrabold md:text-4xl">¡Tu perfil está en camino!</h1>
+              <h1 className="mt-5 font-display text-3xl font-extrabold md:text-4xl">{listo.publicada ? "¡Tu ficha ya está publicada!" : "¡Recibimos tu inscripción!"}</h1>
               {listo.fundador && <p className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full bg-[#ffb72b] px-4 py-1.5 font-extrabold text-[#0a1045]"><Sparkles className="size-4" /> Eres Proveedor Fundador</p>}
-              <p className="mt-4 text-[#0a1045]/85">El equipo de Enlace te escribe por WhatsApp para verificar tu identidad. Cuando lo hagamos, tu ficha sale en Enlace Emprende con el sello de <b className="text-[#0a1045]">Identidad verificada</b> y tu Índice de confianza sube a {verificado.total}.</p>
+              <p className="mt-4 text-[#0a1045]/85">{listo.publicada ? "Las empresas ya la pueden ver. " : "Vamos a revisarla y te avisamos por correo cuando se publique. "}Te escribimos por WhatsApp para verificar tu identidad. Cuando lo hagamos, llevas el sello de <b className="text-[#0a1045]">Identidad verificada</b> y tu Índice de confianza sube a {verificado.total}.</p>
               <div className="mx-auto mt-8 max-w-sm text-left"><TarjetaProveedor p={{ ...vistaPrevia, indice: verificado.total, sellos: [...vistaPrevia.sellos, "verificado"] }} demo /></div>
               <p className="mt-6 text-sm text-[#5b6283]">Mientras tanto: ten a mano fotos de tus trabajos y, si facturas, tu RNC. Eso te pone por delante.</p>
             </div>
@@ -98,7 +98,7 @@ function Unete() {
               <div>
                 <EtiquetaVitrina texto="Crea tu perfil gratis" />
                 <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight md:text-4xl">Que las empresas te encuentren.</h1>
-                <p className="mt-2 text-[#5b6283]">4 pasos, unos 3 minutos. Mientras llenas, ves cómo te verá una empresa.</p>
+                <p className="mt-2 text-[#5b6283]">Todo gratis hasta el 31 de marzo. 4 pasos, unos 3 minutos. Mientras llenas, ves cómo te verá una empresa.</p>
 
                 <ol className="mt-6 grid grid-cols-4 gap-2">
                   {PASOS.map((t, i) => (
@@ -192,7 +192,7 @@ function Unete() {
                       </div>
                       <div className="grid gap-4 sm:grid-cols-2">
                         <label className="block"><span className={rotulo}>WhatsApp del negocio</span><input className={campo} inputMode="tel" value={f.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} placeholder="809 000 0000" maxLength={20} /></label>
-                        <label className="block"><span className={rotulo}>Correo <span className="normal-case text-[#5b6283]">(opcional)</span></span><input className={campo} type="email" value={f.correo} onChange={(e) => set("correo", e.target.value)} placeholder="tucorreo@…" maxLength={120} /></label>
+                        <label className="block"><span className={rotulo}>Correo <span className="normal-case text-[#5b6283]">(ahí te llegan los pedidos)</span></span><input className={campo} type="email" value={f.correo} onChange={(e) => set("correo", e.target.value)} placeholder="tucorreo@…" maxLength={120} /></label>
                       </div>
                       <label className="flex items-start gap-3 text-sm text-[#0a1045]/85"><input type="checkbox" className="mt-1" checked={f.acepta_terminos} onChange={(e) => set("acepta_terminos", e.target.checked)} /><span>{CONSENTIMIENTO_PROVEEDOR} Acepto los <Link to="/terminos" className="font-bold underline">términos</Link> y la <Link to="/privacidad" className="font-bold underline">política de privacidad</Link>.</span></label>
                     </>

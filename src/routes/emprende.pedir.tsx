@@ -56,7 +56,7 @@ function Pedir() {
             <div className="mx-auto mt-12 max-w-xl text-center">
               <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-[#2f6bff] text-white"><Check className="size-8" /></span>
               <h1 className="mt-5 font-display text-3xl font-extrabold md:text-4xl">Recibimos tu pedido</h1>
-              <p className="mt-3 text-[#0a1045]/85">En menos de 48 horas te conectamos con hasta 3 proveedores de {k?.nombre.toLowerCase() ?? "Enlace Emprende"} que encajan con lo que pediste. Te escribimos por WhatsApp o correo.</p>
+              <p className="mt-3 text-[#0a1045]/85">Ya estamos buscando proveedores de {k?.nombre.toLowerCase() ?? "Enlace Emprende"} que encajen con lo que pediste. Te enviamos hasta 3 {f.correo ? "por correo" : "por WhatsApp"}.</p>
               <div className="mt-8 flex flex-wrap justify-center gap-3">
                 <Link to="/emprende" search={vista === "1" ? { vista } : {}} className="inline-flex h-12 items-center rounded-2xl bg-[#ffb72b] px-6 font-extrabold text-[#0a1045]">Ver Enlace Emprende</Link>
                 <Link to="/empresas" className="inline-flex h-12 items-center rounded-2xl border border-[#e3e6f3] px-5 font-bold hover:bg-[#e9edfb]">Publicar una vacante</Link>
@@ -112,7 +112,7 @@ function Pedir() {
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <label className="block"><span className={rotulo}>WhatsApp</span><input className={campo} inputMode="tel" value={f.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} placeholder="809 000 0000" maxLength={20} /></label>
-                    <label className="block"><span className={rotulo}>Correo</span><input className={campo} type="email" value={f.correo} onChange={(e) => set("correo", e.target.value)} placeholder="tu@empresa.com" maxLength={120} /></label>
+                    <label className="block"><span className={rotulo}>Correo <span className="normal-case text-[#5b6283]">(ahí te llegan los proveedores)</span></span><input className={campo} type="email" value={f.correo} onChange={(e) => set("correo", e.target.value)} placeholder="tu@empresa.com" maxLength={120} /></label>
                   </div>
                   <label className="flex items-start gap-3 text-sm text-[#0a1045]/85"><input type="checkbox" className="mt-1" checked={f.acepta_terminos} onChange={(e) => set("acepta_terminos", e.target.checked)} /><span>{CONSENTIMIENTO_PEDIDO} Acepto los <Link to="/terminos" className="font-bold underline">términos</Link> y la <Link to="/privacidad" className="font-bold underline">política de privacidad</Link>.</span></label>
                   <button type="button" disabled={!ok || enviando} onClick={() => void enviar()} className="fx-btn pb-btn inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#ffb72b] font-extrabold text-[#0a1045] disabled:opacity-40 sm:w-auto sm:px-7">
@@ -126,7 +126,7 @@ function Pedir() {
                   <p className="font-display text-lg font-extrabold">Qué pasa después</p>
                   <ol className="mt-3 space-y-3 text-sm text-[#0a1045]/85">
                     <li className="flex gap-2"><Users className="mt-0.5 size-4 shrink-0 text-[#2f6bff]" /> Escogemos hasta 3 proveedores de tu categoría y zona, empezando por los de mayor Índice de confianza.</li>
-                    <li className="flex gap-2"><MessageCircle className="mt-0.5 size-4 shrink-0 text-[#2f6bff]" /> Te los enviamos con su ficha en menos de 48 horas.</li>
+                    <li className="flex gap-2"><MessageCircle className="mt-0.5 size-4 shrink-0 text-[#2f6bff]" /> Te los enviamos con su ficha y su contacto apenas los encontremos.</li>
                     <li className="flex gap-2"><CalendarDays className="mt-0.5 size-4 shrink-0 text-[#2f6bff]" /> Tú decides con quién trabajar. Sin compromiso y gratis.</li>
                   </ol>
                 </div>

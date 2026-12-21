@@ -19,6 +19,7 @@ import { useControles } from "@/lib/controles";
 import { provincias } from "@/lib/data";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
 import { TALENTO_LISTO_ACTIVO } from "@/lib/talento-listo-flag";
+import { VITRINA_ACTIVA } from "@/lib/vitrina-flag";
 import { CORREO_INFO, conLimite } from "@/lib/vacantes";
 
 export const Route = createFileRoute("/empresas")({
@@ -142,6 +143,14 @@ function Empresas() {
             <span className="mt-0.5 block text-sm text-white/75">De 3 a 5 personas con su contacto y el porqué encajan. La primera terna es gratis.</span>
           </span>
           <span className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-extrabold text-[#071A33]">Pedir mi terna <ArrowRight className="size-4" /></span>
+        </a>
+      </section>}
+
+      {/* Enlace Emprende: aparece sola cuando la sección se abra al público */}
+      {VITRINA_ACTIVA && <section className="px-4 pt-8 sm:px-6">
+        <a href="/emprende?utm_source=empresas" className="lift mx-auto flex max-w-6xl flex-wrap items-center gap-4 rounded-3xl border border-border bg-white p-5 text-[#0a1045] sm:p-6">
+          <span className="min-w-0 flex-1"><span className="block text-lg font-extrabold">¿Tu empresa necesita un proveedor?</span><span className="mt-0.5 block text-sm text-[#5b6283]">Di qué necesitas y te enviamos hasta 3 que encajan. Gratis, en Enlace Emprende.</span></span>
+          <span className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#ffb72b] px-5 text-sm font-extrabold">Pedir cotización <ArrowRight className="size-4" /></span>
         </a>
       </section>}
 

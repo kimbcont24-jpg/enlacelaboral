@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { SELLOS, VITRINA_ACTIVA, categoria, indiceDe, nombreRegistro, nombreSector } from "@/lib/vitrina";
+import { CorreosEmprende, LanzamientoEmprende, RadarEmprende } from "./EmprendeSistema";
 import { Kpi, Tarjeta } from "./comun";
 
 type Fila = {
@@ -16,23 +17,28 @@ type Fila = {
 };
 type PedidoFila = {
   id: string; created_at: string; empresa: string; contacto: string; correo: string | null; whatsapp: string | null; categoria: string; necesita: string;
-  cantidad: string | null; para_cuando: string | null; provincia: string; presupuesto: string | null; ocasion: string | null; sector: string | null; registro: string | null; estado: "nuevo" | "conectado" | "cerrado"; nota_admin: string | null;
+  cantidad: string | null; para_cuando: string | null; provincia: string; presupuesto: string | null; ocasion: string | null; sector: string | null; registro: string | null; estado: "nuevo" | "conectado" | "cerrado"; nota_admin: string | null; resuelto: "si" | "en_proceso" | "no" | null;
 };
+type Conexion = { pedido_id: string; proveedor_id: string; elegido: boolean };
 
 const wa = (n: string, t: string) => { let d = n.replace(/\D/g, ""); if (d.length === 10) d = `1${d}`; return `https://wa.me/${d}?text=${encodeURIComponent(t)}`; };
 
 export function Vitrina() {
   const [filas, setFilas] = useState<Fila[] | null>(null);
   const [pedidos, setPedidos] = useState<PedidoFila[]>([]);
-  const [ver, setVer] = useState<"pendiente" | "aprobado" | "oculto" | "pedidos">("pendiente");
+  const [ver, setVer] = useState<"pendiente" | "aprobado" | "oculto" | "pedidos" | "radar" | "correos" | "lanzar">("radar");
+  const [conex, setConex] = useState<Conexion[]>([]);
+  const [porEscribir, setPorEscribir] = useState(0);
 
   const cargar = useCallback(async () => {
-    const [a, b] = await Promise.all([
+    const [a, b, k] = await Promise.all([
       supabase.from("vitrina_proveedores" as never).select("*").order("created_at", { ascending: false }).limit(2000),
       supabase.from("vitrina_pedidos" as never).select("*").order("created_at", { ascending: false }).limit(500),
+      supabase.from("emprende_conexiones" as never).select("pedido_id,proveedor_id,elegido").limit(5000),
     ]);
     if (a.error) toast.error("No se pudo leer Enlace Emprende");
     setFilas((a.data ?? []) as unknown as Fila[]);
+    setConex((k.data ?? []) as unknown as Conexion[]);
     setPedidos((b.data ?? []) as unknown as PedidoFila[]);
   }, []);
   useEffect(() => { void cargar(); }, [cargar]);
@@ -48,14 +54,21 @@ export function Vitrina() {
     setPedidos((l) => l.map((x) => (x.id === p.id ? { ...x, estado } : x)));
   }
 
+  async function conectar(p: PedidoFila) {
+    const { data, error } = await supabase.rpc("emprende_conectar_ahora" as never, { p_pedido: p.id } as never);
+    if (error) { toast.error("No se pudo conectar"); return; }
+    toast.success(Number(data) ? `Conectado con ${Number(data)}` : "No hay más proveedores que cumplan");
+    void cargar();
+  }
+
   if (!filas) return <div className="grid place-items-center py-20"><Loader2 className="size-6 animate-spin text-muted-foreground" /></div>;
   const n = (e: Fila["estado"]) => filas.filter((f) => f.estado === e).length;
-  const lista = ver === "pedidos" ? [] : filas.filter((f) => f.estado === ver);
+  const lista = !["pendiente", "aprobado", "oculto"].includes(ver) ? [] : filas.filter((f) => f.estado === ver);
   const preview = `${typeof window !== "undefined" ? window.location.origin : ""}/emprende?vista=1`;
 
   return (
     <div className="space-y-5">
-      <Tarjeta titulo="Enlace Emprende" ayuda={VITRINA_ACTIVA ? "Pública." : "OCULTA al público. Las inscripciones y pedidos que lleguen por la vista previa sí se guardan. Para lanzarla: VITRINA_ACTIVA = true en src/lib/vitrina.ts."}>
+      <Tarjeta titulo="Enlace Emprende" ayuda={VITRINA_ACTIVA ? "Pública." : "Oculta al público. Lo que llegue por la vista previa sí se guarda. Para abrirla, dile a Claude «lanza Emprende»."}>
         <div className="grid gap-3 sm:grid-cols-4">
           <Kpi titulo="Por aprobar" valor={n("pendiente")} />
           <Kpi titulo="Publicados" valor={n("aprobado")} />
@@ -70,12 +83,16 @@ export function Vitrina() {
       </Tarjeta>
 
       <div className="flex flex-wrap gap-2">
-        {([["pendiente", `Por aprobar (${n("pendiente")})`], ["aprobado", `Publicados (${n("aprobado")})`], ["oculto", `Ocultos (${n("oculto")})`], ["pedidos", `Pedidos de empresas (${pedidos.length})`]] as const).map(([id, t]) => (
+        {([["radar", `Radar de LinkedIn (${porEscribir})`], ["pedidos", `Pedidos de empresas (${pedidos.length})`], ["pendiente", `Por aprobar (${n("pendiente")})`], ["aprobado", `Publicados (${n("aprobado")})`], ["oculto", `Ocultos (${n("oculto")})`], ["correos", "Correos y ajustes"], ["lanzar", "Lanzamiento"]] as const).map(([id, t]) => (
           <button key={id} type="button" onClick={() => setVer(id)} className={`rounded-full px-4 py-2 text-sm font-bold ${ver === id ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-muted/70"}`}>{t}</button>
         ))}
       </div>
 
-      {ver !== "pedidos" && (lista.length === 0 ? <p className="text-sm text-muted-foreground">Nada aquí todavía.</p> : lista.map((f) => {
+      <div hidden={ver !== "radar"}><RadarEmprende onCambio={setPorEscribir} /></div>
+      {ver === "correos" && <CorreosEmprende />}
+      {ver === "lanzar" && <LanzamientoEmprende publicados={n("aprobado")} pedidos={pedidos.length} />}
+
+      {["pendiente", "aprobado", "oculto"].includes(ver) && (lista.length === 0 ? <p className="text-sm text-muted-foreground">Nada aquí todavía.</p> : lista.map((f) => {
         const cat = categoria(f.categoria);
         const ind = indiceDe({ ...f, desde_precio: f.desde_precio });
         return (
@@ -128,10 +145,11 @@ export function Vitrina() {
 
       {ver === "pedidos" && (pedidos.length === 0 ? <p className="text-sm text-muted-foreground">Todavía no hay pedidos.</p> : pedidos.map((p) => {
         const cat = categoria(p.categoria);
-        const candidatos = filas.filter((f) => f.estado === "aprobado" && f.categoria === p.categoria && (f.provincia === p.provincia || f.cubre_todo_pais)
+        const unidos = conex.filter((c) => c.pedido_id === p.id);
+        const candidatos = unidos.length ? filas.filter((f) => unidos.some((c) => c.proveedor_id === f.id)) : filas.filter((f) => f.estado === "aprobado" && f.categoria === p.categoria && (f.provincia === p.provincia || f.cubre_todo_pais)
           && (!p.registro || f.registros_ok.includes(p.registro)))
           .sort((a, b) => Number(!!p.sector && b.sectores.includes(p.sector)) - Number(!!p.sector && a.sectores.includes(p.sector)) || indiceDe(b).total - indiceDe(a).total).slice(0, 3);
-        const fichas = candidatos.map((f) => `• ${f.nombre_comercial}: ${window.location.origin}/emprende/${f.slug}`).join("\n");
+        const fichas = candidatos.map((f) => `• ${f.nombre_comercial}: ${window.location.origin}/emprende/${f.slug}${VITRINA_ACTIVA ? "" : "?vista=1"}`).join("\n");
         const msg = `Hola, ${p.contacto.split(" ")[0]}. Te escribimos de Enlace Emprende por tu pedido: «${p.necesita.slice(0, 120)}». ${candidatos.length ? `Estos proveedores encajan:\n${fichas}` : "Estamos buscando el proveedor indicado y te escribimos pronto."}`;
         return (
           <Tarjeta key={p.id}>
@@ -148,9 +166,11 @@ export function Vitrina() {
             <p className="mt-2 text-sm">{p.necesita}</p>
             {(p.sector || p.registro) && <p className="mt-1 text-xs font-semibold">{[p.sector && `Experiencia en: ${nombreSector(p.sector)}`, p.registro && `Debe tener: ${nombreRegistro(p.registro)}`].filter(Boolean).join(" · ")}</p>}
             <p className="mt-2 text-xs text-muted-foreground">{[p.whatsapp, p.correo].filter(Boolean).join(" · ")}</p>
-            <p className="mt-3 text-xs font-bold uppercase text-muted-foreground">Proveedores que encajan ({candidatos.length})</p>
-            <p className="text-sm">{candidatos.map((f) => f.nombre_comercial).join(", ") || "Ninguno aprobado todavía que cumpla con esto."}</p>
+            <p className="mt-3 text-xs font-bold uppercase text-muted-foreground">{unidos.length ? "Conectado con" : "Proveedores que encajan"} ({candidatos.length})</p>
+            <p className="text-sm">{candidatos.map((f) => f.nombre_comercial + (unidos.some((c) => c.proveedor_id === f.id && c.elegido) ? " (lo eligieron)" : "")).join(", ") || "Ninguno aprobado todavía que cumpla con esto."}</p>
+            {p.resuelto && <p className="mt-2 text-sm font-bold">{{ si: "La empresa dice que le resolvieron.", en_proceso: "La empresa dice que está en proceso.", no: "La empresa dice que no le resolvieron." }[p.resuelto]}</p>}
             <div className="mt-3 flex flex-wrap gap-2">
+              {p.estado !== "cerrado" && unidos.length < 3 && <button type="button" onClick={() => void conectar(p)} className="inline-flex h-9 items-center gap-1 rounded-xl border border-border px-3 text-sm font-bold"><RefreshCw className="size-4" /> Buscar proveedores ahora</button>}
               {p.whatsapp && <a href={wa(p.whatsapp, msg)} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1 rounded-xl bg-emerald-600 px-3 text-sm font-bold text-white"><MessageCircle className="size-4" /> Enviar por WhatsApp</a>}
               <button type="button" onClick={() => { void navigator.clipboard.writeText(msg); toast.success("Mensaje copiado"); }} className="inline-flex h-9 items-center gap-1 rounded-xl border border-border px-3 text-sm font-bold"><Copy className="size-4" /> Copiar mensaje</button>
             </div>

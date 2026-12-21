@@ -10,7 +10,7 @@ import { AnilloIndice, ChipSello, EtiquetaVitrina, MuyProntoVitrina, TarjetaProv
 import { provincias } from "@/lib/data";
 import { iniciarFx } from "@/lib/fx-pagina";
 import {
-  CATEGORIAS, EJEMPLOS, MESES, NOMBRE_VITRINA, PEDIDOS_MUESTRA, REGISTROS, SECTORES, SELLOS, VITRINA_ACTIVA, categoria, indiceDe, proveedoresPublicos, proximosMomentos,
+  CATEGORIAS, EJEMPLOS, MESES, GRATIS_HASTA, NOMBRE_VITRINA, PEDIDOS_MUESTRA, REGISTROS, SECTORES, SELLOS, VITRINA_ACTIVA, categoria, indiceDe, proveedoresPublicos, proximosMomentos,
   type Proveedor,
 } from "@/lib/vitrina";
 
@@ -37,7 +37,7 @@ const PREGUNTAS = [
   { q: "¿Qué es Enlace Emprende?", a: "El lugar donde las empresas de República Dominicana encuentran independientes y microempresas confiables para lo que necesitan: celebraciones, comida, uniformes, fotos, talleres, diseño, mantenimiento y más. Es parte de Enlace Laboral, la misma plataforma donde esas empresas publican sus vacantes." },
   { q: "¿En qué se diferencia de un directorio de oficios?", a: "Aquí el cliente es la empresa. Por eso cada proveedor tiene un Índice de confianza, sellos que se ganan (identidad verificada, factura con comprobante, recomendado por empresas) y las empresas pueden publicar lo que necesitan para recibir cotizaciones, como si fuera una vacante." },
   { q: "¿Cuánto cuesta para las empresas?", a: "Nada. Buscar proveedores y pedir cotizaciones es gratis para las empresas." },
-  { q: "¿Y para los independientes?", a: "Tener tu perfil es gratis. Con Emprende Pro apareces primero en tu categoría, sales en las redes de Enlace y ves cuántas empresas miraron tu ficha. Los primeros 100 proveedores son Proveedores Fundadores: tienen su sello para siempre y precio especial." },
+  { q: "¿Y para los independientes?", a: "Hasta el 31 de marzo de 2027 todo es gratis. Desde abril, el perfil básico sigue gratis, y Emprende Pro (RD$590 al mes) es opcional: nadie paga sin haberlo elegido. Los primeros 100 proveedores llevan el sello de Fundador para siempre y tendrán un precio especial." },
   { q: "¿Necesito RNC para inscribirme?", a: "No. Te inscribes con tu cédula (no se publica). Si emites factura con comprobante fiscal, márcalo: muchas empresas solo pueden pagarle a quien factura, y ese sello te pone por delante. Si todavía no facturas, te explicamos cómo formalizarte." },
   { q: "¿Quién pone los sellos?", a: "El equipo de Enlace. Nadie los compra: la identidad se verifica, la factura se revisa y la recomendación la dan empresas que ya contrataron al proveedor. Por eso valen." },
   { q: "¿Qué pasa con mis datos?", a: "Publicamos solo lo que es para empresas: tu nombre comercial, servicios, provincia, precios de referencia, redes y WhatsApp. Tu cédula o RNC nunca se publica (Ley 172-13). Puedes ocultar o borrar tu ficha cuando quieras." },
@@ -322,9 +322,9 @@ function Vitrina() {
           <p className="fx-reveal text-sm font-extrabold uppercase tracking-wider text-[#2f6bff]">Para independientes y microempresas</p>
           <h2 className="fx-reveal mt-2 max-w-3xl font-display text-3xl font-extrabold tracking-tight md:text-4xl">No contratas a nadie, pero le resuelves a las empresas. Aquí te encuentran.</h2>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
-            <Plan nombre="Perfil" precio="Gratis" lista={["Tu ficha con servicios, precios y fotos", "Índice de confianza y sellos", "Empresas te escriben por WhatsApp"]} />
-            <Plan nombre="Emprende Pro" precio="RD$590 al mes" destacado lista={["Apareces primero en tu categoría", "Recibes los pedidos de tu categoría", "Sales en las redes de Enlace", "Ves cuántas empresas miraron tu ficha"]} />
-            <Plan nombre="Proveedor Fundador" precio="Primeros 100" lista={["Sello de Fundador para siempre", "3 meses de Pro sin costo", "Precio especial congelado"]} amarillo />
+            <Plan nombre="Perfil" precio="Gratis" lista={["Tu ficha con servicios y precios", "Índice de confianza y sellos", "Sigue gratis después de marzo", "Empresas te escriben por WhatsApp"]} />
+            <Plan nombre="Todo Enlace Emprende" precio="Gratis por ahora" destacado lista={[`Gratis para todos hasta el ${GRATIS_HASTA}`, "Recibes los pedidos de tu categoría", "Tus sellos e Índice de confianza", "Desde abril, Emprende Pro es opcional: RD$590 al mes"]} />
+            <Plan nombre="Proveedor Fundador" precio="Primeros 100" lista={["Sello de Fundador para siempre", "Precio especial congelado cuando empiece Pro", "Todo gratis hasta el 31 de marzo"]} amarillo />
           </div>
           <div className="mt-8 flex justify-center">
             <Link to="/emprende/unete" search={vista === "1" ? { vista } : {}} className="fx-btn pb-btn inline-flex h-14 items-center gap-2 rounded-2xl bg-[#ffb72b] px-7 text-lg font-extrabold text-[#0a1045]">Crear mi perfil gratis <ArrowRight className="size-5" /></Link>

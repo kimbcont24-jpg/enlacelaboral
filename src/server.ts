@@ -1,6 +1,8 @@
 import "./lib/error-capture";
 import { ADS_TXT } from "@/lib/anuncios";
 import { TALENTO_LISTO_ACTIVO } from "@/lib/talento-listo-flag";
+import { VITRINA_ACTIVA } from "@/lib/vitrina-flag";
+import { TIPOS_CORREO, asuntoEmprende, correoEmprende, ejemploEmprende, enlaceGestion, type CorreoEmprende } from "@/lib/correo-emprende";
 import { asuntoAplicacion, correoAplicacion, EJEMPLO_APLICACION, responderA, textoAplicacion, type AplicacionReenvio } from "@/lib/correo-aplicacion";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
 import { asuntoAviso, correoAviso, ejemploAviso, textoPush, type AvisoCandidato } from "@/lib/correo-candidato";
@@ -84,7 +86,7 @@ async function sitemap(): Promise<Response> {
   } catch {
     filas = [];
   }
-  const fijas = ["/", "/vacantes", "/empresas-contratando", "/turismo", "/industria", "/primer-empleo", "/directo", "/salud", "/bilingue", "/tech", "/remoto", "/mandos-medios", "/directivos", "/empresas", "/recursos", "/cv", "/banco-de-talento", ...(TALENTO_LISTO_ACTIVO ? ["/talento-listo"] : []), ...(PAGOS_ACTIVOS ? ["/impulso"] : []), "/herramientas", "/salarios", "/herramientas/salario-neto", "/herramientas/liquidacion", "/herramientas/regalia-pascual", "/herramientas/comparar-ofertas", "/herramientas/brujula", "/entrevista", "/herramientas/verificar-oferta", "/herramientas/generador-flyers", "/insignias", "/empresas-claras", "/pulso", "/encuestas", "/empresas-sonadas", "/duelo", "/jornadas", "/alianzas", "/empleo-para-todos", "/legal", "/seguridad", "/terminos", "/privacidad", "/cookies", ...(PAGOS_ACTIVOS ? ["/reembolsos"] : []), "/nosotros", "/contacto", "/descubrir", "/explorar"].map((p) => `<url><loc>${origen}${p === "/" ? "/" : p}</loc><lastmod>${hoy}</lastmod><changefreq>${p === "/" || p === "/vacantes" ? "hourly" : "weekly"}</changefreq></url>`);
+  const fijas = ["/", "/vacantes", "/empresas-contratando", "/turismo", "/industria", "/primer-empleo", "/directo", ...(VITRINA_ACTIVA ? ["/emprende", "/emprende/unete", "/emprende/pedir"] : []), "/salud", "/bilingue", "/tech", "/remoto", "/mandos-medios", "/directivos", "/empresas", "/recursos", "/cv", "/banco-de-talento", ...(TALENTO_LISTO_ACTIVO ? ["/talento-listo"] : []), ...(PAGOS_ACTIVOS ? ["/impulso"] : []), "/herramientas", "/salarios", "/herramientas/salario-neto", "/herramientas/liquidacion", "/herramientas/regalia-pascual", "/herramientas/comparar-ofertas", "/herramientas/brujula", "/entrevista", "/herramientas/verificar-oferta", "/herramientas/generador-flyers", "/insignias", "/empresas-claras", "/pulso", "/encuestas", "/empresas-sonadas", "/duelo", "/jornadas", "/alianzas", "/empleo-para-todos", "/legal", "/seguridad", "/terminos", "/privacidad", "/cookies", ...(PAGOS_ACTIVOS ? ["/reembolsos"] : []), "/nosotros", "/contacto", "/descubrir", "/explorar"].map((p) => `<url><loc>${origen}${p === "/" ? "/" : p}</loc><lastmod>${hoy}</lastmod><changefreq>${p === "/" || p === "/vacantes" ? "hourly" : "weekly"}</changefreq></url>`);
   const vacantes = filas.map((f) => `<url><loc>${origen}/vacantes/${f.id}</loc><lastmod>${f.created_at.slice(0, 10)}</lastmod></url>`);
   let notas: { slug: string; updated_at: string }[] = [];
   try {
@@ -633,6 +635,53 @@ async function avisosCandidato(request: Request, url: URL): Promise<Response> {
 }
 
 /**
+ * /api/emprende-correos → correos automáticos de Enlace Emprende (21 dic 2026). La llama la base (pg_cron) con su clave,
+ * solo si Kim encendió los correos en el panel. Brevo primero (plan gratis, 300/día) y Resend de respaldo.
+ * GET /api/emprende-correos/ejemplo?tipo=… → vista previa con datos inventados.
+ */
+async function emprendeCorreos(request: Request, url: URL): Promise<Response> {
+  const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  if (url.pathname.endsWith("/ejemplo")) {
+    const t = TIPOS_CORREO.find((x) => x.id === url.searchParams.get("tipo"))?.id ?? "bienvenida";
+    return new Response(correoEmprende(ejemploEmprende(t)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
+  }
+  const clave = url.searchParams.get("clave") ?? "";
+  if (clave.length < 40) return json({ error: "clave" }, 403);
+  const brevoCruda = process.env["BREVO_API_KEY"]?.trim() ?? "";
+  const brevo = /^xkeysib-[A-Za-z0-9-]+$/.test(brevoCruda) ? brevoCruda : undefined;
+  const resend = process.env["RESEND_API_KEY"]?.trim();
+  if (!brevo && !resend) return json({ error: "sin_proveedor" }, 503);
+  const h = { apikey: SB_KEY, authorization: `Bearer ${SB_KEY}`, "content-type": "application/json" };
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/emprende_correos_tomar`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: clave }) });
+  if (!r.ok) return json({ error: "clave o base" }, 403);
+  const lote = (await r.json()) as CorreoEmprende[];
+  const filas: Record<"brevo" | "resend", { id: string; ok: boolean; asunto: string }[]> = { brevo: [], resend: [] };
+  for (const c of lote) {
+    let canal: "brevo" | "resend" = brevo ? "brevo" : "resend"; let ok = false; let asunto = "";
+    try {
+      asunto = asuntoEmprende(c); const html = correoEmprende(c);
+      const token = c.proveedor?.token ?? c.pedido?.token;
+      const headers = { "List-Unsubscribe": `<${token ? enlaceGestion(token, "baja") : "mailto:info@enlacelaboralrd.com?subject=Baja%20Enlace%20Emprende"}>` };
+      if (brevo) {
+        const e = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": brevo, "content-type": "application/json", accept: "application/json" }, body: JSON.stringify({ sender: { name: "Enlace Laboral RD", email: "info@enlacelaboralrd.com" }, replyTo: { email: "info@enlacelaboralrd.com" }, to: [{ email: c.correo }], subject: asunto, htmlContent: html, headers }) });
+        ok = e.ok; if (!ok) console.error("emprende brevo", e.status);
+      }
+      if (!ok && resend) {
+        canal = "resend";
+        const e = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${resend}`, "content-type": "application/json" }, body: JSON.stringify({ from: "Enlace Laboral RD <info@enlacelaboralrd.com>", to: [c.correo], subject: asunto, html, reply_to: "info@enlacelaboralrd.com", headers }) });
+        ok = e.ok; if (!ok) console.error("emprende resend", e.status);
+        await new Promise((s) => setTimeout(s, 550));
+      }
+    } catch (err) { console.error("emprende correo", c.tipo, err); }
+    filas[canal].push({ id: c.id, ok, asunto });
+  }
+  for (const canal of ["brevo", "resend"] as const) {
+    if (filas[canal].length) await fetch(`${SB_URL}/rest/v1/rpc/emprende_correos_marcar`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: clave, p_canal: canal, p_filas: filas[canal] }) });
+  }
+  return json({ tomados: lote.length, enviados: [...filas.brevo, ...filas.resend].filter((x) => x.ok).length });
+}
+
+/**
  * /api/observatorio?mes=AAAA-MM → los números del Observatorio Laboral de ese mes (4 dic 2026).
  * Se calcula con las vacantes publicadas en el mes (abiertas o ya cerradas) y se guarda en la CDN:
  * 6 horas el mes en curso y 30 días los meses cerrados. Así la base y Vercel casi no trabajan.
@@ -1108,6 +1157,7 @@ export default {
     if (url.pathname === "/api/gracias-empresas" || url.pathname === "/api/gracias-empresas/ejemplo") return graciasEmpresas(request, url);
     if (url.pathname === "/api/alertas-envio") return alertasEnvio(request, url);
     if (url.pathname === "/api/alertas-cron") return alertasCron(request, url);
+    if (url.pathname === "/api/emprende-correos" || url.pathname === "/api/emprende-correos/ejemplo") return emprendeCorreos(request, url);
     if (url.pathname === "/api/aplicaciones-reenvio" || url.pathname === "/api/aplicaciones-reenvio/ejemplo") return aplicacionesReenvio(request, url);
     if (url.pathname === "/api/avisos-candidato" || url.pathname === "/api/avisos-candidato/ejemplo") return avisosCandidato(request, url);
     if (url.pathname === "/api/public/enviar-codigo" && (request.method === "POST" || request.method === "OPTIONS")) return enviarCodigo(request);

@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { InvitaBanco } from "@/components/site/InvitaBanco";
 import { TALENTO_LISTO_ACTIVO } from "@/lib/talento-listo-flag";
+import { VITRINA_ACTIVA } from "@/lib/vitrina-flag";
 
 import { Logo, LogoMarca } from "@/components/site/Logo";
 import { landingsArea, landingsProvincia } from "@/lib/empleos";
@@ -79,6 +80,7 @@ export function Footer() {
             <li><Link to="/industria" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos en zonas francas</Link></li>
             <li><Link to="/primer-empleo" className="block py-1.5 hover:text-white md:inline md:py-0">Primer empleo y pasantías</Link></li>
             <li><Link to="/directo" className="block py-1.5 hover:text-white md:inline md:py-0">Trabajos con familias (Enlace Directo)</Link></li>
+            {VITRINA_ACTIVA && <li><Link to="/emprende" className="block py-1.5 hover:text-white md:inline md:py-0">Proveedores para empresas (Enlace Emprende)</Link></li>}
             <li><Link to="/salud" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos en salud</Link></li>
             <li><Link to="/bilingue" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos bilingües</Link></li>
             <li><Link to="/tech" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos de tecnología</Link></li>

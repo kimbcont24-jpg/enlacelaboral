@@ -8,7 +8,11 @@ import { supabase } from "@/integrations/supabase/client";
  * Interruptor de lanzamiento: en false todas las páginas muestran «Muy pronto» (noindex) y no hay enlaces públicos.
  * Vista previa completa con ?vista=1 en cualquier página de /emprende. Para lanzarla: cambiar a true.
  */
-export const VITRINA_ACTIVA = false;
+import { VITRINA_ACTIVA } from "./vitrina-flag";
+export { VITRINA_ACTIVA };
+
+/** Kim (21 dic 2026): todo gratis para darlo a conocer; el freemium empieza en abril. */
+export const GRATIS_HASTA = "31 de marzo de 2027";
 
 export const NOMBRE_VITRINA = "Enlace Emprende";
 
@@ -183,11 +187,11 @@ const mensaje = (e: { message?: string } | null) => {
   return Object.entries(errores).find(([k]) => m.includes(k))?.[1] ?? "No se pudo enviar. Revisa los datos e intenta otra vez.";
 };
 
-export async function inscribir(f: Inscripcion): Promise<{ ok: true; slug: string; fundador: boolean } | { ok: false; error: string }> {
+export async function inscribir(f: Inscripcion): Promise<{ ok: true; slug: string; fundador: boolean; publicada: boolean } | { ok: false; error: string }> {
   const { data, error } = await supabase.rpc("vitrina_inscribir" as never, { p: f } as never);
   if (error) return { ok: false, error: mensaje(error) };
-  const d = data as unknown as { slug: string; fundador: boolean };
-  return { ok: true, slug: d.slug, fundador: d.fundador };
+  const d = data as unknown as { slug: string; fundador: boolean; estado?: string };
+  return { ok: true, slug: d.slug, fundador: d.fundador, publicada: d.estado === "aprobado" };
 }
 
 export type Pedido = {
@@ -214,7 +218,7 @@ export function enlaceWhatsApp(p: Pick<Proveedor, "whatsapp" | "nombre_comercial
 }
 
 export const CONSENTIMIENTO_PROVEEDOR =
-  "Autorizo a Enlace Laboral a publicar mi ficha en Enlace Emprende (nombre comercial, servicios, provincia, precios de referencia, sectores, registros que digo tener, redes y WhatsApp) para que empresas me contacten. Mi cédula o RNC y mis números de registro son privados: solo se usan para verificarme y nunca se publican. Puedo pedir que oculten o borren mi ficha cuando quiera.";
+  "Autorizo a Enlace Laboral a publicar mi ficha en Enlace Emprende (nombre comercial, servicios, provincia, precios de referencia, sectores, registros que digo tener, redes y WhatsApp) para que empresas me contacten, y a enviarme por correo los pedidos que encajen (puedo dejar de recibirlos cuando quiera). Mi cédula o RNC y mis números de registro son privados: solo se usan para verificarme y nunca se publican. Puedo pedir que oculten o borren mi ficha cuando quiera.";
 
 export const CONSENTIMIENTO_PEDIDO =
-  "Autorizo a Enlace Laboral a compartir mi pedido y mi contacto con hasta 3 proveedores de Enlace Emprende que encajen, solo para cotizar lo que pedí.";
+  "Autorizo a Enlace Laboral a compartir mi pedido y mi contacto con hasta 3 proveedores de Enlace Emprende que encajen, solo para cotizar lo que pedí, y a escribirme sobre este pedido.";
