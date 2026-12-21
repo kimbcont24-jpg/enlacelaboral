@@ -125,6 +125,7 @@ export type Bloque =
   | { tipo: "ul"; items: string[] }
   | { tipo: "ol"; items: string[] }
   | { tipo: "img"; alt: string; src: string }
+  | { tipo: "tabla"; cabeza: string[]; filas: string[][] }
   | { tipo: "hr" };
 
 export function analizar(md: string): Bloque[] {
@@ -146,6 +147,15 @@ export function analizar(md: string): Bloque[] {
     let m: RegExpMatchArray | null;
     if ((m = t.match(/^(#{2,3})\s+(.+)$/))) { cerrar(); out.push(m[1]!.length === 2 ? { tipo: "h2", texto: m[2]!, id: idDe(m[2]!) } : { tipo: "h3", texto: m[2]!, id: idDe(m[2]!) }); continue; }
     if (/^-{3,}$/.test(t)) { cerrar(); out.push({ tipo: "hr" }); continue; }
+    if (t.startsWith("|")) {
+      cerrar();
+      const celdas = (x: string) => x.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+      const filas = [celdas(t)];
+      while (i + 1 < lineas.length && lineas[i + 1]!.trim().startsWith("|")) filas.push(celdas(lineas[++i]!));
+      const datos = filas.filter((f) => !f.every((c) => /^:?-{2,}:?$/.test(c)));
+      out.push({ tipo: "tabla", cabeza: datos[0] ?? [], filas: datos.slice(1) });
+      continue;
+    }
     if ((m = t.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/))) { cerrar(); out.push({ tipo: "img", alt: m[1]!, src: m[2]! }); continue; }
     const caja = t.match(/^(\?>|!>|>)\s?(.*)$/);
     if (caja) {

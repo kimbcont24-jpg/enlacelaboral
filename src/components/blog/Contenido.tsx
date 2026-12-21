@@ -80,6 +80,15 @@ export function Contenido({ texto, bloques: dados, color = "#1d6ff2" }: { texto?
               </figure>
             );
           }
+          case "tabla":
+            return (
+              <div key={i} className="my-8 overflow-x-auto rounded-2xl border border-[#0a2f5c]/10 shadow-[0_20px_40px_-32px_rgb(10_47_92/0.6)]">
+                <table className="w-full border-collapse text-left text-[0.98rem] leading-snug">
+                  <thead><tr style={{ background: color }}>{b.cabeza.map((c, j) => <th key={j} scope="col" className="px-4 py-3 font-extrabold text-white"><L s={c} /></th>)}</tr></thead>
+                  <tbody>{b.filas.map((f, j) => <tr key={j} className={j % 2 ? "bg-[#f3f7fd]" : "bg-white"}>{f.map((c, k) => <td key={k} className="border-t border-[#0a2f5c]/10 px-4 py-3 text-[#14213a]"><L s={c} /></td>)}</tr>)}</tbody>
+                </table>
+              </div>
+            );
           case "hr":
             return <div key={i} aria-hidden="true" className="flex justify-center gap-3 py-6">{[0, 1, 2].map((k) => <span key={k} className="size-1.5 rounded-full" style={{ background: color }} />)}</div>;
         }
