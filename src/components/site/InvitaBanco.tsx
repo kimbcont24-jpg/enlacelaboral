@@ -7,12 +7,12 @@ import { useVacantes } from "@/lib/vacantes";
 /** Ganchos que rotan en el listado (21 dic 2026). {a} = área, {n} = vacantes de hoy en esa área. */
 const GANCHOS_AREA = [
   "¿Cansado de mandar CV a ciegas? Deja que las empresas de {a} te busquen a ti.",
-  "Hay {n} vacantes de {a} hoy. Que te encuentren sin tener que aplicar a todas.",
+  "No tienes que aplicar a todas: que las empresas de {a} te encuentren a ti.",
   "Tu perfil, visible para empresas verificadas de {a}. Tu teléfono, no.",
 ];
 const GANCHOS = [
   "¿Cansado de mandar CV a ciegas? Deja que las empresas te busquen a ti.",
-  "Hoy hay {n} vacantes abiertas. Que te encuentren sin tener que aplicar a todas.",
+  "No tienes que aplicar a todas: que las empresas te encuentren a ti.",
   "Tu perfil, visible para empresas verificadas. Tu teléfono, no.",
 ];
 
@@ -99,17 +99,17 @@ export function InvitaBanco({ origen, className = "", grande = false, area = "",
   const lista = conArea ? GANCHOS_AREA : GANCHOS;
   const gancho = lista[(turno + new Date().getDate()) % lista.length].replace("{a}", area).replace("{n}", n.toLocaleString("es-DO"));
   return (
-    <a href={`${href}${conArea ? `&a=${encodeURIComponent(area)}` : ""}`} className={`group relative grid gap-4 overflow-hidden rounded-3xl bg-[#0a2f5c] p-5 text-left text-white sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-6 ${className}`}>
+    <a href={`${href}${conArea ? `&a=${encodeURIComponent(area)}` : ""}`} className={`group relative grid gap-4 overflow-hidden rounded-3xl bg-[#0a2f5c] p-5 text-left text-white ${className}`}>
       <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 size-44 rounded-full bg-[#1d6ff2]/40 blur-2xl" />
       <span className="relative min-w-0">
         <span className="flex items-center gap-2 text-xs font-bold text-[#b9d6ff]">
           {n > 0 && <span className="relative flex size-2.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-[#5dcaa5] opacity-75 motion-reduce:hidden" /><span className="relative inline-flex size-2.5 rounded-full bg-[#5dcaa5]" /></span>}
           {n > 0 ? `Hoy ${n.toLocaleString("es-DO")} vacantes${conArea ? ` de ${area}` : ""}` : "Banco de Talento"} · Gratis · 1 minuto
         </span>
-        <span className="mt-2 block font-display text-lg font-extrabold leading-snug sm:text-xl">{gancho}</span>
+        <span className="mt-2 block font-display text-lg font-extrabold leading-snug">{gancho}</span>
         <span className="mt-2 inline-flex items-center gap-1.5 text-xs text-white/70"><Lock className="size-3.5" /> Las empresas ven tu experiencia, no tu teléfono. Tú dices sí o no.</span>
       </span>
-      <span className="relative inline-flex h-12 items-center justify-center gap-2 justify-self-start rounded-xl bg-[#ffd84d] px-5 font-bold text-[#071A33] transition group-hover:gap-3 sm:justify-self-auto">Que me busquen <ArrowRight className="size-5" /></span>
+      <span className="relative inline-flex h-12 items-center justify-center gap-2 justify-self-start rounded-xl bg-[#ffd84d] px-5 font-bold text-[#071A33] transition group-hover:gap-3">Que me busquen <ArrowRight className="size-5" /></span>
     </a>
   );
 }
