@@ -1,0 +1,58 @@
+[
+ {
+  "titulo": "Representante de Servicio al Cliente",
+  "empresa": "Rojo Gas",
+  "provincia": "Santo Domingo",
+  "area": "Servicio al Cliente",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Rojo Gas busca personal de Servicio al Cliente para integrarse a su equipo. Ubicación: Santo Domingo Oeste y Zona Oriental.",
+  "requisitos": "CV actualizado",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamiento@rojogas.com",
+  "redes": "si"
+ },
+ {
+  "titulo": "Operario/a de Servicios",
+  "empresa": "Rojo Gas",
+  "provincia": "Santo Domingo",
+  "area": "Operaciones",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Rojo Gas busca personal de operaciones de servicios para integrarse a su equipo. Ubicación: Santo Domingo Oeste y Zona Oriental.",
+  "requisitos": "CV actualizado",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamiento@rojogas.com",
+  "redes": "si"
+ },
+ {
+  "titulo": "Chofer categoría 3 y 4",
+  "empresa": "Rojo Gas",
+  "provincia": "Santo Domingo",
+  "area": "Logística",
+  "modalidad": "Campo",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Rojo Gas busca choferes para integrarse a su equipo. Ubicación: Santo Domingo Oeste y Zona Oriental.",
+  "requisitos": "Licencia de conducir categoría 3 o 4",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamiento@rojogas.com",
+  "redes": "si"
+ },
+ {
+  "titulo": "Cocinero/a",
+  "empresa": "Fresh Food Events & Catering",
+  "provincia": "Santo Domingo",
+  "area": "Hotelería y Turismo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Cocina industrial en Bayona, Santo Domingo Oeste, especializada en eventos y catering. Ofrece seguro médico, pago de horas extras, ingreso competitivo y buen ambiente laboral.",
+  "requisitos": "Experiencia en cocina criolla dominicana",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "Envía tu CV por WhatsApp · 849-244-9429",
+  "redes": "si"
+ }
+]
