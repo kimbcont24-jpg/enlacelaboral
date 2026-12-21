@@ -41,6 +41,12 @@ import { colorEmpresa, haceDias, radiografia, useSeguirEmpresa, type Radiografia
 import { empresaDe, publicadasCompartidas, rowToVacante, SELECT, SITIO, type Vacante, type VacanteRow } from "@/lib/vacantes";
 import { useAhora } from "@/lib/reloj";
 
+/** Las mismas cifras de la portada; en provincias no cuenta «Remoto» ni repite una con y sin paréntesis. */
+function pulsoCasa(todas: Vacante[]): CifrasPulso | null {
+  const p = calcularPulso(todas);
+  return p && { ...p, provincias: new Set(todas.map((v) => (v.provincia ?? "").replace(/\s*\(.*?\)/, "")).filter((x) => x && !/remoto/i.test(x))).size };
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type Datos = { slug: string; nombre: string; cuenta: EmpresaPublica | null; vacantes: Vacante[]; opiniones: OpinionesEmpresa | null; rx: Radiografia; pulso: CifrasPulso | null };
@@ -96,7 +102,7 @@ export const Route = createFileRoute("/empresa/$id")({
     }
     const slug = slugDe(nombre);
     const opiniones = await cargarOpiniones(slug).catch(() => null);
-    return { slug, nombre, cuenta, vacantes, opiniones, rx: radiografia(nombre, vacantes, todas), pulso: slug === PERFIL_PROPIO ? calcularPulso(todas) : null };
+    return { slug, nombre, cuenta, vacantes, opiniones, rx: radiografia(nombre, vacantes, todas), pulso: slug === PERFIL_PROPIO ? pulsoCasa(todas) : null };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Empresa | Enlace Laboral" }, { name: "robots", content: "noindex" }] };

@@ -8,7 +8,6 @@ import { Header } from "@/components/site/Header";
 import { VacanteTarjeta } from "@/components/site/VacanteTarjeta";
 import type { CifrasPulso } from "@/components/site/PulsoHoy";
 import { Calificaciones } from "@/components/empresa/Calificaciones";
-import { Contador } from "@/components/empresa/Radiografia";
 import { MarcaEmpleadora } from "@/components/empresa/Marca";
 import { Opinar } from "@/components/empresa/Opinar";
 import type { Marca } from "@/lib/motivar-empresas";
@@ -23,12 +22,12 @@ const COMPROMISO = [
 
 /** Personas (círculos) y empresas (cuadros) enlazadas a través del símbolo de Enlace. */
 function EscenaEnlace() {
-  const personas = [[90, 70], [190, 190], [60, 250], [300, 90], [380, 235]] as const;
-  const empresas = [[1110, 80], [1010, 200], [1140, 250], [900, 90], [820, 230]] as const;
+  const personas = [[90, 60], [190, 175], [60, 230], [300, 80], [410, 200]] as const;
+  const empresas = [[1110, 70], [1010, 175], [1140, 230], [900, 80], [790, 200]] as const;
   return (
     <svg aria-hidden="true" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full">
       {[...personas, ...empresas].map(([x, y], i) => (
-        <path key={i} className="fx-marcha" d={`M${x} ${y} Q ${(x + 600) / 2} ${y < 160 ? y - 45 : y + 45} 600 140`} fill="none" stroke={x < 600 ? "#5aa0ff" : "#ffd84d"} strokeOpacity="0.55" strokeWidth="1.6" strokeDasharray="4 10" strokeLinecap="round" />
+        <path key={i} className="fx-marcha" d={`M${x} ${y} Q ${(x + 600) / 2} ${y} 600 292`} fill="none" stroke={x < 600 ? "#5aa0ff" : "#ffd84d"} strokeOpacity="0.55" strokeWidth="1.6" strokeDasharray="4 10" strokeLinecap="round" />
       ))}
       {personas.map(([x, y]) => (
         <g key={x} transform={`translate(${x} ${y})`}><circle r="19" fill="#0d3a70" stroke="#5aa0ff" strokeWidth="2" /><circle cy="-5" r="5.5" fill="#cfe2ff" /><path d="M-10 11a10 9 0 0 1 20 0z" fill="#cfe2ff" /></g>
@@ -57,12 +56,7 @@ export function PerfilOficial({ nombre, descripcion, marca, pulso, vacantes, opi
     <div className="min-h-screen bg-[#f3f6fb] text-foreground">
       <Header />
       <div className="relative h-56 overflow-hidden bg-gradient-to-br from-[#06142a] via-[#0a2f5c] to-[#1557c4] sm:h-80">
-        {marca?.portada ? <img src={marca.portada} alt={`Portada de ${nombre}`} className="absolute inset-0 size-full object-cover" /> : (
-          <>
-            <EscenaEnlace />
-            <div aria-hidden="true" className="absolute left-1/2 top-[44%] grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-3xl bg-white shadow-[0_0_60px_rgb(90_160_255/0.65)] sm:size-24"><LogoMarca className="size-14 sm:size-16" /></div>
-          </>
-        )}
+        {marca?.portada ? <img src={marca.portada} alt={`Portada de ${nombre}`} className="absolute inset-0 size-full object-cover" /> : <EscenaEnlace />}
       </div>
 
       <main className="mx-auto -mt-12 max-w-5xl px-4 pb-16 sm:-mt-16 sm:px-6">
@@ -86,7 +80,7 @@ export function PerfilOficial({ nombre, descripcion, marca, pulso, vacantes, opi
               {cifras.map((c) => (
                 <li key={c.t} className="bg-surface">
                   <Link to={c.to} className="block h-full p-4 transition-colors hover:bg-[#f7f9fd]">
-                    <span className="block font-display text-2xl font-bold leading-none text-[#1557c4] md:text-[2rem]"><Contador a={c.n} /></span>
+                    <span className="block font-display text-2xl font-bold leading-none text-[#1557c4] md:text-[2rem]">{c.n.toLocaleString("es-DO")}</span>
                     <span className="mt-1.5 block text-xs font-semibold text-muted-foreground">{c.t}</span>
                   </Link>
                 </li>
