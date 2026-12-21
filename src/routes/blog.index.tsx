@@ -10,6 +10,7 @@ import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { Etiqueta, Tapa } from "@/components/blog/Tapa";
 import { BLOG, CATEGORIAS, linkedinDe, fotoDe, articulosPublicados, categoria, fechaLarga, fraseDe, minutosLectura, textoPlano, type Articulo, type Categoria } from "@/lib/blog";
 import { SITIO } from "@/lib/vacantes";
+import { Anuncio } from "@/components/site/Anuncio";
 
 export const Route = createFileRoute("/blog/")({
   loader: async () => ({ articulos: await articulosPublicados() }),
@@ -443,6 +444,7 @@ function BlogInicio() {
         <p className="mx-auto mt-10 flex max-w-6xl items-center justify-center gap-2 text-sm text-muted-foreground"><ArrowDown className="size-4 rotate-180" aria-hidden="true" /><button type="button" onClick={() => scrollTo({ top: 0, behavior: "smooth" })} className="font-semibold hover:text-[#1b0b33]">Volver arriba</button></p>
       </section>
 
+      <div className="relative z-[2] bg-background"><Anuncio className="px-4 pb-10" /></div>
       <div className="relative z-[2] bg-background"><Footer /></div>
     </div>
   );

@@ -14,6 +14,7 @@ import {
   type Filtro, type Observacion, type Resumen,
 } from "@/lib/radar-salarial";
 import { SITIO } from "@/lib/vacantes";
+import { Anuncio } from "@/components/site/Anuncio";
 
 type Search = { q?: string; area?: string; provincia?: string; experiencia?: string; todas?: boolean };
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim().slice(0, 80) : undefined);
@@ -204,6 +205,7 @@ function RadarSalarial() {
           <Link to="/empresas" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#ffd84d] px-5 py-3 font-extrabold text-[#0a2f5c] transition hover:-translate-y-0.5">Publicar vacante con salario <ArrowRight className="size-4" aria-hidden="true" /></Link>
         </section>
       </main>
+      <Anuncio className="px-4 pb-10" />
       <Footer />
     </div>
   );

@@ -3,6 +3,7 @@ import { ArrowRight, BadgeCheck, Calculator, Compass, Gift, Megaphone, Mic, Rada
 
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
+import { Anuncio } from "@/components/site/Anuncio";
 
 export const Route = createFileRoute("/herramientas/")({
   head: () => ({
@@ -48,6 +49,7 @@ function Herramientas() {
         ))}
         <p className="text-sm text-muted-foreground md:col-span-2">Son cálculos orientativos. Para un reclamo, confirma con el Ministerio de Trabajo.</p>
       </main>
+      <Anuncio className="px-4 pb-10" />
       <Footer />
     </div>
   );

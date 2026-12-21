@@ -6,6 +6,7 @@ import { AlertaForm } from "@/components/site/AlertaForm";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
 import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { Footer } from "@/components/site/Footer";
+import { Anuncio } from "@/components/site/Anuncio";
 import { Header } from "@/components/site/Header";
 import { JobCard } from "@/components/site/JobCard";
 import { CONCURSA_GUIA, CONCURSA_URL, colecciones } from "@/lib/colecciones";
@@ -145,6 +146,7 @@ function Empleos() {
           </aside>
         </div>
       </div>
+      <Anuncio className="px-4 pb-10" />
       <Footer />
     </div>
   );

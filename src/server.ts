@@ -1,4 +1,5 @@
 import "./lib/error-capture";
+import { ADS_TXT } from "@/lib/anuncios";
 import { TALENTO_LISTO_ACTIVO } from "@/lib/talento-listo-flag";
 import { asuntoAplicacion, correoAplicacion, EJEMPLO_APLICACION, responderA, textoAplicacion, type AplicacionReenvio } from "@/lib/correo-aplicacion";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
@@ -1129,6 +1130,12 @@ export default {
     if (url.pathname === "/og/duelo.png") return ogDuelo(url.searchParams.get("t") ?? "", url.origin);
     const ogObs = url.pathname.match(/^\/og\/observatorio\/(\d{4}-\d{2})(-ig)?\.png$/);
     if (ogObs) return ogObservatorio(ogObs[1]!, !!ogObs[2], url.origin);
+    // ads.txt de Google AdSense: solo existe cuando hay cuenta conectada (VITE_ADSENSE_CLIENT, ver lib/anuncios).
+    if (url.pathname === "/ads.txt") {
+      return ADS_TXT
+        ? new Response(ADS_TXT, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } })
+        : new Response("", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+    }
     if (url.pathname === "/robots.txt") {
       return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /panel\nDisallow: /auth\nDisallow: /api/\n\nSitemap: ${SITIO}/sitemap.xml\n`, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=86400" } });
     }

@@ -11,6 +11,7 @@ import { Header } from "@/components/site/Header";
 import { iniciarFx } from "@/lib/fx-pagina";
 import { ETAPAS, FUENTES, GUIAS, MENTE, MITOS, PROCESO, SEMANA, type Etapa, type Guia } from "@/lib/guias";
 import { SITIO } from "@/lib/vacantes";
+import { Anuncio } from "@/components/site/Anuncio";
 
 export const Route = createFileRoute("/recursos")({
   head: () => ({
@@ -217,6 +218,7 @@ function Recursos() {
           </section>
         </main>
       </div>
+      <div className="relative z-10 bg-background"><Anuncio className="px-4 pb-10" /></div>
       <div className="relative z-10"><Footer /></div>
     </div>
   );

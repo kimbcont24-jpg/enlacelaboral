@@ -18,6 +18,7 @@ import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
 import { InvitaBanco } from "@/components/site/InvitaBanco";
 import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { tienePerfil, useAfinidades } from "@/lib/afinidad";
+import { Anuncio } from "@/components/site/Anuncio";
 
 type Search = { q?: string; provincia?: string; area?: string; modalidad?: string; tipo?: string; experiencia?: string; salarioMin?: string; incl?: string; fecha?: string };
 
@@ -130,9 +131,9 @@ function Vacantes() {
         {!cargando && resultados.length > 0 && (
           <div className="mt-6 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
             {/* Celular y tableta: tarjetas completas */}
-            <div className="space-y-4 lg:hidden">{resultados.slice(0, visibles).map((job, i) => (<Fragment key={job.id}><JobCard job={job} />{i === 7 && <InvitaBanco origen="listado" />}{i % 10 === 4 && <EspacioMarca espacio="listado" area={filtros.area || job.area} indice={i} turno={Math.floor(i / 10) + (filtros.area ? 1 : 0)} />}</Fragment>))}</div>
+            <div className="space-y-4 lg:hidden">{resultados.slice(0, visibles).map((job, i) => (<Fragment key={job.id}><JobCard job={job} />{i === 7 && <InvitaBanco origen="listado" />}{i % 10 === 9 && <Anuncio className="py-2" />}{i % 10 === 4 && <EspacioMarca espacio="listado" area={filtros.area || job.area} indice={i} turno={Math.floor(i / 10) + (filtros.area ? 1 : 0)} />}</Fragment>))}</div>
             {/* Computadora: lista a la izquierda y la vacante al lado */}
-            <div className="hidden space-y-2.5 lg:block">{resultados.slice(0, visibles).map((job, i) => (<Fragment key={job.id}><FilaVacante job={job} activa={vista?.id === job.id} onElegir={() => setElegida(job.id)} />{i === 7 && <InvitaBanco origen="listado" />}{i % 10 === 4 && <EspacioMarca espacio="listado" area={filtros.area || job.area} indice={i} turno={Math.floor(i / 10) + (filtros.area ? 1 : 0)} />}</Fragment>))}</div>
+            <div className="hidden space-y-2.5 lg:block">{resultados.slice(0, visibles).map((job, i) => (<Fragment key={job.id}><FilaVacante job={job} activa={vista?.id === job.id} onElegir={() => setElegida(job.id)} />{i === 7 && <InvitaBanco origen="listado" />}{i % 10 === 9 && <Anuncio className="py-2" />}{i % 10 === 4 && <EspacioMarca espacio="listado" area={filtros.area || job.area} indice={i} turno={Math.floor(i / 10) + (filtros.area ? 1 : 0)} />}</Fragment>))}</div>
             <div className="sticky top-24 hidden lg:block">{vista && <VistaPrevia job={vista} />}</div>
           </div>
         )}

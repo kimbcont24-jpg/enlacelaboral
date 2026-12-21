@@ -21,6 +21,7 @@ import { sembrarTotal, totalParaPagina } from "@/lib/vacantes";
 import { fijarHoraDePagina, soltarHoraDePagina } from "@/lib/reloj";
 import { scriptRescate } from "@/lib/rescate";
 import { PantallaError } from "@/components/site/PantallaError";
+import { ADSENSE_CLIENT } from "@/lib/anuncios";
 import appCss from "../styles.css?url";
 
 /** Quién es el sitio, para que Google muestre «Enlace Laboral RD» como nombre y no lo confunda con otras marcas parecidas. */
@@ -122,6 +123,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: "https://enlacelaboralrd.com/og/paginas/portada.png?v=1" },
       { name: "google-site-verification", content: "nAeJKgDNM-yYtt0zmC-2lKd0eo_y-u7L07Re10v9NVg" },
+      // AdSense: verificación de propiedad del sitio (solo si VITE_ADSENSE_CLIENT existe; ver lib/anuncios).
+      ...(ADSENSE_CLIENT ? [{ name: "google-adsense-account", content: ADSENSE_CLIENT }] : []),
     ],
     links: [
       // Abre la conexión con la base de vacantes desde el primer momento, en paralelo con el resto:

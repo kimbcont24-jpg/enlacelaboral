@@ -10,6 +10,7 @@ import { Contenido } from "@/components/blog/Contenido";
 import { Etiqueta, Tapa } from "@/components/blog/Tapa";
 import { BLOG, analizar, fotoDe, linkedinDe, identidadDe, articuloPorSlug, articulosPublicados, categoria, fechaLarga, fraseDe, minutosLectura, textoPlano, type Articulo } from "@/lib/blog";
 import { SITIO } from "@/lib/vacantes";
+import { Anuncio } from "@/components/site/Anuncio";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => {
@@ -167,7 +168,7 @@ function Lector() {
         </div>
       </article>
 
-      <div className="mx-auto mb-10 max-w-3xl px-4 sm:px-6"><EspacioMarca espacio="blog" /></div>
+      <div className="mx-auto mb-10 max-w-3xl px-4 sm:px-6"><Anuncio className="mb-8" /><EspacioMarca espacio="blog" /></div>
 
       {/* Siguiente paso */}
       <section className="px-4 sm:px-6">

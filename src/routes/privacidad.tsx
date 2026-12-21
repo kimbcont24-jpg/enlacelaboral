@@ -5,6 +5,8 @@ import { toast } from "sonner";
 
 import { Bloque, LEGAL_ACTUALIZADO, PaginaLegal } from "@/components/site/Legal";
 import { supabase } from "@/integrations/supabase/client";
+import { ADSENSE_CONECTADO } from "@/lib/anuncios";
+import { AnunciosGoogle } from "@/components/site/AnunciosGoogle";
 
 export const Route = createFileRoute("/privacidad")({
   head: () => ({ meta: [{ title: "Política de privacidad | Enlace Laboral" }, { name: "description", content: "Qué datos guardamos, para qué, quién los ve y cómo pedir que los corrijamos o borremos. Según la Ley 172-13 de República Dominicana." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/privacidad" }] }),
@@ -16,18 +18,18 @@ function Privacidad() {
     <PaginaLegal actual="/privacidad" etiqueta="Tus datos son tuyos" titulo="Política de privacidad"
       intro={<p>Actualizada el {LEGAL_ACTUALIZADO}. En palabras sencillas y según la Ley 172-13 sobre Protección de Datos de Carácter Personal.</p>}
       resumen={[
-        { I: EyeOff, t: "No vendemos tus datos", d: "Ni los alquilamos. Tampoco usamos publicidad ni rastreadores." },
+        { I: EyeOff, t: "No vendemos tus datos", d: ADSENSE_CONECTADO ? "Ni los alquilamos. Los anuncios de Google nunca reciben tu CV ni tu aplicación." : "Ni los alquilamos. Tampoco usamos publicidad ni rastreadores." },
         { I: BadgeCheck, t: "Solo los ve la empresa a la que aplicas", d: "Las demás empresas no ven tu aplicación." },
         { I: Trash2, t: "Puedes pedir que los borremos", d: "Cuando quieras, con el formulario al final de esta página." },
       ]}
-      indice={[["que", "Qué datos guardamos"], ["para", "Para qué los usamos"], ["quien", "Quién los ve"], ["donde", "Dónde y por cuánto tiempo"], ["banco", "Banco de Talento"], ["ia", "Sistemas automáticos e IA"], ["fuentes", "Vacantes de otras fuentes"], ["derechos", "Tus derechos"], ["seguridad", "Si algo sale mal"], ["empresas", "Reglas para empresas"], ["pedir", "Ver, corregir o borrar"]]}>
+      indice={[["que", "Qué datos guardamos"], ["para", "Para qué los usamos"], ["quien", "Quién los ve"], ["donde", "Dónde y por cuánto tiempo"], ["banco", "Banco de Talento"], ["ia", "Sistemas automáticos e IA"], ["fuentes", "Vacantes de otras fuentes"], ...(ADSENSE_CONECTADO ? [["anuncios", "Anuncios de Google"] as [string, string]] : []), ["derechos", "Tus derechos"], ["seguridad", "Si algo sale mal"], ["empresas", "Reglas para empresas"], ["pedir", "Ver, corregir o borrar"]]}>
 
           <Bloque id="que" titulo="Qué datos guardamos">
             <p><strong>Si buscas empleo y aplicas sin cuenta:</strong> tu nombre, tu WhatsApp o correo, el mensaje que escribas, las respuestas a las preguntas de la empresa y, si tú lo eliges, tu CV en texto.</p>
             <p><strong>Si creas tu cuenta (opcional):</strong> tu correo, tu CV, las vacantes que guardas y el seguimiento de tus aplicaciones, para que no los pierdas si cambias de teléfono. Si activas «Banco de talento», las empresas registradas pueden ver tu perfil e invitarte. Puedes apagarlo cuando quieras.</p>
             <p><strong>Sin cuenta, tu CV se queda en tu teléfono.</strong> No lo subimos a ningún lado hasta que aplicas o lo guardas en tu cuenta.</p>
             <p><strong>Si eres empresa:</strong> el nombre de la empresa, el RNC o la cédula, el nombre, correo y teléfono de contacto, y las vacantes que publicas.</p>
-            <p><strong>Datos de uso:</strong> contamos cuántas veces se ve cada vacante, sin guardar quién la vio. No usamos publicidad ni rastreadores de terceros (ver <Link to="/cookies" className="font-semibold text-primary underline">cookies</Link>).</p>
+            <p><strong>Datos de uso:</strong> contamos cuántas veces se ve cada vacante, sin guardar quién la vio. {ADSENSE_CONECTADO ? <>En algunas páginas mostramos anuncios de Google, que usan cookies propias (ver <a href="#anuncios" className="font-semibold text-primary underline">Anuncios de Google</a> y <Link to="/cookies" className="font-semibold text-primary underline">cookies</Link>).</> : <>No usamos publicidad ni rastreadores de terceros (ver <Link to="/cookies" className="font-semibold text-primary underline">cookies</Link>).</>}</p>
             <p>No pedimos ni guardamos foto, edad, sexo, estado civil, religión ni información de salud. Si tienes una discapacidad, no estás obligado a decirlo.</p>
           </Bloque>
 
@@ -88,6 +90,12 @@ function Privacidad() {
             <p>También podemos escribirle a ese contacto de trabajo para invitar a la empresa a publicar directo en Enlace Laboral. Si no quieres recibir esos mensajes, respóndenos o usa el formulario y no te volvemos a escribir.</p>
             <p><strong>Si la vacante o el contacto son tuyos</strong> y quieres corregirlos o quitarlos, en cada vacante hay un enlace «Pide corregirla o retirarla», o usa el <Link to="/contacto" search={{ tipo: "retiro" }} className="font-semibold text-primary underline">formulario de contacto</Link>. Lo hacemos en menos de 48 horas y no te volvemos a escribir.</p>
           </Bloque>
+
+          {ADSENSE_CONECTADO && (
+            <Bloque id="anuncios" titulo="Anuncios de Google">
+              <AnunciosGoogle />
+            </Bloque>
+          )}
 
           <Bloque id="derechos" titulo="Tus derechos">
             <p>Según la Ley 172-13 puedes: <strong>saber</strong> qué datos tenemos sobre ti, <strong>corregirlos</strong> si están mal, pedir que los <strong>borremos</strong>, <strong>retirar tu permiso</strong> cuando quieras y pedir que <strong>una persona revise</strong> lo que haya hecho un sistema automático. Respondemos en un máximo de 10 días laborables.</p>
