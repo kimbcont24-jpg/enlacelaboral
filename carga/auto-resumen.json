@@ -1,8 +1,8 @@
 {
-  "fecha": "2026-12-21T19:46:44.694Z",
-  "total": 544,
-  "revisadas": 81,
-  "sin_contacto": 81,
+  "fecha": "2026-12-21T19:53:01.984Z",
+  "total": 531,
+  "revisadas": 67,
+  "sin_contacto": 67,
   "regla": "todas; las que traen correo o WhatsApp se aplican desde Enlace Laboral",
   "resumen": {
     "nst": 0,
@@ -10,8 +10,8 @@
     "alorica": 11,
     "marriott": 54,
     "citi": 2,
-    "medtronic": 8,
+    "medtronic": "error: Error: 429 https://medtronic.wd1.myworkdayjobs.com/wday/cxs/medtronic/MedtronicCareers/jobs",
     "baxter": 0,
-    "eaton": 14
+    "eaton": "error: Error: 429 https://eaton.eightfold.ai/api/pcsx/search?domain=eaton.com&query=&location=Dominican%20Republic&start=0&sort"
   }
 }
