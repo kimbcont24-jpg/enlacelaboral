@@ -11,7 +11,7 @@ import { esPrimerEmpleo } from "@/lib/primer-empleo";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { imagenLanding, metaImagen } from "@/lib/og-meta";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Award, BadgeCheck, Bell, BellRing, Briefcase, CheckCircle2, ChevronDown, Globe, MapPin, PenLine, Share2, ShieldCheck, Sparkles, Star, Users } from "lucide-react";
+import { Award, BadgeCheck, Bell, BellRing, Briefcase, CheckCircle2, ChevronDown, Eye, Globe, TrendingUp, MapPin, PenLine, Share2, ShieldCheck, Sparkles, Star, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { Calificaciones } from "@/components/empresa/Calificaciones";
@@ -270,7 +270,8 @@ function PerfilEmpresa() {
           </div>
 
           {/* Cifras clave */}
-          <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-4">
+          <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-5">
+            <Cifra t="Personas vieron sus vacantes" href="#vacantes" ancho extra={(aud?.vistas ?? 0) > 0 ? `+${(aud?.vistas ?? 0).toLocaleString("es-DO")} este mes` : undefined}>{(aud?.vistasTotal ?? 0) > 0 ? <Contador a={aud!.vistasTotal} /> : "–"}</Cifra>
             <Cifra t="Vacantes abiertas" href="#vacantes"><Contador a={v.length} /></Cifra>
             <Cifra t="Índice de transparencia" href="#transparencia">{rx.transparencia ? <><Contador a={rx.transparencia.puntaje} /><span className="text-base text-muted-foreground">/100</span></> : "–"}</Cifra>
             <Cifra t="Publican el sueldo" href="#salarios">{v.length ? <Contador a={pctSueldo} sufijo="%" /> : "–"}</Cifra>
@@ -285,6 +286,12 @@ function PerfilEmpresa() {
           </nav>
         </section>
 
+        {e && (
+          <p className="mt-4 flex items-start gap-3 rounded-2xl border border-[#0f7a43]/20 bg-[#ecfaf2] p-4 text-sm text-[#0b5a32]">
+            <TrendingUp className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+            <span><b>{d.nombre} tiene cuenta verificada en Enlace{sello ? ` y sello ${sello.t}` : ""}.</b> Las empresas con cuenta{sello ? " y sello" : ""} suelen tener más alcance: sus vacantes reciben más visitas y muchas más aplicaciones, porque responden desde su panel y publican más claro.</span>
+          </p>
+        )}
         {!e && <ReclamaEmpresa slug={d.slug} nombre={d.nombre} a={aud} vacantes={v.length} puntaje={rx.transparencia?.puntaje ?? null} sello={sello} />}
 
         {seguir.sigue && nuevas.size > 0 && (
@@ -402,10 +409,10 @@ function resumenAuto(nombre: string, r: Radiografia): string {
   return `${nombre} busca talento sobre todo en ${areas}${donde ? `, en ${donde}` : ""}. En los últimos 30 días publicó ${r.total} ${r.total === 1 ? "vacante" : "vacantes"} en Enlace Laboral${r.sinExperiencia ? `, ${r.sinExperiencia} sin pedir experiencia` : ""}. Abajo ves qué tan claras son, cuánto pagan y lo que opinan quienes aplicaron o trabajaron ahí.`;
 }
 
-function Cifra({ t, href, children }: { t: string; href: string; children: React.ReactNode }) {
+function Cifra({ t, href, children, extra, ancho }: { t: string; href: string; children: React.ReactNode; extra?: string; ancho?: boolean }) {
   return (
-    <a href={href} className="group bg-surface p-4 transition-colors hover:bg-[#f7f9fd]">
-      <dd className="font-display text-2xl font-bold leading-none md:text-[1.7rem]">{children}</dd>
+    <a href={href} className={`group bg-surface p-4 transition-colors hover:bg-[#f7f9fd] ${ancho ? "col-span-2 md:col-span-1" : ""}`}>
+      <dd className="flex flex-wrap items-baseline gap-x-2 gap-y-1 font-display text-2xl font-bold leading-none md:text-[1.7rem]">{ancho && <Eye className="size-5 self-center text-[#1d6ff2]" aria-hidden="true" />}{children}{extra && <span className="rounded-full bg-[#ecfaf2] px-2 py-0.5 font-sans text-[11px] font-bold text-[#0f7a43]">{extra}</span>}</dd>
       <dt className="mt-1.5 text-xs font-semibold text-muted-foreground group-hover:text-foreground">{t}</dt>
     </a>
   );

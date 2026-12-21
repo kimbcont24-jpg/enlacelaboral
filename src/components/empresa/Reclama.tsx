@@ -38,6 +38,7 @@ export function ReclamaEmpresa({ slug, nombre, a, vacantes, puntaje, sello }: { 
             <li className="flex items-start gap-2"><Building2 className="mt-0.5 size-4 shrink-0 text-[#0f7a43]" /> Pon tu logo, fotos y beneficios</li>
             <li className="flex items-start gap-2"><Users className="mt-0.5 size-4 shrink-0 text-[#0f7a43]" /> Mira cuántas personas esperan tus vacantes</li>
           </ul>
+          <p className="mt-3 rounded-xl bg-white/70 px-3 py-2 text-sm"><b>Las empresas con cuenta y sello suelen tener más alcance en Enlace:</b> sus vacantes reciben más visitas y muchas más aplicaciones.</p>
           {!sello && falta && <p className="mt-3 text-xs text-muted-foreground">Con {falta.puntaje > 0 ? `${falta.puntaje} puntos más de claridad` : `${falta.vacantes} vacante${falta.vacantes === 1 ? "" : "s"} más`} gana el sello {falta.t}. Publicar con sueldo es lo que más suma.</p>}
         </div>
         <div className="grid gap-2 md:w-60">
