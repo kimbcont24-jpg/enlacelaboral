@@ -289,7 +289,7 @@ function PerfilEmpresa() {
         {e && (
           <p className="mt-4 flex items-start gap-3 rounded-2xl border border-[#0f7a43]/20 bg-[#ecfaf2] p-4 text-sm text-[#0b5a32]">
             <TrendingUp className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-            <span><b>{d.nombre} tiene cuenta verificada en Enlace{sello ? ` y sello ${sello.t}` : ""}.</b> Las empresas con cuenta{sello ? " y sello" : ""} suelen tener más alcance: sus vacantes reciben más visitas y muchas más aplicaciones, porque responden desde su panel y publican más claro.</span>
+            <span><b>{d.nombre} tiene cuenta verificada en Enlace{sello ? ` y sello ${sello.t}` : ""}.</b> Las empresas con cuenta{sello ? " y sello" : ""} suelen tener más alcance en Enlace: sus vacantes reciben más visitas y más aplicaciones.</span>
           </p>
         )}
         {!e && <ReclamaEmpresa slug={d.slug} nombre={d.nombre} a={aud} vacantes={v.length} puntaje={rx.transparencia?.puntaje ?? null} sello={sello} />}
