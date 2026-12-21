@@ -191,6 +191,18 @@ const RE_RD = new RegExp(String.raw`RD\$\s*` + NUM + String.raw`(?:\s*(?:-|–|a
 const aNumero = (t?: string) => (t ? Number(t.replace(/[.,](?=\d{3}\b)/g, "").replace(/,/g, "")) : 0);
 
 /**
+ * Quincenal ×2 y semanal ×4.33 SOLO si el período está pegado al monto: «RD$15,000 quincenales», «salario semanal de RD$9,000».
+ * 21 dic 2026: «un día libre a la semana. Salario: RD$29,988» salía como RD$129,848 porque bastaba ver «semana» cerca.
+ * «Pago quincenal» suelto es la frecuencia del pago, no el monto. Si cambias esto, cambia también scripts/recolectar.mjs.
+ */
+const PERIODO_DESPUES = /^\s*(?:pesos|dop|netos?|brutos?)?\s*[(\/]?\s*(?:(quincenal(?:es|mente)?|(?:por|cada|a la)\s+quincena|quincena)|(semanal(?:es|mente)?|(?:por|cada|a la)\s+semana|semana))(?![a-z])/;
+const PERIODO_ANTES = /(?:salario|sueldo|pago|paga)\s+(?:base\s+|neto\s+|bruto\s+)?(?:(quincenal)|(semanal))\s*(?:de\s*)?:?\s*(?:rd\$|dop|\$)?\s*$/;
+function factorMensual(texto: string, m: RegExpMatchArray): number {
+  const i = m[0].search(/\d/);
+  const p = norm(texto.slice(m.index! + m[0].length, m.index! + m[0].length + 40)).match(PERIODO_DESPUES) ?? norm(m[0].slice(0, i)).match(PERIODO_ANTES);
+  return !p ? 1 : p[1] ? 2 : 4.33;
+}
+/**
  * Salario dicho en la descripción cuando la ficha no lo trae ("Salario publicado en el flyer: RD$27,987").
  * Solo montos mensuales en pesos: se descartan dólares, por hora y por día; quincenal y semanal se pasan a mes.
  */
@@ -204,7 +216,7 @@ export function salarioDelTexto(texto: string | null | undefined): { min: number
   if (/us\$|usd|dolar|por hora|la hora|\/hora|diario|por dia|al dia/.test(alrededor)) return null;
   // Cobros al candidato (inscripción, depósito, gastos, no reembolsable): no son salario. Ej.: «se paga RD$1,000 por gastos».
   if (COBRO.test(alrededor)) return null;
-  const factor = /quincena/.test(alrededor) ? 2 : /semana/.test(alrededor) ? 4.33 : 1;
+  const factor = factorMensual(texto, m);
   const min = Math.round(aNumero(m[1]) * factor);
   const max2 = Math.round(aNumero(m[2]) * factor);
   // Menos de RD$10,000 al mes no es un sueldo real (está por debajo de cualquier mínimo): se ignora.
