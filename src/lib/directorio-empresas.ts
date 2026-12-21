@@ -46,16 +46,27 @@ const SIETE_DIAS = 7 * 864e5;
 const ordenPorCuenta = (m: Map<string, number>) => [...m.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
 const provinciaCorta = (p: string) => p.replace(/\s*\(.*?\)\s*/g, "").trim();
 
+/** «Empresa de construcción (vía X)», «Hospital privado (vía X)»: describe al cliente, no lo nombra (ninguna palabra con mayúscula después de la primera). */
+export const clienteSinNombre = (e: string) => !/\s\p{Lu}/u.test(e.replace(/\(.*?\)/g, "").trim());
+
 export function directorioEmpresas(jobs: Vacante[], ahora = Date.now()): FilaDirectorio[] {
   const grupos = new Map<string, { nombre: string; js: Vacante[] }>();
+  const reclutas = new Set<string>();
+  const sumar = (nombre: string, j: Vacante) => {
+    const k = slug(nombre);
+    if (!k) return;
+    const g = grupos.get(k) ?? { nombre, js: [] };
+    if (!g.js.includes(j)) g.js.push(j);
+    grupos.set(k, g);
+  };
   for (const j of jobs) {
     const e = j.empresa?.trim();
+    // Las vacantes de una consultora van a su perfil, aunque sean para un cliente (21 dic 2026).
+    if (j.recluta) { reclutas.add(slug(j.recluta)); sumar(j.recluta, j); }
     if (!e || e === "Empresa no indicada" || /confidencial/i.test(e)) continue;
-    const k = slug(e);
-    if (!k) continue;
-    const g = grupos.get(k) ?? { nombre: e, js: [] };
-    g.js.push(j);
-    grupos.set(k, g);
+    // Con consultora, el cliente solo tiene fila propia si se dice su nombre («Breathless… (vía X)»), no una descripción («Empresa ferretera (vía X)»).
+    if (j.recluta && (slug(e) === slug(j.recluta) || clienteSinNombre(e))) continue;
+    sumar(e, j);
   }
 
   return [...grupos.entries()].map(([s, g]) => {
@@ -92,7 +103,7 @@ export function directorioEmpresas(jobs: Vacante[], ahora = Date.now()): FilaDir
       remotas: g.js.filter((j) => /remoto/i.test(j.modalidad) || /remoto/i.test(j.provincia)).length,
       sector: publico * 2 > g.js.length ? "publico" : franca * 2 > g.js.length ? "zona-franca" : "privado",
       aliada: g.js.some((j) => FUENTES_ALIADAS.includes(j.fuente)),
-      recluta: CONSULTORA.test(g.nombre),
+      recluta: reclutas.has(s) || CONSULTORA.test(g.nombre),
       puntaje,
       abierta: true,
       sello: sello ? { nivel: sello.nivel, t: sello.t, color: sello.color, fondo: sello.fondo, borde: sello.borde, siguiente: sello.siguiente } : null,

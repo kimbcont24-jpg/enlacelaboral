@@ -62,7 +62,7 @@ export function resumirClaras(todas: Vacante[]): ResumenClaras {
 export function rankingEmpresas(todas: Vacante[]): FilaRanking[] {
   const grupos = new Map<string, { nombre: string; js: Vacante[] }>();
   for (const j of todas) {
-    if (j.empresa === "Empresa no indicada" || /confidencial/i.test(j.empresa) || CONSULTORA.test(j.empresa)) continue;
+    if (j.empresa === "Empresa no indicada" || /confidencial/i.test(j.empresa) || (!!j.recluta || CONSULTORA.test(j.empresa))) continue;
     const k = slugDe(j.empresa);
     const g = grupos.get(k) ?? { nombre: j.empresa, js: [] };
     g.js.push(j);

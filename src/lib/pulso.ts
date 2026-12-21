@@ -77,7 +77,7 @@ export function armarPulso(todas: Vacante[], ahora = Date.now()): Pulso {
   // 2 · Empresas contratando fuerte: 3 o más vacantes nuevas en la semana.
   const porEmpresa = new Map<string, Vacante[]>();
   for (const j of semana) {
-    if (!empresaValida(j.empresa) || CONSULTORA.test(j.empresa)) continue;
+    if (!empresaValida(j.empresa) || (!!j.recluta || CONSULTORA.test(j.empresa))) continue;
     const k = slugDe(j.empresa);
     porEmpresa.set(k, [...(porEmpresa.get(k) ?? []), j]);
   }
@@ -106,7 +106,7 @@ export function armarPulso(todas: Vacante[], ahora = Date.now()): Pulso {
     const k = `${slugDe(j.empresa)}|${diaRD(j.creado)}`;
     if (vistas.has(k)) continue;
     vistas.add(k);
-    const viaConsultora = CONSULTORA.test(j.empresa);
+    const viaConsultora = (!!j.recluta || CONSULTORA.test(j.empresa));
     const sueldo = j.salarioMax && j.salarioMax > j.salarioMin ? `${rd(j.salarioMin)} a ${rd(j.salarioMax)}` : rd(j.salarioMin);
     avisos.push({
       id: `clara-${j.id}`, tipo: "clara", fecha: j.creado, area: j.area, provincia: j.provincia,

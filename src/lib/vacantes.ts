@@ -49,6 +49,8 @@ export type Vacante = {
   confidencial?: { sector: string; tamano: string; verificada: boolean };
   /** La publica una familia o persona, no una empresa (Enlace Directo). La empresa queda «Empresa no indicada». */
   particular?: boolean;
+  /** Consultora o firma de reclutamiento que la publica (para sí o para un cliente). Tiene su perfil en /empresa/<slug>. */
+  recluta?: string;
 };
 
 export type VacanteRow = {
@@ -112,6 +114,18 @@ const SIN_NOMBRE = /^(…|\.\.\.)|^\s*(empresa\s+)?confidencial\s*$|\(confidenci
 const VIA_SIN_CLIENTE = /^\s*(una\s+)?((importante|reconocida|prestigiosa|gran)\s+)?(empresa|compa[ñn][ií]a|cliente)\s*\(\s*v[ií]a\s+([^)]+?)\s*\)\s*$/i;
 /** «Familia (confidencial)», «Hogar particular (confidencial)», «Casa de familia»…: quien publica es un particular (Enlace Directo). */
 export const PARTICULAR = /^\s*(familia|casa de familia|hogar|particular|persona particular)( particular| familiar)?\s*(\(|$)/i;
+
+/**
+ * Vacante de una consultora (etiqueta m:recluta). Con «(vía X)» se conserva el cliente o su descripción;
+ * «Empresa cliente de X» queda confidencial; y si el nombre es el de la consultora, se usa siempre el mismo
+ * («ACERH DOMINICANA», «ACERH Group» → «ACERH») para que todas caigan en un solo perfil.
+ */
+const empresaConRecluta = (e: string | undefined, recluta: string | undefined) => {
+  if (!recluta || !e) return empresaDe(e);
+  if (/\(\s*v[ií]a\s/i.test(e)) return empresaDe(e);
+  if (/\bcliente\b/i.test(e)) return `Empresa confidencial (vía ${recluta})`;
+  return recluta;
+};
 
 export const empresaDe = (e?: string) => {
   if (!e || SIN_NOMBRE.test(e.trim())) return "Empresa no indicada";
@@ -192,7 +206,7 @@ export function rowToVacante(r: VacanteRow): Vacante {
   return {
     id: r.id,
     titulo: tituloInclusivo(r.titulo.replace(SEXO_EN_TITULO, "").replace(COLA_ROTA, "").trim() || r.titulo),
-    empresa: empresaDe(meta["empresa"]),
+    empresa: empresaConRecluta(meta["empresa"], meta["recluta"]),
     provincia: r.provincia,
     modalidad: r.modalidad,
     tipo: r.tipo,
@@ -217,6 +231,7 @@ export function rowToVacante(r: VacanteRow): Vacante {
     redes: meta["redes"] === "si",
     imagen: meta["imagen"] || "",
     preguntas: leerPreguntas(r.preguntas),
+    ...(meta["recluta"] ? { recluta: meta["recluta"] } : {}),
     ...(PARTICULAR.test(meta["empresa"] ?? "") || meta["particular"] === "si" ? { particular: true } : {}),
     ...(meta["confidencial"] === "si" ? { confidencial: { sector: meta["conf_sector"] || "", tamano: meta["conf_tamano"] || "", verificada: meta["conf_verificada"] === "si" } } : {}),
   };
@@ -392,7 +407,8 @@ const claveNombre = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g
  */
 export function unificarEmpresas(lista: Vacante[]): Vacante[] {
   const grupos = new Map<string, Map<string, number>>();
-  const claves = lista.map((v) => (v.empresa ? claveNombre(v.empresa) : ""));
+  // «Empresa de construcción (vía X)» y «… (vía Y)» no son la misma empresa: las que publica una consultora no se unifican.
+  const claves = lista.map((v) => (v.empresa && !/\(\s*v[ií]a\s/i.test(v.empresa) ? claveNombre(v.empresa) : ""));
   lista.forEach((v, i) => {
     const clave = claves[i]!;
     if (!clave) return;

@@ -24,6 +24,7 @@ import { MarcaEmpleadora } from "@/components/empresa/Marca";
 import { ReclamaEmpresa } from "@/components/empresa/Reclama";
 import { SelloEmpresa } from "@/components/empresa/Sello";
 import { PERFIL_PROPIO, selloDe, useAudiencia, useMarca } from "@/lib/motivar-empresas";
+import { clienteSinNombre } from "@/lib/directorio-empresas";
 import { EmpresaAvatar, LogoCirculo } from "@/components/site/EmpresaAvatar";
 import { EscenaPlaya } from "@/components/site/EscenaPlaya";
 import { LogoTurismo, SelloTurismo, SimboloTurismo } from "@/components/site/MarcaTurismo";
@@ -49,7 +50,7 @@ function pulsoCasa(todas: Vacante[]): CifrasPulso | null {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-type Datos = { slug: string; nombre: string; cuenta: EmpresaPublica | null; vacantes: Vacante[]; opiniones: OpinionesEmpresa | null; rx: Radiografia; pulso: CifrasPulso | null };
+type Datos = { slug: string; nombre: string; /** Consultora o firma de reclutamiento: su perfil reúne lo que publica para sus clientes. */ consultora: boolean; cuenta: EmpresaPublica | null; vacantes: Vacante[]; opiniones: OpinionesEmpresa | null; rx: Radiografia; pulso: CifrasPulso | null };
 
 /**
  * Perfil de empresa: /empresa/<id> (empresa con cuenta) o /empresa/<slug> (cualquier empresa con vacantes en Enlace).
@@ -77,11 +78,18 @@ export const Route = createFileRoute("/empresa/$id")({
       if (!/^[a-z0-9-]{2,120}$/.test(id)) throw notFound();
       // «Empresa (vía X)», «Empresa confidencial»…: no son una empresa real, no tienen perfil. Se manda a las vacantes.
       if (/^(empresa|empresas|compania|cliente|confidencial|empresa-confidencial|empresa-no-indicada|una-empresa|importante-empresa)$/.test(id)) throw redirect({ to: "/vacantes", statusCode: 301 });
-      vacantes = todas.filter((j) => j.empresa !== "Empresa no indicada" && slugDe(j.empresa) === id);
-      nombre = vacantes[0]?.empresa ?? "";
+      // Perfil de una consultora: todas las vacantes que publica, aunque sean para clientes (etiqueta m:recluta).
+      // Y al revés: «Empresa ferretera (vía X)» describe al cliente, no es una empresa con perfil propio.
+      const deRecluta = (j: Vacante) => !!j.recluta && slugDe(j.recluta) === id;
+      vacantes = todas.filter((j) => deRecluta(j) || (j.empresa !== "Empresa no indicada" && slugDe(j.empresa) === id && !(j.recluta && clienteSinNombre(j.empresa))));
+      nombre = vacantes.find(deRecluta)?.recluta ?? vacantes[0]?.empresa ?? "";
       if (!nombre) {
         const { data } = await supabase.rpc("empresa_por_slug" as never, { p_slug: id } as never);
         nombre = typeof data === "string" ? empresaDe(data) : "";
+        if (/\(\s*v[ií]a\s/i.test(nombre) && clienteSinNombre(nombre)) throw redirect({ to: "/vacantes", statusCode: 301 });
+        // «acerh-dominicana», «acerh-group»… llevan al perfil único de la consultora.
+        const unico = slugDe(nombre);
+        if (unico && unico !== id && todas.some((j) => j.recluta && slugDe(j.recluta) === unico)) throw redirect({ to: "/empresa/$id", params: { id: unico }, statusCode: 301 });
       }
       if (!nombre && id === PERFIL_PROPIO) nombre = "Enlace RD";
       if (!nombre || /confidencial|^empresa no indicada$/i.test(nombre)) throw notFound();
@@ -102,7 +110,8 @@ export const Route = createFileRoute("/empresa/$id")({
     }
     const slug = slugDe(nombre);
     const opiniones = await cargarOpiniones(slug).catch(() => null);
-    return { slug, nombre, cuenta, vacantes, opiniones, rx: radiografia(nombre, vacantes, todas), pulso: slug === PERFIL_PROPIO ? pulsoCasa(todas) : null };
+    const consultora = todas.some((j) => !!j.recluta && slugDe(j.recluta) === slug);
+    return { slug, nombre, consultora, cuenta, vacantes, opiniones, rx: radiografia(nombre, vacantes, todas), pulso: slug === PERFIL_PROPIO ? pulsoCasa(todas) : null };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Empresa | Enlace Laboral" }, { name: "robots", content: "noindex" }] };
@@ -267,6 +276,7 @@ function PerfilEmpresa() {
             <div className="min-w-0 flex-1">
               <h1 className="font-display text-[1.7rem] font-bold leading-[1.05] tracking-tight md:text-[2.5rem]">{d.nombre}</h1>
               {/* 1) Sellos de confianza: lo que la empresa se ganó o demostró (20 dic 2026) */}
+              {d.consultora && <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#eef4ff] px-3 py-1 text-[12.5px] font-bold text-[#0a2f5c] ring-1 ring-[#0a2f5c]/15" title="Recluta personal para otras empresas"><Users className="size-4" aria-hidden="true" /> Firma de reclutamiento · publica vacantes para sus clientes</p>}
               {(e?.verificada || sello || registrada) && (
                 <div className="mt-2.5 flex flex-wrap items-center gap-2" aria-label="Sellos de confianza">
                   {e?.verificada && <span className={`${CHIP_BASE} bg-[#e9f8f0] text-[#0b5a32] ring-1 ring-[#0f7a43]/20`} title="Verificamos que existe con su RNC y un contacto real"><span className="grid size-6 place-items-center rounded-full bg-[#0f7a43] text-white"><BadgeCheck className="size-4" /></span>Verificada</span>}
@@ -373,7 +383,7 @@ function PerfilEmpresa() {
             {/* Sobre */}
             <Aparece id="sobre" className="rounded-3xl border border-border bg-surface p-6 md:p-7">
               <h2 className="font-display text-xl font-bold tracking-tight">Sobre {d.nombre}</h2>
-              <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-muted-foreground">{e?.descripcion?.trim() || resumenAuto(d.nombre, rx)}</p>
+              <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-muted-foreground">{e?.descripcion?.trim() || resumenAuto(d.nombre, rx, d.consultora)}</p>
               {rx.areas.length > 0 && <div className="mt-4 flex flex-wrap gap-2">{rx.areas.map((a) => <span key={a.t} className="rounded-full bg-secondary px-3 py-1 text-xs font-bold">{a.t}</span>)}</div>}
               {e && senalesEmpresa(e).length > 0 && (
                 <ul className="mt-4 space-y-1.5 text-sm">{senalesEmpresa(e).map((t) => <li key={t} className="flex items-center gap-2 font-semibold"><CheckCircle2 className="size-4 text-[#0f7a43]" /> {t}</li>)}</ul>
@@ -470,7 +480,11 @@ function PerfilEmpresa() {
   );
 }
 
-function resumenAuto(nombre: string, r: Radiografia): string {
+function resumenAuto(nombre: string, r: Radiografia, consultora = false): string {
+  if (consultora && r.total) {
+    const areas = r.areas.slice(0, 2).map((a) => a.t.toLowerCase()).join(" y ");
+    return `${nombre} es una firma de reclutamiento: busca personal para otras empresas, y por eso algunas de sus vacantes no dicen el nombre del cliente. En los últimos 30 días publicó ${r.total} ${r.total === 1 ? "vacante" : "vacantes"} en Enlace Laboral${areas ? `, sobre todo en ${areas}` : ""}. Abajo ves qué tan claras son, cuánto pagan y lo que opinan quienes aplicaron con ella.`;
+  }
   if (!r.total) return `${nombre} ha publicado vacantes en Enlace Laboral. Aquí ves lo que opinan las personas que aplicaron o trabajaron ahí.`;
   const areas = r.areas.slice(0, 2).map((a) => a.t.toLowerCase()).join(" y ");
   const donde = r.provincias.slice(0, 2).map((p) => p.nombre.replace(/\s*\(.*\)/, "")).join(" y ");

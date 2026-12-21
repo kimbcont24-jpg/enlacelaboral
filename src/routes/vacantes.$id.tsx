@@ -1,3 +1,4 @@
+import { clienteSinNombre } from "@/lib/directorio-empresas";
 import { EspacioMarca } from "@/components/site/EspacioMarca";
 import { InsigniaVacante } from "@/components/insignias/InsigniaVacante";
 import { CalificacionCorta } from "@/components/empresa/CalificacionCorta";
@@ -162,6 +163,8 @@ function Detalle() {
   const directo = tieneContactoDirecto(job);
   const exclusiones = revisarVacante(job);
   const sinEmpresa = empresaOculta(job.empresa);
+  // «Empresa ferretera (vía X)» describe al cliente: el perfil que existe es el de la consultora que publica.
+  const slugPerfil = job.recluta && clienteSinNombre(job.empresa) ? slug(job.recluta) : slug(job.empresa);
   const particular = !!job.particular || esParticular(job.empresa);
   const empresa = particular ? "Hogar particular" : nombreEmpresa(job.empresa);
   const urgente = diasRestantes(job, ahora) <= 5;
@@ -235,9 +238,12 @@ function Detalle() {
               <EmpresaAvatar nombre={job.empresa} claro className="size-20 text-4xl sm:size-28 sm:text-6xl" />
               <div className="min-w-0">
                 <p className="line-clamp-2 text-2xl font-extrabold leading-tight text-white sm:text-3xl">
-                  {sinEmpresa ? empresa : <Link to="/empresa/$id" params={{ id: slug(job.empresa) }} className="underline-offset-4 hover:underline">{empresa}</Link>}
+                  {sinEmpresa ? empresa : <Link to="/empresa/$id" params={{ id: slugPerfil }} className="underline-offset-4 hover:underline">{empresa}</Link>}
                 </p>
-                {!sinEmpresa && <CalificacionCorta slug={slug(job.empresa)} />}
+                {!sinEmpresa && <CalificacionCorta slug={slugPerfil} />}
+                {job.recluta && slug(job.recluta) !== slug(job.empresa) && (
+                  <p className="mt-1 text-sm text-white/80">Publica: <Link to="/empresa/$id" params={{ id: slug(job.recluta) }} className="font-bold text-white underline underline-offset-4">{job.recluta}</Link>, firma de reclutamiento</p>
+                )}
                 {particular && (
                   <div className="mt-1 text-sm text-white/80">
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
