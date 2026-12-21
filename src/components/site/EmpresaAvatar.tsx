@@ -17,12 +17,11 @@ export function EmpresaAvatar({ nombre, className = "size-12 text-xl", claro = f
   const [falla, setFalla] = useState<string | null>(null);
   const logo = sinDato || /confidencial/i.test(limpio) ? undefined : logos?.[slug(limpio)];
   if (logo && falla !== logo) return <LogoCirculo src={logo} className={className} onError={() => setFalla(logo)} />;
+  // Sin logo: cuadrado de color. El aro se reserva para quien sube el suyo.
   return (
-    <Marco className={className}>
-      <span style={claro ? { color } : { backgroundColor: color }} className={`grid size-full place-items-center rounded-full font-extrabold ${claro ? "bg-white" : "text-white"}`}>
-        {inicial}
-      </span>
-    </Marco>
+    <span aria-hidden="true" style={claro ? { color } : { backgroundColor: color }} className={`grid shrink-0 place-items-center rounded-2xl font-extrabold ${claro ? "bg-white shadow-lg" : "text-white"} ${className}`}>
+      {inicial}
+    </span>
   );
 }
 
