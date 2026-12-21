@@ -49,6 +49,7 @@ import { senalesRiesgo } from "@/lib/antiestafa";
 import { revisarVacante } from "@/lib/inclusion";
 import { AvisoExclusion } from "@/components/site/AvisoExclusion";
 import { EVENTO_PUBLICADA, avisarPublicada, filaDesde, miEmpresa } from "@/lib/publicar";
+import { lineasFaltantes, textoOriginal } from "@/lib/textoEmpresa";
 import { aCsvUrl, tablaAVacantes } from "@/lib/csv";
 import { CANAL_WHATSAPP, SELECT, enlacePieza, rowToVacante, textoWhatsApp, type Vacante, type VacanteRow } from "@/lib/vacantes";
 import { venceTexto, verificacion } from "@/lib/claridad";
@@ -465,12 +466,20 @@ function desdeBorradorRow(r: BorradorRow): Borrador {
         fuenteUrl: str(d["fuenteUrl"]),
       }
     : base;
+  // Lo que escribió la empresa se publica COMPLETO, tal cual (el lector solo llena los filtros).
+  const deEmpresa = r.origen === "empresa" && !conIA;
+  if (deEmpresa) {
+    b.descripcion = textoOriginal(r.texto);
+    b.requisitos = "";
+  }
+  const correoEnTexto = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/.exec(deEmpresa ? b.descripcion : "")?.[0] ?? "";
   return {
     ...b,
     titulo: r.titulo?.trim() || b.titulo,
     empresa: r.empresa?.trim() || b.empresa,
     provincia: r.provincia && provincias.slice(1).includes(r.provincia) ? r.provincia : b.provincia,
-    aplicar: b.aplicar || (r.origen === "empresa" ? r.contacto_email?.trim() || "" : ""),
+    // Empresa: el correo que escribió en el aviso; si no hay, el que puso en el formulario.
+    aplicar: deEmpresa ? correoEnTexto || r.contacto_email?.trim() || b.aplicar : b.aplicar || (r.origen === "empresa" ? r.contacto_email?.trim() || "" : ""),
     fuente: r.fuente?.trim() || b.fuente || (r.origen === "correo" ? "Correo recibido" : ""),
     fuenteUrl: r.fuente_url?.trim() || b.fuenteUrl,
     redes: /Autoriza compartir en redes: s[ií]/i.test(r.texto),
@@ -603,9 +612,19 @@ function Publicar({ uid, editar, desde, alPublicarBorrador, alTerminar, cancelar
       if (revela.length && !confirm(`Ojo: el texto dice «${revela.join("», «")}» y la vacante es confidencial. ¿La publicas así?`)) return;
       if (!b.confidencial?.verificada && !confirm("La publicarás SIN el sello «Identidad verificada por Enlace». ¿Seguimos?")) return;
     }
+    // Si Kim cambió lo que escribió la empresa, que lo sepa y quede marcado (la base respeta su cambio).
+    let editado = false;
+    if (desde && !editar && desde.origen === "empresa") {
+      const faltan = lineasFaltantes(textoOriginal(desde.texto), `${b.descripcion}\n${b.requisitos}`);
+      if (faltan.length) {
+        if (!confirm(`Vas a publicar SIN ${faltan.length} línea(s) de lo que escribió la empresa, por ejemplo:\n\n«${faltan.slice(0, 3).join("»\n«")}»\n\n¿Lo cambiaste a propósito?\n\nAceptar = sí, publicar con mis cambios.\nCancelar = volver a revisar.`)) return;
+        editado = true;
+      }
+    }
     setGuardando(true);
     try {
       const fila = filaDesde(b);
+      if (editado) fila.etiquetas.push("m:texto:editado");
       if (editar) {
         const { data, error } = await supabase.from("vacantes").update(fila).eq("id", editar.id).select("id");
         if (error) throw error;
@@ -740,6 +759,11 @@ function Borradores({ uid, onRevisar, onCambio }: { uid: string; onRevisar: (r: 
     const ficha = fichaDe(r);
     if (ficha && b.confidencial) b.confidencial.verificada = verificada;
     if (!b.titulo.trim()) { if (!silencioso) toast.error("Este borrador no tiene puesto. Ábrelo con “Revisar” y complétalo."); return false; }
+    // Candado: si algo de lo que escribió la empresa no va en la vacante, no se publica.
+    if (r.origen === "empresa") {
+      const faltan = lineasFaltantes(textoOriginal(r.texto), `${b.descripcion}\n${b.requisitos}`);
+      if (faltan.length) { if (!silencioso) toast.error(`No se publicó: faltarían ${faltan.length} líneas de lo que escribió la empresa («${faltan[0]}»). Ábrelo con “Revisar”.`); return false; }
+    }
     if (!b.fuente.trim()) b.fuente = r.origen === "empresa" ? "Publicada por la empresa" : "Correo recibido";
     try {
       const empresaId = await miEmpresa(uid);
@@ -819,7 +843,14 @@ function Borradores({ uid, onRevisar, onCambio }: { uid: string; onRevisar: (r: 
             <p className="text-xs font-semibold text-muted-foreground">Así se publicaría:</p>
             <p className="mt-1 font-bold">{v.titulo || "Sin puesto: revisa antes"}</p>
             <p className="text-muted-foreground">{[v.empresa || "Empresa no indicada", v.provincia, v.modalidad, v.salarioMin ? `RD$${Number(v.salarioMin).toLocaleString("es-DO")}${v.salarioMax ? ` - RD$${Number(v.salarioMax).toLocaleString("es-DO")}` : ""}` : ""].filter(Boolean).join(" · ")}</p>
-            <p className="text-muted-foreground">{v.requisitos ? `${v.requisitos.split("\n").length} requisitos` : "Sin requisitos"} · {v.aplicar ? `Aplicar: ${v.aplicar}` : "Aplican por tu página"}</p>
+            {r.origen === "empresa" && v.descripcion ? (
+              <>
+                <p className="mt-1 font-semibold text-[#15803d]">✓ Sale completo, tal como lo escribió la empresa ({v.descripcion.split("\n").filter((l) => l.trim()).length} líneas) · {v.aplicar ? `Aplicar: ${v.aplicar}` : "Aplican por tu página"}</p>
+                <details className="mt-1"><summary className="cursor-pointer text-xs font-semibold text-primary">Ver el texto que se publica</summary><p className="mt-2 whitespace-pre-line rounded-lg bg-background p-3 text-xs">{v.descripcion}</p></details>
+              </>
+            ) : (
+              <p className="text-muted-foreground">{v.requisitos ? `${v.requisitos.split("\n").length} requisitos` : "Sin requisitos"} · {v.aplicar ? `Aplicar: ${v.aplicar}` : "Aplican por tu página"}</p>
+            )}
           </div>
           {fichaDe(r) && (
             <div className="mt-3 rounded-xl border border-[#0a2f5c]/30 bg-[#0a2f5c]/5 p-3 text-sm" role="note">
