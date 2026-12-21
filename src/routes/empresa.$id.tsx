@@ -412,8 +412,9 @@ function resumenAuto(nombre: string, r: Radiografia): string {
 
 function Cifra({ t, href, children, extra, ancho }: { t: string; href: string; children: React.ReactNode; extra?: string; ancho?: boolean }) {
   return (
-    <a href={href} className={`group bg-surface p-4 transition-colors hover:bg-[#f7f9fd] ${ancho ? "col-span-2 md:col-span-1" : ""}`}>
-      <dd className="flex flex-wrap items-baseline gap-x-2 gap-y-1 font-display text-2xl font-bold leading-none md:text-[1.7rem]">{ancho && <Eye className="size-5 self-center text-[#1d6ff2]" aria-hidden="true" />}{children}{extra && <span className="rounded-full bg-[#ecfaf2] px-2 py-0.5 font-sans text-[11px] font-bold text-[#0f7a43]">{extra}</span>}</dd>
+    <a href={href} className={`group relative bg-surface p-4 transition-colors hover:bg-[#f7f9fd] ${ancho ? "col-span-2 md:col-span-1" : ""}`}>
+      {extra && <span className="absolute right-3 top-3 rounded-full bg-[#ecfaf2] px-2 py-0.5 text-[10.5px] font-bold tabular-nums text-[#0f7a43] ring-1 ring-[#0f7a43]/15">{extra}</span>}
+      <dd className="flex items-baseline gap-1.5 font-display text-2xl font-bold leading-none md:text-[1.7rem]">{ancho && <Eye className="size-5 self-center text-[#1d6ff2]" aria-hidden="true" />}{children}</dd>
       <dt className="mt-1.5 text-xs font-semibold text-muted-foreground group-hover:text-foreground">{t}</dt>
     </a>
   );
