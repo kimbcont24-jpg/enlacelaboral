@@ -1,0 +1,17 @@
+[
+ {
+  "titulo": "Coordinador/a de Servidores",
+  "empresa": "Registro Inmobiliario",
+  "provincia": "Distrito Nacional",
+  "area": "Tecnología",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "3+ años",
+  "descripcion": "Vacante interna y externa del Registro Inmobiliario en la Sede Central, Gerencia de Operaciones TIC. Modalidad fija. Se reciben postulaciones hasta el lunes 11 de enero de 2027, en PDF, con hoja de vida, certificaciones de estudios y copia de cédula, colocando el nombre de la vacante en el asunto.",
+  "requisitos": "Ingeniería o Licenciatura en Sistemas, Informática, Telemática, Electrónica o afines | Mínimo 3 años en implementación y administración de servidores, clústeres, correo electrónico y dominios | Scrum y procesos ágiles | Windows Server y Linux | Active Directory, GPO, DNS y DHCP | Clústeres de alta disponibilidad en VMware vSphere o Hyper-V | Máquinas virtuales en Microsoft Azure | Almacenamiento SAN o NAS | Respaldos y recuperación (RTO y RPO) | Alertas, métricas y gestión de vulnerabilidades | Opcional: certificaciones Microsoft, ITIL Foundation, PowerShell o Bash, Microsoft 365, inglés técnico",
+  "fuente": "Publicación del Registro Inmobiliario",
+  "aplicar": "vacantes@ri.gob.do (asunto: nombre de la vacante; hasta el 11 de enero de 2027)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/registro-inmobiliario-coordinador-servidores.jpg",
+  "redes": "si"
+ }
+]
