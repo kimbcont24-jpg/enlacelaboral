@@ -168,8 +168,10 @@ function Detalle() {
   const vencio = !cerrada && yaVencio(job, ahora);
   const p = useMemo(() => presentar(job), [job]);
   const textos = parrafos(p.resumen);
-  const lede = textos[0] && textos[0].length <= 240 && !/^para /i.test(textos[0]) ? textos[0] : "";
-  const cuerpo = lede ? textos.slice(1) : textos;
+  const primero = textos[0] && textos[0].length <= 240 && !/^para /i.test(textos[0]) ? textos[0] : "";
+  const cuerpo = primero ? textos.slice(1) : textos;
+  // Un resumen escrito TODO EN MAYÚSCULAS se muestra como oración normal.
+  const lede = primero && primero === primero.toUpperCase() ? primero.charAt(0) + primero.slice(1).toLowerCase() : primero;
   const irAplicar = () => (directo ? document.getElementById("aplicar-directo")?.scrollIntoView({ behavior: "smooth", block: "center" }) : aplicar(job));
 
   // Cuenta una vista por persona y sesión, para que la empresa vea cuánta gente vio su vacante.
@@ -228,10 +230,10 @@ function Detalle() {
             <Link to="/vacantes" search={{ area: job.area }} className="py-1 hover:text-white">{job.area}</Link>
           </nav>
           <div className="entra mt-6 lg:max-w-[calc(66.666%-1.5rem)]">
-            <div className="flex items-center gap-3.5">
-              <EmpresaAvatar nombre={job.empresa} claro className="size-14 text-2xl sm:size-16 sm:text-3xl" />
+            <div className="flex items-center gap-4 sm:gap-5">
+              <EmpresaAvatar nombre={job.empresa} claro className="size-20 text-4xl sm:size-28 sm:text-6xl" />
               <div className="min-w-0">
-                <p className="truncate text-base font-bold text-white sm:text-lg">
+                <p className="line-clamp-2 text-2xl font-extrabold leading-tight text-white sm:text-3xl">
                   {sinEmpresa ? empresa : <Link to="/empresa/$id" params={{ id: slug(job.empresa) }} className="underline-offset-4 hover:underline">{empresa}</Link>}
                 </p>
                 {!sinEmpresa && <CalificacionCorta slug={slug(job.empresa)} />}

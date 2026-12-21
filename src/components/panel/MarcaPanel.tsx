@@ -13,13 +13,13 @@ import { BENEFICIOS_SUGERIDOS, faltaParaSello, marcaDe, pasosPerfil, porcentajeP
 import { SITIO, useVacantes } from "@/lib/vacantes";
 
 /** Achica la foto en el navegador (máx. 1600 px, JPG) para que suba rápido con datos del celular. */
-async function achicar(file: File, max = 1600): Promise<Blob> {
+async function achicar(file: File, max = 1600, tipoSalida = "image/jpeg"): Promise<Blob> {
   const img = await createImageBitmap(file);
   const k = Math.min(1, max / Math.max(img.width, img.height));
   const c = document.createElement("canvas");
   c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
   c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-  return await new Promise<Blob>((ok, mal) => c.toBlob((b) => (b ? ok(b) : mal(new Error("foto"))), "image/jpeg", 0.85));
+  return await new Promise<Blob>((ok, mal) => c.toBlob((b) => (b ? ok(b) : mal(new Error("foto"))), tipoSalida, 0.85));
 }
 
 /**
@@ -59,8 +59,8 @@ export function MarcaPanel() {
     if (tipo === "foto" && (m.fotos?.length ?? 0) >= 6) return void toast.error("Máximo 6 fotos. Quita una para subir otra.");
     setSubiendo(tipo);
     try {
-      const blob = tipo === "logo" && file.type === "image/png" ? file : await achicar(file, tipo === "logo" ? 600 : tipo === "portada" ? 2000 : 1600);
-      const ext = blob.type === "image/png" ? "png" : "jpg";
+      const blob = tipo === "logo" ? await achicar(file, 320, "image/webp") : await achicar(file, tipo === "portada" ? 2000 : 1600);
+      const ext = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpg";
       const ruta = `${e.id}/${tipo}-${Date.now()}.${ext}`;
       const { error } = await supabase.storage.from("empresas").upload(ruta, blob, { contentType: blob.type, cacheControl: "31536000" });
       if (error) throw error;

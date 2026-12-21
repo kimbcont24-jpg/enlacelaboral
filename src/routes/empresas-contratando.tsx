@@ -412,7 +412,7 @@ function TarjetaSinVacantes({ f, i }: { f: FilaDirectorio; i: number }) {
     <li className="dir-entra min-w-0" style={{ "--d": `${Math.min(i, 12) * 40}ms` } as CSSProperties}>
       <div className="flex h-full flex-col rounded-3xl bg-white/70 p-5 ring-1 ring-border">
         <div className="flex items-center gap-3">
-          <EmpresaAvatar nombre={f.nombre} className="size-12 rounded-2xl text-lg opacity-70" />
+          <EmpresaAvatar nombre={f.nombre} className="size-12 text-lg opacity-70" />
           <div className="min-w-0 flex-1">
             <h3 className="truncate font-semibold leading-tight text-foreground/80">{f.nombre}</h3>
             {lugar && <p className="mt-0.5 truncate text-sm text-muted-foreground">{lugar}</p>}

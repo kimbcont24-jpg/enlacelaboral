@@ -22,7 +22,7 @@ import { MarcaEmpleadora } from "@/components/empresa/Marca";
 import { ReclamaEmpresa } from "@/components/empresa/Reclama";
 import { SelloEmpresa } from "@/components/empresa/Sello";
 import { PERFIL_PROPIO, selloDe, useAudiencia, useMarca } from "@/lib/motivar-empresas";
-import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
+import { EmpresaAvatar, LogoCirculo } from "@/components/site/EmpresaAvatar";
 import { EscenaPlaya } from "@/components/site/EscenaPlaya";
 import { LogoTurismo, SelloTurismo, SimboloTurismo } from "@/components/site/MarcaTurismo";
 import { EscenaIndustria, LogoIndustria, SelloIndustria, SimboloIndustria } from "@/components/site/EscenaIndustria";
@@ -240,7 +240,7 @@ function PerfilEmpresa() {
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
             <div className="relative -mt-16 w-fit sm:-mt-24">
               {registrada && principal && marca?.logo && <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute -inset-2 size-[calc(100%+1rem)]"><rect className="fx-marcha" x="1.5" y="1.5" width="97" height="97" rx="26" fill="none" stroke="#ffd84d" strokeWidth="2.2" strokeDasharray="2 5" strokeLinecap="round" /></svg>}
-              <div className="rounded-[1.75rem] bg-white p-2 shadow-xl">{marca?.logo ? <img src={marca.logo} alt={`Logo de ${d.nombre}`} className="size-20 rounded-2xl object-contain sm:size-28" /> : principal === "turismo" ? <SelloTurismo aliado={registrada} gira={registrada} className="size-20 sm:size-28" /> : principal === "industria" ? <SelloIndustria aliado={registrada} gira={registrada} className="size-20 sm:size-28" /> : principal === "salud" ? <SelloSalud aliado={registrada} gira={registrada} className="size-20 sm:size-28" /> : <EmpresaAvatar nombre={d.nombre} className="size-20 text-4xl sm:size-28 sm:text-6xl" />}</div>
+              <div className={`bg-white p-2 shadow-xl ${marca?.logo ? "rounded-full" : "rounded-[1.75rem]"}`}>{marca?.logo ? <LogoCirculo src={marca.logo} className="size-20 sm:size-28" /> : principal === "turismo" ? <SelloTurismo aliado={registrada} gira={registrada} className="size-20 sm:size-28" /> : principal === "industria" ? <SelloIndustria aliado={registrada} gira={registrada} className="size-20 sm:size-28" /> : principal === "salud" ? <SelloSalud aliado={registrada} gira={registrada} className="size-20 sm:size-28" /> : <EmpresaAvatar nombre={d.nombre} className="size-20 text-4xl sm:size-28 sm:text-6xl" />}</div>
               {contratando && <span className="absolute -bottom-2 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0f7a43] px-2.5 py-1 text-[11px] font-extrabold text-white shadow-lg"><span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-white opacity-75" /><span className="relative inline-flex size-2 rounded-full bg-white" /></span> Contratando</span>}
             </div>
             <div className="min-w-0 flex-1">
