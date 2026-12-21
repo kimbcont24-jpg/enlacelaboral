@@ -1,8 +1,8 @@
 {
-  "fecha": "2026-12-21T21:44:18.238Z",
-  "total": 627,
-  "revisadas": 130,
-  "sin_contacto": 130,
+  "fecha": "2026-12-21T22:18:00.211Z",
+  "total": 625,
+  "revisadas": 128,
+  "sin_contacto": 128,
   "regla": "todas; las que traen correo o WhatsApp se aplican desde Enlace Laboral",
   "resumen": {
     "nst": 0,
@@ -10,7 +10,7 @@
     "alorica": 11,
     "marriott": 54,
     "citi": 2,
-    "medtronic": 8,
+    "medtronic": 6,
     "baxter": 0,
     "eaton": 55
   }
