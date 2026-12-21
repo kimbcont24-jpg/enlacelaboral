@@ -1,8 +1,8 @@
 {
-  "fecha": "2026-12-21T13:27:11.034Z",
+  "fecha": "2026-12-21T13:44:57.157Z",
   "total": 543,
-  "revisadas": 124,
-  "sin_contacto": 124,
+  "revisadas": 123,
+  "sin_contacto": 123,
   "regla": "todas; las que traen correo o WhatsApp se aplican desde Enlace Laboral",
   "resumen": {
     "nst": 0,
@@ -10,8 +10,8 @@
     "alorica": 11,
     "marriott": 54,
     "citi": 2,
-    "medtronic": 7,
-    "baxter": "error: Error: 403 https://jobs.baxter.com/en/location/provincia-de-san-cristobal-dominican-republic-jobs/152-33592/3508796-3493",
+    "medtronic": 6,
+    "baxter": 0,
     "eaton": 50
   }
 }
