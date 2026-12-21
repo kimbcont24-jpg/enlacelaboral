@@ -267,7 +267,7 @@ function PerfilEmpresa() {
                   <>
                     {P && (
                       <div className="mt-2">
-                        <Link to={P.to} className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><span className="grid size-6 place-items-center rounded-full bg-white/70"><P.I className="size-5" /></span>{registrada ? `${top === "salud" ? "Institución aliada" : "Aliada"} · ${P.t}` : P.t}</Link>
+                        <Link to={P.to} className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><span className="grid size-6 place-items-center rounded-full bg-white/70"><P.I className="size-5" /></span>{P.t}</Link>
                       </div>
                     )}
                     {otras.length > 0 && (
