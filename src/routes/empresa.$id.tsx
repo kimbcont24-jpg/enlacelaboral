@@ -144,6 +144,10 @@ function PerfilEmpresa() {
   const alCambiar = useCallback(() => void recargarAud(), [recargarAud]);
   const seguir = useSeguirEmpresa(d.slug, d.nombre, alCambiar);
   const { data: marca } = useMarca(e?.id);
+  // SOLO VISTA PREVIA: usa la primera foto como portada para enseñar cómo se ve.
+  const [demo, setDemo] = useState(false);
+  useEffect(() => { setDemo(location.hostname.endsWith("-kimberlycontreras.vercel.app")); }, []);
+  const portadaVista = marca?.portada ?? (demo ? marca?.fotos?.[0] : undefined);
   const conMarca = !!marca && !!((marca.fotos ?? []).length || (marca.beneficios ?? []).length || marca.cultura || marca.dia);
   const secciones = useMemo(() => SECCIONES.filter(([id]) => id !== "cultura" || conMarca), [conMarca]);
   const activa = useSeccionActiva(secciones.map(([id]) => id));
@@ -196,10 +200,10 @@ function PerfilEmpresa() {
   return (
     <div className="min-h-screen bg-[#f3f6fb] text-foreground">
       <Header />
-      {marca?.portada ? (
+      {portadaVista ? (
         /* Portada con la foto que subió la empresa (20 dic 2026) */
         <div className="relative h-60 overflow-hidden bg-[#06142a] sm:h-80">
-          <img src={marca.portada} alt={`Portada de ${d.nombre}`} className="absolute inset-0 size-full object-cover" />
+          <img src={portadaVista} alt={`Portada de ${d.nombre}`} className="absolute inset-0 size-full object-cover" />
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#06142a]/35 via-transparent to-[#06142a]/55" />
           {principal && (() => { const S = { turismo: { to: "/turismo", t: "Turismo", I: SimboloTurismo }, industria: { to: "/industria", t: "Industria", I: SimboloIndustria }, salud: { to: "/salud", t: "Salud", I: SimboloSalud } }[principal]; return (
             <Link to={S.to} className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-2xl bg-[#06142a]/60 px-3 py-2 text-white ring-1 ring-white/15 backdrop-blur-md transition hover:bg-[#06142a]/80 sm:left-6 sm:top-6"><S.I className="size-7" /><span className="leading-tight"><span className="block text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/70">Enlace</span><span className="block font-display text-lg font-bold">{S.t}</span></span></Link>
