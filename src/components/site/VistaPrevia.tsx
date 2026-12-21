@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import { CercaDeTi, ChipCercania } from "@/components/site/CercaDeTi";
 import { ArrowUpRight, BadgeCheck, Briefcase, Check, Clock, Gift, GraduationCap, Info, MapPin, Monitor, Plus, ShieldCheck, Target } from "lucide-react";
 
@@ -57,10 +58,20 @@ export function VistaPrevia({ job }: { job: Vacante }) {
   const pronto = diasRestantes(job, ahora) <= 5;
   const p = presentar(job);
   const afin = useAfinidad(job);
+  // Todo el panel baja junto (no una cajita aparte): la cabecera se va y «Aplicar» se queda arriba con el título.
+  const cabecera = useRef<HTMLElement>(null);
+  const [fija, setFija] = useState(false);
+  useEffect(() => {
+    const el = cabecera.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setFija(!e.isIntersecting), { root: el.parentElement, threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [job.id]);
   const H = ({ I, t }: { I: typeof Target; t: string }) => <h3 className="flex items-center gap-2 text-[1.05rem] font-extrabold"><span className="grid size-7 place-items-center rounded-lg bg-[#e6efff] text-[#1557c4]"><I className="size-4" aria-hidden="true" /></span>{t}</h3>;
   return (
-    <article key={job.id} className="vista-entra flex max-h-[calc(100vh-7rem)] flex-col overflow-hidden rounded-[1.75rem] border border-border bg-surface shadow-[var(--shadow-soft)]" aria-label={`Vacante: ${job.titulo}`}>
-      <header className="hero-dark shrink-0 p-6">
+    <article key={job.id} tabIndex={-1} className="vista-entra vista-scroll max-h-[calc(100vh-7rem)] overflow-y-auto overscroll-contain rounded-[1.75rem] border border-border bg-surface shadow-[var(--shadow-soft)]" aria-label={`Vacante: ${job.titulo}`}>
+      <header ref={cabecera} className="hero-dark p-6 pb-5">
         <div className="flex items-center gap-3.5">
           <EmpresaAvatar nombre={job.empresa} claro className="size-12 text-xl" />
           <div className="min-w-0 flex-1">
@@ -69,22 +80,23 @@ export function VistaPrevia({ job }: { job: Vacante }) {
           </div>
           {afin && <span title="Según lo que buscas" className="hidden shrink-0 rounded-full bg-white/12 px-3 py-1 text-xs font-bold text-white xl:inline">✦ Coincide con: {afin.porque.slice(0, 2).join(", ")}</span>}
         </div>
-        <h2 className="mt-4 text-balance text-[1.6rem] font-extrabold leading-[1.12] tracking-[-0.02em]">{job.titulo}</h2>
+        <h2 className="mt-3.5 text-balance text-[1.6rem] font-extrabold leading-[1.12] tracking-[-0.02em]">{job.titulo}</h2>
         {job.salarioMin > 0 && <p className="mt-3 font-display text-[1.5rem] font-bold leading-none tracking-tight text-[#7ff0b8]">{job.salario} <span className="font-sans text-sm font-semibold text-white/70">al mes</span></p>}
         <div className="mt-4 flex flex-wrap gap-1.5 text-sm">
           {[{ I: MapPin, t: job.provincia }, { I: Monitor, t: job.modalidad === "Remoto" ? "Desde casa" : job.modalidad }, { I: Briefcase, t: job.tipo }, ...(job.experiencia && job.experiencia !== "No indica" ? [{ I: GraduationCap, t: job.experiencia }] : [])].map(({ I, t }) => <span key={t} className="vidrio inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold text-white"><I className="size-4 text-[#8ec1ff]" />{t}</span>)}
           <CercaDeTi job={job} />
         </div>
       </header>
-      <div className="shrink-0 border-b border-border p-5">
+      <div className={`sticky top-0 z-10 border-b border-border bg-surface/95 px-5 backdrop-blur transition-[padding,box-shadow] ${fija ? "py-3 shadow-[0_8px_18px_-14px_rgb(10_37_84/0.45)]" : "py-4"}`}>
+        {fija && <p className="mb-2 truncate text-sm font-extrabold text-foreground" aria-hidden="true">{job.titulo} <span className="font-semibold text-muted-foreground">· {nombreEmpresa(job.empresa)}</span></p>}
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => aplicar(job)} className="btn-aplicar h-12 flex-1 rounded-xl text-base">Aplicar</button>
           <div className="[&_button]:size-12"><BotonGuardar id={job.id} /></div>
           <CompartirBoton job={job} solo className="size-12" />
         </div>
-        <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1"><ShieldCheck className="size-3.5" /> Gratis · {via.texto}</span><span className="inline-flex items-center gap-1"><Clock className="size-3" /> {job.publicado}</span><span className={pronto ? "font-bold text-destructive" : ""}>{venceTexto(job, ahora)}</span></p>
+        <p className={`mt-2.5 flex-wrap items-center gap-x-3 ${fija ? "hidden" : "flex"} gap-y-1 text-xs text-muted-foreground`}><span className="inline-flex items-center gap-1"><ShieldCheck className="size-3.5" /> Gratis · {via.texto}</span><span className="inline-flex items-center gap-1"><Clock className="size-3" /> {job.publicado}</span><span className={pronto ? "font-bold text-destructive" : ""}>{venceTexto(job, ahora)}</span></p>
       </div>
-      <div className="flex-1 space-y-7 overflow-y-auto p-6">
+      <div className="space-y-7 p-6">
         <div className="flex flex-wrap gap-1.5"><ClaridadPill job={job} /><InclusionPills categorias={job.categorias} max={5} /></div>
         {(p.resumen.length > 0 || p.lista.length > 0) && (
           <div className="space-y-3 text-[15px] leading-relaxed text-foreground/85">
