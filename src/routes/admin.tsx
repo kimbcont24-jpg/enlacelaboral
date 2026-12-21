@@ -53,6 +53,7 @@ import { lineasFaltantes, textoOriginal } from "@/lib/textoEmpresa";
 import { aCsvUrl, tablaAVacantes } from "@/lib/csv";
 import { CANAL_WHATSAPP, SELECT, enlacePieza, rowToVacante, textoWhatsApp, type Vacante, type VacanteRow } from "@/lib/vacantes";
 import { venceTexto, verificacion } from "@/lib/claridad";
+import { sugerirEmpresas } from "@/lib/encuestas";
 
 export const Route = createFileRoute("/admin")({
   validateSearch: (s: Record<string, unknown>): { editar?: string } => ({ editar: typeof s["editar"] === "string" ? (s["editar"] as string) : undefined }),
@@ -699,7 +700,7 @@ function Publicar({ uid, editar, desde, alPublicarBorrador, alTerminar, cancelar
               <label className="mt-2 flex items-center gap-2 font-semibold"><input type="checkbox" checked={!!b.confidencial.verificada} onChange={(e) => setB((x) => ({ ...x, confidencial: x.confidencial && { ...x.confidencial, verificada: e.target.checked } }))} className="size-4" /> Ya verifiqué a quien publica (sello «Identidad verificada por Enlace»)</label>
             </div>
           ) : (
-          <label className="block"><span className={etiqueta}>Empresa que contrata</span><input value={b.empresa} onChange={set("empresa")} className={campo} placeholder="Vacío si la fuente no la dice" /></label>
+          <CampoEmpresa valor={b.empresa} onCambio={(v) => setB((x) => ({ ...x, empresa: v }))} />
           )}
           <label className="block"><span className={etiqueta}>Área</span><select value={b.area} onChange={set("area")} className={campo}>{areas.map((a) => <option key={a}>{a}</option>)}</select></label>
           <label className="block"><span className={etiqueta}>Ubicación</span><select value={b.provincia} onChange={set("provincia")} className={campo}>{provincias.slice(1).map((p) => <option key={p}>{p}</option>)}</select></label>
@@ -722,6 +723,65 @@ function Publicar({ uid, editar, desde, alPublicarBorrador, alTerminar, cancelar
         </Button>
       </section>
     </div>
+  );
+}
+
+/**
+ * «Empresa que contrata» con sugerencias: al escribir, muestra las empresas que ya existen en Enlace
+ * (registradas, con vacantes publicadas o de la lista base) para escoger una y no duplicar nombres.
+ * Se mueve con flechas, Enter elige y Escape cierra. Si no aparece, se deja lo escrito.
+ */
+function CampoEmpresa({ valor, onCambio }: { valor: string; onCambio: (v: string) => void }) {
+  const [sug, setSug] = useState<string[]>([]);
+  const [abierto, setAbierto] = useState(false);
+  const [activa, setActiva] = useState(-1);
+  const [buscando, setBuscando] = useState(false);
+  const pedido = useRef(0);
+
+  useEffect(() => {
+    const q = valor.trim();
+    if (!abierto || q.length < 2) { setSug([]); setBuscando(false); return; }
+    const id = ++pedido.current;
+    setBuscando(true);
+    const t = setTimeout(() => {
+      void sugerirEmpresas(q).then((s) => { if (id === pedido.current) { setSug(s); setActiva(-1); setBuscando(false); } });
+    }, 200);
+    return () => clearTimeout(t);
+  }, [valor, abierto]);
+
+  const exacta = sug.length === 1 && sug[0]!.toLowerCase() === valor.trim().toLowerCase();
+  const mostrar = abierto && valor.trim().length >= 2 && !exacta;
+  const elegir = (s: string) => { onCambio(s); setAbierto(false); setActiva(-1); };
+
+  const teclas = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!mostrar || !sug.length) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); setActiva((i) => (i + 1) % sug.length); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActiva((i) => (i <= 0 ? sug.length - 1 : i - 1)); }
+    else if (e.key === "Enter" && activa >= 0) { e.preventDefault(); elegir(sug[activa]!); }
+    else if (e.key === "Escape") { setAbierto(false); }
+  };
+
+  return (
+    <label className="relative block">
+      <span className={etiqueta}>Empresa que contrata</span>
+      <input value={valor} onChange={(e) => { onCambio(e.target.value); setAbierto(true); }} onFocus={() => setAbierto(true)} onBlur={() => setTimeout(() => setAbierto(false), 150)}
+        onKeyDown={teclas} autoComplete="off" role="combobox" aria-expanded={mostrar && sug.length > 0} aria-autocomplete="list"
+        className={campo} placeholder="Escribe y escoge de la lista · vacío si la fuente no la dice" />
+      {mostrar && (sug.length > 0 || buscando) && (
+        <ul role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-auto rounded-xl border border-border bg-background p-1 shadow-xl">
+          {sug.length === 0 && buscando && <li className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Buscando empresas…</li>}
+          {sug.map((s, i) => (
+            <li key={s} role="option" aria-selected={i === activa}>
+              <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => elegir(s)} onMouseEnter={() => setActiva(i)}
+                className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${i === activa ? "bg-primary/10 text-primary" : "hover:bg-muted"}`}>
+                <Building2 className="size-4 shrink-0 opacity-60" /> {s}
+              </button>
+            </li>
+          ))}
+          {!buscando && sug.length > 0 && <li className="px-3 pb-1 pt-1.5 text-[11px] text-muted-foreground">¿No está? Deja lo que escribiste y se guarda como empresa nueva.</li>}
+        </ul>
+      )}
+    </label>
   );
 }
 
