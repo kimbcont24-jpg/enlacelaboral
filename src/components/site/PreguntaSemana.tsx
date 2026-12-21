@@ -6,7 +6,7 @@ import { MOTIVOS, cargarEncuestas, pct, pesos, responderEncuesta, responderSalar
 import { areas } from "@/lib/data";
 
 /**
- * «Pregunta de la semana»: encuestas de 10 segundos para candidatos.
+ * «Pregunta de la semana»: encuestas de 10 segundos para candidatos. La página /encuestas las muestra como juego (EncuestaJuego).
  *
  * Lo psicológico detrás:
  * - Una sola pregunta a la vez y fácil de contestar: pedir poco hace que la gente participe.
@@ -15,7 +15,7 @@ import { areas } from "@/lib/data";
  * - Anónima de verdad: no pide nombre ni correo, y en las de empresa se piden solo nombres de empresas.
  */
 
-export function PreguntaSemana({ variante = "portada", className = "", slug, onRespondida }: { variante?: "portada" | "pagina" | "aplicar"; className?: string; slug?: string; onRespondida?: () => void }) {
+export function PreguntaSemana({ variante = "portada", className = "", slug, onRespondida }: { variante?: "portada" | "aplicar"; className?: string; slug?: string; onRespondida?: () => void }) {
   const [lista, setLista] = useState<Encuesta[] | null>(null);
   const [actual, setActual] = useState(0);
   const [habiaSin, setHabiaSin] = useState(false);
@@ -34,22 +34,13 @@ export function PreguntaSemana({ variante = "portada", className = "", slug, onR
 
   const actualizar = (id: string, cambio: Partial<Encuesta>) => setLista((l) => l?.map((e) => (e.id === id ? { ...e, ...cambio } : e)) ?? l);
 
-  if (lista === null) return variante === "pagina" ? <p className="flex items-center gap-2 text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Cargando preguntas…</p> : null;
-  if (!lista.length) return variante === "pagina" ? <p className="text-muted-foreground">No hay preguntas abiertas ahora mismo. Vuelve pronto.</p> : null;
+  if (!lista?.length) return null;
 
   // Una sola pregunta (ej. en la página del ranking).
   if (slug) {
     const e = lista.find((x) => x.slug === slug);
     if (!e) return null;
     return <div className={className}><TarjetaPregunta e={e} n={1} total={1} compacta nota="Anónima · 10 segundos" onCambio={(c) => { actualizar(e.id, c); if (c.mia) onRespondida?.(); }} /></div>;
-  }
-
-  if (variante === "pagina") {
-    return (
-      <div className={`grid gap-5 ${className}`}>
-        {lista.map((e, i) => <TarjetaPregunta key={e.id} e={e} n={i + 1} total={lista.length} onCambio={(c) => actualizar(e.id, c)} />)}
-      </div>
-    );
   }
 
   // Después de aplicar: solo si queda alguna sin responder, y sin botones extra (la ventana ya trae bastante).
@@ -138,7 +129,7 @@ function TarjetaPregunta({ e, n, total, onCambio, pie, compacta, nota }: { e: En
   );
 }
 
-function CampoEmpresa({ inicial, guardando, onEnviar }: { inicial: string; guardando: boolean; onEnviar: (t: string) => void }) {
+export function CampoEmpresa({ inicial, guardando, onEnviar }: { inicial: string; guardando: boolean; onEnviar: (t: string) => void }) {
   const [texto, setTexto] = useState(inicial);
   const [sug, setSug] = useState<string[]>([]);
   const [abierto, setAbierto] = useState(false);
@@ -178,7 +169,7 @@ function CampoEmpresa({ inicial, guardando, onEnviar }: { inicial: string; guard
   );
 }
 
-function CampoSalario({ area: a0, montoInicial, guardando, onEnviar }: { area: string; montoInicial: number; guardando: boolean; onEnviar: (area: string, puesto: string, monto: number) => void }) {
+export function CampoSalario({ area: a0, montoInicial, guardando, onEnviar }: { area: string; montoInicial: number; guardando: boolean; onEnviar: (area: string, puesto: string, monto: number) => void }) {
   const [area, setArea] = useState(a0);
   const [puesto, setPuesto] = useState("");
   const [monto, setMonto] = useState(montoInicial ? String(montoInicial) : "");
@@ -203,7 +194,7 @@ function CampoSalario({ area: a0, montoInicial, guardando, onEnviar }: { area: s
   );
 }
 
-function ResultadoSalario({ r, area, monto }: { r: ResultadoEncuesta; area: string | null; monto: number | null }) {
+export function ResultadoSalario({ r, area, monto }: { r: ResultadoEncuesta; area: string | null; monto: number | null }) {
   const mia = r.items.find((i) => i.t === area);
   const otras = r.items.filter((i) => i.t !== area && i.mediana).slice(0, 6);
   const dif = mia?.ofrecido && monto ? Math.round(((monto - mia.ofrecido) / mia.ofrecido) * 100) : null;
@@ -235,7 +226,7 @@ function ResultadoSalario({ r, area, monto }: { r: ResultadoEncuesta; area: stri
   );
 }
 
-function Resultados({ r, mia, pendiente, tipo }: { r: ResultadoEncuesta; mia: string | null; pendiente: boolean; tipo: "opciones" | "empresa" | "salario" }) {
+export function Resultados({ r, mia, pendiente, tipo, sinFrase }: { sinFrase?: boolean; r: ResultadoEncuesta; mia: string | null; pendiente: boolean; tipo: "opciones" | "empresa" | "salario" }) {
   const [listo, setListo] = useState(false);
   useEffect(() => { const t = requestAnimationFrame(() => setListo(true)); return () => cancelAnimationFrame(t); }, []);
   const max = Math.max(1, ...r.items.map((i) => i.n));
@@ -243,9 +234,9 @@ function Resultados({ r, mia, pendiente, tipo }: { r: ResultadoEncuesta; mia: st
 
   return (
     <div>
-      <p className="mb-3 text-sm font-semibold text-[#0a2f5c]">
+      {!sinFrase && <p className="mb-3 text-sm font-semibold text-[#0a2f5c]">
         {miaItem && r.total > 0 ? <>¡Gracias! El <strong>{pct(miaItem.n, r.total)} %</strong> {miaItem.n === 1 ? "eres tú por ahora" : "respondió lo mismo que tú"}.</> : <>¡Gracias por responder!</>}
-      </p>
+      </p>}
       {pendiente && (
         <p className="mb-3 flex items-start gap-2 rounded-xl bg-[#fff8d6] px-3 py-2 text-sm text-[#5c4a00]"><Clock3 className="mt-0.5 size-4 shrink-0" aria-hidden="true" /> Recibimos «{mia}». La revisamos antes de sumarla a los resultados.</p>
       )}

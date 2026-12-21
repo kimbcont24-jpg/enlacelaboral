@@ -1679,3 +1679,34 @@ details[open] > .menu-mas { animation: menu-mas-entra .18s ease-out; }
 .vista-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 9px; }
 .vista-scroll:hover::-webkit-scrollbar-thumb { background: rgb(29 111 242 / 0.28); }
 @media (prefers-reduced-motion: reduce) { .vista-scroll { scroll-behavior: auto; } }
+
+/* ───────── /encuestas como juego (21 dic 2026) ───────── */
+/* La tinta del color nuevo cubre la pantalla desde el punto que se tocó. */
+@keyframes enc-tinta { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(150vmax at var(--x) var(--y)); } }
+@keyframes enc-signo { from { transform: rotate(-24deg) translateY(12%); } to { transform: rotate(12deg); } }
+@keyframes enc-pregunta { from { opacity: 0; transform: translateX(-38px); } to { opacity: 1; transform: none; } }
+@keyframes enc-opcion { from { opacity: 0; transform: translateY(34px) rotate(1.5deg); } to { opacity: 1; transform: none; } }
+@keyframes enc-carta { from { opacity: 0; transform: perspective(1200px) rotateY(-38deg) translateX(30px); } to { opacity: 1; transform: none; } }
+@keyframes enc-sello { 0% { opacity: 0; transform: scale(1.7) rotate(-9deg); } 65% { opacity: 1; transform: scale(.96) rotate(-1deg); } 100% { opacity: 1; transform: rotate(-2deg); } }
+@keyframes enc-ficha { from { opacity: 0; transform: translateY(60px) rotate(calc((var(--i) - 3) * 4deg)); } to { opacity: 1; transform: none; } }
+@keyframes enc-confeti { 0% { opacity: 1; transform: none; } 60% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 190px)) rotate(var(--g)); } }
+.enc-tinta { animation: enc-tinta .9s cubic-bezier(.5,0,.2,1) both; }
+.enc-signo { position: absolute; right: -4vw; bottom: -.3em; font-size: clamp(22rem, 52vw, 46rem); font-weight: 800; line-height: 1; opacity: .09; transform: rotate(12deg); transform-origin: 50% 80%; animation: enc-signo 1.3s cubic-bezier(.2,.8,.3,1.2) both; }
+.enc-pregunta { animation: enc-pregunta .7s .15s cubic-bezier(.2,.7,.2,1) both; }
+.enc-carta { box-shadow: 0 7px 0 rgb(6 26 54 / .28); animation: enc-carta .65s .1s cubic-bezier(.2,.7,.2,1) backwards; }
+.enc-opcion { box-shadow: 0 6px 0 rgb(6 26 54 / .28); transition: transform .14s, box-shadow .14s; animation: enc-opcion .55s calc(.18s + var(--i) * 70ms) cubic-bezier(.2,.7,.2,1) backwards; }
+.enc-opcion:hover { transform: translateY(-3px); box-shadow: 0 9px 0 rgb(6 26 54 / .32); }
+.enc-opcion:active, .enc-opcion:disabled { transform: translateY(6px); box-shadow: 0 0 0 rgb(6 26 54 / .28); }
+.enc-escena :is(button, a):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.enc-sello { transform: rotate(-2deg); animation: enc-sello .55s .35s cubic-bezier(.2,.8,.3,1.2) both; }
+.enc-ficha { animation: enc-ficha .7s calc(.25s + var(--i) * 80ms) cubic-bezier(.2,.75,.2,1) both; }
+.enc-confeti > i { position: absolute; width: 10px; height: 14px; opacity: 0; animation: enc-confeti 1.5s .15s cubic-bezier(.15,.7,.4,1) both; }
+/* Podio y duelo de las tarjetas «Sigue jugando» */
+.enc-lado { transition: transform .45s cubic-bezier(.2,.8,.3,1.2); }
+.group:hover .enc-lado-a { transform: translateX(10px) rotate(-3deg); }
+.group:hover .enc-lado-b { transform: translateX(-10px) rotate(3deg); }
+.enc-podio > span { transform-origin: bottom; transform: scaleY(clamp(.15, calc(var(--p, 1) * 1.7 - var(--i) * .3), 1)); }
+@media (prefers-reduced-motion: reduce) {
+  .enc-tinta, .enc-signo, .enc-pregunta, .enc-carta, .enc-opcion, .enc-sello, .enc-ficha, .enc-confeti > i { animation: none !important; }
+  .enc-opcion, .enc-lado { transition: none; }
+}
