@@ -121,8 +121,9 @@ export const Route = createFileRoute("/empresa/$id")({
   component: PerfilEmpresa,
 });
 
-const CHIP_ALIADA = "inline-flex items-center gap-1.5 rounded-full bg-[#ffd84d] py-1 pl-1 pr-2.5 font-sans text-xs font-extrabold text-[#0a2f5c] shadow-sm hover:brightness-95";
-const CHIP_SECTOR = "inline-flex items-center gap-1.5 rounded-full bg-white py-1 pl-1 pr-2.5 font-sans text-xs font-extrabold text-[#0a2f5c] ring-1 ring-[#0a2f5c]/20 hover:ring-[#0a2f5c]/50";
+const CHIP_BASE = "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full pl-1 pr-3 font-sans text-[12.5px] font-bold leading-none transition";
+const CHIP_ALIADA = `${CHIP_BASE} bg-[#ffd84d] text-[#0a2f5c] shadow-[0_6px_16px_-10px_rgb(245_167_0/0.9)] ring-1 ring-[#e0a200]/40 hover:brightness-95`;
+const CHIP_SECTOR = `${CHIP_BASE} bg-white text-[#0a2f5c] ring-1 ring-[#0a2f5c]/15 hover:ring-[#0a2f5c]/40`;
 
 const SECCIONES: [string, string][] = [["sobre", "Resumen"], ["cultura", "Por qué aquí"], ["vacantes", "Vacantes"], ["transparencia", "Transparencia"], ["salarios", "Lo que paga"], ["clima", "Clima"], ["calificaciones", "Opiniones"], ["preparate", "Entrevista"]];
 
@@ -234,18 +235,18 @@ function PerfilEmpresa() {
               {contratando && <span className="absolute -bottom-2 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0f7a43] px-2.5 py-1 text-[11px] font-extrabold text-white shadow-lg"><span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-white opacity-75" /><span className="relative inline-flex size-2 rounded-full bg-white" /></span> Contratando</span>}
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="flex flex-wrap items-center gap-2.5 font-display text-[1.6rem] font-bold leading-tight tracking-tight md:text-[2.3rem]">
-                {d.nombre}
-                {e?.verificada && <span className="inline-flex items-center gap-1 rounded-full bg-[#0f7a43]/10 px-2.5 py-1 font-sans text-xs font-bold text-[#0f7a43]"><BadgeCheck className="size-4" /> Verificada</span>}
-                {sello && <a href="#transparencia"><SelloEmpresa s={sello} /></a>}
-                {turistica && <Link to="/turismo" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloTurismo className="size-5" />{registrada ? "Hotel aliado · Enlace Turismo" : "Enlace Turismo"}</Link>}
-                {industrial && <Link to="/industria" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloIndustria className="size-5" />{registrada ? "Empresa aliada · Enlace Industria" : "Enlace Industria"}</Link>}
-                {salud && <Link to="/salud" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloSalud className="size-5" />{registrada ? "Institución aliada · Enlace Salud" : "Enlace Salud"}</Link>}
-                {nRemoto > 0 && <Link to="/remoto" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloRemoto className="size-5" />{registrada ? "Empresa aliada · Enlace Remoto" : "Contrata remoto · Enlace Remoto"}</Link>}
-                {nTech > 0 && <Link to="/tech" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloTech className="size-5" />{registrada ? "Empresa aliada · Enlace Tech" : "Contrata tech · Enlace Tech"}</Link>}
-                {nBi > 0 && <Link to="/bilingue" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloBilingue className="size-5" />{registrada ? "Empresa aliada · Enlace Bilingüe" : "Contrata bilingües · Enlace Bilingüe"}</Link>}
-                {nPE > 0 && <Link to="/primer-empleo" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><SimboloPrimerEmpleo className="size-5" />{registrada ? "Empresa aliada · Enlace Primer Empleo" : "Abre puertas · Enlace Primer Empleo"}</Link>}
-              </h1>
+              <h1 className="font-display text-[1.7rem] font-bold leading-[1.05] tracking-tight md:text-[2.5rem]">{d.nombre}</h1>
+              <div className="mt-2.5 flex flex-wrap items-center gap-2" aria-label="Sellos y alianzas">
+                {e?.verificada && <span className={`${CHIP_BASE} bg-[#e9f8f0] text-[#0b5a32] ring-1 ring-[#0f7a43]/20`} title="Verificamos que existe con su RNC y un contacto real"><span className="grid size-6 place-items-center rounded-full bg-[#0f7a43] text-white"><BadgeCheck className="size-4" /></span>Verificada</span>}
+                {sello && <a href="#transparencia" className="transition hover:brightness-95"><SelloEmpresa s={sello} tam="fila" /></a>}
+                {turistica && <Link to="/turismo" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><span className="grid size-6 place-items-center rounded-full bg-white/70"><SimboloTurismo className="size-5" /></span>{registrada ? "Hotel aliado · Enlace Turismo" : "Enlace Turismo"}</Link>}
+                {industrial && <Link to="/industria" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><span className="grid size-6 place-items-center rounded-full bg-white/70"><SimboloIndustria className="size-5" /></span>{registrada ? "Empresa aliada · Enlace Industria" : "Enlace Industria"}</Link>}
+                {salud && <Link to="/salud" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><span className="grid size-6 place-items-center rounded-full bg-white/70"><SimboloSalud className="size-5" /></span>{registrada ? "Institución aliada · Enlace Salud" : "Enlace Salud"}</Link>}
+                {nRemoto > 0 && <Link to="/remoto" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><span className="grid size-6 place-items-center rounded-full bg-white/70"><SimboloRemoto className="size-5" /></span>{registrada ? "Empresa aliada · Enlace Remoto" : "Contrata remoto · Enlace Remoto"}</Link>}
+                {nTech > 0 && <Link to="/tech" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><span className="grid size-6 place-items-center rounded-full bg-white/70"><SimboloTech className="size-5" /></span>{registrada ? "Empresa aliada · Enlace Tech" : "Contrata tech · Enlace Tech"}</Link>}
+                {nBi > 0 && <Link to="/bilingue" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><span className="grid size-6 place-items-center rounded-full bg-white/70"><SimboloBilingue className="size-5" /></span>{registrada ? "Empresa aliada · Enlace Bilingüe" : "Contrata bilingües · Enlace Bilingüe"}</Link>}
+                {nPE > 0 && <Link to="/primer-empleo" className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><span className="grid size-6 place-items-center rounded-full bg-white/70"><SimboloPrimerEmpleo className="size-5" /></span>{registrada ? "Empresa aliada · Enlace Primer Empleo" : "Abre puertas · Enlace Primer Empleo"}</Link>}
+              </div>
               <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
                 {e?.sector && <span className="inline-flex items-center gap-1.5"><Briefcase className="size-4" /> {e.sector}</span>}
                 {(e?.provincia || provincias[0]) && <span className="inline-flex items-center gap-1.5"><MapPin className="size-4" /> {e?.provincia ?? provincias[0]}{provincias.length > 1 ? ` y ${provincias.length - 1} más` : ""}</span>}

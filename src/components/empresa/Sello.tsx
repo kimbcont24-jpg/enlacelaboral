@@ -3,7 +3,7 @@ import { Award } from "lucide-react";
 import { NOMBRE_SELLO, type Sello } from "@/lib/motivar-empresas";
 
 /** Sello «Empresa que publica claro» (Bronce, Plata u Oro). */
-export function SelloEmpresa({ s, tam = "chico", className = "" }: { s: Sello; tam?: "chico" | "grande"; className?: string }) {
+export function SelloEmpresa({ s, tam = "chico", className = "" }: { s: Sello; tam?: "chico" | "fila" | "grande"; className?: string }) {
   if (tam === "grande") {
     return (
       <div className={`flex items-center gap-3 ${className}`}>
@@ -16,6 +16,15 @@ export function SelloEmpresa({ s, tam = "chico", className = "" }: { s: Sello; t
           <span className="block font-display text-lg font-bold leading-tight">{NOMBRE_SELLO}</span>
         </span>
       </div>
+    );
+  }
+  if (tam === "fila") {
+    return (
+      <span title={`Sello ${s.t}: sus vacantes traen sueldo, requisitos, funciones y cómo aplicar. Mide la información que da, no la empresa.`}
+        className={`inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full pl-1 pr-3 font-sans text-[12.5px] font-bold leading-none ${className}`}
+        style={{ background: s.fondo, color: s.color, boxShadow: `inset 0 0 0 1px ${s.borde}` }}>
+        <span className="grid size-6 place-items-center rounded-full bg-white/60"><Award className="size-4" strokeWidth={2.4} /></span>Sello {s.t}
+      </span>
     );
   }
   return (
