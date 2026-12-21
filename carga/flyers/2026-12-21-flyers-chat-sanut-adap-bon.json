@@ -1,0 +1,47 @@
+[
+ {
+  "titulo": "Gerente de Tecnología",
+  "empresa": "Sanut",
+  "provincia": "Santo Domingo",
+  "area": "Tecnología",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Sanut busca gerente de tecnología para garantizar la continuidad operativa, la seguridad y la evolución de su infraestructura, y liderar soluciones digitales que mejoren los procesos de todas sus divisiones. El flyer pide experiencia comprobable en liderazgo tecnológico, gestión de infraestructura, operaciones digitales y manejo de presupuestos, sin indicar años.",
+  "requisitos": "Formación en Ingeniería de Sistemas o Informática | Experiencia comprobable en liderazgo tecnológico y manejo de presupuestos | Dominio de servidores, redes y sistemas de comunicación | Gestión de SAP y SLONE | Seguridad informática y ciberseguridad | Transformación digital y KPIs | Planes de recuperación de desastres y continuidad del negocio",
+  "aplicar": "vacantes@sanut.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/sanut-gerente-de-tecnologia.jpg",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "fuente": "Flyer de la empresa",
+  "redes": "si"
+ },
+ {
+  "titulo": "Analista de Documentación",
+  "empresa": "Asociación Duarte de Ahorros y Préstamos",
+  "provincia": "Duarte (San Francisco)",
+  "area": "Administración",
+  "experiencia": "Sin experiencia",
+  "descripcion": "La Asociación Duarte busca analista de documentación en San Francisco de Macorís para gestionar, organizar, actualizar y controlar la documentación institucional sobre procesos, procedimientos y normativas, cuidando su calidad y trazabilidad.",
+  "requisitos": "Ingeniería Industrial o carreras afines | Desde 3 meses en puestos similares | Gestión documental y control de versiones | Redacción técnica y estandarización de documentos | Flujogramas | Word, Excel, PDF e intranet o SharePoint | Inglés básico (deseable)",
+  "aplicar": "capitalhumano@adap.com.do (asunto: nombre de la vacante)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/asociacion-duarte-analista-documentacion.jpg",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "fuente": "Flyer de la empresa",
+  "redes": "si"
+ },
+ {
+  "titulo": "Analista Sr. de Inventarios",
+  "empresa": "Helados Bon",
+  "provincia": "Santo Domingo",
+  "area": "Logística",
+  "experiencia": "1-3 años",
+  "descripcion": "Helados Bon busca analista senior de inventarios para asegurar la exactitud y disponibilidad de materias primas y productos terminados, supervisar controles y reducir mermas, vencimientos, diferencias y costos. Ubicación por confirmar.",
+  "requisitos": "Graduado(a) en Administración de Empresas, Ingeniería Industrial, TI o carreras afines | Mínimo 1 año en labores de almacén | Experiencia en almacenes o centros de distribución y manejo de inventarios | SAP, al menos operación básica de MM-IM (preferible) | Microsoft Office",
+  "aplicar": "reclutamiento@bon.com.do · www.trabajaconbon.com.do",
+  "imagen": "https://enlace-rd.vercel.app/flyers/helados-bon-analista-sr-inventarios.jpg",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "fuente": "Flyer de la empresa",
+  "redes": "si"
+ }
+]
