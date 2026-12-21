@@ -9,6 +9,7 @@ import { useNube } from "@/lib/nube";
 import { usePostulaciones } from "@/lib/postulaciones";
 import { useVacantes } from "@/lib/vacantes";
 import { InvitaBanco } from "@/components/site/InvitaBanco";
+import { BancoUnToque } from "@/components/site/BancoUnToque";
 
 const pesos = (n: number) => `RD$${n.toLocaleString("es-DO")}`;
 
@@ -37,7 +38,7 @@ export function EnlaceTalento() {
 
   if (!nube.listo || nube.empresa) return null;
 
-  if (!conCuenta) return <InvitaBanco origen="mi-busqueda" className="mb-6" />;
+  if (!conCuenta) return <InvitaBanco origen="mi-busqueda" variante="simple" className="mb-6" />;
 
   const cambiar = async (v: boolean) => {
     const cv = leerCV();
@@ -73,7 +74,7 @@ export function EnlaceTalento() {
 
   return (
     <section className="mb-6 space-y-3">
-      <InvitaBanco origen="mi-busqueda" />
+      <InvitaBanco origen="mi-busqueda" variante="simple" />
       {pendientes.map((i) => (
         <div key={i.id} className="overflow-hidden rounded-2xl border-2 border-[#1d6ff2] bg-surface">
           <div className="flex items-center gap-2 bg-[#1d6ff2] px-5 py-2 text-sm font-bold text-white"><Send className="size-4" /> Una empresa te invita a aplicar</div>
@@ -114,7 +115,7 @@ export function EnlaceTalento() {
  * Después de aplicar (el momento de más impulso): «¿Quieres que otras empresas te encuentren?».
  * Solo para candidatos con cuenta que aún no están visibles. Deja claro qué ve la empresa y qué no.
  */
-export function ActivarPerfilRapido({ className = "" }: { className?: string }) {
+export function ActivarPerfilRapido({ className = "", datos }: { className?: string; datos?: { nombre: string; contacto: string; puesto: string; area: string; provincia: string } }) {
   const nube = useNube();
   const [visible, setVisible] = useState<boolean | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -130,7 +131,7 @@ export function ActivarPerfilRapido({ className = "" }: { className?: string }) 
       setVisible(!!(data as { visible?: boolean } | null)?.visible);
     })();
   }, [conCuenta]);
-  if (sinCuenta) return <InvitaBanco origen="aplicar" className={className} />;
+  if (sinCuenta) return datos ? <BancoUnToque {...datos} className={className} /> : <InvitaBanco origen="aplicar" variante="simple" className={className} />;
   if (!conCuenta || visible !== false) return null;
   const cv = leerCV();
   const listo = cvCompleto(cv) && !!cv?.puesto.trim();

@@ -440,7 +440,7 @@ function Detalle() {
 
           <SobreEmpresa vacanteId={job.id} />
 
-          <InvitaBanco origen="vacante" />
+          <InvitaBanco origen="vacante" variante="ficha" area={job.area} />
 
           {similares.length > 0 && (
             <section>

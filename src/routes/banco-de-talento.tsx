@@ -16,9 +16,10 @@ import { TALENTO_LISTO_ACTIVO, misOportunidadesTL, seguirBuscando, vigente, type
 type Css = CSSProperties & Record<`--${string}`, string | number>;
 
 export const Route = createFileRoute("/banco-de-talento")({
-  validateSearch: (s: Record<string, unknown>): { t?: string; o?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { t?: string; o?: string; a?: string } => ({
     t: typeof s["t"] === "string" ? (s["t"] as string) : undefined,
     o: typeof s["o"] === "string" ? (s["o"] as string).slice(0, 40) : undefined,
+    a: typeof s["a"] === "string" ? (s["a"] as string).slice(0, 60) : undefined,
   }),
   head: () => ({
     meta: [
@@ -97,13 +98,14 @@ const NUNCA = [
 ];
 
 function Pagina() {
-  const { t, o } = Route.useSearch();
+  const { t, o, a } = Route.useSearch();
+  const [areaInicial] = useState(() => a ?? "");
   // El origen (?o=menu, ?o=aviso…) solo sirve para contar de dónde llega la gente: se guarda y se quita de la barra.
   // El enlace privado (?t=) también se quita de la barra en cuanto se lee (queda guardado en este teléfono).
   const [origen] = useState(() => o ?? "pagina");
   const [tok] = useState(t);
   useEffect(() => {
-    if (!o && !t) return;
+    if (!o && !t && !a) return;
     try { window.history.replaceState(window.history.state, "", window.location.pathname + window.location.hash); } catch { /* nada */ }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [ficha, setFicha] = useState<MiFicha | null | undefined>(undefined);
@@ -241,7 +243,7 @@ function Pagina() {
                 <div className="rounded-[1.6rem] bg-surface p-5 sm:p-7">
                   {ficha === undefined ? <Loader2 className="mx-auto size-6 animate-spin text-primary" />
                     : ficha ? <MiInscripcion ficha={ficha} onCambio={setFicha} />
-                    : <FormBanco origen={origen} />}
+                    : <FormBanco origen={origen} areaInicial={areaInicial} />}
                 </div>
               </div>
             </div>

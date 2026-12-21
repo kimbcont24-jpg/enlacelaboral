@@ -17,8 +17,9 @@ const rotulo = "text-sm font-semibold";
 const chip = (on: boolean) => `rounded-full border px-3 py-1.5 text-sm font-semibold transition ${on ? "border-[#1d6ff2] bg-[#1d6ff2] text-white" : "border-border hover:border-[#1d6ff2]"}`;
 
 /** Inscripción al Banco de Talento, en dos pasos cortos. Lo esencial primero; el resto suma puntos. */
-export function FormBanco({ origen, onListo }: { origen: string; onListo?: (token: string) => void }) {
-  const [f, setF] = useState<FichaBanco>(fichaVacia);
+export function FormBanco({ origen, onListo, areaInicial = "" }: { origen: string; onListo?: (token: string) => void; areaInicial?: string }) {
+  // Si llega desde una tarjeta del listado con área (?a=), el área ya viene marcada.
+  const [f, setF] = useState<FichaBanco>(() => ({ ...fichaVacia, area: areas.includes(areaInicial) ? areaInicial : "" }));
   const [paso, setPaso] = useState<1 | 2>(1);
   const [acepta, setAcepta] = useState(false);
   const [alertas, setAlertas] = useState(true);

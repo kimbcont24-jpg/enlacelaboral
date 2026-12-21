@@ -1,7 +1,20 @@
-import { ArrowRight, Sparkles, Users } from "lucide-react";
+import { ArrowRight, Lock, Sparkles, Target, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { leerTokenBanco, misOportunidades } from "@/lib/banco";
+import { useVacantes } from "@/lib/vacantes";
+
+/** Ganchos que rotan en el listado (21 dic 2026). {a} = área, {n} = vacantes de hoy en esa área. */
+const GANCHOS_AREA = [
+  "¿Cansado de mandar CV a ciegas? Deja que las empresas de {a} te busquen a ti.",
+  "Hay {n} vacantes de {a} hoy. Que te encuentren sin tener que aplicar a todas.",
+  "Tu perfil, visible para empresas verificadas de {a}. Tu teléfono, no.",
+];
+const GANCHOS = [
+  "¿Cansado de mandar CV a ciegas? Deja que las empresas te busquen a ti.",
+  "Hoy hay {n} vacantes abiertas. Que te encuentren sin tener que aplicar a todas.",
+  "Tu perfil, visible para empresas verificadas. Tu teléfono, no.",
+];
 
 /**
  * Banco de Talento en el resto del sitio.
@@ -9,7 +22,8 @@ import { leerTokenBanco, misOportunidades } from "@/lib/banco";
  * - Si ya está inscrito y una empresa pidió su perfil: aviso destacado para responder.
  * - Si está inscrito sin nada pendiente: no estorba.
  */
-export function InvitaBanco({ origen, className = "", grande = false }: { origen: string; className?: string; grande?: boolean }) {
+export function InvitaBanco({ origen, className = "", grande = false, area = "", variante = "lista", turno = 0 }: { origen: string; className?: string; grande?: boolean; area?: string; variante?: "lista" | "ficha" | "simple"; turno?: number }) {
+  const { jobs } = useVacantes();
   const [token, setToken] = useState<string | null>(null);
   const [pendientes, setPendientes] = useState(0);
   useEffect(() => {
@@ -52,14 +66,50 @@ export function InvitaBanco({ origen, className = "", grande = false }: { origen
     );
   }
 
+  const conArea = !!area && area !== "Otros";
+  const n = conArea ? jobs.filter((j) => j.area === area).length : jobs.length;
+
+  if (variante === "ficha") {
+    return (
+      <a href={`${href}-ficha`} className={`group flex items-center gap-3 rounded-2xl border border-[#1d6ff2]/25 bg-surface p-4 text-left transition hover:border-[#1d6ff2] ${className}`}>
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#ffd84d] text-[#071A33]"><Target className="size-5" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-extrabold">¿Esta no es para ti? Deja que te busquen{conArea ? ` para ${area}` : ""}.</span>
+          <span className="block text-sm text-muted-foreground">Banco de Talento: gratis, en 1 minuto. Te avisamos cuando una empresa verificada pida tu perfil y tú decides.</span>
+        </span>
+        <ArrowRight className="size-5 shrink-0 text-[#1557c4] transition group-hover:translate-x-1" />
+      </a>
+    );
+  }
+
+  if (variante === "simple") {
+    return (
+      <a href={href} className={`flex items-center gap-3 rounded-2xl border border-[#1d6ff2]/25 bg-surface p-4 text-left hover:border-[#1d6ff2] ${className}`}>
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#1d6ff2]/10 text-[#1557c4]"><Users className="size-5" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-extrabold">¿Quieres que otras empresas te busquen?</span>
+          <span className="block text-sm text-muted-foreground">Entra gratis al Banco de Talento en 1 minuto. Las empresas te piden y tú decides.</span>
+        </span>
+        <ArrowRight className="size-5 shrink-0 text-[#1557c4]" />
+      </a>
+    );
+  }
+
+  // Listado: tarjeta oscura (no parece una vacante), mensaje según el área y número en vivo.
+  const lista = conArea ? GANCHOS_AREA : GANCHOS;
+  const gancho = lista[(turno + new Date().getDate()) % lista.length].replace("{a}", area).replace("{n}", n.toLocaleString("es-DO"));
   return (
-    <a href={href} className={`flex items-center gap-3 rounded-2xl border border-[#1d6ff2]/25 bg-surface p-4 text-left hover:border-[#1d6ff2] ${className}`}>
-      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#1d6ff2]/10 text-[#1557c4]"><Users className="size-5" /></span>
-      <span className="min-w-0 flex-1">
-        <span className="block font-extrabold">¿Quieres que otras empresas te busquen?</span>
-        <span className="block text-sm text-muted-foreground">Entra gratis al Banco de Talento en 1 minuto. Las empresas te piden y tú decides.</span>
+    <a href={`${href}${conArea ? `&a=${encodeURIComponent(area)}` : ""}`} className={`group relative grid gap-4 overflow-hidden rounded-3xl bg-[#0a2f5c] p-5 text-left text-white sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-6 ${className}`}>
+      <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 size-44 rounded-full bg-[#1d6ff2]/40 blur-2xl" />
+      <span className="relative min-w-0">
+        <span className="flex items-center gap-2 text-xs font-bold text-[#b9d6ff]">
+          {n > 0 && <span className="relative flex size-2.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-[#5dcaa5] opacity-75 motion-reduce:hidden" /><span className="relative inline-flex size-2.5 rounded-full bg-[#5dcaa5]" /></span>}
+          {n > 0 ? `Hoy ${n.toLocaleString("es-DO")} vacantes${conArea ? ` de ${area}` : ""}` : "Banco de Talento"} · Gratis · 1 minuto
+        </span>
+        <span className="mt-2 block font-display text-lg font-extrabold leading-snug sm:text-xl">{gancho}</span>
+        <span className="mt-2 inline-flex items-center gap-1.5 text-xs text-white/70"><Lock className="size-3.5" /> Las empresas ven tu experiencia, no tu teléfono. Tú dices sí o no.</span>
       </span>
-      <ArrowRight className="size-5 shrink-0 text-[#1557c4]" />
+      <span className="relative inline-flex h-12 items-center justify-center gap-2 justify-self-start rounded-xl bg-[#ffd84d] px-5 font-bold text-[#071A33] transition group-hover:gap-3 sm:justify-self-auto">Que me busquen <ArrowRight className="size-5" /></span>
     </a>
   );
 }

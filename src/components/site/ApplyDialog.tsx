@@ -254,7 +254,7 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
         </div>
 
         {estado === "enviado" ? (
-          <Enviado job={job} via={via.clave} entrega={entrega} parecidas={parecidas} onClose={onClose} onAplicar={onCambiar} enlace={enlace} correo={correoParaAvisos} />
+          <Enviado job={job} via={via.clave} entrega={entrega} parecidas={parecidas} onClose={onClose} onAplicar={onCambiar} enlace={enlace} correo={correoParaAvisos} nombre={nombre} contacto={contacto} />
         ) : (
           <div className="mt-5 space-y-4">
             {/* ---------- WhatsApp o correo: un nombre y un botón ---------- */}
@@ -367,7 +367,7 @@ function Refuerzo({ job }: { job: Vacante }) {
 }
 
 /** Pantalla final: confirma, y deja a un toque la siguiente vacante. */
-function Enviado({ job, via, entrega, parecidas, onClose, onAplicar, enlace, correo }: { job: Vacante; via: string; entrega: Entrega; parecidas: Vacante[]; onClose: () => void; onAplicar: (j: Vacante) => void; enlace: { href: string; label: string } | null; correo: string }) {
+function Enviado({ job, via, entrega, parecidas, onClose, onAplicar, enlace, correo, nombre, contacto }: { job: Vacante; via: string; entrega: Entrega; parecidas: Vacante[]; onClose: () => void; onAplicar: (j: Vacante) => void; enlace: { href: string; label: string } | null; correo: string; nombre: string; contacto: string }) {
   const porEnlace = (via === "formulario" || via === "correo") && job.fuente === "Publicada por la empresa";
   const externo = via === "whatsapp" || via === "sitio";
   return (
@@ -391,11 +391,11 @@ function Enviado({ job, via, entrega, parecidas, onClose, onAplicar, enlace, cor
         <GuardarNube compacto seguimiento={porEnlace} correoInicial={correo} className="mt-4 text-left" />
       </div>
 
+      <ActivarPerfilRapido className="mt-4" datos={{ nombre, contacto: contacto || correo, puesto: job.titulo, area: job.area, provincia: job.provincia }} />
+
       <SigueInstagram variante="aplicar" className="mt-4" />
 
       <PreguntaSemana variante="aplicar" className="mt-4" />
-
-      <ActivarPerfilRapido className="mt-4" />
 
       <InsigniaVacante job={job} momento="despues" onIr={onClose} className="mt-4" />
 
