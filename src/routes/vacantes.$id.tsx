@@ -27,7 +27,8 @@ import { BotonGuardar, ChipLinkedIn, ClaridadPill, SelloReclutador } from "@/com
 import { VacanteTarjeta } from "@/components/site/VacanteTarjeta";
 import { senalesEmpresa, useEmpresaPublica } from "@/lib/empresa-publica";
 import { AlertaForm } from "@/components/site/AlertaForm";
-import { esSectorPublico } from "@/lib/colecciones";
+import { ChipEstado } from "@/components/site/SelloEstado";
+import { esSectorPublico, esVacantePublica } from "@/lib/colecciones";
 import { CompartirBoton } from "@/components/site/CompartirBoton";
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
@@ -242,6 +243,11 @@ function Detalle() {
                   {sinPerfil ? empresa : <Link to="/empresa/$id" params={{ id: slugPerfil }} className="underline-offset-4 hover:underline">{empresa}</Link>}
                 </p>
                 {!sinPerfil && <CalificacionCorta slug={slugPerfil} />}
+                {esVacantePublica(job) && (
+                  <div className="mt-1.5 text-sm text-white/80">
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1"><Link to="/empleos/$slug" params={{ slug: "sector-publico" }} className="hover:brightness-95"><ChipEstado oscuro texto="Vacante pública" /></Link><span>Institución del Estado dominicano</span></p>
+                  </div>
+                )}
                 {job.recluta && (
                   <div className="mt-1.5 text-sm text-white/80">
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1">

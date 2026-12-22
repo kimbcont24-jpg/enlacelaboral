@@ -1,4 +1,4 @@
-import { esSectorPublico, esZonaFranca } from "@/lib/colecciones";
+import { esInstitucionEstado, esSectorPublico, esZonaFranca } from "@/lib/colecciones";
 import { slug } from "@/lib/empleos";
 import { CONSULTORA, puntajeClaridad, selloDe, type Sello } from "@/lib/motivar-empresas";
 import { FUENTES_ALIADAS } from "@/lib/portada";
@@ -86,7 +86,8 @@ export function directorioEmpresas(jobs: Vacante[], ahora = Date.now()): FilaDir
     }
     const puntaje = puntajeClaridad(g.js);
     const sello = selloDe(puntaje, g.js.length);
-    const publico = g.js.filter(esSectorPublico).length;
+    // Una consultora que recluta para el Estado no es una institución del Estado.
+    const publico = reclutas.has(s) ? 0 : g.js.filter(esSectorPublico).length;
     const franca = g.js.filter(esZonaFranca).length;
     return {
       slug: s,
@@ -131,7 +132,7 @@ export function filasHistorial(historial: FilaHistorial[], activas: FilaDirector
       slug: s, nombre, vacantes: 0, nuevas: 0, ultima: h.ultima,
       areas: (h.areas ?? []).filter(Boolean), provincias: (h.provincias ?? []).map(provinciaCorta).filter((p) => p && !/^toda/i.test(p)),
       puestos: (h.puestos ?? []).filter(Boolean), conSueldo: 0, topSueldo: 0, sinExperiencia: 0, remotas: 0,
-      sector: h.sector === "publico" || h.sector === "zona-franca" ? h.sector : "privado", aliada: false, recluta: CONSULTORA.test(nombre), puntaje: 0, abierta: false, sello: null,
+      sector: h.sector === "publico" || h.sector === "zona-franca" ? h.sector : !h.sector && esInstitucionEstado(nombre) ? "publico" : "privado", aliada: false, recluta: CONSULTORA.test(nombre), puntaje: 0, abierta: false, sello: null,
       portal: /^(https:\/\/|mailto:)/i.test(h.portal ?? "") ? h.portal : null,
     });
   }

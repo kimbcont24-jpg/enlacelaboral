@@ -24,7 +24,9 @@ import { MarcaEmpleadora } from "@/components/empresa/Marca";
 import { ReclamaEmpresa } from "@/components/empresa/Reclama";
 import { SelloEmpresa } from "@/components/empresa/Sello";
 import { PERFIL_PROPIO, selloDe, useAudiencia, useMarca } from "@/lib/motivar-empresas";
-import { clienteSinNombre } from "@/lib/directorio-empresas";
+import { SimboloEstado } from "@/components/site/SelloEstado";
+import { esInstitucionEstado } from "@/lib/colecciones";
+import { clienteSinNombre, type FilaHistorial } from "@/lib/directorio-empresas";
 import { EmpresaAvatar, LogoCirculo } from "@/components/site/EmpresaAvatar";
 import { EscenaPlaya } from "@/components/site/EscenaPlaya";
 import { LogoTurismo, SelloTurismo, SimboloTurismo } from "@/components/site/MarcaTurismo";
@@ -56,7 +58,7 @@ const esConsultora = async (s: string) => {
   return (data as unknown) === true;
 };
 
-type Datos = { slug: string; nombre: string; /** Consultora o firma de reclutamiento: su perfil reúne lo que publica para sus clientes. */ consultora: boolean; cuenta: EmpresaPublica | null; vacantes: Vacante[]; opiniones: OpinionesEmpresa | null; rx: Radiografia; pulso: CifrasPulso | null };
+type Datos = { slug: string; nombre: string; /** Consultora o firma de reclutamiento: su perfil reúne lo que publica para sus clientes. */ consultora: boolean; cuenta: EmpresaPublica | null; vacantes: Vacante[]; opiniones: OpinionesEmpresa | null; rx: Radiografia; pulso: CifrasPulso | null; /** Institución fija del directorio que nunca ha publicado en Enlace (su perfil no se manda a Google). */ fija: boolean; portal: string | null };
 
 /**
  * Perfil de empresa: /empresa/<id> (empresa con cuenta) o /empresa/<slug> (cualquier empresa con vacantes en Enlace).
@@ -68,6 +70,8 @@ export const Route = createFileRoute("/empresa/$id")({
     let cuenta: EmpresaPublica | null = null;
     let vacantes: Vacante[] = [];
     let nombre = "";
+    let fija = false;
+    let portal: string | null = null;
     const todas = await publicadasCompartidas(context.queryClient).catch(() => [] as Vacante[]);
     if (UUID.test(id)) {
       // La cuenta de la propia plataforma es dueña de las vacantes que se reúnen de otras empresas:
@@ -100,6 +104,12 @@ export const Route = createFileRoute("/empresa/$id")({
         const unico = slugDe(nombre);
         if (unico && unico !== id && (await esConsultora(unico))) throw redirect({ to: "/empresa/$id", params: { id: unico }, statusCode: 301 });
       }
+      // Instituciones y empresas del directorio que todavía no han publicado (Acuario Nacional, CAASD…): también tienen perfil.
+      if (!nombre && id !== PERFIL_PROPIO) {
+        const { data } = await supabase.rpc("directorio_historial" as never);
+        const h = ((data ?? []) as unknown as FilaHistorial[]).find((x) => slugDe(x.empresa ?? "") === id);
+        if (h) { nombre = h.empresa; fija = true; portal = /^https:\/\//i.test(h.portal ?? "") ? h.portal! : null; }
+      }
       if (!nombre && id === PERFIL_PROPIO) nombre = "Enlace RD";
       if (!nombre || /confidencial|^empresa no indicada$/i.test(nombre)) throw notFound();
       // Si una empresa verificada reclamó este perfil, se muestran sus datos y también las vacantes que publica ella.
@@ -120,7 +130,7 @@ export const Route = createFileRoute("/empresa/$id")({
     const slug = slugDe(nombre);
     const opiniones = await cargarOpiniones(slug).catch(() => null);
     const consultora = todas.some((j) => !!j.recluta && slugDe(j.recluta) === slug) || (vacantes.length === 0 && (await esConsultora(slug)));
-    return { slug, nombre, consultora, cuenta, vacantes, opiniones, rx: radiografia(nombre, vacantes, todas), pulso: slug === PERFIL_PROPIO ? pulsoCasa(todas) : null };
+    return { slug, nombre, consultora, cuenta, vacantes, opiniones, rx: radiografia(nombre, vacantes, todas), pulso: slug === PERFIL_PROPIO ? pulsoCasa(todas) : null, fija, portal };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Empresa | Enlace Laboral" }, { name: "robots", content: "noindex" }] };
@@ -133,7 +143,7 @@ export const Route = createFileRoute("/empresa/$id")({
       itemReviewed: { "@type": "Organization", name: nombre }, ratingValue: g.promedio, ratingCount: g.total, bestRating: 5, worstRating: 1,
     } : null;
     return {
-      meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...metaImagen(imagenLanding(slug, nombre), `${nombre} tiene vacantes abiertas`)],
+      meta: [{ title }, ...(loaderData.fija ? [{ name: "robots", content: "noindex, follow" }] : []), { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...metaImagen(imagenLanding(slug, nombre), loaderData.fija ? `${nombre} en Enlace Laboral` : `${nombre} tiene vacantes abiertas`)],
       links: [{ rel: "canonical", href: `${SITIO}/empresa/${slug}` }],
       scripts: ld ? [{ type: "application/ld+json", children: JSON.stringify(ld) }] : [],
     };
@@ -211,6 +221,8 @@ function PerfilEmpresa() {
   // Mismo criterio que la vitrina: tiene cuenta enlazada al perfil o publica directo con su cuenta («Publicada por la empresa»).
   const registrada = (!!e || v.some((x) => x.fuente === "Publicada por la empresa")) && d.slug !== PERFIL_PROPIO;
 
+  const delEstado = !d.consultora && (esInstitucionEstado(d.nombre) || v.some((x) => x.categorias.includes("sector:publico")));
+
   const compartir = async () => {
     const url = `${SITIO}/empresa/${d.slug}`;
     const texto = `${d.nombre} en Enlace Laboral: ${v.length ? `${v.length} ${v.length === 1 ? "vacante abierta" : "vacantes abiertas"}, ` : ""}opiniones y qué tan claras son sus vacantes.`;
@@ -287,6 +299,12 @@ function PerfilEmpresa() {
               {/* 1) Sellos de confianza: lo que la empresa se ganó o demostró (20 dic 2026) */}
               {d.consultora && <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#eef4ff] px-3 py-1 text-[12.5px] font-bold text-[#0a2f5c] ring-1 ring-[#0a2f5c]/15" title="Recluta personal para otras empresas"><Users className="size-4" aria-hidden="true" /> Consultora de reclutamiento · publica vacantes para sus clientes</p>}
               {d.consultora && <Link to="/consultoras" className="ml-2 text-[13px] font-semibold text-[#1557c4] hover:underline">Ver Enlace Consultoras</Link>}
+              {delEstado && (
+                <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <Link to="/empleos/$slug" params={{ slug: "sector-publico" }} hash="instituciones" title="Distintivo de Enlace Laboral, no es un sello oficial" className={`${CHIP_BASE} bg-[#0a2f5c] text-white hover:bg-[#0d3b73]`}><span className="grid size-6 place-items-center rounded-full bg-white/15 text-[#ffd84d]"><SimboloEstado className="size-4" /></span>Institución del Estado</Link>
+                  <span className="text-[13px] text-muted-foreground">Sus vacantes son empleos públicos.{d.portal && <> <a href={d.portal} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#1557c4] hover:underline">Ver su portal de vacantes</a></>}</span>
+                </div>
+              )}
               {(e?.verificada || sello || registrada) && (
                 <div className="mt-2.5 flex flex-wrap items-center gap-2" aria-label="Sellos de confianza">
                   {e?.verificada && <span className={`${CHIP_BASE} bg-[#e9f8f0] text-[#0b5a32] ring-1 ring-[#0f7a43]/20`} title="Verificamos que existe con su RNC y un contacto real"><span className="grid size-6 place-items-center rounded-full bg-[#0f7a43] text-white"><BadgeCheck className="size-4" /></span>Verificada</span>}

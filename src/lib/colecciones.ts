@@ -25,6 +25,8 @@ export type Coleccion = {
   enColeccion: (j: Vacante) => boolean;
 };
 
+/** Sin acentos y en minúsculas (también la usa lib/estado). */
+export const sinAcentosEstado = (t: string) => sinAcentos(t);
 const sinAcentos = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const texto = (j: Vacante) => sinAcentos(`${j.titulo} ${j.empresa} ${j.descripcion} ${(j.requisitos ?? []).join(" ")} ${j.aplicar} ${j.fuenteUrl}`);
 
@@ -44,14 +46,38 @@ const ESTADO_EMPRESA = new RegExp(
     // Siglas de instituciones y empresas públicas muy conocidas.
     "\\b(map|mescyt|minerd|minpre|mopc|mivhed|mitur|miderec|mepyd|mimarena|indotel|infotep|inapa|caasd|coraasan|coraavega|edesur|edenorte|edeeste|etedel?|egehid|cdeee|dgii|dga|dgcp|digecog|tss|sisalril|senasa|sns|idoppril|conadis|conani|inabie|inespre|inabima|inaipi|isfodosu|uasd|itla|optic|ogtic|propeep|adess|onapi|onamet|oms[ae]|opret|intrant|digesett|indrhi|iad|bagricola|proindustria|banreservas|banco central)\\b",
     "instituto superior de formacion docente salome urena",
+    // Las demás del directorio (tabla directorio_fijas), para que lleven el distintivo del Estado (21 dic 2026).
+    "\\b(eted|feda|idiaf|coniaf|conaleche|inafocam|inefi|infamicasa|incabide|intabaco|onesvie|promipyme|procompetencia|prodominicana|incort|iseepenc|ondp|idac|inacif|indomet|inposdom|itsc|uteco|cestur|seguros reservas|afp reservas)\\b",
+    "\\bpromese\\b", "^coraa", "^coaarom", "^superate$", "^pro ?consumidor", "^registro inmobiliario", "^institucion del (estado|sector publico)",
+    "^acuario nacional", "^archivo general de la nacion", "^autoridad (nacional de asuntos maritimos|portuaria)", "^banco (agricola|nacional de las exportaciones)", "^biblioteca nacional",
+    "^caja de ahorros para obreros", "^centro de (atencion integral para la discapacidad|desarrollo y competitividad industrial|operaciones de emergencias)",
+    "^comision (de fomento a la tecnificacion|nacional de energia|presidencial|reguladora de practicas)", "^comisionado nacional", "^comite ejecutor de infraestructuras",
+    "^consejo (de coordinacion de la zona especial|dominicano de pesca|provincial para la administracion)", "^consultoria juridica del poder", "^corporacion (de fomento de la industria hotelera|estatal)",
+    "^cuerpo especializado", "^defensa civil", "^departamento aeroportuario", "^direccion de (asistencia social|estrategia y comunicacion|infraestructura escolar|prensa del presidente)",
+    "^empresa (de generacion (hidro)?electrica|metropolitana de transporte)", "^fondo (de pensiones y jubilaciones de los trabajadores|nacional para el medio ambiente)", "^gabinete de",
+    "^industria nacional de la aguja", "^instituto (agrario|azucarero|de auxilios|de desarrollo y credito|de educacion superior en formacion diplomatica|de formacion turistica del caribe|de innovacion en biotecnologia|duartiano|geografico|para el desarrollo del suroeste|postal|superior especializado de estudios penit|tecnico superior comunitario|tecnologico de las americas)",
+    "^jardin botanico nacional", "^junta de aviacion", "^liga municipal", "^loteria nacional", "^mercados dominicanos", "^museo nacional", "^organismo dominicano de acreditacion", "^parque (nacional mirador|zoologico nacional)",
+    "^seguro nacional de salud", "^servicio geologico", "^sistema (nacional de atencion a emergencias|unico de beneficiarios)", "^unidad (de analisis financiero|ejecutora|tecnica ejecutora)", "^universidad (autonoma de santo domingo|tecnologica del cibao oriental)",
   ].join("|"),
 );
+/** Empiezan igual que una institución pública, pero son privadas. */
+const NO_ESTADO = /^consejo nacional de la empresa privada|\bconep\b/;
+/** ¿El nombre es de una institución del Estado? Decide el distintivo del edificio (SelloEstado). */
+export function esInstitucionEstado(nombre: string): boolean {
+  const n = sinAcentos((nombre ?? "").trim());
+  return !!n && !NO_ESTADO.test(n) && ESTADO_EMPRESA.test(n);
+}
+/** ¿Lleva el distintivo «Vacante pública»? Solo si la institución se sabe; que el texto cite la Ley 41-08 no basta. */
+export function esVacantePublica(j: Pick<Vacante, "empresa" | "categorias">): boolean {
+  if (j.categorias.includes("sector:privado")) return false;
+  return j.categorias.includes("sector:publico") || esInstitucionEstado(j.empresa);
+}
 const ESTADO_TEXTO = /\b(concurso (publico|externo|interno)|portal concursa|map\.gob\.do\/concursa|ley 41-08|funcion publica|servidor(a)? publico)\b|@[\w.-]+\.gob\.do\b|\bgob\.do\//;
 
 export function esSectorPublico(j: Vacante): boolean {
   if (j.categorias.includes("sector:publico")) return true;
   if (j.categorias.includes("sector:privado")) return false;
-  return ESTADO_EMPRESA.test(sinAcentos(j.empresa)) || ESTADO_TEXTO.test(texto(j));
+  return esInstitucionEstado(j.empresa) || ESTADO_TEXTO.test(texto(j));
 }
 
 /** Manufactura de zona franca: dispositivos médicos, eléctricos y textiles que dominan los parques industriales. */

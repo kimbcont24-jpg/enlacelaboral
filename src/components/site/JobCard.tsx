@@ -2,6 +2,8 @@ import { InclusionPills } from "@/components/site/InclusionPills";
 import { Link } from "@tanstack/react-router";
 import { BadgeCheck, Bookmark, Briefcase, Clock, MapPin, Monitor } from "lucide-react";
 
+import { ChipEstado } from "@/components/site/SelloEstado";
+import { esVacantePublica } from "@/lib/colecciones";
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { AdminAcciones } from "@/components/site/AdminAcciones";
 import { useApply } from "@/components/site/apply-context";
@@ -99,6 +101,7 @@ export function JobCard({ job }: { job: Vacante }) {
   const via = viaAplicar(job);
   const { yaAplico } = usePostulaciones();
   const resumen = lema(job, 150);
+  const publica = esVacantePublica(job);
   return (
     <article className={`group relative overflow-hidden rounded-3xl border bg-surface p-5 transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-[#1d6ff2]/40 hover:shadow-[var(--shadow-lift)] ${job.destacada ? "border-[#e8c22e]/60" : "border-border"}`}>
       {job.destacada && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#ffd84d] to-[#ffb020]" />}
@@ -112,8 +115,9 @@ export function JobCard({ job }: { job: Vacante }) {
         </div>
       </div>
 
-      {(job.destacada || nueva || yaAplico(job.id) || esDeLinkedIn(job) || job.recluta || job.reclutador) && (
+      {(publica || job.destacada || nueva || yaAplico(job.id) || esDeLinkedIn(job) || job.recluta || job.reclutador) && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          {publica && <ChipEstado />}
           {job.recluta && <ChipConsultora />}
           {job.reclutador && <SelloReclutador />}
           <ChipLinkedIn job={job} />

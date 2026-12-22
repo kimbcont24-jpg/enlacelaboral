@@ -2,6 +2,11 @@ import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-route
 import { imagenLanding, metaImagen } from "@/lib/og-meta";
 
 import { AlertaEstado, AlertaEstadoFlotante } from "@/components/site/AlertaEstado";
+import { InstitucionesEstado } from "@/components/site/InstitucionesEstado";
+import { SimboloEstado } from "@/components/site/SelloEstado";
+import { supabase } from "@/integrations/supabase/client";
+import type { FilaHistorial } from "@/lib/directorio-empresas";
+import { institucionesEstado } from "@/lib/estado";
 import { AlertaForm } from "@/components/site/AlertaForm";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
 import { SigueInstagram } from "@/components/site/SigueInstagram";
@@ -12,7 +17,7 @@ import { JobCard } from "@/components/site/JobCard";
 import { CONCURSA_GUIA, CONCURSA_URL, colecciones } from "@/lib/colecciones";
 import { DatosLanding } from "@/components/site/DatosLanding";
 import { combosActivos, descripcionLanding, empresaIndexable, empresasActivas, filtrarLanding, landingsArea, landingsNivel, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, tituloLanding, type Landing } from "@/lib/empleos";
-import { publicadasCompartidas, SITIO } from "@/lib/vacantes";
+import { conLimite, publicadasCompartidas, SITIO } from "@/lib/vacantes";
 
 export const Route = createFileRoute("/empleos/$slug")({
   loader: async ({ params, context }) => {
@@ -24,7 +29,11 @@ export const Route = createFileRoute("/empleos/$slug")({
     const lista = filtrarLanding(landing, jobs);
     // Combinaciones con vacantes suficientes ligadas a esta página: puesto → provincias, provincia → puestos.
     const relacionados = landing.tipo === "puesto" || landing.tipo === "area" || landing.tipo === "provincia" ? combosActivos(jobs, landing).slice(0, 16) : landing.tipo === "combo" ? combosActivos(jobs, landing.provincia).filter((c) => c.landing.slug !== landing.slug).slice(0, 10) : [];
-    return { landing, lista, relacionados, empresas: empresasActivas(jobs).slice(0, 12) };
+    // Sector público: todas las instituciones, tengan o no vacantes. Si la base tarda, salen al menos las que tienen.
+    const instituciones = landing.slug === "sector-publico"
+      ? institucionesEstado(jobs, await conLimite(Promise.resolve(supabase.rpc("directorio_historial" as never)).then((r) => (r as { data: FilaHistorial[] | null }).data ?? []), 4000).catch(() => [] as FilaHistorial[]))
+      : [];
+    return { landing, lista, instituciones, relacionados, empresas: empresasActivas(jobs).slice(0, 12) };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Página no encontrada | Enlace Laboral" }, { name: "robots", content: "noindex" }] };
@@ -53,7 +62,7 @@ function descripcionEmpresa(nombre: string, lista: { titulo: string }[]): string
 }
 
 function Empleos() {
-  const { landing, lista, empresas, relacionados } = Route.useLoaderData();
+  const { landing, lista, instituciones, empresas, relacionados } = Route.useLoaderData();
   const titulo = tituloLanding(landing);
   const area = landing.tipo === "area" ? landing.nombre : landing.tipo === "combo" && landing.base.tipo === "area" ? landing.base.nombre : "";
   const provincia = landing.tipo === "provincia" && landing.nombre !== "Remoto desde RD" ? landing.nombre : landing.tipo === "combo" ? landing.provincia.nombre : "";
@@ -78,6 +87,7 @@ function Empleos() {
             </ul>
           </nav>
         )}
+        {instituciones.length > 0 && <a href="#instituciones" className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-[#0a2f5c] px-5 font-bold text-white hover:bg-[#0d3b73]"><SimboloEstado className="size-5 text-[#ffd84d]" /> Ver las {instituciones.length} instituciones del Estado</a>}
         {landing.slug === "sector-publico" && <><AlertaEstado jobs={lista} /><ComoAplicarEstado /><AlertaEstadoFlotante /></>}
 
         <div className="mt-8 grid gap-10 lg:grid-cols-12">
@@ -145,6 +155,7 @@ function Empleos() {
             )}
           </aside>
         </div>
+        <InstitucionesEstado lista={instituciones} />
       </div>
       <Anuncio className="px-4 pb-10" />
       <Footer />

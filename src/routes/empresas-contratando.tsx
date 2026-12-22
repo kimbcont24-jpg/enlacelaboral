@@ -1,9 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { ArrowRight, BadgeCheck, Banknote, Building2, Check, Flame, GraduationCap, Home, MapPin, Search, Star, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, Banknote, Building2, Check, Flame, GraduationCap, Home, Landmark, MapPin, Search, Star, X } from "lucide-react";
 import { EmpresasClarasBanda } from "@/components/site/EmpresasClarasBanda";
 
 import { SelloEmpresa } from "@/components/empresa/Sello";
+import { ChipEstado } from "@/components/site/SelloEstado";
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
@@ -28,6 +29,7 @@ const FILTROS_RAPIDOS = [
   { id: "aliadas", t: "Publican directo", Ico: BadgeCheck },
   { id: "sin-experiencia", t: "Primer empleo", Ico: GraduationCap },
   { id: "remoto", t: "Desde casa", Ico: Home },
+  { id: "publico", t: "Del Estado", Ico: Landmark },
 ] as const;
 const RUEDA = ["Santo Domingo.", "Santiago.", "Punta Cana.", "La Romana.", "Puerto Plata.", "Santo Domingo."];
 
@@ -380,6 +382,7 @@ function Tarjeta({ f }: { f: FilaDirectorio }) {
               {f.aliada && <BadgeCheck className="size-4 shrink-0 text-[#1d6ff2]" aria-label="Publica directo con Enlace" />}
             </h3>
             {lugar && <p className="mt-0.5 truncate text-sm text-muted-foreground">{lugar}</p>}
+            {f.sector === "publico" && <ChipEstado texto="Institución del Estado" className="mt-1.5" />}
           </div>
           <p className="shrink-0 text-right leading-none"><span className="block text-2xl font-extrabold text-[#1557c4]">{f.vacantes}</span><span className="text-[11px] text-muted-foreground">{f.vacantes === 1 ? "vacante" : "vacantes"}</span></p>
         </div>
@@ -416,6 +419,7 @@ function TarjetaSinVacantes({ f, i }: { f: FilaDirectorio; i: number }) {
           <div className="min-w-0 flex-1">
             <h3 className="truncate font-semibold leading-tight text-foreground/80">{f.nombre}</h3>
             {lugar && <p className="mt-0.5 truncate text-sm text-muted-foreground">{lugar}</p>}
+            {f.sector === "publico" && <ChipEstado texto="Institución del Estado" className="mt-1.5" />}
           </div>
         </div>
         {f.puestos.length > 0 && <p className="mt-4 line-clamp-2 text-sm text-muted-foreground">Ha buscado: {f.puestos.slice(0, 2).join(", ")}</p>}

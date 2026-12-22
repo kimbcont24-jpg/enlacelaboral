@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { MapPin } from "lucide-react";
 
+import { ChipEstado } from "@/components/site/SelloEstado";
+import { esVacantePublica } from "@/lib/colecciones";
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { BotonGuardar, ChipConsultora, ChipLinkedIn, ClaridadPill, SelloReclutador } from "@/components/site/JobCard";
 import { InclusionPills } from "@/components/site/InclusionPills";
@@ -42,6 +44,7 @@ export function VacanteTarjeta({ job }: { job: Vacante }) {
       <p className="mt-2 flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-3.5 shrink-0" aria-hidden="true" /> {job.provincia}<ChipCercania job={job} className="ml-1" /></p>
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-bold text-primary">{etiqueta}</span>
+        {esVacantePublica(job) && <ChipEstado />}
         {job.recluta && <ChipConsultora />}
         {job.reclutador && <SelloReclutador />}
         <ChipLinkedIn job={job} />
