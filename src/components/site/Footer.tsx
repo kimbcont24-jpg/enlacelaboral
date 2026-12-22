@@ -1,116 +1,181 @@
+import { useId, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { InvitaBanco } from "@/components/site/InvitaBanco";
-import { TALENTO_LISTO_ACTIVO } from "@/lib/talento-listo-flag";
-import { VITRINA_ACTIVA } from "@/lib/vitrina-flag";
+import { ChevronDown } from "lucide-react";
 
-import { Logo, LogoMarca } from "@/components/site/Logo";
-import { landingsArea, landingsProvincia } from "@/lib/empleos";
-import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
-import { SigueInstagram } from "@/components/site/SigueInstagram";
-import { RedesIconos } from "@/components/site/Redes";
-import { InstalarApp } from "@/components/site/InstalarApp";
-import { CORREO_EMPRESAS, CORREO_INFO } from "@/lib/vacantes";
-import { PAGINAS_LEGALES } from "@/lib/legal";
 import { FranjaMarcas } from "@/components/site/EspacioMarca";
+import { InstalarApp } from "@/components/site/InstalarApp";
+import { InvitaBanco } from "@/components/site/InvitaBanco";
+import { Logo } from "@/components/site/Logo";
+import { CanalesVacantes } from "@/components/site/Redes";
+import { SigueInstagram } from "@/components/site/SigueInstagram";
+import { landingsArea, landingsProvincia, nombreCorto, type Landing } from "@/lib/empleos";
+import { PAGINAS_LEGALES } from "@/lib/legal";
+import { SECCIONES_ENLACE, type Ruta } from "@/lib/menu-sitio";
+import { TALENTO_LISTO_ACTIVO } from "@/lib/talento-listo-flag";
+import { cn } from "@/lib/utils";
+import { CORREO_EMPRESAS, CORREO_INFO } from "@/lib/vacantes";
 
 /** Páginas donde la banda del Banco de Talento no va (ya lo tienen o no es para candidatos). */
 const SIN_BANDA = [/^\/$/, /^\/banco-de-talento/, /^\/admin/, /^\/panel/, /^\/auth/, /^\/empresas(\/|$)/, /^\/talento-listo/, /^\/terna/, /^\/emprende/];
 
+/** Páginas con una barra fija abajo en celular («Aplicar», descargar el CV…): el pie deja ese espacio libre al final. */
+const CON_BARRA = [/^\/(vacantes|empresa)\/[^/]+/, /^\/cv/, /^\/herramientas\/generador-flyers/];
+
+/** Un enlace del pie. `href` es para los que llevan marca de origen (?o=pie). */
+type EnlacePie = { t: string; amarillo?: boolean } & ({ to: Ruta; href?: undefined } | { href: string; to?: undefined });
+
+const BUSCA: EnlacePie[] = [
+  { to: "/vacantes", t: "Todas las vacantes" },
+  { to: "/empresas-contratando", t: "Empresas contratando" },
+  { to: "/jornadas", t: "Ferias de empleo" },
+  { to: "/empleo-para-todos", t: "Empleo para todas las personas" },
+  { to: "/pulso", t: "El Pulso del empleo" },
+  { to: "/guardadas", t: "Mi búsqueda" },
+  { href: "/banco-de-talento?o=pie", t: "Banco de Talento", amarillo: true },
+];
+
+const HERRAMIENTAS: EnlacePie[] = [
+  { to: "/cv", t: "Crear mi CV" },
+  { to: "/salarios", t: "Radar salarial" },
+  { to: "/herramientas/regalia-pascual", t: "Calculadora de regalía pascual" },
+  { to: "/herramientas/salario-neto", t: "Calculadora de salario neto" },
+  { to: "/herramientas/liquidacion", t: "Calculadora de liquidación" },
+  { to: "/herramientas/comparar-ofertas", t: "Comparador de ofertas" },
+  { to: "/herramientas/brujula", t: "Brújula del primer empleo" },
+];
+
+const APRENDE: EnlacePie[] = [
+  { to: "/entrevista", t: "Prepárate para tu entrevista" },
+  { to: "/recursos", t: "Consejos y guías" },
+  { to: "/blog", t: "Blog «Entre líneas»" },
+  { to: "/insignias", t: "Insignias de habilidades" },
+  { to: "/observatorio", t: "Observatorio Laboral" },
+  { to: "/encuestas", t: "Pregunta de la semana" },
+  { to: "/consegui-empleo", t: "¿Conseguiste empleo? Cuéntanos", amarillo: true },
+];
+
+// Las Secciones Enlace salen de lib/menu-sitio: una sección nueva aparece aquí sola, igual que en los menús.
+const seccion = (o: (typeof SECCIONES_ENLACE.opciones)[number]): EnlacePie => ({ to: o.to, t: o.pie ?? o.corto ?? o.label });
+const POR_SECTOR = SECCIONES_ENLACE.opciones.filter((o) => !o.pieEmpresas).map(seccion);
+
+const EMPRESAS: EnlacePie[] = [
+  { to: "/empresas", t: "Publicar una vacante" },
+  { to: "/herramientas/generador-flyers", t: "Generador de flyers" },
+  { to: "/empresas-claras", t: "Ranking de vacantes claras" },
+  { to: "/empresas-sonadas", t: "Empresas donde RD sueña trabajar" },
+  { to: "/duelo", t: "Duelo de empresas" },
+  ...SECCIONES_ENLACE.opciones.filter((o) => o.pieEmpresas).map(seccion),
+  { to: "/alianzas", t: "Alianzas" },
+  ...(TALENTO_LISTO_ACTIVO ? [{ href: "/talento-listo?o=pie", t: "Talento Listo: candidatos en 72 h", amarillo: true }] : []),
+];
+
+/** Las mismas columnas para la banda de arriba y la de los enlaces, así todo cae en la misma línea. */
+const COLUMNAS = "md:grid-cols-3 md:gap-x-8 lg:grid-cols-4 xl:grid-cols-[repeat(4,1fr)_1.15fr]";
+
+/** Abajo del todo. «Empleo seguro» y «Contacto» no se repiten: ya están en «Ayuda». */
+const LEGALES = PAGINAS_LEGALES.filter((p) => p.to !== "/seguridad" && p.to !== "/contacto");
+
+function Enlace({ e }: { e: EnlacePie }) {
+  const clase = cn("pie-enlace", e.amarillo && "pie-amarillo");
+  return e.to ? <Link to={e.to} className={clase}>{e.t}</Link> : <a href={e.href} className={clase}>{e.t}</a>;
+}
+
+/**
+ * Un grupo de enlaces. En computadora está siempre a la vista; en celular se abre al tocar el título.
+ * El <details> va vacío a propósito: es solo el interruptor y el CSS abre la lista que le sigue (`.pie-abre` en styles.css).
+ * Así funciona antes de que cargue el resto de la página, y los enlaces están siempre en el HTML para que Google los siga.
+ */
+function Grupo({ titulo, fila = false, children }: { titulo: string; fila?: boolean; children: ReactNode }) {
+  const id = useId();
+  return (
+    <div className={cn("pie-grupo", fila && "pie-fila")}>
+      <details className="pie-abre md:hidden">
+        <summary aria-controls={id}>{titulo} <ChevronDown className="size-5 shrink-0 text-white/60 transition-transform duration-300" aria-hidden="true" /></summary>
+      </details>
+      <p id={`${id}t`} className="pie-titulo hidden md:block">{titulo}</p>
+      <div className="pie-caja">
+        <ul id={id} aria-labelledby={`${id}t`} className={fila ? "pie-lista-fila" : "pie-lista"}>{children}</ul>
+      </div>
+    </div>
+  );
+}
+
+const Columna = ({ titulo, enlaces }: { titulo: string; enlaces: EnlacePie[] }) => (
+  <Grupo titulo={titulo}>{enlaces.map((e) => <li key={e.t}><Enlace e={e} /></li>)}</Grupo>
+);
+
+const Landings = ({ titulo, lista }: { titulo: string; lista: Landing[] }) => (
+  <Grupo titulo={titulo} fila>
+    {lista.map((l) => <li key={l.slug}><Link to="/empleos/$slug" params={{ slug: l.slug }} className="pie-enlace">{nombreCorto(l.nombre)}</Link></li>)}
+  </Grupo>
+);
+
+/**
+ * Pie de página (rediseño 22 dic 2026).
+ * Antes: dos botones de colores, los mismos canales repetidos en círculos y una columna de 31 enlaces; en celular eran casi 3 pantallas.
+ * Ahora va por bandas, de lo que más importa a lo que menos:
+ *  1. Marca, el perfil de Instagram (lo único con color) y los canales de vacantes en texto.
+ *  2. Cinco columnas parejas por lo que la persona vino a hacer.
+ *  3. El índice de empleos: provincia, área, sector y nivel, en filas.
+ *  4. Aliados y lo legal.
+ * En celular, 2 y 3 se abren al tocar.
+ */
 export function Footer() {
   const ruta = useRouterState({ select: (s) => s.location.pathname });
   const banda = !SIN_BANDA.some((r) => r.test(ruta));
+  const barra = CON_BARRA.some((r) => r.test(ruta));
   const origen = `pie-${ruta.split("/")[1] || "inicio"}`.slice(0, 40);
   return (
     <>
     {banda && <div className="bg-background pb-10 pt-4"><InvitaBanco origen={origen} grande /></div>}
-    <footer className="relative overflow-hidden bg-[#07213f] px-4 pb-28 pt-14 sm:pb-10 text-white sm:px-6">
-      <LogoMarca invertido className="pointer-events-none absolute -bottom-16 -right-24 h-60 w-auto opacity-[0.05] sm:h-72" />
-      <FranjaMarcas />
-      <div className="relative mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 md:gap-10 md:grid-cols-3 lg:grid-cols-[1.25fr_0.85fr_0.95fr_1.1fr_1.1fr]">
-        <div className="col-span-2 md:col-span-3 lg:col-span-1">
-          <Logo invertido tamano="text-[26px]" />
-          <p className="mt-4 max-w-xs text-sm text-white/70">Reunimos vacantes de empresas, portales e instituciones de República Dominicana. Aplicar siempre es gratis.</p>
-          <div className="mt-4 max-w-xs"><CanalWhatsApp variante="boton" /><SigueInstagram variante="boton" className="mt-2" /></div>
-          <div className="mt-5">
-            <p className="text-sm font-bold text-white">Síguenos</p>
-            <div className="mt-2"><RedesIconos /></div>
-            <InstalarApp variante="oscuro" className="mt-4" />
+    <footer className="pie bg-[#07213f] text-white">
+      <div className="bg-[#0a2f5c] px-4 sm:px-6">
+        <div className={cn(COLUMNAS, "mx-auto grid max-w-7xl items-center gap-y-7 pb-8 pt-10 md:pb-10 md:pt-12 xl:items-start")}>
+          <div className="md:col-span-full xl:col-span-2">
+            <Logo invertido tamano="text-[1.625rem]" />
+            <p className="pie-suave mt-3 max-w-[26rem] text-sm leading-relaxed">Reunimos vacantes de empresas, portales e instituciones de República Dominicana. Aplicar siempre es gratis.</p>
           </div>
-          <div className="mt-5 text-sm">
-            <p className="font-bold text-white">Escríbenos</p>
-            <a href={`mailto:${CORREO_INFO}`} className="mt-1 block break-all py-1 text-white/75 hover:text-white">{CORREO_INFO}</a>
-            <a href={`mailto:${CORREO_EMPRESAS}`} className="block break-all py-1 text-white/75 hover:text-white">{CORREO_EMPRESAS} <span className="text-white/50">· para empresas</span></a>
-            <Link to="/contacto" className="mt-1 inline-block py-1 font-semibold text-[#ffd84d] underline">Contacto y ayuda</Link>
-          </div>
-          <p className="mt-4 max-w-xs rounded-xl bg-white/8 p-3 text-sm text-white/85"><strong>Cuídate:</strong> ninguna empresa seria te cobra por entrevistarte o contratarte. <Link to="/seguridad" className="font-semibold inline-block py-1.5 sm:py-0 text-[#ffd84d] underline">Cómo evitar estafas</Link></p>
+          <SigueInstagram variante="perfil" className="max-w-[36rem] md:col-span-2 lg:col-span-3 xl:col-span-2 xl:mt-2" />
+          <CanalesVacantes className="xl:mt-2.5"><li className="empty:hidden"><InstalarApp variante="pie" /></li></CanalesVacantes>
         </div>
-        <nav aria-label="Empleos por provincia">
-          <p className="text-sm font-bold text-white">Empleos por provincia</p>
-          <ul className="mt-2 space-y-0.5 text-sm text-white/65 md:mt-3 md:space-y-2">
-            {landingsProvincia.slice(0, 7).map((l) => <li key={l.slug}><Link to="/empleos/$slug" params={{ slug: l.slug }} className="block py-1.5 hover:text-white md:inline md:py-0">{l.nombre.replace(/\s*\(.*?\)/, "")}</Link></li>)}
-          </ul>
-        </nav>
-        <nav aria-label="Empleos por área">
-          <p className="text-sm font-bold text-white">Empleos por área</p>
-          <ul className="mt-2 space-y-0.5 text-sm text-white/65 md:mt-3 md:space-y-2">
-            {landingsArea.slice(0, 7).map((l) => <li key={l.slug}><Link to="/empleos/$slug" params={{ slug: l.slug }} className="block py-1.5 hover:text-white md:inline md:py-0">{l.nombre}</Link></li>)}
-          </ul>
-        </nav>
-        <nav aria-label="Enlace Laboral" className="col-span-2 md:col-span-1">
-          <p className="text-sm font-bold text-white">Enlace Laboral</p>
-          <ul className="mt-2 grid grid-cols-2 gap-x-6 gap-y-0.5 text-sm text-white/65 md:mt-3 md:block md:space-y-2">
-            <li><Link to="/vacantes" className="block py-1.5 hover:text-white md:inline md:py-0">Todas las vacantes</Link></li>
-            <li><Link to="/empresas-contratando" className="block py-1.5 hover:text-white md:inline md:py-0">Empresas contratando</Link></li>
-            <li><Link to="/empresas-claras" className="block py-1.5 hover:text-white md:inline md:py-0">Ranking: empresas con vacantes claras</Link></li>
-            <li><Link to="/vacantes" search={{ experiencia: "Sin experiencia" }} className="block py-1.5 hover:text-white md:inline md:py-0">Primer empleo</Link></li>
-            <li><Link to="/vacantes" search={{ modalidad: "Remoto" }} className="block py-1.5 hover:text-white md:inline md:py-0">Trabajo desde casa</Link></li>
-            <li><Link to="/guardadas" className="block py-1.5 hover:text-white md:inline md:py-0">Mi búsqueda</Link></li>
-            <li><a href="/banco-de-talento?o=pie" className="block py-1.5 font-semibold text-[#ffd84d] hover:text-white md:inline md:py-0">Banco de Talento</a></li>
-            <li><Link to="/encuestas" className="block py-1.5 hover:text-white md:inline md:py-0">Pregunta de la semana</Link></li>
-            <li><Link to="/duelo" className="block py-1.5 hover:text-white md:inline md:py-0">Duelo de empresas</Link></li>
-            <li><Link to="/empresas-sonadas" className="block py-1.5 hover:text-white md:inline md:py-0">Empresas donde RD sueña trabajar</Link></li>
-            <li><Link to="/consegui-empleo" className="block py-1.5 font-semibold text-[#ffd84d] hover:text-white md:inline md:py-0">¿Conseguiste empleo? Cuéntanos</Link></li>
-            <li><Link to="/empleo-para-todos" className="block py-1.5 hover:text-white md:inline md:py-0">Empleo para todas las personas</Link></li>
-            <li><Link to="/jornadas" className="block py-1.5 hover:text-white md:inline md:py-0">Ferias de empleo</Link></li>
-            <li><Link to="/alianzas" className="block py-1.5 hover:text-white md:inline md:py-0">Alianzas: universidades y fundaciones</Link></li>
-            <li><Link to="/empresas" className="block py-1.5 hover:text-white md:inline md:py-0">Publicar una vacante</Link></li>
-            {TALENTO_LISTO_ACTIVO && <li><a href="/talento-listo?o=pie" className="block py-1.5 font-semibold text-[#ffd84d] hover:text-white md:inline md:py-0">Talento Listo: candidatos en 72 h</a></li>}
-            <li><Link to="/blog" className="block py-1.5 hover:text-white md:inline md:py-0">Blog «Entre líneas»</Link></li>
-            <li><Link to="/turismo" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos en turismo</Link></li>
-            <li><Link to="/industria" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos en zonas francas</Link></li>
-            <li><Link to="/primer-empleo" className="block py-1.5 hover:text-white md:inline md:py-0">Primer empleo y pasantías</Link></li>
-            <li><Link to="/directo" className="block py-1.5 hover:text-white md:inline md:py-0">Trabajos con familias (Enlace Directo)</Link></li>
-            {VITRINA_ACTIVA && <li><Link to="/emprende" className="block py-1.5 hover:text-white md:inline md:py-0">Proveedores para empresas (Enlace Emprende)</Link></li>}
-            <li><Link to="/salud" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos en salud</Link></li>
-            <li><Link to="/bilingue" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos bilingües</Link></li>
-            <li><Link to="/tech" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos de tecnología</Link></li>
-            <li><Link to="/remoto" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos desde casa</Link></li>
-            <li><Link to="/mandos-medios" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos de supervisión y gerencia</Link></li>
-            <li><Link to="/directivos" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos directivos</Link></li>
-            <li><Link to="/consultoras" className="block py-1.5 hover:text-white md:inline md:py-0">Consultoras de reclutamiento</Link></li>
-            <li><Link to="/entrevista" className="block py-1.5 hover:text-white md:inline md:py-0">Prepárate para tu entrevista</Link></li>
-            <li><Link to="/recursos" className="block py-1.5 hover:text-white md:inline md:py-0">Consejos y guías</Link></li>
-          </ul>
-        </nav>
-        {/* Herramientas en su propia columna (antes todo iba en una sola de 22 enlaces y se veía como una escalera). */}
-        <nav aria-label="Herramientas gratis" className="col-span-2 md:col-span-1">
-          <p className="text-sm font-bold text-white">Herramientas gratis</p>
-          <ul className="mt-2 grid grid-cols-2 gap-x-6 gap-y-0.5 text-sm text-white/65 md:mt-3 md:block md:space-y-2">
-            <li><Link to="/salarios" className="block py-1.5 hover:text-white md:inline md:py-0">Radar salarial: cuánto pagan los puestos</Link></li>
-            <li><Link to="/pulso" className="block py-1.5 hover:text-white md:inline md:py-0">El Pulso del empleo: lo que se mueve hoy</Link></li>
-            <li><Link to="/observatorio" className="block py-1.5 hover:text-white md:inline md:py-0">Observatorio Laboral: el empleo mes a mes</Link></li>
-            <li><Link to="/herramientas/regalia-pascual" className="block py-1.5 hover:text-white md:inline md:py-0">Calculadora de regalía pascual</Link></li>
-            <li><Link to="/herramientas/salario-neto" className="block py-1.5 hover:text-white md:inline md:py-0">Calculadora de salario neto</Link></li>
-            <li><Link to="/herramientas/liquidacion" className="block py-1.5 hover:text-white md:inline md:py-0">Calculadora de liquidación</Link></li>
-            <li><Link to="/herramientas/comparar-ofertas" className="block py-1.5 hover:text-white md:inline md:py-0">Comparador de ofertas</Link></li>
-            <li><Link to="/herramientas/brujula" className="block py-1.5 hover:text-white md:inline md:py-0">Brújula del primer empleo</Link></li>
-            <li><Link to="/insignias" className="block py-1.5 hover:text-white md:inline md:py-0">Insignias de habilidades</Link></li>
-            <li><Link to="/herramientas/verificar-oferta" className="block py-1.5 hover:text-white md:inline md:py-0">Verificador de estafas</Link></li>
-            <li><Link to="/herramientas/generador-flyers" className="block py-1.5 hover:text-white md:inline md:py-0">Generador de flyers de vacantes</Link></li>
-          </ul>
-        </nav>
       </div>
-      <p className="relative mx-auto mt-10 flex max-w-7xl pl-12 sm:pl-14 sm:pr-24 flex-wrap justify-between gap-2 border-t border-white/10 pt-6 text-xs text-white/50"><span>© 2026 Enlace Laboral. Hecho en República Dominicana.</span><span className="flex flex-wrap gap-x-4 gap-y-1"><Link to="/legal" className="font-semibold inline-block py-1.5 sm:py-0 text-white/80 hover:text-white">Confianza y legal</Link>{PAGINAS_LEGALES.map((p) => <Link key={p.to} to={p.to} className="font-semibold inline-block py-1.5 sm:py-0 hover:text-white">{p.t}</Link>)}</span></p>
+
+      <div className="px-4 sm:px-6">
+        <div className="mx-auto max-w-7xl">
+          <nav aria-label="Enlaces del sitio" className="flex flex-col md:block">
+            <div className={cn(COLUMNAS, "contents md:grid md:gap-y-9 md:py-9")}>
+              <Columna titulo="Busca empleo" enlaces={BUSCA} />
+              <Columna titulo="Herramientas gratis" enlaces={HERRAMIENTAS} />
+              <Columna titulo="Aprende y participa" enlaces={APRENDE} />
+              <Columna titulo="Empresas" enlaces={EMPRESAS} />
+              <div className="order-last py-7 md:order-none md:col-span-2 md:py-0 lg:col-span-full lg:grid lg:grid-cols-2 lg:gap-x-8 xl:col-span-1 xl:block">
+                <p className="pie-titulo lg:col-span-full">Ayuda</p>
+                <ul className="pie-lista lg:grid-cols-2 lg:gap-x-8 xl:grid-cols-1">
+                  <li><Link to="/contacto" className="pie-enlace pie-amarillo">Contacto y ayuda</Link></li>
+                  <li><Link to="/herramientas/verificar-oferta" className="pie-enlace">Verificador de estafas</Link></li>
+                  {[CORREO_INFO, CORREO_EMPRESAS].map((c) => <li key={c}><a href={`mailto:${c}`} className="pie-enlace">{c.split("@")[0]}@<wbr />{c.split("@")[1]}</a></li>)}
+                </ul>
+                <p className="pie-suave mt-2 max-w-sm text-sm leading-relaxed md:mt-3"><strong className="text-white">Cuídate:</strong> ninguna empresa seria te cobra por entrevistarte o contratarte. <Link to="/seguridad" className="pie-amarillo whitespace-nowrap py-1.5 underline underline-offset-4">Cómo evitar estafas</Link></p>
+              </div>
+            </div>
+            <div className="contents md:block md:space-y-3 md:border-t md:border-white/12 md:py-7">
+              <Landings titulo="Empleos por provincia" lista={landingsProvincia.slice(0, 7)} />
+              <Landings titulo="Empleos por área" lista={landingsArea.slice(0, 7)} />
+              <Grupo titulo="Empleos por sector y nivel" fila>{POR_SECTOR.map((e) => <li key={e.t}><Enlace e={e} /></li>)}</Grupo>
+              <FranjaMarcas />
+            </div>
+          </nav>
+
+          {/* Al centro: en las esquinas flotan el botón de accesibilidad y Nexa. */}
+          <div className={cn("border-t border-white/12 pt-5 text-center text-[.8125rem]", barra ? "pb-28 lg:pb-6" : "pb-9 md:pb-6")}>
+            <ul className="flex flex-wrap justify-center gap-x-6">
+              <li><Link to="/legal" className="pie-enlace inline-block py-1.5">Confianza y legal</Link></li>
+              {LEGALES.map((p) => <li key={p.to}><Link to={p.to} className="pie-enlace inline-block py-1.5">{p.t}</Link></li>)}
+            </ul>
+            <p className="mt-2 leading-snug text-white/60"><span className="block sm:inline">© 2026 Enlace Laboral.</span> <span className="block sm:inline">Hecho en República Dominicana.</span></p>
+          </div>
+        </div>
+      </div>
     </footer>
     </>
   );

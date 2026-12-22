@@ -1730,3 +1730,57 @@ details[open] > .menu-mas { animation: menu-mas-entra .18s ease-out; }
 .adm-velo { animation: adm-velo .2s ease-out; }
 @media (prefers-reduced-motion: reduce) { .adm-entra, .adm-ficha, .adm-velo { animation: none; } }
 html.a11y-quieto .adm-entra, html.a11y-quieto .adm-ficha, html.a11y-quieto .adm-velo { animation: none !important; }
+
+/* ───────── Pie de página (22 dic 2026) ─────────
+   Solo una cosa llama la atención: el perfil de Instagram. Lo demás es texto ordenado en columnas y filas. */
+.pie-suave { color: rgb(255 255 255 / .7); }
+.pie-enlace { color: rgb(255 255 255 / .7); text-decoration: underline transparent; text-underline-offset: 4px; transition: color .15s, text-decoration-color .15s; }
+.pie-enlace:hover { color: #fff; text-decoration-color: rgb(255 255 255 / .45); }
+.pie-amarillo { color: #ffd84d; font-weight: 600; }
+.pie-amarillo:hover { color: #ffe89a; }
+.pie-titulo { font-size: .9375rem; font-weight: 700; color: #fff; }
+.pie :is(a:not(.ig-perfil), summary, button):focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px; }
+html.a11y-contraste .pie :is(.pie-suave, .pie-enlace:not(.pie-amarillo)) { color: #fff; }
+
+/* Celular: cada grupo se abre al tocar su título. */
+.pie-grupo { border-bottom: 1px solid rgb(255 255 255 / .12); }
+.pie-abre > summary { display: flex; align-items: center; justify-content: space-between; min-height: 3.25rem; cursor: pointer; list-style: none; font-size: .9375rem; font-weight: 700; -webkit-tap-highlight-color: transparent; }
+.pie-abre > summary::-webkit-details-marker { display: none; }
+.pie-abre[open] > summary > svg { transform: rotate(180deg); }
+.pie-caja { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease-out; }
+.pie-caja > ul { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility .3s; }
+.pie-abre[open] ~ .pie-caja { grid-template-rows: 1fr; }
+.pie-abre[open] ~ .pie-caja > ul { visibility: visible; }
+.pie-lista, .pie-lista-fila { font-size: .875rem; line-height: 1.25rem; }
+.pie-lista .pie-enlace, .pie-lista-fila .pie-enlace { display: block; padding-block: .5625rem; }
+.pie-lista-fila { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; }
+.pie-abre[open] ~ .pie-caja > ul > li:last-child { padding-bottom: .75rem; }
+.pie-marcas { order: 9999; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; border-top: 1px solid rgb(255 255 255 / .12); padding-block: 1rem; }
+
+@media (min-width: 48rem) {
+  .pie-grupo { border: 0; }
+  .pie-caja { display: block; }
+  .pie-caja > ul { overflow: visible; visibility: visible; }
+  .pie-lista { margin-top: .875rem; display: grid; row-gap: .5625rem; }
+  .pie-lista .pie-enlace, .pie-lista-fila .pie-enlace { display: inline; padding: 0; }
+  .pie-abre[open] ~ .pie-caja > ul > li:last-child { padding: 0; }
+  /* Fila: título a la izquierda y opciones a la derecha (índice de empleos y marcas aliadas).
+     El título mide lo mismo que la primera columna de arriba (COLUMNAS en Footer.tsx: 3, 4 y 5 columnas) para que todo caiga en la misma línea. */
+  .pie-fila { display: grid; grid-template-columns: calc((100% - 4rem) / 3) 1fr; gap: 0 2rem; align-items: baseline; }
+  .pie-fila .pie-titulo { font-size: .875rem; }
+  .pie-marcas { align-items: center; border: 0; padding-block: .25rem 0; }
+  .pie-lista-fila { display: flex; flex-wrap: wrap; gap: .375rem 1.5rem; }
+}
+@media (min-width: 64rem) { .pie-fila { grid-template-columns: calc((100% - 6rem) / 4) 1fr; } }
+@media (min-width: 80rem) { .pie-fila { grid-template-columns: calc((100% - 8rem) / 5.15) 1fr; } }
+
+/* Instagram como perfil: el aro de «historia nueva» se dibuja al llegar bajando y da una vuelta al pasar el cursor. */
+.ig-aro { view-timeline: --ig-aro block; }
+.ig-aro-giro { transform: rotate(-90deg); transition: transform 1.1s var(--ease-out-expo); }
+.ig-perfil:is(:hover, :focus-visible) .ig-aro-giro { transform: rotate(270deg); }
+.ig-aro-trazo { stroke-dasharray: 100; }
+@keyframes ig-dibuja { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@supports (animation-timeline: view()) {
+  .ig-aro-trazo { animation: ig-dibuja linear both; animation-timeline: --ig-aro; animation-range: cover 4% cover 30%; }
+}
+@media (prefers-reduced-motion: reduce) { .ig-aro-trazo { animation: none; } .ig-aro-giro, .pie-caja, .pie-caja > ul { transition: none; } }

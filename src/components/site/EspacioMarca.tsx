@@ -330,24 +330,26 @@ function ChipPie({ marca }: { marca: Marca }) {
   const ref = useVista(marca.id, "pie");
   const rel = marca.tipo === "patrocinada" ? "sponsored noopener noreferrer" : "noopener noreferrer";
   return (
-    <a ref={ref as React.Ref<HTMLAnchorElement>} href={enlaceCon(marca, "pie")} target="_blank" rel={rel} onClick={() => registrar(marca.id, "pie", "clic")} className="group inline-flex items-center gap-2.5 rounded-2xl bg-white/[0.06] px-3.5 py-2.5 text-sm font-semibold text-white/85 ring-1 ring-white/10 transition hover:bg-white/[0.12] hover:text-white">
-      <span className="rounded-lg bg-white px-2 py-1"><LogoMarca marca={marca} className="h-5 max-w-[7rem]" /></span>
-      <span className="hidden sm:inline">{marca.nombre}</span>
+    <a ref={ref as React.Ref<HTMLAnchorElement>} href={enlaceCon(marca, "pie")} target="_blank" rel={rel} onClick={() => registrar(marca.id, "pie", "clic")} className="pie-enlace group inline-flex min-h-11 items-center gap-2.5 text-sm font-medium md:min-h-0">
+      <span className="rounded-md bg-white px-2 py-1"><LogoMarca marca={marca} className="h-5 max-w-[7rem]" /></span>
+      <span>{marca.nombre}</span>
       <ArrowUpRight className="size-3.5 opacity-60 transition group-hover:opacity-100" aria-hidden="true" />
     </a>
   );
 }
 
-/** Pie de página: franja discreta con todas las marcas activas. */
+const PLURAL: Record<string, string> = { "Aliado": "Aliados", "Proyecto aliado": "Proyectos aliados" };
+
+/** Pie de página: una fila más, con el mismo formato que las de provincias y áreas, con todas las marcas activas. */
 export function FranjaMarcas() {
   const { config } = useConfigMarcas();
   const prueba = usePrueba();
   const lista = candidatas(config, "pie", undefined, prueba).slice(0, 8);
   if (lista.length === 0) return null;
   return (
-    <div className="relative mx-auto mb-10 max-w-7xl border-b border-white/10 pb-8">
-      <p className="text-xs font-bold uppercase tracking-[0.16em] text-white/50">{config.etiqueta === "Proyecto aliado" ? "Proyectos aliados" : config.etiqueta}</p>
-      <div className="mt-3 flex flex-wrap gap-2.5">{lista.map((m) => <ChipPie key={m.id} marca={m} />)}</div>
+    <div className="pie-fila pie-marcas">
+      <p className="pie-titulo">{lista.length > 1 ? PLURAL[config.etiqueta] ?? config.etiqueta : config.etiqueta}</p>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">{lista.map((m) => <ChipPie key={m.id} marca={m} />)}</div>
     </div>
   );
 }
