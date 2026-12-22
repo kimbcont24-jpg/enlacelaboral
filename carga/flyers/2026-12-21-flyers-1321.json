@@ -11,7 +11,8 @@
   "requisitos": "CV actualizado",
   "fuente": "Flyer de la empresa",
   "aplicar": "reclutamiento@rojogas.com",
-  "redes": "si"
+  "redes": "si",
+  "imagen": "https://enlace-rd.vercel.app/flyers/rojo-gas-servicio-al-cliente-operario-chofer.jpg"
  },
  {
   "titulo": "Operario/a de Servicios",
@@ -25,7 +26,8 @@
   "requisitos": "CV actualizado",
   "fuente": "Flyer de la empresa",
   "aplicar": "reclutamiento@rojogas.com",
-  "redes": "si"
+  "redes": "si",
+  "imagen": "https://enlace-rd.vercel.app/flyers/rojo-gas-servicio-al-cliente-operario-chofer.jpg"
  },
  {
   "titulo": "Chofer categoría 3 y 4",
@@ -39,7 +41,8 @@
   "requisitos": "Licencia de conducir categoría 3 o 4",
   "fuente": "Flyer de la empresa",
   "aplicar": "reclutamiento@rojogas.com",
-  "redes": "si"
+  "redes": "si",
+  "imagen": "https://enlace-rd.vercel.app/flyers/rojo-gas-servicio-al-cliente-operario-chofer.jpg"
  },
  {
   "titulo": "Cocinero/a",
@@ -53,6 +56,7 @@
   "requisitos": "Experiencia en cocina criolla dominicana",
   "fuente": "Flyer de la empresa",
   "aplicar": "Envía tu CV por WhatsApp · 849-244-9429",
-  "redes": "si"
+  "redes": "si",
+  "imagen": "https://enlace-rd.vercel.app/flyers/fresh-food-cocinero.jpg"
  }
 ]

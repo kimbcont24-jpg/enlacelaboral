@@ -1,5 +1,11 @@
 Aquí la tarea horaria deja los flyers de Kim ya revisados (AAAA-MM-DD-flyers-HHMM.json). El robot (scripts/recolectar.mjs) los agrega a carga/auto-latest.json y la base los importa sola cada 2 horas.
 
-REGLA 14 dic (Kim): cero discriminación. Si el flyer pide edad, sexo/género, buena presencia, foto u otro criterio que discrimina: la vacante se sube SIN eso, con título neutro (Cajero/a) y SIN imagen del flyer (no guardar la foto en public/flyers ni poner el campo imagen).
+REGLA DE LA IMAGEN (Kim; 14 dic, aclarada el 22 dic): la vacante que viene de un flyer sube CON su flyer.
+- Se queda fuera SOLO si el propio flyer pide edad, sexo o género, foto, estado civil, buena presencia, nacionalidad u otro criterio que discrimina, o si nombra el puesto solo en femenino («Cajera», «Promotoras», «Se solicita empleada», «una Pasante»). En ese caso la vacante sube igual, SIN ese requisito, con título neutro (Cajero/a) y sin guardar la foto en public/flyers.
+- NO es motivo para dejarlo fuera: que se vea una persona (foto o dibujo) ni que el título esté en masculino («Vendedor», «Cocineros», «Técnico»). Ese fue el error del 15 al 22 dic: por eso muchas vacantes salieron sin flyer.
+- Si Kim pidió publicarla confidencial y el flyer enseña el nombre o el logo, tampoco sube: revelaría la empresa.
+- Toda fila que venga de un flyer lleva "imagen" o "sin_imagen": "<motivo exacto>". El robot quita "sin_imagen" antes de cargar y lista en carga/auto-resumen.json las filas de flyer que llegan sin imagen y sin motivo.
+
+REGLA DE CONSULTORAS (Kim, 13 dic): sus vacantes SÍ suben. La empresa se escribe «Empresa (vía Consultora)» o «Tipo de empresa (vía Consultora)». Nunca entran al CRM (la base las marca sola con m:consultora:aprobada y m:crm:no).
 
 REGLA 20 dic (Kim): toda vacante con fecha límite lleva el campo "vence": "AAAA-MM-DD". El robot deja de cargarla al día siguiente. Sin ese campo, la fila se recarga cada corrida durante 10 días (así se republicaron por error 2 avisos vencidos de la DGII el 20 dic).
