@@ -15,7 +15,7 @@ import { iniciarFx } from "@/lib/fx-pagina";
 import { landingsArea } from "@/lib/empleos";
 import { supabase } from "@/integrations/supabase/client";
 import { publicadasCompartidas, hace, SITIO } from "@/lib/vacantes";
-import { resumirClaras } from "@/lib/motivar-empresas";
+import { NOMBRE_SELLO, resumirClaras } from "@/lib/motivar-empresas";
 import { useAhora } from "@/lib/reloj";
 
 type Busqueda = { q?: string; area?: string; provincia?: string; f?: string; orden?: string; letra?: string };
@@ -27,7 +27,7 @@ const POR_PAGINA = 24;
 const FILTROS_RAPIDOS = [
   { id: "nuevas", t: "Nuevas esta semana", Ico: Flame },
   { id: "sueldo", t: "Dicen el sueldo", Ico: Banknote },
-  { id: "aliadas", t: "Publican directo", Ico: BadgeCheck },
+  { id: "aliadas", t: "Trato directo", Ico: BadgeCheck },
   { id: "sin-experiencia", t: "Primer empleo", Ico: GraduationCap },
   { id: "remoto", t: "Desde casa", Ico: Home },
   { id: "publico", t: "Del Estado", Ico: Landmark },
@@ -175,12 +175,12 @@ function Directorio() {
             </div>
 
             {recientes.length > 0 && (
-              <div className="hidden flex-col gap-3.5 lg:flex" aria-label="Empresas que publicaron hace poco">
+              <div className="hidden flex-col gap-3.5 lg:flex" aria-label="Empresas con vacantes recientes">
                 {recientes.map((f, i) => (
                   <Link key={f.slug} to="/empleos/$slug" params={{ slug: f.slug }} className="fx-pop flex max-w-sm items-center gap-3.5 rounded-2xl bg-white p-4 text-[#0a2f5c] shadow-[0_24px_50px_-24px_rgba(0,0,0,.6)] transition hover:-translate-y-1" style={{ marginLeft: [0, 44, 16][i], animationDelay: `${.5 + i * .18}s, ${1.3 + i * .6}s` }}>
                     <EmpresaAvatar nombre={f.nombre} className="size-11 text-lg" />
                     <span className="min-w-0">
-                      <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0f7a43]">Publicó {hace(f.ultima, ahora)}</span>
+                      <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0f7a43]">Vacante nueva {hace(f.ultima, ahora)}</span>
                       <span className="block truncate font-extrabold">{f.nombre}</span>
                       <span className="block truncate text-sm text-[#3b4a63]">{f.vacantes} {f.vacantes === 1 ? "vacante" : "vacantes"}{f.puestos[0] ? ` · ${f.puestos[0]}` : ""}</span>
                     </span>
@@ -220,7 +220,7 @@ function Directorio() {
             <section aria-labelledby="t-destacadas">
               <p className="fx-reveal text-sm font-extrabold uppercase tracking-widest text-[#7c5cf0]">Destacadas esta semana</p>
               <h2 id="t-destacadas" className="fx-reveal mt-2 max-w-3xl text-balance text-3xl font-extrabold tracking-tight text-[#0a2f5c] md:text-5xl md:leading-[1.08]">Las que más están contratando</h2>
-              <p className="fx-reveal mt-3 max-w-2xl text-lg text-muted-foreground">Publican claro, publican directo y tienen vacantes nuevas. Toca una para ver todo lo que tiene abierto.</p>
+              <p className="fx-reveal mt-3 max-w-2xl text-lg text-muted-foreground">Tienen vacantes claras y recientes. Toca una para ver todo lo que tiene abierto.</p>
               <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
                 {destacadas.map((f, i) => <Vitrina key={f.slug} f={f} grande={i === 0} />)}
               </ul>
@@ -299,7 +299,7 @@ function Directorio() {
               <ol className="space-y-3">
                 {[
                   { t: "Te ven primero", d: "Sales en este directorio, en tu perfil público y en Google con tus vacantes abiertas." },
-                  { t: "Ganas confianza", d: `Con sueldo y requisitos claros ganas el sello «Empresa que publica claro».${conSello ? ` Ya ${conSello} ${conSello === 1 ? "empresa lo tiene" : "empresas lo tienen"}.` : ""}` },
+                  { t: "Ganas confianza", d: `Con sueldo y requisitos claros ganas el sello «${NOMBRE_SELLO}».${conSello ? ` Ya ${conSello} ${conSello === 1 ? "empresa lo tiene" : "empresas lo tienen"}.` : ""}` },
                   { t: "Recibes mejores candidatos", d: "Quien sabe lo que ofreces aplica sabiendo a lo que va. Menos sorpresas en la entrevista." },
                 ].map((x, i) => (
                   <li key={x.t} className="flex gap-4 rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
@@ -352,7 +352,7 @@ function Vitrina({ f, grande }: { f: FilaDirectorio; grande: boolean }) {
         <span className="mt-auto flex flex-wrap gap-1.5 pt-3">
           {f.nuevas > 0 && <Insignia ico={Flame} t={`${f.nuevas} ${f.nuevas === 1 ? "nueva" : "nuevas"}`} c="#c2410c" />}
           {f.conSueldo >= 50 && <Insignia ico={Banknote} t="Dice el sueldo" c="#0f7a43" />}
-          {grande && f.aliada && <Insignia ico={BadgeCheck} t="Publica directo" c="#1557c4" />}
+          {grande && f.aliada && <Insignia ico={BadgeCheck} t="Trato directo" c="#1557c4" />}
         </span>
         <span className="mt-3 flex items-center justify-between gap-2 text-sm font-extrabold text-[#1557c4]">
           {grande || f.sello ? `Ver ${f.vacantes} ${f.vacantes === 1 ? "vacante" : "vacantes"}` : "Ver vacantes"}
@@ -380,7 +380,7 @@ function Tarjeta({ f }: { f: FilaDirectorio }) {
           <div className="min-w-0 flex-1">
             <h3 className="flex items-center gap-1.5 font-bold leading-tight text-[#0a2f5c]">
               <Link {...(f.recluta ? { to: "/empresa/$id" as const, params: { id: f.slug } } : { to: "/empleos/$slug" as const, params: { slug: f.slug } })} className="truncate after:absolute after:inset-0 after:content-[''] group-hover:text-[#1557c4]">{f.nombre}</Link>
-              {f.aliada && <BadgeCheck className="size-4 shrink-0 text-[#1d6ff2]" aria-label="Publica directo con Enlace" />}
+              {f.aliada && <BadgeCheck className="size-4 shrink-0 text-[#1d6ff2]" aria-label="Trato directo con Enlace" />}
             </h3>
             {lugar && <p className="mt-0.5 truncate text-sm text-muted-foreground">{lugar}</p>}
             {f.sector === "publico" && <ChipEstado texto="Institución del Estado" className="mt-1.5" />}

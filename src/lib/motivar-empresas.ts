@@ -19,7 +19,7 @@ export const NIVELES_SELLO: { nivel: NivelSello; t: string; puntaje: number; vac
   { nivel: "bronce", t: "Bronce", puntaje: 85, vacantes: 1, color: "#7a3b0f", fondo: "linear-gradient(135deg,#fde7d3,#e8a46b 55%,#c9763a)", borde: "#b8692f" },
 ];
 
-export const NOMBRE_SELLO = "Empresa que publica claro";
+export const NOMBRE_SELLO = "Empresa con vacantes claras";
 // Con 85 o más, una empresa no llega sin publicar el sueldo: 5 de 6 datos dan 83. El sueldo es lo que separa.
 
 /** Consultoras y empresas de reclutamiento no entran al ranking (publican por otras empresas). */

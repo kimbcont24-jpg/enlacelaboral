@@ -18,7 +18,7 @@ import { InclusionBloque } from "@/components/site/InclusionPills";
 import { useApply } from "@/components/site/apply-context";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { enlaceAplicar, fetchVacante, jobPostingLd, SITIO, type Vacante } from "@/lib/vacantes";
+import { deLaEmpresa, enlaceAplicar, fetchVacante, jobPostingLd, SITIO, type Vacante } from "@/lib/vacantes";
 import { useParecidas } from "@/lib/parecidas";
 import { claridad } from "@/lib/claridad";
 import { slug } from "@/lib/empleos";
@@ -129,7 +129,7 @@ function Sueldo({ job, texto }: { job: Vacante; texto: string }) {
   if (job.salarioMin <= 0) {
     return (
       <div>
-        <p className="font-display text-[1.35rem] font-bold leading-tight tracking-tight text-foreground">{texto || "No lo publicaron"}</p>
+        <p className="font-display text-[1.35rem] font-bold leading-tight tracking-tight text-foreground">{texto || "No lo dice la vacante"}</p>
         <p className="mt-1.5 text-sm leading-snug text-muted-foreground">{texto ? "Así lo indica la empresa." : ref ? "Pregúntalo en la entrevista. Como referencia:" : "Pregúntalo en la entrevista. Antes, mira cuánto se paga por este puesto."}</p>
         {!texto && ref && (
           <div className="mt-3 rounded-xl bg-[#1d6ff2]/[0.06] px-3.5 py-3">
@@ -252,7 +252,7 @@ function Detalle() {
                   <div className="mt-1.5 text-sm text-white/80">
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <Link to="/consultoras" className="inline-flex items-center gap-1 rounded-full bg-[#d9c8ff] px-2.5 py-0.5 text-xs font-extrabold text-[#2a1a4f] hover:brightness-95"><UserSearch className="size-3.5" aria-hidden="true" /> Consultora de reclutamiento</Link>
-                      {slug(job.recluta) !== slug(job.empresa) && <span>Publica <Link to="/empresa/$id" params={{ id: slug(job.recluta) }} className="font-bold text-white underline underline-offset-4">{job.recluta}</Link></span>}
+                      {slug(job.recluta) !== slug(job.empresa) && <span>Recluta <Link to="/empresa/$id" params={{ id: slug(job.recluta) }} className="font-bold text-white underline underline-offset-4">{job.recluta}</Link></span>}
                     </p>
                     {sinEmpresa && <p className="mt-1 text-xs text-white/70">La consultora recluta para un cliente suyo. Pregúntale qué empresa es antes de la entrevista.</p>}
                   </div>
@@ -260,34 +260,34 @@ function Detalle() {
                 {job.reclutador && (
                   <div className="mt-1.5 text-sm text-white/80">
                     <p><SelloReclutador oscuro /></p>
-                    <p className="mt-1 text-xs text-white/70">La publica una persona que recluta por su cuenta, desde su perfil profesional de LinkedIn. {job.fuenteUrl && <a href={job.fuenteUrl} target="_blank" rel="noopener noreferrer nofollow" className="font-bold text-white underline underline-offset-2">Ver su perfil</a>}</p>
+                    <p className="mt-1 text-xs text-white/70">Es de una persona que recluta por su cuenta. La compartió en su perfil profesional de LinkedIn. {job.fuenteUrl && <a href={job.fuenteUrl} target="_blank" rel="noopener noreferrer nofollow" className="font-bold text-white underline underline-offset-2">Ver su perfil</a>}</p>
                   </div>
                 )}
                 {particular && (
                   <div className="mt-1 text-sm text-white/80">
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <Link to="/directo" className="inline-flex items-center gap-1 rounded-full bg-[#ffd84d] px-2 py-0.5 text-xs font-extrabold text-[#0a2f5c] hover:brightness-95"><Handshake className="size-3.5" aria-hidden="true" /> Enlace Directo</Link>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#7ee2a8]/15 px-2 py-0.5 text-xs font-bold text-[#7ee2a8]" title="Enlace Laboral confirmó el contacto de quien publica antes de publicar. No es una recomendación."><BadgeCheck className="size-3.5" aria-hidden="true" /> Contacto confirmado por Enlace</span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#7ee2a8]/15 px-2 py-0.5 text-xs font-bold text-[#7ee2a8]" title="Enlace Laboral confirmó el contacto de quien ofrece el trabajo antes de publicar. No es una recomendación."><BadgeCheck className="size-3.5" aria-hidden="true" /> Contacto confirmado por Enlace</span>
                     </p>
-                    <p className="mt-1 text-xs text-white/70">La publica una familia o persona, no una empresa. Confirmamos su contacto antes de publicarla y reservamos su nombre y dirección por privacidad.</p>
+                    <p className="mt-1 text-xs text-white/70">Es de una familia o persona, no de una empresa. Confirmamos su contacto antes de publicarla y reservamos su nombre y dirección por privacidad.</p>
                   </div>
                 )}
                 {sinEmpresa && !particular && !job.recluta && !job.reclutador && (
                   <div className="mt-1 text-sm text-white/80">
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       {job.confidencial && [job.confidencial.sector, job.confidencial.tamano].filter(Boolean).join(" · ")}
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#7ee2a8]/15 px-2 py-0.5 text-xs font-bold text-[#7ee2a8]" title="Enlace Laboral sabe qué empresa publica y validó que es real antes de publicar. No es una recomendación de la empresa."><BadgeCheck className="size-3.5" aria-hidden="true" /> Empresa real verificada por Enlace</span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#7ee2a8]/15 px-2 py-0.5 text-xs font-bold text-[#7ee2a8]" title="Enlace Laboral sabe qué empresa contrata y validó que es real antes de publicar. No es una recomendación de la empresa."><BadgeCheck className="size-3.5" aria-hidden="true" /> Empresa real verificada por Enlace</span>
                     </p>
                     <p className="mt-1 text-xs text-white/70">Antes de publicar, validamos que es una empresa real. Solo reservamos su nombre por privacidad.</p>
                   </div>
                 )}
-                <p className="mt-0.5 text-sm text-white/70">{p.gestor && p.gestor !== job.empresa ? `Gestionada por ${p.gestor} · ` : ""}Publicada {job.publicado}</p>
+                <p className="mt-0.5 text-sm text-white/70">{p.gestor && p.gestor !== job.empresa ? `Gestionada por ${p.gestor} · ` : ""}{deLaEmpresa(job) ? "Publicada" : "Compartida por Enlace"} {job.publicado}</p>
               </div>
             </div>
             {cerrada && (
               <div role="status" className="mt-5 rounded-2xl border border-white/30 bg-white/10 px-4 py-3 text-sm text-white">
                 <p className="font-extrabold">Esta vacante ya se cerró</p>
-                <p className="mt-0.5 text-white/80">La empresa ya no está recibiendo candidatos para este puesto. Te dejamos vacantes abiertas parecidas.</p>
+                <p className="mt-0.5 text-white/80">Ya no se reciben candidatos para este puesto. Te dejamos vacantes abiertas parecidas.</p>
                 <Link to="/vacantes" search={{ area: job.area }} className="mt-2 inline-block font-bold text-[#ffd84d] underline-offset-4 hover:underline">Ver vacantes abiertas de {job.area}</Link>
               </div>
             )}
@@ -408,7 +408,7 @@ function Detalle() {
 
           {job.imagen && (
             <Seccion etiqueta="img-orig">
-              <SeccionTitulo id="img-orig" Icono={ImageIcon} titulo="Publicación original" sub="Así la publicó la empresa. Toca para verla completa." />
+              <SeccionTitulo id="img-orig" Icono={ImageIcon} titulo="Publicación original" sub="Este es el anuncio original de la vacante. Toca para verlo completo." />
               <a href={job.imagen} target="_blank" rel="noopener noreferrer" className="mt-6 block max-w-md overflow-hidden rounded-3xl border border-border bg-surface shadow-[var(--shadow-soft)] transition-transform hover:-translate-y-0.5" aria-label="Abrir la imagen original en tamaño completo">
                 <img src={job.imagen} alt={`Publicación original de la vacante ${job.titulo}`} loading="lazy" className="w-full object-contain" />
               </a>
@@ -424,26 +424,26 @@ function Detalle() {
                 <li>Una empresa seria no te cobra para contratarte. Si te piden dinero, no sigas y repórtalo.</li>
                 {particular ? (
                   <>
-                    <li>La publica un hogar particular. Antes de ir, pide por WhatsApp el nombre de quien te contrata y la dirección exacta.</li>
+                    <li>Es de un hogar particular. Antes de ir, pide por WhatsApp el nombre de quien te contrata y la dirección exacta.</li>
                     <li>Acuerden desde el principio el pago, el horario, los días libres y si es con dormida. Mejor si queda por escrito, aunque sea en un mensaje.</li>
                     <li>A la primera visita, avísale a alguien de confianza a dónde vas y comparte tu ubicación.</li>
                   </>
                 ) : job.recluta || job.reclutador ? (
                   <>
-                    <li>{job.recluta ? `La publica ${job.recluta}, una consultora que recluta para otras empresas.` : "La publica un reclutador independiente. Entra a su perfil en Fuente antes de enviar tus datos."} Pregunta para qué empresa es el puesto antes de la entrevista.</li>
+                    <li>{job.recluta ? `La gestiona ${job.recluta}, una consultora que recluta para otras empresas.` : "Es de un reclutador independiente. Entra a su perfil en Fuente antes de enviar tus datos."} Pregunta para qué empresa es el puesto antes de la entrevista.</li>
                     <li>El reclutamiento lo paga la empresa. Si te piden dinero a ti, no sigas y repórtalo.</li>
                   </>
                 ) : sinEmpresa ? (
                   <li>Esta vacante es confidencial: la empresa prefiere no mostrar su nombre todavía (por ejemplo, porque reemplaza a alguien). Antes de publicarla, Enlace Laboral validó que es una empresa real y verificada; esto no es una recomendación de la empresa. Pregunta el nombre cuando te contacten.</li>
                 ) : <li>Confirma el nombre de la empresa y a quién le mandas tus datos.</li>}
-                <li>Enlace Laboral republica esta vacante. Los detalles finales los confirma la empresa.</li>
+                <li>{deLaEmpresa(job) ? "" : "Enlace Laboral comparte esta vacante para que llegue a más personas. "}Los detalles finales los confirma {particular ? "quien te contrata" : "la empresa"}.</li>
               </ul>
               <p className="mt-4 text-sm text-muted-foreground">
                 Fuente: <span className="font-semibold text-foreground">{job.fuente}</span>
                 {job.fuenteUrl && (<> — <a href={job.fuenteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">{/linkedin\.com\/in\//i.test(job.fuenteUrl) ? "ver su perfil" : "ver publicación original"} <ExternalLink className="size-3.5" aria-hidden="true" /></a></>)}
               </p>
               <ReportarVacante id={job.id} />
-              <p className="mt-3 text-xs text-muted-foreground">¿Eres la empresa o la persona que publicó esta vacante? <Link to="/contacto" search={{ tipo: "retiro", v: job.id }} className="font-semibold text-primary underline">Pide corregirla o retirarla</Link> y quitamos tus datos en menos de 48 horas.</p>
+              <p className="mt-3 text-xs text-muted-foreground">¿Esta vacante es tuya o de tu empresa? <Link to="/contacto" search={{ tipo: "retiro", v: job.id }} className="font-semibold text-primary underline">Pide corregirla o retirarla</Link> y quitamos tus datos en menos de 48 horas.</p>
             </section>
 
             <section className="rounded-3xl border border-border bg-surface p-5 sm:p-6" aria-labelledby="claridad-titulo">
@@ -520,7 +520,7 @@ function SobreEmpresa({ vacanteId }: { vacanteId: string }) {
         <EmpresaAvatar nombre={e.nombre} className="size-12 text-xl" />
         <div className="min-w-0 flex-1">
           <h2 className="flex flex-wrap items-center gap-2 text-lg font-extrabold">{e.nombre}{e.verificada && <span className="inline-flex items-center gap-1 rounded-full bg-success/12 px-2 py-0.5 text-xs font-bold text-success"><BadgeCheck className="size-3.5" /> Verificada</span>}</h2>
-          <p className="text-sm text-muted-foreground">{[e.sector, e.provincia].filter(Boolean).join(" · ") || "Publicada por la empresa"}</p>
+          <p className="text-sm text-muted-foreground">{[e.sector, e.provincia].filter(Boolean).join(" · ") || "Perfil de la empresa"}</p>
         </div>
       </div>
       {senalesEmpresa(e).length > 0 && <ul className="mt-4 flex flex-wrap gap-2">{senalesEmpresa(e).map((t) => <li key={t} className="inline-flex items-center gap-1.5 rounded-full bg-[#1d6ff2]/10 px-3 py-1 text-xs font-bold text-[#1557c4]"><CheckCircle2 className="size-3.5" /> {t}</li>)}</ul>}

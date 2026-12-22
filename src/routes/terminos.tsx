@@ -75,7 +75,7 @@ function Terminos() {
         <p>El nombre Enlace Laboral, el logo, el diseño y los textos de la página son nuestros. Lo que tú escribes (tu CV, una vacante) sigue siendo tuyo; nos das permiso para mostrarlo en la página solo para lo que pediste.</p>
       </Bloque>
       <Bloque id="responsabilidad" titulo="Hasta dónde respondemos">
-        <p>Trabajamos para que la página funcione bien y la información sea correcta, pero puede haber errores o momentos sin servicio. No respondemos por lo que una empresa o un candidato diga, haga o deje de hacer, ni por decisiones de contratación. Lo que dice cada vacante es responsabilidad de quien la publica.</p>
+        <p>Trabajamos para que la página funcione bien y la información sea correcta, pero puede haber errores o momentos sin servicio. No respondemos por lo que una empresa o un candidato diga, haga o deje de hacer, ni por decisiones de contratación. Lo que dice cada vacante es responsabilidad de la empresa o persona que ofrece el empleo.</p>
       </Bloque>
       <Bloque id="cambios" titulo="Suspensión y cambios">
         <p>Podemos suspender o cerrar cuentas que incumplan estas reglas. Podemos cambiar estos términos; si el cambio es importante, lo avisaremos en la página. La fecha de arriba dice cuándo se actualizaron.</p>

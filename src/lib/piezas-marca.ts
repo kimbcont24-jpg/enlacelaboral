@@ -278,7 +278,7 @@ async function piezaVacantes(f: FormatoMarca, d: DatosMarca, logo: HTMLImageElem
     if (n > max) { x.fillStyle = "#fff"; x.font = `700 ${est ? 38 : 34}px ${FUENTE}`; x.fillText(`+ ${n - max} vacante${n - max === 1 ? "" : "s"} más`, m, y + 40); }
   } else {
     x.fillStyle = "rgba(255,255,255,0.9)"; x.font = `600 ${est ? 46 : 40}px ${FUENTE}`;
-    partir(x, "Sigue a esta empresa en Enlace Laboral y te avisamos cuando publique una vacante.", f.w - m * 2, 4).forEach((l, i) => x.fillText(l, m, y + 40 + i * (est ? 62 : 54)));
+    partir(x, "Sigue a esta empresa en Enlace Laboral y te avisamos cuando haya una vacante suya.", f.w - m * 2, 4).forEach((l, i) => x.fillText(l, m, y + 40 + i * (est ? 62 : 54)));
   }
   await pie(x, f, d, n > 0 ? "Aplica gratis en Enlace" : "Síguela en Enlace Laboral", true);
   return c;
@@ -317,7 +317,7 @@ export function textoCanalMarca(d: DatosMarca): string {
     lineas.push("");
   }
   lineas.push(
-    n > 0 ? "👉 Aplica gratis y síguela para enterarte primero de sus próximas vacantes:" : "👉 Síguela y te avisamos cuando publique una vacante:",
+    n > 0 ? "👉 Aplica gratis y síguela para enterarte primero de sus próximas vacantes:" : "👉 Síguela y te avisamos cuando haya una vacante suya:",
     d.url,
     "",
     "Comparte con alguien que esté buscando empleo 🙌",

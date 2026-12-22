@@ -116,7 +116,7 @@ function Industria() {
                   <span className="tur-rueda flex flex-col">{RUEDA.map((w, i) => <span key={i} className="h-[1.12em]">{w}</span>)}</span>
                 </span>
               </h1>
-              <p className="fx-up mt-6 max-w-xl text-lg leading-relaxed text-white/80 [animation-delay:.22s]">La casa del talento industrial dominicano. Zonas francas, plantas y fábricas publican aquí sus vacantes, y la gente que mueve la producción del país las encuentra primero. Gratis para empresas y candidatos.</p>
+              <p className="fx-up mt-6 max-w-xl text-lg leading-relaxed text-white/80 [animation-delay:.22s]">La casa del talento industrial dominicano. Aquí reunimos las vacantes de zonas francas, plantas y fábricas, para que la gente que mueve la producción del país las encuentre primero. Gratis para empresas y candidatos.</p>
               <div className="fx-up mt-7 flex flex-wrap gap-3 [animation-delay:.34s]">
                 <a href="#vacantes" className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-[#ffd84d] px-6 font-extrabold text-[#0a2f5c] shadow-[0_12px_24px_-12px_rgba(255,216,77,.9)]">Ver vacantes industriales <ArrowRight className="size-4" aria-hidden="true" /></a>
                 <a href="#alertas" className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-white/10 px-5 font-bold text-white ring-1 ring-white/25 hover:bg-white/20"><BellRing className="size-4" aria-hidden="true" /> Activar alertas</a>
@@ -174,8 +174,8 @@ function Industria() {
           {/* ---------- Hoteles: volteo al entrar + inclinación con brillo ---------- */}
           {hoteles.length > 0 && (
             <section aria-labelledby="hot-t">
-              <p className="fx-reveal text-sm font-extrabold uppercase tracking-widest text-[#0f7a43]">Ya contratan con Enlace</p>
-              <h2 id="hot-t" className="fx-reveal mt-2 max-w-3xl text-balance text-3xl font-extrabold tracking-tight md:text-5xl md:leading-[1.08]">Las plantas que mueven al país buscan su equipo aquí</h2>
+              <p className="fx-reveal text-sm font-extrabold uppercase tracking-widest text-[#0f7a43]">Con vacantes abiertas</p>
+              <h2 id="hot-t" className="fx-reveal mt-2 max-w-3xl text-balance text-3xl font-extrabold tracking-tight md:text-5xl md:leading-[1.08]">Las plantas que mueven al país están buscando equipo</h2>
               <p className="fx-reveal mt-3 max-w-2xl text-lg text-muted-foreground">Toca una para conocer la empresa, lo que dicen de ella y todas sus vacantes.</p>
               <ul data-fx-seen className="fx-cards mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
                 {hoteles.map((h, i) => {
@@ -186,7 +186,7 @@ function Industria() {
                       <Link to="/empresa/$id" params={{ id: slug(h.nombre) }} className="fx-tilt group flex h-full w-full flex-col overflow-hidden rounded-3xl border border-border bg-surface text-left shadow-[0_18px_40px_-30px_rgba(10,47,92,.55)]">
                         <span className="relative block overflow-hidden">
                           <PostalIndustria parque={h.polo} className={`block w-full transition-transform duration-700 group-hover:scale-105 ${grande ? "h-40 md:h-64" : "h-24 md:h-28"}`} />
-                          <span className={`absolute left-2.5 top-2.5 drop-shadow-[0_6px_12px_rgba(6,20,42,.45)] transition-transform duration-500 group-hover:rotate-[20deg] ${grande ? "size-16 md:size-20" : "size-12"}`} title={h.aliado ? "Empresa aliada · empresa registrada en Enlace" : "Enlace Industria"}><SelloIndustria aliado={h.aliado} className="size-full" /></span>
+                          <span className={`absolute left-2.5 top-2.5 drop-shadow-[0_6px_12px_rgba(6,20,42,.45)] transition-transform duration-500 group-hover:rotate-[20deg] ${grande ? "size-16 md:size-20" : "size-12"}`} title={h.aliado ? "Empresa aliada · trato directo con Enlace" : "Enlace Industria"}><SelloIndustria aliado={h.aliado} className="size-full" /></span>
                           <span className="absolute right-3 top-3 rounded-full bg-[#0a2f5c] px-2.5 py-1 text-xs font-extrabold text-white shadow-md">{h.n} {h.n === 1 ? "vacante" : "vacantes"}</span>
                           {grande && <span className="absolute bottom-3 left-3 rounded-full bg-[#ffd84d] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#0a2f5c] shadow-md">La que más contrata</span>}
                         </span>
@@ -298,7 +298,7 @@ function Industria() {
                 <h2 id="rec-t" className="mt-3 text-balance text-3xl font-extrabold tracking-tight md:text-5xl md:leading-[1.06]">¿Reclutas para una zona franca, una planta o una fábrica? Esto es contigo.</h2>
                 <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/85">Tú eres quien mantiene las líneas llenas y las máquinas andando. Publica <b className="text-white">cada vacante</b> en Enlace Industria: llega a candidatos de todo el país y no te cuesta nada. Y si <b className="text-white">registras tu empresa</b>, ganas el sello dorado de <b className="text-[#ffd84d]">Empresa aliada</b>: sales antes en esta vitrina y en el directorio. Mientras más vacantes publiques, más arriba sale tu empresa.</p>
                 <dl className="mt-7 flex flex-wrap gap-3">
-                  <div className="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15"><dt className="sr-only">Empresas industriales que publican</dt><dd className="text-3xl font-extrabold tabular-nums text-[#ffd84d]"><span data-count={totalHoteles}>{totalHoteles}</span></dd><dd className="text-sm text-white/75">plantas y empresas industriales ya publican</dd></div>
+                  <div className="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15"><dt className="sr-only">Empresas industriales con vacantes</dt><dd className="text-3xl font-extrabold tabular-nums text-[#ffd84d]"><span data-count={totalHoteles}>{totalHoteles}</span></dd><dd className="text-sm text-white/75">plantas y empresas industriales con vacantes</dd></div>
                   <div className="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15"><dt className="sr-only">Vacantes industriales abiertas</dt><dd className="text-3xl font-extrabold tabular-nums text-[#ffd84d]"><span data-count={filas.length}>{filas.length}</span></dd><dd className="text-sm text-white/75">vacantes industriales abiertas hoy</dd></div>
                   <div className="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15"><dt className="sr-only">Costo</dt><dd className="text-3xl font-extrabold text-[#ffd84d]">RD$0</dd><dd className="text-sm text-white/75">por publicar, siempre</dd></div>
                 </dl>
@@ -313,7 +313,7 @@ function Industria() {
                   <div aria-hidden="true" className="absolute inset-0 scale-110 rounded-full bg-[#ffd84d]/25 blur-2xl" />
                   <SelloIndustria gira className="relative size-56 drop-shadow-[0_24px_50px_rgba(0,0,0,.45)] md:size-64" />
                 </div>
-                <p className="max-w-xs text-sm text-white/80"><b className="text-white">El sello dorado de Empresa aliada</b> es solo para las plantas y empresas industriales que registran su cuenta en Enlace.</p>
+                <p className="max-w-xs text-sm text-white/80"><b className="text-white">El sello dorado de Empresa aliada</b> es solo para las plantas y empresas industriales que registran su cuenta en Enlace o nos envían sus vacantes directo.</p>
               </div>
             </div>
 
@@ -351,8 +351,8 @@ function Industria() {
                 { I: BadgeCheck, t: "Insignias de competencias", d: "Trabajo en equipo, atención al detalle, responsabilidad: el candidato demuestra lo que sabe hacer y lo lleva en su CV.", to: "/insignias" as const, b: "Ver insignias" },
                 { I: Mic, t: "Listos para la entrevista", d: "Preguntas reales, pruebas técnicas, cómo hablar de salario y cómo calmar los nervios antes de la entrevista en la planta.", to: "/entrevista" as const, b: "Prepararme" },
                 { I: Calculator, t: "Cuentas claras", d: "Calcula tu salario neto, tus horas extra, tu regalía y tu liquidación. Saber cuánto llega al bolsillo lo cambia todo.", to: "/herramientas" as const, b: "Calcular" },
-                { I: Building2, t: "Empresas que publican claro", d: "Las empresas que dicen salario y beneficios se destacan. Así el que acepta llega sabiendo y se queda.", to: "/empresas-claras" as const, b: "Ver empresas" },
-                { I: Factory, t: "Gratis para la industria", d: "Zonas francas, plantas, fábricas y centros de distribución publican sin pagar y llegan a candidatos de todo el país.", to: "/empresas" as const, b: "Publicar vacante" },
+                { I: Building2, t: "Empresas con vacantes claras", d: "Las empresas que dicen salario y beneficios se destacan. Así el que acepta llega sabiendo y se queda.", to: "/empresas-claras" as const, b: "Ver empresas" },
+                { I: Factory, t: "Gratis para la industria", d: "Zonas francas, plantas, fábricas y centros de distribución pueden publicar sin pagar y llegar a candidatos de todo el país.", to: "/empresas" as const, b: "Publicar vacante" },
               ].map(({ I, t, d, to, b }, i) => (
                 <article key={t} className="fx-reveal fx-wipe flex flex-col rounded-3xl border border-border bg-surface p-6" style={{ "--fx-d": `${(i % 3) * 110}ms` } as Css}>
                   <span className="ent-ico grid size-12 place-items-center rounded-2xl bg-[#0a2f5c] text-[#ffd84d]"><I className="size-6" aria-hidden="true" /></span>

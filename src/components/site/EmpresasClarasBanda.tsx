@@ -73,7 +73,7 @@ function Banda({ variante = "completa", enBloque = false, datos }: Props & { dat
           <h2 id="t-empresas-claras" className="titulo-seccion mt-3">
             {total} empresas ya ganaron el sello <span className="texto-acento">«{NOMBRE_SELLO}»</span>
           </h2>
-          <p className="mt-3 max-w-xl text-white/80">Publican sus vacantes con sueldo, requisitos, funciones y cómo aplicar. Los candidatos confían más en ellas y aplican con menos dudas. {oro > 0 && <>Este mes, {oro} {oro === 1 ? "tiene" : "tienen"} sello Oro.</>}</p>
+          <p className="mt-3 max-w-xl text-white/80">Sus vacantes dicen sueldo, requisitos, funciones y cómo aplicar. Los candidatos confían más en ellas y aplican con menos dudas. {oro > 0 && <>Este mes, {oro} {oro === 1 ? "tiene" : "tienen"} sello Oro.</>}</p>
           <ul className="mt-6 flex flex-wrap gap-2">
             {NIVELES_SELLO.map((n) => (
               <li key={n.nivel} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold" style={{ background: n.fondo, color: n.color }}>
@@ -89,7 +89,7 @@ function Banda({ variante = "completa", enBloque = false, datos }: Props & { dat
         </div>
 
         <ol className="grid gap-3" aria-label="Las tres primeras del ranking">
-          {empate && <li className="flex items-center justify-center gap-1.5 text-xs font-bold text-white/80"><Trophy className="size-3.5 text-[#ffd84d]" aria-hidden="true" /> Empatadas en {podio[0]!.puntaje} pts: van primero las que publican más vacantes</li>}
+          {empate && <li className="flex items-center justify-center gap-1.5 text-xs font-bold text-white/80"><Trophy className="size-3.5 text-[#ffd84d]" aria-hidden="true" /> Empatadas en {podio[0]!.puntaje} pts: van primero las que tienen más vacantes</li>}
           {podio.map((f, i) => (
             <li key={f.slug}>
               <Link to="/empresa/$id" params={{ id: f.slug }} className="flex items-center gap-3 rounded-2xl bg-white p-3.5 text-foreground sm:gap-4 sm:p-4 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.6)] transition hover:-translate-y-0.5" style={{ boxShadow: `inset 0 0 0 2px ${f.sello!.borde}` }}>
@@ -106,7 +106,7 @@ function Banda({ variante = "completa", enBloque = false, datos }: Props & { dat
               </Link>
             </li>
           ))}
-          <li className="text-center text-xs text-white/60">El sello mide la información que publica cada empresa, no la calidad del empleo.</li>
+          <li className="text-center text-xs text-white/60">El sello mide la información que traen las vacantes de cada empresa, no la calidad del empleo.</li>
         </ol>
       </div>
     </section>

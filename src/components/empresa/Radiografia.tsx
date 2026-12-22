@@ -113,8 +113,8 @@ export function Transparencia({ r, nombre }: { r: Radiografia; nombre: string })
           {t.percentil != null && (
             <p className="mb-4 rounded-2xl bg-[#0a2f5c] p-4 text-[15px] text-white">
               {t.percentil >= 50
-                ? <>Las vacantes de {nombre} son <b className="text-[#ffd166]">más claras que las del {t.percentil}%</b> de las {t.empresas} empresas que publican en Enlace.</>
-                : <>El {100 - t.percentil}% de las {t.empresas} empresas en Enlace publica vacantes más completas. <span className="text-white/75">Si te llaman, pregunta lo que falta.</span></>}
+                ? <>Las vacantes de {nombre} son <b className="text-[#ffd166]">más claras que las del {t.percentil}%</b> de las {t.empresas} empresas con vacantes en Enlace.</>
+                : <>El {100 - t.percentil}% de las {t.empresas} empresas en Enlace tiene vacantes más completas. <span className="text-white/75">Si te llaman, pregunta lo que falta.</span></>}
             </p>
           )}
           <ul className="space-y-2.5">
@@ -145,7 +145,7 @@ export function Salarios({ r }: { r: Radiografia }) {
   if (!s.length) {
     return (
       <Aparece id="salarios" className={tarjeta}>
-        <Titulo I={TrendingUp} chip="Lo que paga" t="Todavía no publica sueldos" d="Ninguna de sus vacantes abiertas dice cuánto paga. Te dejamos lo que suelen pagar puestos parecidos en el Radar salarial." />
+        <Titulo I={TrendingUp} chip="Lo que paga" t="Sus vacantes no dicen el sueldo" d="Ninguna de sus vacantes abiertas dice cuánto paga. Te dejamos lo que suelen pagar puestos parecidos en el Radar salarial." />
         <Link to="/salarios" className="inline-flex items-center gap-1.5 font-bold text-[#1557c4] hover:underline">Ver el Radar salarial <ArrowRight className="size-4" /></Link>
       </Aparece>
     );
@@ -154,7 +154,7 @@ export function Salarios({ r }: { r: Radiografia }) {
   const x = (n: number) => `${(n / tope) * 100}%`;
   return (
     <Aparece id="salarios" className={tarjeta}>
-      <Titulo I={TrendingUp} chip="Lo que paga" t="Sus sueldos frente al mercado" d="Cada barra es el rango que publicó la empresa. El punto es lo que pagan puestos parecidos en otras vacantes de Enlace." />
+      <Titulo I={TrendingUp} chip="Lo que paga" t="Sus sueldos frente al mercado" d="Cada barra es el rango que dice la vacante. El punto es lo que pagan puestos parecidos en otras vacantes de Enlace." />
       {r.conMercado >= 2 && (
         <p className="mb-5 flex items-center gap-3 rounded-2xl bg-[#0f7a43]/[0.07] p-4 text-[15px]">
           <span className="font-display text-2xl font-bold text-[#0f7a43]">{r.sobreMercado}/{r.conMercado}</span>

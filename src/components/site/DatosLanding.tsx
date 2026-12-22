@@ -40,7 +40,7 @@ export function DatosLanding({ lista, mostrarProvincias }: { lista: Vacante[]; m
   const d = resumenDatos(lista);
   const cifras: [string, string, string?][] = [
     [String(d.total), d.total === 1 ? "vacante abierta" : "vacantes abiertas"],
-    [`${d.pctSalario}%`, "publican el salario", `${d.conSalario} de ${d.total}`],
+    [`${d.pctSalario}%`, "dicen el salario", `${d.conSalario} de ${d.total}`],
     ...(d.mediana ? [[pesos(d.mediana), "sueldo típico al mes", d.p25 ? `La mitad paga entre ${pesos(d.p25)} y ${pesos(d.p75)}` : `Con ${d.conSalario} salarios publicados`] as [string, string, string]] : []),
     ...(d.pctSinExperiencia >= 10 ? [[`${d.pctSinExperiencia}%`, "aceptan sin experiencia"] as [string, string]] : []),
   ];

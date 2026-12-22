@@ -58,7 +58,7 @@ function PulsoPagina() {
 
   const cifras: [number, string, string][] = [
     [d.nuevas7, "", "vacantes nuevas en 7 días"],
-    [d.empresas7, "", "empresas publicando"],
+    [d.empresas7, "", "empresas con vacantes nuevas"],
     [d.provincias7, "", "provincias con movimiento"],
     [d.conSueldo7, "%", "dice el sueldo"],
   ];

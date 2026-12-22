@@ -300,7 +300,7 @@ function PerfilEmpresa() {
             <div className="min-w-0 flex-1">
               <h1 className="font-display text-[1.7rem] font-bold leading-[1.05] tracking-tight md:text-[2.5rem]">{d.nombre}</h1>
               {/* 1) Sellos de confianza: lo que la empresa se ganó o demostró (20 dic 2026) */}
-              {d.consultora && <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#eef4ff] px-3 py-1 text-[12.5px] font-bold text-[#0a2f5c] ring-1 ring-[#0a2f5c]/15" title="Recluta personal para otras empresas"><Users className="size-4" aria-hidden="true" /> Consultora de reclutamiento · publica vacantes para sus clientes</p>}
+              {d.consultora && <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#eef4ff] px-3 py-1 text-[12.5px] font-bold text-[#0a2f5c] ring-1 ring-[#0a2f5c]/15" title="Recluta personal para otras empresas"><Users className="size-4" aria-hidden="true" /> Consultora de reclutamiento · busca personal para sus clientes</p>}
               {d.consultora && <Link to="/consultoras" className="ml-2 text-[13px] font-semibold text-[#1557c4] hover:underline">Ver Enlace Consultoras</Link>}
               {delEstado && (
                 <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -312,7 +312,7 @@ function PerfilEmpresa() {
                 <div className="mt-2.5 flex flex-wrap items-center gap-2" aria-label="Sellos de confianza">
                   {e?.verificada && <span className={`${CHIP_BASE} bg-[#e9f8f0] text-[#0b5a32] ring-1 ring-[#0f7a43]/20`} title="Verificamos que existe con su RNC y un contacto real"><span className="grid size-6 place-items-center rounded-full bg-[#0f7a43] text-white"><BadgeCheck className="size-4" /></span>Verificada</span>}
                   {sello && <a href="#transparencia" className="transition hover:brightness-95"><SelloEmpresa s={sello} tam="fila" /></a>}
-                  {registrada && <span className={`${CHIP_BASE} bg-[#0a2f5c] text-white ring-1 ring-[#0a2f5c]`} title="Tiene cuenta en Enlace y maneja su perfil y sus vacantes"><span className="grid size-6 place-items-center rounded-full bg-white/15 text-[#ffd84d]"><Handshake className="size-4" /></span>Aliada de Enlace</span>}
+                  {registrada && <span className={`${CHIP_BASE} bg-[#0a2f5c] text-white ring-1 ring-[#0a2f5c]`} title={e ? "Tiene cuenta en Enlace y maneja su perfil y sus vacantes" : "Nos envía sus vacantes directo"}><span className="grid size-6 place-items-center rounded-full bg-white/15 text-[#ffd84d]"><Handshake className="size-4" /></span>Aliada de Enlace</span>}
                 </div>
               )}
               {/* 2) Sección principal (su sector) y 3) las demás secciones donde también contrata */}
@@ -383,7 +383,7 @@ function PerfilEmpresa() {
             <Cifra t="Personas vieron sus vacantes" href="#vacantes" ancho extra={(aud?.vistas ?? 0) > 0 ? `+${(aud?.vistas ?? 0).toLocaleString("es-DO")} este mes` : undefined}>{(aud?.vistasTotal ?? 0) > 0 ? <Contador a={aud!.vistasTotal} /> : "–"}</Cifra>
             <Cifra t="Vacantes abiertas" href="#vacantes"><Contador a={v.length} /></Cifra>
             <Cifra t="Índice de transparencia" href="#transparencia">{rx.transparencia ? <><Contador a={rx.transparencia.puntaje} /><span className="text-base text-muted-foreground">/100</span></> : "–"}</Cifra>
-            <Cifra t="Publican el sueldo" href="#salarios">{v.length ? <Contador a={pctSueldo} sufijo="%" /> : "–"}</Cifra>
+            <Cifra t="Dicen el sueldo" href="#salarios">{v.length ? <Contador a={pctSueldo} sufijo="%" /> : "–"}</Cifra>
             <Cifra t={g.promedio != null ? `${g.total} opiniones` : "Calificación"} href="#calificaciones">{g.promedio != null ? <span className="inline-flex items-center gap-1.5">{g.promedio.toFixed(1)}<Star className="size-5 text-[#f5a700]" fill="currentColor" strokeWidth={0} /></span> : <span className="text-base text-muted-foreground">Sé la primera</span>}</Cifra>
           </dl>
 
@@ -486,7 +486,7 @@ function PerfilEmpresa() {
             </div>
             <Link to="/empresas-claras" className="flex gap-3 rounded-3xl border border-border bg-surface p-5 text-sm hover:border-[#f5a700]">
               <Award className="size-5 shrink-0 text-[#e0a200]" />
-              <span><span className="block font-extrabold">{sello ? `${d.nombre} tiene el sello ${sello.t}` : "Empresas que publican claro"}</span><span className="text-muted-foreground">Mira el ranking del mes: las que dicen sueldo, requisitos y funciones.</span></span>
+              <span><span className="block font-extrabold">{sello ? `${d.nombre} tiene el sello ${sello.t}` : "Empresas con vacantes claras"}</span><span className="text-muted-foreground">Mira el ranking del mes: las que dicen sueldo, requisitos y funciones.</span></span>
             </Link>
             <div className="flex gap-3 rounded-3xl border border-border bg-surface p-5 text-sm text-muted-foreground">
               <ShieldCheck className="size-5 shrink-0 text-[#0f7a43]" />
@@ -514,13 +514,13 @@ function PerfilEmpresa() {
 function resumenAuto(nombre: string, r: Radiografia, consultora = false): string {
   if (consultora && r.total) {
     const areas = r.areas.slice(0, 2).map((a) => a.t.toLowerCase()).join(" y ");
-    return `${nombre} es una consultora de reclutamiento: busca personal para otras empresas, y por eso algunas de sus vacantes no dicen el nombre del cliente. En los últimos 30 días publicó ${r.total} ${r.total === 1 ? "vacante" : "vacantes"} en Enlace Laboral${areas ? `, sobre todo en ${areas}` : ""}. Abajo ves qué tan claras son, cuánto pagan y lo que opinan quienes aplicaron con ella.`;
+    return `${nombre} es una consultora de reclutamiento: busca personal para otras empresas, y por eso algunas de sus vacantes no dicen el nombre del cliente. En los últimos 30 días reunimos ${r.total} ${r.total === 1 ? "vacante suya" : "vacantes suyas"} en Enlace Laboral${areas ? `, sobre todo en ${areas}` : ""}. Abajo ves qué tan claras son, cuánto pagan y lo que opinan quienes aplicaron con ella.`;
   }
-  if (consultora) return `${nombre} es una consultora de reclutamiento: busca personal para otras empresas. Ha publicado vacantes en Enlace Laboral, pero hoy no tiene ninguna abierta.`;
-  if (!r.total) return `${nombre} ha publicado vacantes en Enlace Laboral. Aquí ves lo que opinan las personas que aplicaron o trabajaron ahí.`;
+  if (consultora) return `${nombre} es una consultora de reclutamiento: busca personal para otras empresas. Hoy no tiene vacantes abiertas en Enlace Laboral.`;
+  if (!r.total) return `Hoy no hay vacantes abiertas de ${nombre} en Enlace Laboral. Aquí ves lo que opinan las personas que aplicaron o trabajaron ahí.`;
   const areas = r.areas.slice(0, 2).map((a) => a.t.toLowerCase()).join(" y ");
   const donde = r.provincias.slice(0, 2).map((p) => p.nombre.replace(/\s*\(.*\)/, "")).join(" y ");
-  return `${nombre} busca talento sobre todo en ${areas}${donde ? `, en ${donde}` : ""}. En los últimos 30 días publicó ${r.total} ${r.total === 1 ? "vacante" : "vacantes"} en Enlace Laboral${r.sinExperiencia ? `, ${r.sinExperiencia} sin pedir experiencia` : ""}. Abajo ves qué tan claras son, cuánto pagan y lo que opinan quienes aplicaron o trabajaron ahí.`;
+  return `${nombre} busca talento sobre todo en ${areas}${donde ? `, en ${donde}` : ""}. En los últimos 30 días reunimos ${r.total} ${r.total === 1 ? "vacante suya" : "vacantes suyas"} en Enlace Laboral${r.sinExperiencia ? `, ${r.sinExperiencia} sin pedir experiencia` : ""}. Abajo ves qué tan claras son, cuánto pagan y lo que opinan quienes aplicaron o trabajaron ahí.`;
 }
 
 function Cifra({ t, href, children, extra, ancho }: { t: string; href: string; children: React.ReactNode; extra?: string; ancho?: boolean }) {

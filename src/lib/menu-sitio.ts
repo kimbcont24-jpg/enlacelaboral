@@ -45,7 +45,7 @@ export const GRUPOS_MAS: GrupoMenu[] = [
       { to: "/descubrir", label: "Descubrir deslizando", icono: Layers },
       { to: "/explorar", label: "Mapa del empleo", icono: Map },
       { to: "/empleo-para-todos", label: "Empleo para todos", icono: Accessibility },
-      { to: "/empresas-claras", label: "Empresas que publican claro", icono: BadgeCheck },
+      { to: "/empresas-claras", label: "Empresas con vacantes claras", icono: BadgeCheck },
     ],
   },
   {

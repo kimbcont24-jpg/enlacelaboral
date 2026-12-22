@@ -37,7 +37,7 @@ const METAS: { I: typeof GraduationCap; t: string; d: string; interes: string[] 
 ];
 
 const PERFILES: { id: Tipo; t: string; corto: string; I: typeof GraduationCap; frase: string; recibe: string[] }[] = [
-  { id: "universidad", t: "Universidades e institutos", corto: "Universidades", I: GraduationCap, frase: "Que tus egresados salgan con trabajo, no solo con título.", recibe: ["Pasantías y vacantes de primer empleo para tus estudiantes, con salario visible cuando la empresa lo publica", "Jornadas de empleo en tu campus con inscripción en línea y lista de asistentes", "Tus egresados pueden activar su perfil en el banco de talento para que las empresas los inviten", "Talleres de CV y entrevista para tus estudiantes"] },
+  { id: "universidad", t: "Universidades e institutos", corto: "Universidades", I: GraduationCap, frase: "Que tus egresados salgan con trabajo, no solo con título.", recibe: ["Pasantías y vacantes de primer empleo para tus estudiantes, con salario visible cuando la vacante lo dice", "Jornadas de empleo en tu campus con inscripción en línea y lista de asistentes", "Tus egresados pueden activar su perfil en el banco de talento para que las empresas los inviten", "Talleres de CV y entrevista para tus estudiantes"] },
   { id: "infotep", t: "Centros de formación técnica", corto: "INFOTEP y centros", I: School, frase: "Cada técnico que gradúas merece una empresa que lo espere.", recibe: ["Empresas que buscan técnicos en las áreas que enseñas", "Jornadas de empleo al cierre de cada grupo, con recordatorios por WhatsApp", "CV listo en minutos para tus participantes, gratis y sin marca de agua", "Vacantes con horario compatible con estudios"] },
   { id: "fundacion", t: "Fundaciones y ONG", corto: "Fundaciones y ONG", I: HandHeart, frase: "Tu gente tiene talento. Juntos le abrimos la puerta.", recibe: ["Vacantes de empresas que se comprometen con la inclusión: discapacidad, neurodivergencia y primer empleo", "Preparación para tus participantes: CV, entrevista y cómo pedir ajustes razonables", "Avisos libres de discriminación: aquí no se publica nada que pida edad, sexo o foto", "Jornadas de empleo pensadas para tu comunidad"] },
   { id: "gobierno", t: "Instituciones públicas", corto: "Instituciones públicas", I: Landmark, frase: "Más empleo formal, en todas las provincias.", recibe: ["Una plataforma gratuita para difundir programas de empleo y formación", "Ferias y jornadas con inscripción y control de asistencia", "Vacantes de las 32 provincias, con filtro por provincia y por inclusión", "Información de empleo clara: salario, requisitos y cómo aplicar"] },
@@ -171,9 +171,9 @@ function Alianzas() {
             <Diagrama />
             <div>
               <p className="text-sm font-extrabold uppercase tracking-[.1em] text-[#8ec1ff]">El puente ya está funcionando</p>
-              <h2 id="t-puente" className="mt-2 text-balance font-display text-2xl font-extrabold tracking-tight md:text-[2.25rem]">Tu gente llega a un lugar donde las empresas ya están publicando</h2>
+              <h2 id="t-puente" className="mt-2 text-balance font-display text-2xl font-extrabold tracking-tight md:text-[2.25rem]">Tu gente llega a un lugar donde ya hay vacantes de empresas de todo el país</h2>
               <dl className="mt-8 grid grid-cols-2 gap-3">
-                {[[datos.vacantes, "vacantes abiertas hoy"], [datos.empresas, "empresas publicando"], [datos.provincias, "provincias con empleo"], [datos.inicio, "de primer empleo o pasantía"]].map(([n, t]) => (
+                {[[datos.vacantes, "vacantes abiertas hoy"], [datos.empresas, "empresas con vacantes"], [datos.provincias, "provincias con empleo"], [datos.inicio, "de primer empleo o pasantía"]].map(([n, t]) => (
                   <div key={t as string} className="rounded-2xl border border-white/10 bg-white/[0.05] p-5 backdrop-blur">
                     <dd className="font-display text-4xl font-extrabold tabular-nums sm:text-5xl">{(n as number) > 0 ? (n as number).toLocaleString("es-DO") : "—"}</dd>
                     <dt className="mt-1 text-sm text-white/70">{t as string}</dt>
@@ -258,7 +258,7 @@ function Alianzas() {
                 {[
                   [ShieldCheck, "Cero discriminación", "Ningún aviso puede pedir edad, sexo, foto, estado civil o «buena presencia». El sistema lo detecta y no lo deja publicar."],
                   [Brain, "Neurodiversidad, una prioridad", "Vacantes marcadas como inclusivas para personas neurodivergentes y un camino con consejos para autismo, TDAH y dislexia."],
-                  [Sparkles, "Transparencia", "Salario visible cuando la empresa lo publica, empresa identificada y fecha de vencimiento."],
+                  [Sparkles, "Transparencia", "Salario visible cuando la vacante lo dice, empresa identificada y fecha de vencimiento."],
                 ].map(([I, t, d]) => {
                   const Icono = I as typeof ShieldCheck;
                   return <li key={t as string} className="flex gap-3.5 rounded-2xl bg-background p-4"><Icono className="mt-0.5 size-5 shrink-0 text-[#0f7a43]" aria-hidden="true" /><span><strong className="block">{t as string}</strong><span className="text-sm text-muted-foreground">{d as string}</span></span></li>;

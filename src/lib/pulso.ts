@@ -67,7 +67,7 @@ export function armarPulso(todas: Vacante[], ahora = Date.now()): Pulso {
     avisos.push({
       id: `zona-${k}`, tipo: "zona", fecha: js[0]!.creado, provincia: prov,
       titulo: `+${js.length} vacantes nuevas en ${corto}`,
-      texto: empresas.length ? `Publicaron ${listaHumana(empresas)}${js.length > empresas.length ? " y otras" : ""}.${areaTop ? ` Lo que más se busca: ${areaTop}.` : ""}` : `Lo que más se busca: ${areaTop ?? "varias áreas"}.`,
+      texto: empresas.length ? `Hay vacantes de ${listaHumana(empresas)}${js.length > empresas.length ? " y otras" : ""}.${areaTop ? ` Lo que más se busca: ${areaTop}.` : ""}` : `Lo que más se busca: ${areaTop ?? "varias áreas"}.`,
       enlace: { t: `Ver empleos en ${corto}`, empleos: slugDe(corto) },
       alerta: { provincia: prov },
       cifra: `+${js.length}`,

@@ -118,7 +118,7 @@ const ICONO_BENEFICIO: Record<TipoBeneficio, LucideIcon> = { dinero: Wallet, ley
 export function Beneficios({ items }: { items: string[] }) {
   return (
     <Seccion etiqueta="sec-ofrece">
-      <SeccionTitulo id="sec-ofrece" Icono={Gift} titulo="Lo que ofrecen" sub="Según lo que publicó la empresa." />
+      <SeccionTitulo id="sec-ofrece" Icono={Gift} titulo="Lo que ofrecen" sub="Según el anuncio de la vacante." />
       <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
         {items.map((b) => {
           const I = ICONO_BENEFICIO[tipoBeneficio(b)];

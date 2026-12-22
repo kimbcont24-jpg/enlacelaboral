@@ -56,7 +56,7 @@ export function ChipLinkedIn({ job, className = "", grande = false }: { job: Pic
  */
 export function SelloReclutador({ oscuro = false, className = "" }: { oscuro?: boolean; className?: string }) {
   return (
-    <span title="Reclutador verificado: comprobamos que publica desde su perfil profesional de LinkedIn. El enlace está en Fuente. No es una recomendación." className={`inline-flex items-center gap-1 rounded-full text-xs font-extrabold ${oscuro ? "bg-[#7ee2a8]/15 px-2.5 py-0.5 text-[#7ee2a8]" : "bg-[#eafaf1] px-2 py-0.5 text-[#0b5a32]"} ${className}`}>
+    <span title="Reclutador verificado: comprobamos que la vacante sale de su perfil profesional de LinkedIn. El enlace está en Fuente. No es una recomendación." className={`inline-flex items-center gap-1 rounded-full text-xs font-extrabold ${oscuro ? "bg-[#7ee2a8]/15 px-2.5 py-0.5 text-[#7ee2a8]" : "bg-[#eafaf1] px-2 py-0.5 text-[#0b5a32]"} ${className}`}>
       <BadgeCheck className="size-3.5" aria-hidden="true" /> Reclutador verificado
     </span>
   );
@@ -64,7 +64,7 @@ export function SelloReclutador({ oscuro = false, className = "" }: { oscuro?: b
 
 /** Vacante que publica una consultora de reclutamiento, para sí o para un cliente. */
 export function ChipConsultora({ className = "" }: { className?: string }) {
-  return <span title="La publica una consultora que recluta para otras empresas." className={`inline-flex items-center rounded-full bg-[#efe7ff] px-2 py-0.5 text-xs font-extrabold text-[#4b2a94] ${className}`}>Consultora</span>;
+  return <span title="La gestiona una consultora que recluta para otras empresas." className={`inline-flex items-center rounded-full bg-[#efe7ff] px-2 py-0.5 text-xs font-extrabold text-[#4b2a94] ${className}`}>Consultora</span>;
 }
 
 export function BotonGuardar({ id, grande = false }: { id: string; grande?: boolean }) {

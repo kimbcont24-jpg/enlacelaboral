@@ -19,7 +19,7 @@ type Fila = Vacante & { oficio: OficioYa };
 const str = (v: unknown, max = 60) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
 
 const TITULO = "Trabajos en casas de familia en RD: niñera, doméstica, cuidado de adultos mayores, chofer | Enlace Directo";
-const DESC = "Trabajos que publican familias y particulares en República Dominicana: cuidado de adultos mayores, niñeras, domésticas, choferes y jardineros. Para empezar ya, aplicando por WhatsApp y sin pagar nada.";
+const DESC = "Trabajos de familias y particulares en República Dominicana: cuidado de adultos mayores, niñeras, domésticas, choferes y jardineros. Para empezar ya, aplicando por WhatsApp y sin pagar nada.";
 const POR_PAGINA = 24;
 
 const ICONO: Record<OficioYa, LucideIcon> = { cuidado: HandHeart, ninos: Baby, hogar: Home, chofer: Car, mantenimiento: Wrench, otros: Sparkles };
