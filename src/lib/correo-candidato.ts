@@ -4,8 +4,9 @@
 // Psicología aplicada:
 //  · Cierre del ciclo: saber «qué pasó» baja la ansiedad de aplicar sin respuesta (efecto Zeigarnik).
 //  · Un solo paso claro por correo (anotar la entrevista, revisar el teléfono, ver vacantes parecidas).
-//  · Descartado con cuidado: se atribuye a la decisión del proceso, no a la persona, y se abre la siguiente puerta.
-//  · Nunca notas ni puntajes internos de la empresa.
+//  · Un «no» se dice corto, claro y a solas: el asunto y la notificación avisan que hay respuesta, sin soltar la noticia en la pantalla
+//    bloqueada. Sin frases de consuelo que suenen falsas, sin prometer un «quizás luego» y sin apurar a nadie a seguir aplicando.
+//  · Si la empresa quiso compartir el motivo, sale de una lista cerrada (src/lib/respuestas.ts). Nunca texto libre, notas ni puntajes internos.
 
 export type AvisoCandidato = {
   id: string;
@@ -18,9 +19,31 @@ export type AvisoCandidato = {
   entrevista_at: string | null;
   entrevista_lugar: string | null;
   mensaje: string | null;
-  /** Para «cv»: lo que le falta (en orden) y si es el segundo (último) recordatorio. */
-  datos?: { faltan?: string[]; segundo?: boolean } | null;
+  /** Para «cv»: lo que le falta (en orden) y si es el segundo (último) recordatorio. Para «descartado»: el motivo que la empresa quiso compartir. */
+  datos?: { faltan?: string[]; segundo?: boolean; motivo?: string } | null;
+  /** La misma empresa le responde por varias vacantes a la vez: van en un solo correo. */
+  puestos?: string[];
 };
+
+/** Lo que la empresa quiso compartir, dicho con cuidado. «cubierto» y «cancelada» cambian la noticia completa y se escriben aparte. */
+const MOTIVO: Record<string, string> = {
+  requisito: "el puesto pide un requisito específico que no encontró en tu aplicación.",
+  experiencia: "busca a alguien con más tiempo haciendo ese trabajo.",
+  condiciones: "el horario, la zona o el salario no coincidían.",
+};
+
+/** Dos o tres «no» de la misma empresa el mismo minuto duelen más y no dicen nada nuevo: se juntan en un solo correo. */
+export function agruparAvisos<T extends AvisoCandidato>(avisos: T[]): (T & { ids: string[] })[] {
+  const grupos: (T & { ids: string[] })[] = [];
+  for (const a of avisos) {
+    const g = a.tipo === "descartado" && a.correo ? grupos.find((x) => x.tipo === "descartado" && x.correo === a.correo && x.empresa === a.empresa) : undefined;
+    if (!g) { grupos.push({ ...a, ids: [a.id] }); continue; }
+    g.ids.push(a.id);
+    g.puestos = [...new Set([...(g.puestos ?? [g.puesto]), a.puesto])];
+    if (g.datos?.motivo !== a.datos?.motivo) g.datos = null; // cada vacante tuvo su motivo: mejor no decir ninguno
+  }
+  return grupos;
+}
 
 const TOTAL_CV = 8;
 const cvVacioDe = (a: AvisoCandidato) => (a.datos?.faltan?.length ?? 0) >= TOTAL_CV - 1;
@@ -54,7 +77,7 @@ export function asuntoAviso(a: AvisoCandidato): string {
     case "entrevista": return `${a.empresa} te invitó a entrevista: ${a.puesto}`;
     case "recordatorio": return `Mañana es tu entrevista con ${a.empresa}`;
     case "contratado": return `¡${a.empresa} te seleccionó para ${a.puesto}!`;
-    case "descartado": return `Novedades sobre tu aplicación a ${a.puesto}`;
+    case "descartado": return a.puestos && a.puestos.length > 1 ? `Respuesta a tus aplicaciones en ${a.empresa}` : `Respuesta a tu aplicación: ${a.puesto}`;
     case "invitacion": return `${a.empresa} quiere que apliques a ${a.puesto}`;
     case "cv": return cvVacioDe(a) ? "Tu CV en 5 minutos (y gratis)" : `${a.nombre ? `${a.nombre}, te` : "Te"} falta poco para terminar tu CV`;
   }
@@ -95,15 +118,22 @@ function contenido(a: AvisoCandidato): { etiqueta: string; titulo: string; cuerp
         boton: ["Ver mis aplicaciones", utm(`${SITIO}/guardadas`, "mis_aplicaciones")],
         extra: `<p style="margin:0;padding:14px 16px;border-radius:12px;background:#ecfbf3;${F}font-size:13px;line-height:1.6;color:#14532d;">Antes de firmar, confirma por escrito el salario, el horario y que te inscriban en la TSS. Es tu derecho.</p>`,
       };
-    case "descartado":
+    case "descartado": {
+      const puestos = a.puestos?.length ? a.puestos : [a.puesto];
+      const varios = puestos.length > 1, m = a.datos?.motivo ?? "";
+      const e = `<strong>${esc(a.empresa)}</strong>`;
+      const cuales = puestos.map((x) => `<strong>${esc(x)}</strong>`).join(", ").replace(/, ([^,]*)$/, " y $1");
       return {
-        etiqueta: "Tu aplicación", titulo: "Gracias por aplicar",
-        cuerpo: p(`<strong>${esc(a.empresa)}</strong> decidió seguir con otros perfiles para <strong>${esc(a.puesto)}</strong>.`) +
-          p("Sabemos que no es la noticia que esperabas. Muchas veces la decisión depende de detalles del puesto (horario, zona, una experiencia muy específica) y no de lo que vales. Aplicar te deja práctica y te pone en el radar.") +
-          p("Lo que más funciona ahora: aplicar hoy mismo a dos o tres vacantes parecidas, mientras tienes el impulso."),
-        boton: ["Ver vacantes parecidas", utm(`${SITIO}/vacantes?q=${encodeURIComponent(a.puesto.split(/[\s/(]/)[0] ?? "")}`, "parecidas")],
-        extra: `<p style="margin:0;padding:14px 16px;border-radius:12px;background:#f0f6ff;${F}font-size:13px;line-height:1.6;color:#33465f;"><strong style="color:${AZUL};">¿Quieres que te encuentren?</strong> Activa «Que las empresas me encuentren» en tu perfil y las empresas verificadas podrán invitarte. <a href="${utm(`${SITIO}/guardadas`, "visible")}" style="color:${AZUL2};font-weight:700;text-decoration:none;">Ir a mi perfil →</a></p>`,
+        etiqueta: "", titulo: `Respuesta de ${esc(a.empresa)}`,
+        cuerpo: p(`Hola${a.nombre ? `, ${esc(a.nombre)}` : ""}. Gracias por aplicar a ${cuales} y por el tiempo que le dedicaste.`) +
+          p(m === "cubierto" ? `${e} ya cubrió ${varios ? "estos puestos con otras personas" : "este puesto con otra persona"}.`
+            : m === "cancelada" ? `${e} cerró ${varios ? "estas vacantes" : "esta vacante"} sin contratar a nadie.`
+            : `Para ${varios ? "estos puestos" : "este puesto"}, ${e} va a continuar con otras personas.${MOTIVO[m] ? ` Lo que nos compartió: ${MOTIVO[m]}` : ""}`) +
+          p(m === "cancelada" ? "No tuvo que ver contigo ni con tu aplicación." : `Es una decisión sobre ${varios ? "estos puestos" : "este puesto"}, no sobre lo que vales.`) +
+          p("Cuando quieras seguir buscando, empieza por las vacantes parecidas."),
+        boton: ["Ver vacantes parecidas", utm(`${SITIO}/vacantes?q=${encodeURIComponent(puestos[0]!.split(/[\s/(]/)[0] ?? "")}`, "parecidas")],
       };
+    }
     case "cv": {
       const faltan = a.datos?.faltan ?? [];
       const pct = Math.round(((TOTAL_CV - faltan.length) / TOTAL_CV) * 100);
@@ -134,32 +164,36 @@ export function correoAviso(a: AvisoCandidato): string {
   const c = contenido(a);
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(asuntoAviso(a))}</title></head>
 <body style="margin:0;padding:0;background:#eef3fa;">
-<span style="display:none;max-height:0;overflow:hidden;">${esc(asuntoAviso(a))}</span>
+<span style="display:none;max-height:0;overflow:hidden;">${esc(a.tipo === "descartado" ? `${a.empresa} te respondió.` : asuntoAviso(a))}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3fa;padding:24px 12px;"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:18px;overflow:hidden;">
-  <tr><td style="background:${NOCHE};padding:26px 28px;">
+  ${a.tipo === "descartado"
+    // Una carta, no un anuncio: sin franja oscura ni nada que celebre.
+    ? `<tr><td style="padding:26px 28px 0 28px;"><img src="${SITIO}/icon-192.png" width="34" height="34" alt="Enlace Laboral" style="display:block;border-radius:9px;">
+    <h1 style="margin:14px 0 0 0;${F}font-size:21px;line-height:1.3;color:${AZUL};">${c.titulo}</h1></td></tr>`
+    : `<tr><td style="background:${NOCHE};padding:26px 28px;">
     <img src="${SITIO}/icon-192.png" width="40" height="40" alt="Enlace Laboral" style="display:block;border-radius:10px;">
     <p style="margin:16px 0 6px 0;${F}font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:${CELESTE};">${c.etiqueta}</p>
     <h1 style="margin:0;${F}font-size:24px;line-height:1.25;color:#ffffff;">${c.titulo}</h1>
-  </td></tr>
-  <tr><td style="padding:24px 28px 6px 28px;">
+  </td></tr>`}
+  <tr><td style="padding:${a.tipo === "descartado" ? "14px" : "24px"} 28px 6px 28px;">
     ${c.cuerpo}
     <p style="margin:8px 0 0 0;"><a href="${c.boton[1]}" style="display:inline-block;padding:12px 20px;border-radius:12px;background:${AZUL};${F}font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;">${c.boton[0]}</a></p>
   </td></tr>
   <tr><td style="padding:20px 28px 26px 28px;">
     ${c.extra ?? ""}
-    <p style="margin:16px 0 0 0;${F}font-size:12px;line-height:1.6;color:#7a879a;">${a.tipo === "cv" ? "Recibes este correo porque tienes una cuenta en Enlace Laboral. Nunca te enviamos más de dos recordatorios del CV." : "Recibes este aviso porque aplicaste o tienes perfil en Enlace Laboral. Para hablar con la empresa, usa los datos que te dio o la vacante."} Si respondes a este correo, nos llega a nosotros.<br>Enlace Laboral RD · No cobramos a candidatos · <a href="${SITIO}" style="color:#7a879a;">enlacelaboralrd.com</a></p>
+    <p style="margin:16px 0 0 0;${F}font-size:12px;line-height:1.6;color:#7a879a;">${a.tipo === "cv" ? "Recibes este correo porque tienes una cuenta en Enlace Laboral. Nunca te enviamos más de dos recordatorios del CV." : a.tipo === "descartado" ? "Recibes este correo porque aplicaste en Enlace Laboral y la empresa confirmó su respuesta." : "Recibes este aviso porque aplicaste o tienes perfil en Enlace Laboral. Para hablar con la empresa, usa los datos que te dio o la vacante."} Si respondes a este correo, nos llega a nosotros.<br>Enlace Laboral RD · No cobramos a candidatos · <a href="${SITIO}" style="color:#7a879a;">enlacelaboralrd.com</a></p>
   </td></tr>
 </table>
 </td></tr></table>
 </body></html>`;
 }
 
-export const ejemploAviso = (tipo: AvisoCandidato["tipo"]): AvisoCandidato => ({
+export const ejemploAviso = (tipo: AvisoCandidato["tipo"], motivo?: string): AvisoCandidato => ({
   id: "00000000-0000-0000-0000-000000000000", tipo, correo: "ana@ejemplo.com", nombre: "Ana", puesto: "Auxiliar de Almacén", empresa: "Almacenes Ejemplo",
   vacante_id: "00000000-0000-0000-0000-000000000000", entrevista_at: new Date(Date.now() + 2 * 864e5).toISOString(), entrevista_lugar: "Av. 27 de Febrero #100, Santo Domingo",
   mensaje: tipo === "invitacion" ? "Hola Ana, vimos tu experiencia en inventario y creemos que encajas muy bien. ¡Anímate!" : null,
-  datos: tipo === "cv" ? { faltan: ["Unas líneas sobre ti", "Tus logros", "Tus habilidades"], segundo: false } : null,
+  datos: tipo === "cv" ? { faltan: ["Unas líneas sobre ti", "Tus logros", "Tus habilidades"], segundo: false } : tipo === "descartado" && motivo ? { motivo } : null,
 });
 
 /** Texto corto para la notificación del teléfono. */
@@ -170,7 +204,11 @@ export function textoPush(a: AvisoCandidato): { titulo: string; cuerpo: string; 
     entrevista: `${a.empresa} te invitó a entrevista para ${a.puesto}.${fecha ? ` ${fecha}.` : " Te contactarán para la fecha."}`,
     recordatorio: `Mañana: entrevista con ${a.empresa} (${a.puesto}).${fecha ? ` ${fecha}.` : ""}`,
     contratado: `¡${a.empresa} te seleccionó para ${a.puesto}! Revisa tu teléfono y tu correo.`,
-    descartado: `${a.empresa} siguió con otros perfiles para ${a.puesto}. Hay vacantes parecidas esperándote.`,
+    // Con correo, la noticia se lee ahí, a solas. Si solo tiene notificaciones, este texto es la respuesta completa.
+    descartado: a.correo ? `${a.empresa} te respondió. Está en tu correo.`
+      : a.datos?.motivo === "cancelada" ? `${a.empresa} cerró la vacante sin contratar a nadie. Gracias por aplicar.`
+      : a.datos?.motivo === "cubierto" ? `${a.empresa} ya cubrió este puesto con otra persona. Gracias por aplicar y por tu tiempo.`
+      : `${a.empresa} va a continuar con otras personas para este puesto. Gracias por aplicar y por tu tiempo.`,
     invitacion: `${a.empresa} vio tu perfil y te invita a aplicar a ${a.puesto}.`,
     cv: "Te falta poco para terminar tu CV. Son 2 minutos.",
   }[a.tipo];

@@ -11,6 +11,7 @@ import type { Comando } from "@/components/admin/Buscador";
 import type { CierreResultado } from "@/lib/contrataciones";
 import { ETAPAS, etapaDe, type Candidato, type ClavePlantilla, type Etapa } from "@/lib/panel";
 import { puede } from "@/lib/plan-panel";
+import { tieneCanal, type MotivoRespuesta, type TipoRespuesta } from "@/lib/respuestas";
 import { VOLVER_TL } from "@/lib/talento-listo-flag";
 import type { Vacante } from "@/lib/vacantes";
 
@@ -34,6 +35,7 @@ const Agendar = lazy(() => import("@/components/panel/Agendar").then((m) => ({ d
 const Compartir = lazy(() => import("@/components/panel/Compartir").then((m) => ({ default: m.VentanaCompartir })));
 const Guia = lazy(() => import("@/components/panel/GuiaEntrevista").then((m) => ({ default: m.GuiaEntrevista })));
 const Comparar = lazy(() => import("@/components/panel/Comparar").then((m) => ({ default: m.Comparar })));
+const Responder = lazy(() => import("@/components/panel/Responder").then((m) => ({ default: m.Responder })));
 const CierreVacante = lazy(() => import("@/components/panel/CierreVacante").then((m) => ({ default: m.CierreVacante })));
 
 type Search = { s?: Seccion; c?: string; v?: string; e?: Etapa | "todas"; demo?: 1 };
@@ -63,6 +65,7 @@ function Panel() {
   const [agendando, setAgendando] = useState<Candidato | null>(null);
   const [compartiendo, setCompartiendo] = useState<Vacante | null>(null);
   const [cerrando, setCerrando] = useState<Vacante | null>(null);
+  const [respondiendo, setRespondiendo] = useState<{ ids: string[]; tipo: TipoRespuesta; motivo?: MotivoRespuesta; alCerrar?: boolean } | null>(null);
   const [entrevistando, setEntrevistando] = useState<Candidato | null>(null);
   const [comparando, setComparando] = useState<string[] | null>(null);
   const [base, setBase] = useState<{ v: Vacante | null; duplicar: boolean; campo?: CampoVacante }>({ v: null, duplicar: false });
@@ -155,13 +158,19 @@ function Panel() {
     return { vacante: search.v ?? "", etapa };
   }, [seccion, search.e, search.v, porRevisar]);
 
-  const { recargar, cargarMas, actualizar, moverVarios, pedir, pedirAvisos, setEmpresa, avisos } = d;
+  const { recargar, cargarMas, actualizar, moverVarios, enviarRespuestas, cancelarRespuestas, pedir, pedirAvisos, setEmpresa, avisos } = d;
+  /** Abre la ventana. Sin decir qué, se toma la decisión que la persona tiene hoy. */
+  const responder = useCallback<PanelApi["responder"]>((ids, o) => {
+    const etapa = datos?.candidatos.find((c) => c.id === ids[0])?.etapa;
+    const tipo = o?.tipo ?? (etapa === "entrevista" || etapa === "contratado" ? etapa : "descartado");
+    if (ids.length) setRespondiendo({ ids, tipo, motivo: o?.motivo, alCerrar: o?.alCerrar });
+  }, [datos]);
   const api = useMemo<PanelApi | null>(() => {
     if (!datos) return null;
     const porId = new Map(datos.vacantes.map((v) => [v.id, v]));
     return {
-      demo, uid: datos.uid, yo: datos.yo, empresa: datos.empresa, vacantes: datos.vacantes, totalVacantes: datos.total, candidatos: datos.candidatos, solicitudes: datos.solicitudes, vistas: datos.vistas,
-      filtro, ir, escribir, mover, moverVarios, entrevistar: (c) => (puede(datos.empresa, "guia") ? setEntrevistando(c) : ir("planes")), comparar: (ids) => (puede(datos.empresa, "comparar") ? setComparando(ids) : ir("planes")), accionVacante, recargar, cargarMas, actualizar, pedir, pedirAvisos, setEmpresa, avisos,
+      demo, uid: datos.uid, yo: datos.yo, empresa: datos.empresa, vacantes: datos.vacantes, totalVacantes: datos.total, candidatos: datos.candidatos, solicitudes: datos.solicitudes, vistas: datos.vistas, respuestas: datos.respuestas,
+      filtro, ir, escribir, mover, moverVarios, responder, enviarRespuestas, cancelarRespuestas, entrevistar: (c) => (puede(datos.empresa, "guia") ? setEntrevistando(c) : ir("planes")), comparar: (ids) => (puede(datos.empresa, "comparar") ? setComparando(ids) : ir("planes")), accionVacante, recargar, cargarMas, actualizar, pedir, pedirAvisos, setEmpresa, avisos,
       puesto: (id) => porId.get(id)?.titulo ?? "la vacante",
       vacante: (id) => porId.get(id),
       enlace: (s) => `/panel${s === "inicio" ? (demo ? "?demo=1" : "") : `?s=${s}${demo ? "&demo=1" : ""}`}`,
@@ -170,7 +179,7 @@ function Panel() {
       compartir: setCompartiendo,
       editarVacante: (v, o) => { setBase({ v, duplicar: !!o?.duplicar, campo: o?.campo }); poner((x) => ({ demo: x.demo, s: "publicar" })); window.scrollTo({ top: 0 }); },
     };
-  }, [datos, demo, filtro, ir, abrir, escribir, mover, moverVarios, accionVacante, recargar, cargarMas, actualizar, pedir, pedirAvisos, setEmpresa, avisos, poner]);
+  }, [datos, demo, filtro, ir, abrir, escribir, mover, moverVarios, responder, enviarRespuestas, cancelarRespuestas, accionVacante, recargar, cargarMas, actualizar, pedir, pedirAvisos, setEmpresa, avisos, poner]);
 
   const salir = async () => {
     await d.salir();
@@ -219,8 +228,13 @@ function Panel() {
             const xs = pasar ? datos.candidatos.filter(sinDecidir(cerrando.id)) : [];
             await accionVacante(cerrando, "cerrar", { resultado, cuantos });
             setCerrando(null);
-            if (xs.length) await moverVarios(xs, "descartado", "El puesto se cubrió");
+            if (!xs.length) return;
+            // Cerrar no le escribe a nadie. Si alguien dejó correo, se ofrece responderles, y ahí se confirma.
+            const sinCubrir = resultado === "no_cubierta", ofrecer = xs.some((c) => tieneCanal(c, datos.respuestas));
+            const n = await moverVarios(xs, "descartado", sinCubrir ? undefined : "El puesto se cubrió", ofrecer);
+            if (ofrecer && n) responder(xs.map((c) => c.id), { tipo: "descartado", motivo: sinCubrir ? "cancelada" : "cubierto", alCerrar: true });
           }} />}
+        {respondiendo && <Responder key={respondiendo.ids.join()} {...respondiendo} onCerrar={() => setRespondiendo(null)} />}
       </Suspense>
     </PanelCtx.Provider>
   );

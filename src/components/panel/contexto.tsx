@@ -2,6 +2,7 @@ import { createContext, useContext } from "react";
 
 import type { Candidato, ClavePlantilla, EmpresaPerfil, Etapa, Evento } from "@/lib/panel";
 import type { EstadoPush } from "@/lib/push";
+import type { MotivoRespuesta, Respuestas, ResultadoRespuesta, TipoRespuesta } from "@/lib/respuestas";
 import type { Vacante } from "@/lib/vacantes";
 import type { Vistas } from "@/lib/vistas";
 
@@ -47,8 +48,16 @@ export type PanelApi = {
   abrir: (candidatoId: string) => void;
   actualizar: (c: Candidato, cambios: Partial<Candidato>, evento?: Omit<Evento, "t">) => Promise<boolean>;
   mover: (c: Candidato, etapa: Etapa, opciones?: { silencioso?: boolean; motivo?: string }) => Promise<boolean>;
-  /** Mueve a varias personas a la vez, con un solo «Deshacer». Devuelve cuántas se guardaron. */
-  moverVarios: (cs: Candidato[], etapa: Etapa, motivo?: string) => Promise<number>;
+  /** Mueve a varias personas a la vez, con un solo «Deshacer». Devuelve cuántas se guardaron. No les envía nada. */
+  moverVarios: (cs: Candidato[], etapa: Etapa, motivo?: string, silencioso?: boolean) => Promise<number>;
+  /** Qué sabe cada candidato: si tiene por dónde enterarse y qué se le ha enviado. */
+  respuestas: Respuestas;
+  /** Abre la ventana para comunicarles lo que se decidió. Nada sale hasta que ahí se confirme. */
+  responder: (ids: string[], o?: { tipo?: TipoRespuesta; motivo?: MotivoRespuesta; alCerrar?: boolean }) => void;
+  /** Con `probar` solo dice a quién le llegaría y a qué hora; sin él, lo deja confirmado. */
+  enviarRespuestas: (ids: string[], tipo: TipoRespuesta, motivo?: MotivoRespuesta, probar?: boolean) => Promise<ResultadoRespuesta | null>;
+  /** Mientras no llegue la hora de salida, se puede cancelar. */
+  cancelarRespuestas: (ids: string[]) => Promise<boolean>;
   /** Guía de entrevista por competencias: preguntas del puesto, puntaje y apuntes. */
   entrevistar: (c: Candidato) => void;
   /** Pone a los finalistas lado a lado y prepara la terna para gerencia. */

@@ -17,7 +17,7 @@ export function CierreVacante({ vacante, yaContratados, esperan, onCerrar, onCon
   const [cuantos, setCuantos] = useState(Math.max(1, yaContratados));
   const [pasar, setPasar] = useState(true);
   const [guardando, setGuardando] = useState(false);
-  const quedan = esperan > 0 && (r === "enlace" || r === "otra_via");
+  const quedan = esperan > 0 && !!r;
 
   return (
     <Dialogo titulo={`Cerrar «${vacante.titulo}»`} sub="Deja de verse y no recibe más aplicaciones. Tus candidatos se quedan en tu panel." onCerrar={onCerrar}>
@@ -47,7 +47,7 @@ export function CierreVacante({ vacante, yaContratados, esperan, onCerrar, onCon
       {quedan && (
         <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl bg-background p-4 text-[15px]">
           <input type="checkbox" checked={pasar} onChange={(e) => setPasar(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[#1d6ff2]" />
-          <span><span className="block font-bold">Pasar a «Descartados» {esperan === 1 ? "a la persona que espera" : `a las ${esperan} personas que esperan`}</span><span className="text-sm text-muted-foreground">No {esperan === 1 ? "le" : "les"} enviamos nada.</span></span>
+          <span><span className="block font-bold">Pasar a «Descartados» {esperan === 1 ? "a la persona que espera" : `a las ${esperan} personas que esperan`}</span><span className="text-sm text-muted-foreground">No {esperan === 1 ? "le" : "les"} enviamos nada. Al cerrar te preguntamos si quieres responder{esperan === 1 ? "le" : "les"}.</span></span>
         </label>
       )}
 

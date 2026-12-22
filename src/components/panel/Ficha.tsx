@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { btnLinea, btnMorado, btnPrimario, btnTexto, btnWhats, EtapaPill, fijarFondo, Persona, TOPE } from "@/components/panel/comun";
 import { usePanel } from "@/components/panel/contexto";
+import { AvisoContratado, AvisoEntrevista, PieDescartado } from "@/components/panel/EstadoRespuesta";
 import { ResultadoEntrevista } from "@/components/panel/Evaluacion";
 import { Aplicacion } from "@/components/panel/Hoja";
 import { SeccionInsignias } from "@/components/panel/InsigniasCandidato";
@@ -103,6 +104,7 @@ export function Ficha({ c, lista, onDecidir, onAbrir, onCerrar }: { c: Candidato
                 <section aria-label="Entrevista" className="rounded-2xl bg-[#7c3aed]/[0.07] p-4 text-[15px]">
                   <p className="flex items-start gap-2 font-extrabold text-[#4c1d95]"><CalendarClock className="mt-0.5 size-5 shrink-0" aria-hidden="true" /> {yaPaso ? "La entrevista fue" : "Entrevista"} {cuandoEs(c.entrevista_at, ahora)}</p>
                   {c.entrevista_lugar && <p className="mt-1 flex items-start gap-2"><MapPin className="mt-0.5 size-5 shrink-0 text-[#4c1d95]" aria-hidden="true" /> <span className="min-w-0 break-words">{c.entrevista_lugar}</span></p>}
+                  <AvisoEntrevista c={c} />
                   <p className="mt-1.5 flex flex-wrap items-center gap-x-4 pl-7 font-bold text-[#4c1d95]">
                     {c.etapa === "entrevista" && <button type="button" onClick={() => p.agendar(c)} className="min-h-9 underline underline-offset-4">Cambiar la cita</button>}
                     {!yaPaso && <><a href={enlaceGoogleCalendar(c, puesto) ?? "#"} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center underline underline-offset-4">Google Calendar</a><button type="button" onClick={() => descargarIcs(c, puesto)} className="min-h-9 underline underline-offset-4">Outlook o iPhone</button></>}
@@ -175,17 +177,12 @@ export function Ficha({ c, lista, onDecidir, onAbrir, onCerrar }: { c: Candidato
         )}
         {c.etapa === "contratado" && (
           <div className="flex flex-wrap items-center gap-2">
-            <p className="mr-auto text-[15px] font-bold text-success">{nombre} es parte del equipo.</p>
+            <AvisoContratado c={c} />
             <button type="button" onClick={() => onDecidir(c, "revision")} className={btnLinea}>Fue un error</button>
-            {v && ["activa", "vencida"].includes(estadoVacante(v).id) && <button type="button" onClick={() => void p.accionVacante(v, "cerrar")} className={btnPrimario}>Cerrar la vacante</button>}
+            {v && ["activa", "vencida"].includes(estadoVacante(v).id) && <button type="button" onClick={() => void p.accionVacante(v, "cerrar")} className={`${btnLinea} max-sm:hidden`}>Cerrar la vacante</button>}
           </div>
         )}
-        {c.etapa === "descartado" && (
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-[15px] text-muted-foreground">Descartaste a {nombre}{c.etapa_at ? ` el ${new Date(c.etapa_at).toLocaleDateString("es-DO", { day: "numeric", month: "long" })}` : ""}.</p>
-            <button type="button" onClick={() => onDecidir(c, "revision")} className={btnLinea}>Volver a considerar</button>
-          </div>
-        )}
+        {c.etapa === "descartado" && <PieDescartado key={c.id} c={c} onVolver={() => onDecidir(c, "revision")} />}
       </footer>
     </article>
   );

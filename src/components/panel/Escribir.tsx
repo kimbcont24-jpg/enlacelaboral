@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { CalendarPlus, Copy, Mail, MessageCircle, Phone } from "lucide-react";
+import { CalendarPlus, Copy, Mail, MessageCircle, Phone, Send } from "lucide-react";
 import { toast } from "sonner";
 
 import { btnLinea, btnTexto, btnWhats, btnPrimario, Dialogo } from "@/components/panel/comun";
 import { usePanel } from "@/components/panel/contexto";
 import { canales, telBonito } from "@/lib/cv-texto";
 import { cuandoEs, enlaceGoogleCalendar, mensajeSugerido, primerNombre, textoMensaje, type Candidato, type ClavePlantilla, type Etapa } from "@/lib/panel";
+import { avisoDe, tieneCanal } from "@/lib/respuestas";
 
 const QUE: Record<ClavePlantilla, string> = {
   recibido: "Saludar", cv: "Pedir su CV", entrevista: "Invitar a entrevista", recordatorio: "Recordar la cita", contratado: "Darle la buena noticia", descartado: "Decirle que no sigue",
@@ -34,6 +35,8 @@ export function Escribir({ c, clave, onCerrar }: { c: Candidato; clave?: ClavePl
   const { tel, correo } = canales(c);
   // Viene de poner la cita: se confirma aquí mismo que quedó agendada.
   const [recien] = useState(() => { const u = c.historial[c.historial.length - 1]; return clave === "entrevista" && u?.tipo === "entrevista" && Date.now() - new Date(u.t).getTime() < 60_000; });
+  /** La misma noticia la puede llevar Enlace por correo. Se ve y se confirma en su propia ventana. */
+  const porEnlace = cual === c.etapa && ["entrevista", "contratado", "descartado"].includes(cual) && tieneCanal(c, p.respuestas) && !["programada", "enviada"].includes(avisoDe(c, p.respuestas)?.estado ?? "");
   const opciones = [...new Set([...(clave ? [clave] : []), ...PARA[c.etapa]])];
 
   const elegir = (k: ClavePlantilla) => {
@@ -80,6 +83,7 @@ export function Escribir({ c, clave, onCerrar }: { c: Candidato; clave?: ClavePl
             <button type="button" disabled={!msg.trim()} onClick={() => enviar("correo")} className={btnLinea}>Otro correo</button>
           </div>
         )}
+        {porEnlace && <button type="button" onClick={() => { onCerrar(); p.responder([c.id]); }} className={`${btnLinea} min-h-12`}><Send className="size-5" aria-hidden="true" /> Que Enlace se lo envíe por correo</button>}
         {!tel && !correo && <p className="rounded-xl bg-destructive/10 p-3 text-[15px] font-semibold text-destructive">El contacto que dejó no parece un teléfono ni un correo: «{c.contacto}». Cópialo y revísalo.</p>}
       </div>
       <div className="-mb-2 mt-1 flex flex-wrap items-center gap-x-5">

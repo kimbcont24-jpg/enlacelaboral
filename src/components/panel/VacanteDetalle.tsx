@@ -10,6 +10,7 @@ import { ETAPAS, evaluacionDe, motivoDe, primerNombre, type Candidato, type Etap
 import { MIN_RANGO, pesos, useReferenciaSalario } from "@/lib/radar-salarial";
 import { YaLosConoces } from "@/components/panel/YaLosConoces";
 import { useAhora } from "@/lib/reloj";
+import { sinRespuesta } from "@/lib/respuestas";
 import type { Vacante } from "@/lib/vacantes";
 
 const TINTE: Record<string, string> = { nuevo: "bg-[#fff1b8] text-[#3d2f00]", revision: "bg-[#dfeafe] text-[#123f8f]", entrevista: "bg-[#ebe2fd] text-[#4c1d95]", contratado: "bg-[#d5f0e0] text-[#0b5c33]" };
@@ -73,7 +74,7 @@ function Camino({ v, suyos, finalistas }: { v: Vacante; suyos: Candidato[]; fina
   const p = usePanel();
   const de = (e: Etapa) => suyos.filter((c) => c.etapa === e);
   const pasos = ETAPAS.filter((e) => e.id !== "descartado");
-  const fuera = de("descartado");
+  const fuera = de("descartado"), noSaben = fuera.filter((c) => sinRespuesta(c, p.respuestas));
   const motivos = new Map<string, number>();
   for (const c of fuera) { const m = motivoDe(c); if (m) motivos.set(m, (motivos.get(m) ?? 0) + 1); }
   const [mas] = [...motivos].sort((x, y) => y[1] - x[1]);
@@ -96,6 +97,7 @@ function Camino({ v, suyos, finalistas }: { v: Vacante; suyos: Candidato[]; fina
       <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-1 text-[15px]">
         {finalistas.length > 1 && <button type="button" onClick={() => p.comparar(finalistas.slice(0, 4).map((c) => c.id))} className={btnTexto}><Scale className="size-5" aria-hidden="true" /> Comparar a {finalistas.length === 2 ? `${primerNombre(finalistas[0]!.nombre)} y ${primerNombre(finalistas[1]!.nombre)}` : `tus ${Math.min(4, finalistas.length)} finalistas`}</button>}
         {fuera.length > 0 && <button type="button" onClick={() => p.ir("candidatos", { vacante: v.id, etapa: "descartado" })} className="min-h-11 text-left text-muted-foreground hover:text-foreground hover:underline">{fuera.length === 1 ? "Descartaste a 1 persona" : `Descartaste a ${fuera.length} personas`}{mas && mas[1] > 1 ? `, ${mas[1]} por: ${mas[0].toLowerCase()}` : ""}</button>}
+        {noSaben.length > 0 && <button type="button" onClick={() => p.responder(noSaben.map((c) => c.id), { tipo: "descartado" })} className={btnTexto}>{noSaben.length === 1 ? `Responderle a ${primerNombre(noSaben[0]!.nombre)}` : `Responderles a ${noSaben.length} que no lo saben`}</button>}
       </div>
     </section>
   );

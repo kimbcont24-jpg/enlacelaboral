@@ -10,6 +10,7 @@ import { guardarCierre, type CierreResultado } from "@/lib/contrataciones";
 import { todasLasFilas } from "@/lib/paginar";
 import { CAMPOS_CANDIDATO, CAMPOS_EMPRESA, etapaDe, primerNombre, type Candidato, type EmpresaPerfil, type Evento } from "@/lib/panel";
 import { leerRespuestas } from "@/lib/preguntas";
+import type { MotivoRespuesta, Respuestas, ResultadoRespuesta, TipoRespuesta } from "@/lib/respuestas";
 import { activarPush, estadoPush, refrescarPush, type EstadoPush } from "@/lib/push";
 import { rowToVacante, SELECT, type Vacante, type VacanteRow } from "@/lib/vacantes";
 import { cargarVistas, type Vistas } from "@/lib/vistas";
@@ -24,7 +25,7 @@ import { cargarVistas, type Vistas } from "@/lib/vistas";
  */
 
 type Solicitud = PanelApi["solicitudes"][number];
-type Datos = { yo: PanelApi["yo"]; uid: string; empresa: EmpresaPerfil; vacantes: Vacante[]; total: number; candidatos: Candidato[]; solicitudes: Solicitud[]; vistas: Record<string, Vistas> };
+type Datos = { yo: PanelApi["yo"]; uid: string; empresa: EmpresaPerfil; vacantes: Vacante[]; total: number; candidatos: Candidato[]; solicitudes: Solicitud[]; vistas: Record<string, Vistas>; respuestas: Respuestas };
 
 export type EstadoPanel = "cargando" | "sin-sesion" | "es-candidato" | "crear" | "error" | "listo";
 
@@ -46,6 +47,12 @@ async function traerCandidatos(dueno: string): Promise<Candidato[]> {
     supabase.from("aplicaciones").select(`${CAMPOS_CANDIDATO},vacantes!inner(owner_id)` as "*").eq("vacantes.owner_id" as "id", dueno)
       .order("created_at", { ascending: false }).order("id").range(a, b) as unknown as PromiseLike<{ data: Record<string, unknown>[] | null; error: unknown }>);
   return filas.map(aCandidato);
+}
+
+/** Qué sabe cada candidato: si tiene por dónde enterarse y qué se le ha enviado. Si falla no se inventa nada: queda lo que había. */
+async function traerRespuestas(): Promise<Respuestas | null> {
+  const { data, error } = await supabase.rpc("respuestas_panel" as never);
+  return error || !data ? null : (data as unknown as Respuestas);
 }
 
 async function traerVacantes(dueno: string, desde = 0) {
@@ -146,7 +153,7 @@ export function useDatosPanel({ demo, alLlegar }: { demo: boolean; alLlegar: (nu
         setEstado("crear");
         return;
       }
-      const d: Datos = { yo: { id, correo, dueno: dueno === id }, uid: dueno, ...t, empresa: t.empresa, vistas: actual.current?.vistas ?? {} };
+      const d: Datos = { yo: { id, correo, dueno: dueno === id }, uid: dueno, ...t, empresa: t.empresa, vistas: actual.current?.vistas ?? {}, respuestas: actual.current?.respuestas ?? {} };
       if (!demo) memoria = d;
       actual.current = d;
       ultima.current = Date.now();
@@ -154,6 +161,7 @@ export function useDatosPanel({ demo, alLlegar }: { demo: boolean; alLlegar: (nu
       setEstado("listo");
       // Las vistas no detienen nada: llegan un momento después.
       void cargarVistas().then((vistas) => poner((x) => ({ ...x, vistas })));
+      void traerRespuestas().then((respuestas) => { if (respuestas) poner((x) => ({ ...x, respuestas })); });
     } catch {
       // Sin conexión: si ya había algo en pantalla se queda; si no, se ofrece reintentar (nunca «publica tu primera vacante»).
       setEstado((e) => (e === "listo" ? e : "error"));
@@ -184,10 +192,10 @@ export function useDatosPanel({ demo, alLlegar }: { demo: boolean; alLlegar: (nu
     if (!d || document.visibilityState !== "visible" || Date.now() - ultima.current < 20_000) return;
     ultima.current = Date.now();
     try {
-      const candidatos = await traerCandidatos(d.uid);
+      const [candidatos, respuestas] = await Promise.all([traerCandidatos(d.uid), traerRespuestas()]);
       const antes = new Set((actual.current?.candidatos ?? []).map((c) => c.id));
       const vacantes = await completarVacantes(actual.current?.vacantes ?? [], candidatos);
-      poner((x) => ({ ...x, candidatos, vacantes }));
+      poner((x) => ({ ...x, candidatos, vacantes, respuestas: respuestas ?? x.respuestas }));
       const nuevos = candidatos.filter((c) => !antes.has(c.id));
       if (nuevos.length) llego.current(nuevos);
     } catch { /* sin conexión: se intenta en la próxima vuelta */ }
@@ -245,6 +253,14 @@ export function useDatosPanel({ demo, alLlegar }: { demo: boolean; alLlegar: (nu
     colas.current.set(c.id, turno.catch(() => undefined));
     const { error } = await turno;
     if (error) { cambiar(antes); avisarError(error); return false; }
+    // La base cancela sola lo que estaba por salir si la decisión o la cita cambian: aquí se refleja igual.
+    if ("etapa" in cambios || "entrevista_at" in cambios) poner((x) => {
+      const r = x.respuestas[c.id];
+      if (!r?.avisos) return x;
+      const etapa = cambios.etapa ?? antes.etapa, otraCita = "entrevista_at" in cambios && cambios.entrevista_at !== antes.entrevista_at;
+      const avisos = Object.fromEntries(Object.entries(r.avisos).filter(([t, a]) => !(t !== etapa && a.estado === "programada") && !(t === "entrevista" && otraCita)));
+      return { ...x, respuestas: { ...x.respuestas, [c.id]: { ...r, avisos } } };
+    });
     return true;
   }, [poner]);
 
@@ -276,7 +292,7 @@ export function useDatosPanel({ demo, alLlegar }: { demo: boolean; alLlegar: (nu
     return true;
   }, [actualizar, anotarMotivo]);
 
-  const moverVarios = useCallback<PanelApi["moverVarios"]>(async (cs, etapa, motivo) => {
+  const moverVarios = useCallback<PanelApi["moverVarios"]>(async (cs, etapa, motivo, silencioso) => {
     const antes = cs.map((c) => actual.current?.candidatos.find((x) => x.id === c.id) ?? c).filter((c) => c.etapa !== etapa);
     const bien: Candidato[] = [];
     // De diez en diez: cien personas no son cien pedidos a la vez.
@@ -285,7 +301,7 @@ export function useDatosPanel({ demo, alLlegar }: { demo: boolean; alLlegar: (nu
       bien.push(...ok.filter((c): c is Candidato => !!c));
       if (ok.every((x) => !x)) break; // no se está pudiendo guardar: no se insiste con el resto
     }
-    if (!bien.length) return 0;
+    if (!bien.length || silencioso) return bien.length;
     const deshacer = () => { for (const c of bien) void actualizar(c, { etapa: c.etapa, etapa_at: c.etapa_at, historial: c.historial }); };
     if (etapa === "descartado") {
       const n = bien.length;
@@ -293,6 +309,42 @@ export function useDatosPanel({ demo, alLlegar }: { demo: boolean; alLlegar: (nu
     } else toast.success(`${bien.length === 1 ? "1 persona pasó" : `${bien.length} personas pasaron`} a «${etapaDe(etapa).label}»`, { duration: 9000, action: { label: "Deshacer", onClick: deshacer } });
     return bien.length;
   }, [mover, actualizar, anotarMotivo]);
+
+  /* ───── Responderles ───── */
+
+  /** Suma el hecho al historial que se ve en pantalla (en la base ya quedó) y pone al día qué sabe cada persona. */
+  const anotarRespuesta = useCallback((ids: string[], evento: Evento | undefined, avisos: (id: string, r: Respuestas[string] | undefined) => Respuestas[string]) => {
+    const van = new Set(ids);
+    poner((x) => ({
+      ...x,
+      candidatos: evento ? x.candidatos.map((c) => (van.has(c.id) ? { ...c, historial: [...c.historial, evento] } : c)) : x.candidatos,
+      respuestas: { ...x.respuestas, ...Object.fromEntries(ids.map((id) => [id, avisos(id, x.respuestas[id])])) },
+    }));
+  }, [poner]);
+
+  /** Con `probar` solo dice a quién le llegaría y a qué hora. Sin él, queda confirmado y sale a esa hora. */
+  const enviarRespuestas = useCallback<PanelApi["enviarRespuestas"]>(async (ids: string[], tipo: TipoRespuesta, motivo?: MotivoRespuesta, probar = false) => {
+    // Primero termina de guardarse lo que esté en camino (acaba de descartar o de poner la cita).
+    await Promise.all(ids.map((id) => colas.current.get(id)));
+    const { data, error } = await supabase.rpc("responder_candidatos" as never, { p_ids: ids, p_tipo: tipo, p_motivo: motivo ?? null, p_probar: probar } as never);
+    if (error || !data) { if (!probar) avisarError(error, "programar la respuesta"); return null; }
+    const r = data as unknown as ResultadoRespuesta & { evento?: Evento };
+    if (!probar) {
+      const cuando = new Map(r.programadas.map((x) => [x.id, x.cuando]));
+      anotarRespuesta([...cuando.keys()], r.evento, (id, antes) => ({ ...antes, avisos: { ...antes?.avisos, [tipo]: { estado: "programada", cuando: cuando.get(id)! } } }));
+    }
+    return r;
+  }, [anotarRespuesta]);
+
+  const cancelarRespuestas = useCallback<PanelApi["cancelarRespuestas"]>(async (ids) => {
+    const { data, error } = await supabase.rpc("cancelar_respuestas" as never, { p_ids: ids } as never);
+    if (error || !data) { avisarError(error, "cancelar el envío"); return false; }
+    const { canceladas, evento } = data as unknown as { canceladas: string[]; evento?: Evento };
+    anotarRespuesta(canceladas, evento, (_, antes) => ({ ...antes, avisos: Object.fromEntries(Object.entries(antes?.avisos ?? {}).filter(([, a]) => a.estado !== "programada")) }));
+    if (canceladas.length) toast.success(canceladas.length === 1 ? "Cancelado. No le enviamos nada." : `Cancelado. No les enviamos nada a las ${canceladas.length}.`);
+    else { toast.error("Ya no se pudo cancelar: está saliendo."); void traerRespuestas().then((respuestas) => { if (respuestas) poner((x) => ({ ...x, respuestas })); }); }
+    return canceladas.length > 0;
+  }, [anotarRespuesta, poner]);
 
   /* ───── Vacantes ───── */
 
@@ -340,5 +392,5 @@ export function useDatosPanel({ demo, alLlegar }: { demo: boolean; alLlegar: (nu
   const alCrear = useCallback(() => { setEstado("cargando"); void cargar(); }, [cargar]);
   const salir = useCallback(async () => { memoria = null; if (!demo) await supabase.auth.signOut(); }, [demo]);
 
-  return { estado, datos, idSesion, avisos, reintentar: () => { setEstado("cargando"); void cargar(); }, alCrear, salir, recargar, cargarMas, actualizar, mover, moverVarios, accionVacante, pedir, pedirAvisos, setEmpresa };
+  return { estado, datos, idSesion, avisos, reintentar: () => { setEstado("cargando"); void cargar(); }, alCrear, salir, recargar, cargarMas, actualizar, mover, moverVarios, enviarRespuestas, cancelarRespuestas, accionVacante, pedir, pedirAvisos, setEmpresa };
 }

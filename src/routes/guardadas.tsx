@@ -343,7 +343,7 @@ function EstadoDeLaEmpresa({ e, p }: { e: EstadoEmpresa; p: Postulacion }) {
   );
   if (e.etapa === "descartado") return (
     <div className={`${caja} bg-muted text-foreground`}>
-      <p>{e.empresa} siguió con otros perfiles para esta vacante. No es un «no» para siempre: tu aplicación sumó experiencia. <Link to="/vacantes" className="font-bold text-[#1557c4] underline">Ver vacantes parecidas</Link></p>
+      <p>{e.empresa} te respondió que no sigues en este proceso. Es una decisión sobre este puesto, no sobre lo que vales. <Link to="/vacantes" className="font-bold text-[#1557c4] underline">Ver vacantes parecidas</Link></p>
       {p.estado !== "descartada" && <button type="button" onClick={() => sincronizar("descartada")} className="mt-1.5 text-xs font-bold text-muted-foreground underline">Moverla a «No avanzó»</button>}
     </div>
   );

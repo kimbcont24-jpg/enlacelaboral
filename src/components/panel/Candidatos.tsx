@@ -12,6 +12,7 @@ import { nota1 } from "@/lib/evaluacion";
 import { claveContacto, cuandoEs, descargarCsv, estadoVacante, ETAPAS, etapaDe, evaluacionDe, horaCorta, motivoDe, type Candidato, type Etapa } from "@/lib/panel";
 import { textoRespuesta } from "@/lib/preguntas";
 import { useAhora } from "@/lib/reloj";
+import { avisoDe, seLoDijo, sinRespuesta } from "@/lib/respuestas";
 import { hace } from "@/lib/vacantes";
 
 const Tablero = lazy(() => import("@/components/panel/Tablero").then((m) => ({ default: m.Tablero })));
@@ -200,6 +201,7 @@ export function Candidatos({ seleccion, sinPestana, cambiar }: { seleccion?: str
                 {sel.size > 0 && <div className="flex w-full flex-wrap gap-x-5">
                   {etapa !== "revision" && <button type="button" onClick={() => moverVarios("revision")} className="min-h-10 font-bold text-[#1557c4] hover:underline">Me interesan</button>}
                   {etapa !== "descartado" && <button type="button" onClick={() => moverVarios("descartado")} className="min-h-10 font-bold text-destructive hover:underline">Descartar</button>}
+                  {etapa === "descartado" && <button type="button" onClick={() => { const xs = elegidas.map((c) => c.id); setSel(null); p.responder(xs, { tipo: "descartado" }); }} className="min-h-10 font-bold text-[#1557c4] hover:underline">{elegidas.length === 1 ? "Responderle" : "Responderles"}</button>}
                   {sePuedeComparar && <button type="button" onClick={() => p.comparar(elegidas.map((c) => c.id))} className="min-h-10 font-bold text-[#1557c4] hover:underline">Comparar</button>}
                   <button type="button" onClick={() => exportar(elegidas)} className="min-h-10 font-bold text-[#1557c4] hover:underline">Descargar</button>
                 </div>}
@@ -221,6 +223,7 @@ export function Candidatos({ seleccion, sinPestana, cambiar }: { seleccion?: str
               </div>
             )}
 
+            {etapa === "descartado" && !sel && <NoLoSaben xs={lista.filter((c) => sinRespuesta(c, p.respuestas, ahora))} />}
             {lista.length === 0 ? <SinNadie etapa={etapa} filtrando={!!q || !!vacante || soloInsignia} onLimpiar={() => { setQ(""); setSoloInsignia(false); cambiar({ v: "", c: undefined }); }} cambiar={cambiar} /> : (
               <ul className={`${hoja} divide-y divide-border overflow-hidden lg:min-h-0 lg:overflow-y-auto`}>
                 {lista.map((c, i) => {
@@ -266,6 +269,8 @@ function Fila({ c, a, activa, conVacante, conEtapa, ahora, insignia, repetida, m
   const p = usePanel();
   const noCumple = a.f ? a.f.total - a.f.ok : 0;
   const resultado = evaluacionDe(c), motivo = motivoDe(c);
+  const aviso = c.etapa === "descartado" ? avisoDe(c, p.respuestas) : undefined;
+  const sabe = c.etapa !== "descartado" ? null : aviso?.estado === "enviada" || seLoDijo(c) ? "Ya lo sabe" : aviso?.estado === "programada" ? "Respuesta por salir" : sinRespuesta(c, p.respuestas, ahora) ? "No lo sabe" : null;
   return (
     <button type="button" onClick={onClick} aria-current={activa ? "true" : undefined} aria-pressed={marcada} className={`flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors ${activa ? "bg-[#1d6ff2]/[0.09]" : marcada ? "bg-[#1d6ff2]/[0.06]" : "hover:bg-[#14213a]/[0.035]"}`}>
       {marcada === undefined ? <Persona nombre={c.nombre} /> : <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-full border-2 ${marcada ? "border-[#1d6ff2] bg-[#1d6ff2] text-white" : "border-[#14213a]/25"}`}>{marcada && <CheckSquare className="size-5" />}</span>}
@@ -276,18 +281,31 @@ function Fila({ c, a, activa, conVacante, conEtapa, ahora, insignia, repetida, m
         </span>
         <span className={`block truncate text-[15px] ${a.cv ? "text-foreground/85" : "text-muted-foreground"}`}>{quienEs(a)}</span>
         {conVacante && <span className="block truncate text-sm text-muted-foreground">{p.puesto(c.vacante_id)}</span>}
-        {(conEtapa || noCumple > 0 || insignia || c.puntaje || repetida || motivo) && (
+        {(conEtapa || noCumple > 0 || insignia || c.puntaje || repetida || motivo || sabe) && (
           <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold">
             {conEtapa && <EtapaPill etapa={c.etapa} />}
             {noCumple > 0 && <span className="text-destructive">{noCumple === 1 ? "Una respuesta no es la que buscas" : `${noCumple} respuestas no son las que buscas`}</span>}
             {insignia && <span className="inline-flex items-center gap-1 text-[#3d22c9]"><BadgeCheck className="size-4" aria-hidden="true" /> Insignia</span>}
             {resultado ? <span className="text-[#5b21b6]">{nota1(resultado.media)} de 5 en la entrevista</span> : <Estrellas valor={c.puntaje} />}
+            {sabe && <span className={sabe === "No lo sabe" ? "text-[#8a6500]" : "text-muted-foreground"}>{sabe}</span>}
             {motivo && <span className="text-muted-foreground">{motivo}</span>}
             {repetida && <span className="text-muted-foreground">Aplicó a más de una</span>}
           </span>
         )}
       </span>
     </button>
+  );
+}
+
+/** Descartar no le dice nada a nadie: aquí se ve a cuántas personas les falta la respuesta y se les puede dar de una vez. */
+function NoLoSaben({ xs }: { xs: Candidato[] }) {
+  const p = usePanel();
+  if (!xs.length) return null;
+  return (
+    <div className="mb-3 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2.5 rounded-2xl bg-[#ffd84d]/25 px-4 py-3">
+      <p className="min-w-0 flex-1 basis-40 text-[15px] font-bold leading-snug text-[#3d2f00]">{xs.length === 1 ? "1 persona no sabe que no sigue" : `${xs.length} personas no saben que no siguen`}</p>
+      <button type="button" onClick={() => p.responder(xs.map((c) => c.id), { tipo: "descartado" })} className={btnPrimario}>{xs.length === 1 ? "Responderle" : "Responderles"}</button>
+    </div>
   );
 }
 

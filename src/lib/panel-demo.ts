@@ -69,6 +69,8 @@ function crearBase(): Base {
       persona(17, 2, "Joel Encarnación", "849-555-0117", 11, 0, "Busco empleo de cajero, con sueldo de RD$32,000 en adelante.", "descartado", { etapa_at: hace(9), historial: [{ t: hace(9), tipo: "etapa", texto: "Pasó a «Descartados»: pide más sueldo", motivo: "Pide más sueldo" }] }),
       persona(13, 4, "Pedro Julio Mejía", "829-555-0113", 33, 0, "Me interesa.", "descartado", { etapa_at: hace(25), historial: [{ t: hace(25), tipo: "etapa", texto: "Pasó a «Descartados»: poca experiencia", motivo: "Poca experiencia" }] }),
     ],
+    // Lo que ya se les respondió. A Joel no hay por dónde avisarle: no dejó correo.
+    respondidas: [{ id: cid(13), tipo: "descartado", estado: "enviada", cuando: hace(24) }, { id: cid(15), tipo: "descartado", estado: "enviada", cuando: hace(19) }, { id: cid(12), tipo: "contratado", estado: "enviada", cuando: hace(20) }],
     solicitudes_empresa: [],
     miembros: [{ id: "m1", email: "rafael@example.com", nombre: "Rafael Santana", estado: "activo", created_at: hace(40), soy_yo: false }],
     banco: [
@@ -90,6 +92,17 @@ function crearBase(): Base {
 
 const MERCADO: Fila[] = ([["Vendedor de tienda", 21, 20000, 900], ["Cajera", 14, 19500, 700], ["Chofer de reparto", 12, 24000, 1100], ["Auxiliar de almacén", 16, 19000, 650]] as const).flatMap(([titulo, n, base, salto], k) =>
   Array.from({ length: n }, (_, i) => ({ id: `00000000-0000-4000-8000-00000009${k}0${String(i).padStart(2, "0")}`, titulo, area: k === 0 || k === 1 ? "Ventas" : "Logística", provincia: "Santo Domingo", tipo: "Tiempo completo", experiencia: "1-3 años", salario_min: base + (i % 12) * salto, salario_max: null, created_at: hace(5 + i * 7) })));
+
+/** A qué hora saldría una respuesta: las mismas reglas de la base (`privado.hora_respuesta`), para que la demo diga la verdad. */
+function horaRespuesta(tipo: string): string {
+  const no = tipo === "descartado", d = new Date(Date.now() + (no ? 30 : 10) * 6e4);
+  d.setMinutes(Math.ceil((d.getMinutes() + d.getSeconds() / 60) / 10) * 10, 0, 0);
+  const [abre, cierra] = no ? [8, 18] : [7, 20.84];
+  const libre = () => no && (d.getDay() === 0 || ["12-24", "12-25", "12-31", "01-01"].includes(`${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`));
+  if (d.getHours() < abre!) d.setHours(abre!, 0);
+  while (d.getHours() + d.getMinutes() / 60 > cierra! || libre()) { d.setDate(d.getDate() + 1); d.setHours(no ? 9 : 7, 0); }
+  return d.toISOString();
+}
 
 const plano = (s: unknown) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -114,6 +127,25 @@ function responder(b: Base, url: string, metodo: string, headers: Headers, cuerp
       // Dos opiniones de ejemplo, para que se vea cómo se responden en público.
       case "opiniones_empresa_publicas": return json({ slug: "ferreteria-ejemplo", nombre: "Ferretería Ejemplo", general: { promedio: null, total: 2 }, resumen: { proceso: { total: 2 }, trabajo: { total: 0 } }, opiniones: b["opiniones"] });
       case "responder_opinion": { const o = b["opiniones"]!.find((x) => x.id === a["p_id"]); if (o) Object.assign(o, { respuesta: a["p_texto"] || undefined, respuesta_fecha: hace(0) }); return json(null); }
+      case "respuestas_panel": return json(Object.fromEntries(b["aplicaciones"]!.map((c) => [c.id, { ...(c.id === cid(17) ? {} : { canal: "correo" }), avisos: Object.fromEntries(b["respondidas"]!.filter((r) => r.id === c.id).map((r) => [r["tipo"], { estado: r["estado"], cuando: r["cuando"] }])) }])));
+      case "responder_candidatos": {
+        const { p_ids, p_tipo, p_probar } = enviado as { p_ids: string[]; p_tipo: string; p_probar: boolean };
+        const ya = p_ids.filter((id) => b["respondidas"]!.some((r) => r.id === id && r["tipo"] === p_tipo)), sin_canal = p_ids.filter((id) => id === cid(17));
+        const programadas = p_ids.filter((id) => !ya.includes(id) && !sin_canal.includes(id)).map((id) => ({ id, cuando: horaRespuesta(p_tipo) }));
+        const evento = { t: hace(0), tipo: "respuesta", texto: p_tipo === "descartado" ? "Confirmaste enviarle la respuesta: no sigue en el proceso" : p_tipo === "entrevista" ? "Confirmaste enviarle la invitación a la entrevista" : "Confirmaste enviarle la buena noticia" };
+        if (!p_probar) for (const x of programadas) {
+          b["respondidas"]!.push({ id: x.id, tipo: p_tipo, estado: "programada", cuando: x.cuando });
+          const c = b["aplicaciones"]!.find((y) => y.id === x.id)!;
+          c["historial"] = [...(c["historial"] as unknown[]), evento];
+        }
+        return json({ programadas, sin_canal, ya, no_van: [], evento });
+      }
+      case "cancelar_respuestas": {
+        const ids = (enviado as { p_ids: string[] }).p_ids;
+        const canceladas = [...new Set(b["respondidas"]!.filter((r) => ids.includes(r.id!) && r["estado"] === "programada").map((r) => r.id!))];
+        b["respondidas"] = b["respondidas"]!.filter((r) => !(canceladas.includes(r.id!) && r["estado"] === "programada"));
+        return json({ canceladas, evento: { t: hace(0), tipo: "respuesta", texto: "Cancelaste el envío antes de que saliera" } });
+      }
       case "equipo_lista": return json(b["miembros"]);
       case "equipo_invitar": b["miembros"]!.push({ id: `m${Date.now()}`, email: a["p_email"], nombre: a["p_nombre"], estado: "pendiente", created_at: hace(0), soy_yo: false }); return json(true);
       case "equipo_quitar": b["miembros"] = b["miembros"]!.filter((m) => m.id !== a["p_id"]); return json(true);

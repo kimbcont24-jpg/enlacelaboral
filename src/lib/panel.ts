@@ -19,7 +19,7 @@ export type RespuestaGuia = { c: string; n: number; nota?: string };
 /** Lo que queda guardado al terminar una guía de entrevista. */
 export type Evaluacion = { guia: string; media: number; respuestas: RespuestaGuia[]; opinion?: string };
 /** Un hecho en la historia de la persona. Todo vive en la columna `historial`, así que no hace falta tocar la base para sumar tipos. */
-export type Evento = { t: string; tipo: "etapa" | "mensaje" | "entrevista" | "puntaje" | "motivo" | "comentario" | "evaluacion"; texto: string; por?: string; motivo?: string; eval?: Evaluacion };
+export type Evento = { t: string; tipo: "etapa" | "mensaje" | "respuesta" | "entrevista" | "puntaje" | "motivo" | "comentario" | "evaluacion"; texto: string; por?: string; motivo?: string; eval?: Evaluacion };
 
 /** Por qué no sigue alguien. Sirve para que el informe diga dónde se pierde la gente. */
 export const MOTIVOS = ["Le falta un requisito", "Poca experiencia", "Vive lejos", "Pide más sueldo", "No respondió", "El puesto se cubrió"] as const;
@@ -55,8 +55,6 @@ export type Candidato = {
   respuestas: Respuesta[];
   candidato_id?: string | null;
 };
-/** ¿Enlace puede avisarle por correo? (dejó correo al aplicar o tiene cuenta). */
-export const recibeCorreo = (c: Pick<Candidato, "contacto" | "candidato_id">) => /@/.test(c.contacto) || !!c.candidato_id;
 export const CAMPOS_CANDIDATO = "candidato_id,id,vacante_id,nombre,contacto,mensaje,created_at,etapa,nota,etapa_at,puntaje,entrevista_at,entrevista_lugar,historial,respuestas";
 
 export type Plantillas = Partial<Record<ClavePlantilla, string>>;
@@ -133,7 +131,7 @@ export const PLANTILLAS = [
   { clave: "entrevista", titulo: "Invitación a entrevista", cuando: "Al agendar una entrevista", texto: "Hola {nombre}, te escribe {empresa}. Nos gustó tu perfil para la vacante de {puesto} y queremos invitarte a una entrevista el {fecha} a las {hora}. Lugar: {lugar}. ¿Nos confirmas tu asistencia?" },
   { clave: "recordatorio", titulo: "Recordar la entrevista", cuando: "Un día antes de la cita", texto: "Hola {nombre}, te escribe {empresa}. Te recordamos tu entrevista para la vacante de {puesto}: {fecha} a las {hora}. Lugar: {lugar}. ¿Nos confirmas que vienes?" },
   { clave: "contratado", titulo: "Seleccionado", cuando: "Al contratar", texto: "Hola {nombre}, te escribe {empresa}. ¡Felicidades! Quedaste seleccionado(a) para la vacante de {puesto}. Te escribimos con los próximos pasos." },
-  { clave: "descartado", titulo: "Descarte amable", cuando: "Al descartar", texto: "Hola {nombre}, te escribe {empresa}. Gracias por aplicar a la vacante de {puesto}. En esta ocasión seguimos con otros perfiles, pero guardamos tus datos para próximas vacantes. ¡Mucho éxito!" },
+  { clave: "descartado", titulo: "Descarte amable", cuando: "Al descartar", texto: "Hola {nombre}, te escribe {empresa}. Gracias por aplicar a la vacante de {puesto} y por el tiempo que le dedicaste. Para este puesto vamos a continuar con otra persona. Te deseamos mucho éxito en tu búsqueda." },
 ] as const;
 export type ClavePlantilla = (typeof PLANTILLAS)[number]["clave"];
 export const VARIABLES = ["{nombre}", "{puesto}", "{empresa}", "{fecha}", "{hora}", "{lugar}"] as const;
@@ -288,6 +286,9 @@ export function sugerenciaDe(v: Vacante, suyos: Pick<Candidato, "etapa">[], vist
   if (diasDesde(v.creado) >= 2 && suyos.length < 3) return { tipo: "compartir", texto: vistas > 0 ? `${vistas === 1 ? "1 persona la vio" : `${vistas.toLocaleString("es-DO")} personas la vieron`} y ${suyos.length === 0 ? "aún no aplica nadie" : suyos.length === 1 ? "aplicó 1" : `aplicaron ${suyos.length}`}. Compártela donde está tu gente.` : "Compártela en tus grupos para que llegue más gente.", accion: "Compartir" };
   return null;
 }
+
+/** Punto final, sin repetirlo si la frase termina en «p. m.». */
+export const conPunto = (t: string) => (t.endsWith(".") ? t : `${t}.`);
 
 /** «hoy a las 3:00 p. m.», «mañana a las 10:00 a. m.», «jueves 24 a las 9:00 a. m.» */
 export function cuandoEs(iso: string, ahora = Date.now()): string {

@@ -5,7 +5,7 @@ import { VITRINA_ACTIVA } from "@/lib/vitrina-flag";
 import { TIPOS_CORREO, asuntoEmprende, correoEmprende, ejemploEmprende, enlaceGestion, type CorreoEmprende } from "@/lib/correo-emprende";
 import { asuntoAplicacion, correoAplicacion, EJEMPLO_APLICACION, responderA, textoAplicacion, type AplicacionReenvio } from "@/lib/correo-aplicacion";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
-import { asuntoAviso, correoAviso, ejemploAviso, textoPush, type AvisoCandidato } from "@/lib/correo-candidato";
+import { agruparAvisos, asuntoAviso, correoAviso, ejemploAviso, textoPush, type AvisoCandidato } from "@/lib/correo-candidato";
 import webpush from "web-push";
 import { VAPID_PUBLICA } from "@/lib/vapid";
 
@@ -578,7 +578,7 @@ async function avisosCandidato(request: Request, url: URL): Promise<Response> {
   if (url.pathname.endsWith("/ejemplo")) {
     const t = url.searchParams.get("tipo") ?? "entrevista";
     const tipo = (["entrevista", "recordatorio", "contratado", "descartado", "invitacion", "cv"].includes(t) ? t : "entrevista") as AvisoCandidato["tipo"];
-    return new Response(correoAviso(ejemploAviso(tipo)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
+    return new Response(correoAviso(ejemploAviso(tipo, url.searchParams.get("motivo") ?? undefined)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
   }
   const ip = (request.headers.get("x-forwarded-for") ?? "local").split(",")[0]!.trim();
   if (!pasaLimite(`avisos:${ip}`, 30, 3600e3)) return json({ error: "limite" }, 429);
@@ -595,8 +595,10 @@ async function avisosCandidato(request: Request, url: URL): Promise<Response> {
   const vapid = process.env["VAPID_PRIVADA"];
   if (vapid) webpush.setVapidDetails("mailto:info@enlacelaboralrd.com", VAPID_PUBLICA, vapid);
   let pushes = 0;
-  for (const a of avisos) {
+  for (const [i, a] of agruparAvisos(avisos).entries()) {
     let ok = false;
+    // Resend acepta 10 por segundo: con una pausa corta ninguno rebota (el 22 dic rebotaron nueve y salieron diez minutos después).
+    if (i) await new Promise((r) => setTimeout(r, 150));
     if (a.correo) {
       try {
         const e = await fetch("https://api.resend.com/emails", {
@@ -614,7 +616,7 @@ async function avisosCandidato(request: Request, url: URL): Promise<Response> {
         catch (err) { const code = (err as { statusCode?: number }).statusCode; if (code === 404 || code === 410) vencidas.push(s.endpoint); else console.error("push", code); }
       }
     }
-    if (ok) enviados.push(a.id);
+    if (ok) enviados.push(...a.ids);
   }
   if (enviados.length) await fetch(`${SB_URL}/rest/v1/rpc/avisos_marcar`, { method: "POST", headers: h, body: JSON.stringify({ p_clave: clave, p_ids: enviados }) });
   // Avisos de Talento Listo (13 dic 2026): al equipo (pedido nuevo, dijo sí, reemplazo, persona nueva, piloto automático),

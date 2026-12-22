@@ -5,6 +5,7 @@ import { Carpeta, CarpetaNueva } from "@/components/panel/Carpeta";
 import { btnLinea, btnMorado, btnPrimario, btnTexto, btnWhats, hoja, Persona } from "@/components/panel/comun";
 import { usePanel } from "@/components/panel/contexto";
 import { EstadoReclamo } from "@/components/panel/EstadoReclamo";
+import { PorResponder } from "@/components/panel/EstadoRespuesta";
 import { Aplicacion } from "@/components/panel/Hoja";
 import { PrimeraVacante } from "@/components/panel/PrimeraVacante";
 import { SiguientePaso } from "@/components/panel/SiguientePaso";
@@ -50,6 +51,7 @@ export function Inicio() {
           <Entrevistas ahora={ahora} />
           {/* Con todo revisado, a quién escribirle ya es lo principal de la página. */}
           {esperan.length > 0 && <PorEscribir />}
+          <PorResponder />
           <Avisos />
           <SiguientePaso />
         </aside>

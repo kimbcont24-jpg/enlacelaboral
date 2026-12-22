@@ -157,13 +157,13 @@ export function Dialogo({ titulo, sub, onCerrar, children, ancho = "max-w-lg" }:
     <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4">
       <button type="button" tabIndex={-1} aria-label="Cerrar" onClick={onCerrar} className="absolute inset-0 cursor-default bg-[#071a33]/55" />
       <div ref={caja} tabIndex={-1} role="dialog" aria-modal="true" aria-label={titulo} className={`vista-entra relative flex max-h-[92dvh] w-full sm:max-h-[calc(100dvh-2rem)] ${ancho} flex-col rounded-t-3xl bg-surface shadow-[0_30px_70px_-20px_rgb(7_26_51/0.6)] outline-none sm:rounded-3xl`}>
-        <header className="flex items-start gap-3 px-5 pb-3 pt-5 sm:px-6 sm:pt-6">
+        <div className="flex items-start gap-3 px-5 pb-3 pt-5 sm:px-6 sm:pt-6">
           <div className="min-w-0 flex-1">
             <h2 className="text-xl font-extrabold leading-snug">{titulo}</h2>
             {sub && <p className="mt-0.5 text-[15px] text-muted-foreground">{sub}</p>}
           </div>
           <button type="button" onClick={onCerrar} aria-label="Cerrar" className="-mr-2 -mt-1 grid size-11 shrink-0 place-items-center rounded-full hover:bg-muted"><X className="size-5" /></button>
-        </header>
+        </div>
         <div className="overflow-y-auto px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6 sm:pb-6">{children}</div>
       </div>
     </div>
