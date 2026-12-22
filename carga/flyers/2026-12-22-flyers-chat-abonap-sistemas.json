@@ -1,0 +1,17 @@
+[
+  {
+    "titulo": "Analista de Sistemas",
+    "empresa": "ABONAP",
+    "provincia": "Monseñor Nouel (Bonao)",
+    "area": "Tecnología",
+    "modalidad": "Híbrido",
+    "tipo": "Tiempo completo",
+    "experiencia": "3+ años",
+    "descripcion": "ABONAP (Asociación de Ahorros y Préstamos) busca un/a analista de sistemas para analizar, diseñar y definir soluciones tecnológicas que respondan a las necesidades de las áreas de negocio, garantizando factibilidad, calidad y alineación con los objetivos institucionales. Funciones: levantamiento, análisis y documentación de requerimientos; evaluar viabilidad e impacto; diseñar soluciones y especificaciones para desarrollos, parametrizaciones e integraciones; coordinar con desarrolladores, proveedores y áreas usuarias; participar en proyectos de modernización e integración; mantener la documentación técnica y funcional. Ubicación: Monseñor Nouel.",
+    "requisitos": "Licenciatura o Ingeniería en Sistemas, Ingeniería de Software, Informática o afines | Experiencia mínima de 3 años en análisis de sistemas o implementación de soluciones tecnológicas | Conocimientos de bases de datos y consultas SQL | Experiencia en análisis y documentación de requerimientos, diseño de soluciones e integraciones (APIs) | Conocimiento de metodologías de gestión de proyectos (Scrum, Kanban u otras) | Deseable experiencia en el sector financiero y sistemas Core Bancarios",
+    "fuente": "Flyer de la empresa",
+    "aplicar": "reclutamiento@abonap.com.do",
+    "imagen": "https://enlace-rd.vercel.app/flyers/abonap-analista-de-sistemas.jpg",
+    "redes": "si"
+  }
+]
