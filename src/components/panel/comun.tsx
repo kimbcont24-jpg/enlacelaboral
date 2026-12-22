@@ -98,7 +98,7 @@ export function Pestanas<T extends string>({ opciones, activa, onCambio, etiquet
   const caja = useRef<HTMLDivElement>(null);
   useEffect(() => { caja.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "center" }); }, [activa]);
   return (
-    <div ref={caja} role="tablist" aria-label={etiqueta} className="-mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
+    <div ref={caja} role="tablist" aria-label={etiqueta} className="relative -mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
       {opciones.map((o) => {
         const si = o.id === activa;
         return (

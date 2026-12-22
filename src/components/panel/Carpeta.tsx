@@ -51,7 +51,7 @@ export function Carpeta({ v }: { v: Vacante }) {
         </div>
         <button type="button" onClick={P.f} className={`${P.fuerte ? btnPrimario : btnLinea} relative z-10 mt-4 w-full`}>{P.I && <P.I className="size-5" aria-hidden="true" />} {P.t}</button>
       </div>
-      <span className="sr-only">{activa ? "Vacante abierta" : e.label}. {suyos.length} candidatos, {a.esperan} por revisar.</span>
+      <span className="sr-only">{activa ? "Vacante abierta" : e.label}. {suyos.length === 1 ? "1 candidato" : `${suyos.length} candidatos`}, {a.esperan} por revisar.</span>
     </li>
   );
 }

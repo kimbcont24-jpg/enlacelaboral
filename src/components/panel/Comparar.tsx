@@ -93,7 +93,7 @@ export function Comparar({ ids, onCambiar, onCerrar }: { ids: string[]; onCambia
   const cabecera = (c: Candidato) => (
     <div className="flex items-start gap-3">
       <Persona nombre={c.nombre} />
-      <div className="min-w-0 flex-1"><p className="truncate text-[17px] font-extrabold leading-snug" title={c.nombre}>{c.nombre}</p><p className="mt-0.5 flex flex-wrap items-center gap-2"><EtapaPill etapa={c.etapa} /><Estrellas valor={c.puntaje} /></p></div>
+      <div className="min-w-0 flex-1"><p className="line-clamp-2 text-pretty text-[17px] font-extrabold leading-snug" title={c.nombre}>{c.nombre}</p><p className="mt-0.5 flex flex-wrap items-center gap-2"><EtapaPill etapa={c.etapa} /><Estrellas valor={c.puntaje} /></p></div>
       <button type="button" onClick={() => quitar(c.id)} aria-label={`Quitar a ${c.nombre} de la comparación`} title="Quitar" className="-mr-2 -mt-1.5 grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"><X className="size-4" /></button>
     </div>
   );
@@ -150,7 +150,7 @@ export function Comparar({ ids, onCambiar, onCerrar }: { ids: string[]; onCambia
         </div>
 
         {/* Celular: una hoja por persona, se pasan con el dedo. */}
-        <ul className="-mx-4 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto px-4 pb-4 [scrollbar-width:none] lg:hidden">
+        <ul className="relative -mx-4 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto px-4 pb-4 [scrollbar-width:none] lg:hidden">
           {xs.map((c, i) => (
             <li key={c.id} className={`w-[86%] shrink-0 snap-center rounded-2xl border p-4 text-[15px] sm:w-[24rem] ${c.id === reco.quien ? "border-[#1d6ff2] bg-[#eef4ff]" : "border-border bg-surface"}`}>
               {cabecera(c)}

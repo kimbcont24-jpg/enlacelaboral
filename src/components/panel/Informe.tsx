@@ -113,7 +113,7 @@ export function Informe() {
       {porVacante.length > 0 && (
         <section className="mt-9 break-inside-avoid" aria-label="Por vacante">
           <h3 className="text-lg font-extrabold">Por vacante</h3>
-          <div className="mt-2 overflow-x-auto" tabIndex={0} role="group" aria-label="Tabla por vacante">
+          <div className="relative mt-2 overflow-x-auto" tabIndex={0} role="group" aria-label="Tabla por vacante">
             <table className="w-full min-w-[36rem] text-[15px]">
               <thead><tr className="border-b border-border text-sm text-muted-foreground"><th className="py-2 text-left font-semibold">Vacante</th><th className="py-2 text-right font-semibold">Vistas</th><th className="py-2 text-right font-semibold">Aplicaron</th><th className="py-2 text-right font-semibold">Por revisar</th><th className="py-2 text-right font-semibold">Entrevistas</th><th className="py-2 text-right font-semibold">Contratados</th></tr></thead>
               <tbody>{porVacante.map(({ v, x, esperan: e }) => <tr key={v.id} className="border-b border-border last:border-0"><td className="py-2.5 pr-3 font-semibold">{v.titulo}</td><td className="py-2.5 text-right tabular-nums">{n(x.vistas)}</td><td className="py-2.5 text-right font-bold tabular-nums">{n(x.aplicaron.length)}</td><td className="py-2.5 text-right tabular-nums">{e ? <span className="rounded-md bg-[#ffd84d] px-1.5 font-bold text-[#3d2f00] [print-color-adjust:exact]">{n(e)}</span> : 0}</td><td className="py-2.5 text-right tabular-nums">{n(x.entrevistas)}</td><td className="py-2.5 text-right tabular-nums">{n(x.contratados.length)}</td></tr>)}</tbody>
