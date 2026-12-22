@@ -1,0 +1,32 @@
+[
+ {
+  "titulo": "Auxiliar de Contabilidad",
+  "empresa": "Empresa (vía Trasciende)",
+  "provincia": "Santo Domingo",
+  "area": "Contabilidad y Finanzas",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "No indica",
+  "descripcion": "Apoyar las operaciones del área de Contabilidad y contribuir al correcto registro y control de la documentación financiera. Salario: RD$45,000. Ubicación preferible: Herrera, Haina o Santo Domingo Oeste. Funciones: registro y archivo de documentación contable, notas de crédito y débito, devoluciones y cobros, cheques y registro de pagos, conciliaciones con proveedores, facturas de gastos menores, creación de proveedores y base de clientes, caja chica, viáticos y tarjetas business, órdenes de compra y reportes (IR17), cuadres mensuales de inventario y caja general, documentación de impuestos.",
+  "requisitos": "Estudiante o graduado en Contabilidad, Administración o áreas afines | Experiencia en posiciones similares | Conocimiento de SAP (indispensable) | Organización, responsabilidad y habilidades analíticas | Buenas relaciones interpersonales y trabajo en equipo",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "nmejia@trasciende.com.do (asunto: Auxiliar Contabilidad)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/trasciende-auxiliar-contabilidad.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Contador/a Senior",
+  "empresa": "Empresa (vía Trasciende)",
+  "provincia": "Santo Domingo",
+  "area": "Contabilidad y Finanzas",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "No indica",
+  "descripcion": "Conciliaciones bancarias y análisis de cuentas de balance, seguimiento a cuentas por cobrar, validación de declaraciones y reportes fiscales ante la DGII (606, 607, IR-3 e IR-17), liquidaciones aduanales e importaciones, auditorías y ajustes de inventario, validación de nóminas, TSS e INFOTEP, reportes de costos, cierre contable y estados financieros. Salario: RD$65,000 mensuales. Ubicación preferible: Herrera, Haina o Santo Domingo Oeste.",
+  "requisitos": "Licenciatura en Contabilidad | Experiencia comprobable en posiciones contables | Conocimientos sólidos de procesos contables y tributarios | Dominio de obligaciones fiscales ante la DGII | Experiencia en conciliaciones, inventarios, cuentas por cobrar y cierres | SAP (preferible) | Análisis, organización, proactividad y atención al detalle",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "nmejia@trasciende.com.do (asunto: Contadora Senior)",
+  "sin_imagen": "el flyer nombra el puesto solo en femenino («Contadora Senior»)",
+  "redes": "si"
+ }
+]
