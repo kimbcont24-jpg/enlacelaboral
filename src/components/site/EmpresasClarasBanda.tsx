@@ -89,7 +89,7 @@ function Banda({ variante = "completa", enBloque = false, datos }: Props & { dat
         </div>
 
         <ol className="grid gap-3" aria-label="Las tres primeras del ranking">
-          {empate && <li className="flex items-center justify-center gap-1.5 text-xs font-bold text-white/80"><Trophy className="size-3.5 text-[#ffd84d]" aria-hidden="true" /> Empatadas en {podio[0]!.puntaje} pts: van primero las que tienen más vacantes</li>}
+          <li className="flex items-center justify-center gap-1.5 text-center text-xs font-bold text-white/80"><Trophy className="size-3.5 shrink-0 text-[#ffd84d]" aria-hidden="true" /> {empate ? `Empatadas en ${podio[0]!.puntaje} pts: van primero las de mejor sello y más vacantes` : "Van por nivel del sello y, después, por puntos"}</li>
           {podio.map((f, i) => (
             <li key={f.slug}>
               <Link to="/empresa/$id" params={{ id: f.slug }} className="flex items-center gap-3 rounded-2xl bg-white p-3.5 text-foreground sm:gap-4 sm:p-4 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.6)] transition hover:-translate-y-0.5" style={{ boxShadow: `inset 0 0 0 2px ${f.sello!.borde}` }}>

@@ -59,6 +59,8 @@ export function resumirClaras(todas: Vacante[]): ResumenClaras {
   return { podio: conSello.slice(0, 3), total: conSello.length, oro: conSello.filter((f) => f.sello?.nivel === "oro").length };
 }
 
+const rangoSello = (s: Sello | null) => (s ? NIVELES_SELLO.findIndex((n) => n.nivel === s.nivel) : NIVELES_SELLO.length);
+
 export function rankingEmpresas(todas: Vacante[]): FilaRanking[] {
   const grupos = new Map<string, { nombre: string; js: Vacante[] }>();
   for (const j of todas) {
@@ -79,7 +81,8 @@ export function rankingEmpresas(todas: Vacante[]): FilaRanking[] {
       areas: [...cuenta.entries()].sort((a, b) => b[1] - a[1]).map(([a]) => a).slice(0, 3),
       sello: selloDe(puntaje, g.js.length),
     };
-  }).sort((a, b) => b.puntaje - a.puntaje || b.vacantes - a.vacantes || a.nombre.localeCompare(b.nombre));
+    // Primero el nivel del sello (22 dic 2026): un Oro con 7 vacantes y 98 puntos salía debajo de un Bronce con 1 vacante y 100.
+  }).sort((a, b) => rangoSello(a.sello) - rangoSello(b.sello) || b.puntaje - a.puntaje || b.vacantes - a.vacantes || a.nombre.localeCompare(b.nombre));
 }
 
 /* ───────── Audiencia: lo que Enlace ya le dio a una empresa ───────── */

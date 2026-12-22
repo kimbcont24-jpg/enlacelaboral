@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { claridad, nivelDe } from "@/lib/claridad";
 import { slug as slugDe } from "@/lib/empleos";
 import { salarioMercado } from "@/lib/mercado";
+import { tonoEmpresa } from "@/lib/monograma";
 import { guardarSeguimiento } from "@/lib/motivar-empresas";
 import type { OpinionesEmpresa } from "@/lib/opiniones";
 import type { Vacante } from "@/lib/vacantes";
@@ -156,13 +157,8 @@ export function preguntasParaHacer(r: Radiografia, o: OpinionesEmpresa | undefin
   return out.slice(0, 6);
 }
 
-/** Color propio de la empresa (el mismo del avatar), para la portada. */
-export function colorEmpresa(nombre: string): string {
-  const COLORES = ["#0a2f5c", "#0f7a43", "#7a3b0f", "#5b2a86", "#0b6e7a", "#a1274a"];
-  let h = 0;
-  for (const ch of nombre.trim()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return COLORES[h % COLORES.length]!;
-}
+/** Color propio de la empresa para la portada: la versión oscura del tono de su ícono. */
+export const colorEmpresa = (nombre: string): string => ["#0a2f5c", "#0f7a43", "#7a3b0f", "#5b2a86", "#0b6e7a", "#a1274a"][tonoEmpresa(nombre)]!;
 
 /** `ahora`: la hora con que se calcula. Quien pinta pasa la de `useAhora()` (ver lib/reloj); por defecto, la hora real. */
 export const haceDias = (f: string | null, ahora = Date.now()) => {

@@ -3,35 +3,26 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
+import { useAliadas } from "@/lib/aliadas";
+import { contratandoAhora, detalle, type Casilla } from "@/lib/contratando-ahora";
 import { directorioEmpresas } from "@/lib/directorio-empresas";
 import { useVacantes } from "@/lib/vacantes";
 
 /**
  * Prueba social para empresas: nombres reales de quienes tienen vacantes abiertas en Enlace este mes.
- * Primero las aliadas (publican directo con nosotros), luego las que más contratan. Sin consultoras.
+ * Cuáles salen y en qué orden se decide en lib/contratando-ahora (Neuro STEM Talent siempre primero).
  * Si los datos todavía no llegan, no se muestra nada (nunca cifras en cero).
  */
 export function EmpresasQueContratan() {
   const { jobs } = useVacantes();
-  const { lista, total } = useMemo(() => {
-    const filas = directorioEmpresas(jobs).filter((f) => !f.recluta);
-    // Aliadas que contratan seguido (2+ vacantes) primero; luego las que más contratan, que son las más conocidas.
-    const aliadas = filas.filter((f) => f.aliada && f.vacantes >= 2).sort((a, b) => b.vacantes - a.vacantes).slice(0, 6);
-    const grandes = [...filas].sort((a, b) => b.vacantes - a.vacantes);
-    // Sin repetir la misma empresa escrita distinto («Chiller Service» / «Chillerservice»).
-    const vistas = new Set<string>();
-    const lista = [...aliadas, ...grandes].filter((f) => {
-      const k = f.nombre.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "").replace(/(srl|sas|sa|inc)$/, "");
-      if (vistas.has(k)) return false;
-      vistas.add(k);
-      return true;
-    }).slice(0, 16);
-    return { lista, total: filas.length };
-  }, [jobs]);
-  if (lista.length < 6) return null;
+  const { esAliada } = useAliadas();
+  const filas = useMemo(() => directorioEmpresas(jobs), [jobs]);
+  const total = useMemo(() => filas.filter((f) => !f.recluta).length, [filas]);
+  const lista = useMemo(() => contratandoAhora(filas, esAliada), [filas, esAliada]);
+  if (total < 6) return null;
 
   return (
-    <section aria-labelledby="t-contratan" className="border-b border-border px-4 py-10 sm:px-6">
+    <section aria-labelledby="t-contratan" className="border-b border-border px-4 py-10 sm:px-6 md:py-12">
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -42,20 +33,26 @@ export function EmpresasQueContratan() {
           </div>
           <Link to="/empresas-contratando" className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline">Verlas todas <ArrowRight className="size-4" aria-hidden="true" /></Link>
         </div>
-        <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
-          {lista.map((f) => (
-            <li key={f.slug}>
-              <Link to="/empresa/$id" params={{ id: f.slug }} className="flex items-center gap-3 rounded-2xl border border-border bg-background px-3 py-2.5 transition-colors hover:border-primary">
-                <EmpresaAvatar nombre={f.nombre} className="size-9 shrink-0 text-base" />
-                <span className="min-w-0 leading-tight">
-                  <span className="block truncate text-sm font-bold">{f.nombre}</span>
-                  <span className="block text-xs text-muted-foreground">{f.vacantes} {f.vacantes === 1 ? "vacante" : "vacantes"}{f.aliada ? " · trato directo" : ""}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
+        <ul className="mt-6 grid grid-cols-2 gap-2.5 md:grid-cols-4 lg:gap-3">
+          {lista.map((c) => <Empresa key={c.slug} c={c} />)}
         </ul>
       </div>
     </section>
+  );
+}
+
+function Empresa({ c }: { c: Casilla }) {
+  const [cuantas, sigue] = detalle(c);
+  return (
+    <li className="min-w-0">
+      <Link to="/empresa/$id" params={{ id: c.slug }} className="flex h-full items-center gap-2.5 rounded-2xl border border-border bg-surface p-2.5 shadow-[0_1px_2px_rgb(20_33_58/.05)] transition hover:border-[#1d6ff2]/50 hover:shadow-[var(--shadow-soft)] lg:gap-3 lg:p-3">
+        <EmpresaAvatar nombre={c.completo} estado={c.tipo === "estado"} className="size-10 lg:size-12" />
+        <span className="min-w-0 leading-tight">
+          <span className="line-clamp-2 text-[13px] font-bold lg:text-sm">{c.nombre}</span>
+          {/* Lo que sigue solo sale si cabe en una línea: en el celular bastan las vacantes. */}
+          <span className="mt-0.5 block text-xs text-muted-foreground">{cuantas}<span className="max-sm:hidden md:max-lg:hidden">{sigue}</span></span>
+        </span>
+      </Link>
+    </li>
   );
 }
