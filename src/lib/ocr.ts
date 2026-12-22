@@ -217,6 +217,8 @@ function unirCorreos(texto: string): string {
     .replace(/@(?:gmaii|gmai1|gmall|gmial|gmaill|grnail)\.com\b/gi, "@gmail.com")
     .replace(/@(?:hotmaii|hotmai1|hotmall)\.com\b/gi, "@hotmail.com")
     .replace(/(@[\w-]+\.(?:com|edu|gob|org|net))\.(?:de|d0|oo)\b/gi, "$1.do")
+    // «rhh@»: el lector se come una de las dos erres
+    .replace(/(?<![\w.+-])rhh@/gi, "rrhh@")
     // «vacantesghegmail.com»: la @ salió como una letra pegada al dominio
     .replace(new RegExp(`(?<![\\w@./-])([a-z0-9][\\w.+-]{2,40}?)(?:[ \\t][eEgGoOQ©0]|[eEgGoOQ©0a])?(${LIBRES})\\b`, "gi"), (m, usuario: string, dom: string) => (/^(?:www|https?)$/i.test(usuario) ? m : `${usuario}@${dom.toLowerCase()}`));
 }
