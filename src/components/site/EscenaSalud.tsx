@@ -81,7 +81,7 @@ export function SelloSalud({ className, gira = false, aliado = false }: { classN
 /** Colores de la franja de cada tipo de institución (los mismos de las credenciales). */
 export const COLOR_TIPO: Record<string, [string, string]> = {
   hospitales: ["#0f8b8d", "#2ee6c1"], laboratorios: ["#2563eb", "#7fd8ff"], farmacias: ["#16a34a", "#6ee7a8"],
-  odontologia: ["#0891b2", "#67e8f9"], cuidado: ["#d9485f", "#ff8a7a"], ars: ["#475569", "#94a3b8"], otros: ["#0f8b8d", "#7fd8ff"],
+  odontologia: ["#0891b2", "#67e8f9"], estetica: ["#9333ea", "#d8b4fe"], cuidado: ["#d9485f", "#ff8a7a"], ars: ["#475569", "#94a3b8"], otros: ["#0f8b8d", "#7fd8ff"],
 };
 
 /** Cabecera de la tarjeta de cada institución: noche con rejilla, latido luminoso del color de su tipo. */

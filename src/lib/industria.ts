@@ -6,7 +6,7 @@ import { esTuristica } from "@/lib/turismo";
  * Una vacante es industrial si la empresa es una planta, zona franca o manufacturera conocida, o si el puesto
  * solo existe en una planta (operario, calidad, montacargas, mantenimiento industrial…). Las de hoteles quedan en Turismo.
  */
-export const EMPRESA_INDUSTRIAL = new RegExp(
+const EMPRESA_INDUSTRIAL = new RegExp(
   String.raw`industri|zona franca|free zone|manufactur|f[aá]brica|\bplanta\b|textil|pl[aá]stic|envase|packag|cart[oó]n|corrugad|metal|acero|alumin|cement|baxter|medtronic|nissha|b\. ?braun|eaton|hanes|gildan|fresenius|edwards|biomerics|medline|cardinal health|rockwell|cervecer|induveca|grupo rica|molinos|argos|domicem|termo envases|skyplast|bisono|cano industrial|claudette|invema|nestl[eé]|unilever|colgate|procter|helados bon|mercasid|la famosa|baldom|mabe|tabacalera|tabaco|cigar|davidoff|vitarte|pasteurizadora|agroindustr|ferquido|cerveza|refrescos|bepensa|coca.?cola|pepsi|pinturas|popular de pinturas|lanco|farmac[eé]utic|dispositivos m[eé]dicos|hospira|b braun|amphenol|\blear\b|ge healthcare|smith ?& ?nephew|tecnoplast|plasticos|ensambl|electromec|siderurg|metaldom|gerdau|fundici|imprenta|litograf|empaque|inyecci|extrusi|caribbean packaging|atlantic caribbean|zona industrial|velvety|higi[eé]nic|papel tissue|detergent|jab[oó]n|cosm[eé]tic`,
   "i",
 );
@@ -15,7 +15,14 @@ const PUESTO_INDUSTRIAL = /operari|producci[oó]n|ensambl|montacarg|calidad|insp
 
 /** Puestos que no son de planta aunque la empresa sea industrial (ventas, TI, salud, gasolineras…). */
 const NO_INDUSTRIAL = /vend|ventas|mercaderist|promotor|cajer|\bTI\b|software|datos|sistemas|desarroll|psic[oó]log|m[eé]dic|enfermer|farmac[eé]utic[oa] (regente|de mostrador)|pista|estaci[oó]n de servicio|combustible|call center|servicio al cliente/i;
-const SALUD_U_OFICINA = /medicina|cirug|est[eé]tic|odontol|dental|cl[ií]nica|hospital|centro m[eé]dico|impuestos|ministerio|direcci[oó]n general|banco|seguros/i;
+const SALUD_U_OFICINA = /medicina|cirug|cirujan|est[eé]tic|odontol|dental|cl[ií]nica|hospital|centro m[eé]dico|impuestos|ministerio|direcci[oó]n general|banco|seguros/i;
+
+/**
+ * ¿Es industrial por su nombre? Las palabras de la lista también salen en nombres que no son de una planta: «Instituto de
+ * Cirugía Plástica Estética» no es una fábrica de plásticos (22 dic 2026, lo vio Kim). Por eso la lista no se exporta: el
+ * perfil de la empresa y Enlace Salud usan esta función, con las mismas exclusiones que /industria.
+ */
+export const esEmpresaIndustrial = (nombre: string) => EMPRESA_INDUSTRIAL.test(nombre) && !SALUD_U_OFICINA.test(nombre);
 
 /** Roles comerciales: no cuentan para decidir si el perfil de una empresa es industrial. */
 export const ROL_COMERCIAL = /vend|ventas|mercaderist|promotor|ejecutiv[oa] de (cuentas|negocios)/i;
