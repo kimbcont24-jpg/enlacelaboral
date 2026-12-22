@@ -5,6 +5,7 @@ Lee cada flyer nuevo de public/flyers con el mismo lector del sitio (public/ocr/
 los contactos y avisa cuando no coinciden con carga/flyers/*.json. No cambia nada: solo informa.
 
   pip install --break-system-packages onnxruntime opencv-python-headless numpy
+  python3 scripts/auditar-flyers.py --base <resultado de sql/auditoria-base.sql> --marcar   # lo que está publicado (uso normal)
   python3 scripts/auditar-flyers.py            # solo los que faltan por revisar (escribe recortes en /tmp/auditoria)
   python3 scripts/auditar-flyers.py --marcar   # lo mismo y los anota como revisados en carga/auditoria-flyers.json
 """
@@ -82,6 +83,18 @@ def main():
         for r in d if isinstance(d, list) else []:
             m = re.search(r"/flyers/([^/?]+)$", (r.get("imagen") or "") if isinstance(r, dict) else "")
             if m and m[1] not in vistos and os.path.exists(f"{R}/public/flyers/{m[1]}"): filas.setdefault(m[1], []).append((os.path.basename(f), r))
+    if "--base" in sys.argv:  # lo publicado de verdad: resultado guardado de sql/auditoria-base.sql (manda sobre los JSON)
+        crudo = open(sys.argv[sys.argv.index("--base") + 1], encoding="utf-8").read()
+        try: crudo = json.loads(crudo)["result"]
+        except (ValueError, KeyError, TypeError): pass
+        filas, dec = {}, json.JSONDecoder()
+        lista = dec.raw_decode(crudo[re.search(r'\[\s*\{\s*"json_agg"', crudo).start():])[0][0]["json_agg"] or []
+        for r in lista:
+            a = r["img"].split("/flyers/")[-1].split("?")[0]
+            if a in vistos and "--todo" not in sys.argv: continue
+            if not os.path.exists(f"{R}/public/flyers/{a}"): print("Falta el archivo:", a); continue
+            ap = " ".join([r.get("ap") or "", r.get("tel") or ""] + [str(c) for c in r.get("correos") or []])
+            filas.setdefault(a, []).append((r["id"][:8], {"aplicar": ap, "empresa": r.get("emp")}))
     os.makedirs(SAL, exist_ok=True); malas = 0
     for a, rs in filas.items():
         img = cv2.imread(f"{R}/public/flyers/{a}")
