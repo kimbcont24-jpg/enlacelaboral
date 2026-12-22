@@ -59,6 +59,13 @@ function Vacantes() {
   useEffect(() => {
     setFiltros((f) => ({ ...f, area: search.area ?? f.area, provincia: search.provincia ?? f.provincia, modalidad: search.modalidad ?? f.modalidad, experiencia: search.experiencia ?? f.experiencia, fecha: fechaFiltro(search.fecha) ?? f.fecha }));
   }, [search.area, search.provincia, search.modalidad, search.experiencia, search.fecha]);
+  // Nexa manda una búsqueda completa: se ponen exactamente esos filtros y se quitan los de antes (si no, al pedirle otra cosa
+  // estando aquí se quedaban pegados y el total no era el que Nexa dijo).
+  useEffect(() => {
+    const aplicar = (e: Event) => { setFiltros(filtrosDeBusqueda((e as CustomEvent<Search>).detail)); setProvinciaBuscador((e as CustomEvent<Search>).detail.provincia ?? TODAS); };
+    window.addEventListener("nexa:filtros", aplicar);
+    return () => window.removeEventListener("nexa:filtros", aplicar);
+  }, []);
   // Si la búsqueda cambia en la dirección (atrás/adelante, enlace de otra parte), la caja y los resultados la siguen.
   useEffect(() => { setQuery(search.q ?? ""); setPuesto(search.q ?? ""); }, [search.q]);
   // «Lo más buscado esta semana» (portada): cuenta la búsqueda, sin guardar quién buscó.
