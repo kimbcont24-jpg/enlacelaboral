@@ -125,9 +125,11 @@ export function SigueInstagram({ variante = "banda", className = "" }: { variant
  * Aviso flotante, abajo a la izquierda (Nexa está a la derecha).
  * Sale desde la 2.ª página vista, tras 25 segundos, una vez cada 10 días; nunca más si ya tocó «Seguir».
  * No sale en el panel, el admin, el acceso ni la baja.
+ * Espera mientras el pie está a la vista: ahí ya está la misma invitación (22 dic 2026).
  */
 export function AvisoInstagram() {
   const [ver, setVer] = useState(false);
+  const [enPie, setEnPie] = useState(true);
 
   useEffect(() => {
     let t = 0;
@@ -147,9 +149,20 @@ export function AvisoInstagram() {
     return () => window.clearTimeout(t);
   }, []);
 
-  if (!ver) return null;
+  useEffect(() => {
+    if (!ver) return;
+    const medir = () => {
+      const pie = document.querySelector("footer.pie");
+      setEnPie(!!pie && pie.getBoundingClientRect().top < window.innerHeight);
+    };
+    medir();
+    window.addEventListener("scroll", medir, { passive: true });
+    return () => window.removeEventListener("scroll", medir);
+  }, [ver]);
+
+  if (!ver || enPie) return null;
   return (
-    <div role="dialog" aria-label="Síguenos en Instagram" className="fixed bottom-24 left-3 z-40 w-[min(20rem,calc(100vw-1.5rem))] animate-in fade-in slide-in-from-bottom-4 rounded-2xl border border-border bg-background p-4 shadow-2xl sm:bottom-6 sm:left-6">
+    <div role="dialog" aria-label="Síguenos en Instagram" className="fixed bottom-24 left-3 z-40 w-[min(20rem,calc(100vw-1.5rem))] animate-in fade-in slide-in-from-bottom-4 rounded-2xl border border-border bg-background p-4 shadow-2xl lg:bottom-20 lg:left-4">
       <button type="button" onClick={() => setVer(false)} aria-label="Cerrar" className="absolute right-2 top-2 grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"><X className="size-4" /></button>
       <div className="flex items-center gap-3 pr-6">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl text-white" style={{ background: DEGRADADO }}><IconoInstagram className="size-5" /></span>
