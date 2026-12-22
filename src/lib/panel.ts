@@ -248,8 +248,10 @@ function bajar(nombre: string, contenido: string, tipo: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
+/** Excel toma como fórmula lo que empieza con =, +, - o @: un «+1 809-555…» saldría como una resta y un texto ajeno podría ejecutar algo. */
+const sinFormula = (x: string | number) => (typeof x === "number" ? String(x) : String(x ?? "").replace(/^\+(?=\d)/, "").replace(/^[=+\-@\t\r]/, "'$&"));
 export function descargarCsv(nombre: string, filas: (string | number)[][]) {
-  bajar(nombre, "﻿" + filas.map((f) => f.map((x) => `"${String(x ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n"), "text/csv;charset=utf-8");
+  bajar(nombre, "﻿" + filas.map((f) => f.map((x) => `"${sinFormula(x).replace(/"/g, '""')}"`).join(",")).join("\r\n"), "text/csv;charset=utf-8");
 }
 
 /* ───────── Métricas ───────── */

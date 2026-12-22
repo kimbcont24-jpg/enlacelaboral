@@ -8,7 +8,8 @@ import { Ficha } from "@/components/panel/Ficha";
 import { leerAplicacion, quienEs, type Aplicacion } from "@/components/panel/Hoja";
 import { insigniaDelPuesto, nombrePrueba, propias, useInsigniasVerificadas } from "@/lib/insignias-panel";
 import { NIVEL_TXT } from "@/lib/insignias-datos";
-import { claveContacto, cuandoEs, descargarCsv, estadoVacante, ETAPAS, etapaDe, horaCorta, type Candidato, type Etapa } from "@/lib/panel";
+import { nota1 } from "@/lib/evaluacion";
+import { claveContacto, cuandoEs, descargarCsv, estadoVacante, ETAPAS, etapaDe, evaluacionDe, horaCorta, motivoDe, type Candidato, type Etapa } from "@/lib/panel";
 import { textoRespuesta } from "@/lib/preguntas";
 import { useAhora } from "@/lib/reloj";
 import { hace } from "@/lib/vacantes";
@@ -60,7 +61,7 @@ export function Candidatos({ seleccion, sinPestana, cambiar }: { seleccion?: str
       recientes: () => 0, antiguas: () => 0,
       coincidencia: (c) => { const k = leidas.get(c.id)?.k; return k ? k.ok.length / k.total : -1; },
       filtros: (c) => { const f = leidas.get(c.id)?.f; return f ? f.ok / f.total : -1; },
-      puntaje: (c) => c.puntaje ?? 0,
+      puntaje: (c) => evaluacionDe(c)?.media ?? c.puntaje ?? 0,
       insignias: (c) => { const l = propias(insignias.get(c.id)); return (insigniaDelPuesto(l, porId(c.vacante_id)) ? 10 : 0) + l.reduce((n, i) => n + (i.nivel === "destacado" ? 2 : 1), 0); },
     };
     const f = peso[orden];
@@ -131,8 +132,8 @@ export function Candidatos({ seleccion, sinPestana, cambiar }: { seleccion?: str
 
   const exportar = (cs: Candidato[]) => {
     descargarCsv(`candidatos-${new Date().toISOString().slice(0, 10)}.csv`, [
-      ["Nombre", "Contacto", "Vacante", "Paso", "Calificación", "Insignias", "Aplicó", "Entrevista", "Nota", "Respuestas", "Mensaje y CV"],
-      ...cs.map((c) => [c.nombre, c.contacto, p.puesto(c.vacante_id), etapaDe(c.etapa).corto, c.puntaje ?? "", propias(insignias.get(c.id)).map((i) => `${nombrePrueba(i.prueba)} (${NIVEL_TXT[i.nivel]})`).join("; "), new Date(c.created_at).toLocaleDateString("es-DO"), c.entrevista_at ? new Date(c.entrevista_at).toLocaleString("es-DO") : "", c.nota ?? "", (c.respuestas ?? []).map((r) => `${r.texto} ${textoRespuesta(r)}`).join(" | "), c.mensaje ?? ""]),
+      ["Nombre", "Contacto", "Vacante", "Paso", "Por qué no siguió", "Calificación", "Resultado de la entrevista", "Impresión en la entrevista", "Insignias", "Aplicó", "Entrevista", "Nota", "Respuestas", "Mensaje y CV"],
+      ...cs.map((c) => [c.nombre, c.contacto, p.puesto(c.vacante_id), etapaDe(c.etapa).corto, motivoDe(c) ?? "", c.puntaje ?? "", evaluacionDe(c)?.media ?? "", evaluacionDe(c)?.opinion ?? "", propias(insignias.get(c.id)).map((i) => `${nombrePrueba(i.prueba)} (${NIVEL_TXT[i.nivel]})`).join("; "), new Date(c.created_at).toLocaleDateString("es-DO"), c.entrevista_at ? new Date(c.entrevista_at).toLocaleString("es-DO") : "", c.nota ?? "", (c.respuestas ?? []).map((r) => `${r.texto} ${textoRespuesta(r)}`).join(" | "), c.mensaje ?? ""]),
     ]);
     toast.success(`Descargamos ${cs.length === 1 ? "1 persona" : `${cs.length} personas`}. Ábrelo con Excel.`);
   };
@@ -264,6 +265,7 @@ function diaDe(c: Candidato, ahora: number): string {
 function Fila({ c, a, activa, conVacante, conEtapa, ahora, insignia, repetida, marcada, onClick }: { c: Candidato; a: Aplicacion; activa: boolean; conVacante: boolean; conEtapa: boolean; ahora: number; insignia: boolean; repetida: boolean; marcada?: boolean; onClick: () => void }) {
   const p = usePanel();
   const noCumple = a.f ? a.f.total - a.f.ok : 0;
+  const resultado = evaluacionDe(c), motivo = motivoDe(c);
   return (
     <button type="button" onClick={onClick} aria-current={activa ? "true" : undefined} aria-pressed={marcada} className={`flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors ${activa ? "bg-[#1d6ff2]/[0.09]" : marcada ? "bg-[#1d6ff2]/[0.06]" : "hover:bg-[#14213a]/[0.035]"}`}>
       {marcada === undefined ? <Persona nombre={c.nombre} /> : <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-full border-2 ${marcada ? "border-[#1d6ff2] bg-[#1d6ff2] text-white" : "border-[#14213a]/25"}`}>{marcada && <CheckSquare className="size-5" />}</span>}
@@ -274,12 +276,13 @@ function Fila({ c, a, activa, conVacante, conEtapa, ahora, insignia, repetida, m
         </span>
         <span className={`block truncate text-[15px] ${a.cv ? "text-foreground/85" : "text-muted-foreground"}`}>{quienEs(a)}</span>
         {conVacante && <span className="block truncate text-sm text-muted-foreground">{p.puesto(c.vacante_id)}</span>}
-        {(conEtapa || noCumple > 0 || insignia || c.puntaje || repetida) && (
+        {(conEtapa || noCumple > 0 || insignia || c.puntaje || repetida || motivo) && (
           <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold">
             {conEtapa && <EtapaPill etapa={c.etapa} />}
             {noCumple > 0 && <span className="text-destructive">{noCumple === 1 ? "Una respuesta no es la que buscas" : `${noCumple} respuestas no son las que buscas`}</span>}
             {insignia && <span className="inline-flex items-center gap-1 text-[#3d22c9]"><BadgeCheck className="size-4" aria-hidden="true" /> Insignia</span>}
-            <Estrellas valor={c.puntaje} />
+            {resultado ? <span className="text-[#5b21b6]">{nota1(resultado.media)} de 5 en la entrevista</span> : <Estrellas valor={c.puntaje} />}
+            {motivo && <span className="text-muted-foreground">{motivo}</span>}
             {repetida && <span className="text-muted-foreground">Aplicó a más de una</span>}
           </span>
         )}

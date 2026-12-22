@@ -1,5 +1,5 @@
 import type { Guia } from "@/lib/entrevista-guias";
-import { ESCALA, NO_PREGUNTES, nota1 } from "@/lib/entrevista-guias";
+import { ESCALA, NO_PREGUNTES, nota1 } from "@/lib/evaluacion";
 
 /**
  * Hojas tamaño carta que salen del panel de empresas: la terna para gerencia y la guía de entrevista en papel.

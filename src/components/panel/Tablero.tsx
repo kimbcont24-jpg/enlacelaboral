@@ -5,7 +5,8 @@ import { usePanel } from "@/components/panel/contexto";
 import { quienEs, type Aplicacion } from "@/components/panel/Hoja";
 import { ChipInsignias } from "@/components/panel/InsigniasCandidato";
 import { insigniaDelPuesto, type InsigniaVerificada } from "@/lib/insignias-panel";
-import { cuandoEs, ETAPAS, type Candidato, type Etapa } from "@/lib/panel";
+import { nota1 } from "@/lib/evaluacion";
+import { cuandoEs, ETAPAS, evaluacionDe, type Candidato, type Etapa } from "@/lib/panel";
 import { useAhora } from "@/lib/reloj";
 import { hace } from "@/lib/vacantes";
 
@@ -39,7 +40,7 @@ export function Tablero({ base, leidas, insignias }: { base: Candidato[]; leidas
                     <button type="button" onClick={() => p.abrir(c.id)} className="w-full cursor-grab rounded-xl border border-border bg-surface p-3 text-left hover:border-[#1d6ff2] active:cursor-grabbing">
                       <span className="flex items-center gap-2.5"><Persona nombre={c.nombre} className="size-9 text-sm" /><span className="min-w-0"><span className="block truncate text-[15px] font-bold">{c.nombre}</span><span className="block truncate text-sm text-muted-foreground">{p.puesto(c.vacante_id)}</span></span></span>
                       <span className="mt-2 line-clamp-2 text-sm">{quienEs(leidas.get(c.id)!)}</span>
-                      <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground"><ChipInsignias lista={insignias.get(c.id)} delPuesto={!!insigniaDelPuesto(insignias.get(c.id), p.vacante(c.vacante_id))} /><Estrellas valor={c.puntaje} />{c.etapa === "entrevista" && c.entrevista_at ? <span className="font-bold text-[#5b21b6]">{cuandoEs(c.entrevista_at, ahora)}</span> : hace(c.created_at, ahora)}</span>
+                      <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground"><ChipInsignias lista={insignias.get(c.id)} delPuesto={!!insigniaDelPuesto(insignias.get(c.id), p.vacante(c.vacante_id))} />{evaluacionDe(c) ? <span className="font-bold text-[#5b21b6]">{nota1(evaluacionDe(c)!.media)} de 5</span> : <Estrellas valor={c.puntaje} />}{c.etapa === "entrevista" && c.entrevista_at ? <span className="font-bold text-[#5b21b6]">{cuandoEs(c.entrevista_at, ahora)}</span> : hace(c.created_at, ahora)}</span>
                     </button>
                   </li>
                 ))}

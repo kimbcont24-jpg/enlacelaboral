@@ -6,7 +6,8 @@ import { btnLinea, btnMorado, btnTexto, btnWhats, campoLista, fijarFondo, Person
 import { usePanel } from "@/components/panel/contexto";
 import { Barras } from "@/components/panel/Evaluacion";
 import { leerAplicacion } from "@/components/panel/Hoja";
-import { ESCALA, guiaPara, mediaDe, NO_PREGUNTES, NOMBRES_GUIAS, nota1 } from "@/lib/entrevista-guias";
+import { guiaPara, NOMBRES_GUIAS } from "@/lib/entrevista-guias";
+import { ESCALA, mediaDe, NO_PREGUNTES, nota1 } from "@/lib/evaluacion";
 import { evaluacionDe, primerNombre, type Candidato } from "@/lib/panel";
 import { imprimirGuia } from "@/lib/hojas-imprimir";
 

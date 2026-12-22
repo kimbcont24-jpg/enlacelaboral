@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { btnLinea, btnPrimario, btnTexto, btnWhats, EtapaPill, Estrellas, fijarFondo, Menu, Persona } from "@/components/panel/comun";
 import { usePanel } from "@/components/panel/contexto";
 import { leerAplicacion, type Aplicacion } from "@/components/panel/Hoja";
-import { nota1 } from "@/lib/entrevista-guias";
+import { nota1 } from "@/lib/evaluacion";
 import { imprimirTerna, type FilaTerna } from "@/lib/hojas-imprimir";
 import { marcaDe } from "@/lib/motivar-empresas";
 import { cuandoEs, etapaDe, evaluacionDe, type Candidato } from "@/lib/panel";

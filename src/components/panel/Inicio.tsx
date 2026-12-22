@@ -8,7 +8,7 @@ import { EstadoReclamo } from "@/components/panel/EstadoReclamo";
 import { Aplicacion } from "@/components/panel/Hoja";
 import { PrimeraVacante } from "@/components/panel/PrimeraVacante";
 import { SiguientePaso } from "@/components/panel/SiguientePaso";
-import { nota1 } from "@/lib/entrevista-guias";
+import { nota1 } from "@/lib/evaluacion";
 import { cuandoEs, diasDesde, estadoVacante, evaluacionDe, primerNombre, recibeCorreo, yaLeEscribio, type Candidato, type Etapa } from "@/lib/panel";
 import { useAhora } from "@/lib/reloj";
 import { hace, type Vacante } from "@/lib/vacantes";

@@ -6,8 +6,6 @@
 export type Pregunta = { c: string; p: string; bien: string; ojo: string };
 export type Guia = { id: string; nombre: string; preguntas: Pregunta[] };
 
-export const ESCALA = ["No lo mostró", "Poco", "Suficiente", "Bien", "Muy bien, con ejemplos"] as const;
-
 const q = (c: string, p: string, bien: string, ojo: string): Pregunta => ({ c, p, bien, ojo });
 
 /** Van al final de todas las guías. */
@@ -145,9 +143,3 @@ export function guiaPara(titulo: string, escogida?: string): Guia {
   const g = escogida && NOMBRES_GUIAS.includes(escogida) ? G.find((x) => x.nombre === escogida) : G.find((x) => x.si.test(t)) ?? G.find((x) => x.id === SUELTAS.find(([si]) => si.test(t))?.[1]);
   return { id: g?.id ?? "general", nombre: g?.nombre ?? NOMBRE_GENERAL, preguntas: [...(g?.preguntas ?? GENERAL), ...COMUNES] };
 }
-
-/** Lo que no dice si alguien hará bien el trabajo y puede discriminar. */
-export const NO_PREGUNTES = "Edad, estado civil, hijos o embarazo, religión, política, salud ni orientación sexual. No dicen si hará bien el trabajo y pueden ser discriminación.";
-
-export const mediaDe = (r: { n: number }[]) => { const xs = r.filter((x) => x.n > 0); return xs.length ? Math.round((xs.reduce((a, b) => a + b.n, 0) / xs.length) * 10) / 10 : 0; };
-export const nota1 = (n: number) => n.toLocaleString("es-DO", { minimumFractionDigits: 1, maximumFractionDigits: 1 });

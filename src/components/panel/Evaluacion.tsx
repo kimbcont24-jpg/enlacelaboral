@@ -1,4 +1,4 @@
-import { ESCALA, nota1 } from "@/lib/entrevista-guias";
+import { ESCALA, nota1 } from "@/lib/evaluacion";
 import { autorDe, evaluacionDe, type Candidato, type RespuestaGuia } from "@/lib/panel";
 
 /** Resultado por competencia. La barra y el número dicen lo mismo, para que se entienda sin colores. */
