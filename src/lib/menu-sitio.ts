@@ -35,7 +35,7 @@ export const SECCIONES_ENLACE: GrupoMenu = {
     { to: "/salud", label: "Enlace Salud", corto: "Salud", linea: "Clínicas y hospitales", icono: Stethoscope, color: "#d6336c", fondo: "rgb(214 51 108 / .11)" },
     { to: "/bilingue", label: "Enlace Bilingüe", corto: "Bilingüe", linea: "Call centers, remoto e idiomas", icono: Languages, color: "#2b59ff", fondo: "rgb(43 89 255 / .11)", nuevo: true },
     { to: "/tech", label: "Enlace Tech", corto: "Tech", linea: "Desarrollo, datos y soporte TI", icono: Code2, color: "#16a34a", fondo: "rgb(22 163 74 / .12)", nuevo: true },
-    { to: "/remoto", label: "Enlace Remoto", corto: "Remoto", pie: "Desde casa", linea: "Trabajo desde casa, sin estafas", icono: House, color: "#d9480f", fondo: "rgb(217 72 15 / .1)", nuevo: true },
+    { to: "/remoto", label: "Enlace Remoto", corto: "Remoto", pie: "Desde casa", linea: "Trabajo desde casa, sin estafas", icono: House, color: "#1d64d8", fondo: "rgb(29 100 216 / .1)", nuevo: true },
     { to: "/directo", label: "Enlace Directo", corto: "Directo", pie: "Con familias", linea: "Familias y particulares, trato directo", icono: Handshake, color: "#b45309", fondo: "rgb(255 216 77 / .3)", nuevo: true },
     ...(VITRINA_ACTIVA ? [{ to: "/emprende" as const, label: "Enlace Emprende", corto: "Emprende", pie: "Proveedores para empresas", pieEmpresas: true, linea: "Proveedores para empresas", icono: Store, color: "#0a1045", fondo: "rgb(255 183 43 / .25)", nuevo: true }] : []),
     { to: "/consultoras", label: "Enlace Consultoras", corto: "Consultoras", pie: "Consultoras de reclutamiento", pieEmpresas: true, linea: "Quienes reclutan para empresas", icono: UserSearch, color: "#6d3fd1", fondo: "rgb(109 63 209 / .12)", nuevo: true },

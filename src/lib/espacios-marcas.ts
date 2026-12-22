@@ -453,14 +453,26 @@ export function registrar(marca: string, espacio: EspacioId, tipo: "vista" | "cl
 
 export type FilaMetrica = { dia: string; marca: string; espacio: string; vistas: number; clics: number };
 
+/** Los toques en las redes de Enlace se guardan en la misma tabla que las marcas, con estos nombres (lib/redes-uso). */
+const MARCAS_REDES = ["red-instagram", "red-whatsapp", "red-linkedin", "red-telegram"];
+
+/** Lee el contador (solo administradoras): las marcas por un lado y las redes por otro. Va por páginas porque la base entrega 1,000 filas por vez. */
+export async function leerMetricas(dias: number, que: "marcas" | "redes"): Promise<FilaMetrica[]> {
+  const filas: FilaMetrica[] = [];
+  for (let i = 0; ; i += 1000) {
+    const q = supabase.rpc("anuncios_resumen" as never, { p_dias: dias } as never);
+    const { data, error } = await (que === "redes" ? q.in("marca", MARCAS_REDES) : q.not("marca", "in", `(${MARCAS_REDES.join(",")})`)).order("dia", { ascending: false }).order("marca").order("espacio").range(i, i + 999);
+    if (error) throw error;
+    const pagina = (data ?? []) as unknown as FilaMetrica[];
+    filas.push(...pagina);
+    if (pagina.length < 1000) return filas;
+  }
+}
+
 export function useMetricasMarcas(dias = 30) {
   return useQuery({
     queryKey: ["espacios_marcas_metricas", dias],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("anuncios_resumen" as never, { p_dias: dias } as never);
-      if (error) throw error;
-      return (data ?? []) as unknown as FilaMetrica[];
-    },
+    queryFn: () => leerMetricas(dias, "marcas"),
     staleTime: 60_000,
     retry: false,
   });

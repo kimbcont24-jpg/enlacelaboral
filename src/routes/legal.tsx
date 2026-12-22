@@ -4,13 +4,14 @@ import { ArrowUpRight, ShieldCheck } from "lucide-react";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { PAGINAS_LEGALES } from "@/components/site/Legal";
+import { ADSENSE_CONECTADO } from "@/lib/anuncios";
 
 export const Route = createFileRoute("/legal")({
   head: () => ({ meta: [{ title: "Confianza y legal | Enlace Laboral" }, { name: "description", content: "Términos, privacidad, cookies, pagos y reembolsos, empleo seguro y contacto de Enlace Laboral, en palabras sencillas." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/legal" }] }),
   component: Legal,
 });
 
-const PROMESAS = ["Buscar empleo es gratis", "Cero discriminación", "Empresas con RNC revisado", "No vendemos tus datos", "Sin publicidad ni rastreo"];
+const PROMESAS = ["Buscar empleo es gratis", "Cero discriminación", "Empresas con RNC revisado", "No vendemos tus datos", ADSENSE_CONECTADO ? "Tu CV nunca llega a los anuncios" : "Sin publicidad ni rastreo"];
 
 function Legal() {
   const [destacada, ...resto] = PAGINAS_LEGALES;

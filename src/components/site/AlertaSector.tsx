@@ -34,7 +34,7 @@ export function AlertaSector({ coleccion, nombre, frase, Simbolo, fondo = "#ffd8
   return (
     <section id="alertas" aria-labelledby={`alerta-${coleccion}-t`} style={{ backgroundColor: fondo }} className="fx-reveal relative scroll-mt-24 overflow-hidden rounded-[40px] px-5 py-10 text-[#0a2f5c] sm:px-8 md:px-12 md:py-12">
       <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 size-72 rounded-full bg-white/35 blur-2xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-1/3 size-72 rounded-full bg-[#ff9f43]/30 blur-3xl" />
+      <div aria-hidden="true" className={`pointer-events-none absolute -bottom-24 left-1/3 size-72 rounded-full blur-3xl ${coleccion === "remoto" ? "bg-white/40" : "bg-[#ff9f43]/30"}`} />
       <div className="relative grid items-center gap-8 lg:grid-cols-[auto_minmax(0,1fr)]">
         <div aria-hidden="true" className="relative mx-auto grid size-32 place-items-center md:size-40">
           <Simbolo className="absolute inset-0 size-full drop-shadow-[0_18px_30px_rgba(10,47,92,.35)]" />

@@ -12,7 +12,7 @@ export type EmpresaSector = { nombre: string; n: number; polo: string; aliado: b
 
 const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-export function DirectorioSector({ empresas, nombrePolo, Sello, aliadoTexto, sector, boton }: {
+export function DirectorioSector({ empresas, nombrePolo, Sello, aliadoTexto, sector, boton, colorSello = "dorado" }: {
   empresas: EmpresaSector[];
   nombrePolo: (id: string) => string | undefined;
   Sello: ComponentType<{ className?: string; aliado?: boolean }>;
@@ -20,6 +20,8 @@ export function DirectorioSector({ empresas, nombrePolo, Sello, aliadoTexto, sec
   sector: string;
   /** Texto del botón; por defecto «Ver todas las empresas de {sector}». */
   boton?: string;
+  /** Color del sello de aliada, como se nombra en el texto. */
+  colorSello?: string;
 }) {
   const [abierto, setAbierto] = useState(false);
   const [q, setQ] = useState("");
@@ -43,7 +45,7 @@ export function DirectorioSector({ empresas, nombrePolo, Sello, aliadoTexto, sec
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h3 className="text-2xl font-extrabold tracking-tight">Todas las empresas de {sector}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">Las que tienen el sello dorado de <b className="text-foreground">{aliadoTexto}</b> registraron su cuenta en Enlace o nos envían sus vacantes directo.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Las que tienen el sello {colorSello} de <b className="text-foreground">{aliadoTexto}</b> registraron su cuenta en Enlace o nos envían sus vacantes directo.</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <label className="relative">

@@ -337,7 +337,7 @@ export function NexaPanel({ ruta, onCerrar, onPensar, onEncontro }: { ruta: stri
 
   return (
     <>
-      <div ref={caja} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-3.5">
+      <div ref={caja} data-lugar="nexa" className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-3.5">
         {mensajes.length === 0 ? (
           <div className="space-y-3">
             {vacante && (
