@@ -20,8 +20,8 @@ export function DesdeFlyer({ onLeido }: { onLeido: (l: Leido) => void }) {
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => () => { void lector.current?.cerrar(); }, []);
 
-  const entregar = (crudo: string, foto: Leido["foto"]) => {
-    const a = analizarTexto(crudo);
+  const entregar = (crudo: string, dudosos: string[], foto: Leido["foto"]) => {
+    const a = analizarTexto(crudo, dudosos);
     if (a.texto.replace(/\s/g, "").length < 25 || !a.b.titulo) {
       toast.error(foto ? "No pude leer bien el flyer. Prueba con una foto más clara, o pega el texto." : "No encontré el puesto en ese texto. Revisa que esté completo.");
       return false;
@@ -39,7 +39,7 @@ export function DesdeFlyer({ onLeido }: { onLeido: (l: Leido) => void }) {
       const { lectura, subir } = await prepararFoto(file);
       lector.current ??= await crearLector();
       const r = await leerFoto(lector.current, lectura, (n) => setProgreso(Math.round(n * 100)));
-      entregar(r.texto, { blob: subir, url: URL.createObjectURL(subir) });
+      entregar(r.texto, r.dudosos, { blob: subir, url: URL.createObjectURL(subir) });
     } catch {
       toast.error("No pude leer la imagen. Prueba otra vez o pega el texto.");
     } finally { setEstado("listo"); }
@@ -50,7 +50,7 @@ export function DesdeFlyer({ onLeido }: { onLeido: (l: Leido) => void }) {
       <div className="rounded-2xl border border-[#1d6ff2]/30 bg-[#1d6ff2]/[0.04] p-4">
         <div className="flex items-center justify-between"><p className="flex items-center gap-2 text-sm font-extrabold"><ClipboardPaste className="size-4 text-[#1d6ff2]" /> Pega el texto de tu anuncio</p><button type="button" onClick={() => setEstado("listo")} aria-label="Cerrar" className="grid size-8 place-items-center rounded-lg hover:bg-muted"><X className="size-4" /></button></div>
         <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={6} maxLength={6000} autoFocus placeholder="Copia el mensaje que mandas por WhatsApp o pones en Instagram y pégalo aquí." className="mt-2 w-full rounded-xl border border-border bg-surface p-3 text-sm outline-none focus:border-primary" />
-        <button type="button" disabled={texto.trim().length < 30} onClick={() => { if (entregar(texto, null)) { setTexto(""); setEstado("listo"); } }} className="btn-aplicar mt-2 inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm disabled:opacity-50"><Sparkles className="size-4" /> Llenar el formulario</button>
+        <button type="button" disabled={texto.trim().length < 30} onClick={() => { if (entregar(texto, [], null)) { setTexto(""); setEstado("listo"); } }} className="btn-aplicar mt-2 inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm disabled:opacity-50"><Sparkles className="size-4" /> Llenar el formulario</button>
       </div>
     );
   }

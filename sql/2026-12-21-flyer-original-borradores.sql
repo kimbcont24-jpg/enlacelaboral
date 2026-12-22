@@ -1,4 +1,4 @@
--- Flyer original de los borradores (21 dic 2026). PENDIENTE DE APLICAR hasta que Kim lo confirme.
+-- Flyer original de los borradores (21 dic 2026). Aplicado en Supabase el 21 dic 2026.
 -- Copia privada de la imagen que la empresa sube en /empresas, para comparar lo leído con el original.
 create table if not exists public.borradores_flyers (
   borrador_id uuid primary key references public.borradores(id) on delete cascade,

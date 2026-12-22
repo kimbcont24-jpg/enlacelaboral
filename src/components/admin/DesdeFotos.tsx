@@ -91,7 +91,7 @@ export function DesdeFotos({ uid }: { uid: string }) {
         blobs.current.set(id, subir);
         lector.current ??= await crearLector();
         const r = await leerFoto(lector.current, lectura, (p) => cambiar(id, (i) => ({ ...i, progreso: Math.round(p * 100) })), siguiente.profundo);
-        const a = analizarTexto(r.texto);
+        const a = analizarTexto(r.texto, r.dudosos);
         if (a.texto.replace(/\s/g, "").length < 25) throw new Error("No encontré texto legible. Prueba con una foto más clara o toca «Releer a fondo».");
         cambiar(id, (i) => ({ ...i, estado: "listo", progreso: 100, b: { ...a.b, fuente: i.b.fuente, redes: i.b.redes }, dudas: a.dudas, varias: a.varias, texto: a.texto, avisos: a.avisos, riesgo: a.riesgo }));
       } catch (e) {

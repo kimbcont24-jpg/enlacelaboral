@@ -374,7 +374,7 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
       const l = await ocr.crearLector();
       lector = l;
       const r = await ocr.leerFoto(l, lectura, (p) => setLeyendo(Math.round(p * 100)));
-      const a = ocr.analizarTexto(r.texto);
+      const a = ocr.analizarTexto(r.texto, r.dudosos);
       const b = a.varias[0] ?? a.b;
       const correo = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/.exec(b.aplicar || a.texto)?.[0] ?? "";
       const tel = /(?:8[024]9)[\s.-]?\d{3}[\s.-]?\d{4}/.exec(a.texto)?.[0] ?? "";
@@ -393,7 +393,8 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
       setLeido([b.titulo ? "el puesto" : "", b.empresa ? "la empresa" : "", b.provincia ? "la ubicación" : "", correo ? "el correo" : "", detalle ? "los detalles" : ""].filter(Boolean));
       setConFlyer(true);
       flyer.current = subir;
-      if (!correo && !tel) setOjo("En el flyer no encontramos un correo ni un teléfono para aplicar. Escríbelo en los detalles.");
+      if (r.dudosos.length) setOjo(`No estamos seguros de haber leído bien «${r.dudosos.join("», «")}». Compáralo letra por letra con tu flyer y corrígelo en los detalles.`);
+      else if (!correo && !tel) setOjo("En el flyer no encontramos un correo ni un teléfono para aplicar. Escríbelo en los detalles.");
       else if (correo) setOjo(`Confirma que el correo para aplicar es exactamente «${correo}».`);
       toast.success("Leímos tu flyer. Revisa los datos antes de enviar.");
     } catch {
