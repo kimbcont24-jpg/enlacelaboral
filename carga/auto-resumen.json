@@ -1,9 +1,9 @@
 {
-  "fecha": "2026-12-22T18:43:03.274Z",
-  "total": 663,
-  "recortadas": 363,
-  "revisadas": 125,
-  "sin_contacto": 125,
+  "fecha": "2026-12-22T20:14:21.573Z",
+  "total": 668,
+  "recortadas": 368,
+  "revisadas": 124,
+  "sin_contacto": 124,
   "regla": "todas; las que traen correo o WhatsApp se aplican desde Enlace Laboral",
   "resumen": {
     "nst": 0,
@@ -13,6 +13,6 @@
     "citi": 2,
     "medtronic": "error: Error: 429 https://medtronic.wd1.myworkdayjobs.com/wday/cxs/medtronic/MedtronicCareers/jobs",
     "baxter": 0,
-    "eaton": 58
+    "eaton": 57
   }
 }

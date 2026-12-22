@@ -1,0 +1,62 @@
+[
+ {
+  "titulo": "Auxiliar de Higiene",
+  "empresa": "Empresas Najri (Laboratorios Dr. Collado)",
+  "provincia": "Santo Domingo",
+  "area": "Servicios Generales y Limpieza",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "1-3 años",
+  "descripcion": "Realizar la limpieza y sanitización de los departamentos según las Buenas Prácticas de Manufactura. Se pide residir en Santo Domingo Oeste.",
+  "requisitos": "Bachiller | 1 año de experiencia en posiciones similares | Residir en Santo Domingo Oeste | Disponibilidad de horario | Trabajo en equipo | Honestidad | Integridad | Manejo de confidencialidad | Capacidad de escucha | Preocupación por el orden y la calidad",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamiento@empresasnajri.com (asunto: Auxiliar de Higiene)",
+  "sin_imagen": "el flyer pide sexo masculino",
+  "redes": "si"
+ },
+ {
+  "titulo": "Jardinero/a (temporal 3 meses)",
+  "empresa": "Empresa (confidencial)",
+  "provincia": "Santo Domingo",
+  "area": "Otros",
+  "modalidad": "Presencial",
+  "tipo": "Temporal",
+  "experiencia": "Sin experiencia",
+  "descripcion": "Se solicitan jardineros para trabajos temporales durante 3 meses en Ciudad Juan Bosch. No se requiere experiencia previa. Lugar de trabajo: Ciudad Juan Bosch.",
+  "requisitos": "Preferiblemente residir en Ciudad Juan Bosch o zonas cercanas | Disposición y responsabilidad para labores de jardinería",
+  "fuente": "Aviso de la empresa",
+  "aplicar": "Enviar CV al contacto: Flota (829) 259-2610",
+  "sin_imagen": "llegó como texto, sin flyer",
+  "redes": "si"
+ },
+ {
+  "titulo": "Ingeniero/a de Planificación",
+  "empresa": "Grupo Saillant",
+  "provincia": "Santo Domingo",
+  "area": "Operaciones",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "1-3 años",
+  "descripcion": "Elaboración de cronogramas, seguimiento de obras y generación de reportes ejecutivos; planificación y control de proyectos de construcción e infraestructuras.",
+  "requisitos": "Ingeniería civil o carreras afines | Experiencia en cronogramas, seguimiento de obras y reportes ejecutivos | Experiencia en planificación y control de proyectos de construcción e infraestructura | Manejo de Office, AutoCAD, Primavera y Project | 2 años de experiencia en puestos similares",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamiento@gruposaillant.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/grupo-saillant-ingeniero-planificacion.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Gerente Financiero/a",
+  "empresa": "Empresa (confidencial)",
+  "provincia": "Santiago",
+  "area": "Contabilidad y Finanzas",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "3+ años",
+  "descripcion": "Liderar la gestión financiera de la organización, optimizar recursos, impulsar la transformación digital y contribuir al crecimiento del negocio. Dirige finanzas, contabilidad, compras y cuentas por cobrar; presupuestos, flujo de caja y rentabilidad; controles internos; automatización, IA y dashboards. Beneficios: seguro médico complementario 100%, asignación de combustible, depreciación de vehículo, capacitación y planes de carrera, bonificación y beneficios de ley.",
+  "requisitos": "Licenciatura en Finanzas, Contabilidad o afines | Maestría en Finanzas o MBA | 3 a 5 años en gestión financiera y liderazgo | Excel avanzado, Power BI, ERP y herramientas de IA | Conocimiento de NIIF y legislación fiscal dominicana | Vehículo propio | Liderazgo | Pensamiento estratégico | Orientación a resultados",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "masvacantesrd@gmail.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/confidencial-gerente-financiero-santiago.jpg",
+  "redes": "si"
+ }
+]
