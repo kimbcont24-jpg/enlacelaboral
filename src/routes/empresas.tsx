@@ -434,6 +434,7 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
 
         {paso === 1 && (
           <div key="p1" className="entra mt-4">
+            {conFlyer && !f.titulo.trim() && <p role="status" className="mb-3 rounded-xl bg-[#fff6d1] p-3 text-sm font-semibold text-[#3d2f00]">Leímos tu flyer, pero no encontramos el puesto. Escríbelo aquí y continúa: lo demás ya está guardado.</p>}
             <div className="flex flex-col gap-3 sm:flex-row">
               <input required maxLength={200} aria-label="Puesto" value={f.titulo} onChange={set("titulo")} placeholder="Ej. Cajero/a" className="min-h-14 w-full min-w-0 rounded-2xl border-2 border-border bg-surface px-5 text-lg font-semibold outline-none placeholder:font-normal focus:border-primary sm:flex-[1.6]" />
               <button type="submit" disabled={leyendo !== null} className={boton}>Continuar <ArrowRight className="size-5" aria-hidden="true" /></button>
