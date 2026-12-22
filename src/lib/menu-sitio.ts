@@ -13,26 +13,34 @@ import { Code2, House, Languages,
  * - Secciones Enlace: las secciones por sector y por nivel del puesto (Turismo, Industria, Salud,
  *   Primer Empleo, Mandos Medios, Directivos). Cada una con su color e ícono.
  * - Busca · Calcula · Aprende (orden del 29 nov 2026).
+ *
+ * El pie de página también toma de aquí las Secciones Enlace (22 dic 2026): una sección nueva sale sola en los tres.
  */
 export type Ruta = NonNullable<LinkProps["to"]>;
 export type Icono = ComponentType<{ className?: string; style?: CSSProperties }>;
-export type OpcionMenu = { to: Ruta; label: string; corto?: string; icono: Icono; linea?: string; color?: string; fondo?: string; nuevo?: boolean };
+export type OpcionMenu = {
+  to: Ruta; label: string; corto?: string; icono: Icono; linea?: string; color?: string; fondo?: string; nuevo?: boolean;
+  /** Cómo se llama en el pie de página, si «corto» no dice de qué empleos se trata («Directo» → «Con familias»). */
+  pie?: string;
+  /** En el pie va en la columna «Empresas» y no en «Empleos por sector y nivel». */
+  pieEmpresas?: boolean;
+};
 export type GrupoMenu = { id: string; titulo: string; linea: string; color: string; fondo: string; icono: Icono; opciones: OpcionMenu[] };
 
 export const SECCIONES_ENLACE: GrupoMenu = {
   id: "secciones", titulo: "Secciones Enlace", linea: "Por sector y por nivel del puesto", color: "#0a2f5c", fondo: "rgb(10 47 92 / .09)", icono: Sparkles,
   opciones: [
     { to: "/turismo", label: "Enlace Turismo", corto: "Turismo", linea: "Hoteles y resorts", icono: Palmtree, color: "#0b8f8a", fondo: "rgb(11 143 138 / .12)" },
-    { to: "/industria", label: "Enlace Industria", corto: "Industria", linea: "Zonas francas y fábricas", icono: Factory, color: "#d9630f", fondo: "rgb(217 99 15 / .12)" },
+    { to: "/industria", label: "Enlace Industria", corto: "Industria", pie: "Zonas francas", linea: "Zonas francas y fábricas", icono: Factory, color: "#d9630f", fondo: "rgb(217 99 15 / .12)" },
     { to: "/salud", label: "Enlace Salud", corto: "Salud", linea: "Clínicas y hospitales", icono: Stethoscope, color: "#d6336c", fondo: "rgb(214 51 108 / .11)" },
     { to: "/bilingue", label: "Enlace Bilingüe", corto: "Bilingüe", linea: "Call centers, remoto e idiomas", icono: Languages, color: "#2b59ff", fondo: "rgb(43 89 255 / .11)", nuevo: true },
     { to: "/tech", label: "Enlace Tech", corto: "Tech", linea: "Desarrollo, datos y soporte TI", icono: Code2, color: "#16a34a", fondo: "rgb(22 163 74 / .12)", nuevo: true },
-    { to: "/remoto", label: "Enlace Remoto", corto: "Remoto", linea: "Trabajo desde casa, sin estafas", icono: House, color: "#d9480f", fondo: "rgb(217 72 15 / .1)", nuevo: true },
-    { to: "/directo", label: "Enlace Directo", corto: "Directo", linea: "Familias y particulares, trato directo", icono: Handshake, color: "#b45309", fondo: "rgb(255 216 77 / .3)", nuevo: true },
-    ...(VITRINA_ACTIVA ? [{ to: "/emprende" as const, label: "Enlace Emprende", corto: "Emprende", linea: "Proveedores para empresas", icono: Store, color: "#0a1045", fondo: "rgb(255 183 43 / .25)", nuevo: true }] : []),
-    { to: "/consultoras", label: "Enlace Consultoras", corto: "Consultoras", linea: "Quienes reclutan para empresas", icono: UserSearch, color: "#6d3fd1", fondo: "rgb(109 63 209 / .12)", nuevo: true },
-    { to: "/primer-empleo", label: "Enlace Primer Empleo", corto: "Primer Empleo", linea: "Sin experiencia y pasantías", icono: GraduationCap, color: "#15803d", fondo: "rgb(21 128 61 / .12)" },
-    { to: "/mandos-medios", label: "Enlace Mandos Medios", corto: "Mandos Medios", linea: "Gerentes y supervisores", icono: Users, color: "#7c3aed", fondo: "rgb(124 58 237 / .11)" },
+    { to: "/remoto", label: "Enlace Remoto", corto: "Remoto", pie: "Desde casa", linea: "Trabajo desde casa, sin estafas", icono: House, color: "#d9480f", fondo: "rgb(217 72 15 / .1)", nuevo: true },
+    { to: "/directo", label: "Enlace Directo", corto: "Directo", pie: "Con familias", linea: "Familias y particulares, trato directo", icono: Handshake, color: "#b45309", fondo: "rgb(255 216 77 / .3)", nuevo: true },
+    ...(VITRINA_ACTIVA ? [{ to: "/emprende" as const, label: "Enlace Emprende", corto: "Emprende", pie: "Proveedores para empresas", pieEmpresas: true, linea: "Proveedores para empresas", icono: Store, color: "#0a1045", fondo: "rgb(255 183 43 / .25)", nuevo: true }] : []),
+    { to: "/consultoras", label: "Enlace Consultoras", corto: "Consultoras", pie: "Consultoras de reclutamiento", pieEmpresas: true, linea: "Quienes reclutan para empresas", icono: UserSearch, color: "#6d3fd1", fondo: "rgb(109 63 209 / .12)", nuevo: true },
+    { to: "/primer-empleo", label: "Enlace Primer Empleo", corto: "Primer Empleo", pie: "Primer empleo", linea: "Sin experiencia y pasantías", icono: GraduationCap, color: "#15803d", fondo: "rgb(21 128 61 / .12)" },
+    { to: "/mandos-medios", label: "Enlace Mandos Medios", corto: "Mandos Medios", pie: "Supervisión y gerencia", linea: "Gerentes y supervisores", icono: Users, color: "#7c3aed", fondo: "rgb(124 58 237 / .11)" },
     { to: "/directivos", label: "Enlace Directivos", corto: "Directivos", linea: "Alta dirección", icono: Crown, color: "#a77800", fondo: "rgb(201 150 20 / .16)" },
   ],
 };
