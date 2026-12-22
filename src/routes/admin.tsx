@@ -495,6 +495,22 @@ function desdeBorradorRow(r: BorradorRow): Borrador {
   };
 }
 
+/** En Borradores: las casillas que marcó la empresa en el formulario. Salen con la vacante al publicarla. */
+function MarcoLaEmpresa({ compromisos, redes, texto }: { compromisos: string[]; redes: boolean; texto: string }) {
+  const marcados = COMPROMISOS.filter((c) => compromisos.includes(c.id));
+  const pideExperiencia = compromisos.includes("primer-empleo") && /^(?!.*(?:sin|no\s+(?:requiere|necesita|hace\s+falta|se\s+requiere))\b).*\bexperiencia\b/im.test(textoOriginal(texto));
+  return (
+    <div className="mt-3 rounded-xl border border-[#0f7a43]/25 bg-[#0f7a43]/[0.05] p-3 text-sm">
+      <p className="font-bold text-[#0b5e33]">Lo que marcó la empresa</p>
+      {marcados.length > 0
+        ? <ul className="mt-1.5 grid gap-1 sm:grid-cols-2">{marcados.map((c) => <li key={c.id} className="flex gap-1.5"><span aria-hidden="true" className="font-bold text-[#0b5e33]">✓</span> {c.t}</li>)}</ul>
+        : <p className="mt-1 text-muted-foreground">No marcó casillas de inclusión.</p>}
+      <p className="mt-1.5">{redes ? "✓ Autoriza compartirla en redes" : "✗ No autoriza compartirla en redes"}</p>
+      {pideExperiencia && <p className="mt-2 font-semibold text-amber-800">Ojo: marcó «Primer empleo bienvenido», pero el texto habla de experiencia. Si no cuadra, quítalo en «Revisar primero».</p>}
+    </div>
+  );
+}
+
 /** En «Mis vacantes»: la ficha privada de una confidencial, para verificar antes de aprobar. */
 function FichaVacante({ id, info }: { id: string; info: { sector: string; tamano: string; verificada: boolean } }) {
   const [f, setF] = useState<Ficha | null | undefined>(undefined);
@@ -933,6 +949,7 @@ function Borradores({ uid, onRevisar, onCambio }: { uid: string; onRevisar: (r: 
               <p className="text-muted-foreground">{v.requisitos ? `${v.requisitos.split("\n").length} requisitos` : "Sin requisitos"} · {v.aplicar ? `Aplicar: ${v.aplicar}` : "Aplican por tu página"}</p>
             )}
           </div>
+          {r.origen === "empresa" && <MarcoLaEmpresa compromisos={v.compromisos ?? []} redes={!!v.redes} texto={r.texto} />}
           {/^Enviada con flyer: s[ií]/im.test(r.texto) && <FlyerOriginal id={r.id} />}
           {fichaDe(r) && (
             <div className="mt-3 rounded-xl border border-[#0a2f5c]/30 bg-[#0a2f5c]/5 p-3 text-sm" role="note">
