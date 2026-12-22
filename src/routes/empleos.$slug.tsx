@@ -4,8 +4,7 @@ import { imagenLanding, metaImagen } from "@/lib/og-meta";
 import { AlertaEstado, AlertaEstadoFlotante } from "@/components/site/AlertaEstado";
 import { InstitucionesEstado } from "@/components/site/InstitucionesEstado";
 import { SimboloEstado } from "@/components/site/SelloEstado";
-import { supabase } from "@/integrations/supabase/client";
-import type { FilaHistorial } from "@/lib/directorio-empresas";
+import { directorioFijo } from "@/lib/directorio-fijo";
 import { institucionesEstado } from "@/lib/estado";
 import { AlertaForm } from "@/components/site/AlertaForm";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
@@ -17,7 +16,7 @@ import { JobCard } from "@/components/site/JobCard";
 import { CONCURSA_GUIA, CONCURSA_URL, colecciones } from "@/lib/colecciones";
 import { DatosLanding } from "@/components/site/DatosLanding";
 import { combosActivos, descripcionLanding, empresaIndexable, empresasActivas, filtrarLanding, landingsArea, landingsNivel, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, tituloLanding, type Landing } from "@/lib/empleos";
-import { conLimite, publicadasCompartidas, SITIO } from "@/lib/vacantes";
+import { publicadasCompartidas, SITIO } from "@/lib/vacantes";
 
 export const Route = createFileRoute("/empleos/$slug")({
   loader: async ({ params, context }) => {
@@ -31,7 +30,7 @@ export const Route = createFileRoute("/empleos/$slug")({
     const relacionados = landing.tipo === "puesto" || landing.tipo === "area" || landing.tipo === "provincia" ? combosActivos(jobs, landing).slice(0, 16) : landing.tipo === "combo" ? combosActivos(jobs, landing.provincia).filter((c) => c.landing.slug !== landing.slug).slice(0, 10) : [];
     // Sector público: todas las instituciones, tengan o no vacantes. Si la base tarda, salen al menos las que tienen.
     const instituciones = landing.slug === "sector-publico"
-      ? institucionesEstado(jobs, await conLimite(Promise.resolve(supabase.rpc("directorio_historial" as never)).then((r) => (r as { data: FilaHistorial[] | null }).data ?? []), 4000).catch(() => [] as FilaHistorial[]))
+      ? institucionesEstado(jobs, await directorioFijo())
       : [];
     return { landing, lista, instituciones, relacionados, empresas: empresasActivas(jobs).slice(0, 12) };
   },

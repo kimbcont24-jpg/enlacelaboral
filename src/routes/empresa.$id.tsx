@@ -26,7 +26,8 @@ import { SelloEmpresa } from "@/components/empresa/Sello";
 import { PERFIL_PROPIO, selloDe, useAudiencia, useMarca } from "@/lib/motivar-empresas";
 import { SimboloEstado } from "@/components/site/SelloEstado";
 import { esInstitucionEstado } from "@/lib/colecciones";
-import { clienteSinNombre, type FilaHistorial } from "@/lib/directorio-empresas";
+import { clienteSinNombre } from "@/lib/directorio-empresas";
+import { directorioFijo } from "@/lib/directorio-fijo";
 import { EmpresaAvatar, LogoCirculo } from "@/components/site/EmpresaAvatar";
 import { EscenaPlaya } from "@/components/site/EscenaPlaya";
 import { LogoTurismo, SelloTurismo, SimboloTurismo } from "@/components/site/MarcaTurismo";
@@ -106,8 +107,7 @@ export const Route = createFileRoute("/empresa/$id")({
       }
       // Instituciones y empresas del directorio que todavía no han publicado (Acuario Nacional, CAASD…): también tienen perfil.
       if (!nombre && id !== PERFIL_PROPIO) {
-        const { data } = await supabase.rpc("directorio_historial" as never);
-        const h = ((data ?? []) as unknown as FilaHistorial[]).find((x) => slugDe(x.empresa ?? "") === id);
+        const h = (await directorioFijo()).find((x) => slugDe(x.empresa ?? "") === id);
         if (h) { nombre = h.empresa; fija = true; portal = /^https:\/\//i.test(h.portal ?? "") ? h.portal! : null; }
       }
       if (!nombre && id === PERFIL_PROPIO) nombre = "Enlace RD";
