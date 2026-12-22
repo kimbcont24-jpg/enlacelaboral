@@ -72,7 +72,7 @@ export function GuiaEntrevista({ c, onCerrar }: { c: Candidato; onCerrar: () => 
 
   return (
     <div ref={caja} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Entrevista con ${c.nombre}`} className="vista-entra fixed inset-0 z-[70] overflow-y-auto bg-background outline-none">
-      <header className="sticky top-0 z-20 border-b border-border bg-surface">
+      <div className="sticky top-0 z-20 border-b border-border bg-surface">
         <div className="mx-auto flex h-16 max-w-[76rem] items-center gap-3 px-3 sm:px-6">
           <button type="button" onClick={onCerrar} aria-label="Salir de la guía" className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-muted"><ArrowLeft className="size-6" /></button>
           <div className="min-w-0 flex-1"><p className="truncate text-[17px] font-extrabold leading-tight">Entrevista con {c.nombre}</p><p className="truncate text-sm text-muted-foreground">{puesto}</p></div>
@@ -84,7 +84,7 @@ export function GuiaEntrevista({ c, onCerrar }: { c: Candidato; onCerrar: () => 
             <button type="button" disabled={!hechas || guardando} onClick={() => void guardar()} className={btnMorado}>{guardando ? "Guardando…" : "Terminar"}</button>
           </>}
         </div>
-      </header>
+      </div>
 
       {listo ? (
         <div className="mx-auto max-w-2xl px-4 py-8 sm:py-12">

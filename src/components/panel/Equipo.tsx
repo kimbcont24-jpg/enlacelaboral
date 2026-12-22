@@ -140,7 +140,7 @@ const queHizo = (h: Evento, quien: string, puesto: string) => {
 function Actividad({ equipo }: { equipo: Miembro[] }) {
   const p = usePanel();
   const ahora = useAhora();
-  const [cuantos, setCuantos] = useState(10);
+  const [cuantos, setCuantos] = useState(6);
   const duena = p.empresa.contacto_nombre?.trim() || "Titular";
   const nombreDe = useCallback((por?: string) => (por ? equipo.find((m) => m.email.split("@")[0] === por)?.nombre || autorDe(por) : duena), [equipo, duena]);
   const todo = useMemo(() => p.candidatos.flatMap((c) => c.historial.map((h) => ({ h, c }))).sort((a, b) => b.h.t.localeCompare(a.h.t)).slice(0, 200), [p.candidatos]);

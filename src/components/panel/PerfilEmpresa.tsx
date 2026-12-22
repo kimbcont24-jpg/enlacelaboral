@@ -16,7 +16,7 @@ import { estadoVacante } from "@/lib/panel";
 import { SITIO, useVacantes } from "@/lib/vacantes";
 
 const SECTORES = ["Comercio", "Manufactura", "Turismo y hotelería", "Servicios", "Tecnología", "Salud", "Educación", "Construcción", "Logística y transporte", "Finanzas", "Zona franca", "Agropecuario", "Otro"];
-const area = `${campoPanel} !h-auto py-3 leading-relaxed`;
+const area = `${campoPanel} !h-auto min-h-28 py-3 leading-relaxed [field-sizing:content]`;
 
 /** Achica la foto en el navegador para que suba rápido con datos del celular. */
 async function achicar(file: File, max: number, tipo = "image/jpeg"): Promise<Blob> {

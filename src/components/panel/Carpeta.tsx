@@ -47,7 +47,7 @@ export function Carpeta({ v }: { v: Vacante }) {
         {(v.destacada || v.confidencial) && <p className="mt-1 flex flex-wrap gap-x-3 text-sm font-bold text-[#0a2f5c]">{v.destacada && <span className="inline-flex items-center gap-1"><Star className="size-4 fill-[#ffb800] text-[#ffb800]" aria-hidden="true" /> Destacada</span>}{v.confidencial && <span>No se ve tu nombre</span>}</p>}
         <div className="mt-2.5 flex-1 text-[15px] leading-snug">
           {e.id === "revision" || e.id === "rechazada" ? <NotaEstado v={v} className="!text-[#46547a]" /> : <p>{cuantas(suyos.length, a.vistas)}</p>}
-          {s && e.id !== "revision" && <p className="mt-1.5"><span className={s.tipo === "renovar" || s.tipo === "fecha" ? "font-semibold" : ""}>{s.tipo === "compartir" ? "Le hace falta que la vea más gente." : s.texto}</span> {!(P.t === s.accion) && <button type="button" onClick={a.resolver} className="relative z-10 font-bold text-[#1557c4] underline-offset-4 hover:underline">{s.accion}</button>}</p>}
+          {s && e.id !== "revision" && <p className="mt-1.5"><span className={s.tipo === "renovar" || s.tipo === "fecha" ? "font-semibold" : ""}>{s.tipo === "compartir" ? "Le hace falta que la vea más gente." : s.tipo === "renovar" ? "Le queda poco." : s.texto}</span> {!(P.t === s.accion) && <button type="button" onClick={a.resolver} className="relative z-10 font-bold text-[#1557c4] underline-offset-4 hover:underline">{s.accion}</button>}</p>}
         </div>
         <button type="button" onClick={P.f} className={`${P.fuerte ? btnPrimario : btnLinea} relative z-10 mt-4 w-full`}>{P.I && <P.I className="size-5" aria-hidden="true" />} {P.t}</button>
       </div>
@@ -62,7 +62,7 @@ export function CarpetaNueva() {
     <li className="flex pt-[1.9rem]">
       <button type="button" onClick={() => p.ir("publicar")} className="flex min-h-48 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#b9aeea] px-6 text-center text-[15px] font-bold text-[#4b3aa8] transition-colors hover:border-[#7c6ae0] hover:bg-[#ece7fd]/60">
         <FolderPlus className="size-8" strokeWidth={1.8} aria-hidden="true" /> Abrir otra vacante
-        <span className="font-normal text-muted-foreground">Gratis, en dos minutos</span>
+        <span className="font-normal text-muted-foreground">Gratis, en tres pasos</span>
       </button>
     </li>
   );

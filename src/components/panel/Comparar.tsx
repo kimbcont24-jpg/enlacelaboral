@@ -111,7 +111,7 @@ export function Comparar({ ids, onCambiar, onCerrar }: { ids: string[]; onCambia
 
   return (
     <div ref={caja} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Comparar finalistas de ${puesto}`} className="vista-entra fixed inset-0 z-[70] overflow-y-auto bg-background outline-none">
-      <header className="sticky top-0 z-30 border-b border-border bg-surface">
+      <div className="sticky top-0 z-30 border-b border-border bg-surface">
         <div className="mx-auto flex h-16 max-w-[82rem] items-center gap-2 px-3 sm:gap-3 sm:px-6">
           <button type="button" onClick={onCerrar} aria-label="Volver" className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-muted"><ArrowLeft className="size-6" /></button>
           <div className="min-w-0 flex-1"><h2 className="truncate text-[17px] font-extrabold leading-tight"><span className="max-sm:hidden">Comparar finalistas</span><span className="sm:hidden">Finalistas</span></h2><p className="truncate text-sm text-muted-foreground">{puesto}</p></div>
@@ -120,7 +120,7 @@ export function Comparar({ ids, onCambiar, onCerrar }: { ids: string[]; onCambia
           <button type="button" onClick={imprimir} className={btnPrimario}><FileText className="size-5" aria-hidden="true" /> <span className="max-sm:hidden">Terna para gerencia</span><span className="sm:hidden">Terna</span></button>
           <Menu etiqueta="Más opciones" claseBoton="grid size-11 place-items-center rounded-xl hover:bg-[#14213a]/[0.06]" boton={<MoreHorizontal className="size-6" aria-hidden="true" />} grupos={[[{ t: "Copiar el resumen", d: "Para un correo o un chat", I: Copy, f: () => void copiar() }, { t: "Enviar el resumen por WhatsApp", I: MessageCircle, href: `https://wa.me/?text=${encodeURIComponent(resumen())}` }]]} />
         </div>
-      </header>
+      </div>
 
       <div className="mx-auto max-w-[82rem] px-4 py-5 sm:px-6">
         {/* Computadora: una tabla de verdad, con los nombres siempre a la vista. */}
@@ -144,7 +144,7 @@ export function Comparar({ ids, onCambiar, onCerrar }: { ids: string[]; onCambia
                   </tr>
                 )),
               ])}
-              <tr><th className="pt-4" />{xs.map((c) => <td key={c.id} className={`rounded-b-2xl border border-t-0 px-4 pb-2 pt-4 ${c.id === reco.quien ? "border-[#1d6ff2] bg-[#eef4ff]" : "border-border bg-surface"}`}>{decidir(c)}<button type="button" onClick={() => { onCerrar(); p.abrir(c.id); }} className={`${btnTexto} w-full justify-center`}>Ver su ficha</button></td>)}</tr>
+              <tr><td className="pt-4" />{xs.map((c) => <td key={c.id} className={`rounded-b-2xl border border-t-0 px-4 pb-2 pt-4 ${c.id === reco.quien ? "border-[#1d6ff2] bg-[#eef4ff]" : "border-border bg-surface"}`}>{decidir(c)}<button type="button" onClick={() => { onCerrar(); p.abrir(c.id); }} className={`${btnTexto} w-full justify-center`}>Ver su ficha</button></td>)}</tr>
             </tbody>
           </table>
         </div>
@@ -165,7 +165,7 @@ export function Comparar({ ids, onCambiar, onCerrar }: { ids: string[]; onCambia
   );
 }
 
-const Nada = () => <span className="text-muted-foreground/80">Sin datos</span>;
+const Nada = () => <span className="text-muted-foreground">Sin datos</span>;
 function Celda({ c }: { c: FilaTerna["celdas"][number] }) {
   if (c.si !== undefined) {
     if (c.si === null) return <Nada />;
