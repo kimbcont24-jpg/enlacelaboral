@@ -28,7 +28,7 @@ export function SeccionInsignias({ lista, delPuesto }: { lista: InsigniaVerifica
       <ul className="mt-3 space-y-2">
         {lista.map((i) => (
           <li key={i.ref} className={`rounded-xl border p-3 ${i.delCandidato ? "border-[#5B39F9]/25 bg-[#5B39F9]/5" : "border-[#c27803]/30 bg-[#c27803]/5"}`}>
-            <div className="flex items-start gap-3">
+            <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
               <Medalla prueba={i.prueba} nivel={i.nivel} size={56} apagada={!i.delCandidato} />
               <div className="min-w-0 flex-1 leading-snug">
                 <p className="text-[15px] font-extrabold">{nombrePrueba(i.prueba)}</p>
@@ -42,7 +42,7 @@ export function SeccionInsignias({ lista, delPuesto }: { lista: InsigniaVerifica
                   <p className="flex items-start gap-1 text-sm font-semibold text-[#8a5200]"><AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" /> Está a nombre de {i.nombre ?? "otra persona"}. Confírmalo antes de tomarla en cuenta.</p>
                 )}
               </div>
-              <a href={verificarUrl(i.ref)} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-[#3d22c9] hover:underline">Comprobar <ExternalLink className="size-3.5" aria-hidden="true" /></a>
+              <a href={verificarUrl(i.ref)} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-[#3d22c9] hover:underline max-sm:w-full max-sm:pl-[68px]">Comprobar <ExternalLink className="size-3.5" aria-hidden="true" /></a>
             </div>
             {i.delCandidato && (
               <details className="mt-2 text-sm">
