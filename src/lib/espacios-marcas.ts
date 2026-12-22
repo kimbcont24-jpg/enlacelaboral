@@ -83,7 +83,7 @@ export const ESPACIOS: { id: EspacioId; nombre: string; donde: string; publico: 
   { id: "publicar", nombre: "Al publicar una vacante", donde: "Panel de empresa, junto al formulario de publicar", publico: "empresas", por: "La empresa acaba de elegir el área del puesto: se le ofrece la línea de la marca que cubre justo ese perfil." },
   { id: "blog", nombre: "Al final de cada artículo", donde: "Blog «Entre líneas»", publico: "candidatos", por: "Quien termina un artículo está con la mente abierta a aprender algo más." },
   { id: "insignias", nombre: "Ruta de las insignias", donde: "/insignias (sección «Una insignia cuenta una parte de ti»), resultado de la prueba y verificación pública", publico: "todos", por: "La insignia es la antesala: mira una habilidad. Aquí Perfila ofrece la evaluación completa (a la empresa que comprueba una insignia y a quien la gana) y CENTALIA, practicar antes de repetir. Solo salen esas dos marcas." },
-  { id: "sector", nombre: "Secciones por sector", donde: "/tech (Enlace Tech): bloque para quien recluta tech, tarjeta dentro de las vacantes y paso «Demuéstralo»", publico: "todos", por: "Quien entra a una sección de un sector busca justo ese perfil. Se le ofrece la línea de la marca para ese sector: a la empresa, finalistas evaluados; a quien busca empleo, entrar al banco de talento." },
+  { id: "sector", nombre: "Secciones por sector", donde: "/tech (Enlace Tech): bloque para quien recluta tech, tarjeta dentro de las vacantes y paso «Demuéstralo». /gestion-humana (Enlace Gestión Humana): renglón después de la 6.ª vacante, radiografía después del bingo y una línea junto a «Publicar mi vacante»", publico: "todos", por: "Quien entra a una sección de un sector busca justo ese perfil. Se le ofrece la línea de la marca para ese sector: a la empresa, finalistas evaluados; a quien busca empleo, entrar al banco de talento." },
   { id: "pie", nombre: "Pie de página", donde: "Todas las páginas, última fila del pie", publico: "todos", por: "Discreto y siempre presente: da a conocer el ecosistema completo." },
 ];
 
@@ -329,7 +329,7 @@ export function fraseDe(m: Marca, espacio: EspacioId): string {
 }
 
 /** Enlace final con seguimiento, para que cada marca vea en su analítica lo que llega desde Enlace. */
-function conSeguimiento(url: string, marca: string, espacio: EspacioId, contenido = ""): string {
+export function conSeguimiento(url: string, marca: string, espacio: EspacioId, contenido = ""): string {
   try {
     const u = new URL(url);
     u.searchParams.set("utm_source", "enlacelaboral");

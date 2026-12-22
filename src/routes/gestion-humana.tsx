@@ -1,8 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 
 import { AlertaGH } from "@/components/gestion-humana/AlertaGH";
+import { FilaAliadoGH, FinalistaGH, RadiografiaGH } from "@/components/gestion-humana/AliadoGH";
 import { BingoGH } from "@/components/gestion-humana/Bingo";
 import ghCss from "@/components/gestion-humana/gestion-humana.css?url";
 import { LogoGH, SelloRecibido, TintaGH } from "@/components/gestion-humana/Marca";
@@ -25,10 +26,13 @@ import { CORREO_EMPRESAS, diaRD, publicadasCompartidas, SITIO, type Vacante } fr
  * Enlace Gestión Humana (22 dic 2026). Las vacantes son la portada: van dentro del expediente, a la primera pantalla.
  * Debajo, solo tres cosas: lo que piden (contado de las propias vacantes), el bingo y las preguntas de todos los días
  * con su herramienta. Reglas de qué entra y cómo se clasifica en lib/gestion-humana.ts.
+ * La marca aliada (Neuro STEM Talent) entra en tres lugares: components/gestion-humana/AliadoGH.tsx.
  */
 type Css = CSSProperties & Record<`--${string}`, string | number>;
 
 const POR_PAGINA = 20;
+/** Primero las vacantes: el renglón de la marca aliada sale después de la sexta. */
+const ANTES_DEL_ALIADO = 6;
 const TITULO = "Empleos de Gestión Humana y Recursos Humanos en República Dominicana | Enlace Gestión Humana";
 const DESC = "Vacantes de Gestión Humana en República Dominicana: generalistas, reclutamiento, nómina, compensación, capacitación y relaciones laborales. De pasantías a gerencia. Aplica gratis.";
 const MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
@@ -102,6 +106,7 @@ function GestionHumana() {
         </section>
         {filas.length >= 20 && <LaQueMasSeRepite filas={filas} onVer={verEnExpediente} />}
         <BingoGH />
+        <RadiografiaGH />
         <Preguntas />
       </main>
       <Footer />
@@ -186,7 +191,12 @@ function Expediente({ filas, ahora }: { filas: FilaGH[]; ahora: number }) {
             </div>
           ) : lista.length > 0 ? (
             <ul key={s.rama ?? "todas"} className="gh-filas">
-              {lista.slice(0, visibles).map((v, i) => <Fila key={v.id} v={v} i={i % POR_PAGINA} ahora={ahora} aliada={esAliada(v.empresa, v.fuente)} />)}
+              {lista.slice(0, visibles).map((v, i) => (
+                <Fragment key={v.id}>
+                  <Fila v={v} i={i % POR_PAGINA} ahora={ahora} aliada={esAliada(v.empresa, v.fuente)} />
+                  {i === ANTES_DEL_ALIADO - 1 && <FilaAliadoGH i={i} />}
+                </Fragment>
+              ))}
             </ul>
           ) : (
             <div className="gh-vacio">
@@ -279,6 +289,7 @@ function Preguntas() {
               <Link to="/empresas" className="gh-btn gh-btn-tinta">Publicar mi vacante</Link>
               <a href={`mailto:${CORREO_EMPRESAS}?subject=${encodeURIComponent("Vacante para Enlace Gestión Humana")}`} className="gh-btn gh-btn-linea">Mandarla por correo</a>
             </div>
+            <FinalistaGH />
           </li>
         </ul>
       </div>

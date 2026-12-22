@@ -7,6 +7,11 @@
 @font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 800; font-display: swap; src: url("@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-800-normal.woff2") format("woff2"); }
 @font-face { font-family: "Anton"; font-style: normal; font-weight: 400; font-display: swap; src: url("@fontsource/anton/files/anton-latin-400-normal.woff2") format("woff2"); }
 
+/* Poppins es la letra de Neuro STEM Talent: solo la usa su radiografía. */
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 400; font-display: swap; src: url("@fontsource/poppins/files/poppins-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 500; font-display: swap; src: url("@fontsource/poppins/files/poppins-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 700; font-display: swap; src: url("@fontsource/poppins/files/poppins-latin-700-normal.woff2") format("woff2"); }
+
 .gh {
   --gh-uva: #2f0a39; --gh-tinta: #7b1c8c; --gh-folder: #dfb3ec; --gh-folder2: #efd6f6; --gh-lila: #faf2fc;
   --gh-linea: #eadcef; --gh-gris: #66546e; --gh-amarillo: #ffe94d; --gh-suave: cubic-bezier(.2, .7, .2, 1);
@@ -169,7 +174,86 @@
 .gh-pregunta-publica.is-seen .gh-marca, .gh-pregunta-publica:hover .gh-marca { background-size: 100% 88%; }
 @media (min-width: 900px) { .gh-pregunta-publica { grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding-top: 44px; } }
 
+/* ---------- Marca aliada (Neuro STEM Talent): renglón, radiografía y línea ---------- */
+.gh { --nst-azul: #0b132e; --nst-cian: #22c7db; --nst-verde: #2abf8a; --nst-filete: linear-gradient(90deg, #8a35e0, #1791d2 35%, #22c7db 62%, #2abf8a); }
+.gh-aliado-tag { display: inline-block; padding: 0 7px; border-radius: 5px; background: var(--nst-azul); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.65; vertical-align: 1px; }
+
+/* 1. El renglón: fondo distinto y filete arriba, para que se note que no es una vacante. */
+.gh-fila-aliado { padding: 17px 14px 16px; background: var(--nst-filete) no-repeat 0 0 / 100% 3px, #f3f6fb; }
+.gh-aliado-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--nst-azul); color: var(--nst-cian); } .gh-aliado-ic svg { width: 21px; height: 21px; }
+.gh-aliado-t { font-size: 17px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; color: var(--nst-azul); }
+.gh-fila-aliado .gh-fila-info { color: #4c566d; text-wrap: pretty; } .gh-aliado-de { display: block; margin-bottom: 2px; font-weight: 700; } .gh-aliado-de .gh-aliado-tag { margin-right: 3px; }
+.gh-aliado-btn { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; padding: 4px 20px; border-radius: 99px; background: linear-gradient(90deg, var(--nst-cian), var(--nst-verde)); color: var(--nst-azul); font-size: 15px; font-weight: 800; white-space: nowrap; transition: filter .18s, transform .18s var(--gh-suave); }
+.gh-aliado-btn:hover { filter: brightness(1.07); } .gh-aliado-btn:active { transform: translateY(2px); }
+@media (max-width: 1023px) { .gh-fila-aliado > div { grid-column: 2 / -1; } }
+@media (min-width: 640px) and (max-width: 1023px) { .gh-fila-aliado { grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; } .gh-fila-aliado > div { grid-column: 2; } .gh-aliado-btn { grid-column: 3; margin: 0; } }
+@media (min-width: 1024px) { .gh-fila-aliado { grid-template-columns: 44px minmax(0, 1fr) auto; padding: 16px 14px 13px 20px; } .gh-aliado-de { display: inline; margin-right: 6px; } .gh-aliado-ic { width: 44px; height: 44px; } .gh-aliado-btn { grid-column: 3; margin: 0; } }
+@media (hover: hover) { .gh-fila-aliado:hover { background: var(--nst-filete) no-repeat 0 0 / 100% 3px, #f3f6fb; } }
+
+/* 2. La radiografía: una placa sobre el papel. Se enciende como en el negatoscopio cuando llega a la pantalla. */
+.gh-rx-marco { background: #fff; padding-top: clamp(56px, 7vw, 92px); }
+.gh-rx { --lado: 18px; position: relative; overflow: hidden; border-radius: 18px; padding: 20px var(--lado) 0; color: #fff; font-family: Poppins, Montserrat, system-ui, sans-serif; line-height: 1.5;
+  background: radial-gradient(60% 55% at 100% 0, rgb(138 53 224 / .36), transparent 72%), radial-gradient(60% 50% at 0 100%, rgb(34 199 219 / .2), transparent 72%), linear-gradient(25deg, #080d21, #0f1b42 55%, #0a284a);
+  box-shadow: 0 34px 60px -34px rgb(11 19 46 / .75); }
+.gh main .gh-rx :focus-visible { outline-color: var(--nst-cian); }
+.gh-rx-rejilla { display: grid; gap: 22px; }
+.gh-rx-de { display: flex; align-items: center; gap: 14px; }
+.gh-rx-logo { display: inline-flex; padding: 12px 16px; border-radius: 10px; background: #fff; }
+.gh-rx-aliado { font-size: 13px; font-weight: 500; color: rgb(255 255 255 / .78); }
+.gh-rx h2 { margin: 20px 0 0; font-size: clamp(1.9rem, 1.25rem + 2.75vw, 3.05rem); font-weight: 700; line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; }
+.gh-rx-texto > p { margin: 14px 0 0; max-width: 34rem; font-size: 16px; color: rgb(255 255 255 / .84); text-wrap: balance; }
+
+.gh-rx-cuerpo { display: grid; grid-template-columns: 9rem minmax(0, 1fr); margin: 8px 0 0 calc(var(--lado) * -1); }
+.gh-rx-hueco { position: relative; }
+.gh-rx-placa { position: absolute; right: 0; top: 0; width: auto; height: 100%; max-width: none; overflow: visible; }
+.gh-rx-par { opacity: 0; transition: opacity .28s; }
+.gh-rx-par path { fill: url(#gh-rx-luz); stroke: url(#gh-rx-luz); stroke-width: 1.4; } .gh-rx-par .gh-rx-frente { fill: url(#gh-rx-luz2); stroke: url(#gh-rx-luz2); }
+.gh-rx-brillo { filter: blur(10px); opacity: .75; } .gh-rx-brillo path { stroke-width: 7; }
+.gh-rx-guia { fill: none; stroke: #fff; stroke-opacity: .3; stroke-width: 1.3; transition: stroke .28s, stroke-opacity .28s; }
+.gh-rx-punta { fill: #cdeefc; fill-opacity: .7; transition: fill .28s; }
+[data-on="true"] > .gh-rx-par { opacity: 1; } [data-on="true"] > .gh-rx-guia { stroke: var(--nst-verde); stroke-opacity: 1; stroke-width: 2; } [data-on="true"] > .gh-rx-punta { fill: var(--nst-verde); fill-opacity: 1; }
+.gh-rx-lista { position: relative; display: grid; grid-auto-rows: minmax(54px, 1fr); }
+.gh-rx-duele { display: flex; align-items: center; padding: 3px 0; border: 0; background: none; color: rgb(255 255 255 / .9); font: inherit; font-size: 15px; font-weight: 500; line-height: 1.22; text-align: left; cursor: pointer; }
+.gh-rx-duele > span { width: 100%; padding: 8px 8px 8px 11px; border-radius: 10px; text-wrap: balance; transition: background-color .2s, box-shadow .2s; }
+@media (hover: hover) { .gh-rx-duele:hover > span { background: rgb(255 255 255 / .08); } }
+.gh main .gh-rx .gh-rx-duele:focus-visible { outline: 0; } .gh-rx-duele:focus-visible > span { outline: 3px solid var(--nst-cian); outline-offset: 3px; }
+.gh-rx-duele[aria-pressed="true"] { color: #fff; } .gh-rx-duele[aria-pressed="true"] > span { background: rgb(42 191 138 / .16); box-shadow: inset 0 0 0 1.5px var(--nst-verde); }
+
+.gh-rx-capitulo { padding-top: 18px; background: var(--nst-filete) no-repeat 0 0 / 100% 3px; }
+.gh-rx-area { font-size: 14px; color: rgb(255 255 255 / .84); } .gh-rx-area b { margin-right: 6px; font-weight: 500; color: var(--nst-cian); }
+.gh-rx-pregunta { min-height: 3.75em; margin: 8px 0 0; font-size: clamp(1.3rem, 1.12rem + .75vw, 1.62rem); font-weight: 700; line-height: 1.25; letter-spacing: -.015em; text-wrap: balance; animation: gh-rx-pregunta .4s var(--gh-suave); }
+@keyframes gh-rx-pregunta { from { opacity: 0; transform: translateX(-16px); } }
+.gh-rx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 54px; margin-top: 14px; padding: 8px clamp(18px, 6.4vw, 28px); border-radius: 99px; background: linear-gradient(90deg, var(--nst-cian), var(--nst-verde)); color: var(--nst-azul); font-size: clamp(16px, 4.6vw, 17px); font-weight: 700; line-height: 1.2; white-space: nowrap; transition: filter .18s, transform .18s var(--gh-suave); }
+.gh-rx-btn:hover { filter: brightness(1.07); } .gh-rx-btn:active { transform: translateY(2px); } .gh-rx-btn svg { width: 19px; height: 19px; }
+.gh-rx-nota { margin: 13px 0 0; max-width: 31rem; font-size: 14.5px; color: rgb(255 255 255 / .8); text-wrap: pretty; }
+.gh-rx-rutas { margin: 26px calc(var(--lado) * -1) 0; padding: 16px var(--lado) 18px; border-top: 1px solid rgb(255 255 255 / .16); font-size: 15px; color: rgb(255 255 255 / .84); } .gh-rx-rutas b { font-weight: 500; color: #fff; }
+.gh-rx-rutas a { display: inline-block; padding-block: 5px; font-weight: 500; color: var(--nst-cian); text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 640px) {
+  .gh-rx { --lado: 34px; padding-top: 32px; border-radius: 22px; }
+  .gh-rx-cuerpo { grid-template-columns: 20.7rem minmax(0, 1fr); margin: 22px 0 4px; }
+  .gh-rx-lista { grid-auto-rows: minmax(72px, 1fr); } .gh-rx-duele { font-size: 16px; } .gh-rx-duele > span { padding: 11px 8px 11px 15px; }
+  .gh-rx-pregunta { min-height: 2.5em; }
+}
+@media (min-width: 1024px) {
+  .gh-rx { --lado: 48px; padding-top: 46px; }
+  .gh-rx-rejilla { grid-template: "texto cuerpo" auto "respuesta cuerpo" 1fr / minmax(0, 1fr) minmax(0, 1.46fr); gap: 30px 44px; }
+  .gh-rx-texto { grid-area: texto; } .gh-rx-cuerpo { grid-area: cuerpo; align-self: center; margin-block: 0; } .gh-rx-respuesta { grid-area: respuesta; }
+  .gh-rx-pregunta { min-height: 3.75em; }
+  .gh-rx-rutas { margin-top: 40px; padding-block: 19px 20px; font-size: 16px; }
+}
+@media (min-width: 1180px) { .gh-rx-duele { font-size: 17px; } .gh-rx-duele > span { padding: 13px 12px 13px 16px; } }
+@media (min-width: 1024px) and (max-width: 1179px) { .gh-rx-duele { font-size: 15px; } }
+@keyframes gh-enciende { 0% { opacity: .05; } 14% { opacity: .7; } 26% { opacity: .22; } 100% { opacity: 1; } }
+.fx-anim .gh-rx:not(.is-seen) .gh-rx-placa { opacity: .05; }
+.fx-anim .gh-rx.is-seen .gh-rx-placa { animation: gh-enciende 1.1s ease-out .2s both; }
+
+/* 3. La línea junto a «Publicar mi vacante». */
+.gh-finalista { grid-column: 1 / -1; padding-top: 18px; border-top: 1.5px solid var(--gh-linea); font-size: 16px; line-height: 1.55; color: var(--gh-gris); }
+.gh-finalista .gh-aliado-tag { margin-right: 5px; }
+.gh-finalista a { display: inline-block; font-weight: 700; color: #0f6fa3; text-decoration: underline; text-underline-offset: 4px; }
+
 @media (prefers-reduced-motion: reduce) {
-  .gh-recibido, .gh-tab, .gh-filas > li, .gh-canta, .gh-cae { animation: none !important; }
-  .gh-resalta, .gh-marca { transition: none; }
+  .gh-recibido, .gh-tab, .gh-filas > li, .gh-canta, .gh-cae, .gh-rx-pregunta, .gh-rx-placa { animation: none !important; }
+  .fx-anim .gh-rx:not(.is-seen) .gh-rx-placa { opacity: 1; }
+  .gh-resalta, .gh-marca, .gh-rx-par, .gh-rx-guia { transition: none; }
 }

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Interruptor, Kpi, Tarjeta, campo, rotulo } from "@/components/admin/comun";
 import { TarjetaMarca, TarjetaRecluta, LogoMarca } from "@/components/site/EspacioMarca";
+import { esDolor, nombreDolor, PIEZAS_GH } from "@/lib/aliado-gh";
 import { areas } from "@/lib/data";
 import {
   ESPACIOS, NST_EJEMPLO, anuncioRecluta, destinoVacio, enPrueba, ganchoVacio, enlaceCon, marcaVacia, marcasPorDefecto, ponerPrueba, slug, useConfigMarcas, useGuardarMarcas, useMetricasMarcas, vigente,
@@ -51,7 +52,7 @@ function Encabezado({ config, guardar, guardando }: { config: ConfigMarcas; guar
       </div>
       {(prueba || config.activo) && (
         <div className="relative mt-3 flex flex-wrap gap-2 text-sm">
-          {[["/vacantes", "Listado de vacantes"], ["/empresas", "Página para empresas"], ["/blog", "Blog"]].map(([h, t]) => (
+          {[["/vacantes", "Listado de vacantes"], ["/gestion-humana", "Gestión Humana"], ["/empresas", "Página para empresas"], ["/blog", "Blog"]].map(([h, t]) => (
             <a key={h} href={h} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-xl bg-white px-3 py-2 font-bold text-[#0a2f5c] hover:bg-[#e8eef6]">{t} <ExternalLink className="size-3.5" /></a>
           ))}
           <span className="self-center text-white/70">Para ver «Después de aplicar», abre una vacante y aplica de prueba.</span>
@@ -66,7 +67,10 @@ function Encabezado({ config, guardar, guardando }: { config: ConfigMarcas; guar
 function Numeros({ config }: { config: ConfigMarcas }) {
   const [dias, setDias] = useState(30);
   const q = useMetricasMarcas(dias);
-  const filas = q.data ?? [];
+  // Lo que tocan en la radiografía de /gestion-humana no es una visita a la marca: va en su propia tabla.
+  const filas = (q.data ?? []).filter((f) => !esDolor(f.marca));
+  const dolores = new Map<string, number>();
+  for (const f of q.data ?? []) if (esDolor(f.marca)) dolores.set(nombreDolor(f.marca), (dolores.get(nombreDolor(f.marca)) ?? 0) + f.clics);
   // Las líneas por área se cuentan como «marca--línea».
   const nombre = (id: string) => {
     // «…--emp» son los clics de la puerta de empresas (reclutadores); «…--g-xxx» es un gancho.
@@ -79,7 +83,7 @@ function Numeros({ config }: { config: ConfigMarcas }) {
     if (!m) return id;
     if (!lid) return (m.destinos.length ? `${m.nombre} · mensaje general` : m.nombre) + cola;
     if (lid.startsWith("g-")) return `${m.nombre} · gancho «${m.ganchos.find((g) => g.id === lid.slice(2))?.boton || lid.slice(2)}»`;
-    return `${m.nombre} · ${m.destinos.find((d) => d.id === lid)?.nombre ?? lid}${cola}`;
+    return `${m.nombre} · ${m.destinos.find((d) => d.id === lid)?.nombre ?? PIEZAS_GH[lid] ?? lid}${cola}`;
   };
   const espacioNombre = (id: string) => ESPACIOS.find((e) => e.id === id)?.nombre ?? id;
   const sumar = (clave: "marca" | "espacio") => {
@@ -119,6 +123,17 @@ function Numeros({ config }: { config: ConfigMarcas }) {
                   </table>
                 </div>
               ))}
+              {dolores.size > 0 && (
+                <div>
+                  <p className={rotulo}>Dónde le duele a Gestión Humana</p>
+                  <p className="mt-1 text-sm text-muted-foreground">Lo que más tocan en la radiografía de /gestion-humana. No se suma a los clics.</p>
+                  <table className="mt-2 w-full text-sm">
+                    <tbody className="divide-y divide-border">
+                      {[...dolores].sort((x, y) => y[1] - x[1]).map(([t, cuantos]) => <tr key={t}><td className="py-2 font-semibold">{t}</td><td className="py-2 text-right tabular-nums">{cuantos}</td></tr>)}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           )}
         </>
