@@ -91,7 +91,8 @@ export function AvisoInstagram() {
   useEffect(() => {
     let t = 0;
     try {
-      if (/^\/(admin|panel|auth|baja|renovar|insignias\/prueba|empresas$)/.test(location.pathname)) return;
+      // En /insignias tapaba la escena de la página, y en la verificación quien mira es una empresa.
+      if (/^\/(admin|panel|auth|baja|renovar|insignias|empresas$)/.test(location.pathname)) return;
       if (yaSigue()) return;
       const visitas = Number(sessionStorage.getItem(CLAVE_VISITAS) ?? "0") + 1;
       sessionStorage.setItem(CLAVE_VISITAS, String(visitas));
