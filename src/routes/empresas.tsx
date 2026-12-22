@@ -336,6 +336,9 @@ const MAX_LUGARES = 10;
 const caja = "mt-1 w-full rounded-xl border border-border bg-surface px-4 py-3 outline-none focus:border-primary";
 const rotulo = "text-sm font-bold";
 
+/** Imagen a texto (base64) para guardarla junto al borrador. */
+const aBase64 = (b: Blob) => new Promise<string>((ok, mal) => { const fr = new FileReader(); fr.onerror = () => mal(new Error("flyer")); fr.onload = () => ok(String(fr.result).split(",")[1] ?? ""); fr.readAsDataURL(b); });
+
 function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
   const [f, setF] = useState({ empresa: "", contacto: "", correo: "", telefono: "", titulo: "", lugares: [provincias[1] ?? "Distrito Nacional"], detalle: "", trampa: "", redes: false, compromisos: [] as string[] });
   const [enviando, setEnviando] = useState(false);
@@ -347,6 +350,9 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
   const [leyendo, setLeyendo] = useState<number | null>(null);
   const [leido, setLeido] = useState<string[] | null>(null);
   const [conFlyer, setConFlyer] = useState(false);
+  /** El flyer original (JPEG liviano): viaja con el borrador para que quien revisa compare. */
+  const flyer = useRef<Blob | null>(null);
+  const [ojo, setOjo] = useState<string | null>(null);
   const entrada = useRef<HTMLInputElement>(null);
   // Vacante confidencial: el nombre real y el correo corporativo van a una ficha privada (datos.confidencial).
   const [conf, setConf] = useState(false);
@@ -354,16 +360,17 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
   const ponFicha = (c: Partial<Ficha>) => setFicha((x) => ({ ...x, ...c }));
   const revelan = conf ? nombreEnTexto(`${f.titulo}\n${f.detalle}`, [ficha.empresa_real, ficha.consultora, f.empresa]) : [];
 
-  /** Lee el flyer en el navegador de la empresa (la foto no se envía a ningún servidor) y llena el formulario. */
+  /** Lee el flyer en el navegador de la empresa y llena el formulario. */
   const leerFlyer = async (file: File | undefined) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) return void toast.error("Sube una foto o captura del flyer (JPG o PNG).");
     setLeyendo(0);
     setLeido(null);
+    setOjo(null);
     let lector: { cerrar: () => Promise<void> } | null = null;
     try {
       const ocr = await import("@/lib/ocr");
-      const { lectura } = await ocr.prepararFoto(file);
+      const { lectura, subir } = await ocr.prepararFoto(file);
       const l = await ocr.crearLector();
       lector = l;
       const r = await ocr.leerFoto(l, lectura, (p) => setLeyendo(Math.round(p * 100)));
@@ -385,6 +392,9 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
       }));
       setLeido([b.titulo ? "el puesto" : "", b.empresa ? "la empresa" : "", b.provincia ? "la ubicación" : "", correo ? "el correo" : "", detalle ? "los detalles" : ""].filter(Boolean));
       setConFlyer(true);
+      flyer.current = subir;
+      if (!correo && !tel) setOjo("En el flyer no encontramos un correo ni un teléfono para aplicar. Escríbelo en los detalles.");
+      else if (correo) setOjo(`Confirma que el correo para aplicar es exactamente «${correo}».`);
       toast.success("Leímos tu flyer. Revisa los datos antes de enviar.");
     } catch {
       toast.error("No pudimos leer esa imagen. Prueba con una foto más nítida o llena el formulario a mano.");
@@ -407,8 +417,10 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
       if (revelan.length) return void toast.error(`Los detalles dicen «${revelan[0]}». Quítalo para no revelar la empresa.`);
     }
     setEnviando(true);
+    // Si el correo del aviso se leyó con un error y es el mismo que la persona escribió, se corrige solo.
+    const detalle = conFlyer ? (await import("@/lib/ocr")).corregirConCorreo(f.detalle.trim(), f.correo) : f.detalle.trim();
     const empresaReal = conf ? ficha.empresa_real.trim() : f.empresa.trim();
-    const texto = [`Puesto: ${f.titulo.trim()}`, `Empresa: ${empresaReal}`, ...(conf ? ["Publicar como confidencial: sí", ...resumenFicha(ficha).map((l) => `Ficha confidencial: ${l}`)] : []), `Ubicación: ${f.lugares.join(", ")}`, "", f.detalle.trim(), "", `Plan: ${plan}`, f.redes ? "Autoriza compartir en redes: sí" : "Autoriza compartir en redes: no", ...(conFlyer ? ["Enviada con flyer: sí"] : []), f.compromisos.length ? `Compromisos de inclusión: ${f.compromisos.join(", ")}` : ""].filter((l, i, a) => l !== "" || i < a.length - 1).join("\n");
+    const texto = [`Puesto: ${f.titulo.trim()}`, `Empresa: ${empresaReal}`, ...(conf ? ["Publicar como confidencial: sí", ...resumenFicha(ficha).map((l) => `Ficha confidencial: ${l}`)] : []), `Ubicación: ${f.lugares.join(", ")}`, "", detalle, "", `Plan: ${plan}`, f.redes ? "Autoriza compartir en redes: sí" : "Autoriza compartir en redes: no", ...(conFlyer ? ["Enviada con flyer: sí"] : []), f.compromisos.length ? `Compromisos de inclusión: ${f.compromisos.join(", ")}` : ""].filter((l, i, a) => l !== "" || i < a.length - 1).join("\n");
     const datos = conf
       ? { texto, titulo: f.titulo.trim(), empresa: empresaReal, provincia: f.lugares[0], contacto_nombre: ficha.responsable.trim(), contacto_email: ficha.correo_corporativo.trim().toLowerCase(), contacto_telefono: ficha.telefono.trim() || null }
       : { texto, titulo: f.titulo.trim(), empresa: empresaReal, provincia: f.lugares[0], contacto_nombre: f.contacto.trim(), contacto_email: f.correo.trim(), contacto_telefono: f.telefono.trim() || null };
@@ -417,7 +429,8 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
     // navegador: un celular lento mandaba la vacante al respaldo sin probar la base.)
     let porRespaldo = false;
     const extra = conf ? { datos: { confidencial: { ...ficha, correo_corporativo: ficha.correo_corporativo.trim().toLowerCase() } } } : {};
-    try { error = (await conLimite(supabase.from("borradores").insert({ origen: "empresa", ...datos, ...extra, fuente: "Publicada por la empresa" }), 12000)).error; }
+    const id = crypto.randomUUID?.() ?? null;
+    try { error = (await conLimite(supabase.from("borradores").insert({ ...(id ? { id } : {}), origen: "empresa", ...datos, ...extra, fuente: "Publicada por la empresa" }), 12000)).error; }
     catch { error = { message: "tiempo" }; }
     if (error && !error.message.includes("recepcion_pausada")) { porRespaldo = true; error = null; }
     // Si el navegador no pudo guardar, el servidor lo intenta en la misma tabla; solo si la base está caída va al respaldo.
@@ -430,6 +443,13 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
     }
     setEnviando(false);
     if (error) return void toast.error(error.message.includes("recepcion_pausada") ? "Por ahora no estamos recibiendo vacantes. Vuelve en unas horas." : "No se pudo enviar. Intenta otra vez en un momento.");
+    // La vacante ya está guardada: si la copia del flyer falla, no pasa nada.
+    if (id && !porRespaldo && conFlyer && flyer.current) {
+      try {
+        const imagen = await aBase64(flyer.current);
+        await conLimite((supabase.rpc as unknown as (f: string, a: object) => PromiseLike<unknown>)("guardar_flyer_borrador", { p_id: id, p_imagen: imagen }), 8000);
+      } catch { /* sin copia */ }
+    }
     onListo();
   };
 
@@ -444,12 +464,13 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
 
       <div className="rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 p-4">
         <p className="flex items-center gap-2 font-bold"><Upload className="size-4 text-primary" /> ¿Ya tienes el flyer? Súbelo y llenamos todo por ti</p>
-        <p className="mt-1 text-sm text-muted-foreground">La imagen se lee en tu dispositivo y no se guarda. Después solo revisas.</p>
+        <p className="mt-1 text-sm text-muted-foreground">La imagen se lee en tu dispositivo. Podemos guardar una copia privada, por un máximo de 60 días, solo para confirmar que se leyó bien. Después solo revisas.</p>
         <input id="flyer-entrada" ref={entrada} type="file" accept="image/*" className="hidden" onChange={(e) => void leerFlyer(e.target.files?.[0])} />
         <button type="button" disabled={leyendo !== null} onClick={() => entrada.current?.click()} className="mt-3 min-h-11 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-60">
           {leyendo !== null ? `Leyendo tu flyer… ${leyendo}%` : "Subir flyer o captura"}
         </button>
         {leido && leido.length > 0 && <p role="status" className="mt-3 text-sm font-semibold text-success">Llenamos {leido.join(", ")}. Revisa todo antes de enviar.</p>}
+        {ojo && <p role="alert" className="mt-2 rounded-xl border border-amber-400 bg-amber-50 p-3 text-sm font-semibold text-amber-900">{ojo}</p>}
       </div>
 
       <p className={`${paso} pt-1`}><span className={num}>1</span> La vacante</p>
