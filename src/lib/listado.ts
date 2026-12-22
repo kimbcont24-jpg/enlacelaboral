@@ -9,13 +9,13 @@ import { claridad } from "@/lib/claridad";
 import { fetchPublicadas, propiasPrimero, type Vacante } from "@/lib/vacantes";
 
 export type Orden = "reciente" | "salario" | "claridad" | "parati";
-export type BusquedaListado = { q?: string; provincia?: string; area?: string; modalidad?: string; tipo?: string; experiencia?: string; salarioMin?: string; incl?: string; fecha?: string };
+export type BusquedaListado = { q?: string; provincia?: string; area?: string; modalidad?: string; tipo?: string; experiencia?: string; salarioMin?: string; incl?: string; fecha?: string; claras?: string };
 
 // En la dirección se escribe «semana» (un «7» suelto se vería como %227%22); el filtro usa 7 días.
 export const fechaFiltro = (f?: string) => (f === "semana" ? "7" : f);
 
 /** Los filtros con los que abre la página según la dirección. */
-export const filtrosDeBusqueda = (s: BusquedaListado): Filtros => ({ ...filtrosVacios, area: s.area ?? "", provincia: s.provincia ?? "", modalidad: s.modalidad ?? "", tipo: s.tipo ?? "", experiencia: s.experiencia ?? "", salarioMin: s.salarioMin ?? "", incl: s.incl ?? "", fecha: fechaFiltro(s.fecha) ?? "", conSalario: "" });
+export const filtrosDeBusqueda = (s: BusquedaListado): Filtros => ({ ...filtrosVacios, area: s.area ?? "", provincia: s.provincia ?? "", modalidad: s.modalidad ?? "", tipo: s.tipo ?? "", experiencia: s.experiencia ?? "", salarioMin: s.salarioMin ?? "", incl: s.incl ?? "", fecha: fechaFiltro(s.fecha) ?? "", conSalario: "", ...(s.claras === "si" ? { claras: "si" } : {}) });
 
 // Las claves con que se ordena cada vacante (día de publicación en hora de RD y claridad) se calculan una sola vez.
 // Antes se recalculaban en cada comparación: ordenar ~2,600 vacantes eran decenas de miles de fechas y de cuentas de

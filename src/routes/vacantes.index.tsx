@@ -21,12 +21,12 @@ import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { tienePerfil, useAfinidades } from "@/lib/afinidad";
 import { Anuncio } from "@/components/site/Anuncio";
 
-type Search = { q?: string; provincia?: string; area?: string; modalidad?: string; tipo?: string; experiencia?: string; salarioMin?: string; incl?: string; fecha?: string };
+type Search = { q?: string; provincia?: string; area?: string; modalidad?: string; tipo?: string; experiencia?: string; salarioMin?: string; incl?: string; fecha?: string; claras?: string };
 
 const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 
 export const Route = createFileRoute("/vacantes/")({
-  validateSearch: (s: Record<string, unknown>): Search => ({ q: str(s["q"]), provincia: str(s["provincia"]), area: str(s["area"]), modalidad: str(s["modalidad"]), tipo: str(s["tipo"]), experiencia: str(s["experiencia"]), salarioMin: str(s["salarioMin"]), incl: str(s["incl"]), fecha: ["hoy", "ayer", "semana"].includes(String(s["fecha"])) ? String(s["fecha"]) : undefined }),
+  validateSearch: (s: Record<string, unknown>): Search => ({ q: str(s["q"]), provincia: str(s["provincia"]), area: str(s["area"]), modalidad: str(s["modalidad"]), tipo: str(s["tipo"]), experiencia: str(s["experiencia"]), salarioMin: str(s["salarioMin"]), incl: str(s["incl"]), fecha: ["hoy", "ayer", "semana"].includes(String(s["fecha"])) ? String(s["fecha"]) : undefined, claras: s["claras"] === "si" ? "si" : undefined }),
   // El servidor manda con la página las primeras 30 vacantes de esa búsqueda (ver lib/listado): el listado se ve
   // desde el primer momento. En el navegador no se pide nada aquí: la lista completa llega como siempre.
   // Solo lo arma el servidor, y se importa aquí adentro a propósito: lo que usa un `loader` viaja en el arranque de TODAS
