@@ -1,0 +1,4 @@
+-- Conteo anónimo del creador de CV. Aplicado en Supabase (rdsjrvryaoufnsxjnnow) como migración cv_uso_anonimo_21dic.
+-- Tabla public.cv_uso (dia, paso, diseno, movil, n), RLS sin acceso directo.
+-- public.cv_contar(p_paso, p_diseno, p_movil): suma 1; listas cerradas y tope de 20,000 por fila y día.
+-- public.cv_numeros(p_dias): resumen, solo admin (Admin > Candidatos > Creador de CV).

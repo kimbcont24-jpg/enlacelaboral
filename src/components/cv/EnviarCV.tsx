@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { AlertTriangle, CheckCircle2, MapPin, Search, Send, Sparkles } from "lucide-react";
 
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
+import { contarCV } from "@/lib/cv-uso";
 import { useApply } from "@/components/site/apply-context";
 import { cvCompleto, type CV } from "@/lib/cv";
 import { viaAplicar } from "@/lib/mensajes";
@@ -70,7 +71,7 @@ export function EnviarCV({ cv }: { cv: CV }) {
                   {pq && pq.length > 0 && <p className="mt-2 flex flex-wrap gap-1 text-[11px]"><span className="font-semibold text-muted-foreground">Coincide:</span>{pq.map((x) => <span key={x} className="rounded bg-[#1d6ff2]/10 px-1.5 font-semibold text-[#1557c4]">{x}</span>)}</p>}
                   <div className="mt-auto pt-3">
                     {ya ? <span className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-success/10 text-sm font-bold text-success"><CheckCircle2 className="size-4" /> Ya aplicaste</span>
-                      : <button type="button" onClick={() => aplicar(j)} className="btn-aplicar flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm"><Send className="size-4" /> Aplicar con mi CV</button>}
+                      : <button type="button" onClick={() => { contarCV("aplicar"); aplicar(j); }} className="btn-aplicar flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm"><Send className="size-4" /> Aplicar con mi CV</button>}
                   </div>
                 </li>
               );

@@ -29,6 +29,8 @@ import { AvisosReclutadores } from "@/components/admin/AvisosReclutadores";
 import { Destacadas } from "@/components/admin/Destacadas";
 import { Contrataciones, contarContratacionesNuevas } from "@/components/admin/Contrataciones";
 import { Insignias } from "@/components/admin/Insignias";
+import { UsoCV } from "@/components/admin/UsoCV";
+import { noContarEsteEquipo } from "@/lib/cv-uso";
 import { Encuestas, contarNombresPendientes } from "@/components/admin/Encuestas";
 import { BancoTalento } from "@/components/admin/BancoTalento";
 import { TalentoListo } from "@/components/admin/TalentoListo";
@@ -141,6 +143,7 @@ function Admin() {
       }
     } catch { /* el navegador no deja */ }
   }, []);
+  useEffect(() => { if (estado === "si") noContarEsteEquipo(); }, [estado]);
   useEffect(() => { if (estado === "si") void contar(); }, [estado, contar, tab]);
   useEffect(() => {
     if (estado !== "si") return;
@@ -241,6 +244,7 @@ function Admin() {
         { id: "contrataciones", label: "Contrataciones", desc: "Quién consiguió empleo por Enlace", icono: PartyPopper, aviso: contratNuevas, pistas: "contratados consiguio empleo trabajo exito historias testimonios colocaciones resultados impacto" },
         { id: "encuestas", label: "Encuestas", desc: "Pregunta de la semana: resultados y nombres por revisar", icono: Vote, aviso: encuestasPend, pistas: "encuestas pregunta semana votacion sondeo empresa sueño soñada entrevista opinion candidatos resultados" },
         { id: "insignias", label: "Insignias", desc: "Pruebas, resultados y preguntas a ajustar", icono: BadgeCheck, pistas: "pruebas habilidades competencias resultados banco preguntas perfila verificadas nivel" },
+        { id: "usocv", label: "Creador de CV", desc: "Cuántos entran, cuántos lo descargan y qué diseños usan", icono: FileText, pistas: "cv curriculum descargas diseños plantillas uso numeros metricas pdf" },
         { id: "pedidos", label: "Pedidos de CV", desc: "Servicios que pidieron los candidatos", icono: FileText, pistas: "impulso cobros" },
         { id: "opiniones", label: "Opiniones", desc: "Reseñas de empresas por moderar", icono: MessageSquareQuote, aviso: opinionesPend, pistas: "reseñas moderar" },
       ],
@@ -330,6 +334,7 @@ function Admin() {
             {tab === "contrataciones" && <Contrataciones onVisto={() => setContratNuevas(0)} />}
             {tab === "encuestas" && <Encuestas onCambio={() => void contarNombresPendientes().then(setEncuestasPend)} />}
             {tab === "insignias" && <Insignias />}
+            {tab === "usocv" && <UsoCV />}
             {tab === "banco" && <BancoTalento />}
             {tab === "talento" && <TalentoListo onCambio={() => void contar()} />}
             {tab === "vitrina" && <Vitrina />}

@@ -12,6 +12,7 @@ import { Header } from "@/components/site/Header";
 import { GuardarNube } from "@/components/site/GuardarNube";
 import { COLORES, disenoDe, FUENTES, letrasDe, PLANTILLAS, type Color, type Fuente, type Plantilla } from "@/lib/cv-disenos";
 import { CambioRapido, Coleccion, ModalGaleria, PuntosColor, Sugeridos, TOTAL_DISENOS } from "@/components/cv/Galeria";
+import { contarCV } from "@/lib/cv-uso";
 import { guardarArchivo, Listo, type PDFListo } from "@/components/cv/Listo";
 import { EnviarCV } from "@/components/cv/EnviarCV";
 import { ALTO_A4, HojaPagina, useAjuste, type Ajuste } from "@/components/cv/Pagina";
@@ -108,6 +109,11 @@ function CrearCV() {
 
   const rol: Rol | null = ROLES.find((r) => r.id === rolElegido) ?? rolDe(cv);
   const revision = useMemo(() => revisar(cv), [cv]);
+  // Conteo anónimo: solo el paso, nunca lo que se escribe.
+  useEffect(() => { contarCV("entro"); }, []);
+  const empezado = cargado && cv.nombre.trim().length > 2, terminado = empezado && revision.puntos >= 85;
+  useEffect(() => { if (empezado) contarCV("empezo"); }, [empezado]);
+  useEffect(() => { if (terminado) contarCV("listo"); }, [terminado]);
   const hecho: Record<Paso, boolean> = {
     datos: !!cv.nombre.trim() && !!(cv.telefono.trim() || cv.correo.trim()) && !!cv.puesto.trim(),
     perfil: cv.resumen.trim().length > 40,
@@ -138,6 +144,7 @@ function CrearCV() {
     document.title = que === "cv" ? `CV ${nombre}` : `Carta de presentación${nombre ? ` ${nombre}` : ""}`;
     const volver = () => { document.title = previo; window.removeEventListener("afterprint", volver); };
     window.addEventListener("afterprint", volver);
+    if (que === "cv") contarCV("imprimir", estilo.plantilla);
     requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
   };
   /** Hace el PDF a partir de la copia fuera de pantalla. */
@@ -159,6 +166,7 @@ function CrearCV() {
       const archivo = new File([blob], que === "cv" ? nombreArchivo(cv, "pdf") : nombreArchivo(cv, "pdf").replace(/^CV-/, "Carta-"), { type: "application/pdf" });
       const url = URL.createObjectURL(archivo);
       guardarArchivo(url, archivo.name);
+      if (que === "cv") contarCV("pdf", estilo.plantilla); else contarCV("carta");
       if (que === "carta") setHerramienta(null);
       setListo({ url, archivo, carta: que === "carta", paginas: que === "cv" ? ajuste.paginas : 1 });
     } catch {
@@ -169,13 +177,13 @@ function CrearCV() {
   const copiar = async () => { try { await navigator.clipboard.writeText(textoCV(cv)); toast.success("CV copiado como texto."); } catch { toast.error("No se pudo copiar."); } };
   const bajarWord = async () => {
     if (!cv.nombre.trim()) return void toast.error("Escribe al menos tu nombre.");
-    try { await descargarWord(cv, estilo); toast.success("CV en Word descargado."); } catch { toast.error("No se pudo crear el Word. Intenta otra vez."); }
+    try { await descargarWord(cv, estilo); contarCV("word", estilo.plantilla); toast.success("CV en Word descargado."); } catch { toast.error("No se pudo crear el Word. Intenta otra vez."); }
   };
   const bajarImagen = async () => {
     if (!cv.nombre.trim()) return void toast.error("Escribe al menos tu nombre.");
     if (bajando) return;
     setBajando(true);
-    try { await descargarImagen(await hacerPDF("cv"), cv); toast.success("Imagen descargada. Ya la puedes mandar por WhatsApp."); } catch { toast.error("No se pudo crear la imagen. Prueba con el PDF."); } finally { setBajando(false); }
+    try { await descargarImagen(await hacerPDF("cv"), cv); contarCV("imagen", estilo.plantilla); toast.success("Imagen descargada. Ya la puedes mandar por WhatsApp."); } catch { toast.error("No se pudo crear la imagen. Prueba con el PDF."); } finally { setBajando(false); }
   };
   const limpiar = () => { if (confirm("¿Borrar todo lo escrito en el CV?")) { setCV(cvVacio); setPaso("datos"); } };
 

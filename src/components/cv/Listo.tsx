@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef } from "react";
 import { Check, Download, ExternalLink, Send, Share2, X } from "lucide-react";
 import { toast } from "sonner";
 
+import { contarCV } from "@/lib/cv-uso";
+
 export type PDFListo = { url: string; archivo: File; carta: boolean; paginas: number };
 
 export function guardarArchivo(url: string, nombre: string) {
@@ -22,7 +24,7 @@ export function Listo({ pdf, onCerrar, onEnviar, onImprimir }: { pdf: PDFListo; 
     return () => document.removeEventListener("keydown", t);
   }, [onCerrar]);
   const compartir = async () => {
-    try { await navigator.share({ files: [pdf.archivo], title: pdf.archivo.name.replace(/\.pdf$/, "") }); }
+    try { await navigator.share({ files: [pdf.archivo], title: pdf.archivo.name.replace(/\.pdf$/, "") }); contarCV("compartir"); }
     catch (e) { if ((e as Error).name !== "AbortError") toast.error("No se pudo compartir. Usa «Descargar otra vez»."); }
   };
   const boton = "inline-flex h-12 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold";
