@@ -16,10 +16,11 @@ import type { Vacante } from "@/lib/vacantes";
 import { analizarOferta } from "@/lib/verificador";
 
 export type Busqueda = Omit<BusquedaListado, "incl">;
-export type Accion = "guia" | "neto" | "cerca" | "oferta";
-export type Chip = { t: string; b?: Busqueda; di?: string; hace?: Accion };
+export type Accion = "guia" | "neto" | "cerca" | "oferta" | "practica" | "cv" | "derechos";
+/** `vac`: una pregunta sobre la vacante abierta (ver lib/nexa-saber). */
+export type Chip = { t: string; b?: Busqueda; di?: string; hace?: Accion; vac?: string };
 export type Enlace = { t: string; to: string; search?: Record<string, unknown>; hash?: string; fuera?: string };
-export type Respuesta = { texto: string; puntos?: string[]; jobs?: Vacante[]; total?: number; busqueda?: Busqueda; chips?: Chip[]; enlaces?: Enlace[]; espera?: "neto" | "cerca" | "oferta" };
+export type Respuesta = { texto: string; puntos?: string[]; jobs?: Vacante[]; total?: number; busqueda?: Busqueda; chips?: Chip[]; enlaces?: Enlace[]; espera?: "neto" | "cerca" | "oferta" | "extra" | "vivo"; porque?: Record<string, string>; aplicar?: Vacante; sin?: string; noSupo?: boolean };
 
 const plural = (n: number, uno: string, varios: string) => `${n.toLocaleString("es-DO")} ${n === 1 ? uno : varios}`;
 
@@ -63,6 +64,19 @@ export function lugarDe(texto: string): string | null {
   const t = sinTildes(texto);
   return LUGARES.find(([re]) => re.test(t))?.[1] ?? null;
 }
+/** «san critobal», «santigo», «higuei»: nombres de lugar con una letra de más, de menos o cambiada. */
+const NOMBRES_LUGAR = ["santiago", "santo domingo", "distrito nacional", "punta cana", "san cristobal", "la romana", "puerto plata", "san pedro", "san francisco", "bavaro", "higuey", "barahona", "samana", "jarabacoa", "constanza", "monte plata", "hato mayor", "boca chica", "los alcarrizos"];
+function arreglarLugar(t: string): string {
+  if (LUGARES.some(([re]) => re.test(t))) return t;
+  const ps = t.trim().split(" ");
+  for (const largo of [2, 1]) for (let i = 0; i + largo <= ps.length; i++) {
+    const trozo = ps.slice(i, i + largo).join(" ");
+    if (trozo.length < 6) continue;
+    const n = NOMBRES_LUGAR.find((x) => x.split(" ").length === largo && distancia(trozo, x, 1) <= 1);
+    if (n) return ` ${[...ps.slice(0, i), n, ...ps.slice(i + largo)].join(" ")} `;
+  }
+  return t;
+}
 export const lugarCorto = (p: string) => p.match(/\((.+)\)/)?.[1] ?? p;
 
 /** «30,000», «30 mil», «30k», «30 y pico». Un número suelto de dos cifras solo cuenta si se está hablando de dinero. */
@@ -101,6 +115,7 @@ export function entenderBusqueda(texto: string): Entendida {
   if (saca(/\b((publicad[oa]s |las )?(de )?hoy)\b/g)) b.fecha = "hoy";
   else if (saca(/\b((de )?ayer)\b/g)) b.fecha = "ayer";
   else if (saca(/\b((de )?esta semana|(mas )?recientes?|(mas )?nuev[oa]s)\b/g)) b.fecha = "semana";
+  t = arreglarLugar(t);
   for (const [re, p] of LUGARES) if (re.test(t)) { t = t.replace(re, " "); b.provincia = p; filtros++; break; }
   const monto = montoDe(t);
   if (monto) {
@@ -125,7 +140,7 @@ export function entenderBusqueda(texto: string): Entendida {
 const SINONIMOS: Record<string, string> = {
   doctor: "medico", doctora: "medico", rrhh: "recursos humanos", delivery: "mensajero", ninera: "cuidado de ninos", domestica: "limpieza", camarista: "habitaciones",
   profesor: "docente", profesora: "docente", maestro: "maestra", informatica: "tecnologia", informatico: "tecnologia", sistemas: "tecnologia", guachiman: "seguridad", vigilante: "seguridad",
-  bartender: "bar", cocina: "cocinero", contadora: "contador", callcenter: "call center", guarderia: "docente", hostess: "anfitrion", gondolera: "mercaderista", electricidad: "electricista",
+  bartender: "bar", cocina: "cocinero", contadora: "contador", callcenter: "call center", guarderia: "docente", hostess: "anfitrion", frontend: "desarrollador", backend: "desarrollador", fullstack: "desarrollador", radiologia: "imagenes", radiografia: "imagenes", odontologo: "dental", odontologa: "dental", odontologia: "dental", dietista: "nutricion", fotografo: "contenido", photographer: "contenido", makeup: "maquillaje", reponedor: "mercaderista", merchandising: "mercaderista", preescolar: "inicial", trademarketing: "trade marketing", redactor: "contenido", geriatra: "medico", gondolera: "mercaderista", electricidad: "electricista",
 };
 
 /** Distancia entre dos palabras (letras cambiadas, de más o de menos); se corta al pasar de `max`. */
@@ -179,7 +194,7 @@ const GENERICAS = new Set("grupo sector personal nueva nuevo trabajo experiencia
 export function ajustarPalabra(q: string, jobs: Vacante[]): { q: string; cambio: "" | "palabra" | "parte" } | null {
   if (!q || hay(jobs, q)) return { q, cambio: "" };
   const ps = q.split(" ");
-  const conSin = q.replace(/calle? ?cent[er]+/i, "call center").replace(/^(trabajo |trabajar )?(en )?casa de familia/i, "doméstica").split(" ").map((p) => SINONIMOS[sinTildes(p)] ?? p).join(" ");
+  const conSin = q.replace(/^cal+e? ?c[eo]nt?[er]+$/i, "call center").replace(/help ?des[kd]/i, "soporte técnico").replace(/rayos x/i, "imágenes").replace(/^(trabajo |trabajar )?(en )?casa de familia/i, "doméstica").split(" ").map((p) => SINONIMOS[sinTildes(p)] ?? p).join(" ");
   if (conSin !== q && hay(jobs, conSin)) return { q: conSin, cambio: "palabra" };
   const voc = vocabulario(jobs);
   const bien = ps.map((p) => (NEXOS.has(p) || hay(jobs, p) ? p : corregir(sinTildes(p), voc) ?? p)).join(" ");
@@ -232,7 +247,8 @@ export function responderBusqueda(b0: Busqueda, jobs: Vacante[], extra?: { otra?
     const aj = ajustarPalabra(b.q, jobs);
     if (!aj) {
       return {
-        texto: `Hoy no tengo vacantes que digan «${b.q}». Prueba con el nombre del puesto (por ejemplo «ventas» o «almacén») o te guío en 3 toques.`,
+        sin: b.q,
+        texto: `Hoy no tengo vacantes que digan «${b.q}». Si es una empresa, no tiene puestos abiertos aquí en este momento. Si es un puesto, prueba con el nombre del puesto (por ejemplo «ventas» o «almacén») o te guío en 3 toques.`,
         chips: [{ t: "Guíame en 3 toques", hace: "guia" }, { t: "Ver las de hoy", b: { fecha: "hoy" } }],
         enlaces: [{ t: "Avísenme cuando salga", to: "/vacantes", search: { q: b.q } }],
       };
@@ -285,7 +301,7 @@ export function responderBusqueda(b0: Busqueda, jobs: Vacante[], extra?: { otra?
       if (!u.experiencia) suma("Sin experiencia", { experiencia: "Sin experiencia" });
       if (!u.modalidad) suma("Desde casa", { modalidad: "Remoto" });
     }
-    return { texto, jobs: r.slice(0, MUESTRA), total: r.length, busqueda: u, chips };
+    return { texto, jobs: r.slice(0, 30), total: r.length, busqueda: u, chips };
   }
 }
 
@@ -348,6 +364,7 @@ export function responderSinLista(texto: string, espera?: Respuesta["espera"]): 
   if (espera === "oferta" && t.length >= 40) return responderOferta(texto);
   if (espera === "neto" && montoDe(texto, true) && t.length < 40) return responderNeto(texto);
   if (t.length > 180) return responderOferta(texto);
+  if (/^(mis )?derechos( laborales)?$/.test(t)) return { texto: "¿Sobre qué tema?", chips: [] };
   if (/\bneto\b|me (llega|llegan|llegaria|queda|quedan|quedaria|descuentan|descontarian)\b|descuentos? (de|del) (ley|sueldo|salario)|sueldo libre|\b(afp|sfs|isr)\b/.test(t)) return responderNeto(texto);
   if (/estafa|fraude|(es|sera|seria) (real|confiable|falsa|segura|verdad)|me (piden|pidieron|estan pidiendo) (dinero|pagar|deposit|la cedula)|revisar? (esta|una|la) oferta/.test(t)) {
     if (/me (piden|pidieron|estan pidiendo) (dinero|pagar|deposit)/.test(t)) return { texto: "No pagues. Una empresa seria no cobra por la entrevista, el uniforme, el curso ni la inscripción.", chips: [{ t: "Revisar el mensaje", hace: "oferta" }], enlaces: [{ t: "Qué hacer si te estafaron", to: "/seguridad" }] };
@@ -383,6 +400,7 @@ export function responderConLista(texto: string, jobs: Vacante[], previa: Busque
 
 function noEntendi(): Respuesta {
   return {
+    noSupo: true,
     texto: "Eso no lo sé responder todavía. Puedo buscar vacantes, calcular tu sueldo neto o revisar una oferta. Si es otra cosa, el equipo te ayuda.",
     chips: [{ t: "Guíame en 3 toques", hace: "guia" }, { t: "Calcular mi sueldo neto", hace: "neto" }, { t: "Revisar una oferta", hace: "oferta" }],
     enlaces: [{ t: "Preguntarle al equipo", to: "/contacto" }],

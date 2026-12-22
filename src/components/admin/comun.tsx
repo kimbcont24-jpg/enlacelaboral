@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-export const TABS = ["inicio", "fotos", "publicar", "borradores", "masiva", "vacantes", "reportes", "aplicaciones", "pedidos", "empresas", "control", "actividad", "usuarios", "estudio", "exportar", "textos", "apariencia", "opiniones", "crm", "blog", "aliadas", "origen", "marcas", "marcaemp", "contrataciones", "insignias", "destacadas", "radar", "avisosrec", "correos", "banco", "talento", "encuestas", "feed", "vitrina", "usocv"] as const;
+export const TABS = ["inicio", "fotos", "publicar", "borradores", "masiva", "vacantes", "reportes", "aplicaciones", "pedidos", "empresas", "control", "actividad", "usuarios", "estudio", "exportar", "textos", "apariencia", "usonexa", "opiniones", "crm", "blog", "aliadas", "origen", "marcas", "marcaemp", "contrataciones", "insignias", "destacadas", "radar", "avisosrec", "correos", "banco", "talento", "encuestas", "feed", "vitrina", "usocv"] as const;
 export type TabId = (typeof TABS)[number];
 
 /** Última visita a «Marca empleadora» (para contar solo lo nuevo). */

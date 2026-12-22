@@ -33,6 +33,7 @@ const ESTRELLA_D = estrella(72, 53);
 /** Mensaje de la burbuja según la página: se siente acompañado, no un anuncio genérico. */
 function mensajeDePagina(ruta: string): string {
   if (ruta === "/") return "Dime qué buscas y dónde. Por ejemplo: cajera en Santiago.";
+  if (/^\/vacantes\/[^/]+/.test(ruta)) return "¿Dudas con esta vacante? Pregúntame qué piden o si encajas.";
   if (ruta.startsWith("/vacantes")) return "Escríbeme el puesto, el lugar y el sueldo: busco todo a la vez.";
   if (ruta.startsWith("/cv")) return "Un CV claro abre puertas. Aquí estoy si te trabas.";
   if (ruta.startsWith("/herramientas")) return "Dime tu sueldo y te digo cuánto te llega.";
@@ -328,7 +329,7 @@ export function RobotNexa() {
     <>
       {/* Fondo que enfoca la atención en Nexa; tocarlo cierra el panel. */}
       {abierto && <div aria-hidden="true" onClick={cerrar} className="robot-velo no-print fixed inset-0 z-[65] bg-[#061a36]/45 backdrop-blur-[3px]" />}
-      <div className={`nexa-flota no-print print:hidden fixed right-3 ${abierto ? "z-[70]" : "z-40"} flex flex-col items-end gap-2 transition-[transform,opacity] duration-300 sm:right-5 ${enVacante ? "hidden lg:flex lg:bottom-6" : "bottom-4 sm:bottom-6"} ${apartado && !abierto ? "pointer-events-none translate-x-[140%] opacity-0" : ""}`}>
+      <div className={`nexa-flota no-print print:hidden fixed right-3 ${abierto ? "z-[70]" : "z-40"} flex flex-col items-end gap-2 transition-[transform,opacity] duration-300 sm:right-5 ${enVacante && !abierto ? "hidden lg:flex lg:bottom-6" : "bottom-4 sm:bottom-6"} ${apartado && !abierto ? "pointer-events-none translate-x-[140%] opacity-0" : ""}`}>
         {abierto && (
           <div role="dialog" aria-label="Nexa, tu guía en Enlace Laboral" className="robot-panel flex max-h-[min(42rem,calc(100dvh-7.5rem))] w-[min(25rem,calc(100vw-1.5rem))] sm:max-h-[min(42rem,calc(100dvh-9rem))] xl:max-h-[min(42rem,calc(100dvh-10.5rem))] flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-[0_24px_60px_-20px_rgb(10_47_92/0.55)]">
             <div className="nexa-cabecera hero-dark relative flex shrink-0 items-center gap-3 overflow-hidden px-4 py-4">

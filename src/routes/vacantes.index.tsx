@@ -1,5 +1,6 @@
 import { EspacioMarca, FranjaReclutador } from "@/components/site/EspacioMarca";
 import { imagenPagina, metaImagen } from "@/lib/og-meta";
+import { abrirNexa } from "@/lib/nexa-contexto";
 import { contarBusqueda } from "@/lib/busquedas";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Fragment, useEffect, useMemo, useState } from "react";
@@ -153,6 +154,7 @@ function Vacantes() {
               <p className="font-bold">No encontramos vacantes{query ? ` de «${query}»` : ""} con esos filtros</p>
               <p className="mt-2 text-sm text-muted-foreground">Prueba con otra palabra (por ejemplo «ventas» en vez de «vendedor de tienda»), otra ubicación, o crea una alerta abajo y te avisamos cuando salga.</p>
               {filtros.fecha === "hoy" && <button type="button" onClick={() => setFiltros((f) => ({ ...f, fecha: "ayer" }))} className="btn-aplicar mr-2 mt-5 rounded-xl px-5 py-3 text-sm">Ver las de ayer</button>}
+              {query && <button type="button" onClick={() => abrirNexa([query, filtros.provincia].filter(Boolean).join(" en "))} className="mr-2 mt-5 rounded-xl bg-[#ffd84d] px-5 py-3 text-sm font-extrabold text-[#0a2f5c] hover:brightness-95">Que Nexa busque algo parecido</button>}
               {hayFiltros && <button type="button" onClick={limpiar} className="btn-aplicar mt-5 rounded-xl px-5 py-3 text-sm">Ver todas las vacantes ({totalVacantes})</button>}
               {sugeridas.length > 0 && (
                 <div className="mt-8 text-left">

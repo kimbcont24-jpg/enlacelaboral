@@ -244,6 +244,8 @@ html[data-entrada="1"] [data-logo-header] { visibility: hidden; animation: entra
 .nexa-puntos i:nth-child(3) { animation-delay: .3s; }
 @keyframes nexa-punto { 0%, 60%, 100% { opacity: .35; transform: none; } 30% { opacity: 1; transform: translateY(-4px); } }
 
+.nexa-oye { animation: robot-pulso 1.2s ease-in-out infinite; }
+
 /* Confeti al aplicar (18 piezas, se borra solo). */
 .nexa-confeti span { position: absolute; left: -4px; top: -5px; width: 8px; height: 10px; animation: nexa-confeti 1.7s cubic-bezier(.15, .7, .3, 1) var(--d, 0ms) both; }
 
