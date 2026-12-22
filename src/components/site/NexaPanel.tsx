@@ -56,6 +56,7 @@ function ejemplosDe(ruta: string): string[] {
   if (ruta.startsWith("/remoto") || ruta.startsWith("/bilingue")) return ["Servicio al cliente desde casa", "Trabajo bilingüe en Santiago"];
   if (ruta.startsWith("/turismo")) return ["Camarera en Punta Cana", "Recepcionista en Puerto Plata"];
   if (ruta.startsWith("/primer-empleo")) return ["Cajera sin experiencia", "Pasantías en Santo Domingo"];
+  if (ruta.startsWith("/gestion-humana")) return ["Analista de nómina en Santo Domingo", "Pasantía en Gestión Humana"];
   if (ruta.startsWith("/insignias")) return ["¿Qué insignia me conviene?", "¿Qué es una insignia?"];
   return ["Cajera en Santiago", "Chofer desde 25 mil"];
 }

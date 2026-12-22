@@ -132,7 +132,8 @@ export const PATRONES_NIVEL: [Nivel, RegExp][] = [
   ["Operativo", new RegExp(String.raw`operari|operador|ayudante|auxiliar|chofer|conductor|driver|mensajer|delivery|repartid|motorista|montacarg|almacenista|despachador|empacador|estibador|cargador|seguridad(?! (y salud|industrial|ocupacional|en el trabajo))|vigilan|guardian|agente|conserje|limpieza|jardiner|camarist|houseman|steward|stuart|pasiller|gondoler|mercaderista|promotor|vendedor|cajer|mesero|mesera|camarer|\bhost|anfitri|botones|valet|salvavidas|socorrista|lavador|domestic|ninera|cuidador|utility|cobrador|representante|asesor|dependiente|personal de|personal para|recibidor|guardalmacen|ensamblador|armador|montador|costurer|cristaler|fregad|lavaplatos|obrer|\bpeon|jornalero|concierge|guest service|customer service|call center|teleoperador|patanista|gondolero|servicio al cliente|empleada`)],
 ];
 
-export const PASANTIA = /pasante|pasantia|practicante|trainee|\bintern\b|internship|\bco-op\b|aprendiz/;
+/** «Aprendiz» sí; «Aprendizaje y Desarrollo» no (es un puesto de capacitación, no una pasantía). */
+export const PASANTIA = /pasante|pasantia|practicante|trainee|\bintern\b|internship|\bco-op\b|aprendiz\b/;
 
 /** Áreas donde un título que no dice el nivel casi siempre es un puesto operativo. */
 const AREAS_OPERATIVAS = new Set(["Ventas", "Servicio al Cliente", "Seguridad", "Limpieza y Servicios Generales", "Gastronomía y Restaurantes", "Logística", "Producción", "Hotelería y Turismo"]);

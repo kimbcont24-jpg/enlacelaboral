@@ -3,7 +3,9 @@ import { calcularPulso, type CifrasPulso } from "@/components/site/PulsoHoy";
 import { SimboloRemoto } from "@/components/site/MarcaRemoto";
 import { esRemotoOHibrido } from "@/lib/remoto";
 import { SimboloTech } from "@/components/site/MarcaTech";
+import { SimboloGH } from "@/components/gestion-humana/Marca";
 import { esTech } from "@/lib/tech";
+import { esGestionHumana } from "@/lib/gestion-humana";
 import { SimboloBilingue } from "@/components/site/MarcaBilingue";
 import { esBilingue } from "@/lib/bilingue";
 import { EscenaSaludCompacta, LogoSalud, SelloSalud, SimboloSalud } from "@/components/site/EscenaSalud";
@@ -208,6 +210,7 @@ function PerfilEmpresa() {
   const nBi = v.filter(esBilingue).length;
   const nTech = v.filter(esTech).length;
   const nRemoto = v.filter(esRemotoOHibrido).length;
+  const nGH = v.filter(esGestionHumana).length;
   const nTur = v.filter(esTuristica).length;
   const turistica = EMPRESA_TURISTICA.test(d.nombre) || (v.length > 0 && nTur / v.length >= .5);
   const planta = v.filter((x) => !ROL_COMERCIAL.test(x.titulo)); // mercaderistas y vendedores no deciden
@@ -331,6 +334,7 @@ function PerfilEmpresa() {
                 if (industrial && top !== "industria") otras.push({ ...sec.industria, t: "Industria" });
                 if (salud && top !== "salud") otras.push({ ...sec.salud, t: "Salud" });
                 if (nTech > 0 && top !== "tech") otras.push({ ...sec.tech, t: "Tecnología" });
+                if (nGH > 0) otras.push({ to: "/gestion-humana", t: "Gestión Humana", I: SimboloGH });
                 if (nPE > 0) otras.push({ to: "/primer-empleo", t: "Primer empleo", I: SimboloPrimerEmpleo });
                 if (nRemoto > 0) otras.push({ to: "/remoto", t: "Remoto", I: SimboloRemoto });
                 if (nBi > 0) otras.push({ to: "/bilingue", t: "Bilingüe", I: SimboloBilingue });
