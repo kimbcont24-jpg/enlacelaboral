@@ -124,9 +124,10 @@ export function SigueInstagram({ variante = "banda", className = "" }: { variant
 /**
  * Aviso flotante, abajo a la izquierda (Nexa está a la derecha).
  * Sale desde la 2.ª página vista, tras 25 segundos, una vez cada 10 días; nunca más si ya tocó «Seguir».
- * No sale en el panel, el admin, el acceso ni la baja.
+ * No sale en el panel, el admin, el acceso ni la baja, ni en medio del Duelo (tapaba las empresas).
  * Espera mientras el pie está a la vista: ahí ya está la misma invitación (22 dic 2026).
  */
+const SIN_AVISO = /^\/(admin|panel|auth|baja|renovar|empresas$|duelo)/;
 export function AvisoInstagram() {
   const [ver, setVer] = useState(false);
   const [enPie, setEnPie] = useState(true);
@@ -134,7 +135,7 @@ export function AvisoInstagram() {
   useEffect(() => {
     let t = 0;
     try {
-      if (/^\/(admin|panel|auth|baja|renovar|empresas$)/.test(location.pathname)) return;
+      if (SIN_AVISO.test(location.pathname)) return;
       if (yaSigue()) return;
       const visitas = Number(sessionStorage.getItem(CLAVE_VISITAS) ?? "0") + 1;
       sessionStorage.setItem(CLAVE_VISITAS, String(visitas));
@@ -142,6 +143,8 @@ export function AvisoInstagram() {
       if (visto && Date.now() - new Date(visto).getTime() < 10 * 864e5) return;
       if (visitas < 2) return;
       t = window.setTimeout(() => {
+        // En esos 25 segundos pudo pasar a una de esas páginas.
+        if (SIN_AVISO.test(location.pathname)) return;
         try { localStorage.setItem(CLAVE_AVISO, new Date().toISOString()); } catch { /* sin almacenamiento */ }
         setVer(true);
       }, 25000);

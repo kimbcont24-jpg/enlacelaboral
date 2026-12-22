@@ -42,9 +42,28 @@ export function monograma(nombre: string): string {
 }
 
 /** Ancho aproximado de cada letra de Unbounded en negrita (en em), para que todas las siglas llenen igual su ícono. */
-const ancho = (c: string) => (/[MWmw]/.test(c) ? 1.28 : /[IiljÍíÌì1]/.test(c) ? 0.36 : /[tfr]/.test(c) ? 0.6 : /\p{Ll}/u.test(c) ? 0.8 : 0.93);
+const ancho = (c: string) => (c === " " ? 0.3 : /[MWmw]/.test(c) ? 1.28 : /[IiljÍíÌì1]/.test(c) ? 0.36 : /[tfr]/.test(c) ? 0.6 : /\p{Ll}/u.test(c) ? 0.8 : 0.93);
+/** Lo que ocupa un texto en esa letra, en em. */
+export const anchoTexto = (texto: string) => [...texto].reduce((s, c) => s + ancho(c), 0);
+/**
+ * Reparte el nombre en las líneas con las que la letra sale más grande («Centro / Médico Real»). `ancho` es la línea más
+ * larga, en em; `razon`, el espacio disponible (ancho entre alto). Así todos los nombres llenan su lado, largos o cortos.
+ */
+export function componerNombre(nombre: string, razon = 3): { lineas: string[]; ancho: number } {
+  const p = nombre.split(/\s+/).filter(Boolean);
+  let mejor = { lineas: [nombre], ancho: anchoTexto(nombre), nota: 0 };
+  // Cada bit dice si después de esa palabra se baja de línea (son 5 palabras a lo sumo).
+  for (let corte = 0; corte < 1 << (p.length - 1); corte++) {
+    const lineas = p.slice(1).reduce((l, t, i) => { if (corte & (1 << i)) l.push(t); else l[l.length - 1] += ` ${t}`; return l; }, [p[0] ?? ""]);
+    const ancho = Math.max(...lineas.map(anchoTexto));
+    const nota = Math.min(razon / ancho, 1 / lineas.length) * (1 - 0.05 * (lineas.length - 1));
+    // Si dos repartos dan la misma letra, gana el más parejo («Hard Rock Hotel / Punta Cana», no «Hard / Rock Hotel Punta Cana»).
+    if (nota > mejor.nota + 1e-6 || (nota > mejor.nota - 1e-6 && ancho < mejor.ancho)) mejor = { lineas, ancho, nota };
+  }
+  return mejor;
+}
 /** Tamaño de letra (sobre un ícono de 48) según lo que ocupan las siglas. */
-export const tamanoMonograma = (siglas: string) => Math.min(19, (siglas.length > 2 ? 36 : 33) / [...siglas].reduce((s, c) => s + ancho(c), 0));
+export const tamanoMonograma = (siglas: string) => Math.min(19, (siglas.length > 2 ? 36 : 33) / anchoTexto(siglas));
 
 /**
  * Color de cada empresa, siempre el mismo en todo el sitio: 0 azul, 1 verde, 2 amarillo, 3 lila, 4 turquesa, 5 rosado.

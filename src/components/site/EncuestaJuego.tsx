@@ -275,7 +275,7 @@ function Retrato({ lista, faltan, titulo, onIr }: { lista: Encuesta[]; faltan: n
 }
 
 const COLORES = ["#ffd84d", "#1d6ff2", "#ff8d78", "#6fdcbb", "#b9a3ff", "#ffffff"];
-function Confeti() {
+export function Confeti() {
   return (
     <span aria-hidden="true" className="enc-confeti pointer-events-none absolute left-1/2 top-10 z-20">
       {Array.from({ length: 26 }, (_, i) => {
