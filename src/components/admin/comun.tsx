@@ -2,7 +2,11 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-export type TabId = "inicio" | "fotos" | "publicar" | "borradores" | "masiva" | "vacantes" | "reportes" | "aplicaciones" | "pedidos" | "empresas" | "control" | "actividad" | "usuarios" | "estudio" | "exportar" | "textos" | "apariencia" | "opiniones" | "crm" | "blog" | "aliadas" | "origen" | "marcas" | "marcaemp" | "contrataciones" | "insignias" | "destacadas" | "radar" | "avisosrec" | "correos" | "banco" | "talento" | "encuestas" | "feed" | "vitrina" | "usocv";
+export const TABS = ["inicio", "fotos", "publicar", "borradores", "masiva", "vacantes", "reportes", "aplicaciones", "pedidos", "empresas", "control", "actividad", "usuarios", "estudio", "exportar", "textos", "apariencia", "opiniones", "crm", "blog", "aliadas", "origen", "marcas", "marcaemp", "contrataciones", "insignias", "destacadas", "radar", "avisosrec", "correos", "banco", "talento", "encuestas", "feed", "vitrina", "usocv"] as const;
+export type TabId = (typeof TABS)[number];
+
+/** Última visita a «Marca empleadora» (para contar solo lo nuevo). */
+export const CLAVE_MARCA_VISTO = "admin-marca-visto";
 
 export const campo = "mt-1 w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm outline-none focus:border-primary";
 export const rotulo = "text-xs font-semibold uppercase tracking-wide text-muted-foreground";

@@ -8,9 +8,6 @@ import { Kpi, Tarjeta, campo, rotulo } from "@/components/admin/comun";
 import { borrarEncuesta, cambiarActiva, encuestasAdmin, guardarEncuesta, moderarNombre, pct, pesos, type EncuestaAdmin, type TipoEncuesta } from "@/lib/encuestas";
 
 /** Cuántos nombres de empresa esperan revisión (para el aviso del menú). */
-export async function contarNombresPendientes(): Promise<number> {
-  try { return (await encuestasAdmin()).reduce((s, e) => s + e.pendientes.reduce((a, p) => a + p.n, 0), 0); } catch { return 0; }
-}
 
 type Borrador = { id?: string; pregunta: string; ayuda: string; tipo: TipoEncuesta; opciones: string; activa: boolean; orden: number };
 const vacio: Borrador = { pregunta: "", ayuda: "", tipo: "opciones", opciones: "", activa: false, orden: 50 };

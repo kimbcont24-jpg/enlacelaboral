@@ -44,8 +44,8 @@ export function useMando(dias: number) {
       if (error) throw error;
       return data as unknown as DatosMando;
     },
-    refetchInterval: 60_000,
-    staleTime: 30_000,
+    refetchInterval: 5 * 60_000, // lo de minuto a minuto lo trae «Tu jornada»
+    staleTime: 2 * 60_000,
   });
 }
 
@@ -75,7 +75,7 @@ function variacion([a, b]: Par): { texto: string; tono: "sube" | "baja" | "igual
   return { texto: `${v > 0 ? "+" : ""}${v}%`, tono: v > 0 ? "sube" : "baja" };
 }
 
-function saludo() {
+export function saludo() {
   const h = Number(new Date().toLocaleString("en-US", { timeZone: "America/Santo_Domingo", hour: "numeric", hour12: false }));
   return h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
 }
@@ -415,12 +415,8 @@ function Calidad({ c }: { c: DatosMando["calidad"] }) {
 const PUNTO = { ok: "bg-success", ojo: "bg-[#e0b100]", mal: "bg-destructive", info: "bg-border" } as const;
 const ESTADO_ROBOT = { ok: "Al día", ojo: "Atrasado", mal: "Detenido", info: "Sin datos" } as const;
 
-/* ───────────────────────── Componente principal ───────────────────────── */
-export function Mando({ uid, reportes, discriminan, onIr, avisos, onAvisos, completo = true }: { uid: string; reportes: number; discriminan: number; onIr: (t: TabId) => void; avisos: boolean; onAvisos: () => void; completo?: boolean }) {
-  const [dias, setDias] = useState(7);
-  const [editMetas, setEditMetas] = useState(false);
-  const q = useMando(dias);
-  const crmQ = useCrm();
+/** Primer nombre de quien entró, para el saludo. */
+export function useMiNombre(uid: string): string {
   const nombre = useQuery({
     queryKey: ["mi_nombre", uid],
     queryFn: async () => {
@@ -430,7 +426,15 @@ export function Mando({ uid, reportes, discriminan, onIr, avisos, onAvisos, comp
     enabled: !!uid,
     staleTime: Infinity,
   });
+  return (nombre.data ?? "").trim().split(/\s+/)[0] ?? "";
+}
 
+/* ───────────────────────── Componente principal ───────────────────────── */
+export function Mando({ reportes, discriminan, onIr, avisos, onAvisos, completo = true }: { reportes: number; discriminan: number; onIr: (t: TabId) => void; avisos: boolean; onAvisos: () => void; completo?: boolean }) {
+  const [dias, setDias] = useState(7);
+  const [editMetas, setEditMetas] = useState(false);
+  const q = useMando(dias);
+  const crmQ = useCrm();
   const m = q.data;
   const calc = useMemo(() => {
     if (!m) return null;
@@ -447,7 +451,6 @@ export function Mando({ uid, reportes, discriminan, onIr, avisos, onAvisos, comp
   const proy = (v: number) => (sem.dow ? Math.round((v / sem.dow) * 7) : v);
   const ultimos = (k: "vacantes" | "aplicaciones" | "alertas" | "cuentas" | "vistas") => m.serie.slice(-Math.max(7, Math.min(30, dias === 1 ? 7 : dias))).map((s) => s[k]);
   const periodoTxt = dias === 1 ? "últimas 24 h" : `últimos ${dias} días`;
-  const primerNombre = (nombre.data ?? "").trim().split(/\s+/)[0];
 
   const kpis: { k: keyof DatosMando["periodo"]; t: string; s?: "vacantes" | "aplicaciones" | "alertas" | "cuentas" | "vistas"; ir?: TabId }[] = [
     { k: "aplicaciones", t: "Aplicaciones", s: "aplicaciones", ir: "aplicaciones" },
@@ -473,7 +476,7 @@ export function Mando({ uid, reportes, discriminan, onIr, avisos, onAvisos, comp
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-white/70"><span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-[#5fd49a] opacity-75" /><span className="relative inline-flex size-2 rounded-full bg-[#5fd49a]" /></span>En vivo · actualizado {haceDesde(m.generado)}</p>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">{saludo()}{primerNombre ? `, ${primerNombre}` : ""}.</h2>
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Cómo va Enlace Laboral</h2>
             <p className="mt-1 max-w-xl text-sm text-white/75">Enlace Laboral tiene <strong className="text-white">{n0(m.calidad.activas)} vacantes activas</strong> de <strong className="text-white">{n0(m.calidad.empresas_distintas)} empresas</strong> y <strong className="text-white">{n0(m.comunidad.alertas_activas)} personas</strong> esperando alertas.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -506,7 +509,7 @@ export function Mando({ uid, reportes, discriminan, onIr, avisos, onAvisos, comp
             </ul>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className={cn("grid grid-cols-2 gap-3", completo && "md:grid-cols-4")}>
             {(completo ? kpis : kpis.slice(0, 4)).map((k) => {
               const par = m.periodo[k.k];
               const contenido = (
@@ -514,10 +517,10 @@ export function Mando({ uid, reportes, discriminan, onIr, avisos, onAvisos, comp
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-white/65">{k.t}</p>
                   <p className="mt-1 flex items-baseline gap-2"><span className="text-3xl font-extrabold tabular-nums">{n0(par[0])}</span><Delta par={par} claro /></p>
                   <p className="text-[11px] text-white/55">{periodoTxt} · antes {n0(par[1])}</p>
-                  {k.s && <div className="mt-2 opacity-80"><Chispa datos={ultimos(k.s)} clase="stroke-[#8ec5ff]" /></div>}
+                  {k.s && <div className={cn("mt-2 opacity-80", !completo && "lg:mt-auto lg:[&>svg]:h-20")}><Chispa datos={ultimos(k.s)} clase="stroke-[#8ec5ff]" /></div>}
                 </>
               );
-              const clase = "rounded-2xl bg-white/[0.06] p-3.5 text-left ring-1 ring-white/10 transition";
+              const clase = "flex flex-col justify-start rounded-2xl bg-white/[0.06] p-3.5 sm:p-4 text-left ring-1 ring-white/10 transition";
               return k.ir ? <button key={k.k} type="button" onClick={() => onIr(k.ir!)} className={cn(clase, "hover:bg-white/[0.12]")}>{contenido}</button> : <div key={k.k} className={clase}>{contenido}</div>;
             })}
           </div>
@@ -649,7 +652,7 @@ export function Mando({ uid, reportes, discriminan, onIr, avisos, onAvisos, comp
 
       </>}
 
-      <p className="flex items-center justify-center gap-1.5 pb-2 text-xs text-muted-foreground"><Activity className="size-3.5" aria-hidden="true" />Se actualiza solo cada minuto · <Clock className="size-3.5" aria-hidden="true" />hora de República Dominicana · atajo <kbd className="rounded border border-border bg-surface px-1 font-mono">Ctrl K</kbd> para buscar cualquier cosa</p>
+      <p className="flex items-center justify-center gap-1.5 pb-2 text-xs text-muted-foreground"><Activity className="size-3.5" aria-hidden="true" />Se actualiza solo · <Clock className="size-3.5" aria-hidden="true" />hora de República Dominicana · atajo <kbd className="rounded border border-border bg-surface px-1 font-mono">Ctrl K</kbd> para buscar cualquier cosa</p>
     </div>
   );
 }

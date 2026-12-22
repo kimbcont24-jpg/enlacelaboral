@@ -1718,3 +1718,15 @@ details[open] > .menu-mas { animation: menu-mas-entra .18s ease-out; }
   .enc-tinta, .enc-signo, .enc-pregunta, .enc-carta, .enc-opcion, .enc-sello, .enc-ficha, .enc-confeti > i { animation: none !important; }
   .enc-opcion, .enc-lado { transition: none; }
 }
+
+/* ───────── Admin: tu jornada y fichas (21 dic 2026) ───────── */
+.adm-foco { background: #ffd84d; color: #0a2f5c; }
+.adm-foco :focus-visible { outline: 2px solid #0a2f5c; outline-offset: 2px; }
+@keyframes adm-entra { from { opacity: 0; transform: translateY(8px); } }
+@keyframes adm-ficha { from { transform: translateX(40px); opacity: 0; } }
+@keyframes adm-velo { from { background-color: transparent; } }
+.adm-entra { animation: adm-entra .32s cubic-bezier(.2,.8,.2,1); }
+.adm-ficha { animation: adm-ficha .26s cubic-bezier(.2,.8,.2,1); }
+.adm-velo { animation: adm-velo .2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .adm-entra, .adm-ficha, .adm-velo { animation: none; } }
+html.a11y-quieto .adm-entra, html.a11y-quieto .adm-ficha, html.a11y-quieto .adm-velo { animation: none !important; }

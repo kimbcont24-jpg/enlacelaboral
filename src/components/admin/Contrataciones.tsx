@@ -183,10 +183,6 @@ export function Contrataciones({ onVisto }: { onVisto?: () => void }) {
 }
 
 /** Cuántas contrataciones nuevas hay desde la última visita (para la campana del panel). */
-export async function contarContratacionesNuevas(): Promise<number> {
-  const { count } = await supabase.from("contrataciones" as never).select("id", { count: "exact", head: true }).eq("vista", false);
-  return count ?? 0;
-}
 
 function Mini({ n, t }: { n: number; t: string }) {
   return <div className="rounded-xl bg-white/10 px-2 py-2.5"><p className="font-display text-2xl font-bold tabular-nums">{n}</p><p className="text-xs text-white/75">{t}</p></div>;

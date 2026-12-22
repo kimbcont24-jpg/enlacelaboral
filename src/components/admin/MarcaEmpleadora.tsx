@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BadgeCheck, CheckCircle2, Circle, CircleDot, Copy, ExternalLink, Loader2, Megaphone, Rocket, Sparkles, Target } from "lucide-react";
 import { toast } from "sonner";
 
-import { Tarjeta, haceDesde } from "@/components/admin/comun";
+import { CLAVE_MARCA_VISTO, Tarjeta, haceDesde } from "@/components/admin/comun";
 import { PostMarca, urlEmpresa } from "@/components/admin/PostMarca";
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,7 +12,6 @@ import { marcaDe } from "@/lib/motivar-empresas";
 type Emp = { id: string; nombre: string; verificada: boolean; perfil_slug: string | null; descripcion: string | null; sector: string | null; provincia: string | null; contacto_nombre: string | null; contacto_email: string | null; contacto_telefono: string | null; created_at: string; marca: unknown };
 type Seg = { empresa_id: string; primera_at: string; actualizada_at: string; cambios: number; puntaje: number; completa_at: string | null; desde_antes: boolean; propia: boolean };
 
-export const CLAVE_MARCA_VISTO = "admin-marca-visto";
 const fecha = (f: string) => new Date(f).toLocaleDateString("es-DO", { day: "numeric", month: "short", year: "numeric" });
 const copiar = async (t: string, que: string) => { try { await navigator.clipboard.writeText(t); toast.success(`${que} copiado.`); } catch { toast.error("No se pudo copiar."); } };
 

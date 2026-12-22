@@ -117,7 +117,3 @@ export function Opiniones({ onCambio }: { onCambio?: () => void }) {
 }
 
 /** Cuántas opiniones esperan revisión (para el aviso del menú). */
-export async function contarOpinionesPendientes(): Promise<number> {
-  const { data, error } = await supabase.rpc("opiniones_admin" as never, { p_estado: "pendiente" } as never);
-  return error ? 0 : ((data ?? []) as unknown[]).length;
-}
