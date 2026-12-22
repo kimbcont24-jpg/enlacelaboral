@@ -29,9 +29,8 @@ export function ReclamaEmpresa({ slug, nombre, a, vacantes, puntaje, sello }: { 
             <ul className="mt-3 flex flex-wrap gap-2">
               {cifras.map(({ I, n, t }) => <li key={t} className="inline-flex items-center gap-2 rounded-2xl bg-white px-3 py-2 text-sm shadow-sm"><I className="size-4 text-[#1d6ff2]" /><b className="tabular-nums">{n.toLocaleString("es-DO")}</b> {t}</li>)}
             </ul>
-          ) : (
-            <p className="mt-1.5 text-sm text-muted-foreground">Publicamos {vacantes ? `${vacantes === 1 ? "su vacante" : `sus ${vacantes} vacantes`}` : "sus vacantes"} porque {vacantes === 1 ? "es pública" : "son públicas"}. Con tu cuenta publicas tus vacantes directo, sin costo, y las personas aplican en tu panel.</p>
-          )}
+          ) : null}
+          <p className="mt-2 text-sm text-muted-foreground">Enlace reúne aquí {vacantes ? `${vacantes === 1 ? "su vacante" : `sus ${vacantes} vacantes`}` : "sus vacantes"} porque {vacantes === 1 ? "es pública" : "son públicas"}. Con tu cuenta publicas tus vacantes directo, sin costo, y las personas aplican en tu panel.</p>
           <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
             <li className="flex items-start gap-2"><UserCheck className="mt-0.5 size-4 shrink-0 text-[#0f7a43]" /> Publica tus vacantes y recibe a quien aplica en tu panel</li>
             <li className="flex items-start gap-2"><MessageSquareReply className="mt-0.5 size-4 shrink-0 text-[#0f7a43]" /> Responde en público a las opiniones</li>

@@ -161,7 +161,7 @@ export function VistaObservatorio({ mes, inicial }: { mes: string; inicial: Obse
 
             {/* 5 · Sueldos: ¿alcanza? */}
             <section aria-labelledby="h-alcanza">
-              <div id="h-alcanza"><Encabezado Icono={Wallet} chip="Sueldos" titulo="¿Alcanza lo que se ofrece?" texto="Los sueldos que las empresas sí publicaron, puestos al lado de dos referencias oficiales: el salario mínimo de una empresa grande y lo que cuesta la canasta familiar." /></div>
+              <div id="h-alcanza"><Encabezado Icono={Wallet} chip="Sueldos" titulo="¿Alcanza lo que se ofrece?" texto="Los sueldos que las vacantes sí dicen, puestos al lado de dos referencias oficiales: el salario mínimo de una empresa grande y lo que cuesta la canasta familiar." /></div>
               {d.alcance ? <ReglaSueldos d={d} /> : <p className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">Todavía hay pocos salarios publicados este mes para compararlos con la canasta familiar.</p>}
               {(d.escalera.length >= 2 || d.ingles) && (
                 <div className="mt-6 grid gap-6 md:grid-cols-2">
@@ -279,7 +279,7 @@ export function VistaObservatorio({ mes, inicial }: { mes: string; inicial: Obse
               <div>
                 <h2 id="h-metodo" className="flex items-center gap-2 text-base font-extrabold text-foreground"><CalendarRange className="size-4" aria-hidden="true" /> Cómo se calcula</h2>
                 <p className="mt-2">Contamos las vacantes publicadas en Enlace Laboral entre el 1 y el último día de {nombreMes(mes)} (hora de RD), estén abiertas o ya cerradas. El salario se toma de la ficha o, si la empresa lo escribió en el aviso, del texto. Un rango cuenta por su punto medio y una vacante repetida cuenta una vez para los sueldos.</p>
-                <p className="mt-2">Lo que piden y lo que ofrecen sale de leer la descripción y los requisitos de cada aviso con reglas fijas, sin inteligencia artificial. No es una encuesta: refleja lo que las empresas publican. Por eso decimos cuántas vacantes hay detrás de cada cifra y no calculamos sueldos con muestras pequeñas.</p>
+                <p className="mt-2">Lo que piden y lo que ofrecen sale de leer la descripción y los requisitos de cada aviso con reglas fijas, sin inteligencia artificial. No es una encuesta: refleja lo que dicen las vacantes. Por eso decimos cuántas vacantes hay detrás de cada cifra y no calculamos sueldos con muestras pequeñas.</p>
               </div>
               <div>
                 <h2 className="text-base font-extrabold text-foreground">Cómo citar</h2>

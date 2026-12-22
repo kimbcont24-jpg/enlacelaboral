@@ -390,7 +390,7 @@ function Tech() {
               </div>
               <div className="fx-reveal fx-right flex flex-col items-center gap-4 text-center">
                 <div className="relative"><div aria-hidden="true" className="absolute inset-0 scale-110 rounded-full bg-[#39ff88]/25 blur-2xl" /><SelloTech aliado gira className="relative size-52 drop-shadow-[0_24px_50px_rgba(0,0,0,.45)] md:size-60" /></div>
-                <p className="max-w-xs text-sm text-white/80"><b className="text-white">El sello verde de Empresa aliada</b> es solo para las empresas que registran su cuenta en Enlace.</p>
+                <p className="max-w-xs text-sm text-white/80"><b className="text-white">El sello verde de Empresa aliada</b> es solo para las empresas que registran su cuenta en Enlace o nos envían sus vacantes directo.</p>
               </div>
             </div>
           </section>

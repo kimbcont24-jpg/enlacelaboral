@@ -79,7 +79,7 @@ function Formulario() {
           <option value="contacto">Una pregunta o sugerencia</option>
           <option value="empresa">Soy empresa (planes, publicar, mi cuenta)</option>
           <option value="denuncia">Reportar una oferta o empresa sospechosa</option>
-          <option value="retiro">Soy la empresa o quien publicó: corregir o retirar una vacante o mis datos</option>
+          <option value="retiro">La vacante es mía o de mi empresa: corregir o retirar una vacante o mis datos</option>
           <option value="perfil">Un perfil de empresa no lo maneja la empresa real</option>
         </select>
       </label>

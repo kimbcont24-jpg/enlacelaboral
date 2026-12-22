@@ -21,7 +21,7 @@ import { esInsignia, textoInsignias } from "@/lib/insignias-datos";
 import { correoAplicacion, enlaceConMensaje, mensajeAplicacion, viaAplicar } from "@/lib/mensajes";
 import { usePostulaciones } from "@/lib/postulaciones";
 import { responder } from "@/lib/preguntas";
-import { conLimite, enlaceAplicar, type Vacante } from "@/lib/vacantes";
+import { conLimite, deLaEmpresa, enlaceAplicar, type Vacante } from "@/lib/vacantes";
 import { useParecidas } from "@/lib/parecidas";
 
 /** Lo que la persona escribió la última vez: la próxima aplicación ya sale rellena. */
@@ -332,7 +332,7 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
 
             <p className="flex items-start gap-2 text-xs leading-snug text-muted-foreground">
               <ShieldCheck className="mt-px size-4 shrink-0 text-primary" aria-hidden="true" />
-              <span>{/^publicada por/i.test(job.fuente) ? `Vacante ${job.fuente.toLowerCase()}.` : `Publicada originalmente en ${job.fuente}.`} Nunca pagues dinero para ser contratado.</span>
+              <span>{deLaEmpresa(job) ? "Vacante publicada por la empresa." : `Vacante compartida por Enlace Laboral${job.fuente && job.fuente !== "Enlace Laboral" && job.fuente !== "Carga masiva" ? `. Fuente: ${job.fuente}` : ""}.`} Nunca pagues dinero para ser contratado.</span>
             </p>
           </div>
         )}

@@ -3,7 +3,7 @@ import { useAhora } from "@/lib/reloj";
 import { Link } from "@tanstack/react-router";
 import { Check, Copy, ExternalLink, Link2, Mail, MessageCircle, Phone } from "lucide-react";
 
-import type { Vacante } from "@/lib/vacantes";
+import { deLaEmpresa, type Vacante } from "@/lib/vacantes";
 import { EVENTO_CV, leerCV, cvCompleto, type CV } from "@/lib/cv";
 import { correoAplicacion } from "@/lib/mensajes";
 
@@ -138,7 +138,7 @@ export function ContactoDirecto({ job, compacto = false, alUsar }: { job: Vacant
               <ExternalLink className="size-4" aria-hidden="true" /> {mismoEnlace ? "Aplicar en la publicación original" : "Ver la publicación original"}
             </a>
           ) : (
-            <p className="mt-1 text-sm text-muted-foreground">Así la publicó la empresa o su reclutador/a.</p>
+            <p className="mt-1 text-sm text-muted-foreground">{deLaEmpresa(job) ? "La empresa la envió directo a Enlace." : "Enlace la comparte a partir del anuncio original."}</p>
           )}
         </div>
       )}

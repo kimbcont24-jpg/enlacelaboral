@@ -108,7 +108,7 @@ export function MarcaPanel() {
       {sello && (
         <div className="rounded-2xl border border-[#e0a200]/40 bg-gradient-to-br from-[#fff8e6] to-white p-5">
           <p className="flex items-center gap-2 font-extrabold"><Trophy className="size-5 text-[#e0a200]" /> Presume tu sello {sello.t}</p>
-          <p className="mt-1 text-sm text-muted-foreground">Las personas confían más en empresas que publican claro. Ponlo donde te vean los candidatos.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Las personas confían más en empresas con vacantes claras. Ponlo donde te vean los candidatos.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" onClick={() => void descargarInsignia(sello, e.nombre, puntaje)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#0a2f5c] px-4 text-sm font-bold text-white"><Download className="size-4" /> Insignia para redes (PNG)</button>
             <button type="button" onClick={() => void copiar(htmlSello(sello, urlPerfil), "Sello para tu firma")} className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-white px-4 text-sm font-semibold"><Copy className="size-4" /> Para la firma del correo o tu web</button>

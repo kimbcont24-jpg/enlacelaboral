@@ -559,7 +559,7 @@ function Salario({ puesto }: { puesto: string }) {
         <div className="rounded-3xl border border-border bg-surface p-6 shadow-[0_30px_60px_-40px_rgba(10,47,92,.5)] md:p-7">
           <p className="flex items-center gap-2.5 text-sm font-extrabold text-[#1557c4]"><span className="grid size-9 place-items-center rounded-xl bg-[#e8f0fe]"><Radar className="size-4" aria-hidden="true" /></span> Lo que pagan puestos parecidos</p>
           {q.length < 3 ? (
-            <p className="mt-3 text-muted-foreground">Escribe el puesto arriba, en el buscador, y te mostramos lo que publican las vacantes parecidas en Enlace.</p>
+            <p className="mt-3 text-muted-foreground">Escribe el puesto arriba, en el buscador, y te mostramos lo que dicen las vacantes parecidas en Enlace.</p>
           ) : datos.isLoading ? (
             <p className="mt-3 text-muted-foreground">Buscando vacantes de «{q}»…</p>
           ) : datos.isError ? (

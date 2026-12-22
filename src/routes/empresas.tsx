@@ -2,13 +2,13 @@ import { MarcasParaEmpresas } from "@/components/site/EspacioMarca";
 import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Consentimiento } from "@/components/site/Consentimiento";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { COMPROMISOS, revisarDiscriminacion } from "@/lib/inclusion";
 import { AvisoExclusion } from "@/components/site/AvisoExclusion";
 import { FormFichaConfidencial, InterruptorConfidencial } from "@/components/site/FichaConfidencial";
 import { faltaEnFicha, fichaVacia, nombreEnTexto, resumenFicha, type Ficha } from "@/lib/confidencial";
-import { ArrowRight, Bell, Building2, CalendarCheck, CalendarClock, Check, ClipboardList, Columns3, Copy, Crown, FileText, Link2, Mail, MessageCircle, Megaphone, ShieldCheck, Sparkles, Upload } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, Crown, MapPin, MessageCircle, Plus, ShieldCheck, Sparkles, Upload } from "lucide-react";
 
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -17,6 +17,7 @@ import { EmpresasClarasBanda } from "@/components/site/EmpresasClarasBanda";
 import { supabase } from "@/integrations/supabase/client";
 import { useControles } from "@/lib/controles";
 import { provincias } from "@/lib/data";
+import { PLANTILLAS_VACANTE } from "@/lib/plantillas-vacante";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
 import { TALENTO_LISTO_ACTIVO } from "@/lib/talento-listo-flag";
 import { VITRINA_ACTIVA } from "@/lib/vitrina-flag";
@@ -27,15 +28,18 @@ export const Route = createFileRoute("/empresas")({
   component: Empresas,
 });
 
-const FUNCIONES = [
-  { I: Columns3, t: "Tablero de candidatos", d: "Cada persona en su etapa: nuevo, revisando, entrevista, contratado. La mueves arrastrando." },
-  { I: FileText, t: "CV y requisitos lado a lado", d: "Ves su CV ordenado y qué requisitos de tu vacante aparecen en lo que envió." },
-  { I: CalendarClock, t: "Agenda de entrevistas", d: "Eliges día y hora, y la cita queda en tu agenda y en tu calendario del celular." },
-  { I: MessageCircle, t: "WhatsApp con un toque", d: "Invitación, felicitación o descarte amable: el mensaje sale escrito con su nombre y la cita." },
-  { I: Bell, t: "Avisos en vivo", d: "Cuando alguien aplica, aparece en tu panel en ese momento. Puedes activar avisos del navegador." },
-  { I: Link2, t: "Banco de talento", d: "Encuentra personas que pidieron ser encontradas e invítalas a tu vacante. Si aceptan, te llegan con su CV." },
-  { I: CalendarCheck, t: "Jornadas de empleo", d: "Anuncia tu jornada de reclutamiento. La gente se apunta con su CV, le recuerdas por WhatsApp y marcas quién vino." },
-  { I: Megaphone, t: "Difusión incluida", d: "Tu vacante sale en la página, en el canal de WhatsApp y en Instagram, con tu nombre." },
+const DUDAS: { p: string; r: ReactNode }[] = [
+  { p: "¿Cuánto cuesta?", r: "Nada. Publicar es gratis y no pedimos tarjeta." },
+  { p: "¿Tengo que crear una cuenta?", r: "No. Envías la vacante y te avisamos por correo cuando esté publicada. La cuenta es opcional y sirve para manejar a tus candidatos en un panel." },
+  { p: "¿Cómo me llegan los candidatos?", r: "Al correo o WhatsApp que pongas en la vacante. Si publicas desde tu cuenta de empresa, llegan a tu panel con su CV." },
+  { p: "¿Puedo publicar sin mostrar el nombre de mi empresa?", r: "Sí. En el último paso marca «Publicar como confidencial». Los candidatos no verán el nombre, pero nosotros sí necesitamos confirmarlo para protegerlos de estafas." },
+  { p: "¿Qué no se puede pedir en una vacante?", r: (
+    <>
+      <p>Edad, sexo, foto, estado civil, hijos, religión o «buena presencia». Pide lo que el puesto necesita: experiencia, conocimientos y horario. El formulario te avisa si algo hay que cambiar.</p>
+      <p className="mt-3 text-sm">Lo respaldan el Principio VII del Código de Trabajo, el artículo 39 de la Constitución y el Convenio 111 de la OIT, ratificado por el país.</p>
+      <Link to="/herramientas/generador-flyers" className="mt-3 inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4">Crea gratis un flyer con lenguaje inclusivo</Link>
+    </>
+  ) },
 ];
 
 const PRECIOS = [
@@ -52,15 +56,6 @@ const copiarCorreo = () => {
   void navigator.clipboard?.writeText(CORREO_INFO).then(() => toast.success("Correo copiado"), () => toast.error("No se pudo copiar. Escríbelo a mano: " + CORREO_INFO));
 };
 
-/** Lleva al formulario y abre el selector de imagen (el toque del usuario lo permite). */
-const subirFlyer = () => {
-  document.getElementById("publicar")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  document.getElementById("flyer-entrada")?.click();
-};
-
-const opcion = "group flex min-h-[4.5rem] w-full items-center gap-3 rounded-2xl border border-white/15 bg-white/[.07] p-3.5 text-left transition hover:border-white/40 hover:bg-white/[.13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
-const opcionIcono = "grid size-10 shrink-0 place-items-center rounded-xl bg-white/12 text-[#8ec1ff]";
-
 function Empresas() {
   const controles = useControles();
   const [enviado, setEnviado] = useState(false);
@@ -70,59 +65,29 @@ function Empresas() {
     <div className="min-h-screen bg-background text-foreground">
       <Header />
 
-      {/* 1. Publicar: lo primero que se ve */}
+      {/* 1. Publicar: una pregunta a la vez y, al lado, la vacante armándose en vivo (21 dic 2026) */}
       <header className="hero-dark px-4 pb-14 pt-8 sm:px-6 md:pb-20 md:pt-12">
-        <div className="relative mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] lg:gap-12">
-          <div className="lg:self-start">
-            <p className="entra inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-white/90"><Sparkles className="size-4 text-[#ffd84d]" /> Gratis · sin crear cuenta · sin tarjeta</p>
-            <h1 className="entra mt-4 text-balance font-display text-[2rem] font-extrabold leading-[1.08] tracking-[-0.03em] [animation-delay:60ms] md:text-[2.75rem]">Publica tu vacante gratis en 2 minutos</h1>
-            <p className="entra mt-4 max-w-xl text-lg text-white/85 [animation-delay:120ms]">Sube el flyer o llena un formulario corto. La revisamos, la publicamos y te avisamos por correo.</p>
-
-            <h2 className="mt-7 text-sm font-extrabold uppercase tracking-[.1em] text-[#8ec1ff]">Elige cómo publicar</h2>
-            <ul className="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-1">
-              <li>
-                <button type="button" onClick={subirFlyer} className={opcion}>
-                  <span className={opcionIcono}><Upload className="size-5" /></span>
-                  <span className="min-w-0"><span className="block font-extrabold leading-tight">Subir el flyer</span><span className="mt-0.5 hidden text-sm text-white/75 sm:block">Lo más rápido: lo leemos y llenamos el formulario por ti.</span></span>
-                </button>
-              </li>
-              <li>
-                <a href="#publicar" className={opcion}>
-                  <span className={opcionIcono}><ClipboardList className="size-5" /></span>
-                  <span className="min-w-0"><span className="block font-extrabold leading-tight">Llenar el formulario</span><span className="mt-0.5 hidden text-sm text-white/75 sm:block">Sin cuenta. Escribes los datos del puesto y listo.</span></span>
-                </a>
-              </li>
-              <li>
-                <a href={MAILTO_VACANTE} className={opcion}>
-                  <span className={opcionIcono}><Mail className="size-5" /></span>
-                  <span className="min-w-0"><span className="block font-extrabold leading-tight">Enviarla por correo</span><span className="mt-0.5 hidden break-all text-sm text-white/75 sm:block">{CORREO_INFO}</span></span>
-                </a>
-              </li>
-              <li>
-                <Link to="/auth" search={{ modo: "registro" }} className={opcion}>
-                  <span className={opcionIcono}><Building2 className="size-5" /></span>
-                  <span className="min-w-0"><span className="block font-extrabold leading-tight">Crear cuenta de empresa</span><span className="mt-0.5 hidden text-sm text-white/75 sm:block">Publicas tú mismo y manejas a tus candidatos en tu panel.</span></span>
-                </Link>
-              </li>
-            </ul>
-            <p className="mt-4 text-sm text-white/75">¿Ya tienes cuenta? <Link to="/auth" className="font-bold text-white underline underline-offset-4">Entra a tu panel</Link></p>
+        <div className="relative mx-auto max-w-6xl">
+          <div>
+            <h1 className="entra text-balance font-display text-[2.1rem] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[2.9rem] lg:text-[3.6rem]">Publica tu vacante <span className="text-[#ffd84d]">gratis</span></h1>
+            <p className="entra mt-4 text-lg text-white/90 [animation-delay:80ms] md:text-xl">Dinos qué puesto buscas o sube tu flyer. Sin crear cuenta y sin tarjeta.</p>
           </div>
 
-          <div id="publicar" className="scroll-mt-20">
+          <div id="publicar" className="mt-7 scroll-mt-28 md:mt-9">
             {enviado ? (
-              <div className="rounded-3xl bg-surface p-7 text-foreground shadow-[0_40px_80px_-30px_rgba(0,0,0,.7)] sm:p-9">
-                <span className="grid size-12 place-items-center rounded-full bg-success/12 text-success"><Check className="size-6" /></span>
+              <div className="max-w-2xl rounded-3xl bg-surface p-7 text-foreground shadow-[0_40px_80px_-30px_rgba(0,0,0,.7)] sm:p-9">
+                <span className="grid size-14 place-items-center rounded-full bg-success text-white"><Check className="size-7" strokeWidth={3} /></span>
                 <h2 className="mt-4 font-display text-2xl font-extrabold tracking-tight">¡Recibimos tu vacante!</h2>
                 <p className="mt-2 text-muted-foreground">La revisamos y te avisamos al correo que indicaste cuando esté publicada.</p>
                 <div className="mt-6 rounded-2xl bg-background p-5">
-                  <p className="font-extrabold">Siguiente paso (opcional): crea tu cuenta gratis</p>
-                  <p className="mt-1 text-sm text-muted-foreground">Con tu cuenta ves a tus candidatos en un panel, agendas entrevistas y les escribes por WhatsApp.</p>
+                  <p className="font-extrabold">¿Quieres manejar a tus candidatos en un solo lugar?</p>
+                  <p className="mt-1 text-sm text-muted-foreground">Crea tu cuenta gratis: ves los CV, agendas entrevistas y les escribes por WhatsApp. Es opcional.</p>
                   <Link to="/auth" search={{ modo: "registro" }} className="btn-aplicar mt-4 inline-flex min-h-12 items-center rounded-xl px-5 text-sm">Crear cuenta de empresa</Link>
                 </div>
-                <button onClick={() => setEnviado(false)} className="mt-5 min-h-11 rounded-xl border border-border px-4 text-sm font-bold hover:border-primary">Enviar otra vacante</button>
+                <button type="button" onClick={() => setEnviado(false)} className="mt-5 min-h-11 rounded-xl border border-border px-4 text-sm font-bold hover:border-primary">Enviar otra vacante</button>
               </div>
             ) : !controles.activos.ctl_empresas ? (
-              <div className="rounded-3xl bg-surface p-8 text-center text-foreground">
+              <div className="max-w-2xl rounded-3xl bg-surface p-8 text-foreground">
                 <h2 className="text-xl font-bold">Recepción de vacantes en pausa</h2>
                 <p className="mt-2 text-sm text-muted-foreground">Por ahora el formulario no está recibiendo vacantes. Envíala por correo a <a href={MAILTO_VACANTE} className="font-bold text-primary underline">{CORREO_INFO}</a> o vuelve en unas horas.</p>
               </div>
@@ -130,6 +95,12 @@ function Empresas() {
               <FormVacante plan={plan} onListo={() => { setEnviado(true); document.getElementById("publicar")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
             )}
           </div>
+
+          <p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-1 text-[15px] text-white/85">
+            <span>¿Prefieres otra vía?</span>
+            <a href={MAILTO_VACANTE} className="inline-flex min-h-11 items-center font-bold text-white underline underline-offset-4">Envíala por correo</a>
+            <Link to="/auth" className="inline-flex min-h-11 items-center font-bold text-white underline underline-offset-4">Entra a tu panel</Link>
+          </p>
         </div>
       </header>
 
@@ -154,41 +125,21 @@ function Empresas() {
         </a>
       </section>}
 
-      {/* 1.4 Reconocimiento: el ranking «Empresa que publica claro» a la vista (pedido de Kim, 28 nov) */}
-      <EmpresasClarasBanda />
-
       {/* 1.5 Prueba social: empresas reales con vacantes abiertas */}
       <EmpresasQueContratan />
 
-      {/* 2. Qué pasa después + la vía del correo, explicada */}
-      <section className="border-b border-border bg-surface px-4 py-12 sm:px-6 md:py-16">
-        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,.8fr)]">
-          <div>
-            <h2 className="font-display text-2xl font-extrabold tracking-tight md:text-[2rem]">Qué pasa después de enviarla</h2>
-            <ol className="mt-7 grid gap-6 sm:grid-cols-3">
-              {[["La recibimos", "Llega al equipo de Enlace Laboral con tus datos de contacto."], ["La revisamos", "Confirmamos que se entienda bien y que no excluya a nadie."], ["Sale publicada", "Te avisamos por correo con el enlace para compartirla."]].map(([t, d], i) => (
-                <li key={t} className="relative pl-12">
-                  <span className="absolute left-0 top-0 grid size-9 place-items-center rounded-full bg-[#0a2f5c] font-display font-extrabold text-white">{i + 1}</span>
-                  <h3 className="font-extrabold">{t}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{d}</p>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-2.5 text-sm font-semibold">
-              {["Publicar es gratis, siempre", "Visible 30 días", "Los candidatos aplican directo contigo"].map((x) => <span key={x} className="flex items-center gap-2"><Check className="size-4 text-success" /> {x}</span>)}
-            </div>
-            <Link to="/empresas-contratando" className="mt-6 inline-flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-sm font-bold text-[#1557c4] hover:border-[#1d6ff2]">Mira las empresas que ya están contratando aquí <ArrowRight className="size-4" /></Link>
-          </div>
-          <div className="rounded-3xl border border-border bg-background p-6">
-            <p className="flex items-center gap-2 font-extrabold"><Mail className="size-5 text-primary" /> ¿Prefieres el correo?</p>
-            <p className="mt-2 text-sm text-muted-foreground">Escribe los datos de la vacante en el mensaje (puesto, ubicación, requisitos y cómo aplicar) y envíalo a:</p>
-            <p className="mt-3 break-all rounded-xl bg-surface px-4 py-3 font-display text-lg font-extrabold text-[#0a2f5c]">{CORREO_INFO}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <a href={MAILTO_VACANTE} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground">Abrir mi correo <ArrowRight className="size-4" /></a>
-              <button type="button" onClick={copiarCorreo} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm font-bold hover:border-primary"><Copy className="size-4" /> Copiar correo</button>
-            </div>
-            <p className="mt-3 text-xs text-muted-foreground">El botón abre el correo con los datos que necesitamos ya listados. Si lo que tienes es el flyer en imagen, súbelo en el formulario: ahí lo leemos al momento.</p>
-          </div>
+      {/* 2. Qué pasa después */}
+      <section className="bg-surface px-4 py-14 sm:px-6 md:py-20">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="titulo-seccion max-w-2xl">Tú la envías. Nosotros la revisamos y la publicamos.</h2>
+          <ol className="mt-9 grid gap-8 md:grid-cols-3 md:gap-0">
+            {[["La envías", "Con el formulario o con el flyer. No necesitas cuenta."], ["La revisamos", "Comprobamos que se entienda bien y que no excluya a nadie."], ["Recibes candidatos", "Te avisamos cuando salga. Queda visible 30 días y las personas aplican directo contigo."]].map(([t, d], i) => (
+              <li key={t} className="border-l-4 border-[#ffd84d] pl-5 md:border-l-0 md:border-t-4 md:pl-0 md:pr-10 md:pt-6">
+                <h3 className="font-display text-xl font-extrabold tracking-tight text-[#0a2f5c]">{i + 1}. {t}</h3>
+                <p className="mt-2 text-[17px] leading-relaxed text-muted-foreground">{d}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
@@ -196,18 +147,13 @@ function Empresas() {
       <section id="panel" className="hero-dark scroll-mt-20 px-4 py-16 sm:px-6 md:py-20">
         <div className="relative mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
           <div>
-            <p className="text-sm font-extrabold uppercase tracking-[.1em] text-[#8ec1ff]">Con cuenta de empresa · también gratis</p>
-            <h2 className="mt-2 text-balance font-display text-2xl font-extrabold tracking-tight md:text-[2rem]">¿Contratas seguido? Maneja a tus candidatos desde tu panel</h2>
-            <p className="mt-3 max-w-xl text-white/85">Los candidatos aplican sin crear cuenta y te llegan con su CV. Tú decides, agendas la entrevista y les escribes por WhatsApp.</p>
-            <ol className="mt-7 space-y-4">
-              {[["Crea tu cuenta", "Nombre de la empresa, RNC y correo."], ["Publica la vacante", "Un formulario corto que te dice qué le falta para que se entienda bien."], ["Recibe y elige", "Las aplicaciones llegan a tu panel. Agenda, decide y avisa a cada persona."]].map(([t, d], i) => (
-                <li key={t} className="relative pl-12">
-                  <span className="absolute left-0 top-0 grid size-9 place-items-center rounded-full bg-white font-display font-extrabold text-[#0a2f5c]">{i + 1}</span>
-                  <h3 className="font-extrabold">{t}</h3>
-                  <p className="text-sm text-white/75">{d}</p>
-                </li>
+            <h2 className="titulo-seccion">¿Contratas seguido? Ten a tus candidatos en un solo lugar</h2>
+            <p className="mt-3 max-w-xl text-lg text-white/85">Con tu cuenta de empresa, que también es gratis:</p>
+            <ul className="mt-5 space-y-3 text-[17px]">
+              {["Ves cada CV junto a los requisitos de tu vacante", "Agendas entrevistas y quedan en tu calendario", "Escribes por WhatsApp con el mensaje ya listo", "Invitas a personas del Banco de Talento"].map((t) => (
+                <li key={t} className="flex gap-3"><Check className="mt-0.5 size-5 shrink-0 text-[#ffd84d]" strokeWidth={3} aria-hidden="true" /> {t}</li>
               ))}
-            </ol>
+            </ul>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/auth" search={{ modo: "registro" }} className="btn-aplicar inline-flex min-h-12 items-center rounded-2xl px-6 text-base">Crear cuenta de empresa</Link>
               <Link to="/auth" className="inline-flex min-h-12 items-center rounded-2xl border border-white/30 px-6 text-base font-bold text-white hover:bg-white/10">Ya tengo cuenta</Link>
@@ -216,19 +162,6 @@ function Empresas() {
           <MuestraPanel />
         </div>
       </section>
-
-      <section className="px-4 py-16 sm:px-6 md:py-20"><div className="mx-auto max-w-6xl">
-        <h2 className="max-w-2xl text-balance font-display text-2xl font-extrabold tracking-tight md:text-[2rem]">Lo que hace tu panel, sin pagar nada</h2>
-        <div className="mt-10 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
-          {FUNCIONES.map(({ I, t, d }) => (
-            <div key={t}>
-              <span className="grid size-11 place-items-center rounded-2xl bg-[#1d6ff2]/10 text-[#1557c4]"><I className="size-5" /></span>
-              <h3 className="mt-4 text-lg font-extrabold">{t}</h3>
-              <p className="mt-1.5 text-sm text-muted-foreground">{d}</p>
-            </div>
-          ))}
-        </div>
-      </div></section>
 
       {PAGOS_ACTIVOS && (
       <section id="precios" aria-labelledby="t-precios" className="scroll-mt-20 border-t border-border px-4 py-16 sm:px-6 md:py-20">
@@ -255,36 +188,35 @@ function Empresas() {
       </section>
       )}
 
-      <MarcasParaEmpresas />
-
-      {/* 4. Reglas de publicación */}
-      <section aria-labelledby="t-sin-discriminacion" className="px-4 pb-16 sm:px-6">
-        <div className="mx-auto max-w-6xl rounded-3xl border border-border bg-surface p-6 sm:p-8">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-            <div className="max-w-xl">
-              <p className="eyebrow">Política de publicación</p>
-              <h2 id="t-sin-discriminacion" className="mt-1 font-display text-2xl font-extrabold tracking-tight">Vacantes sin límite de edad ni filtros que excluyen</h2>
-              <p className="mt-3 text-muted-foreground">En Enlace Laboral no se publican avisos que pidan edad, sexo, foto, estado civil, religión o «buena presencia». Pide lo que el puesto necesita de verdad: experiencia, conocimientos, horario. Nuestro sistema revisa cada aviso antes de enviarlo.</p>
-              <Link to="/herramientas/generador-flyers" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-primary px-4 text-sm font-bold text-primary hover:bg-primary hover:text-primary-foreground">Crea gratis el flyer de tu vacante, con lenguaje inclusivo →</Link>
-            </div>
-            <ul className="grid gap-2 text-sm lg:w-[26rem]">
-              <li className="flex gap-2.5 rounded-2xl bg-background p-3.5"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" /><span><strong>Código de Trabajo, Principio VII.</strong> Prohíbe cualquier discriminación, exclusión o preferencia por sexo, edad, raza, color, origen, opinión política, militancia sindical o creencia religiosa.</span></li>
-              <li className="flex gap-2.5 rounded-2xl bg-background p-3.5"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" /><span><strong>Constitución, artículo 39.</strong> Derecho a la igualdad.</span></li>
-              <li className="flex gap-2.5 rounded-2xl bg-background p-3.5"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" /><span><strong>Convenio 111 de la OIT</strong>, ratificado por el país, sobre discriminación en el empleo.</span></li>
-            </ul>
+      {/* 4. Dudas: lo que frena a una empresa antes de publicar, respondido corto */}
+      <section aria-labelledby="t-dudas" className="px-4 py-14 sm:px-6 md:py-20">
+        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,.7fr)_minmax(0,1.3fr)] lg:gap-14">
+          <div>
+            <h2 id="t-dudas" className="titulo-seccion">Antes de publicar</h2>
+            <p className="mt-3 text-muted-foreground">¿Te queda otra duda? Escríbenos a <a href={`mailto:${CORREO_INFO}`} className="break-all font-bold text-primary underline underline-offset-4">{CORREO_INFO}</a></p>
+            <button type="button" onClick={copiarCorreo} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-bold hover:border-primary"><Copy className="size-4" aria-hidden="true" /> Copiar correo</button>
           </div>
-          <p className="mt-5 text-xs text-muted-foreground">En el Congreso hay además proyectos que harían más explícita la prohibición de poner edad en los anuncios de empleo. Mientras no sean ley, esta regla se basa en lo que ya está vigente.</p>
+          <div className="divide-y divide-border border-y border-border">
+            {DUDAS.map(({ p, r }) => (
+              <details key={p} className="group">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-extrabold [&::-webkit-details-marker]:hidden">{p}<Plus className="size-5 shrink-0 text-primary transition-transform group-open:rotate-45" aria-hidden="true" /></summary>
+                <div className="max-w-2xl pb-5 leading-relaxed text-muted-foreground">{r}</div>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* 5. Cierre */}
-      <section className="px-4 pb-16 sm:px-6">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-5 rounded-3xl bg-[#0a2f5c] p-7 text-white sm:flex-row sm:items-center sm:p-9">
-          <div>
-            <h2 className="font-display text-2xl font-extrabold tracking-tight">¿Tienes una vacante abierta hoy?</h2>
-            <p className="mt-1 text-white/80">Publícala gratis ahora. ¿Dudas? Escríbenos a <a href={`mailto:${CORREO_INFO}`} className="font-bold text-white underline underline-offset-4">{CORREO_INFO}</a></p>
-          </div>
-          <a href="#publicar" className="btn-aplicar inline-flex min-h-12 shrink-0 items-center gap-2 rounded-2xl px-6 text-base">Publicar mi vacante <ArrowRight className="size-5" /></a>
+      {/* 5. Reconocimiento: el ranking del mes, en franja corta */}
+      <div className="px-4 pb-14 sm:px-6"><div className="mx-auto max-w-6xl"><EmpresasClarasBanda variante="compacta" /></div></div>
+
+      <MarcasParaEmpresas />
+
+      {/* 6. Cierre */}
+      <section className="hero-dark px-4 py-14 sm:px-6 md:py-20">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+          <h2 className="max-w-2xl text-balance font-display text-[1.75rem] font-extrabold leading-tight tracking-tight md:text-[2.5rem]">¿Qué puesto necesitas cubrir?</h2>
+          <a href="#publicar" className="inline-flex min-h-14 shrink-0 items-center gap-2 rounded-2xl bg-[#ffd84d] px-7 text-lg font-extrabold text-[#0a2f5c] transition hover:bg-[#ffe27a]">Publicar gratis <ArrowRight className="size-5" aria-hidden="true" /></a>
         </div>
       </section>
       <Footer />
@@ -342,6 +274,20 @@ const aBase64 = (b: Blob) => new Promise<string>((ok, mal) => { const fr = new F
 function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
   const [f, setF] = useState({ empresa: "", contacto: "", correo: "", telefono: "", titulo: "", lugares: [provincias[1] ?? "Distrito Nacional"], detalle: "", trampa: "", redes: false, compromisos: [] as string[] });
   const [enviando, setEnviando] = useState(false);
+  /** 1 el puesto · 2 los detalles · 3 tus datos. Una cosa a la vez: lo escrito se conserva al ir y volver. */
+  const [paso, setPaso] = useState<1 | 2 | 3>(1);
+  const [ejemplo, setEjemplo] = useState(false);
+  const [recibirEnCorreo, setRecibirEnCorreo] = useState(false);
+  const tituloPaso = useRef<HTMLHeadingElement>(null);
+  const detalles = useRef<HTMLTextAreaElement>(null);
+  const irA = (n: 1 | 2 | 3) => {
+    setPaso(n);
+    requestAnimationFrame(() => {
+      tituloPaso.current?.focus({ preventScroll: true });
+      const caja = document.getElementById("publicar");
+      if (caja && caja.getBoundingClientRect().top < 0) caja.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
   /** Una vacante puede ser para varias provincias: al aprobarla se publica una por cada una. */
   const agregarLugar = (p: string) => setF((x) => (!p || x.lugares.includes(p) || x.lugares.length >= MAX_LUGARES ? x : { ...x, lugares: [...x.lugares, p] }));
@@ -374,7 +320,7 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
       const l = await ocr.crearLector();
       lector = l;
       const r = await ocr.leerFoto(l, lectura, (p) => setLeyendo(Math.round(p * 100)));
-      const a = ocr.analizarTexto(r.texto);
+      const a = ocr.analizarTexto(r.texto, r.dudosos);
       const b = a.varias[0] ?? a.b;
       const correo = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/.exec(b.aplicar || a.texto)?.[0] ?? "";
       const tel = /(?:8[024]9)[\s.-]?\d{3}[\s.-]?\d{4}/.exec(a.texto)?.[0] ?? "";
@@ -393,9 +339,12 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
       setLeido([b.titulo ? "el puesto" : "", b.empresa ? "la empresa" : "", b.provincia ? "la ubicación" : "", correo ? "el correo" : "", detalle ? "los detalles" : ""].filter(Boolean));
       setConFlyer(true);
       flyer.current = subir;
-      if (!correo && !tel) setOjo("En el flyer no encontramos un correo ni un teléfono para aplicar. Escríbelo en los detalles.");
+      if (r.dudosos.length) setOjo(`No estamos seguros de haber leído bien «${r.dudosos.join("», «")}». Compáralo letra por letra con tu flyer y corrígelo en los detalles.`);
+      else if (!correo && !tel) setOjo("En el flyer no encontramos un correo ni un teléfono para aplicar. Escríbelo en los detalles.");
       else if (correo) setOjo(`Confirma que el correo para aplicar es exactamente «${correo}».`);
+      setEjemplo(false);
       toast.success("Leímos tu flyer. Revisa los datos antes de enviar.");
+      if (b.titulo) irA(2);
     } catch {
       toast.error("No pudimos leer esa imagen. Prueba con una foto más nítida o llena el formulario a mano.");
     } finally {
@@ -405,12 +354,28 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
     }
   };
 
+  const partes = partesDe(f.detalle);
+  const sinContacto = !partes.find((x) => x.id === "aplicar")!.lista;
+  /** Toca lo que falta y te deja el cursor listo para escribirlo. */
+  const agregarParte = (rotuloParte: string) => {
+    setF((x) => ({ ...x, detalle: `${x.detalle.trimEnd()}${x.detalle.trim() ? "\n\n" : ""}${rotuloParte}: ` }));
+    requestAnimationFrame(() => { const t = detalles.current; if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); t.scrollTop = t.scrollHeight; } });
+  };
+  const usarEjemplo = (t: (typeof PLANTILLAS_VACANTE)[number]) => {
+    setF((x) => ({ ...x, titulo: t.puesto, detalle: x.detalle.trim() && !ejemplo ? x.detalle : `${t.descripcion}\n\nRequisitos:\n${t.requisitos.map((r) => `- ${r}`).join("\n")}` }));
+    if (!f.detalle.trim() || ejemplo) setEjemplo(true);
+    irA(2);
+  };
+
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (f.trampa) return onListo();
+    if (paso === 1) return irA(2);
     if (f.detalle.trim().length < 30) return void toast.error("Cuéntanos un poco más: funciones, requisitos y horario.");
     const malas = revisarDiscriminacion(`${f.titulo}\n${f.detalle}`);
+    if (malas.length && paso === 3) irA(2);
     if (malas.length) return void toast.error(`Quita «${malas[0]!.frase}»: ${malas[0]!.motivo} En Enlace Laboral no se publican avisos que discriminan.`);
+    if (paso === 2) return irA(3);
     if (conf) {
       const falta = faltaEnFicha(ficha);
       if (falta.length) return void toast.error(`Para publicarla como confidencial falta ${falta[0]}.`);
@@ -419,8 +384,9 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
     setEnviando(true);
     // Si el correo del aviso se leyó con un error y es el mismo que la persona escribió, se corrige solo.
     const detalle = conFlyer ? (await import("@/lib/ocr")).corregirConCorreo(f.detalle.trim(), f.correo) : f.detalle.trim();
+    const comoAplicar = !conf && sinContacto && recibirEnCorreo ? `Cómo aplicar: envía tu CV a ${f.correo.trim()}` : "";
     const empresaReal = conf ? ficha.empresa_real.trim() : f.empresa.trim();
-    const texto = [`Puesto: ${f.titulo.trim()}`, `Empresa: ${empresaReal}`, ...(conf ? ["Publicar como confidencial: sí", ...resumenFicha(ficha).map((l) => `Ficha confidencial: ${l}`)] : []), `Ubicación: ${f.lugares.join(", ")}`, "", detalle, "", `Plan: ${plan}`, f.redes ? "Autoriza compartir en redes: sí" : "Autoriza compartir en redes: no", ...(conFlyer ? ["Enviada con flyer: sí"] : []), f.compromisos.length ? `Compromisos de inclusión: ${f.compromisos.join(", ")}` : ""].filter((l, i, a) => l !== "" || i < a.length - 1).join("\n");
+    const texto = [`Puesto: ${f.titulo.trim()}`, `Empresa: ${empresaReal}`, ...(conf ? ["Publicar como confidencial: sí", ...resumenFicha(ficha).map((l) => `Ficha confidencial: ${l}`)] : []), `Ubicación: ${f.lugares.join(", ")}`, "", detalle, ...(comoAplicar ? ["", comoAplicar] : []), "", `Plan: ${plan}`, f.redes ? "Autoriza compartir en redes: sí" : "Autoriza compartir en redes: no", ...(conFlyer ? ["Enviada con flyer: sí"] : []), f.compromisos.length ? `Compromisos de inclusión: ${f.compromisos.join(", ")}` : ""].filter((l, i, a) => l !== "" || i < a.length - 1).join("\n");
     const datos = conf
       ? { texto, titulo: f.titulo.trim(), empresa: empresaReal, provincia: f.lugares[0], contacto_nombre: ficha.responsable.trim(), contacto_email: ficha.correo_corporativo.trim().toLowerCase(), contacto_telefono: ficha.telefono.trim() || null }
       : { texto, titulo: f.titulo.trim(), empresa: empresaReal, provincia: f.lugares[0], contacto_nombre: f.contacto.trim(), contacto_email: f.correo.trim(), contacto_telefono: f.telefono.trim() || null };
@@ -453,28 +419,47 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
     onListo();
   };
 
-  const paso = "flex items-center gap-2.5 font-display text-lg font-extrabold";
-  const num = "grid size-7 shrink-0 place-items-center rounded-full bg-[#0a2f5c] text-sm font-extrabold text-white";
+  const boton = "btn-aplicar inline-flex min-h-14 flex-1 items-center justify-center gap-2 rounded-2xl px-6 text-lg disabled:opacity-60";
+  const TITULOS = { 1: "¿Qué puesto buscas?", 2: "Cuéntanos del puesto", 3: "¿A quién le avisamos?" } as const;
   return (
-    <form onSubmit={(e) => void enviar(e)} className="space-y-4 rounded-3xl bg-surface p-5 text-foreground shadow-[0_40px_80px_-30px_rgba(0,0,0,.7)] sm:p-8">
-      <div>
-        <h2 className="font-display text-xl font-extrabold tracking-tight sm:text-2xl">Publica aquí, sin crear cuenta</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Tres pasos. Los campos sin «opcional» son necesarios.</p>
-      </div>
-
-      <div className="rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 p-4">
-        <p className="flex items-center gap-2 font-bold"><Upload className="size-4 text-primary" /> ¿Ya tienes el flyer? Súbelo y llenamos todo por ti</p>
-        <p className="mt-1 text-sm text-muted-foreground">La imagen se lee en tu dispositivo. Podemos guardar una copia privada, por un máximo de 60 días, solo para confirmar que se leyó bien. Después solo revisas.</p>
+    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,.75fr)] lg:gap-14">
+      <form onSubmit={(e) => void enviar(e)} className="rounded-3xl bg-surface p-5 text-foreground shadow-[0_40px_80px_-30px_rgba(0,0,0,.7)] sm:p-8">
+        <div className="flex items-center gap-3">
+          <div className="flex flex-1 gap-1.5" aria-hidden="true">{[1, 2, 3].map((n) => <span key={n} className="h-2 flex-1 overflow-hidden rounded-full bg-secondary"><span className={`block h-full origin-left rounded-full bg-cta transition-transform duration-500 ${n <= paso ? "scale-x-100" : "scale-x-0"}`} /></span>)}</div>
+          <p className="text-sm font-bold text-muted-foreground">Paso {paso} de 3</p>
+        </div>
+        <h2 ref={tituloPaso} tabIndex={-1} className="mt-5 font-display text-[1.45rem] font-extrabold leading-tight tracking-tight outline-none sm:text-[1.8rem]">{TITULOS[paso]}</h2>
         <input id="flyer-entrada" ref={entrada} type="file" accept="image/*" className="hidden" onChange={(e) => void leerFlyer(e.target.files?.[0])} />
-        <button type="button" disabled={leyendo !== null} onClick={() => entrada.current?.click()} className="mt-3 min-h-11 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-60">
-          {leyendo !== null ? `Leyendo tu flyer… ${leyendo}%` : "Subir flyer o captura"}
-        </button>
-        {leido && leido.length > 0 && <p role="status" className="mt-3 text-sm font-semibold text-success">Llenamos {leido.join(", ")}. Revisa todo antes de enviar.</p>}
-        {ojo && <p role="alert" className="mt-2 rounded-xl border border-amber-400 bg-amber-50 p-3 text-sm font-semibold text-amber-900">{ojo}</p>}
-      </div>
+        <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.trampa} onChange={set("trampa")} className="hidden" name="sitio_web" />
 
-      <p className={`${paso} pt-1`}><span className={num}>1</span> La vacante</p>
-      <label className="block"><span className={rotulo}>Puesto</span><input required maxLength={200} value={f.titulo} onChange={set("titulo")} placeholder="Ej. Cajero/a" className={caja} /></label>
+        {paso === 1 && (
+          <div key="p1" className="entra mt-4">
+            {conFlyer && !f.titulo.trim() && <p role="status" className="mb-3 rounded-xl bg-[#fff6d1] p-3 text-sm font-semibold text-[#3d2f00]">Leímos tu flyer, pero no encontramos el puesto. Escríbelo aquí y continúa: lo demás ya está guardado.</p>}
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <input required maxLength={200} aria-label="Puesto" value={f.titulo} onChange={set("titulo")} placeholder="Ej. Cajero/a" className="min-h-14 w-full min-w-0 rounded-2xl border-2 border-border bg-surface px-5 text-lg font-semibold outline-none placeholder:font-normal focus:border-primary sm:flex-[1.6]" />
+              <button type="submit" disabled={leyendo !== null} className={boton}>Continuar <ArrowRight className="size-5" aria-hidden="true" /></button>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-muted-foreground">Empieza con un ejemplo:</span>
+              {EJEMPLOS.map((t, i) => <button key={t.puesto} type="button" disabled={leyendo !== null} onClick={() => usarEjemplo(t)} className={`min-h-10 rounded-full border border-border px-3.5 font-semibold transition hover:border-primary hover:text-primary ${i > 1 ? "hidden sm:inline-block" : ""}`}>{t.puesto}</button>)}
+            </div>
+            <p className="my-5 flex items-center gap-4 text-sm font-semibold text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">o</p>
+            <button type="button" disabled={leyendo !== null} onClick={() => entrada.current?.click()} className="flex w-full items-center gap-4 rounded-2xl bg-[#ffd84d] p-4 text-left text-[#0a2f5c] transition hover:bg-[#ffe27a] disabled:cursor-wait sm:p-5">
+              <Upload className="size-8 shrink-0" strokeWidth={2.4} aria-hidden="true" />
+              <span className="min-w-0 flex-1" aria-live="polite">
+                <span className="block text-lg font-extrabold leading-tight">{leyendo !== null ? `Leyendo tu flyer… ${leyendo}%` : "Sube tu flyer"}</span>
+                <span className="mt-0.5 block text-[15px] leading-snug">{leyendo !== null ? "Dura unos segundos." : "Lo leemos y llenamos los datos por ti."}</span>
+              </span>
+            </button>
+            <p className="mt-2.5 text-xs leading-snug text-muted-foreground">La imagen se lee en tu dispositivo. Podemos guardar una copia privada, por un máximo de 60 días, solo para confirmar que se leyó bien.</p>
+          </div>
+        )}
+
+        {paso === 2 && (
+          <div key="p2" className="entra mt-4 space-y-4">
+            {leido && leido.length > 0 && <p role="status" className="rounded-xl bg-success/10 p-3 text-sm font-semibold text-success">Llenamos {leido.join(", ")}. Compáralo con tu flyer.</p>}
+            {ojo && <p role="alert" className="rounded-xl border border-amber-400 bg-amber-50 p-3 text-sm font-semibold text-amber-900">{ojo}</p>}
+            {ejemplo && <p role="status" className="rounded-xl bg-secondary p-3 text-sm font-semibold text-primary">Te pusimos un ejemplo. Cambia lo que no sea de tu puesto.</p>}
       <label className="block"><span className={rotulo}>Ubicación</span><select required value={f.lugares[0]} onChange={(e) => cambiarPrincipal(e.target.value)} className={caja}>{provincias.slice(1).map((p) => (<option key={p}>{p}</option>))}</select></label>
       <div className="-mt-2">
         {f.lugares.length > 1 && (
@@ -495,12 +480,22 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
         )}
         {f.lugares.length > 1 && <p className="mt-1.5 text-xs text-muted-foreground">Tu vacante saldrá en {f.lugares.length} provincias.</p>}
       </div>
-      <label className="block"><span className={rotulo}>Detalles del puesto</span><textarea required rows={5} maxLength={8000} value={f.detalle} onChange={set("detalle")} placeholder="Funciones, requisitos, horario, salario y cómo deben aplicar (correo o WhatsApp). Si publicas el salario, tu vacante llama más la atención." className={caja} /></label>
-      <p className="-mt-2 text-xs text-muted-foreground">No pidas edad, sexo, foto ni CV con foto, estado civil o hijos: pide lo que necesita el trabajo.</p>
-      <AvisoExclusion hallazgos={revisarDiscriminacion(`${f.titulo}\n${f.detalle}`)} />
+            <div>
+              <label htmlFor="detalle-puesto" className={rotulo}>Detalles del puesto</label>
+              <textarea id="detalle-puesto" ref={detalles} required rows={7} maxLength={8000} value={f.detalle} onChange={set("detalle")} placeholder="Escríbelo como se lo contarías a alguien: qué va a hacer, qué necesita saber, el horario, el sueldo y a dónde envía su CV." className={caja} />
+              <p className="mt-2 text-sm text-muted-foreground" id="ayuda-partes">Toca lo que te falte y te lo agregamos:</p>
+              <ul className="mt-2 flex flex-wrap gap-2" aria-labelledby="ayuda-partes">
+                {partes.map((x) => <li key={x.id}>{x.lista
+                  ? <span className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-success/12 px-3.5 text-sm font-bold text-success"><Check className="size-4" strokeWidth={3} aria-hidden="true" /> {x.t}<span className="sr-only"> (listo)</span></span>
+                  : <button type="button" onClick={() => agregarParte(x.t)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-dashed border-primary/50 px-3.5 text-sm font-bold text-primary hover:bg-primary/5"><Plus className="size-4" aria-hidden="true" /> {x.t}</button>}</li>)}
+              </ul>
+            </div>
+          <AvisoExclusion hallazgos={revisarDiscriminacion(`${f.titulo}\n${f.detalle}`)} />
+          </div>
+        )}
 
-      <p className={`${paso} pt-2`}><span className={num}>2</span> {conf ? "Ficha confidencial" : <>Tus datos <span className="text-sm font-semibold text-muted-foreground">(para avisarte)</span></>}</p>
-      <InterruptorConfidencial activo={conf} onCambio={(v) => { setConf(v); if (v) setFicha((x) => ({ ...x, empresa_real: x.empresa_real || f.empresa, responsable: x.responsable || f.contacto, telefono: x.telefono || f.telefono, correo_corporativo: x.correo_corporativo || f.correo })); }} />
+        {paso === 3 && (
+          <div key="p3" className="entra mt-4 space-y-4">
       {conf ? (
         <>
           <FormFichaConfidencial f={ficha} set={ponFicha} caja={caja} />
@@ -517,17 +512,74 @@ function FormVacante({ plan, onListo }: { plan: string; onListo: () => void }) {
         </>
       )}
 
-      <p className={`${paso} pt-2`}><span className={num}>3</span> Confirma y envía</p>
+      <InterruptorConfidencial activo={conf} onCambio={(v) => { setConf(v); if (v) setFicha((x) => ({ ...x, empresa_real: x.empresa_real || f.empresa, responsable: x.responsable || f.contacto, telefono: x.telefono || f.telefono, correo_corporativo: x.correo_corporativo || f.correo })); }} />
+            {!conf && sinContacto && <label className="flex items-start gap-3 rounded-2xl bg-[#fff6d1] p-4 text-[#3d2f00]"><input type="checkbox" checked={recibirEnCorreo} onChange={(e) => setRecibirEnCorreo(e.target.checked)} className="mt-1 size-5 shrink-0" /><span><strong>Recibir los CV en este correo.</strong> Tu vacante no dice a dónde aplicar. Si lo marcas, tu correo saldrá publicado.</span></label>}
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={f.redes} onChange={(e) => setF((x) => ({ ...x, redes: e.target.checked }))} className="mt-1 size-4" /><span>Autorizo que Enlace Laboral comparta esta vacante en sus redes (Telegram, Facebook, Instagram y WhatsApp). Es opcional y gratis.</span></label>
       <details className="rounded-xl border border-border p-3">
         <summary className="cursor-pointer text-sm font-bold">¿Tu vacante es inclusiva? Márcalo aquí <span className="font-normal text-muted-foreground">(opcional)</span>{f.compromisos.length > 0 && <span className="ml-2 rounded-full bg-success/12 px-2 py-0.5 text-xs font-bold text-success">{f.compromisos.length} marcado{f.compromisos.length > 1 ? "s" : ""}</span>}</summary>
         <p className="mt-2 text-xs text-muted-foreground">Las personas podrán encontrar tu vacante con estos filtros.</p>
         <div className="mt-2 grid gap-2">{COMPROMISOS.map((c) => { const on = f.compromisos.includes(c.id); return <label key={c.id} className="flex items-start gap-2 text-sm"><input type="checkbox" checked={on} onChange={() => setF((x) => ({ ...x, compromisos: on ? x.compromisos.filter((y) => y !== c.id) : [...x.compromisos, c.id] }))} className="mt-1 size-4" /><span><strong>{c.t}.</strong> <span className="text-muted-foreground">{c.d}</span></span></label>; })}</div>
       </details>
-      <Consentimiento para="empresa" />
-      <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.trampa} onChange={set("trampa")} className="hidden" name="sitio_web" />
-      <button type="submit" disabled={enviando} className="btn-aplicar min-h-13 w-full rounded-xl py-3.5 text-base disabled:opacity-60">{enviando ? "Enviando…" : "Publicar mi vacante gratis"}</button>
-      <p className="text-center text-xs text-muted-foreground">La revisamos y te avisamos al correo que indiques.</p>
-    </form>
+            <Consentimiento para="empresa" />
+          </div>
+        )}
+
+        {paso > 1 && (
+          <div className="mt-6 flex gap-3">
+            <button type="button" onClick={() => irA(paso === 3 ? 2 : 1)} disabled={enviando} className="inline-flex min-h-14 items-center gap-2 rounded-2xl border border-border px-4 font-bold hover:border-primary sm:px-5"><ArrowLeft className="size-5" aria-hidden="true" /><span className="sr-only sm:not-sr-only">Atrás</span></button>
+            <button type="submit" disabled={enviando} className={boton}>{paso === 2 ? <>Continuar <ArrowRight className="size-5" aria-hidden="true" /></> : enviando ? "Enviando…" : "Publicar gratis"}</button>
+          </div>
+        )}
+        {paso === 3 && <p className="mt-3 text-center text-sm text-muted-foreground">La revisamos y te avisamos al correo que indiques.</p>}
+      </form>
+
+      <VistaPrevia titulo={f.titulo} empresa={conf ? "Empresa confidencial" : f.empresa} lugares={f.lugares} detalle={f.detalle} partes={partes} />
+    </div>
+  );
+}
+
+const EJEMPLOS = PLANTILLAS_VACANTE.filter((t) => /^(?:Cajera|Vendedor|Chofer|Auxiliar de almac)/.test(t.puesto)).slice(0, 4);
+
+/** Lo que un candidato busca en una vacante, y si ya está escrito. Un rótulo vacío («Horario:») no cuenta. */
+function partesDe(texto: string) {
+  const t = texto.replace(/^[^\S\n]*(?:funciones|requisitos|horario|sueldo|c[óo]mo aplicar)[^\S\n]*:[^\S\n]*$(?!\n[^\S\n]*[-•*\p{L}\d])/gimu, "");
+  return [
+    { id: "funciones", t: "Funciones", lista: /funciones|responsabilidades|tareas|^\s*[-•*]\s*\p{L}+(?:ar|er|ir)\b/imu.test(t) },
+    { id: "requisitos", t: "Requisitos", lista: /requisitos|requerimos|experiencia|bachiller|licenciad|t[ée]cnic|conocimiento/i.test(t) },
+    { id: "horario", t: "Horario", lista: /horario|turnos?\b|lunes|jornada|\d\s*(?:a\.?\s?m|p\.?\s?m)\b/i.test(t) },
+    { id: "sueldo", t: "Sueldo", lista: /(?:RD\s*\$|US\s*\$|\$)\s*\d|(?:sueldo|salario)[^\n]{0,30}\d/i.test(t) },
+    { id: "aplicar", t: "Cómo aplicar", lista: /[\w.+-]+@[\w-]+\.\w+|8[024]9[\s.)-]*\d{3}[\s.-]*\d{4}|https?:\/\/|www\./i.test(t) },
+  ];
+}
+
+/** La vacante armándose mientras la empresa escribe: así la verán los candidatos. */
+function VistaPrevia({ titulo, empresa, lugares, detalle, partes }: { titulo: string; empresa: string; lugares: string[]; detalle: string; partes: ReturnType<typeof partesDe> }) {
+  const sueldo = /(?:RD\s*\$|US\s*\$|\$)\s*\d[\d,.]*\d(?:\s*(?:a|-|–)\s*(?:RD\s*\$|US\s*\$|\$)?\s*\d[\d,.]*\d)?/i.exec(detalle)?.[0];
+  const listas = partes.filter((x) => x.lista).length;
+  const resumen = detalle.split("\n").map((l) => l.replace(/^\s*[-•*]\s*/, "").trim()).find((l) => l.length > 12);
+  return (
+    <aside aria-label="Vista previa de tu vacante" className={`mx-auto w-full max-w-md lg:sticky lg:top-24 lg:block ${titulo.trim() ? "" : "hidden"}`}>
+      <p className="mb-3 font-bold text-white/90">Así la verán los candidatos</p>
+      <div className={`overflow-hidden rounded-3xl bg-white text-foreground shadow-[0_40px_80px_-30px_rgba(0,0,0,.7)] transition-transform duration-700 ${titulo.trim() ? "" : "lg:rotate-2"}`}>
+        <div className="h-2 bg-[#ffd84d]" aria-hidden="true" />
+        <div className="p-6">
+          <div className="flex items-start gap-3.5">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#0a2f5c] font-display text-xl font-extrabold text-white" aria-hidden="true">{empresa.trim()[0]?.toUpperCase() ?? "E"}</span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-muted-foreground">{empresa.trim() || "Tu empresa"}</p>
+              <p className={`mt-0.5 line-clamp-3 break-words font-display text-xl font-extrabold leading-tight tracking-tight ${titulo.trim() ? "" : "text-muted-foreground"}`}>{titulo.trim() || "Tu puesto aquí"}</p>
+            </div>
+          </div>
+          {sueldo && <p key={sueldo} className="entra mt-4 font-display text-xl font-bold text-success">{sueldo}</p>}
+          <p className="mt-4 flex items-start gap-1.5 text-sm text-foreground/80"><MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" /> {lugares.join(", ")}</p>
+          {resumen ? <p className="mt-3 line-clamp-3 break-words text-[15px] leading-relaxed text-muted-foreground">{resumen}</p> : <div className="mt-4 space-y-2" aria-hidden="true"><span className="block h-2.5 rounded-full bg-secondary" /><span className="block h-2.5 w-4/5 rounded-full bg-secondary" /></div>}
+          <div aria-hidden="true" className="btn-aplicar mt-5 grid h-12 place-items-center rounded-xl">Aplicar</div>
+        </div>
+        <div className="border-t border-border bg-background px-6 py-4">
+          <p className="text-sm font-bold">{listas === partes.length ? "Tu vacante lo dice todo" : listas === 0 ? "Se va armando mientras escribes" : `Tu vacante ya dice ${listas} de ${partes.length} cosas clave`}</p>
+          <div className="mt-2 flex gap-1.5" aria-hidden="true">{partes.map((x, i) => <span key={x.id} className={`h-2 flex-1 rounded-full transition-colors duration-500 ${i < listas ? "bg-success" : "bg-border"}`} />)}</div>
+        </div>
+      </div>
+    </aside>
   );
 }

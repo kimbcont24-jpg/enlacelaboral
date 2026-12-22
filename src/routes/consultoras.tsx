@@ -164,14 +164,14 @@ function Consultoras() {
           {lista.length > 12 && <button type="button" onClick={() => setTodasFirmas(!todasFirmas)} className="mt-6 inline-flex h-12 items-center rounded-xl border border-border bg-surface px-6 font-bold hover:bg-secondary">{todasFirmas ? "Ver menos" : `Ver las ${lista.length} consultoras`}</button>}
           {!s.area && sinAbiertas.length > 0 && (
             <details className="mt-6 text-sm">
-              <summary className="cursor-pointer font-bold text-[#5a31b8]">Otras {sinAbiertas.length} consultoras han publicado aquí y hoy no tienen vacantes abiertas</summary>
+              <summary className="cursor-pointer font-bold text-[#5a31b8]">Otras {sinAbiertas.length} consultoras hoy no tienen vacantes abiertas</summary>
               <p className="mt-3 flex flex-wrap gap-x-4 gap-y-2">{sinAbiertas.map((f) => <Link key={f.slug} to="/empresa/$id" params={{ id: f.slug }} className="py-1 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">{f.nombre}</Link>)}</p>
             </details>
           )}
         </section>
 
         <section id="vacantes" aria-labelledby="vac-t" className="scroll-mt-24">
-          <h2 id="vac-t" className="text-3xl font-extrabold tracking-tight md:text-4xl">{s.area ? `Vacantes de ${s.area} con consultoras` : "Vacantes que publican las consultoras"}</h2>
+          <h2 id="vac-t" className="text-3xl font-extrabold tracking-tight md:text-4xl">{s.area ? `Vacantes de ${s.area} con consultoras` : "Vacantes de las consultoras"}</h2>
           <div className="mt-5 flex flex-wrap items-end gap-3">
             <label className="block w-full max-w-xs"><span className="mb-1.5 block text-sm font-bold">Área</span>
               <select value={s.area ?? ""} onChange={(e) => filtrar({ area: e.target.value || undefined, firma: undefined })} className="h-11 w-full rounded-xl border border-border bg-surface px-3 text-[15px]"><option value="">Todas las áreas</option>{areas.map(([a, n]) => <option key={a} value={a}>{a} ({n})</option>)}</select>

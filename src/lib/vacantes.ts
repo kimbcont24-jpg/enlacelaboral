@@ -90,7 +90,9 @@ export type FilaLiviana = Partial<VacanteRow> & Pick<VacanteRow, "id" | "titulo"
  * Fuente que ve el público: si la vacante salió del perfil personal de alguien en LinkedIn (/in/…), no se dice su nombre;
  * el enlace sí lleva a su perfil. El nombre completo solo lo ven la base y el panel (avisos a reclutadores).
  */
-export const fuentePublica = (fuente: string, url: string) => (/linkedin\.com\/in\//i.test(url) && /linkedin/i.test(fuente) ? "Perfil de LinkedIn de quien la publicó" : fuente);
+export const fuentePublica = (fuente: string, url: string) => (/linkedin\.com\/in\//i.test(url) && /linkedin/i.test(fuente) ? "Perfil de LinkedIn de quien recluta" : fuente);
+/** true solo si la propia empresa la puso en Enlace (con su cuenta o por el formulario). Las demás las comparte Enlace: nunca decir que «la empresa publicó». */
+export const deLaEmpresa = (job: Pick<Vacante, "fuente">) => job.fuente === "Publicada por la empresa";
 const sinAutor = (v: Vacante): Vacante => ({ ...v, fuente: fuentePublica(v.fuente, v.fuenteUrl) });
 
 export function aligerar(f: VacanteRow): FilaLiviana {
@@ -206,6 +208,12 @@ export function tituloInclusivo(titulo: string): string {
 const COLA_ROTA = /[\s/\\\-–,:;(]+$/;
 const REQUISITO_EXCLUYE = /(\bedad\b.*\d{2}|\b\d{2}\s*(a|y|-|–)\s*\d{2}\s*años(?!\s*de\s*experiencia)|\bsexo\b|preferiblemente\s+(hombre|mujer|masculino|femenin)|\b(solo|sólo)\s+(hombres|mujeres|damas|caballeros)\b|buena presencia|\bfoto|estado civil|\bsolter[oa]|\bcasad[oa]\b|estatura|\bsobrepeso\b|\b(?:buen|bajo)\s+peso\b|\bpeso\s+(?:adecuado|ideal|proporcional|acorde|saludable|normal|corporal)\b|\b(?:estatura|altura|talla)\s+y\s+peso\b|menor(es)? de \d{2} años)/i;
 
+/**
+ * Las vacantes que carga Enlace traían al final «Vacante publicada por la empresa en LinkedIn Empleos».
+ * Se dice de dónde se tomó, sin dar a entender que la empresa la puso en Enlace.
+ */
+const sinColetilla = (t: string) => (t || "").replace(/(?:Vacante )?publicada por la empresa en (LinkedIn(?: Empleos)?)/gi, "Vacante tomada de $1");
+
 export function rowToVacante(r: VacanteRow): Vacante {
   const { meta, tags } = leerMeta(r.etiquetas);
   // Si la ficha no trae el salario pero la descripción sí ("Salario: RD$142,500 mensual"), se toma del texto,
@@ -227,7 +235,7 @@ export function rowToVacante(r: VacanteRow): Vacante {
     salarioMin: min,
     salarioMax: max,
     salario,
-    descripcion: r.descripcion,
+    descripcion: sinColetilla(r.descripcion),
     requisitos: (r.requisitos ?? []).filter((x) => !/^[\p{Lu}\s]{6,}:\s*$|^[^.]{3,40}:\s*$/u.test(x.trim()) && !REQUISITO_EXCLUYE.test(x)),
     fuente: meta["fuente"] || "Enlace Laboral",
     fuenteUrl: meta["fuente_url"] || "",

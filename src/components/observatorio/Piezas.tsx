@@ -94,7 +94,7 @@ export function Pulso({ dias, mesCorto }: { dias: number[]; mesCorto: string }) 
 export function CienPuntos({ de100 }: { de100: number }) {
   const [ref, visto] = useVisto<HTMLDivElement>(0.3);
   return (
-    <div ref={ref} className="grid grid-cols-10 gap-[5px]" role="img" aria-label={`${de100} de cada 100 vacantes publican el salario`}>
+    <div ref={ref} className="grid grid-cols-10 gap-[5px]" role="img" aria-label={`${de100} de cada 100 vacantes dicen el salario`}>
       {Array.from({ length: 100 }, (_, i) => (
         <span key={i} className={`aspect-square rounded-full transition-all duration-500 ${visto && i < de100 ? "scale-110 bg-[#ffd84d] shadow-[0_0_10px_#ffd84d]" : "bg-white/15"}`} style={{ transitionDelay: `${300 + i * 10}ms` }} />
       ))}

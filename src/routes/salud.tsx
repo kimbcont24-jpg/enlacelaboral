@@ -153,7 +153,7 @@ function Salud() {
               <h1 className="fx-up mt-7 text-balance text-[2.75rem] font-light leading-[1.02] tracking-[-0.035em] [animation-delay:.1s] sm:text-6xl lg:text-[4.5rem]">
                 Cuidar es <b className="bg-gradient-to-r from-[#2ee6c1] to-[#7fd8ff] bg-clip-text font-extrabold text-transparent">tu vocación.</b> Encontrar dónde, es lo nuestro.
               </h1>
-              <p className="fx-up mt-6 max-w-xl text-lg leading-relaxed text-[#b9cfd8] [animation-delay:.22s]">Hospitales, clínicas, laboratorios y farmacias de toda la República Dominicana publican sus vacantes aquí. Médicos, enfermeras y bioanalistas las encuentran primero.</p>
+              <p className="fx-up mt-6 max-w-xl text-lg leading-relaxed text-[#b9cfd8] [animation-delay:.22s]">Aquí reunimos las vacantes de hospitales, clínicas, laboratorios y farmacias de toda la República Dominicana, para que médicos, enfermeras y bioanalistas las encuentren primero.</p>
               <div className="fx-up mt-8 flex flex-wrap gap-3 [animation-delay:.34s]">
                 <a href="#vacantes" className="fx-btn inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 font-bold text-[#030d14] shadow-[0_14px_34px_-14px_rgba(46,230,193,.9)]">Ver {filas.length} vacantes de salud <ArrowRight className="size-4" aria-hidden="true" /></a>
                 <a href="#alertas" className="fx-btn inline-flex h-12 items-center gap-2 rounded-full px-5 font-bold text-white ring-1 ring-white/25 hover:bg-white/10"><BellRing className="size-4" aria-hidden="true" /> Activar alertas</a>
@@ -215,8 +215,8 @@ function Salud() {
           {/* ---------- Instituciones: volteo al entrar + inclinación con brillo ---------- */}
           {vitrina.length > 0 && (
             <section aria-labelledby="ins-t">
-              <p className="fx-reveal text-sm font-extrabold uppercase tracking-widest text-[#0f8b8d]">Ya contratan con Enlace</p>
-              <h2 id="ins-t" className="fx-reveal mt-2 max-w-3xl text-balance text-3xl font-extrabold tracking-tight md:text-5xl md:leading-[1.08]">Las instituciones que cuidan al país buscan su equipo aquí</h2>
+              <p className="fx-reveal text-sm font-extrabold uppercase tracking-widest text-[#0f8b8d]">Con vacantes abiertas</p>
+              <h2 id="ins-t" className="fx-reveal mt-2 max-w-3xl text-balance text-3xl font-extrabold tracking-tight md:text-5xl md:leading-[1.08]">Las instituciones que cuidan al país están buscando equipo</h2>
               <p className="fx-reveal mt-3 max-w-2xl text-lg text-muted-foreground">Toca una para conocer la institución, lo que dicen de ella y todas sus vacantes.</p>
               <ul data-fx-seen className="fx-cards mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
                 {vitrina.map((h, i) => {
@@ -227,7 +227,7 @@ function Salud() {
                       <Link to="/empresa/$id" params={{ id: slug(h.nombre) }} className="fx-tilt group flex h-full w-full flex-col overflow-hidden rounded-3xl border border-border bg-surface text-left shadow-[0_18px_40px_-30px_rgba(6,24,38,.55)]">
                         <span className="relative block overflow-hidden">
                           <PostalSalud tipo={h.polo} className={`block w-full transition-transform duration-700 group-hover:scale-105 ${grande ? "h-40 md:h-64" : "h-24 md:h-28"}`} />
-                          <span className={`absolute left-2.5 top-2.5 drop-shadow-[0_6px_12px_rgba(6,24,38,.45)] transition-transform duration-500 group-hover:rotate-[20deg] ${grande ? "size-16 md:size-20" : "size-12"}`} title={h.aliado ? "Institución aliada · registrada en Enlace" : "Enlace Salud"}><SelloSalud aliado={h.aliado} className="size-full" /></span>
+                          <span className={`absolute left-2.5 top-2.5 drop-shadow-[0_6px_12px_rgba(6,24,38,.45)] transition-transform duration-500 group-hover:rotate-[20deg] ${grande ? "size-16 md:size-20" : "size-12"}`} title={h.aliado ? "Institución aliada · trato directo con Enlace" : "Enlace Salud"}><SelloSalud aliado={h.aliado} className="size-full" /></span>
                           <span className="absolute right-3 top-3 rounded-full bg-[#061826] px-2.5 py-1 text-xs font-extrabold text-white shadow-md">{h.n === 0 ? "Sin vacantes hoy" : `${h.n} ${h.n === 1 ? "vacante" : "vacantes"}`}</span>
                           {grande && <span className="absolute bottom-3 left-3 rounded-full bg-[#ff6b6b] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-white shadow-md">La que más contrata</span>}
                         </span>
@@ -373,7 +373,7 @@ function Salud() {
                 <h2 id="rec-t" className="mt-3 text-balance text-3xl font-extrabold tracking-tight md:text-5xl md:leading-[1.06]">¿Reclutas para un hospital, una clínica, un laboratorio o una farmacia? Esto es contigo.</h2>
                 <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/90">Sabes lo difícil que es cubrir un turno de enfermería o encontrar un bioanalista para fines de semana. Publica <b className="text-white">cada vacante</b> en Enlace Salud: llega a candidatos de todo el país y no te cuesta nada. Y si <b className="text-white">registras tu institución</b>, ganas el sello menta de <b className="text-[#2ee6c1]">Institución aliada</b> y sales primero en esta vitrina y en el directorio.</p>
                 <dl className="mt-7 flex flex-wrap gap-3">
-                  <div className="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15"><dt className="sr-only">Instituciones que publican</dt><dd className="text-3xl font-extrabold tabular-nums text-[#2ee6c1]"><span data-count={directorio.length}>{directorio.length}</span></dd><dd className="text-sm text-white/80">instituciones de salud ya publican</dd></div>
+                  <div className="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15"><dt className="sr-only">Instituciones con vacantes</dt><dd className="text-3xl font-extrabold tabular-nums text-[#2ee6c1]"><span data-count={directorio.length}>{directorio.length}</span></dd><dd className="text-sm text-white/80">instituciones de salud con vacantes</dd></div>
                   <div className="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15"><dt className="sr-only">Vacantes abiertas</dt><dd className="text-3xl font-extrabold tabular-nums text-[#2ee6c1]"><span data-count={filas.length}>{filas.length}</span></dd><dd className="text-sm text-white/80">vacantes de salud abiertas hoy</dd></div>
                   <div className="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15"><dt className="sr-only">Costo</dt><dd className="text-3xl font-extrabold text-[#2ee6c1]">RD$0</dd><dd className="text-sm text-white/80">por publicar, siempre</dd></div>
                 </dl>
@@ -388,7 +388,7 @@ function Salud() {
                   <div aria-hidden="true" className="absolute inset-0 scale-110 rounded-full bg-[#2ee6c1]/30 blur-2xl" />
                   <SelloSalud aliado gira className="relative size-56 drop-shadow-[0_24px_50px_rgba(0,0,0,.45)] md:size-64" />
                 </div>
-                <p className="max-w-xs text-sm text-white/85"><b className="text-white">El sello menta de Institución aliada</b> es solo para las instituciones que registran su cuenta en Enlace.</p>
+                <p className="max-w-xs text-sm text-white/85"><b className="text-white">El sello menta de Institución aliada</b> es solo para las instituciones que registran su cuenta en Enlace o nos envían sus vacantes directo.</p>
               </div>
             </div>
 

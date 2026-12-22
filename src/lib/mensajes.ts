@@ -114,7 +114,7 @@ export function correoAplicacion(
     `Vi en EnlaceLaboralRD la vacante de ${puesto} y me interesa formar parte de su equipo. Les comparto mi CV adjunto y quedo a la espera de su respuesta.`,
     `Me gustaría aplicar a la posición de ${puesto} que encontré en EnlaceLaboralRD. Les envío mi CV para su consideración.`,
     `Por este medio les hago llegar mi CV para la vacante de ${puesto}, la cual vi publicada en EnlaceLaboralRD. Me encantaría tener la oportunidad de una entrevista.`,
-    `Adjunto mi CV para aplicar a la vacante de ${puesto} que publicaron en EnlaceLaboralRD. Quedo disponible para una entrevista cuando lo consideren.`,
+    `Adjunto mi CV para aplicar a la vacante de ${puesto} que encontré en EnlaceLaboralRD. Quedo disponible para una entrevista cuando lo consideren.`,
     `Me interesa la vacante de ${puesto} que vi en EnlaceLaboralRD, por lo que les envío mi CV. Espero tener noticias suyas pronto.`,
   ];
   const cierres = [

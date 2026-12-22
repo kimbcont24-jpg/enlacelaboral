@@ -52,7 +52,7 @@ function Seguridad() {
       </Bloque>
       <Bloque id="hacemos" titulo="Lo que hacemos nosotros">
         <ul className="list-disc pl-5">
-          <li>Pedimos RNC o cédula a toda empresa que publica, y revisamos sus vacantes antes de verificarla.</li>
+          <li>Pedimos RNC o cédula a toda empresa que publica con su cuenta, y revisamos sus vacantes antes de verificarla.</li>
           <li>Detenemos los avisos que discriminan y quitamos las vacantes con señales de estafa.</li>
           <li>Cada vacante tiene el botón «Reportar». Revisamos cada reporte.</li>
           <li>Prohibimos en nuestros <Link to="/terminos" className="font-semibold text-primary underline">términos</Link> cobrar a los candidatos. Si una empresa lo hace, la sacamos.</li>

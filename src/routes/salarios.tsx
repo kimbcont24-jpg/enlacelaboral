@@ -81,7 +81,7 @@ function RadarSalarial() {
         <div className="relative mx-auto max-w-5xl px-6 pb-10 pt-12 md:pb-14 md:pt-16">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-[#ffd84d]"><Radar className="size-3.5" aria-hidden="true" /> Radar salarial dominicano</p>
           <h1 className="mt-4 max-w-3xl text-balance text-4xl font-extrabold tracking-tight md:text-6xl">¿Cuánto pagan <span className="text-[#ffd84d]">de verdad?</span></h1>
-          <p className="mt-4 max-w-2xl text-lg text-white/80">Explora los salarios que las empresas publican en sus vacantes, por puesto, área y provincia. Siempre te decimos cuántas vacantes hay detrás de cada cifra.</p>
+          <p className="mt-4 max-w-2xl text-lg text-white/80">Explora los salarios que dicen las vacantes, por puesto, área y provincia. Siempre te decimos cuántas vacantes hay detrás de cada cifra.</p>
 
           <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3">
             <div className="col-span-2 grid grid-cols-[1fr_auto] items-center gap-4 rounded-3xl bg-white/[0.07] p-5 ring-1 ring-white/10 backdrop-blur sm:col-span-1 sm:block">

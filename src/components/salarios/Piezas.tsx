@@ -52,7 +52,7 @@ export function Transparencia({ de100 }: { de100: number }) {
   const [listo, setListo] = useState(false);
   useEffect(() => { const t = setTimeout(() => setListo(true), 300); return () => clearTimeout(t); }, []);
   return (
-    <div className="grid grid-cols-10 gap-1" role="img" aria-label={`${de100} de cada 100 vacantes publican el salario`}>
+    <div className="grid grid-cols-10 gap-1" role="img" aria-label={`${de100} de cada 100 vacantes dicen el salario`}>
       {Array.from({ length: 100 }, (_, i) => (
         <span key={i} className={`aspect-square rounded-full transition-all duration-500 ${listo && i < de100 ? "scale-110 bg-[#ffd84d] shadow-[0_0_10px_#ffd84d]" : "bg-white/15"}`} style={{ transitionDelay: `${i * 12}ms` }} />
       ))}
@@ -373,7 +373,7 @@ async function tarjeta(grande: string, texto: string): Promise<Blob> {
   g.font = `700 64px ${fuente}`;
   envolver(g, texto, 90, 880, 900, 80);
   g.fillStyle = "rgba(255,255,255,.75)"; g.font = `500 46px ${fuente}`;
-  envolver(g, "¿Y el tuyo? Compáralo gratis con los salarios reales que publican las empresas.", 90, 1180, 900, 62);
+  envolver(g, "¿Y el tuyo? Compáralo gratis con los salarios reales que dicen las vacantes.", 90, 1180, 900, 62);
   g.fillStyle = ORO; g.beginPath(); g.roundRect(90, 1700, 900, 120, 60); g.fill();
   g.fillStyle = NAVY; g.font = `800 50px ${fuente}`; g.textAlign = "center";
   g.fillText("enlacelaboralrd.com/salarios", 540, 1778);

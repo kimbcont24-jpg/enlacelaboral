@@ -36,7 +36,7 @@ export const Route = createFileRoute("/emprende/")({
 const ROTAN = ["el bizcocho del cumpleaños", "los polos bordados", "el taller del viernes", "las fotos del equipo", "la fiesta de Navidad", "el almuerzo de la reunión", "las canastas de fin de año"];
 
 const PREGUNTAS = [
-  { q: "¿Qué es Enlace Emprende?", a: "El lugar donde las empresas de República Dominicana encuentran independientes y microempresas confiables para lo que necesitan: celebraciones, comida, uniformes, fotos, talleres, diseño, mantenimiento y más. Es parte de Enlace Laboral, la misma plataforma donde esas empresas publican sus vacantes." },
+  { q: "¿Qué es Enlace Emprende?", a: "El lugar donde las empresas de República Dominicana encuentran independientes y microempresas confiables para lo que necesitan: celebraciones, comida, uniformes, fotos, talleres, diseño, mantenimiento y más. Es parte de Enlace Laboral, la misma plataforma donde están las vacantes de esas empresas." },
   { q: "¿En qué se diferencia de un directorio de oficios?", a: "Aquí el cliente es la empresa. Por eso cada proveedor tiene un Índice de confianza, sellos que se ganan (identidad verificada, factura con comprobante, recomendado por empresas) y las empresas pueden publicar lo que necesitan para recibir cotizaciones, como si fuera una vacante." },
   { q: "¿Cuánto cuesta para las empresas?", a: "Nada. Buscar proveedores y pedir cotizaciones es gratis para las empresas." },
   { q: "¿Y para los independientes?", a: "Hasta el 31 de marzo de 2027 todo es gratis. Desde abril, el perfil básico sigue gratis, y Emprende Pro (RD$590 al mes) es opcional: nadie paga sin haberlo elegido. Los primeros 100 proveedores llevan el sello de Fundador para siempre y tendrán un precio especial." },

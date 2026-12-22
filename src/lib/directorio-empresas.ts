@@ -143,7 +143,7 @@ export const FILTROS = [
   { id: "", t: "Todas" },
   { id: "nuevas", t: "Nuevas esta semana" },
   { id: "sueldo", t: "Dicen el sueldo" },
-  { id: "aliadas", t: "Publican directo" },
+  { id: "aliadas", t: "Trato directo" },
   { id: "sin-experiencia", t: "Primer empleo" },
   { id: "remoto", t: "Desde casa" },
   { id: "consultoras", t: "Consultoras" },

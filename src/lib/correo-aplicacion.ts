@@ -289,7 +289,7 @@ ${siganos()}
 </td></tr>
 
 </table>
-<p style="margin:18px auto 0 auto;max-width:520px;${F}font-size:11px;line-height:17px;color:#8494ad;text-align:center;">Recibe este correo porque una persona aplicó, desde Enlace Laboral RD, a la vacante que publicaron con este correo de contacto. Solo reenviamos los datos que la persona escribió al aplicar. Nunca cobramos a los candidatos y publicar vacantes es gratis. Si la vacante ya se cubrió, escriba a info@enlacelaboralrd.com con la palabra CERRADA y la retiramos.<br>Enlace Laboral RD · Santo Domingo, República Dominicana</p>
+<p style="margin:18px auto 0 auto;max-width:520px;${F}font-size:11px;line-height:17px;color:#8494ad;text-align:center;">Recibe este correo porque una persona aplicó, desde Enlace Laboral RD, a una vacante de su empresa que tiene este correo de contacto. Solo reenviamos los datos que la persona escribió al aplicar. Nunca cobramos a los candidatos y publicar vacantes es gratis. Si la vacante ya se cubrió, escriba a info@enlacelaboralrd.com con la palabra CERRADA y la retiramos.<br>Enlace Laboral RD · Santo Domingo, República Dominicana</p>
 </td></tr></table>
 </body></html>`;
 }

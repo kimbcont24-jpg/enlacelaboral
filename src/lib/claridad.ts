@@ -103,7 +103,7 @@ export function verificacion(job: Pick<Vacante, "creado" | "fuente"> & Partial<P
     texto: `${empresa ? "Confirmada por la empresa" : "Verificada por Enlace"} ${cuando}`,
     corto: `Verificada ${cuando}`,
     fresca: dias <= 7,
-    quien: empresa ? "La empresa la publicó o renovó desde su panel." : "Enlace revisó la fuente original y confirmó que estaba abierta.",
+    quien: empresa ? "La empresa la envió o la renovó directamente." : "Enlace revisó la fuente original y confirmó que estaba abierta.",
   };
 }
 

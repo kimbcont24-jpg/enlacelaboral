@@ -1,5 +1,5 @@
 export const redInstitucional = [
-  { nombre: "Empresas que publican", icono: "Building2" },
+  { nombre: "Empresas que contratan", icono: "Building2" },
   { nombre: "Portales de empleo", icono: "Landmark" },
   { nombre: "LinkedIn y redes sociales", icono: "Link2" },
   { nombre: "Reclutadores", icono: "Briefcase" },

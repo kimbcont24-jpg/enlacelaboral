@@ -43,7 +43,7 @@ export function DirectorioSector({ empresas, nombrePolo, Sello, aliadoTexto, sec
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h3 className="text-2xl font-extrabold tracking-tight">Todas las empresas de {sector}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">Las que tienen el sello dorado de <b className="text-foreground">{aliadoTexto}</b> registraron su cuenta en Enlace.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Las que tienen el sello dorado de <b className="text-foreground">{aliadoTexto}</b> registraron su cuenta en Enlace o nos envían sus vacantes directo.</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <label className="relative">

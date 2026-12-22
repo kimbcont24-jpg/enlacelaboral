@@ -35,7 +35,7 @@ export function EmpresasQueContratan() {
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="eyebrow">Ya publican aquí</p>
+            <p className="eyebrow">Contratando ahora</p>
             <h2 id="t-contratan" className="mt-1 font-display text-2xl font-extrabold tracking-tight md:text-[1.75rem]">
               {total.toLocaleString("es-DO")} empresas e instituciones tienen vacantes abiertas este mes
             </h2>
@@ -49,7 +49,7 @@ export function EmpresasQueContratan() {
                 <EmpresaAvatar nombre={f.nombre} className="size-9 shrink-0 text-base" />
                 <span className="min-w-0 leading-tight">
                   <span className="block truncate text-sm font-bold">{f.nombre}</span>
-                  <span className="block text-xs text-muted-foreground">{f.vacantes} {f.vacantes === 1 ? "vacante" : "vacantes"}{f.aliada ? " · publica directo" : ""}</span>
+                  <span className="block text-xs text-muted-foreground">{f.vacantes} {f.vacantes === 1 ? "vacante" : "vacantes"}{f.aliada ? " · trato directo" : ""}</span>
                 </span>
               </Link>
             </li>

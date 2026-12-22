@@ -8,7 +8,7 @@ import { crearLectorFlyer, ordenar } from "@/lib/lector-flyer";
  */
 type Psm = "3" | "6" | "11";
 
-export type Lectura = { texto: string; confianza: number };
+export type Lectura = { texto: string; confianza: number; /** Renglones de contacto que no se leyeron con seguridad. */ dudosos?: string[] };
 
 export type Lector = {
   motor: "v6" | "tesseract";
@@ -50,7 +50,7 @@ export async function crearLector(): Promise<Lector> {
       async leer(img, onProgreso, fondo) {
         const rs = await l.leer(img, onProgreso, fondo ? 2048 : undefined);
         const letras = rs.reduce((n, r) => n + r.t.length, 0);
-        return { texto: ordenar(rs), confianza: letras ? (100 * rs.reduce((n, r) => n + r.c * r.t.length, 0)) / letras : 0 };
+        return { dudosos: rs.filter((r) => r.duda).map((r) => r.t), texto: ordenar(rs), confianza: letras ? (100 * rs.reduce((n, r) => n + r.c * r.t.length, 0)) / letras : 0 };
       },
       cerrar: l.cerrar,
     };
@@ -176,7 +176,7 @@ function puntaje(l: Lectura): number {
   return l.confianza * Math.sqrt(Math.min(largo, 600)) * (1 + datos * 0.08);
 }
 
-export type ResultadoFoto = { texto: string; confianza: number };
+export type ResultadoFoto = { texto: string; confianza: number; dudosos: string[] };
 
 /** Lee una foto. `todo` = «Releer a fondo»: compara la lectura normal con una más lenta y se queda con la mejor. */
 export async function leerFoto(lector: Lector, lectura: HTMLCanvasElement, onProgreso: (n: number) => void = () => undefined, todo = false): Promise<ResultadoFoto> {
@@ -185,7 +185,7 @@ export async function leerFoto(lector: Lector, lectura: HTMLCanvasElement, onPro
     const otra = await lector.leer(lectura, (n) => onProgreso(0.5 + n / 2), true);
     if (puntaje(otra) > puntaje(l)) l = otra;
   }
-  return { texto: l.texto, confianza: Math.round(l.confianza) };
+  return { texto: l.texto, confianza: Math.round(l.confianza), dudosos: l.dudosos ?? [] };
 }
 
 /** Limpia los errores típicos de la lectura: viñetas raras, barras, símbolos sueltos. */
@@ -267,7 +267,7 @@ export const AVISO_CORREO = "Posible correo mal leído:";
 
 export type Analisis = { b: Borrador; avisos: string[]; riesgo: string[]; texto: string; dudas: (keyof Borrador)[]; varias: Borrador[] };
 
-export function analizarTexto(crudo: string): Analisis {
+export function analizarTexto(crudo: string, dudosos: string[] = []): Analisis {
   const limpio = limpiarOCR(crudo);
   const { texto, reparado } = repararContacto(limpio);
   const { b, dudas, varias, avisos: avisosLectura } = leer(texto);
@@ -278,6 +278,7 @@ export function analizarTexto(crudo: string): Analisis {
     if (raro) avisos.push(`${AVISO_CORREO} «${raro[0]}». Míralo en la imagen y escribe el correo bien.`);
   }
   if (CORREO.test(texto) || /\d{3}[\s.-]?\d{3}[\s.-]?\d{4}/.test(texto)) avisos.push("Compara el correo y el teléfono con la imagen: las letras chicas a veces se leen mal.");
+  if (dudosos.length) avisos.push(`${AVISO_CORREO} «${dudosos.join("», «")}». Compáralo letra por letra con la imagen.`);
   if (!b.titulo) avisos.push("No pude detectar el puesto.");
   if (!b.empresa) avisos.push("No se vio el nombre de la empresa.");
   if (!b.aplicar) avisos.push("No encontré cómo aplicar (correo, WhatsApp o enlace).");

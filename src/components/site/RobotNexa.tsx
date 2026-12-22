@@ -186,7 +186,8 @@ export function RobotNexa() {
   // En la portada espera a que la persona pase el hero: antes tapaba los puntos de confianza en el celular.
   const enPortada = ruta === "/";
   useEffect(() => {
-    if (!visible) return;
+    // En /empresas no saluda: el globo tapaba «Sube tu flyer» en el celular.
+    if (!visible || ruta === "/empresas") return;
     let ya = false;
     try { ya = sessionStorage.getItem("el_nexa_saludo") === "1"; } catch { /* sin almacenamiento */ }
     if (ya) return;

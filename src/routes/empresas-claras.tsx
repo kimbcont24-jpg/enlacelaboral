@@ -27,8 +27,8 @@ export const Route = createFileRoute("/empresas-claras")({
   },
   head: ({ loaderData }) => {
     const n = loaderData?.filas.filter((f) => f.sello).length ?? 0;
-    const title = `Empresas que publican claro en RD · ${loaderData?.mes ?? ""} | Enlace Laboral`;
-    const desc = `Ranking de las empresas dominicanas que publican vacantes con sueldo, requisitos, funciones y cómo aplicar. ${n ? `${n} empresas tienen el sello este mes.` : ""}`;
+    const title = `Empresas con vacantes claras en RD · ${loaderData?.mes ?? ""} | Enlace Laboral`;
+    const desc = `Ranking de las empresas dominicanas con vacantes que dicen sueldo, requisitos, funciones y cómo aplicar. ${n ? `${n} empresas tienen el sello este mes.` : ""}`;
     return { meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }], links: [{ rel: "canonical", href: `${SITIO}/empresas-claras` }] };
   },
   component: EmpresasClaras,
@@ -55,7 +55,7 @@ function EmpresasClaras() {
 
   const compartir = async () => {
     const url = `${SITIO}/empresas-claras`;
-    const texto = `Estas son las empresas dominicanas que publican sus vacantes con sueldo y requisitos claros (${d.mes}).`;
+    const texto = `Estas son las empresas dominicanas con vacantes que dicen claro el sueldo y los requisitos (${d.mes}).`;
     try {
       if (navigator.share) await navigator.share({ title: NOMBRE_SELLO, text: texto, url });
       else { await navigator.clipboard.writeText(`${texto} ${url}`); toast.success("Enlace copiado"); }
@@ -84,7 +84,7 @@ function EmpresasClaras() {
           <div>
             <p className="fx-up inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-extrabold uppercase tracking-wider ring-1 ring-white/15"><Trophy className="size-4 text-[#ffd84d]" aria-hidden="true" /> Ranking de {d.mes}</p>
             <h1 className="fx-up mt-4 max-w-3xl text-balance font-display text-[2.2rem] font-bold leading-[1.05] tracking-tight [animation-delay:.1s] md:text-6xl">
-              Empresas que publican <span className="ec-oro">claro</span>
+              Empresas con vacantes <span className="ec-oro">claras</span>
             </h1>
             <p className="fx-up mt-4 max-w-2xl text-lg text-white/80 [animation-delay:.2s]">Las que dicen el sueldo, los requisitos, las funciones y cómo aplicar. Porque saber lo que te espera quita la ansiedad de aplicar a ciegas.</p>
             <dl className="fx-up mt-7 grid max-w-2xl grid-cols-2 gap-3 [animation-delay:.3s] sm:grid-cols-4">
@@ -207,7 +207,7 @@ function EmpresasClaras() {
             <div className="fx-reveal fx-left">
               <p className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[.2em] text-[#1d6ff2]"><Info className="size-4" aria-hidden="true" /> Cómo lo medimos</p>
               <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0a2f5c] md:text-4xl">6 datos que toda vacante debería decir</h2>
-              <p className="mt-3 text-muted-foreground">Revisamos cada vacante publicada en Enlace en los últimos 30 días. Cada una suma por estos 6 datos, y el puntaje de la empresa es el promedio de sus vacantes (de 0 a 100). El sello mide la información que la empresa da, no si es buena o mala para trabajar: para eso están las opiniones de su perfil.</p>
+              <p className="mt-3 text-muted-foreground">Revisamos cada vacante publicada en Enlace en los últimos 30 días. Cada una suma por estos 6 datos, y el puntaje de la empresa es el promedio de sus vacantes (de 0 a 100). El sello mide la información que traen las vacantes, no si la empresa es buena o mala para trabajar: para eso están las opiniones de su perfil.</p>
             </div>
             <ul data-scrub="steps" className="ec-check grid gap-3 sm:grid-cols-2" style={{ "--n": CRITERIOS.length } as Css}>
               {CRITERIOS.map((t, i) => (
