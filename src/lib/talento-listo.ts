@@ -247,4 +247,4 @@ export async function misPedidosTL(): Promise<PedidoEmpresa[]> {
   return (Array.isArray(data) ? data : []) as PedidoEmpresa[];
 }
 /** Al entrar con su cuenta desde la página de Talento Listo, el panel la devuelve a donde estaba. */
-export const VOLVER_TL = "enlace-volver-talento-listo";
+export { VOLVER_TL } from "@/lib/talento-listo-flag";

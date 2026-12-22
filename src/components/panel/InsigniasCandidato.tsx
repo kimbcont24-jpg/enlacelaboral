@@ -22,9 +22,9 @@ export function SeccionInsignias({ lista, delPuesto }: { lista: InsigniaVerifica
   if (!lista?.length) return null;
   const fecha = (f: string | null) => (f ? new Date(f).toLocaleDateString("es-DO", { timeZone: "America/Santo_Domingo", day: "numeric", month: "short", year: "numeric" }) : "");
   return (
-    <section className="px-5 pt-5" aria-label="Habilidades verificadas">
-      <h3 className="flex items-center gap-2 text-sm font-extrabold">Habilidades verificadas <BadgeCheck className="size-4 text-[#5B39F9]" aria-hidden="true" /></h3>
-      <p className="mt-1 text-xs text-muted-foreground">Esta persona hizo una prueba con reloj en Enlace Laboral y logró el nivel. No se lo creas al CV: lo confirmamos contra nuestros registros.</p>
+    <section aria-label="Habilidades verificadas">
+      <h3 className="flex items-center gap-2 text-[15px] font-extrabold">Habilidades verificadas <BadgeCheck className="size-4 text-[#5B39F9]" aria-hidden="true" /></h3>
+      <p className="mt-1 text-sm text-muted-foreground">Hizo una prueba con reloj en Enlace Laboral y logró el nivel. Lo confirmamos en nuestros registros.</p>
       <ul className="mt-3 space-y-2">
         {lista.map((i) => (
           <li key={i.ref} className={`flex items-center gap-3 rounded-xl border p-3 ${i.delCandidato ? "border-[#5B39F9]/25 bg-[#5B39F9]/5" : "border-[#c27803]/30 bg-[#c27803]/5"}`}>

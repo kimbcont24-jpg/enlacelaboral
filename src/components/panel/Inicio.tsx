@@ -1,233 +1,255 @@
-import { useMemo, useState } from "react";
-import { RevisionRapida } from "@/components/panel/RevisionRapida";
-import { PAGOS_ACTIVOS } from "@/lib/pagos";
-import { AlertCircle, CalendarClock, CalendarPlus, ChevronRight, Clock3, Crown, DollarSign, Eye, RefreshCw, Users, XCircle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Bell, CalendarClock, ThumbsUp, X } from "lucide-react";
 
+import { btnLinea, btnPrimario, btnTexto, btnWhats, hoja, Persona } from "@/components/panel/comun";
 import { usePanel } from "@/components/panel/contexto";
-import { PulsoEmpresa } from "@/components/panel/MarcaPanel";
-import { PrimerosPasos } from "@/components/panel/PrimerosPasos";
-import { Cabina } from "@/components/panel/Cabina";
-import { Coincide, Persona, Vacio } from "@/components/panel/comun";
-import { coincidencia, diasPlan, ETAPAS, estadoVacante, planActivo, horaCorta, horasRespuesta, partirMensaje, pendientesDe, textoHoras, type Pendiente } from "@/lib/panel";
+import { EstadoReclamo } from "@/components/panel/EstadoReclamo";
+import { FilaVacante } from "@/components/panel/FilaVacante";
+import { Aplicacion } from "@/components/panel/Hoja";
+import { PrimeraVacante } from "@/components/panel/PrimeraVacante";
+import { SiguientePaso } from "@/components/panel/SiguientePaso";
+import { cuandoEs, diasDesde, estadoVacante, primerNombre, yaLeEscribio, type Candidato, type Etapa } from "@/lib/panel";
+import { useAhora } from "@/lib/reloj";
+import { hace, type Vacante } from "@/lib/vacantes";
 
+const saludo = (h: number) => (h < 5 ? "Buenas noches" : h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches");
+
+/**
+ * La portada pone delante a la persona que espera, no los números: se lee, se decide y pasa la siguiente.
+ * Al lado, lo que sigue (entrevistas y a quién escribirle). Debajo, cómo va cada vacante.
+ */
 export function Inicio() {
   const p = usePanel();
+  const ahora = useAhora();
   const { candidatos, vacantes } = p;
-  const activos = candidatos.filter((c) => c.etapa !== "descartado");
-  const pendientes = useMemo(() => pendientesDe(vacantes, candidatos), [vacantes, candidatos]);
-  const hoy = new Date();
-  const proximas = candidatos.filter((c) => c.etapa === "entrevista" && c.entrevista_at && new Date(c.entrevista_at).getTime() > hoy.getTime() - 3600e3).sort((a, b) => a.entrevista_at!.localeCompare(b.entrevista_at!)).slice(0, 4);
-  const h = horasRespuesta(candidatos);
-  const nuevos = candidatos.filter((c) => c.etapa === "nuevo");
-  const [rapida, setRapida] = useState(false);
+  const quien = p.yo.dueno ? primerNombre(p.empresa.contacto_nombre ?? "") : "";
+  const esperan = candidatos.filter((c) => c.etapa === "nuevo");
+  const masVieja = esperan.length ? diasDesde(esperan[esperan.length - 1]!.created_at) : 0;
 
-  // Aplicaciones de los últimos 14 días.
-  const dias = useMemo(() => Array.from({ length: 14 }, (_, i) => {
-    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (13 - i));
-    const fin = d.getTime() + 864e5;
-    return { d, n: candidatos.filter((c) => { const t = new Date(c.created_at).getTime(); return t >= d.getTime() && t < fin; }).length };
-  }), [candidatos]);
-  const maxDia = Math.max(1, ...dias.map((x) => x.n));
-  const semana = dias.slice(7).reduce((a, b) => a + b.n, 0), semanaAntes = dias.slice(0, 7).reduce((a, b) => a + b.n, 0);
-  const vistasSemana = Object.values(p.vistas).reduce((a, v) => a + v.semana, 0);
-  const pro = planActivo(p.empresa);
-  const quedan = diasPlan(p.empresa);
-  // Sugerencia honesta: la vacante abierta con menos aplicaciones, si no está destacada.
-  const floja = vacantes.filter((v) => estadoVacante(v).id === "activa" && !v.destacada).map((v) => ({ v, n: candidatos.filter((c) => c.vacante_id === v.id).length })).sort((a, b) => a.n - b.n)[0];
+  if (!vacantes.length) return <>{!p.demo && <EstadoReclamo />}<PrimeraVacante saludo={saludo(new Date(ahora).getHours())} nombre={quien} /></>;
 
-  // Mejores perfiles sin revisar: más requisitos encontrados primero.
-  const destacados = useMemo(() => nuevos.map((c) => {
-    const v = p.vacante(c.vacante_id);
-    const m = partirMensaje(c.mensaje);
-    return { c, k: v ? coincidencia(`${m.mensaje}\n${m.cv}`, v.requisitos) : null };
-  }).filter((x) => x.k && x.k.ok.length > 0).sort((a, b) => b.k!.ok.length / b.k!.total - a.k!.ok.length / a.k!.total).slice(0, 3), [nuevos, p]);
+  const abiertas = vacantes.filter((v) => ["activa", "vencida", "revision"].includes(estadoVacante(v).id));
+  // Acaba de publicar y la estamos revisando: eso es lo que quiere saber, no que «está al día».
+  const enRevision = !candidatos.length && abiertas.length > 0 && abiertas.every((v) => estadoVacante(v).id === "revision") ? abiertas : [];
+  return (
+    <>
+      {!p.demo && <EstadoReclamo />}
+      <p className="text-[15px] text-muted-foreground">{saludo(new Date(ahora).getHours())}{quien && `, ${quien}`}</p>
+      <h1 className="mt-0.5 text-balance font-display text-[1.55rem] font-extrabold leading-tight tracking-tight sm:text-[2.1rem]">
+        {enRevision.length ? (enRevision.length === 1 ? "Recibimos tu vacante" : "Recibimos tus vacantes") : esperan.length === 0 ? "Estás al día" : esperan.length === 1 ? "1 persona espera tu respuesta" : `${esperan.length.toLocaleString("es-DO")} personas esperan tu respuesta`}
+      </h1>
+      {masVieja >= 3 && <p className="mt-1.5 text-[15px] text-muted-foreground">La que más tiempo lleva aplicó hace {masVieja} días.</p>}
 
-  const resolver = (x: Pendiente) => {
-    const v = vacantes.find((y) => y.id === x.vacanteId);
-    if (x.tipo === "candidatos") p.ir("candidatos", { etapa: "nuevo", vacante: "" });
-    else if (x.tipo === "decidir") p.ir("agenda");
-    else if (x.tipo === "entrevista-hoy" && x.candidatoId) p.abrir(x.candidatoId);
-    else if (v && x.tipo === "renovar") void p.accionVacante(v, "renovar");
-    else if (v && x.tipo === "cerrar") void p.accionVacante(v, "cerrar");
-    else if (v && x.tipo === "salario") p.editarVacante(v);
+      <div className="mt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:gap-y-10">
+        {esperan.length ? <Pila esperan={esperan} /> : enRevision.length ? <EnRevision vacantes={enRevision} /> : <AlDia vacantes={abiertas} />}
+        <aside aria-label="Lo que sigue" className="space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <Entrevistas ahora={ahora} />
+          {/* Con todo revisado, a quién escribirle ya es lo principal de la página. */}
+          {esperan.length > 0 && <PorEscribir />}
+          <Avisos />
+          <SiguientePaso />
+        </aside>
+        <section aria-label="Tus vacantes" className="min-w-0 max-lg:mt-4 lg:col-start-1">
+        <div className="mb-3 flex items-center justify-between gap-4">
+          <h2 className="text-xl font-extrabold">Tus vacantes</h2>
+          <button type="button" onClick={() => p.ir("vacantes")} className={btnTexto}>{abiertas.length > 5 ? `Ver las ${p.totalVacantes > vacantes.length ? p.totalVacantes.toLocaleString("es-DO") : vacantes.length}` : "Ver todas"}</button>
+        </div>
+        {abiertas.length ? <ul className={`${hoja} @container divide-y divide-border`}>{abiertas.slice(0, 5).map((v) => <FilaVacante key={v.id} v={v} />)}</ul>
+          : <div className={`${hoja} flex flex-wrap items-center justify-between gap-4 p-5`}><p className="text-[15px]">No tienes vacantes abiertas en este momento.</p><button type="button" onClick={() => p.ir("publicar")} className={btnPrimario}>Publicar una vacante</button></div>}
+        </section>
+      </div>
+    </>
+  );
+}
+
+type Salida = { c: Candidato; hacia: "si" | "no" | "luego" };
+
+/** La hoja de la persona que sigue, encima de las que esperan. Al decidir, la hoja sale sellada y aparece la próxima. */
+function Pila({ esperan }: { esperan: Candidato[] }) {
+  const p = usePanel();
+  const ahora = useAhora();
+  const [luego, setLuego] = useState<string[]>([]);
+  const [salida, setSalida] = useState<Salida | null>(null);
+  const caja = useRef<HTMLDivElement>(null);
+  const cola = [...esperan.filter((c) => !luego.includes(c.id)), ...luego.map((id) => esperan.find((c) => c.id === id)).filter((c): c is Candidato => !!c)];
+  const c = cola[0]!;
+  useEffect(() => { if (!salida) return; const t = window.setTimeout(() => setSalida(null), 420); return () => window.clearTimeout(t); }, [salida]);
+
+  const decidir = (hacia: Salida["hacia"], etapa?: Etapa) => {
+    setSalida({ c, hacia });
+    if (etapa) void p.mover(c, etapa); else setLuego((xs) => [...xs.filter((x) => x !== c.id), c.id]);
+    // En celular la hoja nueva se lee desde su comienzo.
+    if (caja.current && caja.current.getBoundingClientRect().top < 0) caja.current.scrollIntoView({ block: "start", behavior: "smooth" });
   };
 
-  if (!vacantes.length) {
-    return (
-      <div className="space-y-6">
-        <Cabina />
-        <PrimerosPasos />
-        <PulsoEmpresa />
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-6">
-      <Cabina onRapida={() => setRapida(true)} />
-      {rapida && <RevisionRapida onCerrar={() => setRapida(false)} />}
-
-      <PulsoEmpresa />
-
-      {/* El proceso completo de un vistazo */}
-      <section aria-label="Tu proceso de selección" className="pnl-tarjeta overflow-hidden">
-        <div className="flex items-center justify-between px-5 pt-5 sm:px-6"><h2 className="text-base font-extrabold">Tu proceso de selección</h2><button type="button" onClick={() => p.ir("candidatos")} className="text-sm font-bold text-[#1557c4] hover:underline">Ver candidatos</button></div>
-        <div className="grid grid-cols-2 gap-px bg-border/70 p-px pt-0 sm:grid-cols-4 [&>*]:bg-surface mt-4 border-t border-border">
-          {ETAPAS.filter((e) => e.id !== "descartado").map((e, i) => {
-            const gente = activos.filter((c) => c.etapa === e.id);
-            const previo = i > 0 ? activos.filter((c) => ETAPAS.findIndex((x) => x.id === c.etapa) >= i - 1).length : 0;
-            const llegan = activos.filter((c) => ETAPAS.findIndex((x) => x.id === c.etapa) >= i).length;
-            const color = e.color === "#5b6b82" ? "#7d8ea6" : e.color;
-            return (
-              <button key={e.id} type="button" onClick={() => p.ir("candidatos", { etapa: e.id, vacante: "" })} className="group relative p-5 text-left transition-colors hover:bg-secondary/40 sm:p-6">
-                <span className="absolute inset-x-0 top-0 h-[3px]" style={{ background: color }} aria-hidden="true" />
-                <span className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2 text-sm font-semibold text-muted-foreground"><span className="size-2 rounded-full" style={{ backgroundColor: color }} />{e.label}</span>
-                  {i > 0 && previo > 0 && <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-bold tabular-nums text-muted-foreground" title="Del paso anterior, cuántos llegan hasta aquí">{Math.round((llegan / previo) * 100)}% avanza</span>}
-                </span>
-                <span className="mt-2 block font-display text-4xl font-extrabold tabular-nums sm:text-[2.8rem]" style={{ color: gente.length ? undefined : "var(--muted-foreground)" }}>{gente.length}</span>
-                <span className="mt-3 flex h-7 items-center">
-                  {gente.length === 0 ? <span className="text-xs text-muted-foreground">Nadie en este paso</span> : gente.slice(0, 4).map((c, j) => <span key={c.id} style={{ marginLeft: j ? -8 : 0 }} className="rounded-full ring-2 ring-surface"><Persona nombre={c.nombre} className="size-7 text-[10px]" /></span>)}
-                  {gente.length > 4 && <span className="ml-1.5 text-xs font-semibold text-muted-foreground">+{gente.length - 4}</span>}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {pendientes.length > 0 && (
-        <section aria-label="Lo que toca hoy" className="pnl-tarjeta overflow-hidden">
-          <div className="flex items-center gap-2.5 border-b border-border px-5 py-4 sm:px-6"><h2 className="text-base font-extrabold">Lo que toca hoy</h2><span className="rounded-full bg-[#1d6ff2]/10 px-2 py-0.5 text-xs font-bold tabular-nums text-[#1557c4]">{Math.min(7, pendientes.length)}</span></div>
-          <ul className="divide-y divide-border">
-            {pendientes.slice(0, 7).map((x) => {
-              const t = x.urgente ? { I: AlertCircle, c: "bg-[#c27803]/12 text-[#a76400]" } : x.tipo === "entrevista-hoy" || x.tipo === "decidir" ? { I: CalendarClock, c: "bg-[#1d6ff2]/10 text-[#1557c4]" } : x.tipo === "renovar" ? { I: RefreshCw, c: "bg-[#7c5cff]/10 text-[#5b3fd6]" } : x.tipo === "salario" ? { I: DollarSign, c: "bg-[#0f7a43]/10 text-[#0f7a43]" } : x.tipo === "cerrar" ? { I: XCircle, c: "bg-secondary text-muted-foreground" } : { I: Users, c: "bg-[#1d6ff2]/10 text-[#1557c4]" };
-              return (
-                <li key={x.id}>
-                  <button type="button" onClick={() => resolver(x)} className="group flex w-full items-center gap-3.5 px-5 py-3.5 text-left transition-colors hover:bg-secondary/40 sm:px-6">
-                    <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${t.c}`}><t.I className="size-[18px]" aria-hidden="true" /></span>
-                    <span className="min-w-0 flex-1 text-sm leading-snug">{x.texto}</span>
-                    <span className="hidden shrink-0 rounded-lg border border-border px-3 py-1.5 text-[13px] font-bold text-[#1557c4] transition-colors group-hover:border-[#1d6ff2] group-hover:bg-[#1d6ff2] group-hover:text-white sm:inline">{x.accion}</span>
-                    <ChevronRight className="size-4 shrink-0 text-muted-foreground sm:hidden" aria-hidden="true" />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-
-      <div className="grid gap-6 lg:grid-cols-5">
-        <section className="pnl-tarjeta p-5 sm:p-6 lg:col-span-3" aria-label="Aplicaciones de las últimas dos semanas">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-base font-extrabold">Aplicaciones de los últimos 14 días</h2>
-            <p className="text-sm text-muted-foreground"><span className="font-bold text-foreground">{semana}</span> esta semana{semanaAntes > 0 ? <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-bold ${semana >= semanaAntes ? "bg-[#0f7a43]/10 text-[#0f7a43]" : "bg-[#c27803]/12 text-[#a76400]"}`}>{semana >= semanaAntes ? "+" : ""}{semana - semanaAntes} vs. la anterior</span> : null}</p>
+    <div className="min-w-0">
+      <div ref={caja} className="pnl-pila scroll-mt-24" data-n={Math.min(3, cola.length)}>
+        <article key={c.id} aria-label={`Aplicación de ${c.nombre}`} className="pnl-hoja relative rounded-[1.25rem] border border-border bg-surface shadow-[0_18px_40px_-28px_rgb(7_26_51/0.55)]">
+          <Contenido c={c} ahora={ahora} />
+          <footer className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 flex flex-wrap gap-2 rounded-b-[1.2rem] border-t border-border bg-surface p-3 sm:px-6 sm:py-4 lg:bottom-0">
+            <button type="button" onClick={() => decidir("no", "descartado")} className={`${btnLinea} min-h-12 flex-1 hover:!border-destructive hover:!text-destructive sm:flex-none sm:px-6`}><X className="size-5" aria-hidden="true" /> No esta vez</button>
+            {cola.length > 1 && <button type="button" onClick={() => decidir("luego")} className={`${btnTexto} min-h-12 px-3 !text-muted-foreground hover:!text-foreground max-sm:hidden`}>Dejar para después</button>}
+            <button type="button" onClick={() => decidir("si", "revision")} className={`${btnPrimario} min-h-12 flex-[1.3] sm:ml-auto sm:flex-none sm:px-10`}><ThumbsUp className="size-5" aria-hidden="true" /> Me interesa</button>
+          </footer>
+          {/* En celular va al final de la hoja: la barra que se queda fija lleva solo las dos decisiones. */}
+          {cola.length > 1 && <button type="button" onClick={() => decidir("luego")} className="min-h-12 w-full border-t border-border text-[15px] font-bold text-muted-foreground sm:hidden">Dejar para después</button>}
+        </article>
+        {salida && (
+          <div key={`s-${salida.c.id}-${salida.hacia}`} aria-hidden="true" className={`pnl-sale pnl-sale-${salida.hacia} pointer-events-none absolute inset-0 overflow-hidden rounded-[1.25rem] border border-border bg-surface`}>
+            <Contenido c={salida.c} ahora={ahora} />
+            {salida.hacia !== "luego" && <span className={`pnl-sello absolute left-1/2 top-1/3 rounded-xl border-[5px] whitespace-nowrap px-5 py-2 font-display text-2xl font-extrabold sm:text-3xl ${salida.hacia === "si" ? "border-[#1d6ff2] text-[#1d6ff2]" : "border-[#7b8798] text-[#7b8798]"}`}>{salida.hacia === "si" ? "Me interesa" : "No esta vez"}</span>}
           </div>
-          <div className="relative mt-6 flex h-36 items-end gap-1.5">
-            <span className="pointer-events-none absolute inset-x-0 top-0 border-t border-dashed border-border" aria-hidden="true" />
-            <span className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-border" aria-hidden="true" />
-            {dias.map((x, i) => (
-              <div key={i} className="relative flex h-full flex-1 flex-col items-center justify-end gap-1" title={`${x.d.toLocaleDateString("es-DO", { day: "numeric", month: "short" })}: ${x.n}`}>
-                {x.n > 0 && <span className={`text-[10.5px] font-bold tabular-nums ${i === 13 ? "text-[#1557c4]" : "text-muted-foreground"}`}>{x.n}</span>}
-                <span className="w-full rounded-t-lg" style={{ height: `${x.n ? Math.max(6, (x.n / maxDia) * 100) : 2}%`, background: i >= 7 ? `linear-gradient(180deg, ${i === 13 ? "#2b7cff" : "#3d86f5"} 0%, #155fd4 100%)` : "rgb(29 111 242 / 0.22)", boxShadow: i === 13 && x.n ? "0 8px 18px -8px rgb(29 111 242 / 0.8)" : undefined }} />
-              </div>
-            ))}
-          </div>
-          <div className="mt-2 flex justify-between text-[11.5px] text-muted-foreground"><span>{dias[0]!.d.toLocaleDateString("es-DO", { day: "numeric", month: "short" })}</span><span className="inline-flex items-center gap-3"><span className="inline-flex items-center gap-1"><span className="size-2 rounded-sm bg-[#1d6ff2]/25" />Semana pasada</span><span className="inline-flex items-center gap-1"><span className="size-2 rounded-sm bg-[#1d6ff2]" />Esta semana</span></span><span>Hoy</span></div>
-          <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            {[
-              { t: "Respondes en", v: h === null ? "—" : textoHoras(h) },
-              { t: "Vistas esta semana", v: vistasSemana.toLocaleString("es-DO") },
-              { t: "Total recibidos", v: candidatos.length.toLocaleString("es-DO") },
-              { t: "Contratados", v: candidatos.filter((c) => c.etapa === "contratado").length.toLocaleString("es-DO") },
-            ].map((x) => <div key={x.t} className="rounded-xl bg-secondary/60 px-3 py-2.5"><p className="text-[12px] text-muted-foreground">{x.t}</p><p className="mt-0.5 font-display text-lg font-extrabold tabular-nums">{x.v}</p></div>)}
-          </div>
-        </section>
-
-        <section className="pnl-tarjeta flex flex-col p-5 sm:p-6 lg:col-span-2" aria-label="Próximas entrevistas">
-          <div className="flex items-center justify-between"><h2 className="text-base font-extrabold">Próximas entrevistas</h2><button type="button" onClick={() => p.ir("agenda")} className="text-sm font-bold text-[#1557c4] hover:underline">Ver agenda</button></div>
-          {proximas.length === 0 ? (
-            <div className="mt-4 flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-secondary/30 px-5 py-8 text-center">
-              <span className="grid size-12 place-items-center rounded-2xl bg-[#c27803]/10 text-[#a76400]"><CalendarPlus className="size-6" aria-hidden="true" /></span>
-              <p className="mt-3 font-bold">Aún no hay entrevistas agendadas</p>
-              <p className="mt-1 max-w-[17rem] text-sm text-muted-foreground">Abre un candidato, elige «Invitar a entrevista» y escoge fecha y hora. Aparece aquí.</p>
-              {nuevos.length > 0 && <button type="button" onClick={() => p.ir("candidatos", { etapa: "nuevo", vacante: "" })} className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#0a2f5c] px-4 text-sm font-bold text-white hover:bg-[#0c3a74]">Ver candidatos nuevos</button>}
-            </div>
-          ) : (
-            <ul className="mt-3 space-y-1.5">
-              {proximas.map((c) => (
-                <li key={c.id}><button type="button" onClick={() => p.abrir(c.id)} className="flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-secondary/60">
-                  <span className="w-14 shrink-0 rounded-xl bg-[#c27803]/10 py-1.5 text-center leading-tight text-[#8a5200]"><span className="block text-[10.5px] font-bold">{new Date(c.entrevista_at!).toLocaleDateString("es-DO", { weekday: "short" })}</span><span className="block font-display text-lg font-extrabold">{new Date(c.entrevista_at!).getDate()}</span></span>
-                  <span className="min-w-0"><span className="block truncate font-bold">{c.nombre}</span><span className="flex items-center gap-1 text-xs text-muted-foreground"><Clock3 className="size-3" /> {horaCorta(c.entrevista_at!)} · {p.puesto(c.vacante_id)}</span></span>
-                </button></li>
-              ))}
-            </ul>
-          )}
-        </section>
+        )}
       </div>
 
-      {!PAGOS_ACTIVOS ? null : pro && quedan !== null && quedan <= 5 ? (
-        <button type="button" onClick={() => p.ir("planes")} className="flex w-full items-center gap-4 rounded-2xl border border-[#e0b400]/50 bg-[#ffd84d]/15 p-4 text-left">
-          <Crown className="size-6 shrink-0 text-[#a37f00]" />
-          <span className="min-w-0 flex-1 text-sm"><span className="block font-extrabold">Tu Plan Empresa termina en {quedan === 1 ? "1 día" : `${quedan} días`}</span><span className="text-muted-foreground">Después vuelves a Gratis sin perder nada. Si quieres seguir, avísanos desde aquí.</span></span>
-          <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-        </button>
-      ) : !pro && floja && floja.n < 5 ? (
-        <button type="button" onClick={() => p.ir("planes")} className="flex w-full items-center gap-4 rounded-2xl border border-border bg-surface p-4 text-left hover:border-[#e0b400]">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#ffd84d]/30 text-[#6b5000]"><Eye className="size-5" /></span>
-          <span className="min-w-0 flex-1 text-sm"><span className="block font-extrabold">«{floja.v.titulo}» tiene {floja.n === 0 ? "pocas aplicaciones" : `${floja.n} ${floja.n === 1 ? "aplicación" : "aplicaciones"}`}{p.vistas[floja.v.id]?.siempre ? ` y ${p.vistas[floja.v.id]!.siempre} vistas` : ""}</span><span className="text-muted-foreground">Destacada sale primero en el listado y la compartimos en nuestros canales. {p.empresa.prueba_usada ? "Desde RD$500." : "Pruébalo 14 días gratis."}</span></span>
-          <span className="hidden shrink-0 text-sm font-bold text-[#1557c4] sm:inline">Ver opciones</span>
-          <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-        </button>
-      ) : null}
-
-      {destacados.length > 0 && (
-        <section aria-label="Perfiles que más coinciden">
-          <div className="mb-3"><h2 className="text-base font-extrabold">Los que más se acercan a lo que pides</h2><p className="text-sm text-muted-foreground">Candidatos sin revisar que cumplen más requisitos de la vacante.</p></div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {destacados.map(({ c, k }) => (
-              <button key={c.id} type="button" onClick={() => p.abrir(c.id)} className="pnl-tarjeta flex items-center gap-3 p-4 text-left transition hover:-translate-y-0.5 hover:border-[#1d6ff2]/60">
-                <Persona nombre={c.nombre} />
-                <span className="min-w-0"><span className="block truncate font-bold">{c.nombre}</span><span className="block truncate text-xs text-muted-foreground">{p.puesto(c.vacante_id)}</span><span className="mt-1 block"><Coincide ok={k!.ok.length} total={k!.total} /></span></span>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section aria-label="Cómo va cada vacante">
-        <div className="mb-3 flex items-center justify-between"><h2 className="text-base font-extrabold">Cómo va cada vacante</h2><button type="button" onClick={() => p.ir("vacantes")} className="text-sm font-bold text-[#1557c4]">Ver todas</button></div>
-        <div className="pnl-tarjeta overflow-x-auto">
-          <table className="w-full min-w-[34rem] text-sm">
-            <thead><tr className="border-b border-border bg-secondary/50 text-left text-xs text-muted-foreground"><th className="px-4 py-3 font-semibold">Vacante</th><th className="px-3 py-3 font-semibold">Estado</th><th className="px-3 py-3 font-semibold">Proceso</th><th className="px-3 py-3 text-right font-semibold">Vistas</th><th className="px-3 py-3 text-right font-semibold">Candidatos</th></tr></thead>
-            <tbody>
-              {vacantes.filter((v) => estadoVacante(v).id !== "cerrada").slice(0, 8).map((v) => {
-                const suyos = candidatos.filter((c) => c.vacante_id === v.id);
-                const e = estadoVacante(v);
-                return (
-                  <tr key={v.id} onClick={() => p.ir("candidatos", { vacante: v.id, etapa: "" })} className="cursor-pointer border-b border-border last:border-0 hover:bg-secondary/40">
-                    <td className="max-w-[18rem] truncate px-4 py-3.5 font-semibold">{v.titulo}</td>
-                    <td className="px-3 py-3"><span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${e.tono}`}>{e.label}</span></td>
-                    <td className="px-3 py-3"><Barra candidatos={suyos} /></td>
-                    <td className="px-3 py-3 text-right tabular-nums text-muted-foreground" title="Desde que se publicó · nunca se reinicia"><span className="font-semibold text-foreground">{(p.vistas[v.id]?.siempre ?? 0).toLocaleString("es-DO")}</span>{(p.vistas[v.id]?.total ?? 0) > 0 && <span className="ml-1 text-[11px] font-bold text-success">+{p.vistas[v.id]!.total}</span>}</td>
-                    <td className="px-3 py-3 text-right font-bold tabular-nums">{suyos.length}{suyos.some((c) => c.etapa === "nuevo") && <span className="ml-1.5 rounded-full bg-[#1d6ff2] px-1.5 text-[10px] text-white">{suyos.filter((c) => c.etapa === "nuevo").length}</span>}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+      {cola.length > 1 && (
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <ul aria-label="Quiénes siguen" className="flex items-center">
+            {cola.slice(1, 6).map((x) => <li key={x.id} className="-ml-2 first:ml-0"><button type="button" onClick={() => p.abrir(x.id)} title={x.nombre} aria-label={`Ver a ${x.nombre}`} className="block rounded-full ring-[3px] ring-background transition-transform hover:-translate-y-1"><Persona nombre={x.nombre} /></button></li>)}
+          </ul>
+          <p className="text-[15px] text-muted-foreground">{cola.length === 2 ? `Sigue ${primerNombre(cola[1]!.nombre)}` : `Siguen ${primerNombre(cola[1]!.nombre)} y ${cola.length - 2 === 1 ? "1 persona" : `${(cola.length - 2).toLocaleString("es-DO")} personas`} más`}</p>
+          <button type="button" onClick={() => p.ir("candidatos", { etapa: "nuevo", vacante: "" })} className={`${btnTexto} ml-auto`}>Ver a todas en una lista</button>
         </div>
-      </section>
+      )}
     </div>
   );
 }
 
-/** Barra apilada con cuántas personas hay en cada etapa. */
-export function Barra({ candidatos }: { candidatos: { etapa: string }[] }) {
-  if (!candidatos.length) return <span className="text-xs text-muted-foreground">Sin candidatos aún</span>;
+function Contenido({ c, ahora }: { c: Candidato; ahora: number }) {
+  const p = usePanel();
   return (
-    <span className="flex h-2 w-32 overflow-hidden rounded-full bg-muted" role="img" aria-label={ETAPAS.map((e) => `${e.label}: ${candidatos.filter((c) => c.etapa === e.id).length}`).join(", ")}>
-      {ETAPAS.map((e) => { const n = candidatos.filter((c) => c.etapa === e.id).length; return n ? <span key={e.id} style={{ width: `${(n / candidatos.length) * 100}%`, backgroundColor: e.color }} /> : null; })}
-    </span>
+    <div className="p-5 sm:p-7">
+      <div className="mb-5 flex items-start gap-4">
+        <Persona nombre={c.nombre} className="size-14 text-xl" />
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[1.45rem] font-extrabold leading-tight tracking-tight sm:text-[1.7rem]"><button type="button" onClick={() => p.abrir(c.id)} className="text-left hover:underline hover:decoration-2 hover:underline-offset-4">{c.nombre}</button></h2>
+          <p className="mt-1 text-[15px] text-muted-foreground">Aplicó a <span className="font-semibold text-foreground">{p.puesto(c.vacante_id)}</span> <span className="whitespace-nowrap">{hace(c.created_at, ahora)}</span></p>
+        </div>
+      </div>
+      <Aplicacion c={c} corta />
+    </div>
+  );
+}
+
+/** Ya publicó y falta nuestra parte: qué estamos haciendo, cuánto tarda y qué puede adelantar. */
+function EnRevision({ vacantes }: { vacantes: Vacante[] }) {
+  const p = usePanel();
+  const una = vacantes.length === 1;
+  return (
+    <div className={`${hoja} p-6 sm:p-8`}>
+      <h2 className="text-xl font-extrabold">{una ? `«${vacantes[0]!.titulo}» sale en cuanto la aprobemos` : `Tus ${vacantes.length} vacantes salen en cuanto las aprobemos`}</h2>
+      <p className="mt-2 max-w-xl text-[15px] text-muted-foreground">{p.empresa.verificada ? `${una ? "La estamos" : "Las estamos"} revisando, casi siempre en menos de 24 horas.` : "Primero confirmamos tu RNC, casi siempre en menos de 24 horas."} Mientras tanto, completa la página de tu empresa: es lo que la gente mira antes de decidir si aplica.</p>
+      <div className="mt-5 flex flex-wrap gap-2"><button type="button" onClick={() => p.ir("empresa")} className={btnPrimario}>Completar mi página</button><button type="button" onClick={() => p.ir("publicar")} className={btnLinea}>Publicar otra vacante</button></div>
+    </div>
+  );
+}
+
+/** Nadie espera: en vez de una pantalla vacía, el paso que hace que llegue más gente o que avance quien ya está. */
+function AlDia({ vacantes }: { vacantes: Vacante[] }) {
+  const p = usePanel();
+  const interesan = p.candidatos.filter((c) => c.etapa === "revision");
+  const v = vacantes.find((x) => estadoVacante(x).id === "activa");
+  const vistas = v ? p.vistas[v.id]?.siempre ?? 0 : 0;
+  return (
+    <div className={`${hoja} p-6 sm:p-8`}>
+      {interesan.length > 0 ? (
+        <>
+          <h2 className="text-xl font-extrabold">{interesan.length === 1 ? `${primerNombre(interesan[0]!.nombre)} te interesa. ¿Le agendas una entrevista?` : `Te interesan ${interesan.length} personas. ¿A quién entrevistas primero?`}</h2>
+          <ul className="mt-4 divide-y divide-border border-y border-border">
+            {interesan.slice(0, 4).map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center gap-x-2 gap-y-3 py-3.5">
+                <button type="button" onClick={() => p.abrir(c.id)} className="flex min-w-0 grow basis-full items-center gap-3 text-left sm:basis-0"><Persona nombre={c.nombre} /><span className="min-w-0"><span className="block truncate font-bold">{c.nombre}</span><span className="block truncate text-sm text-muted-foreground">{p.puesto(c.vacante_id)}</span></span></button>
+                {!yaLeEscribio(c) && <button type="button" onClick={() => p.escribir(c)} aria-label={`Escribirle a ${c.nombre}`} className="min-h-11 rounded-xl px-3 text-[15px] font-bold text-[#15803d] hover:bg-[#15803d]/10">Escribirle</button>}
+                <button type="button" onClick={() => p.agendar(c)} className={`${btnLinea} max-sm:flex-1`}>Invitar a entrevista</button>
+              </li>
+            ))}
+          </ul>
+          {interesan.length > 4 && <button type="button" onClick={() => p.ir("candidatos", { etapa: "revision", vacante: "" })} className={`${btnTexto} mt-2`}>Ver a las {interesan.length}</button>}
+        </>
+      ) : v ? (
+        <>
+          <h2 className="text-xl font-extrabold">Haz que «{v.titulo}» llegue a más gente</h2>
+          <p className="mt-2 max-w-xl text-[15px] text-muted-foreground">{vistas > 0 ? `${vistas === 1 ? "La ha visto 1 persona" : `La han visto ${vistas.toLocaleString("es-DO")} personas`}. ` : ""}Mándala a los grupos de WhatsApp de tu equipo, ponla en tu Instagram o imprime el cartel con QR para tu local.</p>
+          <button type="button" onClick={() => p.compartir(v)} className={`${btnPrimario} mt-5`}>Compartir la vacante</button>
+        </>
+      ) : (
+        <>
+          <h2 className="text-xl font-extrabold">¿Qué puesto necesitas cubrir ahora?</h2>
+          <p className="mt-2 text-[15px] text-muted-foreground">Publicar es gratis y toma dos minutos. Si ya tienes el flyer, súbelo y llenamos los datos.</p>
+          <button type="button" onClick={() => p.ir("publicar")} className={`${btnPrimario} mt-5`}>Publicar una vacante</button>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Entrevistas({ ahora }: { ahora: number }) {
+  const p = usePanel();
+  const citas = p.candidatos.filter((c) => c.etapa === "entrevista" && c.entrevista_at).sort((a, b) => a.entrevista_at!.localeCompare(b.entrevista_at!));
+  const paso = (c: Candidato) => new Date(c.entrevista_at!).getTime() < ahora - 36e5;
+  const decidir = citas.filter(paso), vienen = citas.filter((c) => !paso(c));
+  if (!citas.length) return null;
+  return (
+    <section aria-label="Entrevistas" className={`${hoja} p-5`}>
+      {decidir.slice(0, 2).map((c) => (
+        <div key={c.id} className="mb-4 border-b border-border pb-4 last:mb-0 last:border-0 last:pb-0">
+          <p className="text-[15px] font-bold leading-snug">¿Cómo te fue con <button type="button" onClick={() => p.abrir(c.id)} className="font-extrabold underline decoration-[#ffd84d] decoration-[3px] underline-offset-4">{c.nombre}</button>?</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">La entrevista fue {cuandoEs(c.entrevista_at!, ahora)}</p>
+          <div className="mt-2.5 grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => void p.mover(c, "descartado")} className={btnLinea}>No sigue</button>
+            <button type="button" onClick={() => void p.mover(c, "contratado")} className={btnWhats}>Contratar</button>
+          </div>
+        </div>
+      ))}
+      {vienen.length > 0 && (
+        <>
+          <h2 className="flex items-center gap-2 font-extrabold"><CalendarClock className="size-5 text-[#7c3aed]" aria-hidden="true" /> Próximas entrevistas</h2>
+          <ul className="mt-2 divide-y divide-border">
+            {vienen.slice(0, 3).map((c) => <li key={c.id}><button type="button" onClick={() => p.abrir(c.id)} className="w-full py-2.5 text-left hover:text-[#1557c4]"><span className="block text-[15px] font-bold first-letter:uppercase">{cuandoEs(c.entrevista_at!, ahora)}</span><span className="block truncate text-[15px]">{c.nombre}<span className="text-muted-foreground">, {p.puesto(c.vacante_id)}</span></span></button></li>)}
+          </ul>
+          {citas.length > 3 && <button type="button" onClick={() => p.ir("agenda")} className={btnTexto}>Ver todas las entrevistas</button>}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Marcó «Me interesa» pero no le ha escrito: es donde más gente buena se pierde. */
+function PorEscribir() {
+  const p = usePanel();
+  const xs = p.candidatos.filter((c) => c.etapa === "revision" && !yaLeEscribio(c));
+  if (!xs.length) return null;
+  return (
+    <section aria-label="Te interesan y no les has escrito" className={`${hoja} p-5`}>
+      <h2 className="font-extrabold">{xs.length === 1 ? "Te interesa y no le has escrito" : `Te interesan ${xs.length} y no les has escrito`}</h2>
+      <ul className="mt-1.5 divide-y divide-border">
+        {xs.slice(0, 3).map((c) => (
+          <li key={c.id} className="flex items-center gap-3 py-2">
+            <button type="button" onClick={() => p.abrir(c.id)} className="min-w-0 flex-1 text-left"><span className="block truncate text-[15px] font-bold">{c.nombre}</span><span className="block truncate text-sm text-muted-foreground">{p.puesto(c.vacante_id)}</span></button>
+            <button type="button" onClick={() => p.escribir(c)} aria-label={`Escribirle a ${c.nombre}`} className="min-h-11 rounded-xl px-3 text-[15px] font-bold text-[#15803d] hover:bg-[#15803d]/10">Escribirle</button>
+          </li>
+        ))}
+      </ul>
+      {xs.length > 3 && <button type="button" onClick={() => p.ir("candidatos", { etapa: "revision", vacante: "" })} className={btnTexto}>Ver a las {xs.length}</button>}
+    </section>
+  );
+}
+
+const CLAVE_AVISOS = "panel-avisos-luego";
+
+/** Una empresa que se entera al momento responde el mismo día. Si dice «ahora no», se le vuelve a ofrecer en dos semanas. */
+function Avisos() {
+  const p = usePanel();
+  const [oculto, setOculto] = useState(true);
+  useEffect(() => { try { setOculto(Date.now() - Number(localStorage.getItem(CLAVE_AVISOS) ?? 0) < 14 * 864e5); } catch { setOculto(false); } }, []);
+  if (oculto || !p.avisos || p.avisos === "activo" || p.avisos === "no_soporta") return null;
+  const dejar = () => { setOculto(true); if (!p.demo) { try { localStorage.setItem(CLAVE_AVISOS, String(Date.now())); } catch { /* sin almacenamiento */ } } };
+  return (
+    <section aria-label="Avisos" className={`${hoja} p-5`}>
+      <h2 className="flex items-center gap-2 font-extrabold"><Bell className="size-5 text-[#1d6ff2]" aria-hidden="true" /> Entérate cuando alguien aplique</h2>
+      <p className="mt-1.5 text-[15px] text-muted-foreground">Te llega un aviso a este dispositivo, aunque tengas el panel cerrado.</p>
+      <div className="mt-3 flex items-center gap-2"><button type="button" onClick={() => void p.pedirAvisos()} className={btnLinea}>Activar avisos</button><button type="button" onClick={dejar} className="min-h-11 px-3 text-[15px] font-semibold text-muted-foreground hover:text-foreground">Ahora no</button></div>
+    </section>
   );
 }

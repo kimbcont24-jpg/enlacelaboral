@@ -1,37 +1,62 @@
 import { createContext, useContext } from "react";
 
-import type { Candidato, EmpresaPerfil, Etapa, Evento } from "@/lib/panel";
+import type { Candidato, ClavePlantilla, EmpresaPerfil, Etapa, Evento } from "@/lib/panel";
+import type { EstadoPush } from "@/lib/push";
 import type { Vacante } from "@/lib/vacantes";
 import type { Vistas } from "@/lib/vistas";
 
-export type Seccion = "inicio" | "candidatos" | "agenda" | "vacantes" | "publicar" | "mensajes" | "empresa" | "planes" | "informe" | "talento" | "talentolisto" | "jornadas" | "equipo" | "opiniones" | "mas";
+/** Todas las pantallas del panel (van en la dirección como ?s=…). Los enlaces viejos siguen sirviendo. */
+export const SECCIONES = ["inicio", "candidatos", "agenda", "vacantes", "publicar", "mensajes", "empresa", "planes", "informe", "talento", "talentolisto", "jornadas", "equipo", "opiniones", "mas"] as const;
+export type Seccion = (typeof SECCIONES)[number];
+
+/** Las cinco secciones del menú. Lo demás vive dentro de una de ellas. */
+export type Principal = "inicio" | "candidatos" | "vacantes" | "talento" | "empresa" | "publicar" | "mas";
+export const PRINCIPAL: Record<Seccion, Principal> = {
+  inicio: "inicio", candidatos: "candidatos", agenda: "candidatos", vacantes: "vacantes", jornadas: "vacantes", publicar: "publicar",
+  talento: "talento", talentolisto: "talento", empresa: "empresa", equipo: "empresa", mensajes: "empresa", opiniones: "empresa", informe: "empresa", planes: "empresa", mas: "mas",
+};
+
 export type TipoPedido = "plan_empresa" | "destacar" | "prueba" | "asistido";
 export type AccionVacante = "renovar" | "pausar" | "reactivar" | "cerrar";
+export type Filtro = { vacante: string; etapa: Etapa | "" };
 
 export type PanelApi = {
+  /** Empresa de ejemplo: se puede tocar todo y no se guarda nada. */
+  demo: boolean;
   /** Id del dueño de la empresa: con él se buscan y guardan los datos (el equipo trabaja sobre lo mismo). */
   uid: string;
   /** Quién está conectado ahora mismo. */
   yo: { id: string; correo: string; dueno: boolean };
   empresa: EmpresaPerfil;
   vacantes: Vacante[];
+  /** Cuántas vacantes tiene en total. Las cuentas muy grandes cargan por partes. */
+  totalVacantes: number;
+  cargarMas: () => Promise<void>;
   candidatos: Candidato[];
   solicitudes: { tipo: string; vacante_id: string | null; estado: string; detalle?: string | null }[];
   vistas: Record<string, Vistas>;
   puesto: (vacanteId: string) => string;
   vacante: (vacanteId: string) => Vacante | undefined;
-  ir: (s: Seccion, filtro?: { vacante?: string; etapa?: Etapa | "" }) => void;
-  filtro: { vacante: string; etapa: Etapa | "" };
+  /** Dirección de una pantalla, para enlaces de verdad (se abren en otra pestaña). */
+  enlace: (s: Seccion) => string;
+  ir: (s: Seccion, filtro?: Partial<Filtro>) => void;
+  filtro: Filtro;
+  /** Abre a una persona dentro de Candidatos, en la pestaña donde está. */
   abrir: (candidatoId: string) => void;
   actualizar: (c: Candidato, cambios: Partial<Candidato>, evento?: Omit<Evento, "t">) => Promise<boolean>;
-  mover: (c: Candidato, etapa: Etapa, opciones?: { silencioso?: boolean }) => Promise<void>;
-  contactar: (c: Candidato, etapa?: Etapa) => void;
+  mover: (c: Candidato, etapa: Etapa, opciones?: { silencioso?: boolean }) => Promise<boolean>;
+  /** Ventana para escribirle: elige el mensaje, lo ajusta y lo manda por WhatsApp o correo. */
+  escribir: (c: Candidato, clave?: ClavePlantilla) => void;
   agendar: (c: Candidato) => void;
+  compartir: (v: Vacante) => void;
   accionVacante: (v: Vacante, a: AccionVacante) => Promise<void>;
-  editarVacante: (v: Vacante, duplicar?: boolean) => void;
+  editarVacante: (v: Vacante, o?: { duplicar?: boolean; campo?: "sueldo" }) => void;
   pedir: (tipo: TipoPedido, vacanteId?: string, detalle?: string) => Promise<boolean>;
   recargar: () => Promise<void>;
   setEmpresa: (e: EmpresaPerfil) => void;
+  /** Avisos en este celular o computadora cuando alguien aplica. null = todavía no se sabe. */
+  avisos: EstadoPush | null;
+  pedirAvisos: () => Promise<void>;
 };
 
 export const PanelCtx = createContext<PanelApi | null>(null);

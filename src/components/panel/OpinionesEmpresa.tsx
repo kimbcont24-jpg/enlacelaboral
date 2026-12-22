@@ -1,16 +1,18 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ExternalLink, Loader2, MessageSquareQuote, ShieldCheck, Star } from "lucide-react";
+import { ExternalLink, MessageSquareQuote, ShieldCheck, Star } from "lucide-react";
 import { toast } from "sonner";
 
 import { Calificaciones } from "@/components/empresa/Calificaciones";
 import { Estrellas } from "@/components/empresa/Estrellas";
-import { Titulo } from "@/components/panel/comun";
+import { btnPrimario, btnTexto, Esqueleto, hoja, Subtitulo as Titulo } from "@/components/panel/comun";
+import { usePanel } from "@/components/panel/contexto";
 import { supabase } from "@/integrations/supabase/client";
 import { TIPOS, cargarOpiniones, mesAno, type Opinion } from "@/lib/opiniones";
 
 /** Panel de empresa: lo que opinan de ella y responder en público (solo empresas verificadas). */
 export function OpinionesEmpresa() {
+  const p = usePanel();
   const { data: slug, isLoading } = useQuery({
     queryKey: ["mi-empresa-slug"],
     queryFn: async () => {
@@ -20,21 +22,21 @@ export function OpinionesEmpresa() {
   });
   const { data: datos } = useQuery({ queryKey: ["opiniones", slug], enabled: !!slug, queryFn: () => cargarOpiniones(slug!) });
 
-  if (isLoading) return <div className="grid place-items-center py-20"><Loader2 className="size-6 animate-spin text-primary" /></div>;
+  if (isLoading) return <Esqueleto filas={2} />;
   if (!slug) return (
     <div>
       <Titulo titulo="Opiniones de tu empresa" sub="Lo que dicen quienes aplicaron o trabajaron con ustedes." />
-      <p className="flex gap-3 rounded-2xl border border-border bg-surface p-5 text-sm"><ShieldCheck className="size-5 shrink-0 text-[#1557c4]" /> Cuando verifiquemos tu empresa (RNC y contacto real), aquí verás las opiniones publicadas y podrás responderlas en público. Escríbenos desde «Mi empresa» si aún no estás verificada.</p>
+      <p className={`${hoja} flex gap-3 p-5 text-[15px]`}><ShieldCheck className="size-5 shrink-0 text-[#1557c4]" /> {p.empresa.verificada ? "Tu página todavía no está unida a las opiniones. Escríbenos a info@enlacelaboralrd.com y la unimos." : "Cuando verifiquemos tu empresa (RNC y contacto real), aquí verás las opiniones publicadas y podrás responderlas en público. Completa tus datos en «Página y datos» para que sea más rápido."}</p>
     </div>
   );
 
   return (
     <div className="space-y-6">
       <Titulo titulo="Opiniones de tu empresa" sub="Responder con respeto y rapidez mejora tu imagen ante los candidatos.">
-        <a href={`/empresa/${slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1557c4] hover:underline">Ver mi perfil público <ExternalLink className="size-3.5" /></a>
+        <a href={p.demo ? "/empresas-claras" : `/empresa/${slug}`} target="_blank" rel="noreferrer" className={btnTexto}>Ver mi página <ExternalLink className="size-4" aria-hidden="true" /></a>
       </Titulo>
       {datos && datos.opiniones.length === 0 && (
-        <p className="flex gap-3 rounded-2xl border border-dashed border-border bg-surface p-5 text-sm text-muted-foreground"><Star className="size-5 shrink-0 text-[#f5a700]" /> Todavía no hay opiniones publicadas. Cuando alguien opine y lo aprobemos, aparecerá aquí para que puedas responder.</p>
+        <p className="flex gap-3 rounded-2xl border border-dashed border-[#14213a]/20 p-5 text-[15px] text-muted-foreground"><Star className="size-5 shrink-0 text-[#f5a700]" /> Todavía no hay opiniones publicadas. Cuando alguien opine y lo aprobemos, aparecerá aquí para que puedas responder.</p>
       )}
       <ul className="space-y-4">
         {(datos?.opiniones ?? []).map((o) => <Responder key={o.id} o={o} slug={slug} />)}
@@ -63,27 +65,27 @@ function Responder({ o, slug }: { o: Opinion; slug: string }) {
   }
 
   return (
-    <li className="rounded-2xl border border-border bg-surface p-5">
+    <li className={`${hoja} p-5`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Estrellas valor={o.estrellas} />
-        <span className="text-xs font-bold text-muted-foreground">{TIPOS[o.tipo].corto} · {mesAno(o.fecha)}</span>
+        <span className="text-[15px] text-muted-foreground">{TIPOS[o.tipo].corto}, {mesAno(o.fecha)}</span>
       </div>
       {o.titulo && <p className="mt-2 font-bold">{o.titulo}</p>}
-      {o.positivo && <p className="mt-1 text-sm"><b className="text-[#0f7a43]">Lo bueno:</b> {o.positivo}</p>}
-      {o.mejorar && <p className="mt-1 text-sm"><b className="text-[#b45309]">Por mejorar:</b> {o.mejorar}</p>}
+      {o.positivo && <p className="mt-1 text-[15px]"><b className="text-[#0f7a43]">Lo bueno:</b> {o.positivo}</p>}
+      {o.mejorar && <p className="mt-1 text-[15px]"><b className="text-[#b45309]">Por mejorar:</b> {o.mejorar}</p>}
       {o.respuesta && !abierto && (
-        <div className="mt-3 rounded-xl bg-secondary p-3 text-sm"><p className="flex items-center gap-1.5 font-bold"><MessageSquareQuote className="size-4 text-[#1557c4]" /> Tu respuesta</p><p className="mt-1">{o.respuesta}</p></div>
+        <div className="mt-3 rounded-xl bg-secondary p-4 text-[15px]"><p className="flex items-center gap-1.5 font-bold"><MessageSquareQuote className="size-4 text-[#1557c4]" /> Tu respuesta</p><p className="mt-1">{o.respuesta}</p></div>
       )}
       {abierto ? (
         <div className="mt-3">
-          <textarea value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={600} rows={3} className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-[#1d6ff2]" placeholder="Agradece, explica qué están mejorando y evita discutir. Se publica con el nombre de tu empresa." />
+          <textarea value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={600} rows={3} className="w-full rounded-xl border border-[#14213a]/20 bg-surface px-3.5 py-3 text-base outline-none focus:border-[#1d6ff2] focus:ring-2 focus:ring-[#1d6ff2]/20" placeholder="Agradece, explica qué están mejorando y evita discutir. Se publica con el nombre de tu empresa." />
           <div className="mt-2 flex gap-2">
-            <button type="button" onClick={() => void guardar()} disabled={guardando} className="btn-aplicar h-9 rounded-full px-4 text-sm disabled:opacity-60">{guardando ? "Guardando…" : "Publicar respuesta"}</button>
-            <button type="button" onClick={() => setAbierto(false)} className="h-9 rounded-full px-3 text-sm font-semibold text-muted-foreground">Cancelar</button>
+            <button type="button" onClick={() => void guardar()} disabled={guardando} className={btnPrimario}>{guardando ? "Guardando…" : "Publicar respuesta"}</button>
+            <button type="button" onClick={() => setAbierto(false)} className="min-h-11 px-3 text-[15px] font-semibold text-muted-foreground hover:text-foreground">Cancelar</button>
           </div>
         </div>
       ) : (
-        <button type="button" onClick={() => setAbierto(true)} className="mt-3 text-sm font-bold text-[#1557c4] hover:underline">{o.respuesta ? "Editar respuesta" : "Responder en público"}</button>
+        <button type="button" onClick={() => setAbierto(true)} className={`${btnTexto} mt-1`}>{o.respuesta ? "Editar respuesta" : "Responder en público"}</button>
       )}
     </li>
   );

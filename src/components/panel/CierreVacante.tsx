@@ -1,6 +1,7 @@
-import { CheckCircle2, Loader2, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { Check, Loader2 } from "lucide-react";
 
+import { btnLinea, btnPrimario, campoPanel, Dialogo } from "@/components/panel/comun";
 import type { CierreResultado } from "@/lib/contrataciones";
 import type { Vacante } from "@/lib/vacantes";
 
@@ -15,51 +16,37 @@ export function CierreVacante({ vacante, yaContratados, onCerrar, onConfirmar }:
   const [r, setR] = useState<CierreResultado | null>(yaContratados > 0 ? "enlace" : null);
   const [cuantos, setCuantos] = useState(Math.max(1, yaContratados));
   const [guardando, setGuardando] = useState(false);
-  useEffect(() => {
-    const f = (e: KeyboardEvent) => { if (e.key === "Escape") onCerrar(); };
-    window.addEventListener("keydown", f);
-    return () => window.removeEventListener("keydown", f);
-  }, [onCerrar]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4" onClick={onCerrar}>
-      <div role="dialog" aria-modal="true" aria-label="Cerrar vacante" className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:rounded-3xl sm:p-6" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-extrabold">Cerrar «{vacante.titulo}»</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Deja de verse y no recibe más aplicaciones. Tus candidatos se quedan en tu panel.</p>
-          </div>
-          <button type="button" onClick={onCerrar} aria-label="Cancelar" className="grid size-9 shrink-0 place-items-center rounded-full hover:bg-muted"><X className="size-5" /></button>
-        </div>
-
-        <fieldset className="mt-5">
-          <legend className="font-extrabold">¿Cubriste el puesto?</legend>
-          <div className="mt-2 space-y-2">
-            {OPCIONES.map((o) => (
-              <button key={o.v} type="button" aria-pressed={r === o.v} onClick={() => setR(o.v)} className={`flex w-full items-start gap-3 rounded-xl border p-3 text-left ${r === o.v ? "border-[#1d6ff2] bg-[#1d6ff2]/[0.06]" : "border-border"}`}>
-                <CheckCircle2 className={`mt-0.5 size-5 shrink-0 ${r === o.v ? "text-[#1d6ff2]" : "text-muted-foreground/40"}`} aria-hidden="true" />
-                <span><span className="block text-sm font-bold">{o.t}</span><span className="block text-xs text-muted-foreground">{o.d}</span></span>
+    <Dialogo titulo={`Cerrar «${vacante.titulo}»`} sub="Deja de verse y no recibe más aplicaciones. Tus candidatos se quedan en tu panel." onCerrar={onCerrar}>
+      <fieldset className="mt-1">
+        <legend className="mb-2 font-extrabold">¿Cubriste el puesto?</legend>
+        <div className="space-y-2" role="radiogroup" aria-label="¿Cubriste el puesto?">
+          {OPCIONES.map((o) => {
+            const si = r === o.v;
+            return (
+              <button key={o.v} type="button" role="radio" aria-checked={si} onClick={() => setR(o.v)} className={`flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition-colors ${si ? "border-[#1d6ff2] bg-[#1d6ff2]/[0.07]" : "border-[#14213a]/20 hover:border-[#1d6ff2]"}`}>
+                <span aria-hidden="true" className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 ${si ? "border-[#1d6ff2] bg-[#1d6ff2] text-white" : "border-[#14213a]/30"}`}>{si && <Check className="size-3.5" strokeWidth={3.5} />}</span>
+                <span><span className="block text-[15px] font-bold">{o.t}</span><span className="block text-sm text-muted-foreground">{o.d}</span></span>
               </button>
-            ))}
-          </div>
-        </fieldset>
-
-        {r === "enlace" && (
-          <label className="mt-4 flex flex-wrap items-center gap-3 text-sm font-semibold">
-            ¿A cuántas personas contrataste?
-            <input type="number" min={1} max={50} value={cuantos} onChange={(e) => setCuantos(Math.min(50, Math.max(1, Number(e.target.value) || 1)))} className="w-20 rounded-xl border border-input bg-background px-3 py-2 text-center" />
-            {yaContratados > 0 && <span className="w-full text-xs font-normal text-muted-foreground">Ya marcaste {yaContratados} como «Contratado» en tus candidatos.</span>}
-          </label>
-        )}
-
-        <div className="mt-6 flex flex-wrap justify-end gap-2">
-          <button type="button" onClick={onCerrar} className="rounded-xl border border-border px-5 py-3 text-sm font-bold">Cancelar</button>
-          <button type="button" disabled={!r || guardando} onClick={() => { if (!r) return; setGuardando(true); void onConfirmar(r, cuantos).finally(() => setGuardando(false)); }} className="btn-aplicar inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm disabled:opacity-50">
-            {guardando && <Loader2 className="size-4 animate-spin" />} Cerrar vacante
-          </button>
+            );
+          })}
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">Tu respuesta solo la ve el equipo de Enlace Laboral. Nos ayuda a medir cuántas vacantes terminan en una contratación.</p>
+      </fieldset>
+
+      {r === "enlace" && (
+        <label className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] font-bold">
+          ¿A cuántas personas contrataste?
+          <input type="number" inputMode="numeric" min={1} max={50} value={cuantos} onChange={(e) => setCuantos(Math.min(50, Math.max(1, Number(e.target.value) || 1)))} className={`${campoPanel} !w-20 text-center`} />
+          {yaContratados > 0 && <span className="w-full text-sm font-normal text-muted-foreground">En tus candidatos marcaste {yaContratados === 1 ? "a 1 persona" : `a ${yaContratados} personas`} como contratada{yaContratados === 1 ? "" : "s"}.</span>}
+        </label>
+      )}
+
+      <div className="mt-6 flex gap-2">
+        <button type="button" onClick={onCerrar} className={`${btnLinea} min-h-12`}>Cancelar</button>
+        <button type="button" disabled={!r || guardando} onClick={() => { if (!r) return; setGuardando(true); void onConfirmar(r, cuantos).finally(() => setGuardando(false)); }} className={`${btnPrimario} min-h-12 flex-1`}>{guardando && <Loader2 className="size-5 animate-spin" />} Cerrar la vacante</button>
       </div>
-    </div>
+      <p className="mt-3 text-sm text-muted-foreground">Tu respuesta solo la ve el equipo de Enlace Laboral. Nos ayuda a medir cuántas vacantes terminan en una contratación.</p>
+    </Dialogo>
   );
 }

@@ -47,6 +47,7 @@ export function AccesoEscena({ para }: { para: "empresa" | "candidato" }) {
         <p className="fx-up mt-4 max-w-md text-[1.05rem] leading-relaxed text-white/75 [animation-delay:.25s]">
           {empresa ? "Publica gratis, recibe candidatos con su CV en tu panel y escríbeles por WhatsApp en un toque." : "Guarda tu CV, recibe vacantes que encajan contigo y deja que las empresas te encuentren. Sin contraseña."}
         </p>
+        {empresa && <a href="/panel?demo=1" className="fx-up mt-6 inline-flex min-h-12 items-center rounded-xl border border-white/35 px-5 font-bold transition-colors [animation-delay:.35s] hover:bg-white/10">Mira el panel por dentro, sin crear cuenta</a>}
         {cifra > 0 && (
           <p className="fx-up mt-7 flex items-baseline gap-2 [animation-delay:.4s]">
             <span className="font-display text-4xl font-extrabold tabular-nums">{n.toLocaleString("es-DO")}</span>

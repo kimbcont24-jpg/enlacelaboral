@@ -1,89 +1,76 @@
 import { useEffect, useRef, useState } from "react";
-import { ClipboardPaste, ImageUp, Loader2, ScanText, Sparkles, X } from "lucide-react";
+import { ClipboardPaste, Upload } from "lucide-react";
 import { toast } from "sonner";
 
+import { btnPrimario, btnTexto } from "@/components/panel/comun";
 import type { Borrador } from "@/lib/extraer";
-import { analizarTexto, crearLector, leerFoto, prepararFoto, type Lector } from "@/lib/ocr";
+import type { Lector } from "@/lib/ocr";
 
 export type Leido = { b: Borrador; dudas: (keyof Borrador)[]; avisos: string[]; varias: Borrador[]; foto: { blob: Blob; url: string } | null };
 
 /**
- * «Publica desde tu flyer»: la empresa sube la foto del anuncio que ya usa en WhatsApp o Instagram
- * (o pega el texto) y el formulario se llena solo. La lectura corre en su celular o computadora: la foto no sale de ahí hasta que publica.
+ * La empresa sube la foto del anuncio que ya usa en WhatsApp o Instagram (o pega el texto) y el formulario se llena solo.
+ * La lectura corre en su celular o computadora: la foto no sale de ahí hasta que publica. El lector se descarga solo si se usa.
  */
 export function DesdeFlyer({ onLeido }: { onLeido: (l: Leido) => void }) {
-  const [estado, setEstado] = useState<"listo" | "leyendo" | "pegar">("listo");
-  const [progreso, setProgreso] = useState(0);
+  const [progreso, setProgreso] = useState<number | null>(null);
+  const [pegando, setPegando] = useState(false);
   const [texto, setTexto] = useState("");
-  const [arrastrando, setArrastrando] = useState(false);
+  const [encima, setEncima] = useState(false);
   const lector = useRef<Lector | null>(null);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => () => { void lector.current?.cerrar(); }, []);
 
-  const entregar = (crudo: string, dudosos: string[], foto: Leido["foto"]) => {
+  const entregar = async (crudo: string, dudosos: string[], foto: Leido["foto"]) => {
+    const { analizarTexto } = await import("@/lib/ocr");
     const a = analizarTexto(crudo, dudosos);
     if (a.texto.replace(/\s/g, "").length < 25 || !a.b.titulo) {
-      toast.error(foto ? "No pude leer bien el flyer. Prueba con una foto más clara, o pega el texto." : "No encontré el puesto en ese texto. Revisa que esté completo.");
+      toast.error(foto ? "No pudimos leer bien el flyer. Prueba con una foto más clara o pega el texto." : "No encontramos el puesto en ese texto. Revisa que esté completo.");
       return false;
     }
     onLeido({ b: a.b, dudas: a.dudas, avisos: a.avisos.filter((x) => !/empresa|cómo aplicar/i.test(x)), varias: a.varias, foto });
-    toast.success("¡Listo! Llenamos el formulario. Revisa lo marcado en amarillo.", { duration: 6000 });
     return true;
   };
 
-  const leerArchivo = async (file: File) => {
-    if (!file.type.startsWith("image/")) return void toast.error("Sube una imagen (JPG o PNG) del flyer.");
+  const leer = async (file: File) => {
+    if (!file.type.startsWith("image/")) return void toast.error("Sube una foto o captura del flyer (JPG o PNG).");
     if (file.size > 15 * 1024 * 1024) return void toast.error("La imagen pesa mucho. Prueba con una captura de pantalla.");
-    setEstado("leyendo"); setProgreso(0);
+    setProgreso(0);
     try {
+      const { crearLector, leerFoto, prepararFoto } = await import("@/lib/ocr");
       const { lectura, subir } = await prepararFoto(file);
       lector.current ??= await crearLector();
       const r = await leerFoto(lector.current, lectura, (n) => setProgreso(Math.round(n * 100)));
-      entregar(r.texto, r.dudosos, { blob: subir, url: URL.createObjectURL(subir) });
+      await entregar(r.texto, r.dudosos, { blob: subir, url: URL.createObjectURL(subir) });
     } catch {
-      toast.error("No pude leer la imagen. Prueba otra vez o pega el texto.");
-    } finally { setEstado("listo"); }
+      toast.error("No pudimos leer la imagen. Prueba otra vez o pega el texto.");
+    } finally { setProgreso(null); }
   };
 
-  if (estado === "pegar") {
-    return (
-      <div className="rounded-2xl border border-[#1d6ff2]/30 bg-[#1d6ff2]/[0.04] p-4">
-        <div className="flex items-center justify-between"><p className="flex items-center gap-2 text-sm font-extrabold"><ClipboardPaste className="size-4 text-[#1d6ff2]" /> Pega el texto de tu anuncio</p><button type="button" onClick={() => setEstado("listo")} aria-label="Cerrar" className="grid size-8 place-items-center rounded-lg hover:bg-muted"><X className="size-4" /></button></div>
-        <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={6} maxLength={6000} autoFocus placeholder="Copia el mensaje que mandas por WhatsApp o pones en Instagram y pégalo aquí." className="mt-2 w-full rounded-xl border border-border bg-surface p-3 text-sm outline-none focus:border-primary" />
-        <button type="button" disabled={texto.trim().length < 30} onClick={() => { if (entregar(texto, [], null)) { setTexto(""); setEstado("listo"); } }} className="btn-aplicar mt-2 inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm disabled:opacity-50"><Sparkles className="size-4" /> Llenar el formulario</button>
-      </div>
-    );
-  }
-
   return (
-    <div
-      onDragOver={(e) => { e.preventDefault(); setArrastrando(true); }}
-      onDragLeave={() => setArrastrando(false)}
-      onDrop={(e) => { e.preventDefault(); setArrastrando(false); const f = e.dataTransfer.files[0]; if (f) void leerArchivo(f); }}
-      className={`relative overflow-hidden rounded-2xl border-2 border-dashed p-4 transition-colors sm:p-5 ${arrastrando ? "border-[#1d6ff2] bg-[#1d6ff2]/10" : "border-[#1d6ff2]/40 bg-gradient-to-br from-[#eef4ff] to-[#fff8e6]"}`}>
-      {estado === "leyendo" ? (
-        <div className="flex items-center gap-4" aria-live="polite">
-          <span className="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-[#0a2f5c] text-white"><ScanText className="size-6" /><span className="absolute inset-x-1 top-1 h-0.5 animate-[escanea_1.4s_ease-in-out_infinite] rounded bg-[#ffd84d]" /></span>
-          <div className="min-w-0 flex-1">
-            <p className="font-extrabold">Leyendo tu flyer…</p>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white"><div className="h-full rounded-full bg-[#1d6ff2] transition-[width]" style={{ width: `${Math.max(6, progreso)}%` }} /></div>
-            <p className="mt-1 text-xs text-muted-foreground">Toma unos segundos. La primera vez descarga el lector.</p>
+    <div>
+      <button type="button" disabled={progreso !== null} onClick={() => input.current?.click()}
+        onDragOver={(e) => { e.preventDefault(); setEncima(true); }} onDragLeave={() => setEncima(false)}
+        onDrop={(e) => { e.preventDefault(); setEncima(false); const f = e.dataTransfer.files[0]; if (f) void leer(f); }}
+        className={`flex w-full items-center gap-4 rounded-2xl p-4 text-left text-[#0a2f5c] transition-colors disabled:cursor-wait sm:p-5 ${encima ? "bg-[#ffe27a] ring-4 ring-[#1d6ff2]" : "bg-[#ffd84d] hover:bg-[#ffe27a]"}`}>
+        <Upload className="size-8 shrink-0" strokeWidth={2.4} aria-hidden="true" />
+        <span className="min-w-0 flex-1" aria-live="polite">
+          <span className="block text-lg font-extrabold leading-tight">{progreso !== null ? `Leyendo tu flyer… ${progreso}%` : "Sube tu flyer"}</span>
+          <span className="mt-0.5 block text-[15px] leading-snug">{progreso !== null ? "Dura unos segundos." : "Lo leemos y llenamos los datos por ti."}</span>
+          {progreso !== null && <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-[#0a2f5c]/15"><span className="block h-full rounded-full bg-[#0a2f5c] transition-[width]" style={{ width: `${Math.max(5, progreso)}%` }} /></span>}
+        </span>
+      </button>
+      <input ref={input} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void leer(f); }} />
+      {pegando ? (
+        <div className="mt-4">
+          <label htmlFor="pegar" className="text-[15px] font-bold">Pega aquí el mensaje que mandas por WhatsApp o Instagram</label>
+          <textarea id="pegar" value={texto} onChange={(e) => setTexto(e.target.value)} rows={6} maxLength={6000} autoFocus className="mt-1.5 w-full rounded-xl border border-[#14213a]/20 bg-surface px-3.5 py-3 text-base outline-none focus:border-[#1d6ff2] focus:ring-2 focus:ring-[#1d6ff2]/20" />
+          <div className="mt-2 flex gap-2">
+            <button type="button" disabled={texto.trim().length < 30} onClick={() => void entregar(texto, [], null).then((ok) => { if (ok) { setTexto(""); setPegando(false); } })} className={btnPrimario}>Llenar los datos</button>
+            <button type="button" onClick={() => setPegando(false)} className="min-h-11 px-3 text-[15px] font-semibold text-muted-foreground hover:text-foreground">Cancelar</button>
           </div>
         </div>
-      ) : (
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#0a2f5c] text-white"><ImageUp className="size-6" /></span>
-          <div className="min-w-0 flex-1">
-            <p className="font-extrabold">¿Ya tienes el flyer? Publica en 2 minutos</p>
-            <p className="text-sm text-muted-foreground">Sube la foto del anuncio que mandas por WhatsApp o pones en Instagram. Llenamos el formulario y tú solo revisas.</p>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-2">
-            <button type="button" onClick={() => input.current?.click()} className="btn-aplicar inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm"><ImageUp className="size-4" /> Subir flyer</button>
-            <button type="button" onClick={() => setEstado("pegar")} className="inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-white px-4 text-sm font-bold"><ClipboardPaste className="size-4" /> Pegar texto</button>
-          </div>
-          <input ref={input} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void leerArchivo(f); }} />
-        </div>
-      )}
+      ) : <button type="button" onClick={() => setPegando(true)} className={`${btnTexto} mt-1`}><ClipboardPaste className="size-4" aria-hidden="true" /> Prefiero pegar el texto</button>}
     </div>
   );
 }

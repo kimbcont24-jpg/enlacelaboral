@@ -1,15 +1,15 @@
 import type { Respuesta } from "@/lib/preguntas";
-import { diasRestantes } from "@/lib/claridad";
+import { cierreDe, diasRestantes } from "@/lib/claridad";
 import type { Vacante } from "@/lib/vacantes";
 
 /* ───────── Etapas del proceso ───────── */
 
 export const ETAPAS = [
-  { id: "nuevo", label: "Nuevos", corto: "Nuevo", accion: "Nuevo", color: "#1d6ff2", tono: "bg-[#1d6ff2]/10 text-[#1557c4]" },
-  { id: "revision", label: "Revisando", corto: "Revisando", accion: "Revisando", color: "#5b6b82", tono: "bg-[#5b6b82]/12 text-[#3f4c60]" },
-  { id: "entrevista", label: "Entrevista", corto: "Entrevista", accion: "Entrevista", color: "#c27803", tono: "bg-[#c27803]/12 text-[#8a5200]" },
-  { id: "contratado", label: "Contratados", corto: "Contratado", accion: "Contratar", color: "#0f7a43", tono: "bg-[#0f7a43]/12 text-[#0f7a43]" },
-  { id: "descartado", label: "Descartados", corto: "Descartado", accion: "Descartar", color: "#9aa3b2", tono: "bg-muted text-muted-foreground" },
+  { id: "nuevo", label: "Por revisar", corto: "Por revisar", color: "#e0a800", tono: "bg-[#ffd84d]/35 text-[#5c4600]" },
+  { id: "revision", label: "Me interesan", corto: "Me interesa", color: "#1d6ff2", tono: "bg-[#1d6ff2]/10 text-[#1557c4]" },
+  { id: "entrevista", label: "Entrevista", corto: "Entrevista", color: "#7c3aed", tono: "bg-[#7c3aed]/10 text-[#5b21b6]" },
+  { id: "contratado", label: "Contratados", corto: "Contratado", color: "#0f7a43", tono: "bg-[#0f7a43]/12 text-[#0f7a43]" },
+  { id: "descartado", label: "No siguen", corto: "No sigue", color: "#9aa3b2", tono: "bg-muted text-muted-foreground" },
 ] as const;
 export type Etapa = (typeof ETAPAS)[number]["id"];
 export const etapaDe = (id: string) => ETAPAS.find((e) => e.id === id) ?? ETAPAS[0];
@@ -107,7 +107,9 @@ export const iniciales = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((p
 
 export const PLANTILLAS = [
   { clave: "recibido", titulo: "Recibimos tu aplicación", cuando: "Al revisar a alguien nuevo", texto: "Hola {nombre}, te escribe {empresa}. Recibimos tu aplicación a la vacante de {puesto} por Enlace Laboral. Estamos revisando los perfiles y te contactamos pronto." },
+  { clave: "cv", titulo: "Pedir el CV", cuando: "Cuando la persona aplicó sin CV", texto: "Hola {nombre}, te escribe {empresa}. Vimos tu aplicación a la vacante de {puesto} en Enlace Laboral y nos gustaría conocerte mejor. ¿Nos envías tu CV por aquí? Sirve un PDF o una foto clara." },
   { clave: "entrevista", titulo: "Invitación a entrevista", cuando: "Al agendar una entrevista", texto: "Hola {nombre}, te escribe {empresa}. Nos gustó tu perfil para la vacante de {puesto} y queremos invitarte a una entrevista el {fecha} a las {hora}. Lugar: {lugar}. ¿Nos confirmas tu asistencia?" },
+  { clave: "recordatorio", titulo: "Recordar la entrevista", cuando: "Un día antes de la cita", texto: "Hola {nombre}, te escribe {empresa}. Te recordamos tu entrevista para la vacante de {puesto}: {fecha} a las {hora}. Lugar: {lugar}. ¿Nos confirmas que vienes?" },
   { clave: "contratado", titulo: "Seleccionado", cuando: "Al contratar", texto: "Hola {nombre}, te escribe {empresa}. ¡Felicidades! Quedaste seleccionado(a) para la vacante de {puesto}. Te escribimos con los próximos pasos." },
   { clave: "descartado", titulo: "Descarte amable", cuando: "Al descartar", texto: "Hola {nombre}, te escribe {empresa}. Gracias por aplicar a la vacante de {puesto}. En esta ocasión seguimos con otros perfiles, pero guardamos tus datos para próximas vacantes. ¡Mucho éxito!" },
 ] as const;
@@ -119,8 +121,8 @@ const claveDeEtapa = (e: Etapa): ClavePlantilla => (e === "entrevista" ? "entrev
 export const fechaLarga = (iso: string) => new Date(iso).toLocaleDateString("es-DO", { weekday: "long", day: "numeric", month: "long" });
 export const horaCorta = (iso: string) => new Date(iso).toLocaleTimeString("es-DO", { hour: "numeric", minute: "2-digit" });
 
-export function mensajePara(etapa: Etapa, c: Pick<Candidato, "nombre" | "entrevista_at" | "entrevista_lugar">, puesto: string, empresa: string, propias: Plantillas): string {
-  const clave = claveDeEtapa(etapa);
+/** El mensaje listo para enviar: la plantilla de la empresa (o la de Enlace) con el nombre, el puesto y la cita puestos. */
+export function textoMensaje(clave: ClavePlantilla, c: Pick<Candidato, "nombre" | "entrevista_at" | "entrevista_lugar">, puesto: string, empresa: string, propias: Plantillas): string {
   const base = propias[clave]?.trim() || PLANTILLAS.find((p) => p.clave === clave)!.texto;
   const vars: Record<string, string> = {
     nombre: primerNombre(c.nombre),
@@ -130,8 +132,12 @@ export function mensajePara(etapa: Etapa, c: Pick<Candidato, "nombre" | "entrevi
     hora: c.entrevista_at ? horaCorta(c.entrevista_at) : "(hora por confirmar)",
     lugar: c.entrevista_lugar?.trim() || "te lo confirmamos por aquí",
   };
-  return base.replace(/\{(nombre|puesto|empresa|fecha|hora|lugar)\}/g, (_, k: string) => vars[k] ?? "").replace(/(a|p)\. m\.\./g, "$1. m.");
+  return base.replace(/\{(nombre|puesto|empresa|fecha|hora|lugar)\}/g, (_, k: string) => vars[k] ?? "").replace(/([^.])\.\.(?!\.)/g, "$1.");
 }
+
+/** Qué mensaje toca según en qué paso va la persona y si envió CV. */
+export const mensajeSugerido = (c: Pick<Candidato, "etapa" | "mensaje">): ClavePlantilla =>
+  c.etapa === "nuevo" || c.etapa === "revision" ? (partirMensaje(c.mensaje).cv ? "recibido" : "cv") : claveDeEtapa(c.etapa);
 
 export function enlaceContacto(c: Pick<Candidato, "contacto">, texto: string, puesto: string): { href: string; tipo: "whatsapp" | "correo" } | null {
   const tel = telefono(c.contacto);
@@ -233,32 +239,33 @@ export function horasRespuesta(cs: Candidato[]): number | null {
 }
 export const textoHoras = (h: number) => (h < 1 ? "menos de 1 h" : h < 48 ? `${Math.round(h)} h` : `${Math.round(h / 24)} días`);
 
-/* ───────── Lo que toca hoy ───────── */
+/* ───────── Ayudas de la portada y de las vacantes ───────── */
 
-export type Pendiente = { id: string; texto: string; accion: string; tipo: "candidatos" | "entrevista-hoy" | "decidir" | "renovar" | "cerrar" | "salario"; vacanteId?: string; candidatoId?: string; urgente?: boolean };
+/** ¿La empresa ya le escribió desde el panel? */
+export const yaLeEscribio = (c: Pick<Candidato, "historial">) => c.historial.some((h) => h.tipo === "mensaje");
 
-const mismoDia = (a: Date, b: Date) => a.toDateString() === b.toDateString();
+export type Sugerencia = { tipo: "renovar" | "fecha" | "sueldo" | "compartir" | "cerrar"; texto: string; accion: string };
 
-export function pendientesDe(vacantes: Vacante[], candidatos: Candidato[]): Pendiente[] {
-  const out: Pendiente[] = [];
-  const hoy = new Date();
-  for (const c of candidatos.filter((x) => x.entrevista_at && x.etapa === "entrevista" && mismoDia(new Date(x.entrevista_at), hoy))) {
-    out.push({ id: `hoy-${c.id}`, tipo: "entrevista-hoy", candidatoId: c.id, urgente: true, texto: `Hoy a las ${horaCorta(c.entrevista_at!)} entrevistas a ${c.nombre}.`, accion: "Ver ficha" });
-  }
-  const nuevos = candidatos.filter((c) => c.etapa === "nuevo");
-  if (nuevos.length) {
-    const viejos = nuevos.filter((c) => diasDesde(c.created_at) >= 3).length;
-    out.push({ id: "nuevos", tipo: "candidatos", urgente: viejos > 0, texto: `${nuevos.length === 1 ? "1 persona espera" : `${nuevos.length} personas esperan`} que revises su aplicación${viejos ? ` (${viejos} desde hace más de 3 días)` : ""}.`, accion: "Revisar" });
-  }
-  const pasadas = candidatos.filter((c) => c.etapa === "entrevista" && (c.entrevista_at ? new Date(c.entrevista_at).getTime() < hoy.getTime() - 864e5 : diasDesde(c.etapa_at ?? c.created_at) >= 7));
-  if (pasadas.length) out.push({ id: "decidir", tipo: "decidir", texto: `${pasadas.length === 1 ? "1 persona ya fue entrevistada" : `${pasadas.length} personas ya fueron entrevistadas`} y espera tu respuesta.`, accion: "Decidir" });
-  for (const v of vacantes) {
-    const e = estadoVacante(v);
-    const suyos = candidatos.filter((c) => c.vacante_id === v.id);
-    if (e.id === "vencida") out.push({ id: `venc-${v.id}`, tipo: "renovar", vacanteId: v.id, texto: `“${v.titulo}” ya no se ve en la página: cumplió 30 días.`, accion: "Renovar" });
-    else if (e.id === "activa" && diasRestantes(v) <= 5) out.push({ id: `pronto-${v.id}`, tipo: "renovar", vacanteId: v.id, texto: `“${v.titulo}” deja de verse en ${diasRestantes(v)} ${diasRestantes(v) === 1 ? "día" : "días"}.`, accion: "Renovar" });
-    if ((e.id === "activa" || e.id === "vencida") && suyos.some((c) => c.etapa === "contratado")) out.push({ id: `cerrar-${v.id}`, tipo: "cerrar", vacanteId: v.id, texto: `Ya contrataste para “${v.titulo}”. Ciérrala para no recibir más aplicaciones.`, accion: "Cerrar" });
-    if (e.id === "activa" && v.salarioMin <= 0 && diasDesde(v.creado) >= 3 && suyos.length < 3) out.push({ id: `sal-${v.id}`, tipo: "salario", vacanteId: v.id, texto: `“${v.titulo}” no muestra salario. Ponerlo ayuda a que más gente se anime a aplicar.`, accion: "Agregar salario" });
-  }
-  return out;
+/** Una sola sugerencia por vacante: la que más ayuda en este momento. Sin nada útil que decir, no dice nada. */
+export function sugerenciaDe(v: Vacante, suyos: Pick<Candidato, "etapa">[], vistas = 0, ahora = Date.now()): Sugerencia | null {
+  const e = estadoVacante(v).id;
+  const dias = diasRestantes(v, ahora);
+  if ((e === "activa" || e === "vencida") && suyos.some((c) => c.etapa === "contratado")) return { tipo: "cerrar", texto: "Ya contrataste a alguien. Ciérrala para no recibir más aplicaciones.", accion: "Cerrar vacante" };
+  // Si el texto de la vacante trae su propia fecha de cierre, renovar no basta: hay que cambiar esa fecha.
+  if (e === "vencida" && cierreDe(v).deLaEmpresa) return { tipo: "fecha", texto: `Su texto dice que cerró el ${cierreDe(v).fecha.toLocaleDateString("es-DO", { day: "numeric", month: "long" })}. Cambia esa fecha y vuelve a verse.`, accion: "Cambiar la fecha" };
+  if (e === "vencida") return { tipo: "renovar", texto: "Cumplió su tiempo y ya no se ve en la página.", accion: "Renovar" };
+  if (e !== "activa") return null;
+  if (dias <= 5 && !cierreDe(v).deLaEmpresa) return { tipo: "renovar", texto: dias === 1 ? "Deja de verse mañana." : `Deja de verse en ${dias} días.`, accion: "Renovar" };
+  if (v.salarioMin <= 0) return { tipo: "sueldo", texto: "No dice el sueldo. Es lo primero que la gente busca antes de aplicar.", accion: "Agregar sueldo" };
+  if (diasDesde(v.creado) >= 2 && suyos.length < 3) return { tipo: "compartir", texto: vistas > 0 ? `${vistas === 1 ? "1 persona la vio" : `${vistas.toLocaleString("es-DO")} personas la vieron`} y ${suyos.length === 0 ? "aún no aplica nadie" : suyos.length === 1 ? "aplicó 1" : `aplicaron ${suyos.length}`}. Compártela donde está tu gente.` : "Compártela en tus grupos para que llegue más gente.", accion: "Compartir" };
+  return null;
+}
+
+/** «hoy a las 3:00 p. m.», «mañana a las 10:00 a. m.», «jueves 24 a las 9:00 a. m.» */
+export function cuandoEs(iso: string, ahora = Date.now()): string {
+  const d = new Date(iso);
+  const dia = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const dif = Math.round((dia(d) - dia(new Date(ahora))) / 864e5);
+  const cual = dif === 0 ? "hoy" : dif === 1 ? "mañana" : dif === -1 ? "ayer" : d.toLocaleDateString("es-DO", { weekday: "long", day: "numeric", ...(Math.abs(dif) > 20 ? { month: "long" } : {}) });
+  return `${cual} a las ${horaCorta(iso)}`;
 }

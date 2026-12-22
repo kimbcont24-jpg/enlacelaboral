@@ -1,80 +1,87 @@
 import { useState } from "react";
-import { Building2, Phone, Video, X } from "lucide-react";
-
-import { usePanel } from "@/components/panel/contexto";
-import { campoPanel, Persona } from "@/components/panel/comun";
-import { recibeCorreo, type Candidato } from "@/lib/panel";
+import { Building2, Phone, Video } from "lucide-react";
 import { toast } from "sonner";
 
+import { btnPrimario, campoPanel, Dialogo, rotulo } from "@/components/panel/comun";
+import { usePanel } from "@/components/panel/contexto";
+import { primerNombre, type Candidato } from "@/lib/panel";
+
 const MODOS = [
-  { id: "presencial", label: "En la empresa", Icono: Building2, ayuda: "Dirección" },
-  { id: "llamada", label: "Llamada", Icono: Phone, ayuda: "" },
-  { id: "video", label: "Videollamada", Icono: Video, ayuda: "Enlace de Meet, Zoom o WhatsApp" },
+  { id: "presencial", t: "En persona", I: Building2, campo: "Dirección", ej: "Av. 27 de Febrero #100, 2do piso. Preguntar por Ana." },
+  { id: "llamada", t: "Llamada", I: Phone, campo: "", ej: "" },
+  { id: "video", t: "Videollamada", I: Video, campo: "Enlace de la videollamada", ej: "Pega el enlace de Meet, Zoom o Teams" },
 ] as const;
+type Modo = (typeof MODOS)[number]["id"];
 
-const dosDigitos = (n: number) => String(n).padStart(2, "0");
-const local = (d: Date) => `${d.getFullYear()}-${dosDigitos(d.getMonth() + 1)}-${dosDigitos(d.getDate())}`;
+/** Feriados con fecha fija que la ley no corre al lunes: ese día nadie entrevista. */
+const LIBRES = ["01-01", "01-21", "02-27", "09-24", "12-25"];
+const dos = (n: number) => String(n).padStart(2, "0");
+const local = (d: Date) => `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
+const HORAS = ["09:00", "10:00", "11:00", "14:00", "15:00", "16:00"];
+const horaTexto = (h: string) => new Date(`2026-01-01T${h}`).toLocaleTimeString("es-DO", { hour: "numeric", minute: "2-digit" });
 
+/** Día, hora y lugar en una sola pantalla. Al guardar se abre el mensaje con la invitación ya escrita. */
 export function Agendar({ c, onCerrar }: { c: Candidato; onCerrar: () => void }) {
   const p = usePanel();
-  const inicial = c.entrevista_at ? new Date(c.entrevista_at) : (() => { const d = new Date(); d.setDate(d.getDate() + 1); if (d.getDay() === 0) d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0); return d; })();
-  const [fecha, setFecha] = useState(local(inicial));
-  const [hora, setHora] = useState(`${dosDigitos(inicial.getHours())}:${dosDigitos(inicial.getMinutes())}`);
-  const [modo, setModo] = useState<(typeof MODOS)[number]["id"]>(() => (c.entrevista_lugar?.startsWith("Llamada") ? "llamada" : /https?:\/\//.test(c.entrevista_lugar ?? "") ? "video" : "presencial"));
-  // Recuerda el último lugar usado para no escribir la dirección cada vez.
-  const [lugar, setLugar] = useState(() => { const l = (c.entrevista_lugar ?? "").replace(/^Llamada telefónica$/, "").replace(/^Videollamada: /, ""); if (l) return l; try { return localStorage.getItem("panel-lugar") ?? ""; } catch { return ""; } });
-  const [avisar, setAvisar] = useState(true);
+  const nombre = primerNombre(c.nombre);
+  // Los próximos cinco días laborables, para no abrir el calendario.
+  const [dias] = useState(() => Array.from({ length: 11 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return d; }).filter((d, i) => d.getDay() !== 0 && !LIBRES.includes(local(d).slice(5)) && !(i === 0 && d.getHours() >= 16)).slice(0, 5));
+  const inicial = c.entrevista_at ? new Date(c.entrevista_at) : null;
+  const [fecha, setFecha] = useState(inicial ? local(inicial) : local(dias.find((d) => local(d) !== local(new Date())) ?? new Date()));
+  const [hora, setHora] = useState(inicial ? `${dos(inicial.getHours())}:${dos(inicial.getMinutes())}` : "10:00");
+  const [modo, setModo] = useState<Modo>(() => (c.entrevista_lugar?.startsWith("Llamada") ? "llamada" : /https?:\/\//.test(c.entrevista_lugar ?? "") ? "video" : "presencial"));
+  const guardado = (m: Modo) => { try { return localStorage.getItem(m === "video" ? "panel-video" : "panel-lugar") ?? ""; } catch { return ""; } };
+  // Recuerda el último lugar para no escribir la dirección cada vez.
+  const [lugar, setLugar] = useState(() => (c.entrevista_lugar ?? "").replace(/^Llamada telefónica$/, "").replace(/^Videollamada: /, "") || guardado(modo === "video" ? "video" : "presencial"));
   const [guardando, setGuardando] = useState(false);
-
-  // Sugerencias rápidas: las próximas mañanas hábiles.
-  const rapidas = Array.from({ length: 6 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i + 1); return d; }).filter((d) => d.getDay() !== 0).slice(0, 4);
+  const cuando = new Date(`${fecha}T${hora}`);
+  const paso = !Number.isNaN(cuando.getTime()) && cuando.getTime() < Date.now();
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cuando = new Date(`${fecha}T${hora}`);
     if (Number.isNaN(cuando.getTime())) return;
-    const texto = modo === "llamada" ? "Llamada telefónica" : modo === "video" ? `Videollamada: ${lugar.trim()}` : lugar.trim();
+    if (paso) return void toast.error("Esa hora ya pasó. Elige otra.");
+    if (modo === "video" && !/^https?:\/\/\S+\.\S+/.test(lugar.trim())) return void toast.error("Pega el enlace de la videollamada. Empieza con https://");
     setGuardando(true);
-    if (modo === "presencial" && lugar.trim()) { try { localStorage.setItem("panel-lugar", lugar.trim()); } catch { /* sin almacenamiento */ } }
-    const cuandoTxt = cuando.toLocaleString("es-DO", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-    const nuevo = { ...c, etapa: "entrevista" as const, entrevista_at: cuando.toISOString(), entrevista_lugar: texto || null };
-    const ok = await p.actualizar(c, { etapa: "entrevista", etapa_at: c.etapa === "entrevista" ? c.etapa_at : new Date().toISOString(), entrevista_at: nuevo.entrevista_at, entrevista_lugar: nuevo.entrevista_lugar }, { tipo: "entrevista", texto: `Entrevista agendada: ${cuandoTxt}` });
+    const donde = modo === "llamada" ? "Llamada telefónica" : modo === "video" ? `Videollamada: ${lugar.trim()}` : lugar.trim();
+    if (modo !== "llamada" && lugar.trim() && !p.demo) { try { localStorage.setItem(modo === "video" ? "panel-video" : "panel-lugar", lugar.trim()); } catch { /* sin almacenamiento */ } }
+    const cita = { etapa: "entrevista" as const, etapa_at: c.etapa === "entrevista" ? c.etapa_at : new Date().toISOString(), entrevista_at: cuando.toISOString(), entrevista_lugar: donde || null };
+    const ok = await p.actualizar(c, cita, { tipo: "entrevista", texto: `Entrevista: ${cuando.toLocaleString("es-DO", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}` });
     setGuardando(false);
     if (!ok) return;
-    if (recibeCorreo(c)) toast.success("Entrevista agendada", { description: "Enlace le envía la invitación por correo y un recordatorio el día antes." });
-    if (avisar) p.contactar(nuevo, "entrevista");
     onCerrar();
+    p.escribir({ ...c, ...cita }, "entrevista");
   };
 
+  const elegida = MODOS.find((m) => m.id === modo)!;
+  const opcion = (si: boolean) => `rounded-xl border px-3 text-center transition-colors ${si ? "border-[#1d6ff2] bg-[#1d6ff2]/10 text-[#1557c4]" : "border-[#14213a]/20 hover:border-[#1d6ff2]"}`;
   return (
-    <div className="fixed inset-0 z-[70] grid place-items-end sm:place-items-center" role="dialog" aria-modal="true" aria-label="Agendar entrevista">
-      <button type="button" aria-label="Cerrar" tabIndex={-1} onClick={onCerrar} className="absolute inset-0 bg-[#0a1a33]/50" />
-      <form onSubmit={(e) => void guardar(e)} className="relative w-full max-w-md rounded-t-3xl bg-surface p-5 shadow-2xl sm:rounded-3xl sm:p-6">
-        <div className="flex items-start gap-3">
-          <Persona nombre={c.nombre} />
-          <div className="min-w-0 flex-1"><h2 className="text-lg font-extrabold">Entrevista con {c.nombre.split(" ")[0]}</h2><p className="truncate text-sm text-muted-foreground">{p.puesto(c.vacante_id)}</p></div>
-          <button type="button" onClick={onCerrar} aria-label="Cerrar" className="grid size-9 place-items-center rounded-lg hover:bg-muted"><X className="size-5" /></button>
-        </div>
-
-        <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
-          {rapidas.map((d) => { const v = local(d); return <button key={v} type="button" onClick={() => setFecha(v)} className={`shrink-0 rounded-xl border px-3 py-2 text-center text-sm ${fecha === v ? "border-[#1d6ff2] bg-[#1d6ff2]/10 font-bold text-[#1557c4]" : "border-border"}`}><span className="block text-[11px] uppercase">{d.toLocaleDateString("es-DO", { weekday: "short" })}</span><span className="font-bold">{d.getDate()} {d.toLocaleDateString("es-DO", { month: "short" })}</span></button>; })}
-        </div>
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <label className="block"><span className="mb-1 block text-sm font-bold">Fecha</span><input type="date" required value={fecha} min={local(new Date())} onChange={(e) => setFecha(e.target.value)} className={campoPanel} /></label>
-          <label className="block"><span className="mb-1 block text-sm font-bold">Hora</span><input type="time" required value={hora} step={900} onChange={(e) => setHora(e.target.value)} className={campoPanel} /></label>
-        </div>
-
-        <fieldset className="mt-4">
-          <legend className="mb-1.5 text-sm font-bold">Cómo será</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {MODOS.map(({ id, label, Icono }) => <button key={id} type="button" aria-pressed={modo === id} onClick={() => setModo(id)} className={`flex flex-col items-center gap-1 rounded-xl border px-2 py-2.5 text-xs font-semibold ${modo === id ? "border-[#1d6ff2] bg-[#1d6ff2]/10 text-[#1557c4]" : "border-border"}`}><Icono className="size-4" />{label}</button>)}
+    <Dialogo titulo={c.entrevista_at ? `Cambiar la entrevista de ${nombre}` : `Invitar a ${nombre} a entrevista`} sub={p.puesto(c.vacante_id)} onCerrar={onCerrar}>
+      <form onSubmit={(e) => void guardar(e)} className="space-y-5">
+        <fieldset>
+          <legend className={rotulo}>Qué día</legend>
+          <div className="grid grid-cols-5 gap-2">
+            {dias.map((d) => { const v = local(d); return <button key={v} type="button" aria-pressed={fecha === v} onClick={() => setFecha(v)} className={`${opcion(fecha === v)} min-h-14 px-1 py-1.5`}><span className="block text-sm">{local(new Date()) === v ? "hoy" : d.toLocaleDateString("es-DO", { weekday: "short" }).replace(".", "")}</span><span className="block text-lg font-extrabold leading-tight tabular-nums">{d.getDate()}</span></button>; })}
           </div>
+          <label className="mt-2 flex items-center gap-3 text-[15px]"><span className="shrink-0 text-muted-foreground">Otro día</span><input type="date" required value={fecha} min={local(new Date())} onChange={(e) => setFecha(e.target.value)} className={campoPanel} /></label>
         </fieldset>
-        {modo !== "llamada" && <input value={lugar} onChange={(e) => setLugar(e.target.value)} maxLength={260} placeholder={modo === "video" ? "Pega el enlace de la videollamada" : "Ej.: Av. 27 de Febrero #100, 2do piso. Preguntar por Ana."} aria-label={MODOS.find((m) => m.id === modo)!.ayuda} className={`${campoPanel} mt-3`} />}
-
-        <label className="mt-4 flex items-center gap-2.5 text-sm"><input type="checkbox" checked={avisar} onChange={(e) => setAvisar(e.target.checked)} className="size-4" /> Enviarle la invitación con fecha y hora</label>
-        <button type="submit" disabled={guardando} className="btn-aplicar mt-5 h-12 w-full rounded-xl text-base">{guardando ? "Guardando…" : c.entrevista_at ? "Guardar cambio" : "Agendar entrevista"}</button>
+        <fieldset>
+          <legend className={rotulo}>A qué hora</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {HORAS.map((h) => <button key={h} type="button" aria-pressed={hora === h} onClick={() => setHora(h)} className={`${opcion(hora === h)} min-h-11 px-1 text-sm font-bold`}>{horaTexto(h)}</button>)}
+          </div>
+          <label className="mt-2 flex items-center gap-3 text-[15px]"><span className="shrink-0 text-muted-foreground">Otra hora</span><input type="time" required value={hora} step={300} onChange={(e) => setHora(e.target.value)} className={campoPanel} /></label>
+          {paso && <p role="alert" className="mt-1.5 text-sm font-semibold text-destructive">Esa hora ya pasó.</p>}
+        </fieldset>
+        <fieldset>
+          <legend className={rotulo}>Cómo será</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {MODOS.map(({ id, t, I }) => <button key={id} type="button" aria-pressed={modo === id} onClick={() => { setModo(id); if (id !== "llamada") setLugar((l) => (l && (id === "video") === /^https?:/.test(l) ? l : guardado(id))); }} className={`${opcion(modo === id)} flex min-h-16 flex-col items-center justify-center gap-1 text-[15px] font-bold`}><I className="size-5" aria-hidden="true" />{t}</button>)}
+          </div>
+          {modo !== "llamada" && <input value={lugar} onChange={(e) => setLugar(e.target.value)} maxLength={260} placeholder={elegida.ej} aria-label={elegida.campo} className={`${campoPanel} mt-2`} />}
+        </fieldset>
+        <button type="submit" disabled={guardando} className={`${btnPrimario} min-h-12 w-full`}>{guardando ? "Guardando…" : c.entrevista_at ? "Guardar el cambio y avisarle" : "Agendar y escribirle"}</button>
       </form>
-    </div>
+    </Dialogo>
   );
 }

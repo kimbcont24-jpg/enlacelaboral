@@ -4,7 +4,7 @@ import { ArrowLeft, CalendarDays, Check, Download, ExternalLink, Loader2, MapPin
 import { toast } from "sonner";
 
 import { usePanel } from "@/components/panel/contexto";
-import { campoPanel, Persona, Titulo, Vacio } from "@/components/panel/comun";
+import { btnLinea, btnPrimario, btnTexto, btnWhats, campoLista, campoPanel, Esqueleto, hoja, Persona, rotulo, Subtitulo as Titulo, Vacio } from "@/components/panel/comun";
 import { supabase } from "@/integrations/supabase/client";
 import { provincias } from "@/lib/data";
 import { cuandoJornada, faltan } from "@/lib/jornadas";
@@ -34,7 +34,7 @@ export function JornadasEmpresa() {
   }, [p.uid]);
   useEffect(() => { void cargar(); }, [cargar]);
 
-  if (lista === null) return <div className="grid place-items-center py-20"><Loader2 className="size-6 animate-spin text-[#1d6ff2]" /></div>;
+  if (lista === null) return <Esqueleto filas={2} />;
   if (vista === "nueva") return <NuevaJornada onListo={() => { setVista("lista"); void cargar(); }} onCancelar={() => setVista("lista")} />;
   const sel = lista.find((j) => j.id === vista);
   if (sel) return <Inscritos j={sel} filas={inscritos.filter((i) => i.jornada_id === sel.id)} onVolver={() => setVista("lista")} onCambio={(i) => setInscritos((xs) => xs.map((x) => (x.id === i.id ? i : x)))} onCancelar={async () => { await supabase.from("jornadas").update({ estado: "cancelada" }).eq("id", sel.id); toast.success("Jornada cancelada."); setVista("lista"); void cargar(); }} />;
@@ -47,17 +47,17 @@ export function JornadasEmpresa() {
   return (
     <>
       <Titulo titulo="Jornadas de empleo" sub="Entrevista en persona a mucha gente en un solo día. Se apuntan con su CV y te llegan aquí.">
-        <button type="button" onClick={() => (puedeCrear ? setVista("nueva") : toast.error((PAGOS_ACTIVOS ? "En Gratis puedes tener 1 jornada próxima. Con el Plan Empresa, sin límite." : "Por ahora puedes tener 1 jornada próxima a la vez.")))} className="btn-aplicar inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm"><Plus className="size-4" /> Nueva jornada</button>
+        <button type="button" onClick={() => (puedeCrear ? setVista("nueva") : toast.error((PAGOS_ACTIVOS ? "En Gratis puedes tener 1 jornada próxima. Con el Plan Empresa, sin límite." : "Por ahora puedes tener 1 jornada próxima a la vez.")))} className={btnPrimario}><Plus className="size-5" aria-hidden="true" /> Nueva jornada</button>
       </Titulo>
       {lista.length === 0 ? (
         <Vacio titulo="Organiza tu primera jornada" texto="Pon fecha, lugar y puestos. La publicamos en Enlace Laboral, la gente se apunta con su CV y tú sabes cuántos van a llegar.">
-          <button type="button" onClick={() => setVista("nueva")} className="btn-aplicar h-12 rounded-xl px-6">Crear jornada</button>
+          <button type="button" onClick={() => setVista("nueva")} className={btnPrimario}>Crear jornada</button>
         </Vacio>
       ) : (
         <div className="space-y-8">
           {[["Próximas", proximas], ["Pasadas y canceladas", pasadas]].map(([t, js]) => (js as Fila[]).length > 0 && (
             <section key={t as string}>
-              <h2 className="mb-3 text-base font-extrabold">{t as string}</h2>
+              <h3 className="mb-3 text-lg font-extrabold">{t as string}</h3>
               <ul className="grid gap-4 lg:grid-cols-2">
                 {(js as Fila[]).map((j) => {
                   const ins = inscritos.filter((i) => i.jornada_id === j.id);
@@ -65,11 +65,11 @@ export function JornadasEmpresa() {
                     <li key={j.id}>
                       <button type="button" onClick={() => setVista(j.id)} className="flex w-full flex-col rounded-2xl border border-border bg-surface p-5 text-left hover:border-[#1d6ff2]">
                         <div className="flex flex-wrap items-center gap-2">
-                          {j.estado === "revision" ? <span className="rounded-full bg-[#c27803]/12 px-2 py-0.5 text-[11px] font-bold text-[#8a5200]">En revisión</span> : j.estado === "cancelada" ? <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground">Cancelada</span> : pasada(j) ? <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold">Terminó</span> : <span className="rounded-full bg-[#ffd84d] px-2 py-0.5 text-[11px] font-extrabold text-[#3d2f00]">{faltan(j.fecha)}</span>}
+                          {j.estado === "revision" ? <span className="rounded-full bg-[#c27803]/12 px-2 py-0.5 text-sm font-bold text-[#8a5200]">En revisión</span> : j.estado === "cancelada" ? <span className="rounded-full bg-muted px-2 py-0.5 text-sm font-bold text-muted-foreground">Cancelada</span> : pasada(j) ? <span className="rounded-full bg-muted px-2 py-0.5 text-sm font-bold">Terminó</span> : <span className="rounded-full bg-[#ffd84d] px-2 py-0.5 text-sm font-extrabold text-[#3d2f00]">{faltan(j.fecha)}</span>}
                         </div>
                         <p className="mt-2 text-lg font-extrabold leading-snug">{j.titulo}</p>
-                        <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground first-letter:uppercase"><CalendarDays className="size-4" /> {cuandoJornada(j)}</p>
-                        <p className="flex items-center gap-1.5 text-sm text-muted-foreground"><MapPin className="size-4" /> {j.lugar}, {j.provincia}</p>
+                        <p className="mt-1 flex items-center gap-1.5 text-[15px] text-muted-foreground first-letter:uppercase"><CalendarDays className="size-4" /> {cuandoJornada(j)}</p>
+                        <p className="flex items-center gap-1.5 text-[15px] text-muted-foreground"><MapPin className="size-4" /> {j.lugar}, {j.provincia}</p>
                         <div className="mt-4 flex items-center gap-4 border-t border-border pt-3 text-sm">
                           <span className="inline-flex items-center gap-1.5 font-bold"><Users className="size-4 text-[#1d6ff2]" /> {ins.length}{j.cupo ? ` / ${j.cupo}` : ""} apuntados</span>
                           {pasada(j) && <span className="text-muted-foreground">{ins.filter((i) => i.asistio).length} asistieron</span>}
@@ -112,24 +112,24 @@ function NuevaJornada({ onListo, onCancelar }: { onListo: () => void; onCancelar
   };
   return (
     <>
-      <button type="button" onClick={onCancelar} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> Jornadas</button>
+      <button type="button" onClick={onCancelar} className={`${btnTexto} mb-2`}><ArrowLeft className="size-5" aria-hidden="true" /> Todas las jornadas</button>
       <Titulo titulo="Nueva jornada de empleo" sub="Gratis. Sale en la página de Jornadas y la gente se apunta con su CV." />
-      <form onSubmit={(e) => void guardar(e)} className="max-w-2xl space-y-4 rounded-2xl border border-border bg-surface p-5 sm:p-6">
-        <label className="block"><span className="mb-1 block text-sm font-bold">Título</span><input value={f.titulo} onChange={(e) => pon("titulo", e.target.value)} maxLength={140} className={campoPanel} /></label>
+      <form onSubmit={(e) => void guardar(e)} className={`${hoja} max-w-2xl space-y-5 p-5 sm:p-7`}>
+        <label className="block"><span className={rotulo}>Título</span><input value={f.titulo} onChange={(e) => pon("titulo", e.target.value)} maxLength={140} className={campoPanel} /></label>
         <div className="grid gap-4 sm:grid-cols-3">
-          <label className="block"><span className="mb-1 block text-sm font-bold">Día</span><input type="date" value={f.dia} min={new Date().toISOString().slice(0, 10)} onChange={(e) => pon("dia", e.target.value)} className={campoPanel} /></label>
-          <label className="block"><span className="mb-1 block text-sm font-bold">Desde</span><input type="time" value={f.desde} onChange={(e) => pon("desde", e.target.value)} className={campoPanel} /></label>
-          <label className="block"><span className="mb-1 block text-sm font-bold">Hasta</span><input type="time" value={f.hasta} onChange={(e) => pon("hasta", e.target.value)} className={campoPanel} /></label>
+          <label className="block"><span className={rotulo}>Día</span><input type="date" value={f.dia} min={new Date().toISOString().slice(0, 10)} onChange={(e) => pon("dia", e.target.value)} className={campoPanel} /></label>
+          <label className="block"><span className={rotulo}>Desde</span><input type="time" value={f.desde} onChange={(e) => pon("desde", e.target.value)} className={campoPanel} /></label>
+          <label className="block"><span className={rotulo}>Hasta</span><input type="time" value={f.hasta} onChange={(e) => pon("hasta", e.target.value)} className={campoPanel} /></label>
         </div>
         <div className="grid gap-4 sm:grid-cols-[1fr_14rem]">
-          <label className="block"><span className="mb-1 block text-sm font-bold">Lugar y dirección</span><input value={f.lugar} onChange={(e) => pon("lugar", e.target.value)} maxLength={200} placeholder="Ej.: Sucursal Av. Duarte #45, 2do piso" className={campoPanel} /></label>
-          <label className="block"><span className="mb-1 block text-sm font-bold">Provincia</span><select value={f.provincia} onChange={(e) => pon("provincia", e.target.value)} className={campoPanel}>{provincias.filter((x) => x !== "Toda República Dominicana").map((x) => <option key={x}>{x}</option>)}</select></label>
+          <label className="block"><span className={rotulo}>Lugar y dirección</span><input value={f.lugar} onChange={(e) => pon("lugar", e.target.value)} maxLength={200} placeholder="Ej.: Sucursal Av. Duarte #45, 2do piso" className={campoPanel} /></label>
+          <label className="block"><span className={rotulo}>Provincia</span><select value={f.provincia} onChange={(e) => pon("provincia", e.target.value)} className={campoLista}>{provincias.filter((x) => x !== "Toda República Dominicana").map((x) => <option key={x}>{x}</option>)}</select></label>
         </div>
-        <label className="block"><span className="mb-1 block text-sm font-bold">Puestos <span className="font-normal text-muted-foreground">(separados por coma)</span></span><input value={f.puestos} onChange={(e) => pon("puestos", e.target.value)} placeholder="Cajeras, Vendedores, Almacén" className={campoPanel} /></label>
-        <label className="block"><span className="mb-1 block text-sm font-bold">Qué deben llevar</span><textarea value={f.llevar} onChange={(e) => pon("llevar", e.target.value)} rows={2} maxLength={500} className={`${campoPanel} h-auto py-3`} /></label>
-        <label className="block"><span className="mb-1 block text-sm font-bold">Detalles <span className="font-normal text-muted-foreground">(opcional)</span></span><textarea value={f.descripcion} onChange={(e) => pon("descripcion", e.target.value)} rows={3} maxLength={3000} placeholder="Salario, beneficios, horario de los puestos, cómo será la entrevista…" className={`${campoPanel} h-auto py-3`} /></label>
-        <label className="block max-w-[14rem]"><span className="mb-1 block text-sm font-bold">Cupo <span className="font-normal text-muted-foreground">(opcional)</span></span><input inputMode="numeric" value={f.cupo} onChange={(e) => pon("cupo", e.target.value.replace(/\D/g, ""))} placeholder="Sin límite" className={campoPanel} /></label>
-        <button type="submit" disabled={guardando} className="btn-aplicar inline-flex h-12 items-center gap-2 rounded-xl px-8">{guardando && <Loader2 className="size-4 animate-spin" />} Publicar jornada</button>
+        <label className="block"><span className={rotulo}>Puestos <span className="font-normal text-muted-foreground">(separados por coma)</span></span><input value={f.puestos} onChange={(e) => pon("puestos", e.target.value)} placeholder="Cajeras, Vendedores, Almacén" className={campoPanel} /></label>
+        <label className="block"><span className={rotulo}>Qué deben llevar</span><textarea value={f.llevar} onChange={(e) => pon("llevar", e.target.value)} rows={2} maxLength={500} className={`${campoPanel} !h-auto py-3 leading-relaxed`} /></label>
+        <label className="block"><span className={rotulo}>Detalles <span className="font-normal text-muted-foreground">(opcional)</span></span><textarea value={f.descripcion} onChange={(e) => pon("descripcion", e.target.value)} rows={3} maxLength={3000} placeholder="Salario, beneficios, horario de los puestos, cómo será la entrevista…" className={`${campoPanel} !h-auto py-3 leading-relaxed`} /></label>
+        <label className="block max-w-[14rem]"><span className={rotulo}>Cupo <span className="font-normal text-muted-foreground">(opcional)</span></span><input inputMode="numeric" value={f.cupo} onChange={(e) => pon("cupo", e.target.value.replace(/\D/g, ""))} placeholder="Sin límite" className={campoPanel} /></label>
+        <button type="submit" disabled={guardando} className={`${btnPrimario} min-h-12 px-8`}>{guardando && <Loader2 className="size-4 animate-spin" />} Publicar jornada</button>
       </form>
     </>
   );
@@ -148,22 +148,22 @@ function Inscritos({ j, filas, onVolver, onCambio, onCancelar }: { j: Fila; fila
   const fin = pasada(j);
   return (
     <>
-      <button type="button" onClick={onVolver} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> Jornadas</button>
-      <Titulo titulo={j.titulo} sub={`${cuandoJornada(j).replace(/^./, (c) => c.toUpperCase())} · ${j.lugar}, ${j.provincia}`}>
-        {filas.length > 0 && <button type="button" onClick={() => descargarCsv(`jornada-${j.fecha.slice(0, 10)}.csv`, [["Nombre", "Contacto", "Puesto", "Se apuntó", "Asistió", "CV"], ...filas.map((i) => [i.nombre, i.contacto, i.puesto ?? "", new Date(i.created_at).toLocaleString("es-DO"), i.asistio === null ? "" : i.asistio ? "Sí" : "No", partirMensaje(i.mensaje).cv])])} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border bg-surface px-3 text-sm font-semibold"><Download className="size-4" /> Excel</button>}
+      <button type="button" onClick={onVolver} className={`${btnTexto} mb-2`}><ArrowLeft className="size-5" aria-hidden="true" /> Todas las jornadas</button>
+      <Titulo titulo={j.titulo} sub={`${cuandoJornada(j).replace(/^./, (c) => c.toUpperCase())}. ${j.lugar}, ${j.provincia}.`}>
+        {filas.length > 0 && <button type="button" onClick={() => descargarCsv(`jornada-${j.fecha.slice(0, 10)}.csv`, [["Nombre", "Contacto", "Puesto", "Se apuntó", "Asistió", "CV"], ...filas.map((i) => [i.nombre, i.contacto, i.puesto ?? "", new Date(i.created_at).toLocaleString("es-DO"), i.asistio === null ? "" : i.asistio ? "Sí" : "No", partirMensaje(i.mensaje).cv])])} className={btnLinea}><Download className="size-5" aria-hidden="true" /> Descargar para Excel</button>}
       </Titulo>
       <div className="mb-5 flex flex-wrap gap-2">
         {j.estado === "publicada" && !fin && <>
-          <a href={`https://wa.me/?text=${encodeURIComponent(`${j.titulo}: ${cuandoJornada(j)} en ${j.lugar}. Apúntate gratis: ${url}`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#15803d] px-4 text-sm font-bold text-white"><Share2 className="size-4" /> Compartir por WhatsApp</a>
-          <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border bg-surface px-3 text-sm font-semibold"><ExternalLink className="size-4" /> Ver página</a>
+          <a href={`https://wa.me/?text=${encodeURIComponent(`${j.titulo}: ${cuandoJornada(j)} en ${j.lugar}. Apúntate gratis: ${url}`)}`} target="_blank" rel="noopener noreferrer" className={btnWhats}><Share2 className="size-5" aria-hidden="true" /> Compartir por WhatsApp</a>
+          <a href={url} target="_blank" rel="noopener noreferrer" className={btnLinea}><ExternalLink className="size-5" aria-hidden="true" /> Ver la página</a>
         </>}
-        {j.estado !== "cancelada" && !fin && <button type="button" onClick={() => { if (window.confirm("¿Cancelar esta jornada? Dejará de aparecer en la página.")) void onCancelar(); }} className="inline-flex h-10 items-center rounded-xl px-3 text-sm font-semibold text-muted-foreground hover:text-destructive">Cancelar jornada</button>}
-        {j.estado === "revision" && <span className="inline-flex h-10 items-center rounded-xl bg-[#c27803]/10 px-3 text-sm font-semibold text-[#8a5200]">En revisión: sale publicada cuando la aprobemos</span>}
+        {j.estado !== "cancelada" && !fin && <button type="button" onClick={() => { if (window.confirm("¿Cancelar esta jornada? Dejará de aparecer en la página.")) void onCancelar(); }} className="min-h-11 rounded-xl px-3 text-[15px] font-semibold text-muted-foreground hover:text-destructive">Cancelar jornada</button>}
+        {j.estado === "revision" && <span className="inline-flex min-h-11 items-center rounded-xl bg-[#fff6d1] px-4 text-[15px] font-semibold text-[#3d2f00]">En revisión: sale publicada cuando la aprobemos</span>}
       </div>
       <div className="mb-4 grid grid-cols-3 gap-3 text-center">
-        {[["Apuntados", filas.length], ["Con CV", filas.filter((i) => partirMensaje(i.mensaje).cv).length], [fin ? "Asistieron" : "Cupo", fin ? filas.filter((i) => i.asistio).length : j.cupo ?? "Libre"]].map(([t, n]) => <div key={t as string} className="rounded-2xl border border-border bg-surface py-3"><p className="text-2xl font-extrabold tabular-nums">{n}</p><p className="text-xs text-muted-foreground">{t}</p></div>)}
+        {[["Apuntados", filas.length], ["Con CV", filas.filter((i) => partirMensaje(i.mensaje).cv).length], [fin ? "Asistieron" : "Cupo", fin ? filas.filter((i) => i.asistio).length : j.cupo ?? "Libre"]].map(([t, n]) => <div key={t as string} className={`${hoja} py-3`}><p className="text-2xl font-extrabold tabular-nums">{n}</p><p className="text-[15px] text-muted-foreground">{t}</p></div>)}
       </div>
-      {filas.length === 0 ? <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">Aún nadie se apunta. Comparte el enlace por WhatsApp e imprime el cartel en tu local.</p> : (
+      {filas.length === 0 ? <p className="rounded-2xl border border-dashed border-border p-8 text-center text-[15px] text-muted-foreground">Aún nadie se apunta. Comparte el enlace por WhatsApp e imprime el cartel en tu local.</p> : (
         <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
           {filas.map((i) => {
             const m = partirMensaje(i.mensaje);
@@ -171,20 +171,20 @@ function Inscritos({ j, filas, onVolver, onCambio, onCancelar }: { j: Fila; fila
             return (
               <li key={i.id} className="px-4 py-3">
                 <div className="flex flex-wrap items-center gap-3">
-                  <Persona nombre={i.nombre} className="size-9 text-xs" />
+                  <Persona nombre={i.nombre} />
                   <button type="button" onClick={() => setAbierto(abierto === i.id ? null : i.id)} className="min-w-0 flex-1 text-left">
                     <span className="block truncate font-bold">{i.nombre}</span>
-                    <span className="block truncate text-xs text-muted-foreground">{i.puesto ?? "Sin puesto elegido"} · {i.contacto}{m.cv ? " · con CV" : ""}</span>
+                    <span className="block truncate text-[15px] text-muted-foreground">{i.puesto ?? "Sin puesto elegido"}, {i.contacto}{m.cv ? ", con CV" : ""}</span>
                   </button>
                   {fin ? (
                     <div className="flex gap-1">
-                      <button type="button" onClick={() => void marcar(i, i.asistio === true ? null : true)} aria-pressed={i.asistio === true} className={`inline-flex h-9 items-center gap-1 rounded-lg px-2.5 text-xs font-bold ${i.asistio === true ? "bg-success text-white" : "border border-border"}`}><Check className="size-3.5" /> Vino</button>
-                      <button type="button" onClick={() => void marcar(i, i.asistio === false ? null : false)} aria-pressed={i.asistio === false} className={`inline-flex h-9 items-center gap-1 rounded-lg px-2.5 text-xs font-bold ${i.asistio === false ? "bg-muted-foreground text-white" : "border border-border"}`}><X className="size-3.5" /> No vino</button>
+                      <button type="button" onClick={() => void marcar(i, i.asistio === true ? null : true)} aria-pressed={i.asistio === true} className={`inline-flex min-h-11 items-center gap-1 rounded-xl px-3 text-[15px] font-bold ${i.asistio === true ? "bg-success text-white" : "border border-border"}`}><Check className="size-3.5" /> Vino</button>
+                      <button type="button" onClick={() => void marcar(i, i.asistio === false ? null : false)} aria-pressed={i.asistio === false} className={`inline-flex min-h-11 items-center gap-1 rounded-xl px-3 text-[15px] font-bold ${i.asistio === false ? "bg-muted-foreground text-white" : "border border-border"}`}><X className="size-3.5" /> No vino</button>
                     </div>
-                  ) : tel ? <a href={`https://wa.me/${tel}?text=${encodeURIComponent(recordatorio(i))}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-bold text-[#1fa855] hover:bg-[#15803d]/10"><MessageCircle className="size-4" /> Recordarle</a> : null}
+                  ) : tel ? <a href={`https://wa.me/${tel}?text=${encodeURIComponent(recordatorio(i))}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-[15px] font-bold text-[#15803d] hover:bg-[#15803d]/10"><MessageCircle className="size-5" aria-hidden="true" /> Recordarle</a> : null}
                 </div>
-                {abierto === i.id && m.cv && <pre className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap rounded-xl bg-background p-3 font-sans text-[13px]">{m.cv}</pre>}
-                {abierto === i.id && !m.cv && <p className="mt-2 text-sm text-muted-foreground">No envió CV. Pídele que lo lleve impreso.</p>}
+                {abierto === i.id && m.cv && <pre className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap rounded-xl bg-background p-3 font-sans text-[15px]">{m.cv}</pre>}
+                {abierto === i.id && !m.cv && <p className="mt-2 text-[15px] text-muted-foreground">No envió CV. Pídele que lo lleve impreso.</p>}
               </li>
             );
           })}
