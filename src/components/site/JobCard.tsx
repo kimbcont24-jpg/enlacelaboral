@@ -48,6 +48,23 @@ export function ChipLinkedIn({ job, className = "", grande = false }: { job: Pic
   );
 }
 
+/**
+ * Quien recluta por su cuenta (21 dic 2026). Dice solo lo que se comprobó: que la vacante sale de su perfil profesional
+ * de LinkedIn, enlazado en Fuente. No se muestra su nombre.
+ */
+export function SelloReclutador({ oscuro = false, className = "" }: { oscuro?: boolean; className?: string }) {
+  return (
+    <span title="Reclutador verificado: comprobamos que publica desde su perfil profesional de LinkedIn. El enlace está en Fuente. No es una recomendación." className={`inline-flex items-center gap-1 rounded-full text-xs font-extrabold ${oscuro ? "bg-[#7ee2a8]/15 px-2.5 py-0.5 text-[#7ee2a8]" : "bg-[#eafaf1] px-2 py-0.5 text-[#0b5a32]"} ${className}`}>
+      <BadgeCheck className="size-3.5" aria-hidden="true" /> Reclutador verificado
+    </span>
+  );
+}
+
+/** Vacante que publica una consultora de reclutamiento, para sí o para un cliente. */
+export function ChipConsultora({ className = "" }: { className?: string }) {
+  return <span title="La publica una consultora que recluta para otras empresas." className={`inline-flex items-center rounded-full bg-[#efe7ff] px-2 py-0.5 text-xs font-extrabold text-[#4b2a94] ${className}`}>Consultora</span>;
+}
+
 export function BotonGuardar({ id, grande = false }: { id: string; grande?: boolean }) {
   const { guardada, alternar } = useGuardados();
   const si = guardada(id);
@@ -95,8 +112,10 @@ export function JobCard({ job }: { job: Vacante }) {
         </div>
       </div>
 
-      {(job.destacada || nueva || yaAplico(job.id) || esDeLinkedIn(job)) && (
+      {(job.destacada || nueva || yaAplico(job.id) || esDeLinkedIn(job) || job.recluta || job.reclutador) && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          {job.recluta && <ChipConsultora />}
+          {job.reclutador && <SelloReclutador />}
           <ChipLinkedIn job={job} />
           {job.destacada && <span className="rounded-full bg-[#ffd84d] px-2.5 py-0.5 text-[11px] font-extrabold text-[#3d2f00]">Destacada</span>}
           {nueva && <span className="rounded-full bg-cta px-2.5 py-0.5 text-[11px] font-bold text-cta-foreground">Nueva</span>}

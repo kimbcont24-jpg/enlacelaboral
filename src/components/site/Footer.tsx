@@ -87,6 +87,7 @@ export function Footer() {
             <li><Link to="/remoto" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos desde casa</Link></li>
             <li><Link to="/mandos-medios" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos de supervisión y gerencia</Link></li>
             <li><Link to="/directivos" className="block py-1.5 hover:text-white md:inline md:py-0">Empleos directivos</Link></li>
+            <li><Link to="/consultoras" className="block py-1.5 hover:text-white md:inline md:py-0">Consultoras de reclutamiento</Link></li>
             <li><Link to="/entrevista" className="block py-1.5 hover:text-white md:inline md:py-0">Prepárate para tu entrevista</Link></li>
             <li><Link to="/recursos" className="block py-1.5 hover:text-white md:inline md:py-0">Consejos y guías</Link></li>
           </ul>

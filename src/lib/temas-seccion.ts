@@ -15,6 +15,7 @@ export const TEMAS: Record<string, TemaSeccion> = {
   "/remoto": { fondo: "#1f120a", panel: "#2d1b10", acento: "#ffb547", sobreAcento: "#1f120a", sombra: "#ff6b8b" },
   "/tech": { fondo: "#070b14", panel: "#0f1626", acento: "#39ff88", sobreAcento: "#070b14", sombra: "#ff4fd8" },
   "/mandos-medios": { fondo: "#1e0b4b", panel: "#2e1470", acento: "#ffd84d", sobreAcento: "#1e0b4b", sombra: "#a78bfa" },
+  "/consultoras": { fondo: "#2a1a4f", panel: "#3a2670", acento: "#d9c8ff", sobreAcento: "#2a1a4f", sombra: "#ff9ec4" },
   "/directivos": { fondo: "#0b1530", panel: "#132448", acento: "#d4a64a", sobreAcento: "#0b1530", sombra: "#f6f1e7" },
   // Enlace Emprende (21 dic 2026): la línea de PeopleBox (blanco, azul noche y mango).
   "/emprende": { fondo: "#0a1045", panel: "#141b5c", acento: "#ffb72b", sobreAcento: "#0a1045", sombra: "#c98400" },

@@ -107,10 +107,12 @@ export function radiografia(nombre: string, propias: Vacante[], todas: Vacante[]
   const propio = slugDe(nombre);
   const grupos = new Map<string, { nombre: string; js: Vacante[] }>();
   for (const j of todas) {
-    if (j.empresa === "Empresa no indicada" || !misAreas.has(j.area)) continue;
-    const k = slugDe(j.empresa);
+    // Las confidenciales no son una empresa; las de una consultora cuentan para la consultora.
+    const quien = j.recluta ?? j.empresa;
+    if (quien === "Empresa no indicada" || /confidencial/i.test(quien) || j.reclutador || !misAreas.has(j.area)) continue;
+    const k = slugDe(quien);
     if (k === propio) continue;
-    const g = grupos.get(k) ?? { nombre: j.empresa, js: [] };
+    const g = grupos.get(k) ?? { nombre: quien, js: [] };
     g.js.push(j);
     grupos.set(k, g);
   }

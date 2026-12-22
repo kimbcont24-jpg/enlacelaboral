@@ -47,7 +47,7 @@ const ordenPorCuenta = (m: Map<string, number>) => [...m.entries()].sort((a, b) 
 const provinciaCorta = (p: string) => p.replace(/\s*\(.*?\)\s*/g, "").trim();
 
 /** «Empresa de construcción (vía X)», «Hospital privado (vía X)»: describe al cliente, no lo nombra (ninguna palabra con mayúscula después de la primera). */
-export const clienteSinNombre = (e: string) => !/\s\p{Lu}/u.test(e.replace(/\(.*?\)/g, "").trim());
+export const clienteSinNombre = (e: string) => /^\s*(una\s+)?empresa\b/i.test(e) || !/\s\p{Lu}/u.test(e.replace(/\(.*?\)/g, "").trim());
 
 export function directorioEmpresas(jobs: Vacante[], ahora = Date.now()): FilaDirectorio[] {
   const grupos = new Map<string, { nombre: string; js: Vacante[] }>();
@@ -65,7 +65,7 @@ export function directorioEmpresas(jobs: Vacante[], ahora = Date.now()): FilaDir
     if (j.recluta) { reclutas.add(slug(j.recluta)); sumar(j.recluta, j); }
     if (!e || e === "Empresa no indicada" || /confidencial/i.test(e)) continue;
     // Con consultora, el cliente solo tiene fila propia si se dice su nombre («Breathless… (vía X)»), no una descripción («Empresa ferretera (vía X)»).
-    if (j.recluta && (slug(e) === slug(j.recluta) || clienteSinNombre(e))) continue;
+    if (j.recluta ? slug(e) === slug(j.recluta) || clienteSinNombre(e) : j.reclutador && clienteSinNombre(e)) continue;
     sumar(e, j);
   }
 
@@ -145,6 +145,7 @@ export const FILTROS = [
   { id: "aliadas", t: "Publican directo" },
   { id: "sin-experiencia", t: "Primer empleo" },
   { id: "remoto", t: "Desde casa" },
+  { id: "consultoras", t: "Consultoras" },
   { id: "publico", t: "Sector público" },
   { id: "zona-franca", t: "Zonas francas" },
 ] as const;
@@ -165,6 +166,7 @@ export function pasaFiltro(f: FilaDirectorio, filtro: string): boolean {
     case "aliadas": return f.aliada;
     case "sin-experiencia": return f.sinExperiencia > 0;
     case "remoto": return f.remotas > 0;
+    case "consultoras": return f.recluta;
     case "publico": return f.sector === "publico";
     case "zona-franca": return f.sector === "zona-franca";
     default: return true;

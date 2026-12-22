@@ -49,6 +49,8 @@ export type Vacante = {
   confidencial?: { sector: string; tamano: string; verificada: boolean };
   /** La publica una familia o persona, no una empresa (Enlace Directo). La empresa queda «Empresa no indicada». */
   particular?: boolean;
+  /** La publica una persona que recluta por su cuenta, desde su perfil de LinkedIn. Nunca se muestra su nombre. */
+  reclutador?: boolean;
   /** Consultora o firma de reclutamiento que la publica (para sí o para un cliente). Tiene su perfil en /empresa/<slug>. */
   recluta?: string;
 };
@@ -84,9 +86,19 @@ export const SELECT = "id,titulo,area,provincia,modalidad,tipo,experiencia,salar
 const ETIQUETA_INTERNA = /^m:(hoja|crm|consultora|telefono):/;
 export type FilaLiviana = Partial<VacanteRow> & Pick<VacanteRow, "id" | "titulo">;
 
+/**
+ * Fuente que ve el público: si la vacante salió del perfil personal de alguien en LinkedIn (/in/…), no se dice su nombre;
+ * el enlace sí lleva a su perfil. El nombre completo solo lo ven la base y el panel (avisos a reclutadores).
+ */
+export const fuentePublica = (fuente: string, url: string) => (/linkedin\.com\/in\//i.test(url) && /linkedin/i.test(fuente) ? "Perfil de LinkedIn de quien la publicó" : fuente);
+const sinAutor = (v: Vacante): Vacante => ({ ...v, fuente: fuentePublica(v.fuente, v.fuenteUrl) });
+
 export function aligerar(f: VacanteRow): FilaLiviana {
   const o: Record<string, unknown> = { ...f };
-  if (f.etiquetas) o["etiquetas"] = f.etiquetas.filter((e) => !ETIQUETA_INTERNA.test(e));
+  if (f.etiquetas) {
+    const url = f.etiquetas.find((e) => e.startsWith("m:fuente_url:"))?.slice(13) ?? "";
+    o["etiquetas"] = f.etiquetas.filter((e) => !ETIQUETA_INTERNA.test(e)).map((e) => (e.startsWith("m:fuente:") ? `m:fuente:${fuentePublica(e.slice(9), url)}` : e));
+  }
   // La fecha de verificación solo cuenta cuando es posterior a la de publicación (ver rowToVacante).
   if (!f.verificada_at || f.verificada_at <= f.created_at) delete o["verificada_at"];
   if (f.estado === "publicada") delete o["estado"];
@@ -232,6 +244,7 @@ export function rowToVacante(r: VacanteRow): Vacante {
     imagen: meta["imagen"] || "",
     preguntas: leerPreguntas(r.preguntas),
     ...(meta["recluta"] ? { recluta: meta["recluta"] } : {}),
+    ...(meta["reclutador"] === "si" ? { reclutador: true } : {}),
     ...(PARTICULAR.test(meta["empresa"] ?? "") || meta["particular"] === "si" ? { particular: true } : {}),
     ...(meta["confidencial"] === "si" ? { confidencial: { sector: meta["conf_sector"] || "", tamano: meta["conf_tamano"] || "", verificada: meta["conf_verificada"] === "si" } } : {}),
   };
@@ -428,9 +441,9 @@ export function unificarEmpresas(lista: Vacante[]): Vacante[] {
 }
 
 async function fetchPublicadasBase(): Promise<Vacante[]> {
-  if (!EN_SERVIDOR) return unificarEmpresas((await filasPublicadas()).map(rowToVacante));
+  if (!EN_SERVIDOR) return unificarEmpresas((await filasPublicadas()).map(rowToVacante).map(sinAutor));
   const e = entradaServidor();
-  e.vacantes ??= e.filas.then((f) => unificarEmpresas(f.map(rowToVacante)));
+  e.vacantes ??= e.filas.then((f) => unificarEmpresas(f.map(rowToVacante).map(sinAutor)));
   return e.vacantes;
 }
 
@@ -452,7 +465,7 @@ export async function fetchVacante(id: string): Promise<Vacante | null> {
   try {
     const { data, error } = await conLimite(supabase.from("vacantes").select(SELECT).eq("id", id).maybeSingle(), 4000);
     if (error) throw error;
-    return data ? rowToVacante(data as unknown as VacanteRow) : null;
+    return data ? sinAutor(rowToVacante(data as unknown as VacanteRow)) : null;
   } catch {
     return (await fetchRespaldo().catch(() => [])).find((j) => j.id === id) ?? null;
   }

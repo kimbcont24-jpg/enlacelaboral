@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { VacanteNoDisponible } from "@/components/site/VacanteNoDisponible";
 import { MIN_RANGO, pesos, useReferenciaSalario } from "@/lib/radar-salarial";
 import { supabase } from "@/integrations/supabase/client";
-import { BadgeCheck, Briefcase, Building2, CalendarClock, CalendarDays, Calculator, ArrowLeft, CheckCircle2, ChevronRight, Circle, ExternalLink, FileText, GraduationCap, Image as ImageIcon, Layers, Link2, Mail, MapPin, MessageCircle, Mic, Monitor, Radar, ShieldCheck, Sparkles, TrendingUp, Handshake } from "lucide-react";
+import { BadgeCheck, Briefcase, Building2, CalendarClock, CalendarDays, Calculator, ArrowLeft, CheckCircle2, ChevronRight, Circle, ExternalLink, FileText, GraduationCap, Image as ImageIcon, Layers, Link2, Mail, MapPin, MessageCircle, Mic, Monitor, Radar, ShieldCheck, Sparkles, TrendingUp, Handshake, UserSearch } from "lucide-react";
 
 import { AdminAcciones } from "@/components/site/AdminAcciones";
 import { EscucharVacante } from "@/components/site/EscucharVacante";
@@ -23,7 +23,7 @@ import { useParecidas } from "@/lib/parecidas";
 import { claridad } from "@/lib/claridad";
 import { slug } from "@/lib/empleos";
 import { cierreDe, diasRestantes, esNueva, nivelDe, venceTexto, verificacion, yaVencio } from "@/lib/claridad";
-import { BotonGuardar, ChipLinkedIn, ClaridadPill } from "@/components/site/JobCard";
+import { BotonGuardar, ChipLinkedIn, ClaridadPill, SelloReclutador } from "@/components/site/JobCard";
 import { VacanteTarjeta } from "@/components/site/VacanteTarjeta";
 import { senalesEmpresa, useEmpresaPublica } from "@/lib/empresa-publica";
 import { AlertaForm } from "@/components/site/AlertaForm";
@@ -165,6 +165,7 @@ function Detalle() {
   const sinEmpresa = empresaOculta(job.empresa);
   // «Empresa ferretera (vía X)» describe al cliente: el perfil que existe es el de la consultora que publica.
   const slugPerfil = job.recluta && clienteSinNombre(job.empresa) ? slug(job.recluta) : slug(job.empresa);
+  const sinPerfil = sinEmpresa || (!!job.reclutador && clienteSinNombre(job.empresa));
   const particular = !!job.particular || esParticular(job.empresa);
   const empresa = particular ? "Hogar particular" : nombreEmpresa(job.empresa);
   const urgente = diasRestantes(job, ahora) <= 5;
@@ -238,11 +239,23 @@ function Detalle() {
               <EmpresaAvatar nombre={job.empresa} claro className="size-20 text-4xl sm:size-28 sm:text-6xl" />
               <div className="min-w-0">
                 <p className="line-clamp-2 text-2xl font-extrabold leading-tight text-white sm:text-3xl">
-                  {sinEmpresa ? empresa : <Link to="/empresa/$id" params={{ id: slugPerfil }} className="underline-offset-4 hover:underline">{empresa}</Link>}
+                  {sinPerfil ? empresa : <Link to="/empresa/$id" params={{ id: slugPerfil }} className="underline-offset-4 hover:underline">{empresa}</Link>}
                 </p>
-                {!sinEmpresa && <CalificacionCorta slug={slugPerfil} />}
-                {job.recluta && slug(job.recluta) !== slug(job.empresa) && (
-                  <p className="mt-1 text-sm text-white/80">Publica: <Link to="/empresa/$id" params={{ id: slug(job.recluta) }} className="font-bold text-white underline underline-offset-4">{job.recluta}</Link>, firma de reclutamiento</p>
+                {!sinPerfil && <CalificacionCorta slug={slugPerfil} />}
+                {job.recluta && (
+                  <div className="mt-1.5 text-sm text-white/80">
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <Link to="/consultoras" className="inline-flex items-center gap-1 rounded-full bg-[#d9c8ff] px-2.5 py-0.5 text-xs font-extrabold text-[#2a1a4f] hover:brightness-95"><UserSearch className="size-3.5" aria-hidden="true" /> Consultora de reclutamiento</Link>
+                      {slug(job.recluta) !== slug(job.empresa) && <span>Publica <Link to="/empresa/$id" params={{ id: slug(job.recluta) }} className="font-bold text-white underline underline-offset-4">{job.recluta}</Link></span>}
+                    </p>
+                    {sinEmpresa && <p className="mt-1 text-xs text-white/70">La consultora recluta para un cliente suyo. Pregúntale qué empresa es antes de la entrevista.</p>}
+                  </div>
+                )}
+                {job.reclutador && (
+                  <div className="mt-1.5 text-sm text-white/80">
+                    <p><SelloReclutador oscuro /></p>
+                    <p className="mt-1 text-xs text-white/70">La publica una persona que recluta por su cuenta, desde su perfil profesional de LinkedIn. {job.fuenteUrl && <a href={job.fuenteUrl} target="_blank" rel="noopener noreferrer nofollow" className="font-bold text-white underline underline-offset-2">Ver su perfil</a>}</p>
+                  </div>
                 )}
                 {particular && (
                   <div className="mt-1 text-sm text-white/80">
@@ -253,7 +266,7 @@ function Detalle() {
                     <p className="mt-1 text-xs text-white/70">La publica una familia o persona, no una empresa. Confirmamos su contacto antes de publicarla y reservamos su nombre y dirección por privacidad.</p>
                   </div>
                 )}
-                {sinEmpresa && !particular && (
+                {sinEmpresa && !particular && !job.recluta && !job.reclutador && (
                   <div className="mt-1 text-sm text-white/80">
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       {job.confidencial && [job.confidencial.sector, job.confidencial.tamano].filter(Boolean).join(" · ")}
@@ -409,6 +422,11 @@ function Detalle() {
                     <li>Acuerden desde el principio el pago, el horario, los días libres y si es con dormida. Mejor si queda por escrito, aunque sea en un mensaje.</li>
                     <li>A la primera visita, avísale a alguien de confianza a dónde vas y comparte tu ubicación.</li>
                   </>
+                ) : job.recluta || job.reclutador ? (
+                  <>
+                    <li>{job.recluta ? `La publica ${job.recluta}, una consultora que recluta para otras empresas.` : "La publica un reclutador independiente. Entra a su perfil en Fuente antes de enviar tus datos."} Pregunta para qué empresa es el puesto antes de la entrevista.</li>
+                    <li>El reclutamiento lo paga la empresa. Si te piden dinero a ti, no sigas y repórtalo.</li>
+                  </>
                 ) : sinEmpresa ? (
                   <li>Esta vacante es confidencial: la empresa prefiere no mostrar su nombre todavía (por ejemplo, porque reemplaza a alguien). Antes de publicarla, Enlace Laboral validó que es una empresa real y verificada; esto no es una recomendación de la empresa. Pregunta el nombre cuando te contacten.</li>
                 ) : <li>Confirma el nombre de la empresa y a quién le mandas tus datos.</li>}
@@ -416,7 +434,7 @@ function Detalle() {
               </ul>
               <p className="mt-4 text-sm text-muted-foreground">
                 Fuente: <span className="font-semibold text-foreground">{job.fuente}</span>
-                {job.fuenteUrl && (<> — <a href={job.fuenteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">ver publicación original <ExternalLink className="size-3.5" aria-hidden="true" /></a></>)}
+                {job.fuenteUrl && (<> — <a href={job.fuenteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">{/linkedin\.com\/in\//i.test(job.fuenteUrl) ? "ver su perfil" : "ver publicación original"} <ExternalLink className="size-3.5" aria-hidden="true" /></a></>)}
               </p>
               <ReportarVacante id={job.id} />
               <p className="mt-3 text-xs text-muted-foreground">¿Eres la empresa o la persona que publicó esta vacante? <Link to="/contacto" search={{ tipo: "retiro", v: job.id }} className="font-semibold text-primary underline">Pide corregirla o retirarla</Link> y quitamos tus datos en menos de 48 horas.</p>

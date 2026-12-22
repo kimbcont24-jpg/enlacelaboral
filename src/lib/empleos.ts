@@ -44,7 +44,8 @@ export function resolverLanding(s: string, jobs: Vacante[]): Landing | null {
   if (fija) return fija;
   const combo = resolverCombo(s);
   if (combo) return combo;
-  const empresa = jobs.map((j) => j.empresa).find((e) => e && slug(e) === s);
+  // Las consultoras también tienen su página: reúne lo que publican para sus clientes.
+  const empresa = jobs.map((j) => j.recluta).find((e) => e && slug(e) === s) ?? jobs.map((j) => j.empresa).find((e) => e && slug(e) === s);
   return empresa ? landingEmpresa(empresa) : null;
 }
 
@@ -91,7 +92,7 @@ export function filtrarLanding(l: Landing, jobs: Vacante[]): Vacante[] {
   if (l.tipo === "area") return jobs.filter((j) => j.area === l.nombre);
   if (l.tipo === "nivel") { const n = nivelPorSlug(l.slug); return n ? jobs.filter((j) => nivelDe(j) === n.nivel) : []; }
   if (l.tipo === "coleccion") { const c = coleccionPorSlug(l.slug); return c ? jobs.filter(c.enColeccion) : []; }
-  return jobs.filter((j) => j.empresa === l.nombre);
+  return jobs.filter((j) => j.empresa === l.nombre || j.recluta === l.nombre);
 }
 
 export function tituloLanding(l: Landing): string {
@@ -134,6 +135,9 @@ export function empresaIndexable(nombre: string, total: number): boolean {
 /** Empresas con vacantes activas, con su cantidad, para listados y sitemap. */
 export function empresasActivas(jobs: Vacante[]): { nombre: string; slug: string; total: number }[] {
   const m = new Map<string, number>();
-  for (const j of jobs) if (j.empresa && j.empresa !== "Empresa no indicada") m.set(j.empresa, (m.get(j.empresa) ?? 0) + 1);
+  for (const j of jobs) {
+    const e = j.recluta ?? j.empresa;
+    if (e && e !== "Empresa no indicada" && !j.reclutador && !/confidencial/i.test(e)) m.set(e, (m.get(e) ?? 0) + 1);
+  }
   return [...m].map(([nombre, total]) => ({ nombre, slug: slug(nombre), total })).sort((a, b) => b.total - a.total || a.nombre.localeCompare(b.nombre));
 }

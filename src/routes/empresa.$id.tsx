@@ -50,6 +50,12 @@ function pulsoCasa(todas: Vacante[]): CifrasPulso | null {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** ¿Está en el registro de consultoras? (tabla consultoras). Solo se pregunta cuando no tiene vacantes abiertas que lo digan. */
+const esConsultora = async (s: string) => {
+  const { data } = await supabase.rpc("es_perfil_consultora" as never, { p_slug: s } as never);
+  return (data as unknown) === true;
+};
+
 type Datos = { slug: string; nombre: string; /** Consultora o firma de reclutamiento: su perfil reúne lo que publica para sus clientes. */ consultora: boolean; cuenta: EmpresaPublica | null; vacantes: Vacante[]; opiniones: OpinionesEmpresa | null; rx: Radiografia; pulso: CifrasPulso | null };
 
 /**
@@ -81,15 +87,18 @@ export const Route = createFileRoute("/empresa/$id")({
       // Perfil de una consultora: todas las vacantes que publica, aunque sean para clientes (etiqueta m:recluta).
       // Y al revés: «Empresa ferretera (vía X)» describe al cliente, no es una empresa con perfil propio.
       const deRecluta = (j: Vacante) => !!j.recluta && slugDe(j.recluta) === id;
-      vacantes = todas.filter((j) => deRecluta(j) || (j.empresa !== "Empresa no indicada" && slugDe(j.empresa) === id && !(j.recluta && clienteSinNombre(j.empresa))));
+      vacantes = todas.filter((j) => deRecluta(j) || (j.empresa !== "Empresa no indicada" && slugDe(j.empresa) === id && !((j.recluta || j.reclutador) && clienteSinNombre(j.empresa))));
       nombre = vacantes.find(deRecluta)?.recluta ?? vacantes[0]?.empresa ?? "";
       if (!nombre) {
+        // «Hospital privado (vía X)»: la descripción de un cliente lleva al perfil de la consultora que publica.
+        const deCliente = todas.find((j) => j.recluta && slugDe(j.empresa) === id);
+        if (deCliente) throw redirect({ to: "/empresa/$id", params: { id: slugDe(deCliente.recluta!) }, statusCode: 302 });
         const { data } = await supabase.rpc("empresa_por_slug" as never, { p_slug: id } as never);
         nombre = typeof data === "string" ? empresaDe(data) : "";
         if (/\(\s*v[ií]a\s/i.test(nombre) && clienteSinNombre(nombre)) throw redirect({ to: "/vacantes", statusCode: 301 });
         // «acerh-dominicana», «acerh-group»… llevan al perfil único de la consultora.
         const unico = slugDe(nombre);
-        if (unico && unico !== id && todas.some((j) => j.recluta && slugDe(j.recluta) === unico)) throw redirect({ to: "/empresa/$id", params: { id: unico }, statusCode: 301 });
+        if (unico && unico !== id && (await esConsultora(unico))) throw redirect({ to: "/empresa/$id", params: { id: unico }, statusCode: 301 });
       }
       if (!nombre && id === PERFIL_PROPIO) nombre = "Enlace RD";
       if (!nombre || /confidencial|^empresa no indicada$/i.test(nombre)) throw notFound();
@@ -110,7 +119,7 @@ export const Route = createFileRoute("/empresa/$id")({
     }
     const slug = slugDe(nombre);
     const opiniones = await cargarOpiniones(slug).catch(() => null);
-    const consultora = todas.some((j) => !!j.recluta && slugDe(j.recluta) === slug);
+    const consultora = todas.some((j) => !!j.recluta && slugDe(j.recluta) === slug) || (vacantes.length === 0 && (await esConsultora(slug)));
     return { slug, nombre, consultora, cuenta, vacantes, opiniones, rx: radiografia(nombre, vacantes, todas), pulso: slug === PERFIL_PROPIO ? pulsoCasa(todas) : null };
   },
   head: ({ loaderData }) => {
@@ -276,7 +285,8 @@ function PerfilEmpresa() {
             <div className="min-w-0 flex-1">
               <h1 className="font-display text-[1.7rem] font-bold leading-[1.05] tracking-tight md:text-[2.5rem]">{d.nombre}</h1>
               {/* 1) Sellos de confianza: lo que la empresa se ganó o demostró (20 dic 2026) */}
-              {d.consultora && <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#eef4ff] px-3 py-1 text-[12.5px] font-bold text-[#0a2f5c] ring-1 ring-[#0a2f5c]/15" title="Recluta personal para otras empresas"><Users className="size-4" aria-hidden="true" /> Firma de reclutamiento · publica vacantes para sus clientes</p>}
+              {d.consultora && <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#eef4ff] px-3 py-1 text-[12.5px] font-bold text-[#0a2f5c] ring-1 ring-[#0a2f5c]/15" title="Recluta personal para otras empresas"><Users className="size-4" aria-hidden="true" /> Consultora de reclutamiento · publica vacantes para sus clientes</p>}
+              {d.consultora && <Link to="/consultoras" className="ml-2 text-[13px] font-semibold text-[#1557c4] hover:underline">Ver Enlace Consultoras</Link>}
               {(e?.verificada || sello || registrada) && (
                 <div className="mt-2.5 flex flex-wrap items-center gap-2" aria-label="Sellos de confianza">
                   {e?.verificada && <span className={`${CHIP_BASE} bg-[#e9f8f0] text-[#0b5a32] ring-1 ring-[#0f7a43]/20`} title="Verificamos que existe con su RNC y un contacto real"><span className="grid size-6 place-items-center rounded-full bg-[#0f7a43] text-white"><BadgeCheck className="size-4" /></span>Verificada</span>}
@@ -483,8 +493,9 @@ function PerfilEmpresa() {
 function resumenAuto(nombre: string, r: Radiografia, consultora = false): string {
   if (consultora && r.total) {
     const areas = r.areas.slice(0, 2).map((a) => a.t.toLowerCase()).join(" y ");
-    return `${nombre} es una firma de reclutamiento: busca personal para otras empresas, y por eso algunas de sus vacantes no dicen el nombre del cliente. En los últimos 30 días publicó ${r.total} ${r.total === 1 ? "vacante" : "vacantes"} en Enlace Laboral${areas ? `, sobre todo en ${areas}` : ""}. Abajo ves qué tan claras son, cuánto pagan y lo que opinan quienes aplicaron con ella.`;
+    return `${nombre} es una consultora de reclutamiento: busca personal para otras empresas, y por eso algunas de sus vacantes no dicen el nombre del cliente. En los últimos 30 días publicó ${r.total} ${r.total === 1 ? "vacante" : "vacantes"} en Enlace Laboral${areas ? `, sobre todo en ${areas}` : ""}. Abajo ves qué tan claras son, cuánto pagan y lo que opinan quienes aplicaron con ella.`;
   }
+  if (consultora) return `${nombre} es una consultora de reclutamiento: busca personal para otras empresas. Ha publicado vacantes en Enlace Laboral, pero hoy no tiene ninguna abierta.`;
   if (!r.total) return `${nombre} ha publicado vacantes en Enlace Laboral. Aquí ves lo que opinan las personas que aplicaron o trabajaron ahí.`;
   const areas = r.areas.slice(0, 2).map((a) => a.t.toLowerCase()).join(" y ");
   const donde = r.provincias.slice(0, 2).map((p) => p.nombre.replace(/\s*\(.*\)/, "")).join(" y ");

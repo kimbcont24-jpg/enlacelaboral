@@ -376,7 +376,7 @@ function Tarjeta({ f }: { f: FilaDirectorio }) {
           <EmpresaAvatar nombre={f.nombre} className="size-12 text-xl" />
           <div className="min-w-0 flex-1">
             <h3 className="flex items-center gap-1.5 font-bold leading-tight text-[#0a2f5c]">
-              <Link to="/empleos/$slug" params={{ slug: f.slug }} className="truncate after:absolute after:inset-0 after:content-[''] group-hover:text-[#1557c4]">{f.nombre}</Link>
+              <Link {...(f.recluta ? { to: "/empresa/$id" as const, params: { id: f.slug } } : { to: "/empleos/$slug" as const, params: { slug: f.slug } })} className="truncate after:absolute after:inset-0 after:content-[''] group-hover:text-[#1557c4]">{f.nombre}</Link>
               {f.aliada && <BadgeCheck className="size-4 shrink-0 text-[#1d6ff2]" aria-label="Publica directo con Enlace" />}
             </h3>
             {lugar && <p className="mt-0.5 truncate text-sm text-muted-foreground">{lugar}</p>}
