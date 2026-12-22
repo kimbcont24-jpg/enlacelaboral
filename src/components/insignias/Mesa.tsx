@@ -37,7 +37,7 @@ export function Mesa({ disponibles, onHacer, onAcierto }: { disponibles: PruebaI
   }
 
   return (
-    <div className="ins-mesa" style={{ "--c": info.color, "--ct": info.tinta } as React.CSSProperties}>
+    <div className="ins-mesa" data-nexa-no style={{ "--c": info.color, "--ct": info.tinta } as React.CSSProperties}>
       <div ref={pestanas} role="tablist" aria-label="Prueba una situación de cada habilidad" className="ins-fichas" onKeyDown={teclas}>
         {lista.map((p) => (
           <button key={p.id} type="button" role="tab" id={`${id}-${p.id}`} aria-selected={p.id === actual} aria-controls={`${id}-panel`} tabIndex={p.id === actual ? 0 : -1}

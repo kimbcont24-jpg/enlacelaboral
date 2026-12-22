@@ -40,7 +40,7 @@ export function Informe({ r, prueba, refPrueba }: { r: EntregaTerminada; prueba:
           <p className="pru-puntos"><b>{puntos}</b> de {maximo} {r.maximo ? "puntos" : "respuestas"}{r.nivel ? `, nivel ${NIVEL_TXT[r.nivel]}` : ""}</p>
           <p>
             {r.nivel && !r.maximo ? `Respondiste bien ${r.nivel === "destacado" ? "casi todas las preguntas. Es el nivel más alto." : "la mayoría de las preguntas."}`
-              : r.nivel === "destacado" ? `Resolviste casi todas las situaciones, también las difíciles${minutos && minutos < MINUTOS_MAX ? `, en ${minutos} minutos` : ""}. Es el nivel más alto.`
+              : r.nivel === "destacado" ? `Resolviste casi todas las situaciones${minutos && minutos < MINUTOS_MAX ? ` en ${minutos} minutos` : ""}. Es el nivel más alto.`
               : r.nivel === "solido" ? `Resolviste bien la mayoría de las situaciones. Te ${falta(0.85) === 1 ? "faltó" : "faltaron"} ${unidad(falta(0.85))} para Destacado.`
               : motivos.length ? `La razón: ${motivos.join(" y ")}. Nadie más ve esto y puedes repetirla.`
               : `Te ${falta(0.7) === 1 ? "faltó" : "faltaron"} ${unidad(falta(0.7))}. Nadie más ve esto: no sale en tu CV ni en tus aplicaciones.`}

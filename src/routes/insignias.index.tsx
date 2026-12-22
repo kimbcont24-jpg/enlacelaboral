@@ -157,7 +157,7 @@ function PaginaInsignias() {
             <div>
               <h2 id="t-dice" className="ins-t ins-t2">Lo que dice una insignia</h2>
               <div style={{ marginTop: 30 }}><Medalla prueba="excel_word" nivel="destacado" size={156} /></div>
-              <p className="ins-dice-si">Esta persona resolvió casi todas las situaciones de Excel y Word de una prueba en línea, también las difíciles.</p>
+              <p className="ins-dice-si">Esta persona resolvió casi todas las situaciones de Excel y Word de una prueba en línea.</p>
               <p style={{ margin: "14px 0 0", color: "var(--gris)" }}>Eso, la fecha y un enlace para comprobarlo. Nada más.</p>
             </div>
             <div>

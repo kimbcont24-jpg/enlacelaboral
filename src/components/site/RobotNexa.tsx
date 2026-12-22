@@ -46,6 +46,12 @@ function mensajeDePagina(ruta: string): string {
   return "¿Te ayudo a encontrar lo que buscas?";
 }
 
+/** ¿Debajo de Nexa hay algo que la persona está respondiendo? Las páginas lo marcan con data-nexa-no y Nexa se aparta. */
+function tapaAlgo(): boolean {
+  if (!document.querySelector("[data-nexa-no]")) return false;
+  return [[40, 60], [62, 104]].some(([x, y]) => !!document.elementsFromPoint(window.innerWidth - x!, window.innerHeight - y!).find((e) => !e.closest(".nexa-flota"))?.closest("[data-nexa-no]"));
+}
+
 function saludoDeHora(): string {
   const h = new Date().getHours();
   if (h < 12) return "Buenos días";
@@ -185,8 +191,9 @@ export function RobotNexa() {
   }, []);
 
   // Saludo en burbuja: una sola vez por sesión, con un mensaje que depende de la página.
-  // En la portada espera a que la persona pase el hero: antes tapaba los puntos de confianza en el celular.
-  const enPortada = ruta === "/";
+  // En la portada y en /insignias espera a que la persona pase la primera pantalla: el globo tapaba los puntos de confianza
+  // en el celular, y en /insignias, la situación de práctica.
+  const enPortada = ruta === "/" || ruta === "/insignias";
   useEffect(() => {
     // En /empresas no saluda: el globo tapaba «Sube tu flyer» en el celular.
     // En /encuestas tampoco: ahí hay un juego a pantalla completa.
@@ -204,7 +211,8 @@ export function RobotNexa() {
       }, espera);
     };
     if (!enPortada) { saludar(1600); return () => window.clearTimeout(a); }
-    const pasoHero = () => window.scrollY > Math.max(700, window.innerHeight * 0.95);
+    const siguiente = ruta === "/insignias" ? document.getElementById("pruebas") : null;
+    const pasoHero = () => (siguiente ? siguiente.getBoundingClientRect().top < window.innerHeight * 0.4 : window.scrollY > Math.max(700, window.innerHeight * 0.95));
     const alMover = () => { if (pasoHero()) { window.removeEventListener("scroll", alMover); saludar(900); } };
     if (pasoHero()) saludar(900); else window.addEventListener("scroll", alMover, { passive: true });
     return () => { window.removeEventListener("scroll", alMover); window.clearTimeout(a); };
@@ -295,14 +303,15 @@ export function RobotNexa() {
     let quieto: number | undefined;
     const alMover = () => {
       const y = window.scrollY;
-      setApartado(y > 160 && y > ultimo + 2);
+      setApartado((y > 160 && y > ultimo + 2) || tapaAlgo());
       ultimo = y;
       window.clearTimeout(quieto);
-      quieto = window.setTimeout(() => setApartado(false), 1200);
+      quieto = window.setTimeout(() => setApartado(tapaAlgo()), 1200);
     };
+    setApartado(tapaAlgo());
     window.addEventListener("scroll", alMover, { passive: true });
     return () => { window.removeEventListener("scroll", alMover); window.clearTimeout(quieto); };
-  }, []);
+  }, [ruta, visible]);
 
   if (!visible || SIN_ROBOT.test(ruta)) return null;
 

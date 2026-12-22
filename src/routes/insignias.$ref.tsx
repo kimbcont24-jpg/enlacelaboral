@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BadgeCheck, Check, CalendarX } from "lucide-react";
+import { BadgeCheck, CalendarX } from "lucide-react";
 
 import { Comprobar } from "@/components/insignias/Miradas";
 import { PerfilaParaEmpresas } from "@/components/insignias/Ruta";
@@ -70,7 +70,7 @@ function Verificar() {
               <p className="ver-estado" data-vencida={vigente ? undefined : ""}>{vigente ? <BadgeCheck className="size-5" aria-hidden="true" /> : <CalendarX className="size-5" aria-hidden="true" />} {vigente ? "Insignia auténtica y vigente" : "Auténtica, pero ya venció"}</p>
               <h1 className="ins-t">{info.nombre}, nivel {NIVEL_TXT[nivel]}</h1>
               <p>{version === 2
-                ? `${quien} hizo una prueba en línea de ${SITUACIONES} situaciones de trabajo y ${nivel === "destacado" ? "resolvió casi todas, también las difíciles" : "resolvió bien la mayoría"}.`
+                ? `${quien} hizo una prueba en línea de ${SITUACIONES} situaciones de trabajo y ${nivel === "destacado" ? "resolvió casi todas" : "resolvió bien la mayoría"}.`
                 : `${quien} hizo una prueba en línea de ${insignia.items} preguntas y respondió bien ${nivel === "destacado" ? "casi todas" : "la mayoría"}.`}</p>
               <dl className="ver-datos">
                 {fecha && <div><dt>Fecha</dt><dd>{larga(fecha)}</dd></div>}
@@ -82,15 +82,9 @@ function Verificar() {
 
           <div className="ver-cuerpo">
             {version === 2 && (
-              <section className="ver-bloque" data-dos="">
-                <div>
-                  <h2>Lo que hizo en la prueba</h2>
-                  <ul>{det.resolvio[nivel].map((x) => <li key={x}><Check aria-hidden="true" /><span>{x}</span></li>)}</ul>
-                </div>
-                <div>
-                  <h2>Las cuatro áreas que mira</h2>
-                  <ul>{det.areas.map((a) => <li key={a.id}><span><b>{a.nombre}</b><small>{a.mira}</small></span></li>)}</ul>
-                </div>
+              <section className="ver-bloque">
+                <h2>Lo que mira la prueba</h2>
+                <ul data-areas="">{det.areas.map((a) => <li key={a.id}><span><b>{a.nombre}</b><small>{a.mira}</small></span></li>)}</ul>
               </section>
             )}
             <section className="ver-bloque" data-fila="">

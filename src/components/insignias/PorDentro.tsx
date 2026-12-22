@@ -7,6 +7,8 @@ import { MESES_VIGENCIA, MINUTOS_MAX, PRUEBAS } from "@/lib/insignias-datos";
 type Css = CSSProperties & Record<`--${string}`, string | number>;
 
 const AREAS = DETALLE.servicio_cliente.areas;
+/** Los mismos cuatro lados en una palabra, para las columnas estrechas del celular. */
+const CORTO = ["Escuchar", "Resolver", "Cumplir", "Calmar"];
 const FILAS = ["Fácil", "Mediana", "Mediana", "Difícil"];
 const TONOS = ["#fff1ad", "#ffd640", "#ffd640", "#ff9f1c"];
 const RADIO = (55.4 / 120) * 100;
@@ -42,7 +44,7 @@ const REGLAS: [string, string][] = [
 export function PorDentro() {
   return (
     <section id="como-esta-hecha" className="ins-dentro ins-oscuro" aria-labelledby="t-dentro">
-      <div data-scrub="steps" className="ins-dentro-alto">
+      <div data-scrub="steps" data-nexa-no className="ins-dentro-alto">
         <div className="ins-dentro-pega ins-caja">
           <div>
             <h2 id="t-dentro" className="ins-t ins-t2">Cómo está hecha una prueba</h2>
@@ -51,7 +53,7 @@ export function PorDentro() {
             </ol>
           </div>
           <div className="ins-escena" role="img" aria-label="Una tabla de 4 áreas por 4 situaciones se transforma en el borde de 16 marcas de la insignia">
-            {AREAS.map((a, c) => <span key={a.id} aria-hidden="true" className="ins-escena-area" style={{ "--gx": (c - 1.5) * 20 + 6, "--col": c } as Css}>{a.nombre}</span>)}
+            {AREAS.map((a, c) => <span key={a.id} aria-hidden="true" className="ins-escena-area" style={{ "--gx": (c - 1.5) * 20 + 6, "--col": c } as Css}><span>{a.nombre}</span><span>{CORTO[c]}</span></span>)}
             {FILAS.map((f, k) => <span key={k} aria-hidden="true" className="ins-escena-nivel" style={{ "--gy": (k - 1.5) * 20 + 6, "--fila": k } as Css}>{f}</span>)}
             {SITUACIONES.map((s) => <i key={s.i} aria-hidden="true" className="ins-situ" style={{ "--i": s.i, "--col": s.col, "--fila": s.fila, "--gx": s.gx, "--gy": s.gy, "--rx": +s.rx.toFixed(3), "--ry": +s.ry.toFixed(3), "--ra": +s.ra.toFixed(2), "--tono": TONOS[s.fila] } as Css} />)}
             <div className="ins-escena-final" aria-hidden="true"><Medalla prueba="servicio_cliente" nivel="destacado" size={540} oscuro /></div>

@@ -72,7 +72,7 @@ export function Miradas() {
           <p className="ins-bajada">
             {cara === "tu"
               ? "Al terminar ves cómo te fue en cada área y qué practicar antes de una entrevista. Eso lo ganas siempre, con insignia o sin ella."
-              : "La empresa abre el enlace y encuentra tu nivel, la fecha y lo que resolviste. No ve tus respuestas ni en cuál área te fue peor."}
+              : "La empresa abre el enlace y encuentra tu nivel, la fecha y lo que mira la prueba. No ve tus respuestas ni en cuál área te fue peor."}
           </p>
           <div className="ins-doble" role="group" aria-label="Cambiar de vista">
             <button type="button" aria-pressed={cara === "tu"} onClick={() => setCara("tu")}>Lo que ves tú</button>
@@ -95,8 +95,8 @@ export function Miradas() {
                 <div><b>{info.nombre}</b><p>Nivel {NIVEL_TXT.solido}. {NIVEL_SENTIDO.solido}.</p></div>
               </div>
               <p style={{ display: "flex", gap: 8, alignItems: "center", margin: "20px 0 0", fontWeight: 700, color: "#14733f" }}><BadgeCheck className="size-5 shrink-0" aria-hidden="true" /> Está en los registros de Enlace Laboral</p>
-              <p style={{ margin: "18px 0 0", fontWeight: 800 }}>En la prueba:</p>
-              <ul style={{ margin: "6px 0 0", paddingLeft: 20, listStyle: "disc" }}>{det.resolvio.solido.map((x) => <li key={x} style={{ marginTop: 4 }}>{x}</li>)}</ul>
+              <p style={{ margin: "18px 0 0", fontWeight: 800 }}>Lo que mira la prueba:</p>
+              <ul style={{ margin: "6px 0 0", paddingLeft: 20, listStyle: "disc" }}>{det.areas.map((a) => <li key={a.id} style={{ marginTop: 4 }}>{a.mira}</li>)}</ul>
               <p style={{ margin: "18px 0 0", fontWeight: 800 }}>Para confirmarlo en la entrevista:</p>
               <ul style={{ margin: "6px 0 0", paddingLeft: 20, listStyle: "disc" }}>{det.entrevista.map((x) => <li key={x} style={{ marginTop: 4 }}>{x}</li>)}</ul>
               <p style={{ margin: "20px 0 0", fontSize: 14.5, color: "var(--gris)" }}>Ejemplo de verificación.</p>

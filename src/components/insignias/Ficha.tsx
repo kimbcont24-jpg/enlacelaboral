@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, X } from "lucide-react";
-import { toast } from "sonner";
 
 import { Medalla } from "@/components/insignias/Sello";
 import { leerCV } from "@/lib/cv";
@@ -16,6 +15,12 @@ export function Ficha({ prueba, onCerrar }: { prueba: PruebaInsignia | null; onC
   const [correo, setCorreo] = useState("");
   const [acepto, setAcepto] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  // Los avisos van dentro de la ficha: los del sitio salen detrás de esta ventana y en el celular no se ven.
+  const [aviso, setAviso] = useState("");
+  const cajaAviso = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { setAviso(""); setEnviando(false); }, [prueba]);
+  useEffect(() => { if (aviso) cajaAviso.current?.scrollIntoView({ block: "center" }); }, [aviso]);
 
   useEffect(() => {
     const d = dlg.current;
@@ -41,14 +46,15 @@ export function Ficha({ prueba, onCerrar }: { prueba: PruebaInsignia | null; onC
   async function empezar(e: React.FormEvent) {
     e.preventDefault();
     if (!prueba) return;
-    if (!acepto) return void toast.error("Marca la casilla para empezar.");
+    if (!acepto) { setAviso("Marca la casilla de arriba para empezar."); return; }
+    setAviso("");
     setEnviando(true);
     try {
       const r = await pedirInsignia({ prueba, nombre, correo });
       agregarPendiente({ ref: r.ref, prueba, url: r.url, pedida: new Date().toISOString() });
       window.location.href = r.url;
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo abrir la prueba.");
+      setAviso(err instanceof Error ? err.message : "No se pudo abrir la prueba. Intenta otra vez.");
       setEnviando(false);
     }
   }
@@ -87,12 +93,15 @@ export function Ficha({ prueba, onCerrar }: { prueba: PruebaInsignia | null; onC
                     <li>No salgas de la pantalla: a la cuarta salida ya no puede dar insignia.</li>
                     {det.calculadora && <li>Trae calculadora. No hace falta buscar otra.</li>}
                   </ul>
-                  <label className="ins-campo">Tu nombre<input required minLength={2} maxLength={80} value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" /></label>
-                  <label className="ins-campo">Tu correo<input required type="email" maxLength={120} value={correo} onChange={(e) => setCorreo(e.target.value)} autoComplete="email" inputMode="email" /></label>
+                  <div className="ins-dos">
+                    <label className="ins-campo">Tu nombre<input required minLength={2} maxLength={80} value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" /></label>
+                    <label className="ins-campo">Tu correo<input required type="email" maxLength={120} value={correo} onChange={(e) => setCorreo(e.target.value)} autoComplete="email" inputMode="email" /></label>
+                  </div>
                   <label className="ins-acepto">
-                    <input type="checkbox" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} />
+                    <input type="checkbox" checked={acepto} onChange={(e) => { setAcepto(e.target.checked); setAviso(""); }} />
                     <span>Acepto que Enlace Laboral guarde mis respuestas para calificar la prueba. Las empresas solo ven mi nivel. <a href="/privacidad" target="_blank" rel="noopener noreferrer" className="ins-enlace" style={{ padding: 0 }}>Privacidad</a></span>
                   </label>
+                  <div ref={cajaAviso} role="alert">{aviso && <p className="ins-aviso">{aviso}</p>}</div>
                   <button type="submit" className="ins-btn" style={{ width: "100%", marginTop: 20 }} disabled={enviando}>{enviando ? <><Loader2 className="size-5 animate-spin" /> Abriendo la prueba</> : "Empezar la prueba"}</button>
                 </form>
               )}

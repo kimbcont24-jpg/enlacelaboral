@@ -95,7 +95,7 @@ export const NIVEL_TXT: Record<Nivel, string> = { destacado: "Destacado", solido
 /** Qué significa cada nivel: lo que pasó en la prueba, sin prometer cómo será la persona en el trabajo. */
 export const NIVEL_SENTIDO: Record<Nivel, string> = {
   solido: "Resolvió bien la mayoría de las situaciones",
-  destacado: "Resolvió casi todas, también las difíciles",
+  destacado: "Resolvió casi todas las situaciones",
 };
 export const NIVEL_UMBRAL: Record<Nivel, string> = { solido: "70 % o más de los puntos", destacado: "85 % o más de los puntos" };
 

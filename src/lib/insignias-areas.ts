@@ -23,8 +23,6 @@ export type DetallePrueba = {
   /** Búsqueda de vacantes relacionadas. */
   buscar: string;
   areas: [AreaPrueba, AreaPrueba, AreaPrueba, AreaPrueba];
-  /** Lo que resolvió en la prueba, según el nivel (para la empresa). */
-  resolvio: Record<Nivel, string[]>;
   /** Para que la empresa lo confirme en la entrevista. */
   entrevista: [string, string];
   /** Para que la persona lo cuente en la entrevista. */
@@ -45,10 +43,6 @@ export const DETALLE: Record<PruebaInsignia, DetallePrueba> = {
       { id: "seguimiento", nombre: "Cumplir y dar seguimiento", mira: "Hacer lo que dijiste, a la hora que dijiste.", fuerte: "Cumples lo que prometes y dejas el caso listo para que otra persona lo siga.", practicar: "Si a la hora prometida no tienes la respuesta, llama igual y explica qué falta." },
       { id: "dificil", nombre: "Momentos difíciles", mira: "Mantener la calma cuando hay gritos, quejas o amenazas.", fuerte: "Mantienes la calma y te quedas en el problema, no en el insulto.", practicar: "Contesta al problema antes que al tono. El cliente se calma cuando ve que algo se mueve." },
     ],
-    resolvio: {
-      solido: ["Reconoció el problema del cliente antes de responder.", "Dio salidas concretas en la mayoría de los casos.", "Respondió con respeto a clientes molestos."],
-      destacado: ["Distinguió lo urgente de lo que podía esperar.", "Cumplió lo prometido o avisó a tiempo.", "Resolvió también los casos difíciles: amenazas, reclamos repetidos y promesas incumplidas."],
-    },
     entrevista: ["Cuénteme de un cliente molesto que haya atendido. ¿Qué fue lo primero que le dijo?", "¿Qué hace cuando prometió una respuesta para hoy y todavía no la tiene?"],
     cuenta: "Ten listo un caso real: un cliente molesto, qué le dijiste primero y cómo terminó.",
     fortalecer: "atención por WhatsApp y manejo de clientes difíciles",
@@ -63,10 +57,6 @@ export const DETALLE: Record<PruebaInsignia, DetallePrueba> = {
       { id: "errores", nombre: "Encontrar errores", mira: "Notar cuando un total no cuadra y saber por qué.", fuerte: "Notas cuando algo no cuadra y llegas a la causa.", practicar: "Antes de entregar, toca cada total y mira qué celdas está sumando." },
       { id: "documentos", nombre: "Documentos en Word", mira: "Estilos, saltos de página, cambios y correspondencia.", fuerte: "Usas las herramientas de Word en vez de acomodar todo a mano.", practicar: "Usa estilos de título y saltos de página en tu próximo documento." },
     ],
-    resolvio: {
-      solido: ["Eligió bien las fórmulas más usadas.", "Encontró errores en totales y referencias.", "Usó las herramientas básicas de Word."],
-      destacado: ["Escogió fórmulas con condiciones y búsquedas.", "Explicó por qué fallaba un total y cómo arreglarlo.", "Organizó datos para responder varias preguntas a la vez."],
-    },
     entrevista: ["Muéstreme o cuénteme un archivo que haya armado usted. ¿Qué fórmulas lleva?", "¿Cómo revisa que un total esté bien antes de entregarlo?"],
     cuenta: "Lleva un ejemplo: un archivo que hiciste, para qué servía y cuánto tiempo ahorró.",
     fortalecer: "Excel y Word con ayuda de la IA: fórmulas, reportes y documentos en minutos",
@@ -81,10 +71,6 @@ export const DETALLE: Record<PruebaInsignia, DetallePrueba> = {
       { id: "instrucciones", nombre: "Seguir instrucciones", mira: "Hacer cada paso en su orden, sin saltarse condiciones.", fuerte: "Sigues los pasos completos, también las condiciones pequeñas.", practicar: "Lee la instrucción entera antes de empezar y marca las palabras «solo», «máximo» y «hasta»." },
       { id: "orden", nombre: "Archivar y clasificar", mira: "Poner cada cosa donde otra persona la pueda encontrar.", fuerte: "Dejas las cosas en un orden que cualquiera puede seguir.", practicar: "Repasa el orden alfabético con apellidos parecidos y el orden de fechas de un año a otro." },
     ],
-    resolvio: {
-      solido: ["Encontró la mayoría de las diferencias entre documentos.", "Detectó datos incompletos o mal escritos.", "Siguió instrucciones con varias condiciones."],
-      destacado: ["Encontró más de un error en el mismo documento.", "Notó diferencias pequeñas en códigos, montos y fechas.", "Cumplió instrucciones con condiciones que se cruzan."],
-    },
     entrevista: ["Cuénteme de un error que usted encontró y que otros no habían visto.", "¿Cómo revisa su trabajo cuando tiene prisa?"],
     cuenta: "Piensa en un error que encontraste a tiempo y en lo que se evitó con eso.",
     fortalecer: "control de calidad y revisión de datos con herramientas digitales",
@@ -99,10 +85,6 @@ export const DETALLE: Record<PruebaInsignia, DetallePrueba> = {
       { id: "agenda", nombre: "Manejar la agenda", mira: "Encontrar espacio, evitar choques y confirmar bien.", fuerte: "Encuentras el espacio que sirve para todos y confirmas con los datos completos.", practicar: "Al confirmar una cita, pon siempre fecha, hora, lugar y con quién." },
       { id: "imprevistos", nombre: "Resolver imprevistos", mira: "Reaccionar cuando el plan se cae.", fuerte: "Cuando algo falla, avisas temprano y buscas otra salida.", practicar: "Si algo se atrasa, avisa ese mismo día y lleva una alternativa." },
     ],
-    resolvio: {
-      solido: ["Ordenó tareas según su urgencia.", "Calculó tiempos de entrega sencillos.", "Avisó a tiempo cuando el plan cambió."],
-      destacado: ["Organizó varias tareas con límites distintos sin que ninguna venciera.", "Coordinó horarios de varias personas.", "Resolvió imprevistos sin detener el resto del trabajo."],
-    },
     entrevista: ["Cuénteme de un día en que le pidieron dos cosas urgentes a la vez. ¿Qué hizo?", "¿Cómo lleva el control de lo que tiene pendiente?"],
     cuenta: "Prepara un ejemplo de un día complicado: qué tenías pendiente, qué hiciste primero y cómo quedó lo demás.",
     fortalecer: "organización del trabajo con calendario, tareas y herramientas digitales",
@@ -117,10 +99,6 @@ export const DETALLE: Record<PruebaInsignia, DetallePrueba> = {
       { id: "vocabulario", nombre: "Vocabulario del trabajo", mira: "Palabras de oficina, ventas, envíos y horarios.", fuerte: "Manejas las palabras que más se usan en el trabajo.", practicar: "Haz una lista de 20 palabras de tu área y cuidado con las que se parecen al español." },
       { id: "gramatica", nombre: "Escribir sin errores", mira: "Tiempos verbales, preguntas y frases de todos los días.", fuerte: "Escribes frases correctas en presente y en pasado.", practicar: "Repasa el pasado simple y las preguntas con «did»." },
     ],
-    resolvio: {
-      solido: ["Entendió correos y chats de trabajo en inglés.", "Eligió respuestas claras y con buen trato.", "Usó bien el vocabulario más común."],
-      destacado: ["Entendió condiciones y negociaciones por correo.", "Respondió reclamos con el tono adecuado.", "Evitó los errores que vienen de traducir del español."],
-    },
     entrevista: ["Haga una parte de la entrevista en inglés: esta insignia no evalúa la conversación.", "¿En qué situaciones ha usado el inglés para trabajar?"],
     cuenta: "Practica en voz alta cómo te presentas en inglés en un minuto. Eso no lo mide la insignia y te lo van a pedir.",
     fortalecer: "inglés para atención al cliente y correos de trabajo",
@@ -135,10 +113,6 @@ export const DETALLE: Record<PruebaInsignia, DetallePrueba> = {
       { id: "despacho", nombre: "Despachar pedidos", mira: "Armar el pedido completo y a tiempo.", fuerte: "Armas pedidos completos y en un orden que ahorra tiempo.", practicar: "Antes de sellar, compara cada línea del pedido con la caja, no solo el total." },
       { id: "seguridad", nombre: "Orden y seguridad", mira: "Trabajar sin poner a nadie en riesgo.", fuerte: "Trabajas pensando en tu seguridad y en la de los demás.", practicar: "Repasa cómo levantar peso, dónde van los químicos y qué hacer con un derrame." },
     ],
-    resolvio: {
-      solido: ["Calculó existencias y diferencias de inventario.", "Revisó la mercancía antes de recibirla.", "Reconoció los riesgos más comunes del área."],
-      destacado: ["Despachó según la fecha de vencimiento.", "Encontró la causa de una diferencia de inventario.", "Organizó varios despachos con hora de salida."],
-    },
     entrevista: ["¿Qué hace cuando el conteo físico no cuadra con el sistema?", "Cuénteme de una vez que no quiso recibir una mercancía. ¿Por qué?"],
     cuenta: "Ten listo un ejemplo de una diferencia de inventario: cómo la encontraste y cómo la arreglaste.",
     fortalecer: "control de inventario con Excel y herramientas digitales", calculadora: true,
@@ -153,10 +127,6 @@ export const DETALLE: Record<PruebaInsignia, DetallePrueba> = {
       { id: "itbis", nombre: "ITBIS y porcentajes", mira: "Sumarlo, quitarlo y saber qué está exento.", fuerte: "Sabes sumar el ITBIS y también sacarlo de un total.", practicar: "Para sumarlo, multiplica por 1.18; para quitarlo, divide entre 1.18." },
       { id: "cuadre", nombre: "Cuadrar la caja", mira: "Saber cuánto debe haber y por qué falta o sobra.", fuerte: "Sabes cuánto debe haber en la caja y encuentras la diferencia.", practicar: "Separa siempre efectivo y tarjeta, y anota cada salida de dinero en el momento." },
     ],
-    resolvio: {
-      solido: ["Cobró y devolvió el cambio correcto.", "Aplicó descuentos e ITBIS.", "Calculó el efectivo que debía haber al cierre."],
-      destacado: ["Resolvió ofertas combinadas y precios con ITBIS incluido.", "Encontró el error detrás de un faltante.", "Cuadró una caja con pagos, devoluciones y retiros."],
-    },
     entrevista: ["¿Qué hace si al cuadrar le faltan RD$500?", "Cuénteme cómo es su cierre de caja, paso por paso."],
     cuenta: "Explica paso por paso cómo cuadras una caja y qué haces si algo no da.",
     fortalecer: "herramientas digitales para caja, ventas e inventario", calculadora: true,
@@ -171,10 +141,6 @@ export const DETALLE: Record<PruebaInsignia, DetallePrueba> = {
       { id: "palabras", nombre: "La palabra correcta", mira: "A ver o haber, hecho o echo, por qué o porque.", fuerte: "Distingues las palabras que suenan igual y se escriben distinto.", practicar: "Anota las parejas que te confunden (haya y halla, sino y si no) con un ejemplo tuyo." },
       { id: "mensajes", nombre: "Mensajes claros", mira: "Que quien lee no tenga que preguntar nada.", fuerte: "Tus mensajes dicen lo que hace falta sin dar vueltas.", practicar: "Antes de enviar, revisa si dice qué, cuándo y dónde." },
     ],
-    resolvio: {
-      solido: ["Reconoció los errores de ortografía más comunes.", "Escogió mensajes claros y con buen trato.", "Usó bien las comas y los puntos."],
-      destacado: ["Corrigió errores que mucha gente pasa por alto.", "Resumió un correo largo en una línea.", "Escogió el tono adecuado para un cliente y para un compañero."],
-    },
     entrevista: ["Pídale que escriba un correo corto durante la entrevista.", "¿Qué revisa antes de enviar un mensaje importante?"],
     cuenta: "Escribe tu mensaje de presentación con calma: es la primera muestra de cómo redactas.",
     fortalecer: "redacción de correos profesionales con apoyo de la IA",
