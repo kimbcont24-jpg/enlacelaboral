@@ -26,7 +26,8 @@ import { SelloEmpresa } from "@/components/empresa/Sello";
 import { PERFIL_PROPIO, selloDe, useAudiencia, useMarca } from "@/lib/motivar-empresas";
 import { SimboloEstado } from "@/components/site/SelloEstado";
 import { esInstitucionEstado } from "@/lib/colecciones";
-import { clienteSinNombre, type FilaHistorial } from "@/lib/directorio-empresas";
+import { clienteSinNombre } from "@/lib/directorio-empresas";
+import { directorioFijo } from "@/lib/directorio-fijo";
 import { EmpresaAvatar, LogoCirculo } from "@/components/site/EmpresaAvatar";
 import { EscenaPlaya } from "@/components/site/EscenaPlaya";
 import { LogoTurismo, SelloTurismo, SimboloTurismo } from "@/components/site/MarcaTurismo";
@@ -106,8 +107,7 @@ export const Route = createFileRoute("/empresa/$id")({
       }
       // Instituciones y empresas del directorio que todavía no han publicado (Acuario Nacional, CAASD…): también tienen perfil.
       if (!nombre && id !== PERFIL_PROPIO) {
-        const { data } = await supabase.rpc("directorio_historial" as never);
-        const h = ((data ?? []) as unknown as FilaHistorial[]).find((x) => slugDe(x.empresa ?? "") === id);
+        const h = (await directorioFijo()).find((x) => slugDe(x.empresa ?? "") === id);
         if (h) { nombre = h.empresa; fija = true; portal = /^https:\/\//i.test(h.portal ?? "") ? h.portal! : null; }
       }
       if (!nombre && id === PERFIL_PROPIO) nombre = "Enlace RD";
@@ -198,6 +198,8 @@ function PerfilEmpresa() {
 
   const pctSueldo = v.length ? Math.round((rx.conSalario / v.length) * 100) : 0;
   const ultima = haceDias(rx.ultima, horaPintado);
+  // Una consultora con cuenta verificada sigue activa aunque hoy no tenga vacantes abiertas: también atiende a empresas.
+  const consultoraActiva = d.consultora && !!e?.verificada;
   const contratando = rx.ultima != null && horaPintado - new Date(rx.ultima).getTime() < 7 * 864e5;
   const provincias = rx.provincias.map((p) => p.nombre);
   // Sectores (una empresa puede ser de varios: un hotel, una planta de consumo masivo…). Cada sector da su sello y su enlace.
@@ -292,6 +294,7 @@ function PerfilEmpresa() {
               {marca?.logo ? <LogoCirculo src={marca.logo} className="size-24 sm:size-32" /> : (
                 <div className="rounded-[1.75rem] bg-white p-2 shadow-xl">{principal === "turismo" ? <SelloTurismo aliado={registrada} gira={registrada} className="size-20 sm:size-28" /> : principal === "industria" ? <SelloIndustria aliado={registrada} gira={registrada} className="size-20 sm:size-28" /> : principal === "salud" ? <SelloSalud aliado={registrada} gira={registrada} className="size-20 sm:size-28" /> : <EmpresaAvatar nombre={d.nombre} className="size-20 text-4xl sm:size-28 sm:text-6xl" />}</div>
               )}
+              {!contratando && consultoraActiva && <span className="absolute -bottom-2 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0f7a43] px-2.5 py-1 text-[11px] font-extrabold text-white shadow-lg"><span className="size-2 rounded-full bg-white" /> Activa</span>}
               {contratando && <span className="absolute -bottom-2 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0f7a43] px-2.5 py-1 text-[11px] font-extrabold text-white shadow-lg"><span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-white opacity-75" /><span className="relative inline-flex size-2 rounded-full bg-white" /></span> Contratando</span>}
             </div>
             <div className="min-w-0 flex-1">
@@ -353,7 +356,7 @@ function PerfilEmpresa() {
                 );
               })()}
               <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
-                {e?.sector && <span className="inline-flex items-center gap-1.5"><Briefcase className="size-4" /> {e.sector}</span>}
+                {(d.consultora || e?.sector) && <span className="inline-flex items-center gap-1.5"><Briefcase className="size-4" /> {d.consultora ? "Consultoría y reclutamiento" : e?.sector}</span>}
                 {(e?.provincia || provincias[0]) && <span className="inline-flex items-center gap-1.5"><MapPin className="size-4" /> {e?.provincia ?? provincias[0]}{provincias.length > 1 ? ` y ${provincias.length - 1} más` : ""}</span>}
                 {web && <a href={web} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1.5 hover:underline"><Globe className="size-4" /> {new URL(web).hostname.replace(/^www\./, "")}</a>}
                 {ultima && <span className="inline-flex items-center gap-1.5"><Sparkles className="size-4" /> Última vacante {ultima}</span>}
@@ -424,12 +427,12 @@ function PerfilEmpresa() {
             {/* Vacantes */}
             <Aparece id="vacantes">
               <div className="flex flex-wrap items-end justify-between gap-2">
-                <h2 className="font-display text-xl font-bold tracking-tight">{v.length ? `${v.length} ${v.length === 1 ? "vacante abierta" : "vacantes abiertas"}` : "Sin vacantes abiertas ahora"}</h2>
+                <h2 className="font-display text-xl font-bold tracking-tight">{v.length ? `${v.length} ${v.length === 1 ? "vacante abierta" : "vacantes abiertas"}` : consultoraActiva ? "Consultora activa" : "Sin vacantes abiertas ahora"}</h2>
                 {v.length > 0 && !seguir.sigue && <button type="button" onClick={alternarSeguir} className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1557c4] hover:underline"><Bell className="size-4" /> Avísame de las nuevas</button>}
               </div>
               {v.length === 0 ? (
                 <div className="mt-3 rounded-3xl border border-dashed border-border bg-surface p-6">
-                  <p className="text-muted-foreground">Ahora mismo no tiene vacantes abiertas en Enlace.</p>
+                  <p className="text-muted-foreground">{consultoraActiva ? `${d.nombre} recluta para otras empresas. Síguela para ver sus próximas vacantes${web ? " o visita su página si tu empresa necesita contratar" : ""}.` : "Ahora mismo no tiene vacantes abiertas en Enlace."}</p>
                   <button type="button" onClick={alternarSeguir} className="btn-aplicar mt-4 inline-flex h-11 items-center gap-2 rounded-full px-5"><Bell className="size-4" /> {seguir.sigue ? "Ya la sigues" : "Seguir a esta empresa"}</button>
                 </div>
               ) : (

@@ -54,7 +54,7 @@ const VINETA = /^([-•*✓✔▪●◦➢→>»►★☆]|\d+[.)-])\s*/;
 const RUIDO = /s[ií]gue(nos)?\b|comp[aá]rte(lo)?\b|comparte con|dale (like|me gusta)|link en (la )?bio|etiqueta a|menciona a|m[aá]s vacantes en|visita nuestr|dale follow|activa las notificaciones|^@\w+$|^(asunto|subject|de|from|para|to|fecha|date|cc|enviado|sent|reenviado)\s*:|mensaje reenviado|forwarded message|^(reenviado|forwarded)\b|^\W*(ver m[aá]s|leer m[aá]s|see more)\W*$|^\d+\s*(me gusta|likes?|comentarios?)\b/i;
 
 /** Frases de portada que no son el puesto. */
-const PORTADA = /^(?:(?:nueva[s]?|importante|urgente|atenci[oó]n|aviso|oportunidad(?:es)?(?: laboral(?:es)?| de empleo)?|oferta(?:s)? (?:de empleo|laboral(?:es)?)|vacante(?:s)?(?: disponible(?:s)?| abiertas?)?|empleo(?:s)?(?: disponible(?:s)?)?|estamos (?:contratando|reclutando)|contratando|reclutando|se (?:busca|solicita|necesita|requiere)(?: personal)?|buscamos(?: personal)?|necesitamos(?: personal)?|solicitamos(?: personal)?|[uú]nete(?: a nuestro equipo)?|[uú]nete|forma parte de nuestro equipo|hiring|we are hiring|job opening|trabaja con nosotros|[¡!]+|y|de|en|la|el|nuestro|equipo|ya|hoy|abierta|abiertas|disponible|disponibles|laboral|laborales|personal|nueva|para)[\s!¡:.,\-–—|]*)+$/i;
+const PORTADA = /^(?:(?:nueva[s]?|importante|urgente|atenci[oó]n|aviso|oportunidad(?:es)?(?: laboral(?:es)?| de empleo)?|oferta(?:s)? (?:de empleo|laboral(?:es)?)|vacante(?:s)?(?: disponible(?:s)?| abiertas?)?|empleo(?:s)?(?: disponible(?:s)?)?|(?:te )?estamos (?:contratando|reclutando|buscando(?:te)?|en (?:la )?b[uú]squeda)|posici[oó]n(?:es)?|plazas?|convocatoria|talento|contratando|reclutando|se (?:busca|solicita|necesita|requiere)(?: personal)?|buscamos(?: personal)?|necesitamos(?: personal)?|solicitamos(?: personal)?|[uú]nete(?: a nuestro equipo)?|[uú]nete|forma parte de nuestro equipo|hiring|we are hiring|job opening|trabaja con nosotros|[¡!]+|y|de|en|la|el|nuestro|equipo|ya|hoy|abierta|abiertas|disponible|disponibles|laboral|laborales|personal|nueva|para)[\s!¡:.,\-–—|]*)+$/i;
 
 const MINUS = new Set(["de", "del", "la", "las", "el", "los", "en", "y", "e", "o", "u", "a", "con", "para", "por", "al", "un", "una", "sin", "su"]);
 const SIGLAS = new Set(["rrhh", "it", "ti", "srl", "sa", "ceo", "cfo", "hr", "ux", "ui", "qa", "erp", "crm", "sap", "pos", "rd", "bpo", "tss", "cv", "usa", "eeuu", "ee.uu."]);
@@ -145,7 +145,7 @@ const lugares: [RegExp, string][] = [
 const OTROS_LUGARES = /\b(la vega|moca|bonao|monse[ñn]or nouel|ban[ií]|peravia|san juan|barahona|azua|monte ?cristi|saman[aá]|nagua|cot[uú]i|sanchez ram[ií]rez|monte plata|hato mayor|el seibo|dajab[oó]n|mao\b|valverde|jarabacoa|constanza|ocoa|pedernales|independencia|neiba|bahoruco|hermanas mirabal|salcedo|tenares|santiago rodr[ií]guez|puerto plata|higuey)\b/i;
 
 
-const POSICION = /\b(cajer[oa]s?|vendedor(?:a|es|as)?|auxiliar(?:es)?|asistente(?:s)?|analista(?:s)?|gerente(?:s)?|supervisor(?:a|es|as)?|encargad[oa]s?|coordinador(?:a|es|as)?|operari[oa]s?|t[eé]cnic[oa]s?|mec[aá]nic[oa]s?|electricista(?:s)?|chofer(?:es)?|conductor(?:a|es|as)?|mensajer[oa]s?|repartidor(?:a|es|as)?|recepcionista(?:s)?|secretari[oa]s?|contador(?:a|es|as)?|enfermer[oa]s?|m[eé]dic[oa]s?|doctor(?:a|es|as)?|odont[oó]log[oa]s?|cociner[oa]s?|chef|mesero(?:a|s|as)?|camarer[oa]s?|bartender(?:s)?|barista(?:s)?|guardi[aá]n(?:es)?|vigilante(?:s)?|almacenista(?:s)?|despachador(?:a|es|as)?|promotor(?:a|es|as)?|agente(?:s)?|ejecutiv[oa]s?|representante(?:s)?|desarrollador(?:a|es|as)?|programador(?:a|es|as)?|dise[ñn]ador(?:a|es|as)?|abogad[oa]s?|ingenier[oa]s?|arquitect[oa]s?|maestr[oa]s?|profesor(?:a|es|as)?|docente(?:s)?|conserje(?:s)?|ayudante(?:s)?|obrer[oa]s?|alba[ñn]il(?:es)?|plomer[oa]s?|pintor(?:a|es|as)?|soldador(?:a|es)?|carpintero(?:s)?|costurer[oa]s?|panader[oa]s?|barber[oa]s?|estilista(?:s)?|manicurista(?:s)?|cobrador(?:a|es|as)?|digitador(?:a|es|as)?|archivista(?:s)?|mercaderista(?:s)?|director(?:a|es|as)?|jef[ea]s?|pasante(?:s)?|practicante(?:s)?|instructor(?:a|es|as)?|entrenador(?:a|es|as)?|cuidador(?:a|es|as)?|ni[ñn]era(?:s)?|jardiner[oa]s?|lavador(?:a|es|as)?|montacarguista(?:s)?|inspector(?:a|es|as)?|facilitador(?:a|es|as)?|gestor(?:a|es|as)?|consultor(?:a|es|as)?|redactor(?:a|es|as)?|editor(?:a|es|as)?|fot[oó]graf[oa]s?|community manager|telemercader(?:s)?|empacador(?:a|es|as)?|personal de [a-záéíóúñ]+|dependiente(?:s)?|anfitri[oó]n|anfitriona|hostess|farmac[eé]utic[oa]s?|bioanalista(?:s)?|nutricionista(?:s)?|psic[oó]log[oa]s?|trabajador(?:a|es|as)? social|motorista(?:s)?|motoconchista(?:s)?|ayudante|oficial|tesorer[oa]s?|auditor(?:a|es|as)?|reclutador(?:a|es|as)?|especialista(?:s)?|l[ií]der|soporte|devops|full ?stack|front ?end|back ?end|junior|senior|operador(?:a|es|as)?|oficinista(?:s)?|tapicer[oa]s?|ebanista(?:s)?|herrer[oa]s?|cerrajer[oa]s?|lavaplatos|fregador(?:a|es)?|peluquer[oa]s?|instalador(?:a|es|as)?|reparador(?:a|es|as)?|fumigador(?:a|es|as)?|piloto(?:s)?|cuadrilla|customer (?:service|support)|representative|agent|assistant|manager|specialist|engineer|developer|accountant|sales|bartender|waiter|driver)\b/i;
+const POSICION = /\b(cajer[oa]s?|vendedor(?:a|es|as)?|auxiliar(?:es)?|asistente(?:s)?|analista(?:s)?|gerente(?:s)?|supervisor(?:a|es|as)?|encargad[oa]s?|coordinador(?:a|es|as)?|operari[oa]s?|t[eé]cnic[oa]s?|mec[aá]nic[oa]s?|electricista(?:s)?|chofer(?:es)?|conductor(?:a|es|as)?|mensajer[oa]s?|repartidor(?:a|es|as)?|recepcionista(?:s)?|secretari[oa]s?|contador(?:a|es|as)?|enfermer[oa]s?|m[eé]dic[oa]s?|doctor(?:a|es|as)?|odont[oó]log[oa]s?|cociner[oa]s?|chef|mesero(?:a|s|as)?|camarer[oa]s?|bartender(?:s)?|barista(?:s)?|guardi[aá]n(?:es)?|vigilante(?:s)?|almacenista(?:s)?|despachador(?:a|es|as)?|promotor(?:a|es|as)?|agente(?:s)?|ejecutiv[oa]s?|representante(?:s)?|desarrollador(?:a|es|as)?|programador(?:a|es|as)?|dise[ñn]ador(?:a|es|as)?|abogad[oa]s?|ingenier[oa]s?|arquitect[oa]s?|maestr[oa]s?|profesor(?:a|es|as)?|docente(?:s)?|conserje(?:s)?|ayudante(?:s)?|obrer[oa]s?|alba[ñn]il(?:es)?|plomer[oa]s?|pintor(?:a|es|as)?|soldador(?:a|es)?|carpintero(?:s)?|costurer[oa]s?|panader[oa]s?|barber[oa]s?|estilista(?:s)?|manicurista(?:s)?|cobrador(?:a|es|as)?|digitador(?:a|es|as)?|archivista(?:s)?|mercaderista(?:s)?|director(?:a|es|as)?|jef[ea]s?|pasante(?:s)?|practicante(?:s)?|instructor(?:a|es|as)?|entrenador(?:a|es|as)?|cuidador(?:a|es|as)?|ni[ñn]era(?:s)?|jardiner[oa]s?|lavador(?:a|es|as)?|montacarguista(?:s)?|inspector(?:a|es|as)?|facilitador(?:a|es|as)?|gestor(?:a|es|as)?|consultor(?:a|es|as)?|redactor(?:a|es|as)?|editor(?:a|es|as)?|fot[oó]graf[oa]s?|community manager|telemercader(?:s)?|empacador(?:a|es|as)?|personal de [a-záéíóúñ]+|dependiente(?:s)?|anfitri[oó]n|anfitriona|hostess|farmac[eé]utic[oa]s?|bioanalista(?:s)?|nutricionista(?:s)?|psic[oó]log[oa]s?|trabajador(?:a|es|as)? social|motorista(?:s)?|motoconchista(?:s)?|ayudante|oficial(?:es)?|artista|generalista|animador(?:a|es|as)?|gondoler[oa]s?|adjunt[oa]|contabilistas?|opt[oó]metras?|clerk|expeditor|barman|buzo|ensamblador(?:a|es|as)?|tesorer[oa]s?|auditor(?:a|es|as)?|reclutador(?:a|es|as)?|especialista(?:s)?|l[ií]der|soporte|devops|full ?stack|front ?end|back ?end|junior|senior|operador(?:a|es|as)?|seren[oa]s?|pantristas?|camaristas?|pasiller[oa]s?|brillador(?:a|es|as)?|steward|patanista(?:s)?|visitador(?:a|es|as)?|tasador(?:a|es|as)?|coordinator|oficinista(?:s)?|tapicer[oa]s?|ebanista(?:s)?|herrer[oa]s?|cerrajer[oa]s?|lavaplatos|fregador(?:a|es)?|peluquer[oa]s?|instalador(?:a|es|as)?|reparador(?:a|es|as)?|fumigador(?:a|es|as)?|piloto(?:s)?|cuadrilla|customer (?:service|support)|representative|agent|assistant|manager|specialist|engineer|developer|accountant|sales|bartender|waiter|driver)\b/i;
 
 const CONTACTO = /[\w.+-]+@[\w-]+\.[\w.]+|https?:\/\/\S+|www\.\S+|(?:\+?1[\s-]?)?\(?8[024]9\)?[\s.-]?\d{3}[\s.-]?\d{4}/;
 const TELEFONO = /(?:\+?1[\s-]?)?\(?8[024]9\)?[\s.-]?\d{3}[\s.-]?\d{4}/;
@@ -306,6 +306,16 @@ function buscarTitulo(c: Capturas): { v: string; seguro: boolean; lista: string[
       .replace(/\s{2,}/g, " ")
       .trim();
 
+  /** «ANALISTA / ARANCELARIO», «COORDINADOR / DE OPERACIONES»: el flyer parte el puesto en dos renglones. */
+  const completar = (l: string, v: string): string => {
+    const sig = lineas[lineas.indexOf(l) + 1];
+    const corto = palabras(v) === 1 || /\s(?:de|del|y|en|para)$/i.test(v);
+    if (!corto || !sig || VINETA.test(sig) || CONTACTO.test(sig) || DINERO.test(sig) || HORARIO.test(sig) || /^(?:cobertura|vacaciones|temporal|sucursal)\b/i.test(sig) || PORTADA.test(sig) || encabezado(sig) || /[:?!.]/.test(sig) || palabras(sig) > 7) return v;
+    const nexo = /\s(?:de|del|y|en|para)$/i.test(v) || /^(?:de|del|para|en|y)\s/i.test(sig);
+    const mismoEstilo = (l === l.toUpperCase()) === (sig === sig.toUpperCase()) && /^\(?\p{Lu}/u.test(sig);
+    if (!nexo && (!mismoEstilo || palabras(sig) > 3 || lugares.some(([re]) => re.test(sig)) || POSICION.test(sig) || ORG.test(sig))) return v;
+    return aTitulo(`${v} ${sig}`.toUpperCase() === `${v} ${sig}` || sig === sig.toUpperCase() ? `${v} ${sig}`.toUpperCase() : `${v} ${sig}`);
+  };
   const campo = lineas.map((l) => l.match(/^(?:puesto|cargo|vacante|posici[oó]n|plaza)\s*[:\-–]\s*(.{3,100})$/i)?.[1]).find((x) => x && !PORTADA.test(x));
   if (campo) return { v: aTitulo(limpio(campo)).slice(0, 120), seguro: true, lista: [] };
 
@@ -316,19 +326,22 @@ function buscarTitulo(c: Capturas): { v: string; seguro: boolean; lista: string[
     if (!m) continue;
     const { puesto, lista } = cortarPuesto(m[1] ?? "");
     if (puesto && POSICION.test(puesto) && !CONTACTO.test(puesto) && puesto.length <= 80) {
-      return { v: aTitulo(limpio(puesto)).slice(0, 120), seguro: true, lista };
+      return { v: (lista.length ? aTitulo(limpio(puesto)) : completar(l, aTitulo(limpio(puesto)))).slice(0, 120), seguro: true, lista };
     }
-    if (!puesto) {
-      const sig = lineas[i + 1];
-      if (sig && !CONTACTO.test(sig) && !DINERO.test(sig) && !encabezado(sig) && sig.length <= 80) return { v: aTitulo(limpio(sig)).slice(0, 120), seguro: true, lista: [] };
+    // Solo si la frase termina ahí («Se busca:»). «Perfil que buscamos» o «Buscamos personal con…» no anuncian el puesto en la línea siguiente.
+    if (!puesto && /^(?:personal|de)?\s*:?$/i.test((m[1] ?? "").trim()) && !/perfil|requisitos/i.test(l)) {
+      const sig = lineas.slice(i + 1, i + 3).find((x) => !PORTADA.test(x));
+      if (sig && (POSICION.test(sig) || !cabecera.some((x) => POSICION.test(x))) && !CONTACTO.test(sig) && !DINERO.test(sig) && !encabezado(sig) && sig.length <= 80) return { v: completar(sig, aTitulo(limpio(sig))).slice(0, 120), seguro: true, lista: [] };
     }
   }
 
-  const candidata = cabecera.find((l) => {
+  const esCandidata = (l: string) => {
     const x = limpio(l).split(/\s+[—–]\s+(?=[A-ZÁÉÍÓÚÑ])/)[0] ?? "";
-    return x.length >= 4 && x.length <= 70 && palabras(x) <= 9 && POSICION.test(x) && !PORTADA.test(x) && !CONTACTO.test(x) && !DINERO.test(x) && !/^(?:requisitos|funciones|interesados|enviar)/i.test(x) && !VINETA.test(l) && !ORG.test(x.replace(POSICION, "")) ;
-  });
-  if (candidata) return { v: aTitulo((limpio(candidata).split(/\s+[—–]\s+(?=[A-ZÁÉÍÓÚÑ])/)[0] ?? "")).slice(0, 120), seguro: true, lista: [] };
+    return x.length >= 4 && x.length <= 70 && palabras(x) <= 9 && POSICION.test(x) && !PORTADA.test(x) && !CONTACTO.test(x) && !DINERO.test(x) && !/^(?:requisitos|funciones|interesados|enviar)/i.test(x) && !VINETA.test(l) && (!ORG.test(x.replace(POSICION, "")) || x.search(POSICION) === 0) && !/^(?:[uú]nete|s[eé] parte)/i.test(x);
+  };
+  // Primero la línea que EMPIEZA con el puesto («Médico General»), antes que «Unión Médica del Norte».
+  const candidata = cabecera.find((l) => esCandidata(l) && limpio(l).search(POSICION) === 0) ?? cabecera.find(esCandidata);
+  if (candidata) return { v: completar(candidata, aTitulo((limpio(candidata).split(/\s+[—–]\s+(?=[A-ZÁÉÍÓÚÑ])/)[0] ?? ""))).slice(0, 120), seguro: true, lista: [] };
 
   const cualquiera = lineas.find((l) => {
     const x = limpio(l);

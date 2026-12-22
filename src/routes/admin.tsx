@@ -504,6 +504,22 @@ function FichaVacante({ id, info }: { id: string; info: { sector: string; tamano
   );
 }
 
+/** El flyer que subió la empresa, para compararlo con lo leído. Se trae solo al abrirlo. */
+function FlyerOriginal({ id }: { id: string }) {
+  const [src, setSrc] = useState<string | null | undefined>(undefined);
+  const abrir = async () => {
+    if (src !== undefined) return;
+    const { data } = await (supabase as unknown as { from: (t: string) => { select: (c: string) => { eq: (c: string, v: string) => { maybeSingle: () => PromiseLike<{ data: { imagen: string } | null }> } } } }).from("borradores_flyers").select("imagen").eq("borrador_id", id).maybeSingle();
+    setSrc(data?.imagen ? `data:image/jpeg;base64,${data.imagen}` : null);
+  };
+  return (
+    <details className="mt-3 text-sm" onToggle={(e) => { if (e.currentTarget.open) void abrir(); }}>
+      <summary className="cursor-pointer text-xs font-semibold text-primary">Ver el flyer original</summary>
+      {src ? <img src={src} alt="Flyer que envió la empresa" className="mt-2 max-h-[34rem] rounded-xl border border-border" /> : <p className="mt-2 text-xs text-muted-foreground">{src === null ? "Este borrador no tiene copia del flyer." : "Abriendo…"}</p>}
+    </details>
+  );
+}
+
 /** Ficha privada de una vacante confidencial enviada desde /empresas (datos.confidencial). */
 function fichaDe(r: Pick<BorradorRow, "datos">): Ficha | null {
   const f = r.datos?.["confidencial"];
@@ -912,6 +928,7 @@ function Borradores({ uid, onRevisar, onCambio }: { uid: string; onRevisar: (r: 
               <p className="text-muted-foreground">{v.requisitos ? `${v.requisitos.split("\n").length} requisitos` : "Sin requisitos"} · {v.aplicar ? `Aplicar: ${v.aplicar}` : "Aplican por tu página"}</p>
             )}
           </div>
+          {/^Enviada con flyer: s[ií]/im.test(r.texto) && <FlyerOriginal id={r.id} />}
           {fichaDe(r) && (
             <div className="mt-3 rounded-xl border border-[#0a2f5c]/30 bg-[#0a2f5c]/5 p-3 text-sm" role="note">
               <p className="font-bold">Ficha confidencial (no se publica)</p>

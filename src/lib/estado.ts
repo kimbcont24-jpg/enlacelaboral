@@ -1,4 +1,5 @@
-import { clienteSinNombre, type FilaHistorial } from "@/lib/directorio-empresas";
+import { clienteSinNombre } from "@/lib/directorio-empresas";
+import type { FilaFija } from "@/lib/directorio-fijo";
 import { esInstitucionEstado, sinAcentosEstado as norm } from "@/lib/colecciones";
 import { slug } from "@/lib/empleos";
 import type { Vacante } from "@/lib/vacantes";
@@ -38,7 +39,7 @@ const grupoDe = (nombre: string): GrupoEstado => REGLAS.find(([, r]) => r.test(n
 /** «ISFODOSU (Instituto Superior…)» y «Instituto Superior…» son la misma: comparten una de sus formas. */
 const formas = (nombre: string) => nombre.split(/[()]|\s—\s/).map((x) => slug(x.trim())).filter((x) => x.length > 2);
 
-export function institucionesEstado(jobs: Vacante[], historial: FilaHistorial[]): InstitucionEstado[] {
+export function institucionesEstado(jobs: Vacante[], fijas: FilaFija[]): InstitucionEstado[] {
   const porForma = new Map<string, InstitucionEstado>();
   const todas: InstitucionEstado[] = [];
   const sumar = (nombre: string, n: number) => {
@@ -59,7 +60,7 @@ export function institucionesEstado(jobs: Vacante[], historial: FilaHistorial[])
     if (esInstitucionEstado(e) || j.categorias.includes("sector:publico")) cuenta.set(e, (cuenta.get(e) ?? 0) + 1);
   }
   for (const [e, n] of cuenta) sumar(e, n);
-  for (const h of historial) {
+  for (const h of fijas) {
     const e = h.empresa?.trim();
     if (!e || /sisalril|\(\s*v[ií]a\s/i.test(e) || !(h.sector === "publico" || (!h.sector && esInstitucionEstado(e)))) continue;
     sumar(e, 0);

@@ -1,3 +1,4 @@
+import { useAliadas } from "@/lib/aliadas";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ArrowRight, BadgeCheck, Banknote, Building2, Check, Flame, GraduationCap, Home, Landmark, MapPin, Search, Star, X } from "lucide-react";
@@ -409,6 +410,8 @@ function Tarjeta({ f }: { f: FilaDirectorio }) {
 
 /** Empresa que ya publicó en Enlace, pero hoy no tiene vacantes abiertas. No muestra vacantes viejas. */
 function TarjetaSinVacantes({ f, i }: { f: FilaDirectorio; i: number }) {
+  const { esAliada } = useAliadas();
+  const activa = f.recluta && esAliada(f.nombre);
   const lugar = [f.provincias[0], f.areas[0]].filter(Boolean).join(" · ");
   const area = f.areas.map((a) => landingsArea.find((l) => l.nombre === a)).find(Boolean);
   return (
@@ -426,7 +429,7 @@ function TarjetaSinVacantes({ f, i }: { f: FilaDirectorio; i: number }) {
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4 text-xs">
           {f.portal
             ? <span className="inline-flex items-center gap-1.5 text-muted-foreground"><span className="size-1.5 rounded-full bg-[#22c55e]" />{f.portal.startsWith("mailto:") ? "Recibe CV por correo" : "Recibe CV en su portal"}</span>
-            : <span className="inline-flex items-center gap-1.5 text-muted-foreground"><span className="size-1.5 rounded-full bg-muted-foreground/40" />Sin vacantes abiertas ahora</span>}
+            : <span className="inline-flex items-center gap-1.5 text-muted-foreground"><span className={`size-1.5 rounded-full ${activa ? "bg-[#22c55e]" : "bg-muted-foreground/40"}`} />{activa ? "Consultora activa" : "Sin vacantes abiertas ahora"}</span>}
           <span className="flex items-center gap-3">
             <Link to="/empresa/$id" params={{ id: f.slug }} className="font-semibold text-muted-foreground hover:underline">Perfil</Link>
             {f.portal

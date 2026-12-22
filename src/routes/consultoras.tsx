@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ArrowRight, ArrowUpRight, BadgeCheck, Building2, MapPin, Send, UserRound, UserSearch, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, Building2, MapPin, Send, UserRound, UserSearch, X } from "lucide-react";
 
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { Footer } from "@/components/site/Footer";
@@ -17,10 +17,9 @@ import { hace, publicadasCompartidas, SITIO, type Vacante } from "@/lib/vacantes
 /**
  * Enlace Consultoras (21 dic 2026): las consultoras de reclutamiento que publican en Enlace, para clientes o para sí.
  * Dos públicos: quien busca empleo (qué es una consultora y qué vacantes tiene) y la empresa que necesita que recluten por ella.
- * Orden: Neuro STEM Talent va primero y lo dice («Proyecto aliado de Enlace»); las demás, por vacantes abiertas.
  */
-const NST = "neuro-stem-talent";
-const NST_URL = "https://www.neurostemtalent.com/soluciones/talent-acquisition?utm_source=enlacelaboral&utm_medium=consultoras&utm_campaign=neuro-stem-talent";
+/** Casilla fija del directorio: siempre la primera, con o sin vacantes abiertas. */
+const FIJA = "neuro-stem-talent";
 const POR_PAGINA = 24;
 
 type Firma = { slug: string; nombre: string; vacantes: number; nuevas: number; areas: string[]; provincia: string; conSueldo: number; sello: string | null; cuenta: boolean };
@@ -46,11 +45,11 @@ export const Route = createFileRoute("/consultoras")({
       slug: f.slug, nombre: f.nombre, vacantes: f.vacantes, nuevas: f.nuevas, areas: f.areas, provincia: f.provincias[0] ?? "",
       conSueldo: f.conSueldo, sello: f.sello?.t ?? null, cuenta: cuentas.has(f.slug),
     }));
-    if (!abiertas.has(NST)) firmas.push({ slug: NST, nombre: "Neuro STEM Talent", vacantes: 0, nuevas: 0, areas: [], provincia: "Distrito Nacional", conSueldo: 0, sello: null, cuenta: true });
-    firmas.sort((a, b) => Number(b.slug === NST) - Number(a.slug === NST) || b.vacantes - a.vacantes || a.nombre.localeCompare(b.nombre, "es"));
+    if (!abiertas.has(FIJA)) firmas.push({ slug: FIJA, nombre: "Neuro STEM Talent", vacantes: 0, nuevas: 0, areas: ["Tecnología", "Administración", "Recursos Humanos"], provincia: "Distrito Nacional", conSueldo: 0, sello: null, cuenta: true });
+    firmas.sort((a, b) => Number(b.slug === FIJA) - Number(a.slug === FIJA) || b.vacantes - a.vacantes || a.nombre.localeCompare(b.nombre, "es"));
     return {
       firmas,
-      sinAbiertas: reg.filter((r) => r.slug !== NST && !abiertas.has(r.slug)).map(({ slug: s, nombre }) => ({ slug: s, nombre })).sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
+      sinAbiertas: reg.filter((r) => r.slug !== FIJA && !abiertas.has(r.slug)).map(({ slug: s, nombre }) => ({ slug: s, nombre })).sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
       filas: propias.map((v) => ({ id: v.id, titulo: v.titulo, area: v.area, provincia: v.provincia, salario: v.salario, creado: v.creado, empresa: v.empresa, de: slug(v.recluta!), deNombre: v.recluta! })).sort((a, b) => b.creado.localeCompare(a.creado)),
       reclutadores: todas.filter((v) => v.reclutador).length,
     };
@@ -87,9 +86,8 @@ function Consultoras() {
     for (const f of filas) if (!s.area || f.area === s.area) m.set(f.de, (m.get(f.de) ?? 0) + 1);
     return m;
   }, [filas, s.area]);
-  const nst = firmas.find((f) => f.slug === NST);
-  const lista = useMemo(() => firmas.filter((f) => f.slug !== NST && (porFirma.get(f.slug) ?? 0) > 0)
-    .sort((a, b) => (porFirma.get(b.slug) ?? 0) - (porFirma.get(a.slug) ?? 0) || a.nombre.localeCompare(b.nombre, "es")), [firmas, porFirma]);
+  const lista = useMemo(() => firmas.filter((f) => f.slug === FIJA || (porFirma.get(f.slug) ?? 0) > 0)
+    .sort((a, b) => Number(b.slug === FIJA) - Number(a.slug === FIJA) || (porFirma.get(b.slug) ?? 0) - (porFirma.get(a.slug) ?? 0) || a.nombre.localeCompare(b.nombre, "es")), [firmas, porFirma]);
   const vac = useMemo(() => filas.filter((f) => (!s.area || f.area === s.area) && (!s.firma || f.de === s.firma)), [filas, s.area, s.firma]);
   const nombreFirma = firmas.find((f) => f.slug === s.firma)?.nombre;
   const ejemplo = filas.find((f) => f.salario) ?? filas[0];
@@ -133,28 +131,13 @@ function Consultoras() {
       <main className="mx-auto max-w-6xl space-y-20 px-5 py-14 sm:px-6 md:space-y-24 md:py-20">
         <section id="consultoras" aria-labelledby="con-t" className="scroll-mt-24">
           <h2 id="con-t" className="max-w-3xl text-balance text-3xl font-extrabold tracking-tight md:text-4xl">¿Tu empresa necesita contratar? Mira quién ya recluta en tu área</h2>
-          <p className="mt-3 max-w-2xl text-lg text-muted-foreground">Elige el área. Las ordenamos por las vacantes que tienen abiertas hoy en Enlace.</p>
+          <p className="mt-3 max-w-2xl text-lg text-muted-foreground">Elige el área y entra al perfil de cada consultora para ver sus vacantes y conocerla.</p>
           <div role="group" aria-label="Área" className="mt-6 flex flex-wrap gap-2">
             <Chip activo={!s.area} onClick={() => filtrar({ area: undefined, firma: undefined })}>Todas</Chip>
             {areas.slice(0, 12).map(([a, n]) => <Chip key={a} activo={s.area === a} onClick={() => filtrar({ area: s.area === a ? undefined : a, firma: undefined })}>{a} <span className="tabular-nums opacity-60">{n}</span></Chip>)}
           </div>
 
-          {nst && (
-            <article className="mt-8 grid gap-6 rounded-3xl bg-[#2a1a4f] p-6 text-white md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center md:p-8">
-              <EmpresaAvatar nombre={nst.nombre} className="size-20 text-3xl" />
-              <div className="min-w-0">
-                <p className="text-sm font-bold text-[#d9c8ff]">Proyecto aliado de Enlace</p>
-                <h3 className="mt-0.5 text-2xl font-extrabold">{nst.nombre}</h3>
-                <p className="mt-2 max-w-xl leading-relaxed text-white/85">Reclutamiento y selección por competencias: recibes finalistas ya evaluados, con criterios claros para decidir. También capacita y desarrolla equipos.</p>
-              </div>
-              <div className="flex flex-wrap gap-3 md:flex-col">
-                <a href={NST_URL} target="_blank" rel="noopener" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#d9c8ff] px-5 font-extrabold text-[#2a1a4f] hover:brightness-95">Pedir reclutamiento <ArrowUpRight className="size-4" aria-hidden="true" /></a>
-                <Link to="/empresa/$id" params={{ id: NST }} className="inline-flex h-12 items-center justify-center rounded-xl bg-white/10 px-5 font-bold ring-1 ring-white/25 hover:bg-white/20">Ver perfil{nst.vacantes > 0 ? ` y ${nst.vacantes} ${nst.vacantes === 1 ? "vacante" : "vacantes"}` : ""}</Link>
-              </div>
-            </article>
-          )}
-
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {(todasFirmas ? lista : lista.slice(0, 12)).map((f) => {
               const n = porFirma.get(f.slug) ?? 0;
               return (
@@ -165,7 +148,7 @@ function Consultoras() {
                       <h3 className="font-extrabold leading-snug"><Link to="/empresa/$id" params={{ id: f.slug }} className="after:absolute after:inset-0 after:rounded-3xl group-hover:text-[#5a31b8]">{f.nombre}</Link></h3>
                       {f.provincia && <p className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-3.5 shrink-0" aria-hidden="true" /><span className="truncate">{f.provincia}</span></p>}
                     </div>
-                    <p className="shrink-0 text-right leading-none"><span className="block text-2xl font-extrabold tabular-nums text-[#5a31b8]">{n}</span><span className="text-xs text-muted-foreground">{n === 1 ? "vacante" : "vacantes"}</span></p>
+                    {n > 0 ? <p className="shrink-0 text-right leading-none"><span className="block text-2xl font-extrabold tabular-nums text-[#5a31b8]">{n}</span><span className="text-xs text-muted-foreground">{n === 1 ? "vacante" : "vacantes"}</span></p> : <p className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-[#0b5a32]"><span className="size-2 rounded-full bg-[#22c55e]" aria-hidden="true" /> Activa</p>}
                   </div>
                   <p className="mt-4 line-clamp-2 text-sm text-foreground/80">{f.areas.slice(0, 3).join(", ")}</p>
                   <p className="mt-auto flex flex-wrap gap-x-3 gap-y-1 pt-3 text-xs font-semibold text-muted-foreground">

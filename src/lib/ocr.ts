@@ -1,16 +1,19 @@
 import { leer, type Borrador } from "@/lib/extraer";
 import { senalesRiesgo } from "@/lib/antiestafa";
+import { crearLectorFlyer, ordenar } from "@/lib/lector-flyer";
 
-/** Lector de texto de imágenes. Todo corre en el navegador y los archivos del lector están en /ocr (sin depender de otros sitios). */
-export type Modo = "auto" | "flyer";
-/** Cómo se divide la página: 3 = automático, 6 = un bloque (tarjetas de WhatsApp, documentos), 11 = texto suelto (flyers). */
-export type Psm = "3" | "6" | "11";
+/**
+ * Lector de texto de imágenes. Todo corre en el navegador (archivos propios en /ocr, sin otros sitios ni costo).
+ * Principal: PP-OCRv6 (lib/lector-flyer). Respaldo, si el navegador no puede con él: Tesseract.
+ */
+type Psm = "3" | "6" | "11";
 
 export type Lectura = { texto: string; confianza: number };
 
 export type Lector = {
-  leer: (img: HTMLCanvasElement, modo: Modo, onProgreso: (n: number) => void) => Promise<string>;
-  leerPsm: (img: HTMLCanvasElement, psm: Psm, onProgreso: (n: number) => void) => Promise<Lectura>;
+  motor: "v6" | "tesseract";
+  /** `fondo` = lectura a fondo: más lenta, para letra muy chica. */
+  leer: (img: HTMLCanvasElement, onProgreso: (n: number) => void, fondo: boolean) => Promise<Lectura>;
   cerrar: () => Promise<void>;
 };
 
@@ -40,6 +43,24 @@ function sinBasuraInicial(lineas: LineaOCR[] | undefined, crudo: string): string
 }
 
 export async function crearLector(): Promise<Lector> {
+  try {
+    const l = await crearLectorFlyer();
+    return {
+      motor: "v6",
+      async leer(img, onProgreso, fondo) {
+        const rs = await l.leer(img, onProgreso, fondo ? 2048 : undefined);
+        const letras = rs.reduce((n, r) => n + r.t.length, 0);
+        return { texto: ordenar(rs), confianza: letras ? (100 * rs.reduce((n, r) => n + r.c * r.t.length, 0)) / letras : 0 };
+      },
+      cerrar: l.cerrar,
+    };
+  } catch (e) {
+    console.warn("[flyer] lector principal no disponible, uso el de respaldo", e);
+    return crearTesseract();
+  }
+}
+
+async function crearTesseract(): Promise<Lector> {
   const { createWorker } = await import("tesseract.js");
   let avance: (n: number) => void = () => undefined;
   const worker = await createWorker("spa", 1, {
@@ -58,9 +79,18 @@ export async function crearLector(): Promise<Lector> {
     return { texto: sinBasuraInicial(d.lines, d.text), confianza: d.confidence ?? 0 };
   }
   return {
-    leerPsm,
-    async leer(img, modo, onProgreso) {
-      return (await leerPsm(img, modo === "flyer" ? "11" : "3", onProgreso)).texto;
+    motor: "tesseract",
+    /** Prueba como un bloque, automática y texto suelto; se queda con la mejor. */
+    async leer(original, onProgreso, fondo) {
+      const img = prepararParaTesseract(original);
+      const orden: Psm[] = ["6", "3", "11"];
+      let mejor: Lectura | null = null;
+      for (let i = 0; i < orden.length; i++) {
+        const l = await leerPsm(img, orden[i]!, (n) => onProgreso((i + n) / orden.length));
+        if (!mejor || puntaje(l) > puntaje(mejor)) mejor = l;
+        if (!fondo && mejor.confianza >= 82 && puntaje(mejor) > 0 && (mejor.texto.match(CONTACTO_RE) ?? []).length >= 1) break;
+      }
+      return mejor!;
     },
     async cerrar() {
       await worker.terminate();
@@ -78,10 +108,11 @@ function cargarImagen(file: Blob): Promise<HTMLImageElement> {
   });
 }
 
-function dibujar(img: HTMLImageElement, escala: number): HTMLCanvasElement {
+function dibujar(img: HTMLImageElement | HTMLCanvasElement, escala: number): HTMLCanvasElement {
   const c = document.createElement("canvas");
-  c.width = Math.max(1, Math.round(img.naturalWidth * escala));
-  c.height = Math.max(1, Math.round(img.naturalHeight * escala));
+  const [w, h] = img instanceof HTMLImageElement ? [img.naturalWidth, img.naturalHeight] : [img.width, img.height];
+  c.width = Math.max(1, Math.round(w * escala));
+  c.height = Math.max(1, Math.round(h * escala));
   const g = c.getContext("2d", { willReadFrequently: true })!;
   g.fillStyle = "#fff";
   g.fillRect(0, 0, c.width, c.height);
@@ -89,9 +120,9 @@ function dibujar(img: HTMLImageElement, escala: number): HTMLCanvasElement {
   return c;
 }
 
-/** Escala de grises, contraste y, si el fondo es oscuro, invierte los colores. Mejora mucho la lectura de flyers. */
-function prepararParaLeer(img: HTMLImageElement): HTMLCanvasElement {
-  const lado = Math.max(img.naturalWidth, img.naturalHeight);
+/** Escala de grises, contraste y, si el fondo es oscuro, invierte los colores. Solo lo necesita Tesseract. */
+function prepararParaTesseract(img: HTMLCanvasElement): HTMLCanvasElement {
+  const lado = Math.max(img.width, img.height);
   const escala = lado < 1400 ? Math.min(2.5, 1800 / lado) : lado > 2800 ? 2800 / lado : 1;
   const c = dibujar(img, escala);
   const g = c.getContext("2d", { willReadFrequently: true })!;
@@ -131,7 +162,8 @@ async function aJpeg(img: HTMLImageElement): Promise<Blob> {
 
 export async function prepararFoto(file: File): Promise<{ lectura: HTMLCanvasElement; subir: Blob }> {
   const img = await cargarImagen(file);
-  return { lectura: prepararParaLeer(img), subir: await aJpeg(img) };
+  const lado = Math.max(img.naturalWidth, img.naturalHeight);
+  return { lectura: dibujar(img, lado > 2800 ? 2800 / lado : 1), subir: await aJpeg(img) };
 }
 
 const CONTACTO_RE = /[\w.+-]+@[\w-]+\.[\w.]+|\bRD\$|\b\d{3}[\s.-]?\d{3}[\s.-]?\d{4}\b/gi;
@@ -144,24 +176,16 @@ function puntaje(l: Lectura): number {
   return l.confianza * Math.sqrt(Math.min(largo, 600)) * (1 + datos * 0.08);
 }
 
-export type ResultadoFoto = { texto: string; modo: Psm; confianza: number; intentos: number };
+export type ResultadoFoto = { texto: string; confianza: number };
 
-/**
- * Lee una foto con varios intentos y se queda con el mejor: primero como un bloque (lo más común: capturas de
- * WhatsApp y documentos), y si sale pobre prueba la división automática y la de texto suelto (flyers).
- */
+/** Lee una foto. `todo` = «Releer a fondo»: compara la lectura normal con una más lenta y se queda con la mejor. */
 export async function leerFoto(lector: Lector, lectura: HTMLCanvasElement, onProgreso: (n: number) => void = () => undefined, todo = false): Promise<ResultadoFoto> {
-  const orden: Psm[] = ["6", "3", "11"];
-  let mejor: { l: Lectura; psm: Psm } | null = null;
-  let intentos = 0;
-  for (const psm of orden) {
-    const l = await lector.leerPsm(lectura, psm, (n) => onProgreso((intentos + n) / orden.length));
-    intentos++;
-    if (!mejor || puntaje(l) > puntaje(mejor.l)) mejor = { l, psm };
-    // suficientemente buena: no gastar más tiempo
-    if (!todo && mejor.l.confianza >= 82 && puntaje(mejor.l) > 0 && (mejor.l.texto.match(CONTACTO_RE) ?? []).length >= 1) break;
+  let l = await lector.leer(lectura, (n) => onProgreso(todo ? n / 2 : n), false);
+  if (todo) {
+    const otra = await lector.leer(lectura, (n) => onProgreso(0.5 + n / 2), true);
+    if (puntaje(otra) > puntaje(l)) l = otra;
   }
-  return { texto: mejor!.l.texto, modo: mejor!.psm, confianza: Math.round(mejor!.l.confianza), intentos };
+  return { texto: l.texto, confianza: Math.round(l.confianza) };
 }
 
 /** Limpia los errores típicos de la lectura: viñetas raras, barras, símbolos sueltos. */
@@ -184,8 +208,33 @@ export function limpiarOCR(texto: string): string {
 const CORREO = /[\w.+-]+@[\w-]+\.[\w.]+/;
 const DOM = "[a-z0-9-]{2,30}(?:\\.(?:com|net|org|edu|gob|gov|info|do|es))+";
 
+const LIBRES = "(?:gmail|hotmail|outlook|yahoo|icloud)\\.com";
+
+/** Errores seguros de arreglar: correo partido en dos renglones, espacios junto a la @, «gmaii.com», «.com.de». */
+function unirCorreos(texto: string): string {
+  return texto
+    .replace(new RegExp(`([\\w.+-]{2,})[ \\t]?@[ \\t]?\\n?[ \\t]?(${DOM})\\b`, "gi"), "$1@$2")
+    .replace(/@(?:gmaii|gmai1|gmall|gmial|gmaill|grnail)\.com\b/gi, "@gmail.com")
+    .replace(/@(?:hotmaii|hotmai1|hotmall)\.com\b/gi, "@hotmail.com")
+    .replace(/(@[\w-]+\.(?:com|edu|gob|org|net))\.(?:de|d0|oo)\b/gi, "$1.do")
+    // «rhh@»: el lector se come una de las dos erres
+    .replace(/(?<![\w.+-])rhh@/gi, "rrhh@")
+    // «vacantesghegmail.com»: la @ salió como una letra pegada al dominio
+    .replace(new RegExp(`(?<![\\w@./-])([a-z0-9][\\w.+-]{2,40}?)(?:[ \\t][eEgGoOQ©0]|[eEgGoOQ©0a])?(${LIBRES})\\b`, "gi"), (m, usuario: string, dom: string) => (/^(?:www|https?)$/i.test(usuario) ? m : `${usuario}@${dom.toLowerCase()}`));
+}
+
+/** Si la persona ya escribió su correo en el formulario, sirve para corregir el mismo correo mal leído dentro del texto. */
+export function corregirConCorreo(texto: string, correo: string): string {
+  const [usuario, dominio] = correo.trim().toLowerCase().split("@");
+  if (!usuario || !dominio || usuario.length < 3) return texto;
+  const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return texto.replace(new RegExp(`(?<![\\w.@-])${esc(usuario)}[ \\t]*[^\\n@.]{0,2}[ \\t]*${esc(dominio)}(?![\\w-])`, "gi"), correo.trim());
+}
+
 /** Si el lector confundió la @ con otra letra («rrhhQempresa.com», «rrhhéempresa.com.do», «ventas (O gmail.com»), la repara y lo avisa. */
-export function repararContacto(texto: string): { texto: string; reparado: string } {
+export function repararContacto(crudo: string): { texto: string; reparado: string } {
+  const texto = unirCorreos(crudo);
+  if (texto !== crudo) return { texto, reparado: CORREO.exec(texto)?.[0] ?? "" };
   if (CORREO.test(texto)) return { texto, reparado: "" };
   const reglas: RegExp[] = [
     // pegado: la @ salió como Q, O, é, © dentro de la misma palabra
