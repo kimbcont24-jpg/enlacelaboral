@@ -64,8 +64,10 @@ const RECORRIDO = (["ejecutivo", "creativo", "impacto", "nordico", "elegante", "
 
 /* ───────── Portada ───────── */
 
-export function PortadaCV({ cv, cargado, estilo, puntos, siguiente, onEmpezar, onImportar, onDescargar, onDisenos, bajando }: {
+export function PortadaCV({ cv, cargado, estilo, puntos, siguiente, faltan, paginas, onCompletar, onEmpezar, onImportar, onDescargar, onDisenos, bajando }: {
   cv: CV; cargado: boolean; estilo: EstiloCV; puntos: number;
+  /** Datos entre [corchetes] sin completar, y páginas que ocupa el CV. */
+  faltan: number; paginas: number; onCompletar: () => void;
   /** Nombre del próximo paso sin completar, si queda alguno. */
   siguiente: string | null;
   onEmpezar: () => void; onImportar: () => void; onDescargar: () => void; onDisenos: () => void; bajando: boolean;
@@ -101,11 +103,13 @@ export function PortadaCV({ cv, cargado, estilo, puntos, siguiente, onEmpezar, o
                 <Anillo puntos={puntos} color={puntos >= 85 ? "#5fe3a1" : puntos >= 60 ? "#8ec1ff" : "#ffd84d"} pista="rgb(255 255 255 / 0.16)" lado={64} grosor={5} />
                 <div className="min-w-0">
                   <p className="text-lg font-extrabold leading-tight">{primerNombre ? `${primerNombre}, tu CV va en ${puntos} de 100` : `Tu CV va en ${puntos} de 100`}</p>
-                  <p className="mt-0.5 text-sm text-white/75">{nivel.t}.{siguiente ? <> {puntos >= 85 ? "Para subir más" : "Sigue con"}: <b className="text-white">{siguiente}</b>.</> : " Ya puedes descargarlo o enviarlo."}</p>
+                  <p className="mt-0.5 text-sm text-white/75">{faltan ? <>Antes de enviarlo, {faltan === 1 ? "completa el dato que quedó" : `completa los ${faltan} datos que quedaron`} entre [corchetes].</> : <>{nivel.t}.{siguiente ? <> {puntos >= 85 ? "Para subir más" : "Sigue con"}: <b className="text-white">{siguiente}</b>.</> : " Ya puedes descargarlo o enviarlo."}</>}</p>
                 </div>
               </div>
               <div className="mt-4 flex flex-wrap gap-2.5">
-                <button type="button" onClick={onEmpezar} className="inline-flex h-12 items-center gap-2 rounded-2xl bg-white px-5 text-[15px] font-extrabold text-[#0a2f5c] shadow-[0_14px_30px_-16px_rgb(0_0_0/0.7)] transition-transform hover:-translate-y-0.5">Seguir con mi CV <ArrowRight className="size-4" /></button>
+                {faltan > 0
+                  ? <button type="button" onClick={onCompletar} className="inline-flex h-12 items-center gap-2 rounded-2xl bg-[#ffd84d] px-5 text-[15px] font-extrabold text-[#0a2f5c] shadow-[0_14px_30px_-16px_rgb(0_0_0/0.7)] transition-transform hover:-translate-y-0.5">{faltan === 1 ? "Completar 1 dato" : `Completar ${faltan} datos`} <ArrowRight className="size-4" /></button>
+                  : <button type="button" onClick={onEmpezar} className="inline-flex h-12 items-center gap-2 rounded-2xl bg-white px-5 text-[15px] font-extrabold text-[#0a2f5c] shadow-[0_14px_30px_-16px_rgb(0_0_0/0.7)] transition-transform hover:-translate-y-0.5">Seguir con mi CV <ArrowRight className="size-4" /></button>}
                 <button type="button" onClick={onDescargar} className="inline-flex h-12 items-center gap-2 rounded-2xl border border-white/30 px-5 text-[15px] font-bold text-white hover:bg-white/10"><Download className="size-4" /> {bajando ? "Preparando…" : "Descargar PDF"}</button>
                 <button type="button" onClick={onDisenos} className="inline-flex h-12 items-center gap-2 px-2 text-[15px] font-bold text-[#ffd84d] underline-offset-4 hover:underline">Cambiar diseño</button>
               </div>
@@ -133,11 +137,11 @@ export function PortadaCV({ cv, cargado, estilo, puntos, siguiente, onEmpezar, o
             <div className="cve-frente"><div className="cve-inclina"><Pagina key={`${frente.plantilla}-${frente.color}`} cv={hoja} estilo={frente} className="cve-cambia" /></div></div>
           </div>
 
-          <div className="cve-chip -left-1 top-[30%] sm:-left-6 lg:-left-10">
+          <div className="cve-chip -left-1 top-[30%] sm:-left-6 lg:-left-14">
             <Anillo puntos={conDatos ? puntos : 92} color={nivel.color} lado={38} grosor={5} />
             <span><span className="block text-[11px] font-semibold text-[#556275]">Revisor en vivo</span>{nivel.t}</span>
           </div>
-          <div className="cve-chip right-0 top-[3%] [animation-delay:-2.2s] max-sm:hidden"><CheckCircle2 className="size-5 text-[#0f7a43]" /> Cabe en una página</div>
+          <div className="cve-chip right-0 top-[3%] [animation-delay:-2.2s] max-sm:hidden"><CheckCircle2 className="size-5 text-[#0f7a43]" /> {conDatos && paginas > 1 ? `${paginas} páginas, bien cortadas` : "Cabe en una página"}</div>
           <div className="cve-chip bottom-[13%] left-0 [animation-delay:-3.4s] max-sm:hidden lg:-left-4">
             <span className="flex -space-x-1">{COLORES.slice(0, 7).map((c) => <span key={c.id} className="size-4 rounded-full ring-2 ring-white" style={{ backgroundColor: c.c }} />)}</span>
             <span>{conDatos ? `${PLANTILLAS.length} diseños, ${COLORES.length} colores` : <>Diseño <span className="text-[#1557c4]">{nombreDiseno}</span></>}</span>
@@ -156,7 +160,7 @@ type PasoDef = { id: string; t: string; I: ComponentType<{ className?: string }>
 
 export function PasosCV<T extends PasoDef>({ pasos, actual, hecho, onIr }: { pasos: readonly T[]; actual: T["id"]; hecho: Record<string, boolean>; onIr: (id: T["id"]) => void }) {
   return (
-    <nav aria-label="Pasos del CV" className="cve-pasos -mx-4 overflow-x-auto px-4 sm:-mx-5 sm:px-5">
+    <nav aria-label="Pasos del CV" className="cve-pasos -mx-4 -my-2 overflow-x-auto px-4 py-2 sm:-mx-5 sm:px-5">
       <ol className="flex min-w-max md:min-w-0">
         {pasos.map((p, j) => {
           const aqui = p.id === actual, listo = !!hecho[p.id] && p.id !== "diseno";

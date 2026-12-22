@@ -453,7 +453,7 @@ html.a11y-lectura p, html.a11y-lectura li { max-width: 70ch; }
 .cve-hojas { position: absolute; inset: 0 -1.5rem; overflow: hidden; perspective: 1500px; -webkit-mask-image: linear-gradient(#000 80%, transparent 100%); mask-image: linear-gradient(#000 80%, transparent 100%); }
 .cve-pagina { width: calc(794px * var(--s)); height: calc(1123px * var(--s)); overflow: hidden; border-radius: 12px; background: #fff; box-shadow: 0 44px 70px -34px rgb(2 12 30 / .85), 0 0 0 1px rgb(255 255 255 / .12); }
 .cve-pagina > div { width: 794px; transform: scale(var(--s)); transform-origin: top left; }
-.cve-frente { position: absolute; left: 50%; top: 5%; margin-left: calc(794px * var(--s) * -0.44); animation: cve-flota 7s ease-in-out infinite; }
+.cve-frente { position: absolute; left: 50%; top: 5%; margin-left: calc(794px * var(--s) * -0.4); animation: cve-flota 7s ease-in-out infinite; }
 .cve-inclina { transform: rotateY(-13deg) rotateX(6deg) rotateZ(1.5deg); transform-origin: 50% 30%; transition: transform .6s var(--ease-out-expo); }
 .cve-escena:hover .cve-inclina { transform: rotateY(-6deg) rotateX(3deg) rotateZ(.5deg); }
 .cve-atras { position: absolute; left: 50%; top: 11%; margin-left: calc(794px * var(--s) * -0.66); transform: rotate(-8deg) scale(.9); transform-origin: 50% 20%; opacity: .5; }

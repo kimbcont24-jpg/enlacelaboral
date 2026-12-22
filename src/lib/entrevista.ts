@@ -57,6 +57,38 @@ export const POR_ROL: Record<string, Pregunta[]> = {
     ["¿Cómo cumples la meta de producción sin bajar la calidad?", "Ritmo constante y atención.", "Habla de seguir el método, revisar tu trabajo y avisar si una máquina o material falla."],
     ["¿Tienes disponibilidad para turnos rotativos?", "Claridad con tu horario.", "Responde con honestidad y menciona si tienes transporte para llegar en cada turno."],
   ]),
+  rrhh: R("rrhh", [
+    ["¿Cómo manejas un proceso cuando el líder quiere contratar a alguien que no cumple el perfil?", "Criterio técnico y tacto para decir que no.", "Cuenta que revisas el perfil con el líder, muestras la evidencia de la entrevista y las pruebas, y buscas un acuerdo. Usa un caso real sin dar nombres."],
+    ["¿Qué indicadores de Gestión Humana has manejado?", "Que tomes decisiones con datos.", "Menciona los que de verdad llevaste (tiempo de contratación, rotación, ausentismo), cómo los medías y qué cambió gracias a ellos."],
+  ]),
+  salud: R("salud", [
+    ["¿Qué haces si un familiar reclama por la espera?", "Empatía sin descuidar al paciente.", "Explica que escuchas, informas lo que puedes informar, das un tiempo realista y avisas a la persona encargada si hace falta."],
+    ["¿Cómo evitas errores con los medicamentos?", "Que sigas un protocolo siempre.", "Describe cómo verificas paciente, medicamento, dosis, vía y hora, y que preguntas cuando algo no está claro."],
+  ]),
+  educacion: R("educacion", [
+    ["¿Cómo manejas a un estudiante que interrumpe la clase?", "Autoridad con respeto.", "Habla de acuerdos claros desde el inicio, conversar en privado para entender qué pasa e involucrar a la familia u orientación si se repite."],
+    ["¿Cómo sabes que tus estudiantes aprendieron?", "Que evalúes más allá de un examen.", "Da ejemplos de cómo compruebas el aprendizaje y qué cambias cuando el grupo no lo logra."],
+  ]),
+  marketing: R("marketing", [
+    ["Cuéntame de una campaña que hiciste y su resultado.", "Que midas lo que haces.", "Di el objetivo, a quién iba dirigida, qué hiciste y el resultado con números. Lleva tu portafolio."],
+    ["¿Qué harías con nuestras redes en el primer mes?", "Que las hayas mirado antes de llegar.", "Menciona algo que ya hacen bien, una oportunidad concreta y cómo medirías el cambio."],
+  ]),
+  mantenimiento: R("mantenimiento", [
+    ["Una máquina se detiene en plena producción. ¿Qué haces primero?", "Seguridad y método.", "Primero aseguras el equipo, luego preguntas qué pasó, revisas lo más probable y avisas cuánto puede tardar."],
+    ["¿Qué diferencia hay entre mantenimiento preventivo y correctivo?", "Conocimiento básico claro.", "Explícalo con un ejemplo de un equipo que hayas trabajado."],
+  ]),
+  ingenieria: R("ingenieria", [
+    ["¿Qué haces si un proyecto se está atrasando?", "Que avises a tiempo y propongas salidas.", "Cuenta cómo identificas la causa, reorganizas tareas o recursos y comunicas el impacto en tiempo y costo."],
+    ["¿Cómo aseguras la calidad y la seguridad en el trabajo?", "Que no sean solo papeles.", "Habla de inspecciones, charlas cortas, equipo de protección y cómo corriges cuando algo no cumple."],
+  ]),
+  seguridad: R("seguridad", [
+    ["¿Qué haces si alguien quiere entrar sin autorización?", "Firmeza sin buscar pleito.", "Explica que mantienes la calma, repites la norma, verificas con el responsable y lo dejas por escrito."],
+    ["¿Cómo te mantienes alerta en un turno de noche?", "Responsabilidad.", "Menciona cómo descansas antes, organizas tus rondas y llevas el registro de novedades."],
+  ]),
+  limpieza: R("limpieza", [
+    ["¿Cómo organizas el trabajo si tienes muchas áreas que limpiar?", "Orden y prioridades.", "Di por dónde empiezas (las áreas de más uso), cómo divides el tiempo y cómo revisas al final."],
+    ["¿Qué cuidados tienes con los productos de limpieza?", "Que trabajes seguro.", "Habla de leer la etiqueta, no mezclar productos, usar guantes y guardarlos en su lugar."],
+  ]),
   primer: R("primer", [
     ["No tienes experiencia. ¿Por qué deberíamos contratarte?", "Actitud, ganas de aprender y algo que lo demuestre.", "Habla de lo que sí tienes: estudios, cursos, pasantía, voluntariado, responsabilidades en casa o en la iglesia. Muestra que aprendes rápido con un ejemplo."],
     ["¿Qué sabes de este puesto?", "Que investigaste.", "Explica con tus palabras qué crees que hace la persona en ese puesto y por qué te gusta."],
