@@ -4714,5 +4714,23 @@
     "canal": "linkedin",
     "fecha": "2026-12-21",
     "post": "urn:li:share:7540920122664730624"
+  },
+  {
+    "id": "8dc0fd53-292c-46b3-b6a8-304463d67842",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-21T20:44:50-04:00",
+    "post": "17992520057888557"
+  },
+  {
+    "tema": "canal-telegram",
+    "canal": "instagram-historia-comunidad",
+    "fecha": "2026-12-21T20:45:30-04:00",
+    "post": "17974087278442067"
+  },
+  {
+    "id": "f378e6fe-91f5-476a-b56f-3b1f3edfb7fb",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-21T20:46:05-04:00",
+    "post": "18024043262958807"
   }
 ]
