@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 import { Kpi, Tarjeta, campo, rotulo } from "@/components/admin/comun";
 import { borrarEncuesta, cambiarActiva, encuestasAdmin, guardarEncuesta, moderarNombre, pct, pesos, type EncuestaAdmin, type TipoEncuesta } from "@/lib/encuestas";
+import { PERSONAS_MINIMO } from "@/lib/duelo";
 
 /** Cuántos nombres de empresa esperan revisión (para el aviso del menú). */
 
@@ -248,8 +249,8 @@ export function DueloAdmin() {
   return (
     <Tarjeta titulo="⚡ Duelo de empresas" ayuda="Dos empresas, la gente toca en cuál prefiere trabajar. El ranking se publica solo en /duelo al llegar a 100 duelos de 8 personas.">
       <div className="grid grid-cols-3 gap-3">
-        <Kpi titulo="Duelos" valor={d.votos.toLocaleString("es-DO")} tono={d.votos >= 100 ? "bien" : "normal"} nota={d.votos >= 100 ? "ranking publicado" : `faltan ${100 - d.votos} para el ranking`} />
-        <Kpi titulo="Personas" valor={d.personas} />
+        <Kpi titulo="Duelos" valor={d.votos.toLocaleString("es-DO")} tono={d.votos >= 100 ? "bien" : "normal"} nota={d.votos < 100 ? `faltan ${100 - d.votos} para el ranking` : d.personas < PERSONAS_MINIMO ? "ya alcanzan para el ranking" : "ranking publicado"} />
+        <Kpi titulo="Personas" valor={d.personas} nota={d.personas < PERSONAS_MINIMO ? `faltan ${PERSONAS_MINIMO - d.personas} para el ranking` : undefined} />
         <Kpi titulo="Esta semana" valor={d.semana} />
       </div>
       <div className="mt-4 overflow-x-auto"><table className="w-full text-sm">

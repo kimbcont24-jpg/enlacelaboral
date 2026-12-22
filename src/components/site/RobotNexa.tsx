@@ -188,8 +188,8 @@ export function RobotNexa() {
   const enPortada = ruta === "/";
   useEffect(() => {
     // En /empresas no saluda: el globo tapaba «Sube tu flyer» en el celular.
-    // En /encuestas tampoco: ahí hay un juego a pantalla completa.
-    if (!visible || ruta === "/empresas" || ruta === "/encuestas") return;
+    // En /encuestas y /duelo tampoco: son juegos a pantalla completa.
+    if (!visible || ruta === "/empresas" || ruta === "/encuestas" || ruta === "/duelo") return;
     let ya = false;
     try { ya = sessionStorage.getItem("el_nexa_saludo") === "1"; } catch { /* sin almacenamiento */ }
     if (ya) return;
