@@ -91,7 +91,7 @@ function Unete() {
               {listo.fundador && <p className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full bg-[#ffb72b] px-4 py-1.5 font-extrabold text-[#0a1045]"><Sparkles className="size-4" /> Eres Proveedor Fundador</p>}
               <p className="mt-4 text-[#0a1045]/85">{listo.publicada ? "Las empresas ya la pueden ver. " : "Vamos a revisarla y te avisamos por correo cuando se publique. "}Te escribimos por WhatsApp para verificar tu identidad. Cuando lo hagamos, llevas el sello de <b className="text-[#0a1045]">Identidad verificada</b> y tu Índice de confianza sube a {verificado.total}.</p>
               <div className="mx-auto mt-8 max-w-sm text-left"><TarjetaProveedor p={{ ...vistaPrevia, indice: verificado.total, sellos: [...vistaPrevia.sellos, "verificado"] }} demo /></div>
-              <p className="mt-6 text-sm text-[#5b6283]">Mientras tanto: ten a mano fotos de tus trabajos y, si facturas, tu RNC. Eso te pone por delante.</p>
+              <p className="mt-6 text-sm text-[#5b6283]">Te enviamos por correo tu enlace a Mi negocio, para editar tu ficha y ver tus resultados. Mientras tanto, ten a mano fotos de tus trabajos y, si facturas, tu RNC. Eso te pone por delante.</p>
             </div>
           ) : (
             <div className="mt-6 grid gap-10 lg:grid-cols-[1.15fr_1fr]">
@@ -190,6 +190,7 @@ function Unete() {
                         <label className="block"><span className={rotulo}>Instagram</span><input className={campo} value={f.instagram} onChange={(e) => set("instagram", e.target.value)} placeholder="@tunegocio" maxLength={120} /></label>
                         <label className="block"><span className={rotulo}>Página web</span><input className={campo} value={f.web} onChange={(e) => set("web", e.target.value)} placeholder="tunegocio.com" maxLength={200} /></label>
                       </div>
+                      <label className="block"><span className={rotulo}>Enlaces a fotos de tus trabajos <span className="normal-case text-[#5b6283]">(opcional)</span></span><input className={campo} value={f.portafolio} onChange={(e) => set("portafolio", e.target.value)} placeholder="Drive, Facebook, Behance… Separa varios con un espacio" maxLength={600} /></label>
                       <div className="grid gap-4 sm:grid-cols-2">
                         <label className="block"><span className={rotulo}>WhatsApp del negocio</span><input className={campo} inputMode="tel" value={f.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} placeholder="809 000 0000" maxLength={20} /></label>
                         <label className="block"><span className={rotulo}>Correo <span className="normal-case text-[#5b6283]">(ahí te llegan los pedidos)</span></span><input className={campo} type="email" value={f.correo} onChange={(e) => set("correo", e.target.value)} placeholder="tucorreo@…" maxLength={120} /></label>

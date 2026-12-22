@@ -1,15 +1,26 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, BadgeCheck, Briefcase, Clock3, Loader2, MapPin, Receipt } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Briefcase, Clock3, Loader2, MapPin, Receipt, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { AnilloIndice, ChipSello, Contactos, FilaConfianza, Inicial, MuyProntoVitrina } from "@/components/vitrina/Comunes";
-import { NOMBRE_VITRINA, VITRINA_ACTIVA, categoria, contar, indiceDe, nombreRegistro, nombreSector, proveedoresPublicos, rd, type Proveedor } from "@/lib/vitrina";
+import { NOMBRE_VITRINA, VITRINA_ACTIVA, categoria, contar, indiceDe, nombreRegistro, nombreSector, opinionesDe, proveedoresPublicos, rd, type Opinion, type Proveedor } from "@/lib/vitrina";
 
 export const Route = createFileRoute("/emprende/$slug")({
   validateSearch: (s: Record<string, unknown>): { vista?: string } => ({ vista: s["vista"] != null ? String(s["vista"]) : undefined }),
-  head: () => ({ meta: [{ title: `${NOMBRE_VITRINA} | Enlace Laboral` }, ...(VITRINA_ACTIVA ? [] : [{ name: "robots", content: "noindex, nofollow" }])] }),
+  loader: async ({ params }) => {
+    if (!VITRINA_ACTIVA) return { p: undefined as Proveedor | null | undefined };
+    return { p: (await proveedoresPublicos()).find((y) => y.slug === params.slug) ?? null };
+  },
+  head: ({ loaderData, params }) => {
+    const p = loaderData?.p;
+    if (!VITRINA_ACTIVA || !p) return { meta: [{ title: `${NOMBRE_VITRINA} | Enlace Laboral` }, { name: "robots", content: "noindex, nofollow" }] };
+    const title = `${p.nombre_comercial}: ${categoria(p.categoria).nombre} en ${p.provincia} | ${NOMBRE_VITRINA}`;
+    const description = `${p.servicios}. ${p.cubre_todo_pais ? "Llega a todo el país. " : ""}Pide cotización por WhatsApp.`.slice(0, 160);
+    return { meta: [{ title }, { name: "description", content: description }, { property: "og:title", content: title }, { property: "og:description", content: description }], links: [{ rel: "canonical", href: `https://enlacelaboralrd.com/emprende/${params.slug}` }] };
+  },
   component: Ficha,
 });
 
@@ -17,10 +28,12 @@ function Ficha() {
   const { slug } = Route.useParams();
   const { vista } = Route.useSearch();
   const visible = VITRINA_ACTIVA || vista === "1";
-  const [p, setP] = useState<Proveedor | null | undefined>(undefined);
+  const [p, setP] = useState<Proveedor | null | undefined>(Route.useLoaderData().p);
+  const [ops, setOps] = useState<Opinion[]>([]);
 
   useEffect(() => {
     if (!visible) return;
+    void opinionesDe(slug).then(setOps);
     void proveedoresPublicos().then((l) => {
       const x = l.find((y) => y.slug === slug) ?? null;
       setP(x);
@@ -43,7 +56,7 @@ function Ficha() {
               <p className="mt-2 text-[#5b6283]">Puede que todavía no lo hayamos verificado.</p>
             </div>
           )}
-          {p && <Detalle p={p} />}
+          {p && <Detalle p={p} ops={ops} />}
         </div>
       </main>
       <div className="bg-background"><Footer /></div>
@@ -51,7 +64,15 @@ function Ficha() {
   );
 }
 
-function Detalle({ p }: { p: Proveedor }) {
+async function compartir(p: Proveedor) {
+  const url = `https://enlacelaboralrd.com/emprende/${p.slug}${VITRINA_ACTIVA ? "" : "?vista=1"}`;
+  try {
+    if (navigator.share) await navigator.share({ title: p.nombre_comercial, text: p.servicios, url });
+    else { await navigator.clipboard.writeText(url); toast.success("Enlace copiado"); }
+  } catch { /* la persona cerró el menú de compartir */ }
+}
+
+function Detalle({ p, ops }: { p: Proveedor; ops: Opinion[] }) {
   const cat = categoria(p.categoria);
   const ind = indiceDe(p);
   const enlaces = (p.portafolio ?? "").split(/\s+/).filter((x) => /^https?:\/\//.test(x)).slice(0, 6);
@@ -89,6 +110,7 @@ function Detalle({ p }: { p: Proveedor }) {
           </div>
         )}
         <div className="mt-6"><Contactos p={p} /></div>
+        <button type="button" onClick={() => void compartir(p)} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#2f6bff]"><Share2 className="size-4" /> Compartir esta ficha</button>
       </section>
 
       <section className="mt-6 rounded-[2rem] border border-[#e3e6f3] bg-white p-6 md:p-8">
@@ -102,6 +124,14 @@ function Detalle({ p }: { p: Proveedor }) {
             </li>
           ))}
         </ul>
+        {ops.length > 0 && (
+          <div className="mt-6">
+            <p className="font-bold">Lo que dicen las empresas</p>
+            <ul className="mt-2 grid gap-2 sm:grid-cols-2">{ops.map((o, i) => (
+              <li key={i} className="rounded-2xl bg-[#f4f5fb] p-4 text-sm"><p className="font-bold">{o.recomienda ? "Lo recomienda" : "No lo recomienda"}</p>{o.comentario && <p className="mt-1">{o.comentario}</p>}<p className="mt-2 text-xs text-[#5b6283]">{o.empresa ?? "Empresa que hizo un pedido en Enlace"} · {new Date(`${o.fecha}T12:00:00`).toLocaleDateString("es-DO", { month: "long", year: "numeric" })}</p></li>
+            ))}</ul>
+          </div>
+        )}
         {enlaces.length > 0 && (
           <div className="mt-6">
             <p className="text-sm font-bold text-[#0a1045]/85">Trabajos</p>

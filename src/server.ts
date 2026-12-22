@@ -95,6 +95,13 @@ async function sitemap(): Promise<Response> {
   } catch {
     notas = [];
   }
+  let fichas: string[] = [];
+  if (VITRINA_ACTIVA) {
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/rpc/vitrina_publicos`, { method: "POST", headers: { apikey: SB_KEY, "content-type": "application/json" }, body: "{}" });
+      if (r.ok) fichas = ((await r.json()) as { slug: string }[]).map((f) => `<url><loc>${origen}/emprende/${f.slug}</loc><lastmod>${hoy}</lastmod></url>`);
+    } catch { fichas = []; }
+  }
   const blog = [`<url><loc>${origen}/blog</loc><lastmod>${hoy}</lastmod><changefreq>daily</changefreq></url>`, ...notas.map((n) => `<url><loc>${origen}/blog/${n.slug}</loc><lastmod>${n.updated_at.slice(0, 10)}</lastmod></url>`)];
   // Empresas: solo las que tienen suficientes vacantes y un nombre real (ver empresaIndexable). Antes iban ~1.000
   // páginas de una sola vacante y Google las dejaba en «Descubierta: sin indexar», gastando el rastreo del sitio.
@@ -115,7 +122,7 @@ async function sitemap(): Promise<Response> {
   const yaEstan = new Set(landings.map((u) => u.slice(u.indexOf("/empleos/") + 9, u.indexOf("</loc>"))));
   const masLandings = [...new Set([...niveles, ...puestos, ...combos])].filter((s) => !yaEstan.has(s)).map((s) => `<url><loc>${origen}/empleos/${s}</loc><lastmod>${hoy}</lastmod><changefreq>daily</changefreq></url>`);
   const observatorio = [`<url><loc>${origen}/observatorio</loc><lastmod>${hoy}</lastmod><changefreq>weekly</changefreq></url>`, ...mesesObservatorio().map((m) => `<url><loc>${origen}/observatorio/${m}</loc><changefreq>monthly</changefreq></url>`)];
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...fijas, ...observatorio, ...blog, ...landings, ...masLandings, ...vacantes].join("")}</urlset>`;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...fijas, ...observatorio, ...blog, ...landings, ...masLandings, ...fichas, ...vacantes].join("")}</urlset>`;
   return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600", "vercel-cdn-cache-control": "public, s-maxage=3600, stale-while-revalidate=86400" } });
 }
 
@@ -656,10 +663,11 @@ async function emprendeCorreos(request: Request, url: URL): Promise<Response> {
   if (!r.ok) return json({ error: "clave o base" }, 403);
   const lote = (await r.json()) as CorreoEmprende[];
   const filas: Record<"brevo" | "resend", { id: string; ok: boolean; asunto: string }[]> = { brevo: [], resend: [] };
-  for (const c of lote) {
+  for (const real of lote) {
+    const c: CorreoEmprende = real.prueba ? { ...ejemploEmprende(real.tipo), id: real.id, correo: real.correo } : real;
     let canal: "brevo" | "resend" = brevo ? "brevo" : "resend"; let ok = false; let asunto = "";
     try {
-      asunto = asuntoEmprende(c); const html = correoEmprende(c);
+      asunto = (real.prueba ? "[Prueba] " : "") + asuntoEmprende(c); const html = correoEmprende(c);
       const token = c.proveedor?.token ?? c.pedido?.token;
       const headers = { "List-Unsubscribe": `<${token ? enlaceGestion(token, "baja") : "mailto:info@enlacelaboralrd.com?subject=Baja%20Enlace%20Emprende"}>` };
       if (brevo) {

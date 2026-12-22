@@ -16,7 +16,7 @@ export const Route = createFileRoute("/emprende/pedir")({
     o: typeof s["o"] === "string" ? (s["o"] as string).slice(0, 60) : undefined,
   }),
   head: () => (VITRINA_ACTIVA
-    ? { meta: [{ title: `Pide cotización a proveedores verificados | ${NOMBRE_VITRINA}` }, { name: "description", content: "Dinos qué necesita tu empresa, cuánto y para cuándo. Te conectamos con hasta 3 proveedores verificados de República Dominicana. Gratis." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/emprende/pedir" }] }
+    ? { meta: [{ title: `Pide cotización a proveedores dominicanos | ${NOMBRE_VITRINA}` }, { name: "description", content: "Dinos qué necesita tu empresa, cuánto y para cuándo. Te conectamos con hasta 3 proveedores de República Dominicana. Gratis." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/emprende/pedir" }] }
     : { meta: [{ title: "Muy pronto | Enlace Laboral" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: Pedir,
 });

@@ -1,0 +1,3 @@
+-- Aplicada el 21 dic 2026 como migración «emprende_negocio_21dic» (texto completo en supabase_migrations.schema_migrations).
+-- Mi negocio (editar ficha y ver resultados con el enlace del correo), opiniones con aprobación, visitas por día,
+-- Emprende Pro con vencimiento y registro de pagos, interés en Pro, resumen mensual y correo de prueba.

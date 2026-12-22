@@ -2,10 +2,10 @@
 // Línea de la sección: blanco, azul noche y mango. Un solo paso claro por correo. Solo van a quien se inscribió, pidió o tiene cuenta.
 import { categoria, conVista } from "@/lib/vitrina";
 
-export type TipoCorreoEmprende = "bienvenida" | "publicada" | "pedido_recibido" | "pedido_nuevo" | "proveedores" | "seguimiento" | "invitacion_empresa";
+export type TipoCorreoEmprende = "bienvenida" | "publicada" | "pedido_recibido" | "pedido_nuevo" | "proveedores" | "seguimiento" | "invitacion_empresa" | "acceso" | "resumen";
 export type CorreoEmprende = {
-  id: string; tipo: TipoCorreoEmprende; correo: string; nombre: string | null;
-  proveedor: { slug: string; nombre: string; categoria: string; estado: string; fundador: boolean; token: string; indice: number } | null;
+  id: string; tipo: TipoCorreoEmprende; correo: string; nombre: string | null; prueba?: boolean;
+  proveedor: { slug: string; nombre: string; categoria: string; estado: string; fundador: boolean; token: string; indice: number; mes?: { vistas: number; contactos: number; pedidos: number } | null } | null;
   pedido: { empresa: string; contacto: string; correo: string | null; whatsapp: string | null; categoria: string; necesita: string; cantidad: string | null; para_cuando: string | null; provincia: string; presupuesto: string | null; token: string } | null;
   opciones: { slug: string; nombre: string; servicios: string; whatsapp: string; indice: number }[];
 };
@@ -17,6 +17,8 @@ export const TIPOS_CORREO: { id: TipoCorreoEmprende; nombre: string; cuando: str
   { id: "pedido_recibido", nombre: "Recibimos tu pedido", cuando: "Cuando la empresa pide" },
   { id: "proveedores", nombre: "Tus proveedores", cuando: "Cuando encontramos quién encaja" },
   { id: "seguimiento", nombre: "¿Te resolvieron?", cuando: "7 días después de conectar" },
+  { id: "resumen", nombre: "Tu mes en Enlace Emprende", cuando: "El día 2, si tuvo visitas" },
+  { id: "acceso", nombre: "Tu enlace para entrar", cuando: "Si el proveedor perdió su enlace" },
   { id: "invitacion_empresa", nombre: "Lanzamiento a empresas con cuenta", cuando: "Solo cuando tú lo envías" },
 ];
 
@@ -29,6 +31,7 @@ const url = (ruta: string, campana: string) => {
   return `${u}${u.includes("?") ? "&" : "?"}utm_source=correo&utm_medium=email&utm_campaign=emprende_${campana}`;
 };
 export const enlaceGestion = (token: string, que: "resultado" | "baja") => `${SITIO}/emprende/gestion?t=${token}&que=${que}`;
+export const enlaceMiNegocio = (token: string) => `${SITIO}/emprende/mi-negocio#t=${token}`;
 const wa = (n: string, t: string) => { let d = n.replace(/\D/g, ""); if (d.length === 10) d = `1${d}`; return `https://wa.me/${d}?text=${encodeURIComponent(t)}`; };
 const nombre1 = (n: string | null) => { const x = (n ?? "").trim().split(/\s+/)[0] ?? ""; return x.length > 1 && !/[@\d]/.test(x) ? x.charAt(0).toUpperCase() + x.slice(1) : ""; };
 const corto = (t: string, n = 60) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t).replace(/\s+/g, " ");
@@ -42,6 +45,8 @@ export function asuntoEmprende(c: CorreoEmprende): string {
     case "pedido_recibido": return `Recibimos tu pedido: ${corto(c.pedido?.necesita ?? "")}`;
     case "proveedores": return c.opciones.length === 1 ? "Encontramos un proveedor para tu pedido" : `Encontramos ${c.opciones.length} proveedores para tu pedido`;
     case "seguimiento": return "¿Te resolvieron el pedido?";
+    case "acceso": return "Tu enlace para entrar a Mi negocio";
+    case "resumen": return `${c.proveedor?.nombre ?? "Tu ficha"}: tu mes en Enlace Emprende`;
     // Ley 310-14, art. 4: la comunicación comercial lleva «publicidad» en el asunto.
     case "invitacion_empresa": return "Publicidad · Nuevo en Enlace Laboral: proveedores para tu empresa";
   }
@@ -71,7 +76,7 @@ function cuerpo(c: CorreoEmprende): { etiqueta: string; titulo: string; html: st
         html: p(`${hola}${lista ? `Las empresas ya pueden ver <strong>${esc(v?.nombre ?? "")}</strong>.` : `Vamos a revisar la ficha de <strong>${esc(v?.nombre ?? "")}</strong> y te avisamos cuando se publique.`}${v?.fundador ? " Eres de los primeros 100, así que llevas el sello de <strong>Proveedor fundador</strong>." : ""}`)
           + p("Así funciona:") + pasos(["Una empresa publica lo que necesita.", "Si encajas, te enviamos el pedido con su contacto.", "Le cotizas directo. Enlace no cobra comisión."])
           + p("Verifica tu identidad para subir tu Índice de confianza. <strong>No envíes tu cédula por correo:</strong> te escribimos por WhatsApp para hacerlo.")
-          + (lista ? boton(ficha, "Ver mi ficha") : ""),
+          + boton(enlaceMiNegocio(v!.token), "Entrar a Mi negocio") + (lista ? boton(ficha, "Ver mi ficha", true) : "") + p(`<span style="font-size:13px;color:${GRIS};">En Mi negocio editas tu ficha y ves tus visitas y pedidos. El enlace es personal: no lo compartas.</span>`),
         porque: porProv, baja: bajaProv,
       };
     }
@@ -105,6 +110,18 @@ function cuerpo(c: CorreoEmprende): { etiqueta: string; titulo: string; html: st
         html: p(`${hola}Hace una semana te conectamos para: <strong>${esc(corto(d!.necesita, 140))}</strong>.`) + p("Cuéntanos cómo te fue. Toma un minuto, y si no te resolvieron, te buscamos otra opción.") + boton(enlaceGestion(d!.token, "resultado"), "Responder"),
         porque: porPed, baja: bajaPed,
       };
+    case "acceso":
+      return { etiqueta: "Mi negocio", titulo: "Entra cuando quieras", html: p(`${hola}Pediste el enlace de <strong>${esc(v!.nombre)}</strong>. Con él editas tu ficha y ves tus visitas y pedidos.`) + boton(enlaceMiNegocio(v!.token), "Entrar a Mi negocio") + p(`<span style="font-size:13px;color:${GRIS};">Es personal: no lo compartas. Si no lo pediste, ignora este correo.</span>`), porque: porProv, baja: "" };
+    case "resumen": {
+      const m = v!.mes ?? { vistas: 0, contactos: 0, pedidos: 0 };
+      const cifra = (n: number, t: string) => `<td width="33%" align="center" style="padding:14px 6px;${F}color:${NOCHE};"><p style="margin:0;font-size:28px;font-weight:700;">${n}</p><p style="margin:2px 0 0 0;font-size:13px;color:${GRIS};">${t}</p></td>`;
+      return {
+        etiqueta: "Tu mes", titulo: `Así le fue a ${esc(v!.nombre)}`,
+        html: p(`${hola}Esto pasó con tu ficha el mes pasado:`) + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px 0;background:${SUAVE};border-radius:14px;"><tr>${cifra(m.vistas, "visitas")}${cifra(m.contactos, "tocaron tu WhatsApp")}${cifra(m.pedidos, "pedidos")}</tr></table>`
+          + p(v!.indice < 80 ? `Tu Índice de confianza es ${v!.indice} de 100. En Mi negocio te decimos qué te falta para subirlo.` : `Tu Índice de confianza es ${v!.indice} de 100. Sigue así.`) + boton(enlaceMiNegocio(v!.token), "Ver mis resultados"),
+        porque: porProv, baja: bajaProv,
+      };
+    }
     case "invitacion_empresa":
       return {
         etiqueta: "Nuevo en Enlace Laboral", titulo: "Proveedores para lo que tu empresa necesita",
@@ -134,11 +151,11 @@ export function correoEmprende(c: CorreoEmprende): string {
 /** Datos inventados para la vista previa. */
 export function ejemploEmprende(tipo: TipoCorreoEmprende): CorreoEmprende {
   const t = "0".repeat(32);
-  const deProv = tipo === "bienvenida" || tipo === "publicada" || tipo === "pedido_nuevo";
+  const deProv = ["bienvenida", "publicada", "pedido_nuevo", "acceso", "resumen"].includes(tipo);
   return {
     id: "ejemplo", tipo, correo: "ejemplo@ejemplo.com", nombre: tipo === "invitacion_empresa" ? "Empresa Ejemplo" : deProv ? "Ana Pérez" : "Luis Gómez",
-    proveedor: deProv ? { slug: "ejemplo", nombre: "Prevención Segura", categoria: "especializados", estado: "aprobado", fundador: true, token: t, indice: 55 } : null,
-    pedido: tipo === "bienvenida" || tipo === "publicada" || tipo === "invitacion_empresa" ? null : { empresa: "Eléctrica Ejemplo", contacto: "Luis Gómez", correo: "luis@ejemplo.com", whatsapp: "8090000000", categoria: "especializados", necesita: "Proveedor de seguridad y salud en el trabajo, con experiencia en el sector eléctrico", cantidad: "40 personas", para_cuando: "2027-01-15", provincia: "Santo Domingo", presupuesto: null, token: t },
+    proveedor: deProv ? { slug: "ejemplo", nombre: "Prevención Segura", categoria: "especializados", estado: "aprobado", fundador: true, token: t, indice: 55, mes: { vistas: 48, contactos: 6, pedidos: 2 } } : null,
+    pedido: !["pedido_nuevo", "pedido_recibido", "proveedores", "seguimiento"].includes(tipo) ? null : { empresa: "Eléctrica Ejemplo", contacto: "Luis Gómez", correo: "luis@ejemplo.com", whatsapp: "8090000000", categoria: "especializados", necesita: "Proveedor de seguridad y salud en el trabajo, con experiencia en el sector eléctrico", cantidad: "40 personas", para_cuando: "2027-01-15", provincia: "Santo Domingo", presupuesto: null, token: t },
     opciones: tipo === "proveedores" || tipo === "seguimiento" ? [
       { slug: "ejemplo", nombre: "Prevención Segura", servicios: "Programas de seguridad y salud en el trabajo, evaluación de riesgos", whatsapp: "8090000000", indice: 55 },
       { slug: "ejemplo", nombre: "Riesgo Cero", servicios: "Capacitación de brigadas y comités mixtos", whatsapp: "8090000000", indice: 45 }] : [],

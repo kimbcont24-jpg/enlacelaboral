@@ -23,11 +23,13 @@ export const Route = createFileRoute("/emprende/")({
     ? {
       meta: [
         { title: `${NOMBRE_VITRINA}: independientes y microempresas que le resuelven a tu empresa | Enlace Laboral` },
-        { name: "description", content: "Bizcochos, uniformes, fotos, talleres, diseño, catering y más: proveedores verificados de República Dominicana para empresas. Pide cotización gratis o crea tu perfil si eres emprendedor." },
+        { name: "description", content: "Bizcochos, uniformes, fotos, talleres, diseño, catering y más: proveedores de República Dominicana para empresas, con sellos e Índice de confianza. Pide cotización gratis o crea tu perfil si eres emprendedor." },
       ],
       links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/emprende" }],
     }
     : { meta: [{ title: "Muy pronto | Enlace Laboral" }, { name: "robots", content: "noindex, nofollow" }] }),
+  // Con la sección abierta, la lista viene lista desde el servidor: Google la lee y no hay espera.
+  loader: async () => ({ lista: VITRINA_ACTIVA ? await proveedoresPublicos() : null }),
   component: Vitrina,
 });
 
@@ -47,7 +49,7 @@ function Vitrina() {
   const { vista, c } = Route.useSearch();
   const visible = VITRINA_ACTIVA || vista === "1";
   const raiz = useRef<HTMLDivElement>(null);
-  const [reales, setReales] = useState<Proveedor[] | null>(null);
+  const [reales, setReales] = useState<Proveedor[] | null>(Route.useLoaderData().lista);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState(c ?? "");
   const [prov, setProv] = useState("");
@@ -57,7 +59,7 @@ function Vitrina() {
   const [rota, setRota] = useState(0);
 
   useEffect(() => (visible && raiz.current ? iniciarFx(raiz.current) : undefined), [visible]);
-  useEffect(() => { if (visible) void proveedoresPublicos().then(setReales); }, [visible]);
+  useEffect(() => { if (visible && !VITRINA_ACTIVA) void proveedoresPublicos().then(setReales); }, [visible]);
   useEffect(() => {
     if (!visible) return;
     const t = window.setInterval(() => setRota((k) => (k + 1) % ROTAN.length), 2200);
@@ -114,7 +116,7 @@ function Vitrina() {
             </div>
             <ul style={{ animationDelay: ".55s" }} className="fx-up mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/75">
               <li className="inline-flex items-center gap-1.5"><Check className="size-4 text-[#ffb72b]" /> Gratis para empresas</li>
-              <li className="inline-flex items-center gap-1.5"><Check className="size-4 text-[#ffb72b]" /> Proveedores verificados</li>
+              <li className="inline-flex items-center gap-1.5"><Check className="size-4 text-[#ffb72b]" /> Sellos que revisa Enlace</li>
               <li className="inline-flex items-center gap-1.5"><Check className="size-4 text-[#ffb72b]" /> Filtra por quien emite factura</li>
             </ul>
           </div>
@@ -322,7 +324,7 @@ function Vitrina() {
           <p className="fx-reveal text-sm font-extrabold uppercase tracking-wider text-[#2f6bff]">Para independientes y microempresas</p>
           <h2 className="fx-reveal mt-2 max-w-3xl font-display text-3xl font-extrabold tracking-tight md:text-4xl">No contratas a nadie, pero le resuelves a las empresas. Aquí te encuentran.</h2>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
-            <Plan nombre="Perfil" precio="Gratis" lista={["Tu ficha con servicios y precios", "Índice de confianza y sellos", "Sigue gratis después de marzo", "Empresas te escriben por WhatsApp"]} />
+            <Plan nombre="Perfil" precio="Gratis" lista={["Tu ficha con servicios y precios", "Índice de confianza y sellos", "Sigue gratis después de marzo", "Empresas te escriben por WhatsApp", "Mi negocio: edita tu ficha y mira tus visitas"]} />
             <Plan nombre="Todo Enlace Emprende" precio="Gratis por ahora" destacado lista={[`Gratis para todos hasta el ${GRATIS_HASTA}`, "Recibes los pedidos de tu categoría", "Tus sellos e Índice de confianza", "Desde abril, Emprende Pro es opcional: RD$590 al mes"]} />
             <Plan nombre="Proveedor Fundador" precio="Primeros 100" lista={["Sello de Fundador para siempre", "Precio especial congelado cuando empiece Pro", "Todo gratis hasta el 31 de marzo"]} amarillo />
           </div>
@@ -344,6 +346,7 @@ function Vitrina() {
               </details>
             ))}
           </div>
+          <p className="mt-8 text-center"><Link to="/emprende/mi-negocio" className="font-bold text-[#2f6bff] underline">¿Ya tienes tu ficha? Entra a Mi negocio</Link></p>
           <div className="mt-10 flex flex-wrap justify-center gap-2">{SELLOS.slice(0, 4).map((s) => <ChipSello key={s.id} id={s.id} />)}</div>
           <p className="mt-6 text-center text-sm text-[#5b6283]"><Sparkles className="mr-1 inline size-3.5" />Enlace conecta talento con oportunidades. También el talento que trabaja por su cuenta.</p>
         </div>

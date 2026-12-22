@@ -124,8 +124,8 @@ export function CorreosEmprende() {
         <Interruptor k="auto_publicar" t="Publicar fichas completas" ayuda="Salen sin sellos. Las incompletas o dudosas esperan tu aprobación." />
         <Interruptor k="auto_conectar" t="Conectar pedidos con proveedores" ayuda="Busca cada 10 minutos y envía hasta 3 por pedido." />
       </Tarjeta>
-      <Tarjeta titulo="Así se ven los correos" ayuda="Con datos inventados.">
-        <ul className="grid gap-2 sm:grid-cols-2">{TIPOS_CORREO.map((t) => <li key={t.id}><a href={`/api/emprende-correos/ejemplo?tipo=${t.id}`} target="_blank" rel="noreferrer" className="flex h-full items-center justify-between gap-2 rounded-xl border border-border p-3 text-sm hover:border-primary"><span><b className="block">{t.nombre}</b><span className="text-muted-foreground">{t.cuando}</span></span><ExternalLink className="size-4 shrink-0" /></a></li>)}</ul>
+      <Tarjeta titulo="Así se ven los correos" ayuda="Con datos inventados. «Enviarme» te lo manda a tu correo, aunque los automáticos estén apagados.">
+        <ul className="grid gap-2 sm:grid-cols-2">{TIPOS_CORREO.map((t) => <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3 text-sm"><span><b className="block">{t.nombre}</b><span className="text-muted-foreground">{t.cuando}</span></span><span className="flex gap-2"><a href={`/api/emprende-correos/ejemplo?tipo=${t.id}`} target="_blank" rel="noreferrer" className={boton}><ExternalLink className="size-4" /> Ver</a><button type="button" className={boton} onClick={() => void supabase.rpc("emprende_prueba_correo" as never, { p_tipo: t.id } as never).then(({ error }) => (error ? toast.error("No se pudo enviar") : toast.success("En camino a tu correo")))}><Send className="size-4" /> Enviarme</button></span></li>)}</ul>
       </Tarjeta>
       <Tarjeta titulo="Historial" ayuda={`${espera} en espera · ${l.filter((x) => x.estado === "enviado").length} enviados · ${l.filter((x) => x.estado === "error").length} con fallo`}>
         {l.length === 0 ? <p className="text-sm text-muted-foreground">Todavía no hay correos.</p> : (

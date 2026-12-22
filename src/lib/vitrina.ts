@@ -14,6 +14,8 @@ export { VITRINA_ACTIVA };
 /** Kim (21 dic 2026): todo gratis para darlo a conocer; el freemium empieza en abril. */
 export const GRATIS_HASTA = "31 de marzo de 2027";
 
+export const PRECIO_PRO = 590;
+
 export const NOMBRE_VITRINA = "Enlace Emprende";
 
 /** Mantiene ?vista=1 al moverse entre páginas mientras la sección está oculta. */
@@ -153,6 +155,12 @@ export const PEDIDOS_MUESTRA = [
   { cat: "comida", t: "Almuerzo diario para 25 personas", lugar: "Santo Domingo Oeste", cuando: "Desde ya", sector: "Logística" },
   { cat: "especializados", t: "Proveedor de seguridad y salud en el trabajo, con registro oficial", lugar: "Santo Domingo", cuando: "Este mes", sector: "Construcción" },
 ];
+
+export type Opinion = { recomienda: boolean; comentario: string | null; fecha: string; empresa: string | null };
+export async function opinionesDe(slug: string): Promise<Opinion[]> {
+  const { data } = await supabase.rpc("emprende_opiniones_de" as never, { p_slug: slug } as never);
+  return Array.isArray(data) ? (data as unknown as Opinion[]) : [];
+}
 
 export async function proveedoresPublicos(): Promise<Proveedor[]> {
   const { data, error } = await supabase.rpc("vitrina_publicos" as never);

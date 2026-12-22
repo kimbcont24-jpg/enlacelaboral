@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { SELLOS, VITRINA_ACTIVA, categoria, indiceDe, nombreRegistro, nombreSector } from "@/lib/vitrina";
 import { CorreosEmprende, LanzamientoEmprende, RadarEmprende } from "./EmprendeSistema";
+import { DineroEmprende, OpinionesEmprende } from "./EmprendeNegocio";
+import { enlaceMiNegocio } from "@/lib/correo-emprende";
 import { Kpi, Tarjeta } from "./comun";
 
 type Fila = {
@@ -12,6 +14,7 @@ type Fila = {
   provincia: string; cubre_todo_pais: boolean; desde_precio: number | null; unidad_precio: string | null; whatsapp: string; correo: string | null;
   instagram: string | null; web: string | null; documento: string | null; emite_factura: boolean; inclusivo: boolean; clientes: string | null;
   portafolio: string | null; tiempo_respuesta: string | null; estado: "pendiente" | "aprobado" | "oculto"; sellos: string[]; plan: "gratis" | "pro";
+  token: string; pausado: boolean; pro_hasta: string | null;
   fundador: boolean; nota_admin: string | null; vistas: number; contactos: number;
   sectores: string[]; registros: string[]; registros_ok: string[]; registro_detalle: string | null;
 };
@@ -26,7 +29,7 @@ const wa = (n: string, t: string) => { let d = n.replace(/\D/g, ""); if (d.lengt
 export function Vitrina() {
   const [filas, setFilas] = useState<Fila[] | null>(null);
   const [pedidos, setPedidos] = useState<PedidoFila[]>([]);
-  const [ver, setVer] = useState<"pendiente" | "aprobado" | "oculto" | "pedidos" | "radar" | "correos" | "lanzar">("radar");
+  const [ver, setVer] = useState<"pendiente" | "aprobado" | "oculto" | "pedidos" | "radar" | "correos" | "lanzar" | "opiniones" | "dinero">("radar");
   const [conex, setConex] = useState<Conexion[]>([]);
   const [porEscribir, setPorEscribir] = useState(0);
 
@@ -83,12 +86,14 @@ export function Vitrina() {
       </Tarjeta>
 
       <div className="flex flex-wrap gap-2">
-        {([["radar", `Radar de LinkedIn (${porEscribir})`], ["pedidos", `Pedidos de empresas (${pedidos.length})`], ["pendiente", `Por aprobar (${n("pendiente")})`], ["aprobado", `Publicados (${n("aprobado")})`], ["oculto", `Ocultos (${n("oculto")})`], ["correos", "Correos y ajustes"], ["lanzar", "Lanzamiento"]] as const).map(([id, t]) => (
+        {([["radar", `Radar de LinkedIn (${porEscribir})`], ["pedidos", `Pedidos de empresas (${pedidos.length})`], ["pendiente", `Por aprobar (${n("pendiente")})`], ["aprobado", `Publicados (${n("aprobado")})`], ["oculto", `Ocultos (${n("oculto")})`], ["opiniones", "Opiniones"], ["dinero", "Dinero"], ["correos", "Correos y ajustes"], ["lanzar", "Lanzamiento"]] as const).map(([id, t]) => (
           <button key={id} type="button" onClick={() => setVer(id)} className={`rounded-full px-4 py-2 text-sm font-bold ${ver === id ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-muted/70"}`}>{t}</button>
         ))}
       </div>
 
       <div hidden={ver !== "radar"}><RadarEmprende onCambio={setPorEscribir} /></div>
+      {ver === "opiniones" && <OpinionesEmprende proveedores={filas} pedidos={pedidos} />}
+      {ver === "dinero" && <DineroEmprende />}
       {ver === "correos" && <CorreosEmprende />}
       {ver === "lanzar" && <LanzamientoEmprende publicados={n("aprobado")} pedidos={pedidos.length} />}
 
@@ -101,12 +106,13 @@ export function Vitrina() {
               <div>
                 <p className="text-xs font-bold uppercase" style={{ color: cat.color }}>{cat.nombre}{f.fundador ? " · Fundador" : ""}</p>
                 <p className="text-lg font-extrabold">{f.nombre_comercial} <span className="text-sm font-normal text-muted-foreground">· {f.responsable}</span></p>
-                <p className="text-sm text-muted-foreground">{f.provincia}{f.cubre_todo_pais ? " · todo el país" : ""} · {new Date(f.created_at).toLocaleDateString("es-DO")} · Índice {ind.total} · {f.vistas} vistas · {f.contactos} contactos</p>
+                <p className="text-sm text-muted-foreground">{f.provincia}{f.cubre_todo_pais ? " · todo el país" : ""} · {new Date(f.created_at).toLocaleDateString("es-DO")} · Índice {ind.total} · {f.vistas} vistas · {f.contactos} contactos{f.pausado ? " · En pausa" : ""}{f.plan === "pro" && f.pro_hasta ? ` · Pro hasta ${new Date(`${f.pro_hasta}T12:00:00`).toLocaleDateString("es-DO")}` : ""}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 {f.estado !== "aprobado" && <button type="button" onClick={() => void cambiar(f, { estado: "aprobado" })} className="inline-flex h-9 items-center gap-1 rounded-xl bg-emerald-600 px-3 text-sm font-bold text-white"><Eye className="size-4" /> Aprobar</button>}
                 {f.estado !== "oculto" && <button type="button" onClick={() => void cambiar(f, { estado: "oculto" })} className="inline-flex h-9 items-center gap-1 rounded-xl border border-border px-3 text-sm font-bold"><EyeOff className="size-4" /> Ocultar</button>}
                 <a href={wa(f.whatsapp, `Hola, ${f.responsable.split(" ")[0]}. Te escribimos de Enlace Laboral por tu perfil «${f.nombre_comercial}». Para darte el sello de Identidad verificada, ¿nos confirmas unos datos?`)} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1 rounded-xl border border-border px-3 text-sm font-bold"><MessageCircle className="size-4" /> WhatsApp</a>
+                <button type="button" title="Es personal: envíalo solo al dueño" onClick={() => { void navigator.clipboard.writeText(enlaceMiNegocio(f.token)); toast.success("Enlace de Mi negocio copiado"); }} className="inline-flex h-9 items-center gap-1 rounded-xl border border-border px-3 text-sm font-bold"><Copy className="size-4" /> Su enlace</button>
               </div>
             </div>
             <p className="mt-3 text-sm">{f.servicios}</p>
@@ -137,7 +143,6 @@ export function Vitrina() {
                     className={`rounded-full border px-2.5 py-1 text-xs font-bold ${on ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}>{on ? "✓ " : ""}{s.nombre}</button>
                 );
               })}
-              <button type="button" onClick={() => void cambiar(f, { plan: f.plan === "pro" ? "gratis" : "pro" })} className={`rounded-full border px-2.5 py-1 text-xs font-bold ${f.plan === "pro" ? "border-amber-500 bg-amber-100 text-amber-800" : "border-border text-muted-foreground"}`}>{f.plan === "pro" ? "✓ Emprende Pro" : "Emprende Pro"}</button>
             </div>
           </Tarjeta>
         );

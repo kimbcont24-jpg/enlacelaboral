@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
+import { FormOpinion } from "@/components/vitrina/FormOpinion";
 import { supabase } from "@/integrations/supabase/client";
 
 /** Página personal que llega por correo: contar si le resolvieron, cerrar el pedido o dejar de recibir correos.
@@ -61,7 +62,7 @@ function Gestion() {
           <>
             <h1 className="font-display text-3xl font-extrabold">{que === "baja" ? "Cerrar tu pedido" : "¿Te resolvieron?"}</h1>
             <p className="mt-3 rounded-2xl bg-[#f4f5fb] p-4">{d.necesita}</p>
-            {d.cerrado ? <p className="mt-6 text-[#5b6283]">Este pedido está cerrado.</p> : que === "baja" ? (
+            {d.cerrado ? <>{d.resuelto === "si" && d.opciones.some((o) => o.elegido) ? <FormOpinion token={t ?? ""} proveedor={d.opciones.find((o) => o.elegido)!} /> : <p className="mt-6 text-[#5b6283]">Este pedido está cerrado.</p>}</> : que === "baja" ? (
               <button type="button" disabled={ocupado} onClick={() => void hacer("baja", "Tu pedido quedó cerrado.")} className={`${btn} mt-6 bg-[#ffb72b]`}>Cerrar el pedido</button>
             ) : eligiendo ? (
               <div className="mt-6">

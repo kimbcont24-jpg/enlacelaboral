@@ -14,7 +14,7 @@ import { PAGINAS_LEGALES } from "@/lib/legal";
 import { FranjaMarcas } from "@/components/site/EspacioMarca";
 
 /** Páginas donde la banda del Banco de Talento no va (ya lo tienen o no es para candidatos). */
-const SIN_BANDA = [/^\/$/, /^\/banco-de-talento/, /^\/admin/, /^\/panel/, /^\/auth/, /^\/empresas(\/|$)/, /^\/talento-listo/, /^\/terna/];
+const SIN_BANDA = [/^\/$/, /^\/banco-de-talento/, /^\/admin/, /^\/panel/, /^\/auth/, /^\/empresas(\/|$)/, /^\/talento-listo/, /^\/terna/, /^\/emprende/];
 
 export function Footer() {
   const ruta = useRouterState({ select: (s) => s.location.pathname });
