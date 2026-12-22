@@ -493,6 +493,16 @@ export function useVacantes() {
   return { jobs: q.data ?? [], cargando: q.isLoading, error: q.isError, reintentar: () => void q.refetch() };
 }
 
+const SIN_VACANTES: Vacante[] = [];
+/**
+ * La lista completa solo cuando hace falta (22 dic 2026). Pesa ≈400 KB y en el inicio casi todo ya viene contado en la página:
+ * ahí se pide cuando la persona busca, filtra o quiere ver más. Si otra página ya la bajó, está desde el primer momento.
+ */
+export function useVacantesSi(pedir: boolean) {
+  const q = useQuery({ queryKey: ["vacantes"], queryFn: fetchPublicadas, enabled: pedir, staleTime: LISTA_FRESCA_MS, gcTime: 30 * 60_000 });
+  return { jobs: q.data ?? SIN_VACANTES, completa: !!q.data, cargando: pedir && q.isLoading };
+}
+
 export function enlaceAplicar(a: string): { href: string; label: string } | null {
   const t = a.trim();
   if (!t) return null;

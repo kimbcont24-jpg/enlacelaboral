@@ -1,37 +1,27 @@
-import { SigueInstagram } from "@/components/site/SigueInstagram";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import type React from "react";
-import { ArrowRight, BadgeCheck, Bell, Building2, Camera, FileText, ShieldCheck, Sparkles, UserRound, Wallet } from "lucide-react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { Header } from "@/components/site/Header";
+import { CierreInicio } from "@/components/inicio/CierreInicio";
+import inicioCss from "@/components/inicio/inicio.css?url";
+import { ConsejosTramo, DueloTramo, EmpresasTramo, ExploraTramo, FeriasTramo, ObservatorioTramo, SeccionesTramo, TodasTramo, Tramo } from "@/components/inicio/Tramos";
+import { VacantesRecientes } from "@/components/inicio/VacantesRecientes";
 import { Footer } from "@/components/site/Footer";
-import { VacanteTarjeta } from "@/components/site/VacanteTarjeta";
-import { RecibeVacantes } from "@/components/site/RecibeVacantes";
-import { ExploraEmpleos } from "@/components/site/ExploraEmpleos";
+import { Header } from "@/components/site/Header";
 import { Hero } from "@/components/site/Hero";
-import { FeriasConectadas } from "@/components/site/FeriasConectadas";
-import { GuiasPortada } from "@/components/site/GuiasPortada";
-import { EmpleoParaTodosBanda } from "@/components/site/EmpleoParaTodosBanda";
-import { InvitaBanco } from "@/components/site/InvitaBanco";
-import { EmpresasClarasBanda, useHayRanking } from "@/components/site/EmpresasClarasBanda";
-import { EnlaceAnimado } from "@/components/site/EnlaceAnimado";
-import { RegaliaBanda } from "@/components/site/RegaliaBanda";
-import { filtrarJobs, filtrosVacios, type Filtros } from "@/components/site/Filtros";
-import { useContenido } from "@/lib/contenido";
-import { esDeLinkedIn, nuevasPorDia, rowToVacante, SELECT, useVacantes, type Vacante, type VacanteRow } from "@/lib/vacantes";
-import { supabase } from "@/integrations/supabase/client";
-import { PreguntaSemana } from "@/components/site/PreguntaSemana";
-import { DueloTeaser } from "@/components/site/DueloTeaser";
-import { PulsoHoy } from "@/components/site/PulsoHoy";
 import { NuevasHoy, NUEVAS_EN_PORTADA } from "@/components/site/NuevasHoy";
-import { Capitulo, Ola } from "@/components/site/Capitulo";
-import { useAfinidades } from "@/lib/afinidad";
+import { PulsoHoy } from "@/components/site/PulsoHoy";
+import { RegaliaBanda } from "@/components/site/RegaliaBanda";
+import { SigueInstagram } from "@/components/site/SigueInstagram";
+import { supabase } from "@/integrations/supabase/client";
+import { tienePerfil, useAfinidades, useMiPerfil } from "@/lib/afinidad";
+import { useContenido } from "@/lib/contenido";
+import type { PaquetePortada } from "@/lib/paquete-portada";
+import { diaRD, esDeLinkedIn, nuevasPorDia, rowToVacante, SELECT, useVacantesSi, type Vacante, type VacanteRow } from "@/lib/vacantes";
 
 /**
- * Las 6 vacantes más recientes ya vienen en el HTML que entrega el servidor (así Google y quien abre con
- * internet lento las ven de una). Solo en el servidor y con espera máxima de 1.5 s: si la base tarda,
- * la portada sale igual con las tarjetas de carga de siempre. Al navegar dentro del sitio no se espera nada.
+ * Respaldo del paquete: si el servidor no tiene a tiempo su copia de la lista, las 6 vacantes más recientes salen de una consulta
+ * corta (así Google y quien abre con internet lento las ven de una). Solo en el servidor y con espera máxima de 1.5 s.
  */
 // Copia en memoria por 5 minutos: así no se le pregunta a la base en cada visita (gasta créditos).
 let memo: { t: number; l: Vacante[] } | null = null;
@@ -50,14 +40,12 @@ async function recientesServidor(): Promise<Vacante[]> {
 }
 
 export const Route = createFileRoute("/")({
-  // 19 dic 2026 · El servidor manda con la página lo que se ve arriba (pulso, vacantes de hoy, tarjetas, total y las 12
-  // recientes), calculado con su copia de la lista (ver lib/paquete-portada). Si esa copia no está a tiempo, la portada
-  // sale como antes: con las 6 más recientes de la consulta corta, o con las tarjetas de carga.
+  // El servidor manda con la página todo lo que se ve, ya contado con su copia de la lista (ver lib/paquete-portada).
   // El paquete solo lo arma el servidor, y se importa aquí adentro a propósito: lo que usa un `loader` viaja en el arranque
   // de TODAS las páginas, y este trae consigo las piezas de la portada. En el navegador esta rama ni siquiera existe.
   loader: async () => {
     const paquete = import.meta.env.SSR ? await (await import("@/lib/paquete-portada")).paquetePortada() : null;
-    return { paquete, iniciales: paquete ? paquete.recientes : await recientesServidor() };
+    return { paquete, iniciales: paquete ? [] : await recientesServidor() };
   },
   head: () => ({
     meta: [
@@ -66,207 +54,102 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Enlace Laboral RD · Empleos en República Dominicana" },
       { property: "og:url", content: "https://enlacelaboralrd.com/" },
     ],
-    links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/" }],
+    links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/" }, { rel: "stylesheet", href: inicioCss }],
   }),
   component: Home,
 });
 
 const TODAS = "Toda República Dominicana";
+const NINGUNA: Vacante[] = [];
 
+/**
+ * Los datos del inicio: los que vinieron en la página. Si llegaron viejos de la CDN (pasa cuando nadie entra por un rato) o la
+ * persona viene de otra página del sitio, se pide la versión al día: 15 KB, no la lista completa.
+ */
+const FRESCO_MS = 25 * 60_000;
+function useDatosInicio(paquete: PaquetePortada | null) {
+  const [pedir, setPedir] = useState(false);
+  useEffect(() => { if (!paquete || Date.now() - paquete.hora > FRESCO_MS || diaRD(paquete.hora) !== diaRD(Date.now())) setPedir(true); }, [paquete]);
+  const q = useQuery({
+    queryKey: ["inicio"], enabled: pedir, staleTime: 5 * 60_000, gcTime: 30 * 60_000, retry: 1,
+    queryFn: async (): Promise<PaquetePortada> => { const r = await fetch("/api/portada"); if (!r.ok) throw new Error(`portada ${r.status}`); return (await r.json()) as PaquetePortada; },
+  });
+  return { p: q.data ?? paquete, fallo: q.isError };
+}
+
+/** El hilo que une la página baja cuando todo lo demás ya está listo, y solo en esta página. */
+function useHilo(raiz: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    let quitar: (() => void) | undefined, vivo = true;
+    const poner = () => { void import("@/components/inicio/hilo").then((m) => { if (vivo && raiz.current) quitar = m.iniciarHilo(raiz.current); }).catch(() => undefined); };
+    const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    const pronto = () => { if (ric) ric(poner, { timeout: 2500 }); else window.setTimeout(poner, 400); };
+    if (document.readyState === "complete") pronto(); else window.addEventListener("load", pronto, { once: true });
+    return () => { vivo = false; window.removeEventListener("load", pronto); quitar?.(); };
+  }, [raiz]);
+}
 
 function Home() {
   const navigate = useNavigate();
   const t = useContenido();
-  const { jobs, cargando: cargandoLista } = useVacantes();
   const { iniciales, paquete } = Route.useLoaderData();
-  // Mientras llega la lista completa, se muestran las que ya trajo el servidor (si las hay).
-  const cargando = cargandoLista && iniciales.length === 0;
-  // Lo que vino dentro de la página solo cuenta mientras la lista no ha llegado; después manda la lista, como siempre.
-  const p = cargandoLista ? paquete : null;
-  const [puesto, setPuesto] = useState("");
-  const [provincia, setProvincia] = useState(TODAS);
-  const [filtros, setFiltros] = useState<Filtros>(filtrosVacios);
-  const resultados = useMemo(() => filtrarJobs(jobs, filtros), [jobs, filtros]);
-  const { perfil, mapa: afin } = useAfinidades(jobs);
+  const { p, fallo } = useDatosInicio(paquete);
+  const raiz = useRef<HTMLElement>(null);
+  useHilo(raiz);
+
+  // La lista completa (≈400 KB) se pide cuando hace falta: la persona busca, filtra, quiere ver más o ya dijo qué busca.
+  const [pedida, setPedida] = useState(false);
+  const pedir = useCallback(() => setPedida(true), []);
+  const perfil = useMiPerfil();
+  const { jobs, completa } = useVacantesSi(pedida || tienePerfil(perfil) || fallo);
+  const { mapa: afin } = useAfinidades(jobs);
   // Quien ya dijo qué busca ve primero lo suyo; los demás, lo más reciente.
   const mias = useMemo(() => [...afin.values()].sort((a, b) => b.puntos - a.puntos || b.job.creado.localeCompare(a.job.creado)).map((r) => r.job), [afin]);
-  const personal = mias.length >= 3;
-  // En la portada solo salen vacantes propias de Enlace; las de LinkedIn quedan en /vacantes, identificadas.
-  // Las de hoy (o de ayer) tienen su propia fila arriba; «Empleos recientes» no repite las que ya salen ahí.
-  const delDia = useMemo(() => nuevasPorDia(jobs), [jobs]);
-  const enFila = useMemo(() => new Set((delDia.hoy.length ? delDia.hoy : delDia.ayer).slice(0, NUEVAS_EN_PORTADA).map((j) => j.id)), [delDia]);
-  const recientes = cargandoLista ? iniciales : personal ? mias.filter((j) => !esDeLinkedIn(j)).slice(0, 6) : resultados.filter((j) => !esDeLinkedIn(j) && !enFila.has(j.id)).slice(0, 12);
-  // Quien ve «Para ti» también ve las vacantes normales de siempre (sin repetir las suyas).
-  const generales = useMemo(() => {
-    if (!personal || cargandoLista) return [];
-    const ya = new Set(recientes.map((j) => j.id));
-    return resultados.filter((j) => !esDeLinkedIn(j) && !ya.has(j.id) && !enFila.has(j.id)).slice(0, 12);
-  }, [personal, cargandoLista, recientes, resultados, enFila]);
-  // Numeración seguida: si el ranking (05) no sale, las secciones siguientes suben un número (antes quedaba 04 → 06).
-  const r = useHayRanking() ? 1 : 0;
-  const nombre = perfil?.nombre.trim().split(/\s+/)[0] ?? "";
 
-  const buscar = () =>
-    navigate({
-      to: "/vacantes",
-      search: {
-        q: puesto || undefined,
-        provincia: provincia === TODAS ? filtros.provincia || undefined : provincia,
-        area: filtros.area || undefined,
-        modalidad: filtros.modalidad || undefined,
-        tipo: filtros.tipo || undefined,
-        experiencia: filtros.experiencia || undefined,
-        salarioMin: filtros.salarioMin || undefined,
-      },
-    });
+  // En la portada solo salen vacantes propias de Enlace; las de LinkedIn quedan en /vacantes, identificadas (y en los filtros).
+  const delDia = useMemo(() => (completa ? nuevasPorDia(jobs) : { hoy: p?.hoy ?? NINGUNA, ayer: p?.ayer ?? NINGUNA }), [completa, jobs, p]);
+  const [vistasEnFila, setVistasEnFila] = useState(NUEVAS_EN_PORTADA);
+  const enFila = useMemo(() => new Set((delDia.hoy.length ? delDia.hoy : delDia.ayer).slice(0, vistasEnFila).map((j) => j.id)), [delDia, vistasEnFila]);
+  const total = p?.total ?? jobs.length;
 
-  const provinciasConVacantes = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const j of jobs) m.set(j.provincia, (m.get(j.provincia) ?? 0) + 1);
-    return [...m.entries()].sort((x, y) => y[1] - x[1]);
-  }, [jobs]);
+  const [puesto, setPuesto] = useState("");
+  const [provincia, setProvincia] = useState(TODAS);
+  const buscar = () => void navigate({ to: "/vacantes", search: { q: puesto || undefined, provincia: provincia === TODAS ? undefined : provincia } });
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
-      <Hero puesto={puesto} provincia={provincia} onPuesto={setPuesto} onProvincia={setProvincia} onBuscar={() => void buscar()} total={p ? p.total : jobs.length} provincias={p ? p.provincias : provinciasConVacantes.length} jobs={resultados} inicial={paquete ? { tarjetas: paquete.tarjetas, buscado: paquete.buscado } : null} />
+      <main ref={raiz} className="ini relative">
+        <Hero puesto={puesto} provincia={provincia} onPuesto={setPuesto} onProvincia={setProvincia} onBuscar={buscar} onEmpezar={pedir} total={total} provincias={p?.provincias ?? 0} tarjetas={p?.tarjetas ?? NINGUNA} buscado={p?.buscado ?? []} />
 
-      <PulsoHoy jobs={jobs} className="pb-6" inicial={paquete ? { cifras: paquete.pulso, fecha: paquete.fechaCorta } : null} />
-
-      {/* Lo recién publicado, antes que todo: la gente vuelve por lo nuevo */}
-      <NuevasHoy hoy={p ? p.hoy : delDia.hoy} ayer={p ? p.ayer : delDia.ayer} resumen={p ? p.resumenDia : null} />
-
-      <section className="mx-auto max-w-[75rem] px-4 pb-6 pt-12 sm:px-6 sm:pt-16">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <Capitulo n={1}>{personal ? "Para ti" : "Vacantes"}</Capitulo>
-            <h2 className="titulo-seccion mt-3">{personal ? `${nombre ? `${nombre}, estas` : "Estas"} encajan contigo` : "Empleos recientes"}</h2>
-            <p className="mt-2 text-muted-foreground">{personal ? `${mias.length} vacantes se parecen a lo que buscas${perfil?.puesto.trim() ? ` (${perfil.puesto.trim()})` : ""}. Las más parecidas primero.` : "Más vacantes publicadas en los últimos días en Enlace Laboral."}</p>
-            {!personal && !cargando && <Link to="/guardadas" search={{ ver: "parati" }} className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline"><Sparkles className="size-4" /> Dinos qué buscas y te mostramos las tuyas</Link>}
+        {/* Lo recién publicado, antes que todo: la gente vuelve por lo nuevo */}
+        <Tramo h="vac" className="ini-vac">
+          <div className="ini-z">
+            <PulsoHoy cifras={p?.pulso ?? null} fecha={p?.fechaCorta ?? ""} />
+            <NuevasHoy hoy={delDia.hoy} ayer={delDia.ayer} resumen={p?.resumenDia ?? null} completa={completa} pedir={pedir} alMostrar={setVistasEnFila} />
           </div>
-          <Link to="/vacantes" className="inline-flex items-center gap-2 rounded-full border border-primary px-5 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-white">{personal ? `Ver mis ${mias.length}` : "Ver todos los empleos"} <ArrowRight className="size-4" aria-hidden="true" /></Link>
-        </div>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {/* Mientras carga: tarjetas con la misma forma (la espera se siente más corta que con un texto suelto). */}
-          {cargando && Array.from({ length: 6 }, (_, i) => (
-            <div key={i} aria-hidden="true" className="flex h-[17rem] animate-pulse flex-col rounded-3xl border border-border bg-surface p-5">
-              <div className="flex gap-3"><div className="size-11 rounded-full bg-secondary" /><div className="flex-1 space-y-2 pt-1"><div className="h-3 w-1/3 rounded bg-secondary" /><div className="h-4 w-4/5 rounded bg-secondary" /></div></div>
-              <div className="mt-5 h-5 w-2/5 rounded bg-secondary" /><div className="mt-3 h-3 w-1/4 rounded bg-secondary" />
-              <div className="mt-auto h-11 rounded-xl bg-secondary" />
-            </div>
-          ))}
-          {cargando && <p className="sr-only" role="status">Cargando vacantes…</p>}
-          {!cargando && recientes.map((job) => (<VacanteTarjeta key={job.id} job={job} />))}
-          {!cargando && recientes.length === 0 && (<div className="col-span-full rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">Estamos cargando nuevas vacantes. Vuelve pronto.</div>)}
-        </div>
-        {generales.length > 0 && (
-          <div className="mt-12">
-            <div className="flex flex-wrap items-end justify-between gap-3 border-t border-border pt-8">
-              <div>
-                <h3 className="text-xl font-extrabold tracking-tight text-primary sm:text-2xl">Más empleos recientes</h3>
-                <p className="mt-1 text-sm text-muted-foreground">Otras vacantes nuevas en Enlace Laboral, por si te abre una puerta distinta.</p>
-              </div>
-              <Link to="/vacantes" className="inline-flex items-center gap-2 rounded-full border border-primary px-5 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-white">Ver todos los empleos <ArrowRight className="size-4" aria-hidden="true" /></Link>
-            </div>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {generales.map((job) => (<VacanteTarjeta key={job.id} job={job} />))}
-            </div>
-          </div>
-        )}
-      </section>
+        </Tramo>
+        <Tramo h="rec" aria-labelledby="t-recientes">
+          <VacantesRecientes total={total} primeras={p?.recientes ?? iniciales} enFila={enFila} vistasEnFila={enFila.size} jobs={jobs} completa={completa} pedir={pedir} mias={mias} nombre={perfil?.nombre.trim().split(/\s+/)[0] ?? ""} puesto={perfil?.puesto.trim() ?? ""} />
+        </Tramo>
 
-      {/* 2 · Sentirse incluido: el sello más humano de Enlace, justo después de ver vacantes */}
-      <DueloTeaser className="pb-8" />
-      <PreguntaSemana className="pb-12" />
-      <InvitaBanco origen="portada" grande className="pb-10" />
-      <EmpleoParaTodosBanda />
-
-      {/* 3 · Explorar: Estado + áreas y provincias */}
-      <ExploraEmpleos jobs={jobs} provincias={provinciasConVacantes} />
-
-      {/* 4 · Decidir: ¿buscas empleo o buscas talento? */}
-      <section aria-labelledby="t-caminos" className="cv-auto bg-surface px-4 pb-24 pt-14 sm:px-6 sm:pb-28 sm:pt-16">
-        <div className="mx-auto mb-8 max-w-6xl">
-          <Capitulo n={4}>Tu camino</Capitulo>
-          <h2 id="t-caminos" className="titulo-seccion mt-3">¿Qué vienes a hacer hoy?</h2>
-        </div>
-        <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-2">
-          {/* Candidatos: tono claro y cercano */}
-          <article className="group relative flex flex-col overflow-hidden rounded-3xl border border-[#cfe0fb] bg-gradient-to-br from-[#eef5ff] via-white to-[#e2edff] p-6 shadow-[var(--shadow-soft)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_50px_-28px_rgba(10,47,92,.55)] sm:p-7">
-            <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 size-56 rounded-full bg-cta/15 blur-3xl transition-transform duration-700 group-hover:scale-125" />
-            <UserRound aria-hidden="true" className="pointer-events-none absolute -bottom-6 -right-4 size-36 text-primary/[.05] transition-transform duration-500 group-hover:-rotate-6" />
-            <div className="relative flex items-center gap-3.5">
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-white shadow-lg ring-4 ring-white transition-transform duration-300 group-hover:scale-105"><UserRound className="size-5" aria-hidden="true" /></span>
-              <div>
-                <p className="text-[11px] font-extrabold uppercase tracking-[.14em] text-cta">Para quien busca trabajo</p>
-                <h3 className="text-xl font-extrabold tracking-tight text-primary sm:text-2xl">¿Buscas empleo?</h3>
-              </div>
-            </div>
-            <p className="relative mt-4 text-[15px] leading-relaxed text-muted-foreground">Mira los requisitos, cómo aplicar y el salario cuando la vacante lo dice, <span className="font-semibold text-foreground">antes</span> de aplicar. Sin adivinanzas y sin pagar nada.</p>
-            <ul className="relative mt-4 flex flex-wrap gap-2 text-xs font-bold text-primary">
-              <li className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 ring-1 ring-[#cfe0fb]"><Wallet className="size-3.5 text-[#0f7a43]" aria-hidden="true" /> Filtra las que traen salario</li>
-              <li className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 ring-1 ring-[#cfe0fb]"><BadgeCheck className="size-3.5 text-cta" aria-hidden="true" /> Aplicas gratis</li>
-              <li className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 ring-1 ring-[#cfe0fb]"><FileText className="size-3.5 text-cta" aria-hidden="true" /> CV en 5 minutos</li>
-            </ul>
-            <div className="relative mt-auto flex flex-wrap items-center gap-2.5 pt-6">
-              <Link to="/vacantes" className="group/b inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-white shadow-md transition hover:bg-[#0f4aa8]">Ver empleos <ArrowRight className="size-4 transition-transform group-hover/b:translate-x-1" aria-hidden="true" /></Link>
-              <Link to="/cv" className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-primary ring-1 ring-[#bcd3f7] transition hover:ring-primary">Crear mi CV gratis</Link>
-            </div>
-            <p className="relative mt-3 flex items-center gap-1.5 text-xs text-muted-foreground"><Bell className="size-3.5 shrink-0 text-cta" aria-hidden="true" /><span><Link to="/cuenta" className="font-bold text-primary hover:underline">Crea tu cuenta</Link> y te avisamos de vacantes para ti.</span></p>
-          </article>
-
-          {/* Empresas: tono institucional, azul de marca */}
-          <article className="group relative flex flex-col overflow-hidden rounded-3xl bg-gradient-to-br from-[#0a2f5c] via-[#0f4aa8] to-[#1d6ff2] p-6 text-white shadow-[0_24px_48px_-28px_rgba(10,47,92,.9)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_32px_60px_-28px_rgba(10,47,92,1)] sm:p-7">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[.08] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:18px_18px]" />
-            <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-16 size-64 rounded-full bg-[#8fc1ff]/25 blur-3xl transition-transform duration-700 group-hover:scale-125" />
-            <Building2 aria-hidden="true" className="pointer-events-none absolute -bottom-6 -right-4 size-36 text-white/[.07] transition-transform duration-500 group-hover:rotate-6" />
-            <div className="relative flex items-center gap-3.5">
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white text-[#0a2f5c] shadow-lg ring-4 ring-white/20 transition-transform duration-300 group-hover:scale-105"><Building2 className="size-5" aria-hidden="true" /></span>
-              <div>
-                <p className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#a9d0ff]">Para empresas e instituciones</p>
-                <h3 className="text-xl font-extrabold tracking-tight sm:text-2xl">¿Necesitas talento?</h3>
-              </div>
-            </div>
-            <p className="relative mt-4 text-[15px] leading-relaxed text-white/85">Publica tus vacantes gratis y llega a candidatos de todo el país, con información clara desde el primer día.</p>
-            <ul className="relative mt-4 flex flex-wrap gap-2 text-xs font-bold">
-              <li className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 ring-1 ring-white/25 backdrop-blur"><BadgeCheck className="size-3.5 text-[#a9d0ff]" aria-hidden="true" /> Publicar es gratis</li>
-              <li className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 ring-1 ring-white/25 backdrop-blur"><Camera className="size-3.5 text-[#a9d0ff]" aria-hidden="true" /> Sube la foto del flyer</li>
-              <li className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 ring-1 ring-white/25 backdrop-blur"><ShieldCheck className="size-3.5 text-[#a9d0ff]" aria-hidden="true" /> Revisamos cada vacante</li>
-            </ul>
-            <div className="relative mt-auto flex flex-wrap items-center gap-2.5 pt-6">
-              <Link to="/empresas" className="group/b inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-[#0a2f5c] shadow-md transition hover:bg-[#eef5ff]">Publicar vacante <ArrowRight className="size-4 transition-transform group-hover/b:translate-x-1" aria-hidden="true" /></Link>
-              <Link to="/empresas-claras" className="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold text-white ring-1 ring-white/40 transition hover:bg-white/10">Ranking de empresas claras</Link>
-            </div>
-            {jobs.length > 0 && (
-              <p className="relative mt-3 text-xs text-white/75">Tu vacante se suma a <span className="font-bold text-white">{jobs.length.toLocaleString("es-DO")} empleos</span> que la gente ya está viendo.</p>
-            )}
-          </article>
-        </div>
-      </section>
-
-      {/* 4.5 · Empresas que publican claro: reconocimiento público que motiva a publicar completo */}
-      {/* 5–6 · Un solo bloque azul con bordes de ola: confianza (ranking) y ferias */}
-      <div className="bloque-azul">
-        <Ola lado="arriba" />
-        <EmpresasClarasBanda enBloque />
+        {/* Solo del 1 de noviembre al 20 de diciembre */}
         <RegaliaBanda />
-        <FeriasConectadas n={5 + r} />
-        <Ola lado="abajo" />
-      </div>
+        <Tramo h="ig" className="ini-ig"><div className="ini-c"><SigueInstagram /></div></Tramo>
+        <FeriasTramo ferias={p?.ferias ?? null} />
 
-      {/* 7 · Quedarse conectado */}
-      <div className="pt-12 sm:pt-16"><RecibeVacantes n={6 + r} /></div>
-      <div className="mx-auto max-w-6xl px-4 pb-14 sm:px-6 sm:pb-16"><SigueInstagram /></div>
+        {/* Explorar: por sector, por área y los números del mes */}
+        <SeccionesTramo conteos={p?.conteos} />
+        <ExploraTramo conteos={p?.conteos} total={total} />
+        <ObservatorioTramo datos={p?.observatorio} />
 
-      <GuiasPortada n={7 + r} cita={t.especialista_cita} firma={t.especialista_firma} />
+        <TodasTramo conteos={p?.conteos} />
+        <ConsejosTramo cita={t.especialista_cita} firma={t.especialista_firma} blog={p?.blog ?? []} />
 
-      <EnlaceAnimado ondas video="/video/apreton-1280.mp4">
-        <p className="mx-auto max-w-2xl text-balance text-lg font-semibold leading-relaxed text-white/90 sm:text-xl">Detrás de cada vacante hay una persona que necesita una oportunidad y una empresa que necesita a alguien bueno. Nosotros hacemos el enlace, gratis y sin discriminación.</p>
-        <div className="mt-7 flex flex-wrap justify-center gap-3">
-          <Link to="/vacantes" className="inline-flex h-12 items-center rounded-xl bg-white px-6 font-bold text-[#0a2f5c] shadow-lg transition-transform hover:-translate-y-0.5">Ver empleos</Link>
-          <Link to="/empresas" className="inline-flex h-12 items-center rounded-xl bg-white/15 px-6 font-bold text-white ring-1 ring-white/40 backdrop-blur transition-colors hover:bg-white/25">Publicar una vacante</Link>
-        </div>
-      </EnlaceAnimado>
+        <DueloTramo duelos={p?.duelos ?? []} />
+        <EmpresasTramo conteos={p?.conteos} />
+        <CierreInicio />
+      </main>
       <Footer />
     </div>
   );

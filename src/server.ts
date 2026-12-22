@@ -833,6 +833,21 @@ async function vacantesTotal(): Promise<Response> {
 }
 
 /**
+ * /api/portada (22 dic 2026) → lo mismo que el servidor mete dentro del inicio (≈15 KB en vez de la lista completa). La pide el
+ * navegador solo si la página le llegó sin ese paquete o vieja de la CDN, y al volver al inicio desde otra página del sitio.
+ */
+async function portada(): Promise<Response> {
+  try {
+    const p = await (await import("@/lib/paquete-portada")).paquetePortada(8000);
+    if (!p) throw new Error("sin paquete");
+    return new Response(JSON.stringify(p), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=60", "vercel-cdn-cache-control": "public, s-maxage=300, stale-while-revalidate=600" } });
+  } catch (e) {
+    console.error("portada", e);
+    return new Response(JSON.stringify({ error: "portada" }), { status: 503, headers: SIN_GUARDAR });
+  }
+}
+
+/**
  * /api/insignias-demanda (22 dic 2026) → en cuántas vacantes abiertas se menciona cada habilidad de las insignias. Sale de
  * la misma lista en memoria (no toca la base) y se guarda una hora en la CDN.
  */
@@ -1178,6 +1193,7 @@ export default {
     if (url.pathname === "/api/vacantes-v2") return vacantesLiviana(request);
     if (url.pathname === "/api/vacantes-parecidas") return vacantesParecidas(url);
     if (url.pathname === "/api/vacantes-total") return vacantesTotal();
+    if (url.pathname === "/api/portada") return portada();
     if (url.pathname === "/api/insignias-demanda") return insigniasDemanda();
     if (url.pathname === "/api/observatorio") return observatorioApi(url);
     if (url.pathname === "/api/telegram") return telegram();

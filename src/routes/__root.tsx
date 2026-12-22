@@ -15,7 +15,7 @@ import { temaDe } from "@/lib/temas-seccion";
 import { Footer } from "@/components/site/Footer";
 import { Toaster } from "@/components/ui/sonner";
 import { iniciarNube } from "@/lib/nube";
-import { iniciarApariencia, scriptApariencia } from "@/lib/apariencia";
+import { estiloApariencia, iniciarApariencia, scriptApariencia } from "@/lib/apariencia";
 import { contenidoParaPagina, sembrarContenido } from "@/lib/contenido-sitio";
 import { sembrarTotal, totalParaPagina } from "@/lib/vacantes";
 import { fijarHoraDePagina, soltarHoraDePagina } from "@/lib/reloj";
@@ -104,7 +104,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     return { contenido, total, hora };
   },
   staleTime: Infinity,
-  head: () => ({
+  head: ({ loaderData }) => ({
+    styles: estiloApariencia(loaderData?.contenido?.["apariencia"]),
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },

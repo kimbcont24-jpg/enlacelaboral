@@ -4,27 +4,19 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Award, Trophy } from "lucide-react";
 
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
-import { NIVELES_SELLO, NOMBRE_SELLO, rankingEmpresas, resumirClaras, type ResumenClaras } from "@/lib/motivar-empresas";
+import { NIVELES_SELLO, NOMBRE_SELLO, resumirClaras, type ResumenClaras } from "@/lib/motivar-empresas";
 import { useVacantes } from "@/lib/vacantes";
 
 const MES = new Intl.DateTimeFormat("es-DO", { month: "long", timeZone: "America/Santo_Domingo" });
 
 /**
  * Saca a la vista el ranking «Empresa que publica claro» (/empresas-claras), que antes no tenía enlaces en el sitio.
- * - «completa»: banda azul con el podio del mes y el llamado a ganar el sello (en /empresas y en el inicio).
+ * - «completa»: banda azul con el podio del mes y el llamado a ganar el sello (en /empresas; el inicio tiene su propio podio).
  * - «compacta»: franja corta con las 3 primeras y el enlace al ranking (en el directorio de empresas).
  * Psicología: reconocimiento público + comparación social. La empresa ve a sus pares con sello y sabe qué le falta (casi siempre, el sueldo).
  * Si los datos no han llegado o hay menos de 3 empresas con sello, no se muestra (nunca cifras en cero).
  */
-/** ¿Sale el ranking? (3 o más empresas con sello). La portada lo usa para numerar seguido sus secciones. */
-export function useHayRanking(): boolean {
-  const { jobs } = useVacantes();
-  return useMemo(() => rankingEmpresas(jobs).filter((f) => f.sello).length >= 3, [jobs]);
-}
-
-// «enBloque»: en la portada va dentro del bloque azul con olas y no lleva fondo propio.
-// Fuera de ese bloque (p. ej. /empresas) lleva su propio azul: sin él, las letras blancas quedaban sobre fondo claro.
-type Props = { variante?: "completa" | "compacta"; enBloque?: boolean };
+type Props = { variante?: "completa" | "compacta" };
 
 /**
  * `resumen`: el ranking ya calculado (lo manda el servidor con la página). Con él, la banda no necesita bajar
@@ -40,7 +32,7 @@ function BandaConLista(props: Props) {
   return <Banda datos={datos} {...props} />;
 }
 
-function Banda({ variante = "completa", enBloque = false, datos }: Props & { datos: ResumenClaras }) {
+function Banda({ variante = "completa", datos }: Props & { datos: ResumenClaras }) {
   const { podio, total, oro } = datos;
   if (podio.length < 3) return null;
   const mes = MES.format(new Date());
@@ -65,11 +57,11 @@ function Banda({ variante = "completa", enBloque = false, datos }: Props & { dat
   // Si las tres empatan en puntos, un podio 1-2-3 sin explicación confunde: se dice cómo se desempata.
   const empate = podio.every((f) => f.puntaje === podio[0]!.puntaje);
   return (
-    <section aria-labelledby="t-empresas-claras" className={`relative overflow-hidden px-4 pb-12 pt-10 text-white sm:px-6 md:pb-16 md:pt-12 ${enBloque ? "" : "bg-[#0a2f5c] md:pt-16"}`}>
+    <section aria-labelledby="t-empresas-claras" className="relative overflow-hidden bg-[#0a2f5c] px-4 pb-12 pt-10 text-white sm:px-6 md:pb-16 md:pt-16">
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-24 size-96 rounded-full bg-[#1d6ff2] opacity-20 blur-3xl" />
       <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.05fr_1fr] [&>*]:min-w-0">
         <div>
-          <Capitulo n={enBloque ? 5 : undefined} oscuro>Ranking de {mes}</Capitulo>
+          <Capitulo oscuro>Ranking de {mes}</Capitulo>
           <h2 id="t-empresas-claras" className="titulo-seccion mt-3">
             {total} empresas ya ganaron el sello <span className="texto-acento">«{NOMBRE_SELLO}»</span>
           </h2>

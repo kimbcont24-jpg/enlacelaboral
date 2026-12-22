@@ -65,3 +65,14 @@ export function VacanteTarjeta({ job }: { job: Vacante }) {
     </article>
   );
 }
+
+/** La misma forma de la tarjeta mientras llega la de verdad (la espera se siente más corta que con un texto suelto). */
+export function TarjetaEspera() {
+  return (
+    <div aria-hidden="true" className="flex h-full min-h-[16rem] animate-pulse flex-col rounded-3xl border border-border bg-surface p-5">
+      <div className="flex gap-3"><div className="size-11 rounded-[30%] bg-secondary" /><div className="flex-1 space-y-2 pt-1"><div className="h-3 w-1/3 rounded bg-secondary" /><div className="h-4 w-4/5 rounded bg-secondary" /></div></div>
+      <div className="mt-5 h-4 w-2/5 rounded bg-secondary" /><div className="mt-3 h-3 w-1/4 rounded bg-secondary" />
+      <div className="mt-auto h-11 rounded-xl bg-secondary" />
+    </div>
+  );
+}

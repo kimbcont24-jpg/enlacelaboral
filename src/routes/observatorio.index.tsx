@@ -2,19 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { VistaObservatorio } from "@/components/observatorio/VistaObservatorio";
 import { headObservatorio } from "@/lib/observatorio-head";
-import { fetchObservatorio, mesesObservatorio } from "@/lib/observatorio";
+import { fetchObservatorio, mesPortada } from "@/lib/observatorio";
 import { SITIO } from "@/lib/vacantes";
 
-/**
- * /observatorio → el mes más reciente con el mes completo anterior a mano.
- * Del 1 al 7 de cada mes se muestra el mes que acaba de cerrar (el nuevo apenas tiene datos).
- */
-function mesPortada(): string {
-  const meses = mesesObservatorio();
-  const dia = Number(new Date().toLocaleDateString("en-CA", { timeZone: "America/Santo_Domingo" }).slice(8, 10));
-  return dia <= 7 && meses[1] ? meses[1] : meses[0]!;
-}
-
+/** /observatorio → el mes más reciente con el mes completo anterior a mano (ver mesPortada en lib/observatorio). */
 export const Route = createFileRoute("/observatorio/")({
   loader: async () => {
     const mes = mesPortada();

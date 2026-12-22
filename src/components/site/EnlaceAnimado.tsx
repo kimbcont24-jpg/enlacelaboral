@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
 import { LOGO_BROCHE, LOGO_BROCHE_CENTRO, LOGO_CABEZA, LOGO_CUERPO, LOGO_MALETIN, LOGO_VIEWBOX } from "@/components/site/logo-paths";
+import { useVideoFondo } from "@/components/site/video-fondo";
 import { cn } from "@/lib/utils";
 
 /**
@@ -13,45 +14,7 @@ export function EnlaceAnimado({ children, ondas = false, className, video, credi
   const ref = useRef<HTMLElement>(null);
   const refVideo = useRef<HTMLVideoElement>(null);
 
-  // Video de fondo. iPhone y Android solo reproducen solos los videos silenciados (atributo «muted» real)
-  // y con playsInline. React no escribe «muted» en el HTML, por eso se pone a mano antes de cargar.
-  // En celular se usa la versión liviana (960 px). Se pausa fuera de la vista y con «reducir movimiento».
-  // Mientras el video llega (o si no se baja), se ve una foto fija del mismo apretón de manos (27 KB).
-  useEffect(() => {
-    const v = refVideo.current;
-    if (!v || !video) return;
-    v.muted = true;
-    v.defaultMuted = true;
-    v.setAttribute("muted", "");
-    v.setAttribute("playsinline", "");
-    v.setAttribute("webkit-playsinline", "");
-    const quieto = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const chico = window.matchMedia?.("(max-width: 900px)").matches;
-    // Con datos limitados o conexión lenta (2G/3G) no se baja el video (1.5–2.2 MB): queda el fondo azul animado.
-    const red = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    if (red?.saveData || /(^|-)(2g|3g)$/.test(red?.effectiveType ?? "")) return;
-    const fuente = chico ? video.replace(/-1280\.mp4$/, "-960.mp4") : video;
-    const reproducir = () => { if (!quieto) void v.play().catch(() => undefined); };
-    // El video se pide después de que la página terminó de cargar y solo cuando la sección se acerca
-    // a la pantalla (la mayoría no llega al final de la portada: así no baja 0.6–0.9 MB de más).
-    // Mientras tanto se ve la foto fija del mismo apretón, igual que antes.
-    let pedido = false;
-    let cargada = document.readyState === "complete";
-    let cerca = false;
-    const pedir = () => { if (pedido) return; pedido = true; if (v.getAttribute("src") !== fuente) { v.src = fuente; v.load(); } };
-    const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
-    const intentar = () => { if (cargada && cerca && !pedido) (ric ? ric(pedir, { timeout: 1200 }) : window.setTimeout(pedir, 300)); };
-    const alCargar = () => { cargada = true; intentar(); };
-    if (!cargada) window.addEventListener("load", alCargar, { once: true });
-    v.addEventListener("canplay", reproducir);
-    if (typeof IntersectionObserver === "undefined") { cerca = true; intentar(); reproducir(); return () => { v.removeEventListener("canplay", reproducir); window.removeEventListener("load", alCargar); }; }
-    const o = new IntersectionObserver(([en]) => { if (!en) return; if (en.isIntersecting) reproducir(); else v.pause(); }, { rootMargin: "200px 0px" });
-    // Avisa con tiempo (1.5 pantallas antes) para que el video ya esté listo al llegar.
-    const oCerca = new IntersectionObserver(([en]) => { if (en?.isIntersecting) { cerca = true; intentar(); oCerca.disconnect(); } }, { rootMargin: "150% 0px" });
-    o.observe(v);
-    oCerca.observe(v);
-    return () => { o.disconnect(); oCerca.disconnect(); v.removeEventListener("canplay", reproducir); window.removeEventListener("load", alCargar); };
-  }, [video]);
+  useVideoFondo(refVideo, video);
 
   useEffect(() => {
     const el = ref.current;

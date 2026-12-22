@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, TrendingUp } from "lucide-react";
 
@@ -62,13 +62,8 @@ export function calcularPulso(jobs: Vacante[]): CifrasPulso | null {
 /** «19 dic»: la fecha corta de RD que sale en el sello EN VIVO. */
 export const fechaPulso = (d: Date | number = new Date()) => new Date(d).toLocaleDateString("es-DO", { day: "numeric", month: "short", timeZone: "America/Santo_Domingo" }).replace(".", "");
 
-/**
- * `inicial`: cifras que vinieron dentro de la página (las calculó el servidor). Se muestran mientras llega la lista,
- * así el pulso está desde el primer pintado en vez de aparecer después y empujar lo de abajo.
- */
-export function PulsoHoy({ jobs, className = "", inicial }: { jobs: Vacante[]; className?: string; inicial?: { cifras: CifrasPulso | null; fecha: string } | null }) {
-  const c = useMemo(() => (jobs.length ? calcularPulso(jobs) : inicial?.cifras ?? null), [jobs, inicial]);
-
+/** `cifras` y `fecha` las calcula el servidor y vienen dentro de la página (lib/paquete-portada): el pulso está desde el primer pintado. */
+export function PulsoHoy({ cifras: c, fecha, className = "" }: { cifras: CifrasPulso | null; fecha: string; className?: string }) {
   const ref = useRef<HTMLElement>(null);
   const [visto, setVisto] = useState(false);
   useEffect(() => {
@@ -88,8 +83,6 @@ export function PulsoHoy({ jobs, className = "", inicial }: { jobs: Vacante[]; c
   if (!c) return null;
 
   const max = Math.max(1, ...c.dias);
-  // Mientras se muestra lo que vino en la página, también la fecha es la de la página (servidor y navegador pintan igual).
-  const fecha = !jobs.length && inicial ? inicial.fecha : fechaPulso();
   const num = "font-display text-xl font-extrabold leading-none tracking-tight tabular-nums sm:text-2xl lg:text-[2rem]";
   // Cada cifra es un enlace: lleva a la lista de vacantes que la cifra cuenta.
   const celda = "group relative flex flex-col justify-center px-2 py-3 text-center transition-colors hover:bg-cta/[.06] focus-visible:bg-cta/[.06] lg:px-5 lg:py-4 lg:text-left";
@@ -100,7 +93,7 @@ export function PulsoHoy({ jobs, className = "", inicial }: { jobs: Vacante[]; c
   return (
     <section ref={ref} aria-label="Pulso del empleo hoy" className={`relative z-10 -mt-9 px-4 sm:-mt-10 sm:px-6 md:-mt-12 ${className}`}>
       <div className="mx-auto max-w-6xl">
-        <div className="entra overflow-hidden rounded-2xl border border-white/70 bg-white shadow-[0_24px_48px_-20px_rgba(10,47,92,.45),0_2px_6px_rgba(10,47,92,.08)] lg:grid lg:grid-cols-[176px_repeat(4,minmax(0,1fr))]">
+        <div data-hilo="pulso" className="entra overflow-hidden rounded-2xl border border-white/70 bg-white shadow-[0_24px_48px_-20px_rgba(10,47,92,.45),0_2px_6px_rgba(10,47,92,.08)] lg:grid lg:grid-cols-[176px_repeat(3,minmax(0,1fr))_minmax(0,1.14fr)]">
           {/* Sello EN VIVO */}
           <div className="hero-dark flex items-center justify-between gap-3 px-4 py-2 lg:flex-col lg:items-start lg:justify-center lg:gap-1.5 lg:px-5 lg:py-4">
             <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/12 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-[.14em] text-white ring-1 ring-white/20">

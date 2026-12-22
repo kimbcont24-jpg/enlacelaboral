@@ -130,8 +130,20 @@ export function guardarLocal(a: Apariencia) {
   try { if (esOriginal(a)) localStorage.removeItem(CLAVE_LOCAL); else localStorage.setItem(CLAVE_LOCAL, JSON.stringify({ url: urlFuentes(a), css: cssApariencia(a) })); } catch { /* sin almacenamiento */ }
 }
 
-/** Script que corre antes de pintar: aplica la última apariencia guardada para que no parpadee. */
-export const scriptApariencia = `try{var a=JSON.parse(localStorage.getItem(${JSON.stringify(CLAVE_LOCAL)})||"null");if(a){if(a.url){var l=document.createElement("link");l.id="apariencia-fuentes";l.rel="stylesheet";l.href=a.url;document.head.appendChild(l)}var s=document.createElement("style");s.id="apariencia-css";s.textContent=a.css;document.head.appendChild(s)}}catch(e){}`;
+/**
+ * La apariencia, escrita por el servidor dentro de la página (22 dic 2026). Antes se aplicaba al final y, en la primera
+ * visita, el texto cambiaba de tamaño de golpe y todo se corría delante de la persona.
+ */
+export function estiloApariencia(valor: string | undefined): { id: string; children: string }[] {
+  if (!valor?.trim()) return [];
+  try {
+    const css = cssApariencia(limpiarApariencia(JSON.parse(valor)));
+    return css ? [{ id: "apariencia-css", children: css }] : [];
+  } catch { return []; }
+}
+
+/** Script que corre antes de pintar: si la página no trae la apariencia, aplica la última guardada para que no parpadee. */
+export const scriptApariencia = `try{var a=JSON.parse(localStorage.getItem(${JSON.stringify(CLAVE_LOCAL)})||"null");if(a){if(a.url){var l=document.createElement("link");l.id="apariencia-fuentes";l.rel="stylesheet";l.href=a.url;document.head.appendChild(l)}if(!document.getElementById("apariencia-css")){var s=document.createElement("style");s.id="apariencia-css";s.textContent=a.css;document.head.appendChild(s)}}}catch(e){}`;
 
 export async function leerApariencia(): Promise<Apariencia> {
   // Sale de la consulta compartida del contenido del sitio (antes era una consulta aparte en cada página).

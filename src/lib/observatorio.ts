@@ -32,6 +32,16 @@ export function mesesObservatorio(): string[] {
   return out;
 }
 
+/**
+ * El mes que se muestra por defecto (en /observatorio y en el inicio): del 1 al 7, el que acaba de cerrar,
+ * porque el nuevo apenas tiene datos.
+ */
+export function mesPortada(): string {
+  const meses = mesesObservatorio();
+  const dia = Number(new Date().toLocaleDateString("en-CA", { timeZone: ZONA }).slice(8, 10));
+  return dia <= 7 && meses[1] ? meses[1] : meses[0]!;
+}
+
 export const esMesValido = (mes: string) => /^\d{4}-(0[1-9]|1[0-2])$/.test(mes) && mesesObservatorio().includes(mes);
 
 export function nombreMes(mes: string, conAnio = true): string {

@@ -88,16 +88,18 @@ export function SigueInstagram({ variante = "banda", className = "" }: { variant
     );
   }
 
+  // «banda»: la del inicio. El fondo va en una capa aparte para que el hilo de la portada pase por encima y dibuje el aro
+  // de «hay historia nueva» alrededor del logo (22 dic 2026: Kim pidió que diga lo de las historias).
   return (
-    <div className={`flex flex-col items-start gap-4 rounded-3xl bg-[#fdf0f6] p-6 md:flex-row md:items-center md:justify-between md:p-8 ${className}`}>
-      <div className="flex items-start gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-2xl text-white" style={{ background: DEGRADADO }}><IconoInstagram className="size-7" /></span>
+    <div data-hilo="banda" className={`relative isolate flex flex-col items-start gap-5 p-6 before:absolute before:inset-0 before:-z-10 before:rounded-3xl before:bg-[#fdf0f6] md:flex-row md:items-center md:justify-between md:p-8 ${className}`}>
+      <div className="flex items-start gap-[1.15rem]">
+        <span data-hilo="ig" className="grid size-12 shrink-0 place-items-center rounded-2xl text-white" style={{ background: DEGRADADO }}><IconoInstagram className="size-7" /></span>
         <div>
           <h2 className="text-xl font-extrabold tracking-tight md:text-2xl">Síguenos en Instagram</h2>
-          <p className="mt-1 text-foreground/80">Tips de CV y entrevistas, cómo detectar ofertas falsas y las vacantes destacadas de cada día. Únete a la comunidad que busca empleo en RD.</p>
+          <p className="mt-1 max-w-[39em] text-pretty text-foreground/80">En nuestras historias compartimos vacantes todos los días. Duran 24 horas: síguenos para que no se te pase la tuya.</p>
         </div>
       </div>
-      <Boton texto="Seguir a @enlacelaboralrd" className="shrink-0 px-6 py-3.5 text-base" />
+      <Boton texto="Seguir a @enlacelaboralrd" className="w-full shrink-0 px-6 py-3.5 text-base md:w-auto" />
     </div>
   );
 }
