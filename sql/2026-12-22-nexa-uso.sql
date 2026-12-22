@@ -1,4 +1,4 @@
--- Conteo anónimo de Nexa (22 dic 2026). PENDIENTE de aplicar: va junto con la publicación de la rama nexa-guia.
+-- Conteo anónimo de Nexa. Aplicado en Supabase el 22 dic 2026 (migración nexa_uso_22dic).
 -- Solo agrega cosas nuevas; no toca ninguna tabla que ya exista.
 create table if not exists public.nexa_uso (
   dia date not null default (now() at time zone 'America/Santo_Domingo')::date,
