@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Bell, CalendarClock, ClipboardList, Clock, DoorClosed, Eye, Scale, ThumbsUp, X } from "lucide-react";
+import { Bell, CalendarClock, ClipboardList, Scale, ThumbsUp, X } from "lucide-react";
 
 import { Carpeta, CarpetaNueva } from "@/components/panel/Carpeta";
 import { btnLinea, btnMorado, btnPrimario, btnTexto, btnWhats, hoja, Persona } from "@/components/panel/comun";
@@ -9,7 +9,7 @@ import { Aplicacion } from "@/components/panel/Hoja";
 import { PrimeraVacante } from "@/components/panel/PrimeraVacante";
 import { SiguientePaso } from "@/components/panel/SiguientePaso";
 import { nota1 } from "@/lib/evaluacion";
-import { cuandoEs, diasDesde, estadoVacante, evaluacionDe, primerNombre, recibeCorreo, yaLeEscribio, type Candidato, type Etapa } from "@/lib/panel";
+import { cuandoEs, diasDesde, estadoVacante, evaluacionDe, primerNombre, yaLeEscribio, type Candidato, type Etapa } from "@/lib/panel";
 import { useAhora } from "@/lib/reloj";
 import { hace, type Vacante } from "@/lib/vacantes";
 
@@ -67,8 +67,6 @@ export function Inicio() {
 }
 
 type Salida = { c: Candidato; hacia: "si" | "no" | "luego" };
-/** Tres descartes en menos de este tiempo es ir sin leer: se para y se pregunta qué quiere hacer con el resto. */
-const RITMO_MS = 9_000;
 
 /** La hoja de la persona que sigue, encima de las que esperan. Al decidir, la hoja sale sellada y aparece la próxima. */
 function Pila({ esperan }: { esperan: Candidato[] }) {
@@ -77,26 +75,16 @@ function Pila({ esperan }: { esperan: Candidato[] }) {
   const [luego, setLuego] = useState<string[]>([]);
   const [salida, setSalida] = useState<Salida | null>(null);
   const caja = useRef<HTMLDivElement>(null);
-  /** Desde cuándo se mira el ritmo: al decir «seguir una por una» se empieza de nuevo. */
-  const desde = useRef(0);
-  const [pausa, setPausa] = useState<"" | "pregunta" | "luego">("");
   const cola = [...esperan.filter((c) => !luego.includes(c.id)), ...luego.map((id) => esperan.find((c) => c.id === id)).filter((c): c is Candidato => !!c)];
   const c = cola[0]!;
   useEffect(() => { if (!salida) return; const t = window.setTimeout(() => setSalida(null), 420); return () => window.clearTimeout(t); }, [salida]);
 
   const decidir = (hacia: Salida["hacia"], etapa?: Etapa) => {
     setSalida({ c, hacia });
-    if (etapa === "descartado") {
-      // Se cuentan los descartes que siguen en pie: si deshizo uno, no va a ciegas.
-      const seguidos = p.candidatos.filter((x) => x.etapa === "descartado" && !!x.etapa_at && new Date(x.etapa_at).getTime() > Math.max(desde.current, Date.now() - RITMO_MS)).length;
-      if (cola.length > 3 && seguidos >= 2) window.setTimeout(() => setPausa("pregunta"), 380);
-    }
     if (etapa) void p.mover(c, etapa); else setLuego((xs) => [...xs.filter((x) => x !== c.id), c.id]);
     // En celular la hoja nueva se lee desde su comienzo.
     if (caja.current && caja.current.getBoundingClientRect().top < 0) caja.current.scrollIntoView({ block: "start", behavior: "smooth" });
   };
-
-  if (pausa) return <Pausa modo={pausa} cola={cola} onSeguir={() => { desde.current = Date.now(); setPausa(""); }} onLuego={() => setPausa("luego")} />;
 
   return (
     <div className="min-w-0">
@@ -129,49 +117,6 @@ function Pila({ esperan }: { esperan: Candidato[] }) {
         </div>
       )}
     </div>
-  );
-}
-
-/**
- * Descartar muy seguido casi nunca es una decisión sobre cada persona: es que el puesto ya se cubrió o que se quiere limpiar la lista.
- * En vez de dejar que siga a ciegas, se ofrece hacer eso mismo de una vez y bien hecho. (La primera empresa que usó el panel descartó a 24 en un minuto.)
- */
-function Pausa({ modo, cola, onSeguir, onLuego }: { modo: "pregunta" | "luego"; cola: Candidato[]; onSeguir: () => void; onLuego: () => void }) {
-  const p = usePanel();
-  const [guardando, setGuardando] = useState(false);
-  const [seguro, setSeguro] = useState(false);
-  const n = cola.length, conCorreo = cola.filter(recibeCorreo).length;
-  // El cursor venía haciendo clic: lo primero que caiga aquí encima no cuenta.
-  const aparecio = useRef(Date.now());
-  const conCalma = (f: () => void) => () => { if (Date.now() - aparecio.current > 700) f(); };
-  const ids = [...new Set(cola.map((c) => c.vacante_id))];
-  const vacantes = ids.map((id) => p.vacante(id)).filter((v): v is Vacante => !!v && ["activa", "vencida"].includes(estadoVacante(v).id)).slice(0, 3);
-  if (modo === "luego") return (
-    <div className={`${hoja} flex flex-wrap items-center justify-between gap-4 p-5 sm:p-7`}>
-      <p className="text-[15px]"><span className="block text-lg font-extrabold">{n} personas quedan por revisar</span><span className="text-muted-foreground">Nadie recibió nada. Siguen aquí cuando vuelvas.</span></p>
-      <button type="button" onClick={onSeguir} className={btnPrimario}>Seguir revisando</button>
-    </div>
-  );
-  const opcion = "flex w-full items-start gap-4 rounded-2xl border border-[#14213a]/15 p-4 text-left transition-colors hover:border-[#1d6ff2] hover:bg-[#1d6ff2]/[0.04] disabled:opacity-50";
-  return (
-    <section aria-label="Vas rápido" className="pnl-hoja rounded-[1.25rem] border border-border bg-surface p-5 shadow-[0_18px_40px_-28px_rgb(7_26_51/0.55)] sm:p-7">
-      <h2 className="text-balance text-[1.45rem] font-extrabold leading-tight tracking-tight sm:text-[1.7rem]">Vas rápido. ¿Qué hacemos con las {n} que faltan?</h2>
-      <p className="mt-1.5 max-w-xl text-[15px] text-muted-foreground">Quien dejó su correo recibe un aviso cuando lo descartas. Si no los estás leyendo, hay una forma mejor.</p>
-      <div className="mt-5 space-y-2.5">
-        {vacantes.map((v) => {
-          const avisos = cola.filter((c) => c.vacante_id === v.id && recibeCorreo(c)).length;
-          return <button key={v.id} type="button" onClick={conCalma(() => void p.accionVacante(v, "cerrar"))} className={opcion}><DoorClosed className="mt-0.5 size-6 shrink-0 text-[#0f7a43]" aria-hidden="true" /><span className="text-[15px]"><span className="block font-extrabold">Ya cubrí «{v.titulo}»</span><span className="text-muted-foreground">Cierra la vacante{avisos ? ` y avisamos por correo a ${avisos === 1 ? "la persona que espera" : `${avisos} personas que esperan`}` : ""}.</span></span></button>;
-        })}
-        <button type="button" onClick={conCalma(onSeguir)} className={opcion}><Eye className="mt-0.5 size-6 shrink-0 text-[#1d6ff2]" aria-hidden="true" /><span className="text-[15px]"><span className="block font-extrabold">Seguir una por una</span><span className="text-muted-foreground">Te muestro a la siguiente.</span></span></button>
-        <button type="button" onClick={conCalma(onLuego)} className={opcion}><Clock className="mt-0.5 size-6 shrink-0 text-[#8a6500]" aria-hidden="true" /><span className="text-[15px]"><span className="block font-extrabold">Dejarlas para después</span><span className="text-muted-foreground">Quedan por revisar y nadie recibe nada.</span></span></button>
-        {!seguro ? <button type="button" onClick={conCalma(() => setSeguro(true))} className={opcion}><X className="mt-0.5 size-6 shrink-0 text-destructive" aria-hidden="true" /><span className="text-[15px]"><span className="block font-extrabold">Descartar a las {n}</span><span className="text-muted-foreground">{conCorreo ? `En 4 horas avisamos por correo a ${conCorreo === n ? "todas" : `${conCorreo}`}.` : "Ninguna dejó su correo."}</span></span></button> : (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border-2 border-destructive/50 p-4">
-            <p className="min-w-0 flex-1 basis-56 text-[15px]"><span className="block font-extrabold">¿Descartar a {n} personas sin leerlas?</span><span className="text-muted-foreground">Las encuentras en «Descartados» si cambias de idea.</span></p>
-            <div className="flex gap-2"><button type="button" disabled={guardando} onClick={() => setSeguro(false)} className={btnLinea}>No</button><button type="button" disabled={guardando} onClick={() => { setGuardando(true); void p.moverVarios(cola, "descartado").finally(() => { setGuardando(false); onSeguir(); }); }} className="inline-flex min-h-11 items-center rounded-xl bg-destructive px-4 text-[15px] font-bold text-white hover:brightness-95 disabled:opacity-50">{guardando ? "Guardando…" : "Sí, descartarlas"}</button></div>
-          </div>
-        )}
-      </div>
-    </section>
   );
 }
 

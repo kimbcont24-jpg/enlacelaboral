@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { diasRestantes } from "@/lib/claridad";
 import { guardarCierre, type CierreResultado } from "@/lib/contrataciones";
 import { todasLasFilas } from "@/lib/paginar";
-import { CAMPOS_CANDIDATO, CAMPOS_EMPRESA, etapaDe, primerNombre, recibeCorreo, type Candidato, type EmpresaPerfil, type Evento } from "@/lib/panel";
+import { CAMPOS_CANDIDATO, CAMPOS_EMPRESA, etapaDe, primerNombre, type Candidato, type EmpresaPerfil, type Evento } from "@/lib/panel";
 import { leerRespuestas } from "@/lib/preguntas";
 import { activarPush, estadoPush, refrescarPush, type EstadoPush } from "@/lib/push";
 import { rowToVacante, SELECT, type Vacante, type VacanteRow } from "@/lib/vacantes";
@@ -259,18 +259,15 @@ export function useDatosPanel({ demo, alLlegar }: { demo: boolean; alLlegar: (nu
     const ok = await actualizar(antes, { etapa, etapa_at: new Date().toISOString() }, { tipo: "etapa", texto: `Pasó a «${e.label}»${o.motivo ? `: ${o.motivo.toLowerCase()}` : ""}`, ...(o.motivo ? { motivo: o.motivo } : {}) });
     if (!ok || o.silencioso) return ok;
     const nombre = primerNombre(antes.nombre);
-    const correo = !recibeCorreo(antes) ? undefined
-      : etapa === "contratado" ? "En 30 minutos le llega un correo con la noticia." : undefined;
     const deshacer = () => void actualizar(antes, { etapa: antes.etapa, etapa_at: antes.etapa_at, historial: antes.historial });
-    // Descartar tiene consecuencias para la persona: el aviso lo dice, deja apuntar por qué y se puede deshacer.
+    // Mover a alguien de paso no le envía nada (22 dic 2026): el aviso lo dice, deja apuntar por qué y se puede deshacer.
     if (etapa === "descartado") {
-      avisarDescarte({ titulo: `Descartaste a ${nombre}`, detalle: recibeCorreo(antes) ? "En 4 horas le llega un correo amable." : undefined, motivo: o.motivo, deshacer, anotar: (motivo) => anotarMotivo([c.id], motivo) });
+      avisarDescarte({ titulo: `Descartaste a ${nombre}`, detalle: "No le enviamos nada.", motivo: o.motivo, deshacer, anotar: (motivo) => anotarMotivo([c.id], motivo) });
       return true;
     }
     // En celular el aviso lleva un solo botón, para no tapar a la persona que sigue.
     const puedeEscribir = o.escribir && etapa !== "nuevo" && window.innerWidth >= 1024;
     toast.success(etapa === "nuevo" ? `${nombre} volvió a «Por revisar»` : `${nombre} está en «${e.label}»`, {
-      description: correo,
       duration: 7000,
       ...(puedeEscribir
         ? { action: { label: "Escribirle", onClick: () => o.escribir!({ ...antes, etapa }) }, cancel: { label: "Deshacer", onClick: deshacer } }
@@ -291,8 +288,8 @@ export function useDatosPanel({ demo, alLlegar }: { demo: boolean; alLlegar: (nu
     if (!bien.length) return 0;
     const deshacer = () => { for (const c of bien) void actualizar(c, { etapa: c.etapa, etapa_at: c.etapa_at, historial: c.historial }); };
     if (etapa === "descartado") {
-      const n = bien.length, conCorreo = bien.filter(recibeCorreo).length;
-      avisarDescarte({ titulo: `Descartaste a ${n === 1 ? "1 persona" : `${n} personas`}`, detalle: !conCorreo ? undefined : conCorreo === n ? `En 4 horas ${n === 1 ? "le" : "les"} llega un correo amable.` : `En 4 horas le llega un correo amable a ${conCorreo === 1 ? "la que dejó" : `las ${conCorreo} que dejaron`} su correo.`, motivo, deshacer, anotar: (m) => anotarMotivo(bien.map((c) => c.id), m) });
+      const n = bien.length;
+      avisarDescarte({ titulo: `Descartaste a ${n === 1 ? "1 persona" : `${n} personas`}`, detalle: `No ${n === 1 ? "le" : "les"} enviamos nada.`, motivo, deshacer, anotar: (m) => anotarMotivo(bien.map((c) => c.id), m) });
     } else toast.success(`${bien.length === 1 ? "1 persona pasó" : `${bien.length} personas pasaron`} a «${etapaDe(etapa).label}»`, { duration: 9000, action: { label: "Deshacer", onClick: deshacer } });
     return bien.length;
   }, [mover, actualizar, anotarMotivo]);

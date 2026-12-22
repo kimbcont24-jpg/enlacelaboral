@@ -110,7 +110,7 @@ function MiBusqueda() {
       <main className="px-4 pb-20 pt-6 sm:px-6"><div className="mx-auto max-w-6xl">
         <GuardarNube compacto className="mb-6" />
         <EnlaceTalento />
-        <AvisosTelefono className="mb-6" texto="Una notificación cuando una empresa te invite o decida sobre tus aplicaciones. Gratis." />
+        <AvisosTelefono className="mb-6" texto="Una notificación cuando una empresa te invite o te responda. Gratis." />
         <PromoInsignias className="mb-6" />
         {proximas.length > 0 && (
           <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-[#c27803]/30 bg-[#c27803]/[0.07] p-4">
@@ -242,7 +242,7 @@ function Aplicacion({ p, nombre, empresa }: { p: Postulacion; nombre: string; em
   const e = enlaceAplicar(p.aplicar);
   const msg = mensajeSeguimiento(p, nombre);
   const seguir = e?.href.startsWith("https://wa.me/") ? `${e.href}?text=${encodeURIComponent(msg)}` : e?.href.startsWith("mailto:") ? `${e.href}?subject=${encodeURIComponent(`Seguimiento: ${p.titulo}`)}&body=${encodeURIComponent(msg)}` : null;
-  const sinRespuesta = p.estado === "aplique" && d >= 5 && !(empresa?.gestionada && empresa.etapa !== "nuevo");
+  const sinRespuesta = p.estado === "aplique" && d >= 5 && !(empresa?.gestionada && !["nuevo", "vista"].includes(empresa.etapa));
   const [celebrar, setCelebrar] = useState(false);
   // A los 7 días preguntamos una vez; si sigue sin noticias, otra vez al mes.
   const preguntar = tocaPreguntar(p);
@@ -347,6 +347,8 @@ function EstadoDeLaEmpresa({ e, p }: { e: EstadoEmpresa; p: Postulacion }) {
       {p.estado !== "descartada" && <button type="button" onClick={() => sincronizar("descartada")} className="mt-1.5 text-xs font-bold text-muted-foreground underline">Moverla a «No avanzó»</button>}
     </div>
   );
+  // La empresa ya la vio y tomó una decisión, pero todavía no se la ha comunicado: se dice lo que se sabe, sin adelantar la noticia.
+  if (e.etapa === "vista") return <p className={`${caja} bg-background text-muted-foreground`}>✓ {e.empresa} vio tu aplicación. Todavía no te ha respondido por aquí.</p>;
   if (e.etapa === "revision") return <p className={`${caja} bg-[#1d6ff2]/[0.07] text-[#1557c4]`}>👀 <b>{e.empresa} está revisando tu aplicación.</b> Ten tu teléfono a mano.</p>;
   return <p className={`${caja} bg-background text-muted-foreground`}>✓ Llegó al panel de {e.empresa}. Aún no la han revisado.</p>;
 }

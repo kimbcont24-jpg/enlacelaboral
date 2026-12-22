@@ -9,7 +9,7 @@ import { Inicio } from "@/components/panel/Inicio";
 import { Marco, MarcoCargando } from "@/components/panel/Marco";
 import type { Comando } from "@/components/admin/Buscador";
 import type { CierreResultado } from "@/lib/contrataciones";
-import { ETAPAS, etapaDe, recibeCorreo, type Candidato, type ClavePlantilla, type Etapa } from "@/lib/panel";
+import { ETAPAS, etapaDe, type Candidato, type ClavePlantilla, type Etapa } from "@/lib/panel";
 import { puede } from "@/lib/plan-panel";
 import { VOLVER_TL } from "@/lib/talento-listo-flag";
 import type { Vacante } from "@/lib/vacantes";
@@ -214,9 +214,9 @@ function Panel() {
         {comparando && <Comparar ids={comparando} onCambiar={setComparando} onCerrar={() => setComparando(null)} />}
         {compartiendo && <Compartir v={compartiendo} onCerrar={() => setCompartiendo(null)} />}
         {cerrando && <CierreVacante vacante={cerrando} yaContratados={datos.candidatos.filter((c) => c.vacante_id === cerrando.id && c.etapa === "contratado").length}
-          esperan={datos.candidatos.filter(sinDecidir(cerrando.id)).length} conCorreo={datos.candidatos.filter((c) => sinDecidir(cerrando.id)(c) && recibeCorreo(c)).length} onCerrar={() => setCerrando(null)}
-          onConfirmar={async (resultado, cuantos, avisar) => {
-            const xs = avisar ? datos.candidatos.filter(sinDecidir(cerrando.id)) : [];
+          esperan={datos.candidatos.filter(sinDecidir(cerrando.id)).length} onCerrar={() => setCerrando(null)}
+          onConfirmar={async (resultado, cuantos, pasar) => {
+            const xs = pasar ? datos.candidatos.filter(sinDecidir(cerrando.id)) : [];
             await accionVacante(cerrando, "cerrar", { resultado, cuantos });
             setCerrando(null);
             if (xs.length) await moverVarios(xs, "descartado", "El puesto se cubrió");

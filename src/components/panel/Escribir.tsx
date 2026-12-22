@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { btnLinea, btnTexto, btnWhats, btnPrimario, Dialogo } from "@/components/panel/comun";
 import { usePanel } from "@/components/panel/contexto";
 import { canales, telBonito } from "@/lib/cv-texto";
-import { cuandoEs, enlaceGoogleCalendar, mensajeSugerido, primerNombre, recibeCorreo, textoMensaje, type Candidato, type ClavePlantilla, type Etapa } from "@/lib/panel";
+import { cuandoEs, enlaceGoogleCalendar, mensajeSugerido, primerNombre, textoMensaje, type Candidato, type ClavePlantilla, type Etapa } from "@/lib/panel";
 
 const QUE: Record<ClavePlantilla, string> = {
   recibido: "Saludar", cv: "Pedir su CV", entrevista: "Invitar a entrevista", recordatorio: "Recordar la cita", contratado: "Darle la buena noticia", descartado: "Decirle que no sigue",
@@ -70,7 +70,7 @@ export function Escribir({ c, clave, onCerrar }: { c: Candidato; clave?: ClavePl
         <label className="sr-only" htmlFor="msg-candidato">Mensaje para {nombre}</label>
         <textarea id="msg-candidato" value={msg} onChange={(e) => setMsg(e.target.value)} rows={Math.min(10, Math.max(5, Math.ceil(msg.length / 34) + 1))} maxLength={1500} className="max-h-[42dvh] min-h-32 w-full resize-y [field-sizing:content] rounded-xl rounded-tr-sm border-0 bg-[#d9fdd3] px-4 py-3 text-base leading-relaxed text-[#111b21] outline-none focus:ring-2 focus:ring-[#15803d]" />
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">Cámbiale lo que quieras antes de enviarlo.{recien && recibeCorreo(c) && " Enlace también le manda la invitación por correo y un recordatorio el día antes."}</p>
+      <p className="mt-2 text-sm text-muted-foreground">Cámbiale lo que quieras antes de enviarlo.</p>
 
       <div className="mt-3 grid gap-2">
         {tel && <button type="button" disabled={!msg.trim()} onClick={() => enviar("WhatsApp")} className={`${btnWhats} min-h-12`}><MessageCircle className="size-5" aria-hidden="true" /> Abrir WhatsApp</button>}

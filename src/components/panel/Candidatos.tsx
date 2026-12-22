@@ -306,7 +306,7 @@ function SinNadie({ etapa, filtrando, onLimpiar, cambiar }: { etapa: Etapa | "";
   }
   const T: Record<string, [string, string]> = {
     revision: ["Todavía no marcas a nadie", "Cuando toques «Me interesa» en la ficha de una persona, la encuentras aquí."],
-    entrevista: ["No hay entrevistas agendadas", "Abre a alguien que te interese y toca «Invitar a entrevista». Eliges día, hora y lugar, y le llega el mensaje."],
+    entrevista: ["No hay entrevistas agendadas", "Abre a alguien que te interese y toca «Invitar a entrevista». Eliges día, hora y lugar, y le escribes con la invitación ya lista."],
     contratado: ["Aquí verás a quienes contrates", "Después de la entrevista, toca «Contratar» en su ficha."],
     descartado: ["Nadie por aquí", "Las personas que descartas se guardan aquí, por si una próxima vacante es para ellas."],
   };

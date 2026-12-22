@@ -202,12 +202,12 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
       <input required value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" placeholder="Tu nombre completo" aria-label="Tu nombre completo" className={campo} />
       <input required value={contacto} onChange={(e) => setContacto(e.target.value)} autoComplete="tel" placeholder="Tu WhatsApp o correo" aria-label="Tu WhatsApp o correo" className={campo} />
       {!conAvisos ? null : conCuenta ? (
-        <p className="flex items-center gap-2 rounded-xl bg-[#1d6ff2]/[0.06] px-4 py-2.5 text-sm text-[#1557c4]"><Mail className="size-4 shrink-0" aria-hidden="true" /> Te avisamos a {nube.correo} si la empresa te llama a entrevista.</p>
+        <p className="flex items-center gap-2 rounded-xl bg-[#1d6ff2]/[0.06] px-4 py-2.5 text-sm text-[#1557c4]"><Mail className="size-4 shrink-0" aria-hidden="true" /> Si la empresa te responde por Enlace Laboral, te llega a {nube.correo}.</p>
       ) : !contactoEsCorreo && (
         <label className="block rounded-xl bg-[#1d6ff2]/[0.06] p-3">
-          <span className="flex items-center gap-1.5 text-sm font-bold text-[#0a2f5c]"><Mail className="size-4" aria-hidden="true" /> ¿Te avisamos si te llaman? <span className="font-normal text-muted-foreground">(opcional)</span></span>
+          <span className="flex items-center gap-1.5 text-sm font-bold text-[#0a2f5c]"><Mail className="size-4" aria-hidden="true" /> ¿A qué correo te responden? <span className="font-normal text-muted-foreground">(opcional)</span></span>
           <input type="email" value={correoAviso} onChange={(e) => setCorreoAviso(e.target.value)} autoComplete="email" inputMode="email" placeholder="Tu correo" aria-label="Tu correo para avisarte" className={`${campo} mt-2 bg-surface py-3`} />
-          <span className="mt-1.5 block text-xs text-muted-foreground">Te escribimos solo para contarte qué decidió la empresa: si te llaman a entrevista o si siguió con otros perfiles.</span>
+          <span className="mt-1.5 block text-xs text-muted-foreground">Solo lo usamos para enviarte la respuesta de la empresa, sea que te llame a entrevista o que siga con otra persona.</span>
         </label>
       )}
       {preguntas.length > 0 && (
@@ -389,7 +389,7 @@ function Enviado({ job, via, entrega, parecidas, onClose, onAplicar, enlace, cor
         <Refuerzo job={job} />
         {externo && enlace && <a href={enlace.href} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-xs font-semibold text-primary hover:underline">¿No se abrió? Toca aquí</a>}
         {via === "correo" && entrega === "guardada" && enlace && <a href={enlace.href} target="_blank" rel="noopener noreferrer" className="btn-aplicar mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl text-base"><Mail className="size-5" aria-hidden="true" /> Enviar también por correo</a>}
-        {porEnlace && correo && <p className="mt-3 text-sm font-semibold text-[#1557c4]">Te avisamos a {correo} cuando la empresa decida.</p>}
+        {porEnlace && correo && <p className="mt-3 text-sm font-semibold text-[#1557c4]">Si la empresa te responde por Enlace Laboral, te llega a {correo}.</p>}
         {porEnlace && <AvisosTelefono compacto className="mt-4" />}
         <GuardarNube compacto seguimiento={porEnlace} correoInicial={correo} className="mt-4 text-left" />
       </div>

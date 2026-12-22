@@ -569,7 +569,7 @@ const pasaLimite = (clave: string, max: number, ventanaMs: number) => {
 };
 
 /**
- * /api/avisos-candidato → avisa por correo al candidato cuando la empresa lo mueve de etapa o lo invita (28 nov 2026).
+ * /api/avisos-candidato → le lleva al candidato lo que la empresa decidió enviarle (28 nov 2026). Desde el 22 dic 2026 mover a alguien de paso no envía nada.
  * La llama la base cada 10 minutos (pg_cron, de 7 a. m. a 9 p. m. RD) con su clave. Envía con Resend y marca enviados.
  * GET /api/avisos-candidato/ejemplo?tipo=entrevista|recordatorio|contratado|descartado|invitacion → vista previa.
  */

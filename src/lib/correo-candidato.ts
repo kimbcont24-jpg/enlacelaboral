@@ -1,4 +1,4 @@
-// Avisos al candidato (28 nov 2026): la empresa lo movió de etapa en su panel o lo invitó desde el banco de talento.
+// Avisos al candidato (28 nov 2026). Desde el 22 dic 2026 no salen por mover a alguien de etapa: solo si la empresa lo confirma.
 // Misma línea visual que los demás correos: azul noche, blanco y un solo acento.
 //
 // Psicología aplicada:

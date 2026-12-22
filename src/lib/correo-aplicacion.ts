@@ -268,7 +268,7 @@ ${cv ? `<!-- Hoja de vida -->
   </td></tr></table>`
     : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${AZUL};background-image:linear-gradient(135deg,${AZUL} 0%,#0f3f86 100%);border-radius:16px;"><tr><td style="padding:28px 26px;${F}" align="center">
     <p style="margin:0 0 6px 0;font-size:19px;line-height:27px;font-weight:700;color:#ffffff;">Reciban a sus candidatos en un panel</p>
-    <p style="margin:0 auto 18px auto;max-width:430px;font-size:14px;line-height:22px;color:#c9d8ee;">Con una cuenta de empresa gratis tienen todas las aplicaciones en un solo lugar, las ordenan por etapa y les escriben por WhatsApp con un toque. Nosotros le avisamos a cada candidato cómo va su proceso.</p>
+    <p style="margin:0 auto 18px auto;max-width:430px;font-size:14px;line-height:22px;color:#c9d8ee;">Con una cuenta de empresa gratis tienen todas las aplicaciones en un solo lugar, las ordenan por etapa y les escriben por WhatsApp con un toque.</p>
     ${boton(utm(`${SITIO}/empresas`, "panel"), "Crear mi panel gratis", "claro")}
   </td></tr></table>`}
 </td></tr>
