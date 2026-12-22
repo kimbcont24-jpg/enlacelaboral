@@ -1,0 +1,32 @@
+[
+ {
+  "titulo": "Auxiliar de Reclutamiento (Temporal)",
+  "empresa": "Farma Value",
+  "provincia": "Santo Domingo",
+  "area": "Recursos Humanos",
+  "modalidad": "Presencial",
+  "tipo": "Temporal",
+  "experiencia": "No indica",
+  "descripcion": "Farma Value busca un/a auxiliar de reclutamiento temporal. Se requiere estudiante universitario de Psicología, Administración o carreras afines, con conocimientos básicos de Microsoft Office. Horario laboral. Ubicación por confirmar. Envía tu hoja de vida indicando en el asunto la plaza a la que aplicas.",
+  "requisitos": "Estudiante universitario de Psicología, Administración o carreras afines | Experiencia previa en procesos de reclutamiento (deseable) | Conocimientos básicos de Microsoft Office (Excel, Word y Outlook) | Habilidades de comunicación y organización | Disponibilidad para trabajar en horario laboral",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "reclutamientord@farmavalue.com · asunto: Auxiliar de Reclutamiento",
+  "imagen": "https://enlace-rd.vercel.app/flyers/farma-value-auxiliar-reclutamiento.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Recolector/a de Efectivo",
+  "empresa": "NYLC",
+  "provincia": "Santo Domingo",
+  "area": "Operaciones",
+  "modalidad": "Campo",
+  "tipo": "Tiempo completo",
+  "experiencia": "No indica",
+  "descripcion": "NYLC busca recolector/a de efectivo para Santo Domingo Norte. Ejecutará la ruta diaria de recolección y pago de premios en las bancas asignadas, garantizando la custodia del efectivo. Requiere bachiller, licencia de conducir al día, motor propio y buenas habilidades de comunicación.",
+  "requisitos": "Egresado de bachiller | Licencia de conducir al día | Motor propio en condiciones | Fuertes habilidades de comunicación | Manejo de Office básico (preferible) | Experiencia en el sector de bancas (preferible)",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "kmateo@nylcsrl.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/nylc-recolector-efectivo.jpg",
+  "redes": "si"
+ }
+]
