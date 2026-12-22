@@ -2,7 +2,7 @@ import { MarcasParaEmpresas } from "@/components/site/EspacioMarca";
 import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Consentimiento } from "@/components/site/Consentimiento";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { COMPROMISOS, revisarDiscriminacion } from "@/lib/inclusion";
 import { AvisoExclusion } from "@/components/site/AvisoExclusion";
@@ -12,6 +12,7 @@ import { ArrowLeft, ArrowRight, Check, Copy, Crown, MapPin, MessageCircle, Plus,
 
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { EmpresasQueContratan } from "@/components/site/EmpresasQueContratan";
 import { EmpresasClarasBanda } from "@/components/site/EmpresasClarasBanda";
 import { supabase } from "@/integrations/supabase/client";
@@ -557,6 +558,9 @@ function VistaPrevia({ titulo, empresa, lugares, detalle, partes }: { titulo: st
   const sueldo = /(?:RD\s*\$|US\s*\$|\$)\s*\d[\d,.]*\d(?:\s*(?:a|-|–)\s*(?:RD\s*\$|US\s*\$|\$)?\s*\d[\d,.]*\d)?/i.exec(detalle)?.[0];
   const listas = partes.filter((x) => x.lista).length;
   const resumen = detalle.split("\n").map((l) => l.replace(/^\s*[-•*]\s*/, "").trim()).find((l) => l.length > 12);
+  // El ícono se arma cuando terminan de escribir el nombre: con cada letra cambiaría de siglas y de color.
+  const [conIcono, setConIcono] = useState(empresa);
+  useEffect(() => { const t = setTimeout(() => setConIcono(empresa), 500); return () => clearTimeout(t); }, [empresa]);
   return (
     <aside aria-label="Vista previa de tu vacante" className={`mx-auto w-full max-w-md lg:sticky lg:top-24 lg:block ${titulo.trim() ? "" : "hidden"}`}>
       <p className="mb-3 font-bold text-white/90">Así la verán los candidatos</p>
@@ -564,7 +568,7 @@ function VistaPrevia({ titulo, empresa, lugares, detalle, partes }: { titulo: st
         <div className="h-2 bg-[#ffd84d]" aria-hidden="true" />
         <div className="p-6">
           <div className="flex items-start gap-3.5">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#0a2f5c] font-display text-xl font-extrabold text-white" aria-hidden="true">{empresa.trim()[0]?.toUpperCase() ?? "E"}</span>
+            <EmpresaAvatar nombre={conIcono.trim() || "Empresa"} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-muted-foreground">{empresa.trim() || "Tu empresa"}</p>
               <p className={`mt-0.5 line-clamp-3 break-words font-display text-xl font-extrabold leading-tight tracking-tight ${titulo.trim() ? "" : "text-muted-foreground"}`}>{titulo.trim() || "Tu puesto aquí"}</p>
