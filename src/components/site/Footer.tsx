@@ -6,7 +6,7 @@ import { FranjaMarcas } from "@/components/site/EspacioMarca";
 import { InstalarApp } from "@/components/site/InstalarApp";
 import { InvitaBanco } from "@/components/site/InvitaBanco";
 import { Logo } from "@/components/site/Logo";
-import { CanalesVacantes } from "@/components/site/Redes";
+import { LinkedInPie, TelegramPie, WhatsAppPie } from "@/components/site/Redes";
 import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { landingsArea, landingsProvincia, nombreCorto, type Landing } from "@/lib/empleos";
 import { PAGINAS_LEGALES } from "@/lib/legal";
@@ -71,6 +71,8 @@ const EMPRESAS: EnlacePie[] = [
 
 /** Las mismas columnas para la banda de arriba y la de los enlaces, así todo cae en la misma línea. */
 const COLUMNAS = "md:grid-cols-3 md:gap-x-8 lg:grid-cols-4 xl:grid-cols-[repeat(4,1fr)_1.15fr]";
+/** Lo mismo para la banda de las redes, pero según el espacio y el tamaño de letra: si la persona agranda la letra, las redes pasan a menos columnas y nada se corta. */
+const COLUMNAS_REDES = "@[44rem]:grid-cols-3 @[44rem]:gap-x-8 @[60rem]:grid-cols-4 @[76rem]:grid-cols-[repeat(4,1fr)_1.15fr]";
 
 /** Abajo del todo. «Empleo seguro» y «Contacto» no se repiten: ya están en «Ayuda». */
 const LEGALES = PAGINAS_LEGALES.filter((p) => p.to !== "/seguridad" && p.to !== "/contacto");
@@ -114,7 +116,7 @@ const Landings = ({ titulo, lista }: { titulo: string; lista: Landing[] }) => (
  * Pie de página (rediseño 22 dic 2026).
  * Antes: dos botones de colores, los mismos canales repetidos en círculos y una columna de 31 enlaces; en celular eran casi 3 pantallas.
  * Ahora va por bandas, de lo que más importa a lo que menos:
- *  1. Marca, el perfil de Instagram (lo único con color) y los canales de vacantes en texto.
+ *  1. Marca y redes: Instagram en grande con sus colores, WhatsApp y LinkedIn con su logo, y Telegram en texto.
  *  2. Cinco columnas parejas por lo que la persona vino a hacer.
  *  3. El índice de empleos: provincia, área, sector y nivel, en filas.
  *  4. Aliados y lo legal.
@@ -130,14 +132,19 @@ export function Footer() {
     {banda && <div className="bg-background pb-10 pt-4"><InvitaBanco origen={origen} grande /></div>}
     <footer className="pie bg-[#07213f] text-white">
       <div className="bg-[#0a2f5c] px-4 sm:px-6">
-        <div className={cn(COLUMNAS, "mx-auto grid max-w-7xl items-center gap-y-7 pb-8 pt-10 md:pb-10 md:pt-12 xl:items-start")}>
-          <div className="md:col-span-full xl:col-span-2">
-            <Logo invertido tamano="text-[1.625rem]" />
-            <p className="pie-suave mt-3 max-w-[26rem] text-sm leading-relaxed">Reunimos vacantes de empresas, portales e instituciones de República Dominicana. Aplicar siempre es gratis.</p>
+        <div className="@container mx-auto max-w-7xl"><div className={cn(COLUMNAS_REDES, "grid gap-y-5 pb-5 pt-10 @[44rem]:gap-y-8 @[44rem]:pb-10 @[44rem]:pt-11 @[76rem]:items-center @[76rem]:gap-y-1.5")}>
+          <div className="@[44rem]:col-span-full @[60rem]:col-span-3 @[76rem]:col-span-1 @[76rem]:col-start-1 @[76rem]:row-start-1 @[76rem]:self-end">
+            <Logo invertido tamano="text-2xl" />
+            <p className="pie-suave mt-3 max-w-[26rem] text-sm leading-relaxed">Reunimos vacantes de empresas, portales e instituciones de RD. Aplicar siempre es gratis.</p>
           </div>
-          <SigueInstagram variante="perfil" className="max-w-[36rem] md:col-span-2 lg:col-span-3 xl:col-span-2 xl:mt-2" />
-          <CanalesVacantes className="xl:mt-2.5"><li className="empty:hidden"><InstalarApp variante="pie" /></li></CanalesVacantes>
-        </div>
+          <SigueInstagram variante="pie" className="@[44rem]:col-span-full @[60rem]:col-span-2 @[76rem]:col-start-2 @[76rem]:row-span-2 @[76rem]:row-start-1" />
+          <WhatsAppPie className="@[76rem]:col-start-4 @[76rem]:row-span-2 @[76rem]:row-start-1" />
+          <LinkedInPie className="@[76rem]:col-start-5 @[76rem]:row-span-2 @[76rem]:row-start-1" />
+          <ul className="flex flex-wrap gap-x-6 text-sm @[44rem]:block @[60rem]:col-start-4 @[60rem]:row-start-1 @[60rem]:self-end @[76rem]:col-start-1 @[76rem]:row-start-2 @[76rem]:self-start">
+            <li><TelegramPie /></li>
+            <li className="empty:hidden"><InstalarApp variante="pie" /></li>
+          </ul>
+        </div></div>
       </div>
 
       <div className="px-4 sm:px-6">

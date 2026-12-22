@@ -3,7 +3,7 @@
  * que la compartimos en Enlace Laboral. LinkedIn no permite que un robot comente o escriba: Kim copia
  * y pega con un toque. Por eso hay varias versiones de cada texto (nunca el mismo comentario en todas partes).
  */
-import { SITIO } from "@/lib/vacantes";
+import { LINKEDIN, SITIO } from "@/lib/vacantes";
 
 export type CanalAviso = "comentario" | "mensaje" | "conexion" | "seguimiento";
 
@@ -17,7 +17,7 @@ export type Aviso = {
   cuenta: CuentaAviso;
 };
 
-export const LINKEDIN_PAGINA = "https://www.linkedin.com/company/enlacelaboralrd";
+export const LINKEDIN_PAGINA = LINKEDIN;
 export const META_DIARIA = 15;
 
 const confidencial = (e: string | null) => !e || /confidencial/i.test(e);

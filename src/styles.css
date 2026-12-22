@@ -1829,14 +1829,15 @@ details[open] > .menu-mas { animation: menu-mas-entra .18s ease-out; }
 html.a11y-quieto .adm-entra, html.a11y-quieto .adm-ficha, html.a11y-quieto .adm-velo { animation: none !important; }
 
 /* ───────── Pie de página (22 dic 2026) ─────────
-   Solo una cosa llama la atención: el perfil de Instagram. Lo demás es texto ordenado en columnas y filas. */
+   Arriba, las redes con su logo y su color (Instagram en grande). Lo demás es texto ordenado en columnas y filas. */
 .pie-suave { color: rgb(255 255 255 / .7); }
 .pie-enlace { color: rgb(255 255 255 / .7); text-decoration: underline transparent; text-underline-offset: 4px; transition: color .15s, text-decoration-color .15s; }
 .pie-enlace:hover { color: #fff; text-decoration-color: rgb(255 255 255 / .45); }
 .pie-amarillo { color: #ffd84d; font-weight: 600; }
 .pie-amarillo:hover { color: #ffe89a; }
 .pie-titulo { font-size: .9375rem; font-weight: 700; color: #fff; }
-.pie :is(a:not(.ig-perfil), summary, button):focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px; }
+.pie :is(a, summary, button):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.pie :is(a:not(.ig-tarjeta, .pie-red), summary, button):focus-visible { border-radius: 4px; }
 html.a11y-contraste .pie :is(.pie-suave, .pie-enlace:not(.pie-amarillo)) { color: #fff; }
 
 /* Celular: cada grupo se abre al tocar su título. */
@@ -1871,13 +1872,21 @@ html.a11y-contraste .pie :is(.pie-suave, .pie-enlace:not(.pie-amarillo)) { color
 @media (min-width: 64rem) { .pie-fila { grid-template-columns: calc((100% - 6rem) / 4) 1fr; } }
 @media (min-width: 80rem) { .pie-fila { grid-template-columns: calc((100% - 8rem) / 5.15) 1fr; } }
 
-/* Instagram como perfil: el aro de «historia nueva» se dibuja al llegar bajando y da una vuelta al pasar el cursor. */
-.ig-aro { view-timeline: --ig-aro block; }
-.ig-aro-giro { transform: rotate(-90deg); transition: transform 1.1s var(--ease-out-expo); }
-.ig-perfil:is(:hover, :focus-visible) .ig-aro-giro { transform: rotate(270deg); }
-.ig-aro-trazo { stroke-dasharray: 100; }
-@keyframes ig-dibuja { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+/* Redes del pie. Instagram es la única tarjeta llena de color: se reconoce de lejos. El botón es blanco en todas para que siempre se vea. */
+.pie-boton { position: relative; display: inline-flex; align-items: center; height: 2.75rem; padding-inline: 1.125rem; border-radius: 999px; background: #fff; color: #0a2f5c; font-size: .875rem; font-weight: 700; white-space: nowrap; transition: background-color .15s; }
+:is(.ig-tarjeta, .pie-red):is(:hover, :focus-visible) .pie-boton { background: #ffd84d; }
+.pie .pie-red { border-radius: 1.125rem; outline-offset: 7px; }
+.pie-red-logo, .ig-logo { transition: scale .35s var(--ease-out-expo); }
+:is(.ig-tarjeta, .pie-red):hover :is(.pie-red-logo, .ig-logo) { scale: 1.07; }
+/* El amarillo y el naranja miden lo mismo en todas las pantallas (rem) y quedan debajo del logo; el texto cae sobre el rosado, donde el blanco se lee bien. */
+.ig-tarjeta { --calor: 6.25rem 6.75rem; background: radial-gradient(var(--calor) at 0 108%, #ffd24a 0%, #ff9a1f 34%, #f8583a 64%, rgb(232 50 80 / .55) 82%, transparent 100%), linear-gradient(98deg, #dc2060 0%, #d01a78 40%, #b3239b 62%, #8a30c4 82%, #5f38dc 100%); view-timeline: --ig-tarjeta block; }
+/* Un destello cruza la tarjeta una vez, mientras se baja al pie. */
+.ig-tarjeta::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 34%; pointer-events: none; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .32), transparent); transform: translateX(-130%) skewX(-18deg); }
+@keyframes ig-destello { to { transform: translateX(330%) skewX(-18deg); } }
 @supports (animation-timeline: view()) {
-  .ig-aro-trazo { animation: ig-dibuja linear both; animation-timeline: --ig-aro; animation-range: cover 4% cover 30%; }
+  .ig-tarjeta::after { animation: ig-destello linear both; animation-timeline: --ig-tarjeta; animation-range: cover 14% cover 46%; }
 }
-@media (prefers-reduced-motion: reduce) { .ig-aro-trazo { animation: none; } .ig-aro-giro, .pie-caja, .pie-caja > ul { transition: none; } }
+@container (min-width: 44rem) { .ig-tarjeta { --calor: 7.75rem 7.5rem; } }
+html.a11y-contraste .ig-tarjeta { background: #97104f; }
+@media (min-width: 48rem) { .pie-boton { height: 2.625rem; padding-inline: 1.5rem; } }
+@media (prefers-reduced-motion: reduce) { .ig-tarjeta::after { display: none; } .pie-red-logo, .ig-logo, .pie-caja, .pie-caja > ul { transition: none; } }

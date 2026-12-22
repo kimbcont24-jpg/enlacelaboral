@@ -1,7 +1,6 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 
-import { LogoMarca } from "@/components/site/Logo";
 import { IconoInstagram } from "@/components/site/Redes";
 import { INSTAGRAM } from "@/lib/vacantes";
 import { cn } from "@/lib/utils";
@@ -15,7 +14,7 @@ import { cn } from "@/lib/utils";
  *   y entra en la espera del «¿y ahora qué?»; Instagram le da qué hacer mientras tanto.
  * - Un solo toque: en el celular el enlace abre la app de Instagram directo en el perfil.
  * - Sin acoso: el aviso flotante sale una vez, y si la persona ya tocó «Seguir» no vuelve a salir.
- * - Una sola invitación por lugar: cuando todo llama la atención, nada la llama (22 dic 2026, pie de página).
+ * - Se tiene que reconocer de lejos: el logo grande y los colores de Instagram dicen qué es antes de leer (22 dic 2026, pie de página).
  */
 
 const CLAVE_SIGUE = "enlace-ig-sigue"; // ya tocó «Seguir»
@@ -41,43 +40,25 @@ function Boton({ texto = "Seguir en Instagram", className = "" }: { texto?: stri
 }
 
 /**
- * La foto de perfil de @enlacelaboralrd dentro del aro de «historia nueva».
- * El aro se dibuja al llegar bajando y da una vuelta al pasar el cursor (`.ig-aro` en styles.css).
- */
-function FotoConAro({ className }: { className?: string }) {
-  const id = `ig${useId().replace(/[^\w-]/g, "")}`;
-  return (
-    <span aria-hidden="true" className={cn("ig-aro relative grid shrink-0 place-items-center", className)}>
-      <svg viewBox="0 0 72 72" className="ig-aro-giro absolute inset-0 size-full">
-        <defs>
-          <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#ffc93c" /><stop offset=".28" stopColor="#ff7a18" /><stop offset=".55" stopColor="#ff1f6b" /><stop offset=".8" stopColor="#d312b8" /><stop offset="1" stopColor="#8a5bff" />
-          </linearGradient>
-        </defs>
-        <circle className="ig-aro-trazo" cx="36" cy="36" r="34" pathLength={100} fill="none" stroke={`url(#${id})`} strokeWidth="3" strokeLinecap="round" />
-      </svg>
-      <span className="grid size-[82%] place-items-center rounded-full bg-[#07213f]"><LogoMarca invertido className="h-[46%] w-auto" /></span>
-    </span>
-  );
-}
-
-/**
- * "perfil" para el pie; "boton" para columnas; "tarjeta" para celular; "banda" para secciones anchas; "aplicar" para después de aplicar.
+ * "pie" para el pie de página; "boton" para columnas; "tarjeta" para celular; "banda" para secciones anchas; "aplicar" para después de aplicar.
  *
- * «perfil» (22 dic 2026): se ve como un perfil de Instagram (foto con aro, usuario y «Seguir»). La gente ya sabe qué hacer con eso,
- * así que no hace falta un botón de colores: el único color es el aro. Todo el bloque se puede tocar.
+ * «pie» (22 dic 2026): Kim necesita seguidores y pidió que se note de lejos que es Instagram. Es la única tarjeta llena de color del pie;
+ * WhatsApp y LinkedIn llevan el color solo en su logo (Redes.tsx). Todo el bloque se puede tocar. Colores y brillo: `.ig-tarjeta` en styles.css.
  */
-export function SigueInstagram({ variante = "banda", className = "" }: { variante?: "perfil" | "boton" | "tarjeta" | "banda" | "aplicar"; className?: string }) {
+export function SigueInstagram({ variante = "banda", className = "" }: { variante?: "pie" | "boton" | "tarjeta" | "banda" | "aplicar"; className?: string }) {
   if (variante === "boton") return <Boton className={`w-full ${className}`} />;
 
-  if (variante === "perfil") {
+  if (variante === "pie") {
     return (
       <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" onClick={marcarSigue}
-        className={cn("ig-perfil group grid grid-cols-[auto_1fr_auto] items-center gap-x-3.5 gap-y-3 rounded-2xl text-white focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-white sm:gap-x-4", className)}>
-        <FotoConAro className="size-14 sm:row-span-2 sm:size-[4.5rem]" />
-        <span className="text-[clamp(.9375rem,4.4vw,1.0625rem)] font-extrabold leading-tight tracking-tight sm:self-end sm:text-lg">@enlace<wbr />laboralrd</span>
-        <span className="pie-suave col-span-3 row-start-2 text-balance text-sm leading-relaxed sm:col-span-1 sm:col-start-2 sm:-mt-2.5 sm:self-start">En Instagram compartimos vacantes, consejos y alertas de estafas.</span>
-        <span className="col-start-3 row-start-1 inline-flex h-11 items-center rounded-full bg-white px-5 text-sm font-bold text-[#0a2f5c] transition-colors group-hover:bg-[#ffd84d] sm:row-span-2 sm:h-10 sm:px-6">Seguir</span>
+        className={cn("ig-tarjeta relative grid grid-cols-[auto_1fr] items-center gap-x-3.5 overflow-hidden rounded-[1.375rem] px-4 py-[1.125rem] text-white @[20rem]:grid-cols-[auto_1fr_auto] @[44rem]:gap-x-4 @[44rem]:p-5", className)}>
+        <IconoInstagram className="ig-logo size-14 @[44rem]:size-[4.25rem]" />
+        <span>
+          <span className="block text-xl font-extrabold leading-tight tracking-tight @[44rem]:text-2xl @[44rem]:leading-tight">Instagram</span>
+          <span className="hidden text-[.9375rem] font-bold leading-snug @[26rem]:block">@enlacelaboralrd</span>
+          <span className="mt-0.5 block text-balance text-[.84375rem] font-medium leading-snug">Vacantes, consejos y alertas de estafas</span>
+        </span>
+        <span className="pie-boton col-start-2 mt-3 justify-self-start @[20rem]:col-start-3 @[20rem]:mt-0">Seguir</span>
       </a>
     );
   }
