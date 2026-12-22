@@ -65,7 +65,7 @@ export function SigueInstagram({ variante = "banda", className = "" }: { variant
 
   if (variante === "aplicar") {
     return (
-      <div className={`rounded-2xl border border-[#e1306c]/25 bg-[#fdf0f6] p-4 text-left ${className}`}>
+      <div data-lugar="aplicar" className={`rounded-2xl border border-[#e1306c]/25 bg-[#fdf0f6] p-4 text-left ${className}`}>
         <div className="flex items-start gap-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-2xl text-white" style={{ background: DEGRADADO }}><IconoInstagram className="size-6" /></span>
           <div className="min-w-0">
@@ -146,7 +146,7 @@ export function AvisoInstagram() {
 
   if (!ver || enPie) return null;
   return (
-    <div role="dialog" aria-label="Síguenos en Instagram" className="fixed bottom-24 left-3 z-40 w-[min(20rem,calc(100vw-1.5rem))] animate-in fade-in slide-in-from-bottom-4 rounded-2xl border border-border bg-background p-4 shadow-2xl lg:bottom-20 lg:left-4">
+    <div role="dialog" aria-label="Síguenos en Instagram" data-lugar="aviso" className="fixed bottom-24 left-3 z-40 w-[min(20rem,calc(100vw-1.5rem))] animate-in fade-in slide-in-from-bottom-4 rounded-2xl border border-border bg-background p-4 shadow-2xl lg:bottom-20 lg:left-4">
       <button type="button" onClick={() => setVer(false)} aria-label="Cerrar" className="absolute right-2 top-2 grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"><X className="size-4" /></button>
       <div className="flex items-center gap-3 pr-6">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl text-white" style={{ background: DEGRADADO }}><IconoInstagram className="size-5" /></span>

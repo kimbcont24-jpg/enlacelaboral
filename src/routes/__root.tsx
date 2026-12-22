@@ -19,6 +19,7 @@ import { iniciarApariencia, scriptApariencia } from "@/lib/apariencia";
 import { contenidoParaPagina, sembrarContenido } from "@/lib/contenido-sitio";
 import { sembrarTotal, totalParaPagina } from "@/lib/vacantes";
 import { fijarHoraDePagina, soltarHoraDePagina } from "@/lib/reloj";
+import { contarRedes } from "@/lib/redes-uso";
 import { scriptRescate } from "@/lib/rescate";
 import { PantallaError } from "@/components/site/PantallaError";
 import { ADSENSE_CLIENT } from "@/lib/anuncios";
@@ -182,6 +183,7 @@ function RootComponent() {
   useEffect(() => { (window as unknown as { __enlaceListo?: boolean }).__enlaceListo = true; }, []);
   useEffect(() => iniciarNube(), []);
   useEffect(() => iniciarInstalable(), []);
+  useEffect(() => contarRedes(), []);
   useEffect(() => { void iniciarApariencia(); }, []);
   const ruta = useRouterState({ select: (st) => st.location.pathname });
   const tema = temaDe(ruta);

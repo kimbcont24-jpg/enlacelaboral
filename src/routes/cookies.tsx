@@ -21,6 +21,7 @@ const USOS: [string, string][] = [
   ["Tu sesión", "Si entras con tu cuenta (candidato o empresa), para que no tengas que entrar cada vez."],
   ["Accesibilidad", "Si cambiaste el tamaño de letra, el contraste u otra opción, para recordarlo."],
   ["Jornadas y avisos", "Para recordar a qué jornadas te apuntaste y no repetir avisos."],
+  ["Marcas de conteo", "Para no contar dos veces la misma visita. No dicen quién eres y se borran al cerrar la página."],
 ];
 
 const enlace = "font-semibold text-primary underline";
