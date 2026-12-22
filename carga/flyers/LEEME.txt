@@ -4,7 +4,7 @@ REGLA DE LA IMAGEN (Kim; 14 dic, aclarada el 22 dic): la vacante que viene de un
 - Se queda fuera SOLO si el propio flyer pide edad, sexo o género, foto, estado civil, buena presencia, nacionalidad u otro criterio que discrimina, o si nombra el puesto solo en femenino («Cajera», «Promotoras», «Se solicita empleada», «una Pasante»). En ese caso la vacante sube igual, SIN ese requisito, con título neutro (Cajero/a) y sin guardar la foto en public/flyers.
 - NO es motivo para dejarlo fuera: que se vea una persona (foto o dibujo) ni que el título esté en masculino («Vendedor», «Cocineros», «Técnico»). Ese fue el error del 15 al 22 dic: por eso muchas vacantes salieron sin flyer.
 - Si Kim pidió publicarla confidencial y el flyer enseña el nombre o el logo, tampoco sube: revelaría la empresa.
-- Toda fila que venga de un flyer lleva "imagen" o "sin_imagen": "<motivo exacto>". El robot quita "sin_imagen" antes de cargar y lista en carga/auto-resumen.json las filas de flyer que llegan sin imagen y sin motivo.
+- Toda fila que venga de un flyer lleva "imagen" o "sin_imagen": "<motivo exacto>". Para ver lo que no llegó al sitio o llegó sin su flyer: select * from privado.flyers_por_revisar(); (en la base; si no devuelve filas, todo está bien).
 
 REGLA DE CONSULTORAS (Kim, 13 dic): sus vacantes SÍ suben. La empresa se escribe «Empresa (vía Consultora)» o «Tipo de empresa (vía Consultora)». Nunca entran al CRM (la base las marca sola con m:consultora:aprobada y m:crm:no).
 

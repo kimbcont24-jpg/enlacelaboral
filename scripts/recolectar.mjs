@@ -479,20 +479,11 @@ try {
 for (const f of flyers) salarioAlCampo(f);
 conContacto.unshift(...flyers);
 log("flyers de Kim", flyers.length);
-// 11 nov 2026 (Kim): NINGUNA consultora ni empresa de gestión humana / reclutamiento (People Group, Manpower, Verox,
-// RD Gestión Talento, etc.). La única excepción es Neuro STEM Talent: sus vacantes SIEMPRE se publican.
-// La base tiene la misma regla (privado.es_consultora + trigger tr_zz_bloquear_consultoras), esto es la primera barrera.
-const ES_NST = /neuro\s*stem|neurostemtalent|agad\s*consulting|agadconsulting|nadesk|v[uü]o\s+partners|vuo\.do/i; // 11 dic 2026: Kim autorizó AGAD y Nadesk a mano
-const CONSULTORA = /(people\s*group|manpower|\bverox|adecco|randstad|kelly\s+services|michael\s+page|intra\s*rh|ditalent|hava\s+gesti|target\s+talent|talento\s+firme|capital\s+humano|cenerh|ceerh|acerh|rh\s*solution|search\s*latam|talents\.ghs|talentos\s+srl|talentoshospitality|all\s+people\s+international|mabel\s*rosado|gen-?t\s+aliada|kriterion|vip\s+personnel|v[uü]o\s+partners|rd\s*gesti[oó]n\s*(de(l)?\s+)?talento|consultor\w*\s+(de\s+|y\s+asesor\w*\s+)?(de\s+)?(gesti[oó]n|talento|recursos\s+humanos|rrhh|personal|selecci)|gesti[oó]n\s+(de(l)?\s+)?talento|headhunt|head\s*hunter|staffing|reclutadora|agencia\s+de\s+(empleo|reclutamiento|colocaci)|selecci[oó]n\s+de\s+personal|outsourcing\s+de\s+personal|suministro\s+de\s+personal|empresa\s+cliente|consulting|consultor[ií]a\s+rd)/i;
-const CLIENTE = /(empresa\s+cliente|(para|de)\s+(nuestr[oa]s?|importante|reconocid[oa])\s+(empresa\s+)?cliente\b|en\s+representaci[oó]n\s+de\s+(nuestro|un|una)\s+cliente)/i;
-const esConsultora = (f) => {
-  const id = `${f.empresa ?? ""} ${f.aplicar ?? ""} ${f.fuente_url ?? ""} ${f.fuente ?? ""}`;
-  if (ES_NST.test(`${id} ${f.descripcion ?? ""}`)) return false;
-  return CONSULTORA.test(id) || CLIENTE.test(String(f.descripcion ?? ""));
-};
-const antes = conContacto.length;
-for (let i = conContacto.length - 1; i >= 0; i--) if (esConsultora(conContacto[i])) conContacto.splice(i, 1);
-log("descartadas por ser consultora / gestión humana", antes - conContacto.length);
+// CONSULTORAS (Kim, 13 dic 2026; reemplaza la regla del 11 nov de no publicar ninguna): sus vacantes SÍ se publican, siempre fuera del CRM.
+// Aquí ya no se descarta ninguna fila. Hasta el 22 dic este paso las borraba sin avisar, y también a empresas normales
+// (Dinant por decir «Capital Humano», Equip RD por el correo gestiontalento@). La base las marca sola al entrar:
+// privado.bloquear_consultoras() pone m:consultora:aprobada + m:crm:no. En el JSON se escriben «Empresa (vía Consultora)».
+// Lo que no llegue al sitio o llegue sin su flyer se ve con: select * from privado.flyers_por_revisar();
 // 14 nov 2026 (Kim): del Estado se publica todo, MENOS la SISALRIL (Superintendencia de Salud y Riesgos Laborales).
 const SISALRIL = /sisalril|superintendencia\s+de\s+salud\s+y\s+riesgos\s+laborales/i;
 const antesSis = conContacto.length;
@@ -508,5 +499,5 @@ const esEstado = (f) => /map concursa|map\.gob\.do\/concursa/i.test(`${f.fuente 
 const ordenadas = [...conContacto.filter(esEstado), ...conContacto.filter((f) => !esEstado(f))];
 if (ordenadas.length > MAX_FILAS) log("recortadas por el límite de 300 filas de la base", ordenadas.length - MAX_FILAS);
 writeFileSync("carga/auto-latest.json", JSON.stringify(ordenadas.slice(0, MAX_FILAS)));
-writeFileSync("carga/auto-resumen.json", JSON.stringify({ fecha: hoy.toISOString(), total: conContacto.length, revisadas: resultado.length, sin_contacto: sinContacto, regla: SOLO_CONTACTO ? "solo vacantes con correo o WhatsApp de la empresa" : "todas; las que traen correo o WhatsApp se aplican desde Enlace Laboral", resumen }, null, 2));
+writeFileSync("carga/auto-resumen.json", JSON.stringify({ fecha: hoy.toISOString(), total: conContacto.length, recortadas: Math.max(0, ordenadas.length - MAX_FILAS), revisadas: resultado.length, sin_contacto: sinContacto, regla: SOLO_CONTACTO ? "solo vacantes con correo o WhatsApp de la empresa" : "todas; las que traen correo o WhatsApp se aplican desde Enlace Laboral", resumen }, null, 2));
 log("TOTAL", resultado.length, JSON.stringify(resumen));
