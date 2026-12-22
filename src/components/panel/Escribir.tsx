@@ -10,6 +10,8 @@ import { cuandoEs, enlaceGoogleCalendar, mensajeSugerido, PLANTILLAS, primerNomb
 const QUE: Record<ClavePlantilla, string> = {
   recibido: "Saludar", cv: "Pedir su CV", entrevista: "Invitar a entrevista", recordatorio: "Recordar la cita", contratado: "Darle la buena noticia", descartado: "Decirle que no sigue",
 };
+/** En los botones va corto, para que las cuatro opciones quepan en una línea. */
+const CORTO: Partial<Record<ClavePlantilla, string>> = { descartado: "No sigue", contratado: "Buena noticia" };
 const PARA: Record<Etapa, ClavePlantilla[]> = {
   nuevo: ["recibido", "cv", "entrevista", "descartado"],
   revision: ["recibido", "cv", "entrevista", "descartado"],
@@ -60,7 +62,7 @@ export function Escribir({ c, clave, onCerrar }: { c: Candidato; clave?: ClavePl
     <Dialogo titulo={recien ? `Entrevista agendada con ${nombre}` : `Escribirle a ${nombre}`} sub={recien ? <><strong className="inline-block text-foreground first-letter:uppercase">{cuandoEs(c.entrevista_at!)}</strong><br />Ahora avísale con este mensaje.</> : `Por la vacante de ${puesto}`} onCerrar={onCerrar}>
       {opciones.length > 1 && !recien && (
         <div className="flex flex-wrap gap-2" role="group" aria-label="Qué le quieres decir">
-          {opciones.map((k) => <button key={k} type="button" aria-pressed={cual === k} onClick={() => elegir(k)} className={`min-h-10 rounded-full border px-3.5 text-[15px] font-semibold ${cual === k ? "border-[#0a2f5c] bg-[#0a2f5c] text-white" : "border-[#14213a]/20 hover:border-[#1d6ff2]"}`}>{QUE[k]}</button>)}
+          {opciones.map((k) => <button key={k} type="button" aria-pressed={cual === k} onClick={() => elegir(k)} className={`min-h-11 rounded-full border px-3.5 text-[15px] font-semibold ${cual === k ? "border-[#0a2f5c] bg-[#0a2f5c] text-white" : "border-[#14213a]/20 hover:border-[#1d6ff2]"}`}>{CORTO[k] ?? QUE[k]}</button>)}
         </div>
       )}
 
@@ -70,7 +72,7 @@ export function Escribir({ c, clave, onCerrar }: { c: Candidato; clave?: ClavePl
       </div>
       <p className="mt-2 text-sm text-muted-foreground">Cámbiale lo que quieras antes de enviarlo.{recien && recibeCorreo(c) && " Enlace también le manda la invitación por correo y un recordatorio el día antes."}</p>
 
-      <div className="mt-4 grid gap-2">
+      <div className="mt-3 grid gap-2">
         {tel && <button type="button" disabled={!msg.trim()} onClick={() => enviar("WhatsApp")} className={`${btnWhats} min-h-12`}><MessageCircle className="size-5" aria-hidden="true" /> Abrir WhatsApp</button>}
         {correo && (
           <div className="grid grid-cols-2 gap-2">
@@ -80,7 +82,7 @@ export function Escribir({ c, clave, onCerrar }: { c: Candidato; clave?: ClavePl
         )}
         {!tel && !correo && <p className="rounded-xl bg-destructive/10 p-3 text-[15px] font-semibold text-destructive">El contacto que dejó no parece un teléfono ni un correo: «{c.contacto}». Cópialo y revísalo.</p>}
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-x-5">
+      <div className="-mb-2 mt-1 flex flex-wrap items-center gap-x-5">
         <button type="button" onClick={() => void copiar(msg, "Mensaje")} className={btnTexto}><Copy className="size-4" aria-hidden="true" /> Copiar el mensaje</button>
         {recien && <a href={enlaceGoogleCalendar(c, puesto) ?? "#"} target="_blank" rel="noopener noreferrer" className={btnTexto}><CalendarPlus className="size-4" aria-hidden="true" /> Ponerla en mi Google Calendar</a>}
         {recien ? null : tel ? <a href={`tel:+${tel}`} className={btnTexto}><Phone className="size-4" aria-hidden="true" /> Llamar al {telBonito(tel)}</a> : <button type="button" onClick={() => void copiar(correo ?? c.contacto, "Contacto")} className={btnTexto}>{correo ?? c.contacto}</button>}

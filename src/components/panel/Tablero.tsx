@@ -22,8 +22,8 @@ export function Tablero({ base, leidas, insignias }: { base: Candidato[]; leidas
     if (e === "entrevista") p.agendar(c); else void p.mover(c, e);
   };
   return (
-    <div className="mt-3 min-h-0 flex-1 overflow-auto">
-      <div className="grid min-h-full grid-cols-[repeat(5,minmax(13rem,1fr))] gap-3">
+    <div className="mt-3 overflow-x-auto">
+      <div className="grid min-h-[calc(100dvh-16rem)] grid-cols-[repeat(5,minmax(13rem,1fr))] gap-3">
         {ETAPAS.map((e) => {
           const col = base.filter((c) => c.etapa === e.id);
           return (

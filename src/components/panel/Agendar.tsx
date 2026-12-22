@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Building2, Phone, Video } from "lucide-react";
 import { toast } from "sonner";
 
-import { btnPrimario, campoPanel, Dialogo, rotulo } from "@/components/panel/comun";
+import { btnPrimario, campoPanel, Dialogo, pieVentana, rotulo } from "@/components/panel/comun";
 import { usePanel } from "@/components/panel/contexto";
 import { primerNombre, type Candidato } from "@/lib/panel";
 
@@ -33,6 +33,9 @@ export function Agendar({ c, onCerrar }: { c: Candidato; onCerrar: () => void })
   const guardado = (m: Modo) => { try { return localStorage.getItem(m === "video" ? "panel-video" : "panel-lugar") ?? ""; } catch { return ""; } };
   // Recuerda el último lugar para no escribir la dirección cada vez.
   const [lugar, setLugar] = useState(() => (c.entrevista_lugar ?? "").replace(/^Llamada telefónica$/, "").replace(/^Videollamada: /, "") || guardado(modo === "video" ? "video" : "presencial"));
+  // El calendario y el reloj salen solo si hacen falta: casi siempre basta un toque en lo sugerido.
+  const [otroDia, setOtroDia] = useState(() => !dias.some((d) => local(d) === fecha));
+  const [otraHora, setOtraHora] = useState(() => !HORAS.includes(hora));
   const [guardando, setGuardando] = useState(false);
   const cuando = new Date(`${fecha}T${hora}`);
   const paso = !Number.isNaN(cuando.getTime()) && cuando.getTime() < Date.now();
@@ -57,30 +60,32 @@ export function Agendar({ c, onCerrar }: { c: Candidato; onCerrar: () => void })
   const opcion = (si: boolean) => `rounded-xl border px-3 text-center transition-colors ${si ? "border-[#1d6ff2] bg-[#1d6ff2]/10 text-[#1557c4]" : "border-[#14213a]/20 hover:border-[#1d6ff2]"}`;
   return (
     <Dialogo titulo={c.entrevista_at ? `Cambiar la entrevista de ${nombre}` : `Invitar a ${nombre} a entrevista`} sub={p.puesto(c.vacante_id)} onCerrar={onCerrar}>
-      <form onSubmit={(e) => void guardar(e)} className="space-y-5">
+      <form onSubmit={(e) => void guardar(e)} className="space-y-3.5">
         <fieldset>
           <legend className={rotulo}>Qué día</legend>
-          <div className="grid grid-cols-5 gap-2">
-            {dias.map((d) => { const v = local(d); return <button key={v} type="button" aria-pressed={fecha === v} onClick={() => setFecha(v)} className={`${opcion(fecha === v)} min-h-14 px-1 py-1.5`}><span className="block text-sm">{local(new Date()) === v ? "hoy" : d.toLocaleDateString("es-DO", { weekday: "short" }).replace(".", "")}</span><span className="block text-lg font-extrabold leading-tight tabular-nums">{d.getDate()}</span></button>; })}
+          <div className="grid grid-cols-6 gap-1.5 sm:gap-2">
+            {dias.map((d) => { const v = local(d); const si = !otroDia && fecha === v; return <button key={v} type="button" aria-pressed={si} onClick={() => { setFecha(v); setOtroDia(false); }} className={`${opcion(si)} min-h-14 !px-1 py-1.5`}><span className="block text-sm">{local(new Date()) === v ? "hoy" : d.toLocaleDateString("es-DO", { weekday: "short" }).replace(".", "")}</span><span className="block text-lg font-extrabold leading-tight tabular-nums">{d.getDate()}</span></button>; })}
+            <button type="button" aria-pressed={otroDia} onClick={() => setOtroDia(true)} className={`${opcion(otroDia)} min-h-14 !px-1 py-1.5 text-sm font-bold leading-tight`}>Otro día</button>
           </div>
-          <label className="mt-2 flex items-center gap-3 text-[15px]"><span className="shrink-0 text-muted-foreground">Otro día</span><input type="date" required value={fecha} min={local(new Date())} onChange={(e) => setFecha(e.target.value)} className={campoPanel} /></label>
+          {otroDia && <input type="date" autoFocus required aria-label="Otro día" value={fecha} min={local(new Date())} onChange={(e) => setFecha(e.target.value)} className={`${campoPanel} mt-2`} />}
         </fieldset>
         <fieldset>
           <legend className={rotulo}>A qué hora</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {HORAS.map((h) => <button key={h} type="button" aria-pressed={hora === h} onClick={() => setHora(h)} className={`${opcion(hora === h)} min-h-11 px-1 text-sm font-bold`}>{horaTexto(h)}</button>)}
+          <div className="grid grid-cols-3 gap-1.5 min-[380px]:grid-cols-4 sm:gap-2">
+            {HORAS.map((h) => { const si = !otraHora && hora === h; return <button key={h} type="button" aria-pressed={si} onClick={() => { setHora(h); setOtraHora(false); }} className={`${opcion(si)} min-h-11 whitespace-nowrap !px-0.5 text-sm font-bold`}>{horaTexto(h)}</button>; })}
+            <button type="button" aria-pressed={otraHora} onClick={() => setOtraHora(true)} className={`${opcion(otraHora)} col-span-3 min-h-11 text-sm font-bold min-[380px]:col-span-2`}>Otra hora</button>
           </div>
-          <label className="mt-2 flex items-center gap-3 text-[15px]"><span className="shrink-0 text-muted-foreground">Otra hora</span><input type="time" required value={hora} step={300} onChange={(e) => setHora(e.target.value)} className={campoPanel} /></label>
+          {otraHora && <input type="time" autoFocus required aria-label="Otra hora" value={hora} step={300} onChange={(e) => setHora(e.target.value)} className={`${campoPanel} mt-2`} />}
           {paso && <p role="alert" className="mt-1.5 text-sm font-semibold text-destructive">Esa hora ya pasó.</p>}
         </fieldset>
         <fieldset>
           <legend className={rotulo}>Cómo será</legend>
           <div className="grid grid-cols-3 gap-2">
-            {MODOS.map(({ id, t, I }) => <button key={id} type="button" aria-pressed={modo === id} onClick={() => { setModo(id); if (id !== "llamada") setLugar((l) => (l && (id === "video") === /^https?:/.test(l) ? l : guardado(id))); }} className={`${opcion(modo === id)} flex min-h-16 flex-col items-center justify-center gap-1 text-[15px] font-bold`}><I className="size-5" aria-hidden="true" />{t}</button>)}
+            {MODOS.map(({ id, t, I }) => <button key={id} type="button" aria-pressed={modo === id} onClick={() => { setModo(id); if (id !== "llamada") setLugar((l) => (l && (id === "video") === /^https?:/.test(l) ? l : guardado(id))); }} className={`${opcion(modo === id)} flex min-h-16 flex-col items-center justify-center gap-1 !px-1 text-[13.5px] font-bold min-[380px]:text-[15px] sm:min-h-12 sm:flex-row sm:gap-2`}><I className="size-5" aria-hidden="true" />{t}</button>)}
           </div>
           {modo !== "llamada" && <input value={lugar} onChange={(e) => setLugar(e.target.value)} maxLength={260} placeholder={elegida.ej} aria-label={elegida.campo} className={`${campoPanel} mt-2`} />}
         </fieldset>
-        <button type="submit" disabled={guardando} className={`${btnPrimario} min-h-12 w-full`}>{guardando ? "Guardando…" : c.entrevista_at ? "Guardar el cambio y avisarle" : "Agendar y escribirle"}</button>
+        <div className={pieVentana}><button type="submit" disabled={guardando} className={`${btnPrimario} min-h-12 w-full`}>{guardando ? "Guardando…" : c.entrevista_at ? "Guardar el cambio y avisarle" : "Agendar y escribirle"}</button></div>
       </form>
     </Dialogo>
   );

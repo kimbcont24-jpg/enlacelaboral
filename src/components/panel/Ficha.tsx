@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, CalendarClock, Check, ChevronLeft, ChevronRight, Copy, Mail, MapPin, MessageCircle, Phone, ThumbsUp, X } from "lucide-react";
 import { toast } from "sonner";
 
-import { btnLinea, btnPrimario, btnWhats, Estrellas, EtapaPill, Persona } from "@/components/panel/comun";
+import { btnLinea, btnPrimario, btnWhats, Estrellas, EtapaPill, fijarFondo, Persona, TOPE } from "@/components/panel/comun";
 import { usePanel } from "@/components/panel/contexto";
 import { Aplicacion } from "@/components/panel/Hoja";
 import { SeccionInsignias } from "@/components/panel/InsigniasCandidato";
@@ -12,11 +12,16 @@ import { claveContacto, cuandoEs, descargarIcs, enlaceGoogleCalendar, estadoVaca
 import { useAhora } from "@/lib/reloj";
 import { hace } from "@/lib/vacantes";
 
-/** Todo sobre una persona, con la decisión siempre a la vista abajo. En computadora vive al lado de la lista; en celular ocupa la pantalla. */
+/**
+ * Todo sobre una persona, con la decisión siempre a la vista abajo.
+ * En computadora vive al lado de la lista y se lee bajando la página, sin barra propia (en una laptop esa ventanita era muy baja).
+ * Con `onCerrar` (celular, o desde el tablero) ocupa la pantalla y se mueve por dentro.
+ */
 export function Ficha({ c, lista, onDecidir, onAbrir, onCerrar }: { c: Candidato; lista: Candidato[]; onDecidir: (c: Candidato, e: Etapa) => void; onAbrir: (id: string) => void; onCerrar?: () => void }) {
   const p = usePanel();
   const ahora = useAhora();
   const caja = useRef<HTMLDivElement>(null);
+  const todo = useRef<HTMLElement>(null);
   const volver = useRef<HTMLButtonElement>(null);
   const v = p.vacante(c.vacante_id);
   const puesto = p.puesto(c.vacante_id);
@@ -28,17 +33,21 @@ export function Ficha({ c, lista, onDecidir, onAbrir, onCerrar }: { c: Candidato
   const i = lista.findIndex((x) => x.id === c.id);
 
   // Al pasar a otra persona se empieza a leer desde arriba.
-  useEffect(() => { caja.current?.scrollTo({ top: 0 }); }, [c.id]);
+  const encima = !!onCerrar;
+  useEffect(() => {
+    if (encima) { caja.current?.scrollTo({ top: 0 }); return; }
+    const y = todo.current?.getBoundingClientRect().top ?? TOPE;
+    if (y < TOPE) window.scrollBy({ top: y - TOPE, behavior: "instant" });
+  }, [c.id, encima]);
   // Celular: la lista de atrás no se mueve, y Esc vuelve.
   useEffect(() => {
     if (!onCerrar) return;
     toast.dismiss();
     volver.current?.focus({ preventScroll: true });
-    const antes = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const soltar = fijarFondo();
     const f = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector('[aria-modal="true"]')) onCerrar(); };
     document.addEventListener("keydown", f);
-    return () => { document.body.style.overflow = antes; document.removeEventListener("keydown", f); };
+    return () => { soltar(); document.removeEventListener("keydown", f); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -48,7 +57,7 @@ export function Ficha({ c, lista, onDecidir, onAbrir, onCerrar }: { c: Candidato
   const no = "border-[#14213a]/20 hover:!border-destructive hover:!text-destructive";
 
   return (
-    <article aria-label={`Ficha de ${c.nombre}`} className="flex h-full min-h-0 flex-col bg-surface">
+    <article ref={todo} aria-label={`Ficha de ${c.nombre}`} className={`flex flex-col bg-surface ${encima ? "h-full min-h-0" : "min-h-[calc(100dvh-var(--hueco,15rem))]"}`}>
       {onCerrar && (
         <header className="flex h-14 shrink-0 items-center gap-1 border-b border-border px-1.5">
           <button ref={volver} type="button" onClick={onCerrar} aria-label="Volver a la lista" className="grid size-11 place-items-center rounded-full"><ArrowLeft className="size-6" /></button>
@@ -63,7 +72,7 @@ export function Ficha({ c, lista, onDecidir, onAbrir, onCerrar }: { c: Candidato
         </header>
       )}
 
-      <div ref={caja} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div ref={caja} className={`flex-1 ${encima ? "min-h-0 overflow-y-auto overscroll-contain" : ""}`}>
         <div className="px-5 pb-8 pt-5 sm:px-7 sm:pt-6">
           <div className="flex items-start gap-4">
             <Persona nombre={c.nombre} className="size-14 text-xl" />
@@ -81,7 +90,7 @@ export function Ficha({ c, lista, onDecidir, onAbrir, onCerrar }: { c: Candidato
             <button type="button" onClick={() => void copiar(tel ? telBonito(tel) : correo ?? c.contacto)} title="Copiar" className="inline-flex min-h-11 min-w-0 max-w-full items-center gap-2 rounded-xl px-2 text-[15px] font-semibold text-muted-foreground hover:text-foreground"><span className="truncate tabular-nums">{tel ? telBonito(tel) : correo ?? c.contacto}</span><Copy className="size-4 shrink-0" aria-hidden="true" /></button>
           </div>
 
-          <div className="mt-6 grid gap-x-10 gap-y-7 xl:grid-cols-[minmax(0,1fr)_17rem]">
+          <div className="mt-6 grid gap-x-10 gap-y-7 min-[1200px]:grid-cols-[minmax(0,1fr)_16.5rem]">
             <div className="min-w-0 space-y-7">
               {c.entrevista_at && (
                 <section aria-label="Entrevista" className="rounded-2xl bg-[#7c3aed]/[0.07] p-4 text-[15px]">
@@ -94,7 +103,7 @@ export function Ficha({ c, lista, onDecidir, onAbrir, onCerrar }: { c: Candidato
               <Aplicacion c={c} />
             </div>
 
-            <div className="space-y-6 border-t border-border pt-6 xl:border-l xl:border-t-0 xl:pl-7 xl:pt-0">
+            <div className="space-y-6 border-t border-border pt-6 min-[1200px]:border-l min-[1200px]:border-t-0 min-[1200px]:pl-7 min-[1200px]:pt-0">
               <Nota key={c.id} c={c} />
               {otras.length > 0 && (
                 <section aria-label="También aplicó a">
@@ -113,7 +122,7 @@ export function Ficha({ c, lista, onDecidir, onAbrir, onCerrar }: { c: Candidato
         </div>
       </div>
 
-      <footer className="shrink-0 border-t border-border bg-surface px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-7 lg:pb-3">
+      <footer className={`shrink-0 border-t border-border bg-surface px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-7 lg:pb-3 ${encima ? "" : "sticky bottom-0 z-10"}`}>
         {c.etapa === "nuevo" && (
           <div className="flex gap-2">
             <button type="button" onClick={() => onDecidir(c, "descartado")} className={`${btnLinea} ${no} min-h-12 flex-1 lg:flex-none lg:px-6`}><X className="size-5" aria-hidden="true" /> No esta vez</button>

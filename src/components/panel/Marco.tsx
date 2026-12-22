@@ -19,9 +19,9 @@ const Espera = ({ n, className = "" }: { n: number; className?: string }) => (n 
 
 /**
  * El marco del panel: una sola barra azul arriba con cinco secciones (en celular, abajo).
- * `fijo`: la pantalla de Candidatos usa todo el alto y se mueve por dentro, como un correo.
+ * `ajustado`: Candidatos llega hasta abajo, sin el aire que llevan las demás al final.
  */
-export function Marco({ seccion, porRevisar, fijo, onBuscar, onSalir, children }: { seccion: Seccion; porRevisar: number; fijo: boolean; onBuscar: () => void; onSalir: () => void; children: ReactNode }) {
+export function Marco({ seccion, porRevisar, ajustado, onBuscar, onSalir, children }: { seccion: Seccion; porRevisar: number; ajustado: boolean; onBuscar: () => void; onSalir: () => void; children: ReactNode }) {
   const p = usePanel();
   const activa = PRINCIPAL[seccion];
   // Enlaces de verdad: se pueden abrir en otra pestaña; con un clic normal no recargan la página.
@@ -32,7 +32,7 @@ export function Marco({ seccion, porRevisar, fijo, onBuscar, onSalir, children }
   const avisosOn = p.avisos === "activo";
 
   return (
-    <div className={`pnl ${p.demo ? "pnl-demo" : ""} min-h-screen bg-background text-foreground print:bg-white ${fijo ? "lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden" : ""}`}>
+    <div className={`pnl ${p.demo ? "pnl-demo" : ""} min-h-screen bg-background text-foreground print:bg-white`}>
       {p.demo && <BandaDemo />}
 
       {/* Computadora */}
@@ -43,15 +43,15 @@ export function Marco({ seccion, porRevisar, fijo, onBuscar, onSalir, children }
             {MENU.map((m) => {
               const si = activa === m.id;
               return (
-                <a key={m.id} {...enlace(m.id)} aria-current={si ? "page" : undefined} className={`relative flex items-center gap-2 whitespace-nowrap px-2.5 text-[15px] font-semibold transition-colors after:absolute after:inset-x-2 xl:px-3.5 xl:after:inset-x-3 after:bottom-0 after:h-1 after:rounded-t-full ${si ? "text-white after:bg-white" : "text-white/75 hover:text-white"}`}>
+                <a key={m.id} {...enlace(m.id)} aria-current={si ? "page" : undefined} className={`relative flex items-center gap-2 whitespace-nowrap px-2.5 text-[15px] font-semibold transition-colors after:absolute after:inset-x-2 min-[1265px]:px-3 min-[1350px]:px-3.5 after:bottom-0 after:h-1 after:rounded-t-full ${si ? "text-white after:bg-white" : "text-white/75 hover:text-white"}`}>
                   {m.t}{m.id === "candidatos" && <Espera n={porRevisar} />}
                 </a>
               );
             })}
           </nav>
           <span className="flex-1" />
-          <button type="button" onClick={onBuscar} title="Buscar (Ctrl + K)" aria-label="Buscar candidatos, vacantes o secciones" className="flex h-11 items-center gap-2.5 rounded-xl px-3 text-[15px] text-white/80 transition-colors hover:bg-white/10 hover:text-white xl:w-52 xl:bg-white/10"><Search className="size-5" aria-hidden="true" /><span className="hidden xl:inline">Buscar</span></button>
-          <a {...enlace("publicar")} aria-current={activa === "publicar" ? "page" : undefined} className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-[15px] font-bold text-[#0a2f5c] transition-colors hover:bg-[#dbe8fd]"><Plus className="size-5" aria-hidden="true" /> <span>Publicar<span className="hidden xl:inline"> vacante</span></span></a>
+          <button type="button" onClick={onBuscar} title="Buscar (Ctrl + K)" aria-label="Buscar candidatos, vacantes o secciones" className="flex h-11 items-center gap-2.5 rounded-xl px-3 text-[15px] text-white/80 transition-colors hover:bg-white/10 hover:text-white min-[1265px]:w-36 min-[1265px]:bg-white/10 min-[1350px]:w-52"><Search className="size-5" aria-hidden="true" /><span className="hidden min-[1265px]:inline">Buscar</span></button>
+          <a {...enlace("publicar")} aria-current={activa === "publicar" ? "page" : undefined} className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-[15px] font-bold text-[#0a2f5c] transition-colors hover:bg-[#dbe8fd]"><Plus className="size-5" aria-hidden="true" /> <span>Publicar<span className="hidden min-[1265px]:inline"> vacante</span></span></a>
           <Menu
             etiqueta="Tu cuenta"
             claseBoton="flex h-11 items-center gap-1.5 rounded-xl pl-1 pr-1.5 hover:bg-white/10"
@@ -73,7 +73,7 @@ export function Marco({ seccion, porRevisar, fijo, onBuscar, onSalir, children }
         <button type="button" onClick={onBuscar} aria-label="Buscar" className="-mr-2 grid size-11 place-items-center rounded-full hover:bg-white/10"><Search className="size-5" /></button>
       </header>
 
-      <main className={`mx-auto w-full max-w-[82rem] px-4 pb-32 pt-5 print:max-w-none print:p-0 sm:px-6 lg:pt-7 ${fijo ? "lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:pb-5" : "lg:pb-20"}`}>{children}</main>
+      <main className={`mx-auto w-full max-w-[82rem] px-4 pb-32 pt-5 print:max-w-none print:p-0 sm:px-6 lg:pt-7 ${ajustado ? "lg:pb-5" : "lg:pb-20"}`}>{children}</main>
 
       {/* Celular: abajo, lo que más se usa */}
       <nav aria-label="Panel" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] print:!hidden lg:hidden">

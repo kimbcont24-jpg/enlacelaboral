@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Star, X } from "lucide-react";
 import { toast } from "sonner";
@@ -112,6 +112,22 @@ export function Pestanas<T extends string>({ opciones, activa, onCambio, etiquet
 
 /* ───────── Ventanas y menús ───────── */
 
+/** Hasta dónde llega lo que se queda pegado arriba en computadora: la barra (64 px) y un respiro. */
+export const TOPE = 80;
+
+let encima = 0;
+/** La página de atrás no se mueve mientras hay algo encima. Quien se desplaza en este sitio es <html>; con <body> no hacía efecto. */
+export function fijarFondo() {
+  const h = document.documentElement;
+  if (encima++ === 0) {
+    const barra = window.innerWidth - h.clientWidth; // sin esto, al quitarse la barra la página daría un brinco
+    h.style.overflow = "hidden";
+    if (barra > 0) h.style.paddingRight = `${barra}px`;
+  }
+  let suelto = false;
+  return () => { if (suelto) return; suelto = true; if (--encima === 0) { h.style.overflow = ""; h.style.paddingRight = ""; } };
+}
+
 /** Ventana del panel: centrada en computadora, desde abajo en celular. Esc o tocar fuera la cierra. */
 export function Dialogo({ titulo, sub, onCerrar, children, ancho = "max-w-lg" }: { titulo: string; sub?: ReactNode; onCerrar: () => void; children: ReactNode; ancho?: string }) {
   const caja = useRef<HTMLDivElement>(null);
@@ -121,8 +137,7 @@ export function Dialogo({ titulo, sub, onCerrar, children, ancho = "max-w-lg" }:
     // Lo que se avisó antes no tapa la ventana que se acaba de abrir.
     toast.dismiss();
     const antes = document.activeElement as HTMLElement | null;
-    const desborde = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const soltar = fijarFondo();
     caja.current?.focus({ preventScroll: true });
     const tecla = (e: KeyboardEvent) => {
       if (e.key === "Escape") { e.stopPropagation(); cerrar.current(); }
@@ -134,12 +149,12 @@ export function Dialogo({ titulo, sub, onCerrar, children, ancho = "max-w-lg" }:
       else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); uno.focus(); }
     };
     document.addEventListener("keydown", tecla, true);
-    return () => { document.removeEventListener("keydown", tecla, true); document.body.style.overflow = desborde; antes?.focus?.({ preventScroll: true }); };
+    return () => { document.removeEventListener("keydown", tecla, true); soltar(); antes?.focus?.({ preventScroll: true }); };
   }, []);
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4">
       <button type="button" tabIndex={-1} aria-label="Cerrar" onClick={onCerrar} className="absolute inset-0 cursor-default bg-[#071a33]/55" />
-      <div ref={caja} tabIndex={-1} role="dialog" aria-modal="true" aria-label={titulo} className={`vista-entra relative flex max-h-[92dvh] w-full ${ancho} flex-col rounded-t-3xl bg-surface shadow-[0_30px_70px_-20px_rgb(7_26_51/0.6)] outline-none sm:rounded-3xl`}>
+      <div ref={caja} tabIndex={-1} role="dialog" aria-modal="true" aria-label={titulo} className={`vista-entra relative flex max-h-[92dvh] w-full sm:max-h-[calc(100dvh-2rem)] ${ancho} flex-col rounded-t-3xl bg-surface shadow-[0_30px_70px_-20px_rgb(7_26_51/0.6)] outline-none sm:rounded-3xl`}>
         <header className="flex items-start gap-3 px-5 pb-3 pt-5 sm:px-6 sm:pt-6">
           <div className="min-w-0 flex-1">
             <h2 className="text-xl font-extrabold leading-snug">{titulo}</h2>
@@ -153,24 +168,32 @@ export function Dialogo({ titulo, sub, onCerrar, children, ancho = "max-w-lg" }:
   );
 }
 
+/** Pie de una ventana: el botón principal siempre a la vista, aunque la pantalla sea bajita y haya que bajar para ver el resto. */
+export const pieVentana = "sticky -bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-10 sm:-bottom-6 -mx-5 -mb-[calc(1.25rem+env(safe-area-inset-bottom))] border-t border-border bg-surface px-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:-mx-6 sm:-mb-6 sm:rounded-b-3xl sm:px-6 sm:py-3";
+
 export type Opcion = { t: string; d?: string; I?: React.ComponentType<{ className?: string }>; f?: () => void; href?: string; aviso?: number; peligro?: boolean; marcada?: boolean };
 
 /** Botón que abre una lista de acciones. Se cierra al elegir, al tocar fuera o con Esc. En celular la lista sube desde abajo. */
 export function Menu({ boton, claseBoton, etiqueta, grupos, arriba, className = "", lado = "right" }: { boton: ReactNode; claseBoton: string; etiqueta: string; grupos: Opcion[][]; arriba?: ReactNode; className?: string; lado?: "left" | "right" }) {
   const [abierto, setAbierto] = useState(false);
-  const [arribaDelBoton, setArribaDelBoton] = useState(false);
+  const [y, setY] = useState<number>();
   const grande = useGrande();
   const caja = useRef<HTMLDivElement>(null);
   const lista = useRef<HTMLDivElement>(null);
   const disparador = useRef<HTMLButtonElement>(null);
   const abrir = () => {
     if (!abierto) toast.dismiss();
-    const r = disparador.current?.getBoundingClientRect();
-    const alto = grupos.flat().reduce((n, o) => n + (o.d ? 57 : 44), 40);
-    setArribaDelBoton(!!r && innerHeight - r.bottom < alto && r.top - 72 > innerHeight - r.bottom);
     setAbierto((x) => !x);
   };
   const cerrar = useCallback((foco = false) => { setAbierto(false); if (foco) disparador.current?.focus(); }, []);
+  useEffect(() => (abierto && !grande ? fijarFondo() : undefined), [abierto, grande]);
+  // Debajo del botón; si no cabe, encima; y si tampoco (laptops bajitas), se sube lo justo para que se vea entera.
+  useLayoutEffect(() => {
+    const b = disparador.current?.getBoundingClientRect(), alto = lista.current?.offsetHeight ?? 0;
+    if (!abierto || !grande || !b) return;
+    const sobra = b.bottom + 8 + alto - (window.innerHeight - 8);
+    setY(sobra <= 0 ? b.height + 8 : b.top - 16 >= alto ? -alto - 8 : b.height + 8 - sobra);
+  }, [abierto, grande]);
   useEffect(() => {
     if (!abierto) return;
     const fuera = (e: PointerEvent) => { if (!caja.current?.contains(e.target as Node) && !lista.current?.contains(e.target as Node)) cerrar(); };
@@ -193,8 +216,8 @@ export function Menu({ boton, claseBoton, etiqueta, grupos, arriba, className = 
     <div ref={caja} className={`relative ${className}`}>
       <button ref={disparador} type="button" aria-haspopup="menu" aria-expanded={abierto} aria-label={etiqueta} onClick={abrir} className={claseBoton}>{boton}</button>
       {abierto && enSuSitio(
-        <div ref={lista} role="menu" aria-label={etiqueta} className={grande
-          ? `vista-entra absolute z-50 max-h-[calc(100dvh-6rem)] w-72 overflow-y-auto rounded-2xl border border-border bg-surface p-1.5 text-foreground shadow-[0_24px_50px_-18px_rgb(7_26_51/0.45)] ${arribaDelBoton ? "bottom-full mb-2" : "top-full mt-2"} ${lado === "right" ? "right-0" : "left-0"}`
+        <div ref={lista} role="menu" aria-label={etiqueta} style={grande ? { top: y } : undefined} className={grande
+          ? `vista-entra absolute z-50 max-h-[calc(100dvh-1rem)] w-72 overflow-y-auto rounded-2xl border border-border bg-surface p-1.5 text-foreground shadow-[0_24px_50px_-18px_rgb(7_26_51/0.45)] ${lado === "right" ? "right-0" : "left-0"}`
           : "vista-entra relative max-h-[86dvh] w-full overflow-y-auto rounded-t-3xl bg-surface px-3 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 text-foreground"}>
           {arriba}
           {grupos.filter((g) => g.length).map((g, i) => (

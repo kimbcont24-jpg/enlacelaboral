@@ -1,8 +1,8 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { BadgeCheck, CheckSquare, Columns3, Download, List, MoreHorizontal, Search, X } from "lucide-react";
 import { toast } from "sonner";
 
-import { btnLinea, btnPrimario, campoLista, campoPanel, EtapaPill, Estrellas, hoja, Menu, Pestanas, Persona, Titulo, useGrande, Vacio } from "@/components/panel/comun";
+import { btnLinea, btnPrimario, campoLista, campoPanel, EtapaPill, Estrellas, hoja, Menu, Pestanas, Persona, Titulo, TOPE, useGrande, Vacio } from "@/components/panel/comun";
 import { usePanel } from "@/components/panel/contexto";
 import { Ficha } from "@/components/panel/Ficha";
 import { leerAplicacion, quienEs, type Aplicacion } from "@/components/panel/Hoja";
@@ -21,6 +21,7 @@ const VISTA = "panel-candidatos-vista";
 
 /**
  * Candidatos como un correo: la lista a la izquierda y la persona completa a la derecha. Al decidir, pasa sola a la siguiente.
+ * La ficha se lee con la rueda normal de la página y la lista se queda al lado, a la vista: funciona igual en una laptop bajita.
  * En celular se ve la lista y, al tocar a alguien, su ficha a pantalla completa. Las entrevistas son una pestaña más, por día.
  */
 export function Candidatos({ seleccion, sinPestana, cambiar }: { seleccion?: string; sinPestana: boolean; cambiar: Cambiar }) {
@@ -76,6 +77,33 @@ export function Candidatos({ seleccion, sinPestana, cambiar }: { seleccion?: str
   const elegido = candidatos.find((c) => c.id === seleccion);
   const actual = elegido ?? (grande ? lista[0] : undefined);
 
+  // La lista mide lo que queda libre de pantalla y crece al bajar; la ficha llega por lo menos hasta el borde de abajo.
+  const zona = useRef<HTMLDivElement>(null);
+  const hay = candidatos.length > 0;
+  useLayoutEffect(() => {
+    const el = zona.current;
+    if (!el || !grande) return;
+    let raf = 0;
+    const medir = () => {
+      raf = 0;
+      const y = el.getBoundingClientRect().top;
+      el.style.setProperty("--hueco", `${Math.round(y + window.scrollY + 20)}px`);
+      el.style.setProperty("--lista", `${Math.max(220, Math.round(window.innerHeight - Math.max(TOPE, y) - 20))}px`);
+    };
+    const pedir = () => { if (!raf) raf = requestAnimationFrame(medir); };
+    medir();
+    window.addEventListener("scroll", pedir, { passive: true });
+    window.addEventListener("resize", pedir);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", pedir); window.removeEventListener("resize", pedir); };
+  }, [grande, tablero, hay]);
+  // La persona abierta siempre se ve en la lista (al llegar desde otra pantalla o al moverse con el teclado).
+  useEffect(() => {
+    const li = document.getElementById(`p-${actual?.id}`), ul = li?.parentElement;
+    if (!grande || !li || !ul) return;
+    const a = li.getBoundingClientRect(), b = ul.getBoundingClientRect();
+    if (a.top < b.top) ul.scrollTop -= b.top - a.top; else if (a.bottom > b.bottom) ul.scrollTop += a.bottom - b.bottom;
+  }, [actual?.id, grande, tablero]);
+
   const decidir = useCallback((c: Candidato, e: Etapa) => {
     if (e === "entrevista" && !c.entrevista_at) return p.agendar(c);
     const i = lista.findIndex((x) => x.id === c.id);
@@ -93,7 +121,7 @@ export function Candidatos({ seleccion, sinPestana, cambiar }: { seleccion?: str
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       if (t?.closest("article")) return; // leyendo la ficha: las flechas la desplazan
       const n = lista[i + (e.key === "ArrowDown" ? 1 : -1)];
-      if (n) { e.preventDefault(); cambiar({ c: n.id }, true); requestAnimationFrame(() => document.getElementById(`p-${n.id}`)?.scrollIntoView({ block: "nearest" })); }
+      if (n) { e.preventDefault(); cambiar({ c: n.id }, true); }
     } else if (actual.etapa === "nuevo" && etapa === "nuevo" && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
       e.preventDefault();
       decidir(actual, e.key === "ArrowRight" ? "revision" : "descartado");
@@ -133,7 +161,7 @@ export function Candidatos({ seleccion, sinPestana, cambiar }: { seleccion?: str
 
   return (
     <>
-      <div className="mb-3 grid shrink-0 items-center gap-2.5 sm:grid-cols-2 lg:flex">
+      <div className="mb-3 grid items-center gap-2.5 sm:grid-cols-2 lg:flex">
         <h1 className="font-display text-[1.45rem] font-extrabold tracking-tight sm:col-span-2 sm:text-[1.6rem] lg:mr-auto">Candidatos</h1>
         {conCandidatos.length > 1 && (
           <select value={vacante} onChange={(e) => cambiar({ v: e.target.value, c: undefined })} aria-label="Vacante" className={`${campoLista} font-semibold lg:!h-11 lg:w-64`}>
@@ -149,7 +177,7 @@ export function Candidatos({ seleccion, sinPestana, cambiar }: { seleccion?: str
         </label>
       </div>
 
-      <div className="flex shrink-0 items-end">
+      <div className="flex items-end">
         {tablero ? <div className="flex min-h-12 flex-1 flex-wrap items-center gap-x-5 border-b border-border text-[15px]"><p className="text-muted-foreground">Arrastra a cada persona a su próximo paso.</p><button type="button" onClick={() => ponerVista("lista")} className="min-h-11 font-bold text-[#1557c4] underline-offset-4 hover:underline">Volver a la lista</button></div>
         : <div className="min-w-0 flex-1"><Pestanas etiqueta="En qué paso está cada persona" opciones={pestanas} activa={etapa} onCambio={(e) => { setSel(null); cambiar({ e, c: undefined }); }} /></div>}
         <Menu etiqueta="Ordenar y más opciones" className="hidden shrink-0 border-b border-border pb-0.5 pl-2 sm:block"
@@ -164,8 +192,8 @@ export function Candidatos({ seleccion, sinPestana, cambiar }: { seleccion?: str
       {tablero ? (
         <Suspense fallback={null}><Tablero base={ordenar(base)} leidas={leidas} insignias={insignias} /></Suspense>
       ) : (
-        <div className="mt-3 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(19rem,23.5rem)_minmax(0,1fr)] lg:gap-4">
-          <div className="flex min-h-0 flex-col">
+        <div ref={zona} className="mt-3 lg:grid lg:grid-cols-[minmax(19rem,23.5rem)_minmax(0,1fr)] lg:items-start lg:gap-4">
+          <div className="flex flex-col lg:sticky lg:top-20 lg:max-h-(--lista)">
             {sel ? (
               <div className="mb-2 flex shrink-0 flex-wrap items-center gap-x-5 text-[15px]" role="toolbar" aria-label="Acciones para las personas elegidas">
                 <label className="flex min-h-10 items-center gap-2.5 font-bold"><input type="checkbox" className="size-5 accent-[#1d6ff2]" checked={lista.length > 0 && lista.every((c) => sel.has(c.id))} onChange={(e) => setSel(new Set(e.target.checked ? lista.map((c) => c.id) : []))} /> {sel.size === 0 ? "Elegir a todas" : sel.size === 1 ? "1 elegida" : `${sel.size} elegidas`}</label>
@@ -194,7 +222,7 @@ export function Candidatos({ seleccion, sinPestana, cambiar }: { seleccion?: str
             )}
 
             {lista.length === 0 ? <SinNadie etapa={etapa} filtrando={!!q || !!vacante || soloInsignia} onLimpiar={() => { setQ(""); setSoloInsignia(false); cambiar({ v: "", c: undefined }); }} cambiar={cambiar} /> : (
-              <ul className={`${hoja} divide-y divide-border overflow-hidden lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain`}>
+              <ul className={`${hoja} divide-y divide-border overflow-hidden lg:min-h-0 lg:overflow-y-auto`}>
                 {lista.map((c, i) => {
                   const dia = etapa === "entrevista" ? diaDe(c, ahora) : null;
                   const antes = etapa === "entrevista" && i > 0 ? diaDe(lista[i - 1]!, ahora) : null;
@@ -212,7 +240,7 @@ export function Candidatos({ seleccion, sinPestana, cambiar }: { seleccion?: str
             )}
           </div>
 
-          {grande && <div className={`${hoja} min-h-0 overflow-hidden`}>{actual ? <Ficha c={actual} lista={lista} onDecidir={decidir} onAbrir={(id) => cambiar({ c: id }, true)} /> : <div className="grid h-full place-items-center p-8 text-center text-muted-foreground"><p>Elige a una persona de la lista para ver su información.</p></div>}</div>}
+          {grande && <div className={`${hoja} overflow-clip`}>{actual ? <Ficha c={actual} lista={lista} onDecidir={decidir} onAbrir={(id) => cambiar({ c: id }, true)} /> : <div className="grid min-h-[calc(100dvh-var(--hueco,15rem))] place-items-center p-8 text-center text-muted-foreground"><p>Elige a una persona de la lista para ver su información.</p></div>}</div>}
         </div>
       )}
 

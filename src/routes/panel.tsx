@@ -187,7 +187,7 @@ function Panel() {
 
   return (
     <PanelCtx.Provider value={api}>
-      <Marco seccion={seccion} porRevisar={porRevisar} fijo={seccion === "candidatos" || seccion === "agenda"} onBuscar={() => setBuscar(true)} onSalir={() => void salir()}>
+      <Marco seccion={seccion} porRevisar={porRevisar} ajustado={seccion === "candidatos" || seccion === "agenda"} onBuscar={() => setBuscar(true)} onSalir={() => void salir()}>
         <Suspense fallback={<Esqueleto />}>
           {seccion === "inicio" && <Inicio />}
           {(seccion === "candidatos" || seccion === "agenda") && <Candidatos seleccion={seleccion} sinPestana={!search.e && seccion !== "agenda"} cambiar={cambiar} />}

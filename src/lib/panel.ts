@@ -132,7 +132,10 @@ export function textoMensaje(clave: ClavePlantilla, c: Pick<Candidato, "nombre" 
     hora: c.entrevista_at ? horaCorta(c.entrevista_at) : "(hora por confirmar)",
     lugar: c.entrevista_lugar?.trim() || "te lo confirmamos por aquí",
   };
-  return base.replace(/\{(nombre|puesto|empresa|fecha|hora|lugar)\}/g, (_, k: string) => vars[k] ?? "").replace(/([^.])\.\.(?!\.)/g, "$1.");
+  return base.replace(/\{(nombre|puesto|empresa|fecha|hora|lugar)\}/g, (_, k: string) => vars[k] ?? "")
+    // «Lugar: Llamada telefónica» no lo diría nadie, y un punto pegado al enlace puede dañarlo.
+    .replace(/Lugar: Llamada telefónica/g, "Será por teléfono").replace(/Lugar: Videollamada: /g, "Será por videollamada: ")
+    .replace(/(https?:\/\/\S+?)\.(?=\s|$)/g, "$1").replace(/([^.])\.\.(?!\.)/g, "$1.");
 }
 
 /** Qué mensaje toca según en qué paso va la persona y si envió CV. */
