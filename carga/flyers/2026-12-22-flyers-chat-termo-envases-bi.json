@@ -1,0 +1,17 @@
+[
+ {
+  "titulo": "Analista Jr. de Inteligencia de Negocios (BI)",
+  "empresa": "Termo Envases",
+  "provincia": "San Cristóbal",
+  "area": "Tecnología",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "1-3 años",
+  "descripcion": "Termo Envases busca analista junior de inteligencia de negocios en Bajos de Haina para colaborar en la construcción del almacén de datos, recopilando el histórico de datos de los sistemas de la empresa, dar soporte y acompañamiento al proveedor externo en el diseño y la configuración de los datos, y contribuir al análisis de información y al crecimiento de las capacidades de inteligencia de negocios.",
+  "requisitos": "Estudiante de término o recién graduado de Ingeniería en Sistemas, Industrial, Estadística, Ciencias de Datos, Administración o afines | 1 a 2 años de experiencia en posiciones similares o proyectos de BI (se valoran pasantías y proyectos académicos) | SQL intermedio (joins, agrupaciones, subconsultas) | Excel avanzado | Power BI u otra herramienta de visualización | Bases de datos relacionales | Deseable: Data Warehouse (modelo dimensional, ETL), Python básico, ERP (Dynamics 365, Axapta u otro) | Inglés intermedio-técnico | Certificaciones o cursos en Power BI, SQL o análisis de datos | Pensamiento lógico, análisis, atención al detalle, comunicación, proactividad y trabajo en equipo",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "Talentos@termoenvases.com.do",
+  "imagen": "https://enlace-rd.vercel.app/flyers/termo-envases-analista-jr-bi.jpg",
+  "redes": "si"
+ }
+]
