@@ -263,3 +263,16 @@ export function tipoBeneficio(b: string): TipoBeneficio {
   if (/horario|flexib|remoto|casa|libre/.test(t)) return "horario";
   return "otro";
 }
+
+/** Párrafos cortos para leer cómodo: si un párrafo es muy largo, se parte en oraciones agrupadas. */
+export function parrafos(textos: string[]): string[] {
+  const out: string[] = [];
+  for (const t of textos) {
+    if (t.length < 320) { out.push(t); continue; }
+    const os = t.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/);
+    let actual = "";
+    for (const o of os) { if ((actual + " " + o).length > 260 && actual) { out.push(actual.trim()); actual = o; } else actual += " " + o; }
+    if (actual.trim()) out.push(actual.trim());
+  }
+  return out;
+}

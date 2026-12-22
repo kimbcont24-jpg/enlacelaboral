@@ -38,7 +38,7 @@ import { BotonReportar, ReportarVacante } from "@/components/site/ReportarVacant
 import { registrarVista } from "@/lib/vistas";
 import { ContactoDirecto, tieneContactoDirecto } from "@/components/site/ContactoDirecto";
 import { revisarVacante } from "@/lib/inclusion";
-import { empresaOculta, esParticular, nombreEmpresa, presentar } from "@/lib/presentar";
+import { empresaOculta, esParticular, nombreEmpresa, parrafos, presentar } from "@/lib/presentar";
 import { Beneficios, Funciones, Lugares, Notas, PasosAplicar, Requisitos, Seccion, SeccionTitulo, Vigencia } from "@/components/site/VacanteSecciones";
 import { useAhora } from "@/lib/reloj";
 
@@ -72,19 +72,6 @@ export const Route = createFileRoute("/vacantes/$id")({
   component: Detalle,
   notFoundComponent: () => <VacanteNoDisponible id={Route.useParams().id} />,
 });
-
-/** Párrafos cortos para leer cómodo: si un párrafo es muy largo, se parte en oraciones agrupadas. */
-function parrafos(textos: string[]): string[] {
-  const out: string[] = [];
-  for (const t of textos) {
-    if (t.length < 320) { out.push(t); continue; }
-    const os = t.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/);
-    let actual = "";
-    for (const o of os) { if ((actual + " " + o).length > 260 && actual) { out.push(actual.trim()); actual = o; } else actual += " " + o; }
-    if (actual.trim()) out.push(actual.trim());
-  }
-  return out;
-}
 
 /** Dice con claridad qué pasa al tocar "Aplicar", según cómo recibe candidatos la empresa. */
 function comoAplicar(job: Vacante): { Icono: typeof Mail; texto: string } {
