@@ -1,15 +1,17 @@
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Building2, Calculator, FileText, Laptop, Lightbulb, MessageCircle, Mic, Search, ShieldCheck, Sparkles, UserRound, X } from "lucide-react";
+import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useRouterState } from "@tanstack/react-router";
+import { X } from "lucide-react";
 
-import { useTotalVacantes, CANAL_WHATSAPP } from "@/lib/vacantes";
+import { useTotalVacantes } from "@/lib/vacantes";
 import { LOGO_BROCHE, LOGO_CABEZA, LOGO_CUERPO, LOGO_MALETIN, LOGO_VIEWBOX } from "@/components/site/logo-paths";
 
 /** Páginas donde el robot no aparece (zonas de trabajo). */
 const SIN_ROBOT = /^\/(admin|panel|auth|baja|renovar|centro-talento)/;
 
-const fila = "nexa-item flex items-center gap-3 rounded-2xl bg-secondary px-3.5 py-2.5 text-sm font-bold text-foreground transition hover:bg-[#dbe6f6] hover:text-primary";
-const icono = "size-[18px] shrink-0 text-cta";
+// La conversación (y todo lo que Nexa entiende) no viaja con cada página: baja sola cuando alguien se acerca a Nexa.
+const cargarPanel = () => import("@/components/site/NexaPanel");
+const NexaPanel = lazy(() => cargarPanel().then((m) => ({ default: m.NexaPanel })));
+const prepararPanel = () => { void cargarPanel().catch(() => {}); };
 
 /**
  * Estados de ánimo de Nexa. Todo se dibuja con SVG y CSS (transform y opacidad):
@@ -30,10 +32,11 @@ const ESTRELLA_D = estrella(72, 53);
 
 /** Mensaje de la burbuja según la página: se siente acompañado, no un anuncio genérico. */
 function mensajeDePagina(ruta: string): string {
-  if (ruta === "/") return "¿Buscas empleo o quieres publicar una vacante? Te ayudo.";
-  if (ruta.startsWith("/vacantes")) return "¿Te ayudo a encontrar algo cerca de ti o desde casa?";
+  if (ruta === "/") return "Dime qué buscas y dónde. Por ejemplo: cajera en Santiago.";
+  if (/^\/vacantes\/[^/]+/.test(ruta)) return "¿Dudas con esta vacante? Pregúntame qué piden o si encajas.";
+  if (ruta.startsWith("/vacantes")) return "Escríbeme el puesto, el lugar y el sueldo: busco todo a la vez.";
   if (ruta.startsWith("/cv")) return "Un CV claro abre puertas. Aquí estoy si te trabas.";
-  if (ruta.startsWith("/herramientas")) return "Conocer tus números te da seguridad. ¿Te llevo a otra herramienta?";
+  if (ruta.startsWith("/herramientas")) return "Dime tu sueldo y te digo cuánto te llega.";
   if (ruta.startsWith("/salarios")) return "Saber cuánto se paga te da fuerza para negociar.";
   if (ruta.startsWith("/empresas")) return "¿Vas a publicar una vacante? Es rápido y gratis.";
   if (ruta.startsWith("/blog") || ruta.startsWith("/recursos")) return "¿Buscas consejos para tu búsqueda? Tengo atajos para ti.";
@@ -129,14 +132,12 @@ function DibujoRobot({ ojos }: { ojos: React.Ref<SVGGElement> }) {
 }
 
 export function RobotNexa() {
-  const navigate = useNavigate();
   const ruta = useRouterState({ select: (s) => s.location.pathname });
   // Solo el número (consulta liviana): antes Nexa bajaba todas las vacantes en cada página, incluso en el panel.
   const total = useTotalVacantes() ?? 0;
   const [visible, setVisible] = useState(false);
   const [abierto, setAbierto] = useState(false);
   const [burbuja, setBurbuja] = useState<string | null>(null);
-  const [texto, setTexto] = useState("");
   const ojos = useRef<SVGGElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
 
@@ -187,7 +188,8 @@ export function RobotNexa() {
   const enPortada = ruta === "/";
   useEffect(() => {
     // En /empresas no saluda: el globo tapaba «Sube tu flyer» en el celular.
-    if (!visible || ruta === "/empresas") return;
+    // En /encuestas tampoco: ahí hay un juego a pantalla completa.
+    if (!visible || ruta === "/empresas" || ruta === "/encuestas") return;
     let ya = false;
     try { ya = sessionStorage.getItem("el_nexa_saludo") === "1"; } catch { /* sin almacenamiento */ }
     if (ya) return;
@@ -195,6 +197,7 @@ export function RobotNexa() {
     const saludar = (espera: number) => {
       a = window.setTimeout(() => {
         decir(mensajeDePagina(ruta));
+        prepararPanel();
         sentir("feliz", 1400);
         try { sessionStorage.setItem("el_nexa_saludo", "1"); } catch { /* nada */ }
       }, espera);
@@ -305,15 +308,6 @@ export function RobotNexa() {
   // En celular, la página de una vacante ya tiene una barra fija con "Aplicar": el robot se oculta para no tapar contenido.
   const enVacante = /^\/(vacantes|empresa)\/[^/]+/.test(ruta);
   const cerrar = () => { setAbierto(false); setPensando(false); };
-  const buscar = (e: FormEvent) => {
-    e.preventDefault();
-    const q = texto.trim();
-    if (!q) return;
-    cerrar();
-    setTexto("");
-    void navigate({ to: "/vacantes", search: { q } });
-  };
-
   const alTocar = () => {
     setBurbuja(null);
     // Tres toques seguidos: voltereta (un pequeño secreto para quien juega con Nexa).
@@ -331,25 +325,13 @@ export function RobotNexa() {
     sentir("sorpresa", 900);
   };
 
-  const items: { el: React.ReactNode }[] = [
-    { el: <Link to="/vacantes" search={{ experiencia: "Sin experiencia" }} onClick={cerrar} className={fila}><UserRound className={icono} aria-hidden="true" /> Encontrar mi primer empleo</Link> },
-    { el: <Link to="/vacantes" search={{ modalidad: "Remoto" }} onClick={cerrar} className={fila}><Laptop className={icono} aria-hidden="true" /> Trabajar desde casa</Link> },
-    { el: <Link to="/descubrir" onClick={cerrar} className={fila}><Search className={icono} aria-hidden="true" /> Descubrir empleos deslizando</Link> },
-    { el: <Link to="/cv" onClick={cerrar} className={fila}><FileText className={icono} aria-hidden="true" /> Crear mi CV gratis</Link> },
-    { el: <Link to="/entrevista" onClick={cerrar} className={fila}><Mic className={icono} aria-hidden="true" /> Prepararme para una entrevista</Link> },
-    { el: <Link to="/herramientas/salario-neto" onClick={cerrar} className={fila}><Calculator className={icono} aria-hidden="true" /> Calcular cuánto me llega de sueldo</Link> },
-    { el: <Link to="/empresas" onClick={cerrar} className={fila}><Building2 className={icono} aria-hidden="true" /> Publicar una vacante</Link> },
-    { el: <Link to="/recursos" onClick={cerrar} className={fila}><Lightbulb className={icono} aria-hidden="true" /> Consejos para mi búsqueda</Link> },
-    { el: <a href={CANAL_WHATSAPP} target="_blank" rel="noopener noreferrer" onClick={cerrar} className={`${fila} !bg-[#e9f8ef] hover:!bg-[#d9f1e2]`}><MessageCircle className="size-[18px] shrink-0 text-[#1fa855]" aria-hidden="true" /> Recibir vacantes por WhatsApp</a> },
-  ];
-
   return (
     <>
       {/* Fondo que enfoca la atención en Nexa; tocarlo cierra el panel. */}
       {abierto && <div aria-hidden="true" onClick={cerrar} className="robot-velo no-print fixed inset-0 z-[65] bg-[#061a36]/45 backdrop-blur-[3px]" />}
-      <div className={`nexa-flota no-print print:hidden fixed right-3 ${abierto ? "z-[70]" : "z-40"} flex flex-col items-end gap-2 transition-[transform,opacity] duration-300 sm:right-5 ${enVacante ? "hidden lg:flex lg:bottom-6" : "bottom-4 sm:bottom-6"} ${apartado && !abierto ? "pointer-events-none translate-x-[140%] opacity-0" : ""}`}>
+      <div className={`nexa-flota no-print print:hidden fixed right-3 ${abierto ? "z-[70]" : "z-40"} flex flex-col items-end gap-2 transition-[transform,opacity] duration-300 sm:right-5 ${enVacante && !abierto ? "hidden lg:flex lg:bottom-6" : "bottom-4 sm:bottom-6"} ${apartado && !abierto ? "pointer-events-none translate-x-[140%] opacity-0" : ""}`}>
         {abierto && (
-          <div role="dialog" aria-label="Nexa, tu guía en Enlace Laboral" className="robot-panel flex max-h-[min(40rem,calc(100dvh-7.5rem))] w-[min(22rem,calc(100vw-1.5rem))] sm:max-h-[min(40rem,calc(100dvh-9rem))] flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-[0_24px_60px_-20px_rgb(10_47_92/0.55)]">
+          <div role="dialog" aria-label="Nexa, tu guía en Enlace Laboral" className="robot-panel flex max-h-[min(42rem,calc(100dvh-7.5rem))] w-[min(25rem,calc(100vw-1.5rem))] sm:max-h-[min(42rem,calc(100dvh-9rem))] xl:max-h-[min(42rem,calc(100dvh-10.5rem))] flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-[0_24px_60px_-20px_rgb(10_47_92/0.55)]">
             <div className="nexa-cabecera hero-dark relative flex shrink-0 items-center gap-3 overflow-hidden px-4 py-4">
               <span aria-hidden="true" className="robot-panel-brillo pointer-events-none absolute -right-10 -top-12 size-36 rounded-full bg-[#8ec1ff]/30 blur-2xl" />
               <span aria-hidden="true" className="relative grid size-11 shrink-0 place-items-center rounded-2xl bg-white/12 ring-1 ring-white/25">
@@ -358,21 +340,13 @@ export function RobotNexa() {
               </span>
               <div className="relative min-w-0 flex-1">
                 <p className="text-[15px] font-extrabold leading-tight">{saludoDeHora()}, soy Nexa</p>
-                <p className="mt-0.5 text-[13px] leading-snug text-white/80">Te llevo directo a lo que necesitas.{total > 0 ? ` Hay ${total.toLocaleString("es-DO")} ${total === 1 ? "vacante activa" : "vacantes activas"} ahora.` : ""}</p>
+                <p className="mt-0.5 text-[13px] leading-snug text-white/80">Escríbeme como hablas.{total > 0 ? ` Hay ${total.toLocaleString("es-DO")} ${total === 1 ? "vacante activa" : "vacantes activas"} ahora.` : ""}</p>
               </div>
               <button type="button" onClick={cerrar} aria-label="Cerrar ayuda" className="relative grid size-9 shrink-0 place-items-center rounded-full bg-white/12 transition hover:rotate-90 hover:bg-white/25"><X className="size-4" /></button>
             </div>
-            <div className="space-y-2 overflow-y-auto overscroll-contain p-3.5">
-              <form onSubmit={buscar} className="nexa-item flex items-center gap-2 rounded-2xl border border-border bg-background py-1 pl-3.5 pr-1 focus-within:border-cta focus-within:ring-2 focus-within:ring-cta/30" style={{ "--i": 0 } as CSSProperties}>
-                <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <input value={texto} onChange={(e) => setTexto(e.target.value)} onFocus={() => setPensando(true)} onBlur={() => setPensando(false)} placeholder="¿Qué puesto buscas?" aria-label="Puesto que buscas" className="h-10 w-full min-w-0 bg-transparent text-sm outline-none" />
-                <button type="submit" className="btn-aplicar h-10 shrink-0 rounded-xl px-4 text-sm">Buscar</button>
-              </form>
-              <p className="nexa-item px-1 pt-1 text-xs font-bold text-muted-foreground" style={{ "--i": 1 } as CSSProperties}>¿Qué quieres hacer?</p>
-              {items.map((it, i) => <div key={i} className="contents" style={{ "--i": i + 2 } as CSSProperties}>{it.el}</div>)}
-              <p className="nexa-item flex items-start gap-2 rounded-2xl bg-[#fff8dc] px-3 py-2.5 text-xs leading-snug text-[#5c4700]" style={{ "--i": items.length + 2 } as CSSProperties}><ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" /> Ninguna empresa seria te cobra por entrevistarte o contratarte.</p>
-              <p className="nexa-item flex items-center gap-2 px-1 pb-0.5 text-xs text-muted-foreground" style={{ "--i": items.length + 3 } as CSSProperties}><Sparkles className="size-3.5 shrink-0" aria-hidden="true" /> Próximamente: chat con IA para mejorar tu CV y practicar entrevistas.</p>
-            </div>
+            <Suspense fallback={<div className="grid h-72 place-items-center" role="status" aria-label="Cargando"><span className="nexa-puntos"><i /><i /><i /></span></div>}>
+              <NexaPanel ruta={ruta} onCerrar={cerrar} onPensar={setPensando} onEncontro={() => sentir("feliz", 1600)} />
+            </Suspense>
           </div>
         )}
         {!abierto && burbuja && (
@@ -388,6 +362,8 @@ export function RobotNexa() {
             ref={boton}
             type="button"
             onClick={alTocar}
+            onPointerEnter={prepararPanel}
+            onFocus={prepararPanel}
             aria-label={abierto ? "Cerrar ayuda de Nexa" : "Abrir ayuda de Nexa"}
             aria-expanded={abierto}
             data-modo={modo}

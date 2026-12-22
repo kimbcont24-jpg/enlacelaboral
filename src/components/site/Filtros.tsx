@@ -54,7 +54,7 @@ export function FiltrosRapidos({ value, onChange, className = "" }: { value: Fil
       <div className={`${mas ? "flex" : "hidden"} flex-wrap items-center justify-start gap-2 md:flex`}>
       <Select label="Área" value={value.area} onChange={set("area")} options={areas.map((a) => ({ value: a, label: a }))} />
       <Select label="Ubicación" value={value.provincia} onChange={set("provincia")} options={provincias.slice(1).map((p) => ({ value: p, label: p }))} />
-      <Select label="Salario" value={value.salarioMin} onChange={set("salarioMin")} options={rangosSalario.map((r) => ({ value: String(r.min), label: r.label }))} />
+      <Select label="Salario" value={value.salarioMin} onChange={set("salarioMin")} options={[...(value.salarioMin && !rangosSalario.some((r) => String(r.min) === value.salarioMin) ? [{ value: value.salarioMin, label: Number(value.salarioMin) <= 1000 ? "Dicen el sueldo" : `Desde RD$${Number(value.salarioMin).toLocaleString("es-DO")}` }] : []), ...rangosSalario.map((r) => ({ value: String(r.min), label: r.label }))]} />
       <Select label="Modalidad" value={value.modalidad} onChange={set("modalidad")} options={modalidades.map((m) => ({ value: m, label: m }))} />
       <Select label="Nivel del puesto" value={value.nivel} onChange={set("nivel")} options={NIVELES.map((n) => ({ value: n, label: n }))} />
       <Select label="Experiencia" value={value.experiencia} onChange={set("experiencia")} options={nivelesExperiencia.map((n) => ({ value: n, label: n }))} />

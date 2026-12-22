@@ -1138,7 +1138,7 @@ function conSeguridad(response: Response): Response {
   h.set("content-security-policy", "frame-ancestors 'self'");
   h.set("x-content-type-options", "nosniff");
   h.set("referrer-policy", "strict-origin-when-cross-origin");
-  h.set("permissions-policy", "camera=(), microphone=(), geolocation=(), payment=()");
+  h.set("permissions-policy", "camera=(), microphone=(self), geolocation=(), payment=()");
   h.set("strict-transport-security", "max-age=63072000; includeSubDomains");
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers: h });
 }

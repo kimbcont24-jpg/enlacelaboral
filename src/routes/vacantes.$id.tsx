@@ -13,6 +13,7 @@ import { BadgeCheck, Briefcase, Building2, CalendarClock, CalendarDays, Calculat
 
 import { AdminAcciones } from "@/components/site/AdminAcciones";
 import { EscucharVacante } from "@/components/site/EscucharVacante";
+import { abrirNexa, contextoNexa } from "@/lib/nexa-contexto";
 import { CercaDeTi } from "@/components/site/CercaDeTi";
 import { InclusionBloque } from "@/components/site/InclusionPills";
 import { useApply } from "@/components/site/apply-context";
@@ -169,6 +170,8 @@ function Detalle() {
 
   // Cuenta una vista por persona y sesión, para que la empresa vea cuánta gente vio su vacante.
   useEffect(() => registrarVista(job.id, job.estado), [job.id, job.estado]);
+  // Nexa sabe qué vacante se está viendo, para responder sobre ella.
+  useEffect(() => { contextoNexa.vacante = job; return () => { if (contextoNexa.vacante === job) contextoNexa.vacante = null; }; }, [job]);
   // Llegó desde el comentario de «Avisos a reclutadores» (?av=<codigo>): se cuenta el clic.
   useEffect(() => {
     try {
@@ -298,6 +301,7 @@ function Detalle() {
               {chips.map(({ I, t }) => <li key={t} className="vidrio inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold text-white"><I className="size-4 text-[#8ec1ff]" aria-hidden="true" />{t}</li>)}
             </ul>
             <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button type="button" onClick={() => abrirNexa()} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#ffd84d] px-4 py-2 text-sm font-extrabold text-[#0a2f5c] transition hover:brightness-95"><MessageCircle className="size-4" aria-hidden="true" /> Pregúntale a Nexa</button>
               <EscucharVacante partes={paraOir} />
               <CercaDeTi job={job} />
             </div>

@@ -18,11 +18,25 @@ export function palabras(q: string): string[] {
   return utiles.length ? utiles : todas;
 }
 
-/** Variantes de una palabra para tolerar plural: «cajeros» → «cajero», «auxiliares» → «auxiliar». */
+/**
+ * Variantes de una palabra: plural («cajeros» → «cajero») y género («cajera» ↔ «cajero», «vendedora» → «vendedor»).
+ * 22 dic 2026: los títulos se muestran como «Cajero/a», y quien escribía «cajera» no los encontraba;
+ * por eso la gente cortaba la palabra («cajer», «nutri», «arquitect»).
+ */
+const VARIANTES = new Map<string, string[]>();
 function variantes(p: string): string[] {
+  const guardada = VARIANTES.get(p);
+  if (guardada) return guardada;
   const v = [p];
   if (p.length >= 7 && p.endsWith("es")) v.push(p.slice(0, -2));
   if (p.length >= 5 && p.endsWith("s")) v.push(p.slice(0, -1));
+  for (const x of [...v]) {
+    if (x.length >= 7 && x.endsWith("ora")) v.push(x.slice(0, -1));
+    else if (x.length >= 6 && /[^i]a$/.test(x)) v.push(`${x.slice(0, -1)}o`);
+    else if (x.length >= 6 && /[^i]o$/.test(x)) v.push(`${x.slice(0, -1)}a`);
+  }
+  if (VARIANTES.size > 500) VARIANTES.clear();
+  VARIANTES.set(p, v);
   return v;
 }
 

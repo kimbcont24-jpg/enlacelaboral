@@ -236,6 +236,16 @@ html[data-entrada="1"] [data-logo-header] { visibility: hidden; animation: entra
 .robot-burbuja::after { content: ""; position: absolute; right: 1.1rem; bottom: -6px; width: 12px; height: 12px; background: var(--surface); transform: rotate(45deg); box-shadow: 1px 1px 0 var(--border); }
 .nexa-palabra { display: inline-block; animation: nexa-palabra .35s var(--ease-out-expo) both; animation-delay: calc(var(--i, 0) * 40ms + 150ms); }
 
+/* Conversación: cada mensaje entra suave; tres puntos mientras Nexa busca. */
+.nexa-msg { animation: nexa-item .35s var(--ease-out-expo) both; }
+.nexa-puntos { display: inline-flex; gap: 5px; }
+.nexa-puntos i { width: 7px; height: 7px; border-radius: 50%; background: #1d6ff2; animation: nexa-punto 1s ease-in-out infinite; }
+.nexa-puntos i:nth-child(2) { animation-delay: .15s; }
+.nexa-puntos i:nth-child(3) { animation-delay: .3s; }
+@keyframes nexa-punto { 0%, 60%, 100% { opacity: .35; transform: none; } 30% { opacity: 1; transform: translateY(-4px); } }
+
+.nexa-oye { animation: robot-pulso 1.2s ease-in-out infinite; }
+
 /* Confeti al aplicar (18 piezas, se borra solo). */
 .nexa-confeti span { position: absolute; left: -4px; top: -5px; width: 8px; height: 10px; animation: nexa-confeti 1.7s cubic-bezier(.15, .7, .3, 1) var(--d, 0ms) both; }
 
