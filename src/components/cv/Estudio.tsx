@@ -137,7 +137,7 @@ export function PortadaCV({ cv, cargado, estilo, puntos, siguiente, faltan, pagi
             <div className="cve-frente"><div className="cve-inclina"><Pagina key={`${frente.plantilla}-${frente.color}`} cv={hoja} estilo={frente} className="cve-cambia" /></div></div>
           </div>
 
-          <div className="cve-chip -left-1 top-[30%] sm:-left-6 lg:-left-14">
+          <div className="cve-chip -left-1 top-[30%] sm:-left-6 lg:left-0 xl:-left-14">
             <Anillo puntos={conDatos ? puntos : 92} color={nivel.color} lado={38} grosor={5} />
             <span><span className="block text-[11px] font-semibold text-[#556275]">Revisor en vivo</span>{nivel.t}</span>
           </div>
