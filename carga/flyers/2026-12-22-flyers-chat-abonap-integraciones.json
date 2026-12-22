@@ -1,0 +1,18 @@
+[
+ {
+  "titulo": "Especialista de Integraciones",
+  "empresa": "ABONAP",
+  "provincia": "Monseñor Nouel (Bonao)",
+  "area": "Tecnología",
+  "modalidad": "Híbrido",
+  "tipo": "Temporal",
+  "experiencia": "3+ años",
+  "descripcion": "Diseñar, desarrollar, implementar y asegurar la operación de integraciones entre el Core institucional, aplicaciones internas y plataformas de terceros, garantizando continuidad, seguridad y calidad del intercambio de información. Analizar requerimientos con las áreas de negocio, desarrollar integraciones mediante APIs y servicios web, monitorear incidencias y documentar la arquitectura. Ubicación: Bonao y zonas aledañas. Contratación temporal.",
+  "requisitos": "Licenciatura o Ingeniería en Sistemas, Informática o afines | Mínimo 3 años en desarrollo e implementación de integraciones | APIs (REST/SOAP), servicios web, JSON y XML | Bases de datos y consultas SQL | Lenguajes de programación (C#, Java, Python u otros) | Deseable experiencia en el sector financiero",
+  "fuente": "Publicación de LinkedIn de ABONAP",
+  "fuente_url": "https://www.linkedin.com/company/abonap/",
+  "aplicar": "reclutamiento@abonap.com.do",
+  "imagen": "https://enlace-rd.vercel.app/flyers/abonap-especialista-integraciones.jpg",
+  "redes": "si"
+ }
+]
