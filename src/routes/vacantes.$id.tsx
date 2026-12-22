@@ -354,7 +354,7 @@ function Detalle() {
                   <CompartirBoton job={job} className="h-11 flex-1" />
                 </div>
                 <BotonReportar className="mt-2 w-full" />
-                {!cerrada && <InsigniaVacante job={job} className="mt-4" />}
+                {!cerrada && <InsigniaVacante job={job} directo={directo} className="mt-4 lg:!hidden" />}
                 <div className="mt-5 border-t border-border pt-4"><Vigencia job={job} /></div>
               </div>
             </div>
@@ -393,6 +393,7 @@ function Detalle() {
           {p.lugares.length > 0 && <Lugares provincia={job.provincia} items={p.lugares} />}
           {p.funciones.length > 0 && <Funciones items={p.funciones} />}
           {(p.imprescindibles.length > 0 || p.cualidades.length > 0 || p.suman.length > 0) && <Requisitos imprescindibles={p.imprescindibles} cualidades={p.cualidades} suman={p.suman} />}
+          {!cerrada && <InsigniaVacante job={job} directo={directo} lugar="texto" className="-mt-5 max-lg:!hidden" />}
           {p.ofrece.length > 0 && <Beneficios items={p.ofrece} />}
 
           <PasosAplicar via={textoAplicar} directo={directo} onAplicar={irAplicar} />

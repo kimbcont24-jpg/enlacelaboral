@@ -27,7 +27,7 @@ export function Vitrina({ ganadas, pendientes, resultados, nueva, revisando, onR
     <section id="vitrina" className="ins-vitrina ins-caja" aria-labelledby="t-vitrina" style={{ scrollMarginTop: 90 }}>
       <div className="ins-vitrina-caja">
         <h2 id="t-vitrina" className="ins-t ins-t3">{n === 0 ? (pendientes.length ? "Tienes una prueba empezada" : "Tus resultados") : n === 1 ? "Tu primera insignia" : `Tienes ${n} insignias`}</h2>
-        {n > 0 && <p style={{ margin: "8px 0 0", color: "var(--gris)" }}>{n === 1 ? "Ya sale" : "Ya salen"} en <Link to="/cv" className="ins-enlace" style={{ padding: 0, color: "var(--tinta)" }}>tu CV</Link> y {n === 1 ? "va" : "van"} con cada aplicación que haces desde Enlace.</p>}
+        {n > 0 && <p style={{ margin: "8px 0 0", color: "var(--gris)" }}>{n === 1 ? "Ya sale" : "Ya salen"} en <Link to="/cv" className="ins-enlace" style={{ padding: 0, color: "var(--tinta)" }}>tu CV</Link> y en las aplicaciones que envías con nuestro formulario. Si aplicas por correo o por WhatsApp, adjunta ese CV.</p>}
         <ul className="ins-vitrina-lista" data-una={n + pendientes.length + sinInsignia.length === 1 || undefined}>
           {ganadas.map((g) => {
             const info = infoPrueba(g.prueba)!;
@@ -67,7 +67,7 @@ export function Vitrina({ ganadas, pendientes, resultados, nueva, revisando, onR
               <Medalla prueba={r.prueba} size={132} apagada />
               <div>
                 <b>{infoPrueba(r.prueba)?.nombre}</b>
-                <p>{r.puntos} de {r.maximo} puntos. Solo tú ves esto.</p>
+                <p>{r.puntos} de {r.maximo} puntos. Ninguna empresa ve esto.</p>
                 <div className="ins-mia-acc">{verAreas(r.prueba)}<button type="button" className="ins-enlace" onClick={() => onElegir(r.prueba)}>Repetirla</button></div>
               </div>
             </li>
@@ -77,7 +77,7 @@ export function Vitrina({ ganadas, pendientes, resultados, nueva, revisando, onR
           <div style={{ "--c": infoAbierta.color, marginTop: 26, paddingTop: 22, borderTop: "2px solid var(--linea)", maxWidth: 720 } as React.CSSProperties}>
             <h3 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>{infoAbierta.nombre}: {resultado.puntos} de {resultado.maximo} puntos</h3>
             <AreasResultado prueba={resultado.prueba} areas={resultado.areas} />
-            <p style={{ margin: "18px 0 0", fontSize: 15, color: "var(--gris)" }}>Este detalle se guarda solo en este dispositivo. La empresa no lo ve.</p>
+            <p style={{ margin: "18px 0 0", fontSize: 15, color: "var(--gris)" }}>Ninguna empresa ve este detalle. Lo puedes volver a mirar en este dispositivo.</p>
           </div>
         )}
       </div>

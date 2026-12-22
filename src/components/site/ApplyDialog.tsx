@@ -18,7 +18,7 @@ import { ContactoDirecto } from "@/components/site/ContactoDirecto";
 import { supabase } from "@/integrations/supabase/client";
 import { cvCompleto, leerCV, textoCV, type CV } from "@/lib/cv";
 import { InsigniaVacante } from "@/components/insignias/InsigniaVacante";
-import { esInsignia, textoInsignias } from "@/lib/insignias-datos";
+import { insigniasDe, textoInsignias, type Insignia } from "@/lib/insignias";
 import { correoAplicacion, enlaceConMensaje, mensajeAplicacion, viaAplicar } from "@/lib/mensajes";
 import { usePostulaciones } from "@/lib/postulaciones";
 import { responder } from "@/lib/preguntas";
@@ -54,6 +54,7 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
   const [mensaje, setMensaje] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [cv, setCv] = useState<CV | null>(null);
+  const [insignias, setInsignias] = useState<Insignia[]>([]);
   const [incluirCv, setIncluirCv] = useState(true);
   const [texto, setTexto] = useState("");
   const [editado, setEditado] = useState(false);
@@ -72,6 +73,7 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
     const g = leerCV();
     const completo = cvCompleto(g);
     setCv(completo ? g : null);
+    setInsignias(insigniasDe(g));
     const d = leerDatos();
     setNombre(d.nombre || (completo ? g.nombre : ""));
     setContacto(d.contacto || (completo ? g.telefono || g.correo : ""));
@@ -144,8 +146,8 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
     if (correoAviso.trim() && !correoValido && !contactoEsCorreo && !conCuenta) { setError("Revisa tu correo: parece que le falta algo (ej: nombre@gmail.com). O déjalo vacío."); return; }
     setEstado("enviando");
     setError(null);
-    // Las insignias viajan siempre con la aplicación, aunque la persona no incluya su CV.
-    const soloInsignias = cv && !incluirCv ? textoInsignias((cv.insignias ?? []).filter(esInsignia)).trim() : "";
+    // Las insignias viajan siempre con la aplicación, aunque la persona no incluya su CV o todavía no lo haya hecho.
+    const soloInsignias = cv && incluirCv ? "" : textoInsignias(insignias).trim();
     const cuerpo = [mensaje.trim(), soloInsignias, cv && incluirCv ? `--- CV ---\n${textoCV(cv)}` : ""].filter(Boolean).join("\n\n");
     const idAplicacion = nuevaAplicacionId();
     const fila = { id: idAplicacion, vacante_id: job.id, nombre: nombre.trim(), contacto: contacto.trim(), mensaje: cuerpo || null, ...(preguntas.length ? { respuestas: responder(preguntas, resp) } : {}), ...(conAvisos && !contactoEsCorreo && !conCuenta && correoValido ? { correo_aviso: correoAviso.trim() } : {}) };
@@ -236,7 +238,7 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
       <button type="submit" disabled={estado === "enviando"} className={botonGrande}>
         {estado === "enviando" ? (<><Loader2 className="size-5 animate-spin" aria-hidden="true" /> Enviando…</>) : via.clave === "correo" ? "Enviar mi aplicación" : "Enviar mis datos"}
       </button>
-      <p className="text-center text-xs text-muted-foreground">Al enviar, compartes tu nombre, contacto y CV con {conEmpresa ? job.empresa : "la empresa"}.</p>
+      <p className="text-center text-xs text-muted-foreground">Al enviar, compartes tu nombre, contacto{insignias.length ? ", CV e insignias" : " y CV"} con {conEmpresa ? job.empresa : "la empresa"}.</p>
     </form>
   );
 
@@ -398,7 +400,7 @@ function Enviado({ job, via, entrega, parecidas, onClose, onAplicar, enlace, cor
 
       <PreguntaSemana variante="aplicar" className="mt-4" />
 
-      <InsigniaVacante job={job} momento="despues" onIr={onClose} className="mt-4" />
+      <InsigniaVacante job={job} lugar="enviada" onIr={onClose} className="mt-4" />
 
       <EspacioMarca espacio="aplicacion" area={job.area} className="mt-5" />
 

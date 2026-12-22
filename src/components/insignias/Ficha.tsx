@@ -99,7 +99,7 @@ export function Ficha({ prueba, onCerrar }: { prueba: PruebaInsignia | null; onC
                   </div>
                   <label className="ins-acepto">
                     <input type="checkbox" checked={acepto} onChange={(e) => { setAcepto(e.target.checked); setAviso(""); }} />
-                    <span>Acepto que Enlace Laboral guarde mis respuestas para calificar la prueba. Las empresas solo ven mi nivel. <a href="/privacidad" target="_blank" rel="noopener noreferrer" className="ins-enlace" style={{ padding: 0 }}>Privacidad</a></span>
+                    <span>Acepto que Enlace Laboral guarde mi nombre, mi correo y mis respuestas para calificar la prueba. Si gano, las empresas ven mi primer nombre, el nivel y la fecha. <a href="/privacidad" target="_blank" rel="noopener noreferrer" className="ins-enlace" style={{ padding: 0 }}>Privacidad</a></span>
                   </label>
                   <div ref={cajaAviso} role="alert">{aviso && <p className="ins-aviso">{aviso}</p>}</div>
                   <button type="submit" className="ins-btn" style={{ width: "100%", marginTop: 20 }} disabled={enviando}>{enviando ? <><Loader2 className="size-5 animate-spin" /> Abriendo la prueba</> : "Empezar la prueba"}</button>

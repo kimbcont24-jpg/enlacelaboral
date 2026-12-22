@@ -18,7 +18,7 @@ const ALERTAS: Record<string, string> = {
 };
 const puntosTxt = (n: number) => (n === 1 ? "1 punto" : `${n} puntos`);
 
-/** El resultado, para la persona: cómo le fue por área, qué practicar y qué hacer con la insignia. Nadie más lo ve. */
+/** El resultado, para la persona: cómo le fue por área, qué practicar y qué hacer con la insignia. Ninguna empresa lo ve; el equipo de Enlace, sí (ver /privacidad). */
 export function Informe({ r, prueba, refPrueba }: { r: EntregaTerminada; prueba: PruebaInsignia; refPrueba: string }) {
   const info = infoPrueba(prueba)!;
   const det = DETALLE[prueba];
@@ -42,8 +42,8 @@ export function Informe({ r, prueba, refPrueba }: { r: EntregaTerminada; prueba:
             {r.nivel && !r.maximo ? `Respondiste bien ${r.nivel === "destacado" ? "casi todas las preguntas. Es el nivel más alto." : "la mayoría de las preguntas."}`
               : r.nivel === "destacado" ? `Resolviste casi todas las situaciones${minutos && minutos < MINUTOS_MAX ? ` en ${minutos} minutos` : ""}. Es el nivel más alto.`
               : r.nivel === "solido" ? `Resolviste bien la mayoría de las situaciones. Te ${falta(0.85) === 1 ? "faltó" : "faltaron"} ${unidad(falta(0.85))} para Destacado.`
-              : motivos.length ? `La razón: ${motivos.join(" y ")}. Nadie más ve esto y puedes repetirla.`
-              : `Te ${falta(0.7) === 1 ? "faltó" : "faltaron"} ${unidad(falta(0.7))}. Nadie más ve esto: no sale en tu CV ni en tus aplicaciones.`}
+              : motivos.length ? `La razón: ${motivos.join(" y ")}. Ninguna empresa ve esto y puedes repetirla.`
+              : `Te ${falta(0.7) === 1 ? "faltó" : "faltaron"} ${unidad(falta(0.7))}. Ninguna empresa lo ve, y no sale en tu CV ni en tus aplicaciones.`}
           </p>
         </div>
       </section>
@@ -52,7 +52,7 @@ export function Informe({ r, prueba, refPrueba }: { r: EntregaTerminada; prueba:
         {ins && (
           <section className="pru-bloque">
             <h2>Ya está en tu CV</h2>
-            <p>Va con cada aplicación que hagas desde Enlace. También la puedes compartir.</p>
+            <p>Sale en el CV que haces aquí y en las aplicaciones que envías con nuestro formulario. Si aplicas por correo o por WhatsApp, adjunta ese CV.</p>
             <div className="pru-acciones">
               {origen
                 ? <Link to="/vacantes/$id" params={{ id: origen.id }} onClick={olvidarVacanteOrigen} className="ins-btn">Volver a la vacante y aplicar</Link>
@@ -68,7 +68,7 @@ export function Informe({ r, prueba, refPrueba }: { r: EntregaTerminada; prueba:
           <section className="pru-bloque">
             <h2>Cómo te fue por área</h2>
             <AreasResultado prueba={prueba} areas={r.areas} />
-            <p className="pru-nota">Este detalle es tuyo. Se guarda en este dispositivo y la empresa no lo ve.</p>
+            <p className="pru-nota">Este detalle es para ti y ninguna empresa lo ve. Lo puedes volver a mirar en este dispositivo.</p>
           </section>
         )}
         <section className="pru-bloque">
