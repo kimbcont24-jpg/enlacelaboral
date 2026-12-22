@@ -14,7 +14,7 @@ export function AvisoSeguimiento() {
   useEffect(() => {
     const t = window.setTimeout(() => {
       try {
-        if (/^\/(admin|panel|auth|guardadas|baja|consegui-empleo)/.test(location.pathname)) return;
+        if (/^\/(admin|panel|auth|guardadas|baja|consegui-empleo|insignias\/prueba)/.test(location.pathname)) return;
         const visto = localStorage.getItem(CLAVE);
         if (visto && diasDesde(visto) < CADA_DIAS) return;
         const p = pendienteDePregunta();

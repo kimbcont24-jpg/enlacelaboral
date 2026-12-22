@@ -315,7 +315,7 @@ function Tech() {
                 {[
                   { I: LifeBuoy, t: "Entra por soporte o QA", d: "Soporte TI, help desk y pruebas de software son las puertas más comunes para empezar.", to: "#vacantes" as const, b: "Ver vacantes junior", c: "#ffd23f", click: () => irA({ nivel: "junior" }) },
                   { I: Cpu, t: "Aprende lo que piden", d: "Mira el ranking del stack: lo que más se repite es lo que más te conviene aprender primero.", to: "#stack" as const, b: "Ver el ranking", c: "#22d3ee" },
-                  { I: BadgeCheck, t: "Demuéstralo", d: "Gana insignias de competencias y pon en tu CV tus proyectos y tu portafolio o GitHub.", to: "/insignias" as const, b: "Ver insignias", c: "#a78bfa" },
+                  { I: BadgeCheck, t: "Demuéstralo", d: "Haz una prueba de inglés, Excel o atención al detalle, y pon en tu CV tus proyectos y tu portafolio o GitHub.", to: "/insignias" as const, b: "Ver insignias", c: "#a78bfa" },
                   { I: Mic, t: "Pasa la entrevista", d: "Prepárate para la entrevista y la prueba técnica: explica cómo piensas, no solo el resultado.", to: "/entrevista" as const, b: "Prepararme", c: "#ff4fd8" },
                 ].map((p, i) => (
                   <li key={p.t} className="fx-step relative flex flex-col rounded-2xl border-2 border-[#070b14] bg-white p-6 pl-16 text-[#070b14] md:pl-6 md:pt-16" style={{ "--i": i, "--c": p.c } as Css}>

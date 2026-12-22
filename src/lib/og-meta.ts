@@ -13,8 +13,10 @@ export function metaImagen(url: string, alt: string) {
   ];
 }
 
+/** Las que cambiaron después: con otro número, WhatsApp y Facebook vuelven a buscar la imagen. */
+const VERSION_PROPIA: Record<string, string> = { insignias: "2" };
 export const imagenPagina = (nombre: "portada" | "vacantes" | "empresas" | "cv" | "entrevista" | "insignias") =>
-  `https://enlacelaboralrd.com/og/paginas/${nombre}.png?v=${IMG_VERSION}`;
+  `https://enlacelaboralrd.com/og/paginas/${nombre}.png?v=${VERSION_PROPIA[nombre] ?? IMG_VERSION}`;
 
 /** Imagen de una página /empleos/<slug> o de una empresa (con su nombre). */
 export const imagenLanding = (slug: string, empresa?: string) =>

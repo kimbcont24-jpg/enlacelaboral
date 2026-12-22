@@ -372,7 +372,7 @@ export function PaginaLiderazgo({ seccion, filas, s, filtrar }: { seccion: Secci
               </div>
               <Herramientas T={T} items={[
                 { I: Mic, t: "Prepárate para la entrevista", to: "/entrevista" },
-                { I: BadgeCheck, t: "Gana insignias de liderazgo", to: "/insignias" },
+                { I: BadgeCheck, t: "Prueba de organización y prioridades", to: "/insignias" },
                 { I: FileText, t: "Arma tu CV con logros", to: "/cv" },
                 { I: Scale, t: "Cuánto pagan los puestos", to: "/salarios" },
               ]} />

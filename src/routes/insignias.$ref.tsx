@@ -1,11 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BadgeCheck, CalendarCheck, CheckCircle2, Hash, Linkedin, ShieldAlert } from "lucide-react";
+import { BadgeCheck, Check, CalendarX } from "lucide-react";
 
+import { Comprobar } from "@/components/insignias/Miradas";
+import { PerfilaParaEmpresas } from "@/components/insignias/Ruta";
+import { Medalla } from "@/components/insignias/Sello";
+import insCss from "@/components/insignias/insignias.css?url";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
-import { MarcaEnlace, Medalla } from "@/components/insignias/Sello";
-import { PerfilaParaEmpresas } from "@/components/insignias/Ruta";
-import { NIVEL_SENTIDO, NIVEL_TXT, NIVEL_UMBRAL, PERFILA, estaVigente, infoPrueba, linkedinUrl, serieInsignia, vigenteHasta } from "@/lib/insignias-datos";
+import { DETALLE } from "@/lib/insignias-areas";
+import { MESES_VIGENCIA, NIVEL_TXT, NIVEL_UMBRAL, SITUACIONES, estaVigente, infoPrueba, linkedinUrl, serieInsignia, vigenteHasta } from "@/lib/insignias-datos";
 import { consultarInsignias, type EstadoInsignia } from "@/lib/insignias.functions";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -15,81 +18,108 @@ export const Route = createFileRoute("/insignias/$ref")({
   loader: async ({ params }): Promise<{ insignia: EstadoInsignia | null; error: boolean }> => {
     if (!UUID.test(params.ref)) return { insignia: null, error: false };
     try {
-      const [e] = await consultarInsignias({ data: { refs: [params.ref] } });
+      const [e] = await consultarInsignias([params.ref]);
       return { insignia: e && e.estado === "terminada" && e.nivel ? e : null, error: false };
     } catch {
       return { insignia: null, error: true };
     }
   },
   head: () => ({
-    meta: [
-      { title: "Verificar insignia | Enlace Laboral" },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
-    links: [{ rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" }],
+    meta: [{ title: "Comprobar una insignia | Enlace Laboral" }, { name: "robots", content: "noindex, nofollow" }],
+    links: [{ rel: "stylesheet", href: insCss }],
   }),
   component: Verificar,
 });
 
+const larga = (d: Date | null) => d?.toLocaleDateString("es-DO", { timeZone: "America/Santo_Domingo", day: "numeric", month: "long", year: "numeric" }) ?? "";
+
 function Verificar() {
   const { insignia, error } = Route.useLoaderData();
   const info = insignia ? infoPrueba(insignia.prueba) : null;
-  const largo = { day: "numeric", month: "long", year: "numeric" } as const;
-  const fecha = insignia?.fecha ? new Date(insignia.fecha).toLocaleDateString("es-DO", largo) : null;
-  const fechaIso = insignia?.fecha ?? null;
-  const hastaD = vigenteHasta(fechaIso);
-  const hasta = hastaD ? hastaD.toLocaleDateString("es-DO", largo) : null;
-  const vigente = estaVigente(fechaIso);
-  const nivel = insignia?.nivel ?? "solido";
+
+  if (!insignia || !info || !insignia.nivel) {
+    return (
+      <div className="ins ver min-h-screen">
+        <Header />
+        <main className="ins-caja pru-aviso" style={{ minHeight: "60vh" }}>
+          <h1 className="ins-t ins-t2">{error ? "No pudimos comprobarla ahora" : "Esta insignia no existe"}</h1>
+          <p>{error ? "No hubo respuesta del servidor. Intenta de nuevo en unos minutos." : "El enlace no corresponde a ninguna insignia ganada en Enlace Laboral. Si lo viste en un CV, pídele a la persona el enlace completo."}</p>
+          <Link to="/insignias" className="ins-btn">Qué es una insignia</Link>
+        </main>
+        {!error && <div className="ins-caja" style={{ paddingBottom: 72 }}><Comprobar /></div>}
+        <Footer />
+      </div>
+    );
+  }
+
+  const { prueba, nivel, version } = insignia;
+  const det = DETALLE[prueba];
+  const fecha = insignia.fecha ? new Date(insignia.fecha) : null;
+  const vigente = estaVigente(insignia.fecha);
+  const hasta = vigenteHasta(insignia.fecha);
+  const quien = insignia.nombre ?? "Esta persona";
+
   return (
-    <div className="min-h-screen bg-[#f4f2ff] text-[#06004b]" style={{ fontFamily: "Manrope, Figtree, system-ui, sans-serif" }}>
+    <div className="ins ver min-h-screen" style={{ "--c": info.color, "--ct": info.tinta } as React.CSSProperties}>
       <Header />
-      <main className="mx-auto max-w-lg px-4 py-12">
-        {insignia && info ? (
-          <div className="overflow-hidden rounded-[1.75rem] bg-white shadow-[0_30px_60px_-30px_rgb(6_0_75/0.45)]">
-            <div className="relative px-6 pb-8 pt-8 text-center text-white" style={{ backgroundColor: PERFILA.azul }}>
-              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-20 mx-auto size-72 rounded-full opacity-60 blur-3xl" style={{ background: `radial-gradient(circle, ${info.color}, transparent 70%)` }} />
-              <div className="relative">
-                {vigente
-                  ? <p className="inline-flex items-center gap-1.5 rounded-full bg-[#5cc28a] px-3 py-1 text-xs font-extrabold text-white"><BadgeCheck className="size-4" /> Insignia auténtica y vigente</p>
-                  : <p className="inline-flex items-center gap-1.5 rounded-full bg-[#f2a93b] px-3 py-1 text-xs font-extrabold text-[#06004b]"><CalendarCheck className="size-4" /> Auténtica · vigencia cumplida</p>}
-                <div className="mt-6 flex justify-center motion-safe:animate-[insignia-pop_0.9s_cubic-bezier(0.22,1,0.36,1)]"><Medalla prueba={insignia.prueba} nivel={insignia.nivel} size={150} /></div>
-                <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.18em] text-white/60">{info.nombre}</p>
-                <h1 className="mt-1 text-[32px] font-extrabold leading-tight tracking-[-0.02em]">{info.sello}</h1>
-                <p className="mx-auto mt-2 max-w-xs text-[17px] italic text-white/85">«{info.lema}»</p>
-                <p className="mt-3 text-sm text-white/75">Nivel <b className="text-[#f9c400]">{NIVEL_TXT[nivel]}</b> · {NIVEL_SENTIDO[nivel].toLowerCase()}</p>
-              </div>
+      <main>
+        <article className="ver-hoja">
+          <header className="ver-cab ins-oscuro">
+            <span className="ins-trazar"><Medalla prueba={prueba} nivel={nivel} size={210} oscuro /></span>
+            <div>
+              <p className="ver-estado" data-vencida={vigente ? undefined : ""}>{vigente ? <BadgeCheck className="size-5" aria-hidden="true" /> : <CalendarX className="size-5" aria-hidden="true" />} {vigente ? "Insignia auténtica y vigente" : "Auténtica, pero ya venció"}</p>
+              <h1 className="ins-t">{info.nombre}, nivel {NIVEL_TXT[nivel]}</h1>
+              <p>{version === 2
+                ? `${quien} hizo una prueba en línea de ${SITUACIONES} situaciones de trabajo y ${nivel === "destacado" ? "resolvió casi todas, también las difíciles" : "resolvió bien la mayoría"}.`
+                : `${quien} hizo una prueba en línea de ${insignia.items} preguntas y respondió bien ${nivel === "destacado" ? "casi todas" : "la mayoría"}.`}</p>
+              <dl className="ver-datos">
+                {fecha && <div><dt>Fecha</dt><dd>{larga(fecha)}</dd></div>}
+                {hasta && <div><dt>{vigente ? "Vale hasta" : "Venció"}</dt><dd>{larga(hasta)}</dd></div>}
+                <div><dt>Serie</dt><dd>{serieInsignia(insignia.ref)}</dd></div>
+              </dl>
             </div>
-            <div className="px-6 pt-6">
-              <h2 className="text-sm font-extrabold uppercase tracking-[0.12em] text-[#5B39F9]">Lo que puedes esperar en el trabajo</h2>
-              <ul className="mt-3 space-y-2 text-[15px]">
-                {info.conductas[nivel].map((c) => <li key={c} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#5cc28a]" />{c}</li>)}
-              </ul>
-              <p className="mt-3 rounded-2xl bg-[#f4f2ff] px-4 py-3 text-sm text-[#4b4680]">Mide: <b className="text-[#06004b]">{info.competencia}</b>. {info.queMide}</p>
-            </div>
-            <dl className="grid gap-3 p-6 text-[15px]">
-              {insignia.nombre && <div className="flex justify-between gap-4"><dt className="text-[#4b4680]">Obtenida por</dt><dd className="font-bold">{insignia.nombre}</dd></div>}
-              {fecha && <div className="flex justify-between gap-4"><dt className="text-[#4b4680]">Fecha</dt><dd className="font-bold">{fecha}</dd></div>}
-              {hasta && <div className="flex justify-between gap-4"><dt className="text-[#4b4680]">{vigente ? "Vigente hasta" : "Venció el"}</dt><dd className="font-bold">{hasta}</dd></div>}
-              <div className="flex justify-between gap-4"><dt className="text-[#4b4680]">Nivel</dt><dd className="text-right">{NIVEL_UMBRAL[nivel]}</dd></div>
-              <div className="flex justify-between gap-4"><dt className="inline-flex items-center gap-1 text-[#4b4680]"><Hash className="size-4" /> Serie</dt><dd className="font-mono font-bold tracking-wider">{serieInsignia(insignia.ref)}</dd></div>
-            </dl>
-            {!vigente && <p className="mx-6 mb-5 rounded-2xl bg-[#fff6e5] px-4 py-3 text-sm text-[#8a5200]">Las habilidades cambian con el tiempo: cada insignia vale {12} meses. Esta persona puede renovarla repitiendo la prueba.</p>}
-            <p className="flex items-center gap-2 border-t border-[#ece9f7] px-6 py-4 text-sm text-[#4b4680]"><MarcaEnlace size={22} className="ring-1 ring-[#ece9f7]" /> Prueba hecha en Enlace Laboral, con reloj y control de trampas. La empresa ve el nivel, nunca las respuestas.</p>
-            <PerfilaParaEmpresas />
-            {vigente && fechaIso && (
-              <a href={linkedinUrl({ ref: insignia.ref, prueba: insignia.prueba, nivel, fecha: fechaIso })} target="_blank" rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 border-t border-[#ece9f7] px-6 py-3 text-sm font-bold text-[#0a66c2] hover:bg-[#f4f8fd]"><Linkedin className="size-4" /> ¿Es tuya? Agrégala a tu LinkedIn</a>
+          </header>
+
+          <div className="ver-cuerpo">
+            {version === 2 && (
+              <section className="ver-bloque" data-dos="">
+                <div>
+                  <h2>Lo que hizo en la prueba</h2>
+                  <ul>{det.resolvio[nivel].map((x) => <li key={x}><Check aria-hidden="true" /><span>{x}</span></li>)}</ul>
+                </div>
+                <div>
+                  <h2>Las cuatro áreas que mira</h2>
+                  <ul>{det.areas.map((a) => <li key={a.id}><span><b>{a.nombre}</b><small>{a.mira}</small></span></li>)}</ul>
+                </div>
+              </section>
             )}
+            <section className="ver-bloque" data-fila="">
+              <h2>Para confirmarlo en la entrevista</h2>
+              <div>
+                <ul>{det.entrevista.map((x) => <li key={x}><span>{x}</span></li>)}</ul>
+              </div>
+            </section>
+            <section className="ver-bloque" data-fila="">
+              <h2>Cómo se calificó</h2>
+              <div>
+                {version === 2
+                  ? <p>Cuatro situaciones por área: una fácil, dos medianas y una difícil, igual para todas las personas. La corrige el sistema, tiene reloj y se anula si la persona sale de la pantalla más de tres veces. El nivel {NIVEL_TXT[nivel]} pide {NIVEL_UMBRAL[nivel]}.</p>
+                  : <p>Salió de la primera versión de la prueba, con {insignia.items} preguntas y reloj. Pedía {nivel === "destacado" ? "85" : "70"} % o más de respuestas correctas. Desde finales de diciembre de 2026 la prueba es más completa, con {SITUACIONES} situaciones en cuatro áreas.</p>}
+              </div>
+            </section>
+            <section className="ver-bloque" data-fila="">
+              <h2>Lo que no dice</h2>
+              <div>
+                <p>No es un curso, un título ni un certificado de estudios, y no reemplaza la entrevista ni las referencias. La prueba se hace en línea y sin supervisión, así que tampoco asegura quién la respondió. Mira una sola habilidad y vale {MESES_VIGENCIA} meses.</p>
+              </div>
+            </section>
           </div>
-        ) : (
-          <div className="rounded-[1.75rem] bg-white p-8 text-center">
-            <ShieldAlert className="mx-auto size-12 text-[#f2557a]" />
-            <h1 className="mt-4 text-2xl font-extrabold">{error ? "No pudimos verificar ahora" : "Esta insignia no está verificada"}</h1>
-            <p className="mt-2 text-[#4b4680]">{error ? "No hubo respuesta del servidor. Intenta de nuevo en unos minutos." : "El enlace no corresponde a una insignia terminada en Enlace Laboral. Si te la mostraron en un CV, pídele a la persona el enlace correcto."}</p>
-          </div>
-        )}
-        <Link to="/insignias" className="mx-auto mt-6 flex w-fit items-center gap-2 rounded-full bg-[#06004b] px-5 py-3 text-sm font-bold text-white hover:bg-[#15106a]">Gana tu propia insignia <ArrowRight className="size-4" /></Link>
+          <PerfilaParaEmpresas />
+        </article>
+        <p className="ins-caja" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "4px 28px", paddingBottom: 56, textAlign: "center" }}>
+          <Link to="/insignias" className="ins-enlace">Cómo funcionan las insignias</Link>
+          {vigente && insignia.fecha && <a href={linkedinUrl({ ref: insignia.ref, prueba, nivel, fecha: insignia.fecha })} target="_blank" rel="noopener noreferrer" className="ins-enlace">¿Es tuya? Agrégala a LinkedIn</a>}
+        </p>
       </main>
       <Footer />
     </div>

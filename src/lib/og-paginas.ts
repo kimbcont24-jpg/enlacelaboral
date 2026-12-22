@@ -1,3 +1,5 @@
+import { GLIFOS } from "../components/insignias/glifos";
+import { IDS_PRUEBA, infoPrueba, type PruebaInsignia } from "./insignias-datos";
 import { h, marca, render, type Nodo } from "./og";
 
 /**
@@ -98,16 +100,31 @@ export const entrevista = (): Nodo =>
       div({ fontSize: 24, fontWeight: 600, color: "rgba(255,255,255,0.85)" }, "Preguntas frecuentes y cómo hablar de salario"), punto(),
       div({ fontSize: 24, fontWeight: 800, color: CIELO }, "enlacelaboralrd.com")));
 
-/* ───────── H · /insignias ───────── */
+/* ───────── H · /insignias (22 dic 2026) ─────────
+ * La insignia grande, con sus 16 marcas, y las ocho habilidades abajo. Las letras son Bricolage, como en la página. */
+const B = "Bricolage Grotesque, Unbounded";
+const enAro = (r: number, g: number) => { const t = (g * Math.PI) / 180; return `${(60 + r * Math.cos(t)).toFixed(2)},${(60 + r * Math.sin(t)).toFixed(2)}`; };
+const marcaAro = (i: number) => { const a = -90 + Math.floor(i / 4) * 90 + 4.6 + (i % 4) * 21.05; return `M${enAro(55.4, a)}A55.4,55.4 0 0 1 ${enAro(55.4, a + 17.65)}`; };
+const disco = (id: PruebaInsignia, tam: number) =>
+  h("svg", { width: tam, height: tam, viewBox: "15 15 90 90" },
+    h("circle", { cx: 60, cy: 60, r: 45, fill: infoPrueba(id)?.color }), h("path", { d: GLIFOS[id], fill: "#fff", transform: "translate(60 60) scale(1.6)" }));
+
 export const insignias = (): Nodo =>
-  div({ width: 1200, height: 630, position: "relative", overflow: "hidden", backgroundColor: NOCHE2, backgroundImage: "radial-gradient(circle at 18% 60%, rgba(30,111,240,0.6) 0%, rgba(30,111,240,0) 48%)", color: "#fff", fontFamily: F },
-    div({ position: "absolute", left: -420, top: -60 }, marca(753, "#ffffff", CIELO)),
-    div({ position: "absolute", left: 580, top: 64, right: 56, bottom: 56, flexDirection: "column", justifyContent: "space-between" },
-      logo(30, "#fff", CIELO, false),
-      div({ flexDirection: "column" }, titular(62, "#fff", "Insignias de", { letterSpacing: -2.5 }), titular(62, CIELO, "habilidades", { letterSpacing: -2.5 })),
-      div({ flexDirection: "column", gap: 14, alignItems: "flex-start" },
-        pildora("Haz la prueba gratis y súmala a tu CV", CIELO, NOCHE2),
-        div({ fontSize: 23, fontWeight: 800 }, "enlacelaboralrd.com"))));
+  div({ width: 1200, height: 630, position: "relative", overflow: "hidden", background: "#06004b", color: "#fff", fontFamily: F },
+    div({ position: "absolute", left: 642, top: -25 },
+      h("svg", { width: 680, height: 680, viewBox: "0 0 120 120" },
+        h("defs", {}, h("linearGradient", { id: "oro", gradientUnits: "userSpaceOnUse", x1: 18, y1: 6, x2: 102, y2: 114 }, h("stop", { offset: "0", stopColor: "#fff4b8" }), h("stop", { offset: ".42", stopColor: "#f9c400" }), h("stop", { offset: "1", stopColor: "#b57800" })),
+          h("radialGradient", { id: "vio", cx: ".34", cy: ".26", r: ".92" }, h("stop", { offset: "0", stopColor: "#7d63ff" }), h("stop", { offset: ".5", stopColor: "#5B39F9" }), h("stop", { offset: "1", stopColor: "#3520a8" }))),
+        ...Array.from({ length: 16 }, (_, i) => h("path", { d: marcaAro(i), fill: "none", stroke: "url(#oro)", strokeWidth: 6.6 })),
+        h("circle", { cx: 60, cy: 60, r: 47, fill: "none", stroke: "#f9c400", strokeOpacity: 0.5, strokeWidth: 0.6 }),
+        h("circle", { cx: 60, cy: 60, r: 41.5, fill: "url(#vio)" }),
+        h("path", { d: GLIFOS.servicio_cliente, fill: "#fff", transform: "translate(60 60) scale(1.42)" }))),
+    div({ position: "absolute", left: 64, top: 54, bottom: 54, width: 600, flexDirection: "column", justifyContent: "space-between" },
+      logo(29),
+      div({ flexDirection: "column", gap: 22 },
+        div({ flexDirection: "column", fontFamily: B, fontWeight: 800, fontSize: 98, lineHeight: 0.94, letterSpacing: -4.6 }, div({}, "Demuestra"), div({}, "lo que sabes"), div({}, "hacer")),
+        div({ fontSize: 29, fontWeight: 600, lineHeight: 1.3, color: "#dcd6ff", maxWidth: 520 }, "Pruebas gratis con situaciones de trabajo. Gana una insignia para tu CV.")),
+      div({ gap: 11 }, ...IDS_PRUEBA.map((id) => disco(id, 60)))));
 
 /* ───────── F · Provincia (y puesto + provincia) ───────── */
 const PROVINCIAS_FONDO = ["SANTIAGO · SANTO DOMINGO · LA VEGA", "PUNTA CANA · SAN PEDRO · MOCA · BANÍ", "PUERTO PLATA · LA ROMANA · HIGÜEY", "SAN CRISTÓBAL · AZUA · BONAO · NAGUA", "SAN FRANCISCO · MAO · BARAHONA", "SANTIAGO · SANTO DOMINGO · LA VEGA"];

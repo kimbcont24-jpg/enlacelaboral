@@ -224,7 +224,7 @@ function Admin() {
         { id: "aplicaciones", label: "Aplicaciones", desc: "Quién aplicó y el reenvío a empresas", icono: Send, pistas: "candidatos postulaciones reenvio" },
         { id: "contrataciones", label: "Contrataciones", desc: "Quién consiguió empleo por Enlace", icono: PartyPopper, aviso: contratNuevas, pistas: "contratados consiguio empleo trabajo exito historias testimonios colocaciones resultados impacto" },
         { id: "encuestas", label: "Encuestas", desc: "Pregunta de la semana: resultados y nombres por revisar", icono: Vote, aviso: encuestasPend, pistas: "encuestas pregunta semana votacion sondeo empresa sueño soñada entrevista opinion candidatos resultados" },
-        { id: "insignias", label: "Insignias", desc: "Pruebas, resultados y preguntas a ajustar", icono: BadgeCheck, pistas: "pruebas habilidades competencias resultados banco preguntas perfila verificadas nivel" },
+        { id: "insignias", label: "Insignias", desc: "Resultados y las situaciones con su respuesta", icono: BadgeCheck, pistas: "pruebas habilidades competencias resultados banco preguntas perfila verificadas nivel" },
         { id: "usonexa", label: "Nexa", desc: "Cuánto la usan, para qué y qué no supo responder", icono: FileText, pistas: "nexa robot asistente chat preguntas uso numeros metricas" },
         { id: "usocv", label: "Creador de CV", desc: "Cuántos entran, cuántos lo descargan y qué diseños usan", icono: FileText, pistas: "cv curriculum descargas diseños plantillas uso numeros metricas pdf" },
         { id: "pedidos", label: "Pedidos de CV", desc: "Servicios que pidieron los candidatos", icono: FileText, pistas: "impulso cobros" },

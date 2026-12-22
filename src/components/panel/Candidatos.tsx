@@ -63,7 +63,7 @@ export function Candidatos() {
   const nuevosSel = p.candidatos.filter((c) => c.etapa === "nuevo" && (!vacanteSel || c.vacante_id === vacanteSel)).length;
 
   const exportar = (cs: Candidato[]) => descargarCsv(`candidatos-${new Date().toISOString().slice(0, 10)}.csv`, [
-    ["Nombre", "Contacto", "Vacante", "Etapa", "Valoración", "Insignias verificadas", "Aplicó", "Entrevista", "Nota", "Respuestas", "Mensaje y CV"],
+    ["Nombre", "Contacto", "Vacante", "Etapa", "Valoración", "Insignias", "Aplicó", "Entrevista", "Nota", "Respuestas", "Mensaje y CV"],
     ...cs.map((c) => [c.nombre, c.contacto, p.puesto(c.vacante_id), etapaDe(c.etapa).corto, c.puntaje ?? "", propias(insignias.get(c.id)).map((i) => `${nombrePrueba(i.prueba)} (${NIVEL_TXT[i.nivel]})`).join("; "), new Date(c.created_at).toLocaleDateString("es-DO"), c.entrevista_at ? new Date(c.entrevista_at).toLocaleString("es-DO") : "", c.nota ?? "", (c.respuestas ?? []).map((r) => `${r.texto} ${textoRespuesta(r)}`).join(" | "), c.mensaje ?? ""]),
   ]);
 
@@ -121,7 +121,7 @@ export function Candidatos() {
           <option value="recientes">Más recientes</option>
           <option value="coincidencia">Más requisitos encontrados</option>
           {p.candidatos.some((c) => c.respuestas?.length) && <option value="filtros">Cumplen mis filtros primero</option>}
-          {conInsignia > 0 && <option value="insignias">Con insignia verificada primero</option>}
+          {conInsignia > 0 && <option value="insignias">Con insignia primero</option>}
           <option value="puntaje">Mejor valorados</option>
         </select>
       </div>
@@ -129,7 +129,7 @@ export function Candidatos() {
       {conInsignia > 0 && (
         <button type="button" aria-pressed={filtrarInsignia} onClick={() => setSoloInsignia((v) => !v)}
           className={`mt-3 inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold ${filtrarInsignia ? "border-[#5B39F9] bg-[#5B39F9] text-white" : "border-[#5B39F9]/40 bg-[#5B39F9]/5 text-[#3d22c9] hover:border-[#5B39F9]"}`}>
-          <BadgeCheck className="size-4" aria-hidden="true" /> Con insignia verificada
+          <BadgeCheck className="size-4" aria-hidden="true" /> Con insignia
           <span className={`rounded-full px-1.5 text-xs tabular-nums ${filtrarInsignia ? "bg-white/20" : "bg-[#5B39F9]/15"}`}>{conInsignia}</span>
         </button>
       )}

@@ -67,7 +67,7 @@ const PERFILES: { id: string; nombre: string; I: LucideIcon; color: string; fras
 const RUTA: { I: LucideIcon; t: string; d: string; c: string; to: string; b: string }[] = [
   { I: Compass, t: "Descubre para qué eres bueno", d: "La Brújula: 12 preguntas, 3 minutos. Te dice qué áreas van contigo y qué puestos buscar.", c: "#3de0ff", to: "/herramientas/brujula", b: "Hacer la Brújula" },
   { I: FileText, t: "Arma tu CV gratis", d: "Con ejemplos para primer empleo. Lo descargas en PDF y lo usas para aplicar desde aquí.", c: "#c6ff3d", to: "/cv", b: "Crear mi CV" },
-  { I: BadgeCheck, t: "Demuestra lo que sabes", d: "Gana insignias de competencias y llévalas en tu CV. Valen aunque nunca hayas trabajado.", c: "#ffd84d", to: "/insignias", b: "Ver insignias" },
+  { I: BadgeCheck, t: "Demuestra lo que sabes", d: "Haz una prueba corta de servicio al cliente, Excel o caja. Si te va bien, llevas la insignia en tu CV aunque nunca hayas trabajado.", c: "#ffd84d", to: "/insignias", b: "Ver insignias" },
   { I: Mic, t: "Prepárate para la entrevista", d: "Preguntas reales, qué responder y cómo calmar los nervios el día de la entrevista.", c: "#ff4fa3", to: "/entrevista", b: "Prepararme" },
   { I: Layers, t: "Aplica sin miedo", d: "En Descubrir ves una vacante a la vez y te decimos por qué encaja contigo. Aplica a varias.", c: "#c4b5fd", to: "/descubrir", b: "Descubrir vacantes" },
 ];

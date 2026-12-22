@@ -11,12 +11,16 @@ const fonts = [
   { name: "Figtree", data: buf("figtree-600.woff"), weight: 600 as const, style: "normal" as const },
   { name: "Figtree", data: buf("figtree-800.woff"), weight: 800 as const, style: "normal" as const },
   { name: "Unbounded", data: buf("unbounded-900.woff"), weight: 900 as const, style: "normal" as const },
+  // Solo la usa la de /insignias.
+  { name: "Bricolage Grotesque", data: (() => { const b = readFileSync("node_modules/@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-800-normal.woff"); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); })(), weight: 800 as const, style: "normal" as const },
 ];
 await initWasm(readFileSync("public/og/resvg.wasm"));
 const png = async (nodo: unknown) => new Resvg(await satori(nodo as never, { width: 1200, height: 630, fonts }), { fitTo: { mode: "width", value: 1200 } }).render().asPng();
 
 mkdirSync("public/og/paginas", { recursive: true });
+// SOLO=insignias npx tsx scripts/og-paginas.mts → regenera una sola.
 for (const [nombre, fn] of Object.entries(FIJAS)) {
+  if (process.env.SOLO && process.env.SOLO !== nombre) continue;
   const p = await png(fn());
   writeFileSync(`public/og/paginas/${nombre}.png`, p);
   console.log("ok", nombre, p.length);

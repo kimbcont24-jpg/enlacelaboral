@@ -1,44 +1,47 @@
 /**
- * Insignias de habilidades verificadas por Perfila.
- *
- * La persona hace una prueba corta en Perfila (con el diseño de Perfila) y, al terminar, vuelve a
- * /insignias?insignia=<ref>. Enlace consulta a Perfila desde su servidor y, si logró el nivel, la
- * insignia se guarda en su CV (y viaja con su cuenta si la tiene). Una insignia suma, nunca resta:
- * si no llega al nivel, no se muestra nada y puede repetirla.
+ * Insignias de habilidad en el navegador: lo que la persona ganó (va en su CV y viaja con su cuenta), las pruebas que
+ * dejó a medias y su resultado por área, que es privado y se queda en este dispositivo.
  */
 import { useEffect, useState } from "react";
 import { cvVacio, guardarCV, leerCV, EVENTO_CV, EVENTO_CV_REMOTO, type CV } from "./cv";
-import { esInsignia, infoPrueba, type Insignia, type InfoPrueba, type PruebaInsignia, PRUEBAS } from "./insignias-datos";
+import { esInsignia, infoPrueba, pruebasParaPuesto, type Insignia, type InfoPrueba, type Nivel, type PruebaInsignia } from "./insignias-datos";
 
 export * from "./insignias-datos";
 
 /** Prueba pedida y todavía sin resultado (solo en este navegador). */
 export type Pendiente = { ref: string; prueba: PruebaInsignia; url: string; pedida: string };
+/** Resultado privado: lo ve la persona, nunca la empresa. */
+export type ResultadoPrivado = { ref: string; prueba: PruebaInsignia; nivel: Nivel | null; fecha: string; puntos: number; maximo: number; areas: { area: string; puntos: number; maximo: number }[]; alertas: string[] };
 
 const CLAVE_PEND = "enlace-insignias-pendientes";
+const CLAVE_RES = "enlace-insignias-resultados";
 export const EVENTO_INSIGNIAS = "enlace-insignias-cambio";
 
-export function leerPendientes(): Pendiente[] {
+function leerLista<T extends { ref: string; prueba: PruebaInsignia }>(clave: string): T[] {
   try {
-    const raw = localStorage.getItem(CLAVE_PEND);
-    const l = raw ? (JSON.parse(raw) as Pendiente[]) : [];
+    const l = JSON.parse(localStorage.getItem(clave) ?? "[]") as T[];
     return Array.isArray(l) ? l.filter((p) => p && typeof p.ref === "string" && infoPrueba(p.prueba)) : [];
   } catch {
     return [];
   }
 }
-
-function guardarPendientes(l: Pendiente[]) {
-  try { localStorage.setItem(CLAVE_PEND, JSON.stringify(l.slice(0, 12))); } catch { /* sin almacenamiento */ }
+function guardarLista(clave: string, l: unknown[]) {
+  try { localStorage.setItem(clave, JSON.stringify(l)); } catch { /* sin almacenamiento */ }
   window.dispatchEvent(new Event(EVENTO_INSIGNIAS));
 }
 
+export const leerPendientes = () => leerLista<Pendiente>(CLAVE_PEND);
 export function agregarPendiente(p: Pendiente) {
-  guardarPendientes([p, ...leerPendientes().filter((x) => x.ref !== p.ref && x.prueba !== p.prueba)]);
+  guardarLista(CLAVE_PEND, [p, ...leerPendientes().filter((x) => x.ref !== p.ref && x.prueba !== p.prueba)].slice(0, 12));
+}
+export function quitarPendiente(ref: string) {
+  guardarLista(CLAVE_PEND, leerPendientes().filter((x) => x.ref !== ref));
 }
 
-export function quitarPendiente(ref: string) {
-  guardarPendientes(leerPendientes().filter((x) => x.ref !== ref));
+export const leerResultados = () => leerLista<ResultadoPrivado>(CLAVE_RES).filter((r) => Array.isArray(r.areas));
+/** Guarda el último resultado de cada prueba. */
+export function guardarResultado(r: ResultadoPrivado) {
+  guardarLista(CLAVE_RES, [r, ...leerResultados().filter((x) => x.prueba !== r.prueba)].slice(0, 12));
 }
 
 export function insigniasDe(cv: CV | null): Insignia[] {
@@ -58,11 +61,11 @@ export function guardarInsignia(i: Insignia) {
   window.dispatchEvent(new Event(EVENTO_CV_REMOTO));
 }
 
-/** Insignias del CV y pruebas pendientes, al día con los cambios de otras pestañas o de la cuenta. */
+/** Insignias del CV, pruebas a medias y resultados, al día con los cambios de otras pestañas o de la cuenta. */
 export function useInsignias() {
-  const [estado, setEstado] = useState<{ ganadas: Insignia[]; pendientes: Pendiente[]; listo: boolean }>({ ganadas: [], pendientes: [], listo: false });
+  const [estado, setEstado] = useState<{ ganadas: Insignia[]; pendientes: Pendiente[]; resultados: ResultadoPrivado[]; listo: boolean }>({ ganadas: [], pendientes: [], resultados: [], listo: false });
   useEffect(() => {
-    const leer = () => setEstado({ ganadas: insigniasDe(leerCV()), pendientes: leerPendientes(), listo: true });
+    const leer = () => setEstado({ ganadas: insigniasDe(leerCV()), pendientes: leerPendientes(), resultados: leerResultados(), listo: true });
     leer();
     const evs = [EVENTO_INSIGNIAS, EVENTO_CV, EVENTO_CV_REMOTO, "storage"];
     evs.forEach((e) => window.addEventListener(e, leer));
@@ -72,9 +75,4 @@ export function useInsignias() {
 }
 
 /** Pruebas que más le sirven según el puesto que busca (las demás van después). */
-export function ordenarPorPuesto(puesto: string): InfoPrueba[] {
-  const p = puesto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  if (!p.trim()) return PRUEBAS;
-  const peso = (x: InfoPrueba) => x.claves.filter((c) => p.includes(c)).length;
-  return [...PRUEBAS].sort((a, b) => peso(b) - peso(a));
-}
+export const ordenarPorPuesto = (puesto: string): InfoPrueba[] => pruebasParaPuesto(puesto).orden;

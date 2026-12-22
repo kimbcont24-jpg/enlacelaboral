@@ -2,7 +2,7 @@ import { Fragment, type CSSProperties, type ReactNode } from "react";
 
 import "@/fuentes/cv/letras-cv.css";
 import "./hojas.css";
-import { emisorTxt, esInsignia, infoPrueba, NIVEL_TXT } from "@/lib/insignias-datos";
+import { emisorTxt, esInsignia, infoPrueba, NIVEL_TXT, serieInsignia, verificarUrl } from "@/lib/insignias-datos";
 import { lineasLogros, type CV } from "@/lib/cv";
 import { colorDe, disenoDe, letrasDe, ordenDe, TITULOS, type Bloque, type Color, type Fuente, type Plantilla } from "@/lib/cv-disenos";
 
@@ -98,7 +98,7 @@ function Contenido({ b, d, plantilla, datosArriba }: { b: Bloque; d: Datos; plan
   if (b === "cursos") return <ul className="cvh-cursos">{d.cursos.map((c, i) => <li key={i} data-b=""><b>{c.nombre}</b>{(c.centro.trim() || c.anio.trim()) && <span className="cvh-gris">{[c.centro.trim(), c.anio.trim()].filter(Boolean).map((x) => `, ${x}`).join("")}</span>}</li>)}</ul>;
   if (b === "hab") return <Lista items={d.hab} />;
   if (b === "idiomas") return <p data-b="">{d.idiomas.join(", ")}</p>;
-  if (b === "insignias") return <><ul className="cvh-cursos">{d.insignias.map((i) => <li key={i.ref} data-b=""><b>{infoPrueba(i.prueba)?.nombre}</b><span className="cvh-gris">, nivel {NIVEL_TXT[i.nivel].toLowerCase()}. {emisorTxt(i)}</span></li>)}</ul><p className="cvh-nota" data-b="">Se comprueban en enlacelaboralrd.com/insignias</p></>;
+  if (b === "insignias") return <><ul className="cvh-cursos">{d.insignias.map((i) => <li key={i.ref} data-b=""><b>{infoPrueba(i.prueba)?.nombre}</b><span className="cvh-gris">, nivel {NIVEL_TXT[i.nivel].toLowerCase()}. {emisorTxt(i)}, serie <a href={verificarUrl(i.ref)}>{serieInsignia(i.ref)}</a></span></li>)}</ul><p className="cvh-nota" data-b="">Se comprueban con la serie en enlacelaboralrd.com/insignias</p></>;
   return (
     <ul className="cvh-cursos">
       {!datosArriba && d.disponibilidad && <li data-b=""><b>Disponibilidad:</b> {d.disponibilidad}</li>}

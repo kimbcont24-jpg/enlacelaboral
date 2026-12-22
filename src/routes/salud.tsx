@@ -424,7 +424,7 @@ function Salud() {
               {[
                 { I: Users, t: "Banco de Talento", d: "Médicos, enfermeras, bioanalistas y farmacéuticos se inscriben para que las instituciones los encuentren aunque hoy no haya una vacante abierta.", to: "/banco-de-talento" as const, b: "Inscribirme gratis" },
                 { I: FileText, t: "Tu CV, claro y en PDF", d: "Pon tu exequátur, tus rotaciones y tus turnos donde se vean. Lo creas gratis y aplicas desde aquí.", to: "/cv" as const, b: "Crear mi CV" },
-                { I: BadgeCheck, t: "Insignias de competencias", d: "Servicio al paciente, trabajo en equipo, manejo del estrés: demuestra lo que sabes y llévalo en tu CV.", to: "/insignias" as const, b: "Ver insignias" },
+                { I: BadgeCheck, t: "Insignias de habilidad", d: "Servicio al cliente, atención al detalle, organización. Haz una prueba en línea y, si te va bien, lleva la insignia en tu CV.", to: "/insignias" as const, b: "Ver insignias" },
                 { I: Mic, t: "Listo para la entrevista", d: "Preguntas reales, cómo hablar de turnos y de salario, y cómo calmar los nervios antes de la entrevista.", to: "/entrevista" as const, b: "Prepararme" },
                 { I: Calculator, t: "Cuentas claras", d: "Calcula tu salario neto, tu regalía y tu liquidación. Con guardias y turnos, saber cuánto llega al bolsillo lo cambia todo.", to: "/herramientas" as const, b: "Calcular" },
                 { I: ShieldCheck, t: "Nadie serio te cobra", d: "Si te piden dinero por una entrevista, un curso o un uniforme, es estafa. Revisa cualquier oferta antes de ir.", to: "/herramientas/verificar-oferta" as const, b: "Verificar una oferta" },

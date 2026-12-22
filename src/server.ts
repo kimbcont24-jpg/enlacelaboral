@@ -17,6 +17,7 @@ import { area as ogArea, empresa as ogEmpresa, imagenPagina, provincia as ogProv
 import { NOMBRE_PUESTO, calcularObservatorio, esMesValido, mesActual, mesesObservatorio, nombreMes, rangoMes, type FilaObs, type Observatorio } from "./lib/observatorio";
 import { imagenArticulo, imagenDuelo, imagenObservatorio, imagenPortadaIG, imagenVacante, imagenVacanteIG } from "./lib/og";
 import { categoria, minutosLectura } from "./lib/blog";
+import { contarDemanda } from "./lib/insignias-demanda";
 import { aligerar, empresaDe, fetchPublicadas, leerMeta, publicadasServidor, rowToVacante, SELECT as SELECT_VACANTES, SITIO, type VacanteRow } from "./lib/vacantes";
 import { MAX_OTRAS, otrasDe, parecidasA, parecidasACerrada, type InfoCerrada, type RespuestaParecidas } from "./lib/parecidas";
 import { asuntoGracias, correoGracias, EJEMPLO_GRACIAS, type VacanteGracias } from "./lib/correo-gracias";
@@ -830,6 +831,21 @@ async function vacantesTotal(): Promise<Response> {
 }
 
 /**
+ * /api/insignias-demanda (22 dic 2026) → en cuántas vacantes abiertas se menciona cada habilidad de las insignias. Sale de
+ * la misma lista en memoria (no toca la base) y se guarda una hora en la CDN.
+ */
+async function insigniasDemanda(): Promise<Response> {
+  try {
+    const lista = await fetchPublicadas();
+    if (!lista.length) throw new Error("lista vacía");
+    return new Response(JSON.stringify(contarDemanda(lista)), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=600", "vercel-cdn-cache-control": "public, s-maxage=3600, stale-while-revalidate=86400" } });
+  } catch (e) {
+    console.error("insignias-demanda", e);
+    return new Response(JSON.stringify({ error: "lista" }), { status: 503, headers: SIN_GUARDAR });
+  }
+}
+
+/**
  * /api/vacantes-parecidas?id=<vacante> (19 dic 2026) → solo las vacantes que la página de una vacante necesita:
  * las 4 parecidas y unas pocas «otras» para la ventana de Aplicar. Con &cerrada=1: datos de una vacante cerrada
  * y las abiertas que más se le parecen. Pocos KB en lugar de la lista entera (≈500 KB). Misma cuenta que hacía el navegador.
@@ -1160,6 +1176,7 @@ export default {
     if (url.pathname === "/api/vacantes-v2") return vacantesLiviana(request);
     if (url.pathname === "/api/vacantes-parecidas") return vacantesParecidas(url);
     if (url.pathname === "/api/vacantes-total") return vacantesTotal();
+    if (url.pathname === "/api/insignias-demanda") return insigniasDemanda();
     if (url.pathname === "/api/observatorio") return observatorioApi(url);
     if (url.pathname === "/api/telegram") return telegram();
     if (url.pathname === "/api/gracias-empresas" || url.pathname === "/api/gracias-empresas/ejemplo") return graciasEmpresas(request, url);

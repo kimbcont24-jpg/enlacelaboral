@@ -349,7 +349,7 @@ function Turismo() {
             <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {[
                 { I: Users, t: "Banco de Talento", d: "Camaristas, chefs, recepcionistas y guías se inscriben para que los hoteles los encuentren aunque hoy no haya una vacante abierta.", to: "/banco-de-talento" as const, b: "Inscribirme gratis" },
-                { I: BadgeCheck, t: "Insignias de competencias", d: "Servicio al cliente, trabajo en equipo, idiomas: el candidato demuestra lo que sabe hacer y lo lleva en su CV.", to: "/insignias" as const, b: "Ver insignias" },
+                { I: BadgeCheck, t: "Insignias de habilidad", d: "Servicio al cliente, inglés de trabajo, organización. La persona hace una prueba en línea y, si le va bien, la insignia sale en su CV.", to: "/insignias" as const, b: "Ver insignias" },
                 { I: Mic, t: "Listos para la entrevista", d: "Preguntas reales, cómo hablar de salario y cómo calmar los nervios antes de la entrevista en el hotel.", to: "/entrevista" as const, b: "Prepararme" },
                 { I: Calculator, t: "Cuentas claras", d: "Calcula tu salario neto, tu regalía y tu liquidación. En turismo, saber cuánto llega al bolsillo lo cambia todo.", to: "/herramientas" as const, b: "Calcular" },
                 { I: Building2, t: "Hoteles con vacantes claras", d: "Las empresas que dicen salario y beneficios se destacan. Así el que acepta llega sabiendo y se queda.", to: "/empresas-claras" as const, b: "Ver empresas" },

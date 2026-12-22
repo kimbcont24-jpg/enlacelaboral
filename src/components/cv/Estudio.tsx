@@ -219,7 +219,7 @@ export function MasQueUnPDF({ onComparar, onCarta, onEntrevista }: { onComparar:
       </div>
       <ul className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {items.map((x) => <li key={x.t}><button type="button" onClick={x.f} className={tarjeta}>{contenido(x.I, x.cuando, x.t, x.d, x.cta, x.tono)}</button></li>)}
-        <li><Link to="/insignias" className={tarjeta}>{contenido(Award, "Para destacar", "Insignias de habilidades", "Demuestra lo que sabes con una prueba corta y agrega la insignia verificada a tu CV.", "Ganar una insignia", "#0a2f5c")}</Link></li>
+        <li><Link to="/insignias" className={tarjeta}>{contenido(Award, "Para destacar", "Insignias de habilidad", "Resuelve situaciones de trabajo en una prueba en línea. Si te va bien, la insignia sale en tu CV.", "Ver las pruebas", "#0a2f5c")}</Link></li>
       </ul>
     </section>
   );

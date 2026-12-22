@@ -97,7 +97,7 @@ export function ordenDe(plantilla: string, formacionPrimero?: boolean): Bloque[]
 
 export const TITULOS: Record<Bloque, string> = {
   perfil: "Perfil profesional", exp: "Experiencia laboral", edu: "Formación académica", cursos: "Cursos y certificaciones",
-  hab: "Habilidades", insignias: "Habilidades verificadas", idiomas: "Idiomas", otros: "Información adicional",
+  hab: "Habilidades", insignias: "Insignias de habilidad", idiomas: "Idiomas", otros: "Información adicional",
 };
 
 const sinAcentos = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();

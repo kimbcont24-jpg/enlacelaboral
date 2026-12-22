@@ -91,7 +91,7 @@ export function AvisoInstagram() {
   useEffect(() => {
     let t = 0;
     try {
-      if (/^\/(admin|panel|auth|baja|renovar|empresas$)/.test(location.pathname)) return;
+      if (/^\/(admin|panel|auth|baja|renovar|insignias\/prueba|empresas$)/.test(location.pathname)) return;
       if (yaSigue()) return;
       const visitas = Number(sessionStorage.getItem(CLAVE_VISITAS) ?? "0") + 1;
       sessionStorage.setItem(CLAVE_VISITAS, String(visitas));

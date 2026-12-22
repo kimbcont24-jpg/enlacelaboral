@@ -30,7 +30,7 @@ export function useInsigniasVerificadas(candidatos: Aplicacion[]): Map<string, I
       for (let i = 0; i < faltan.length; i += 20) {
         const lote = faltan.slice(i, i + 20);
         try {
-          const estados = await consultarInsignias({ data: { refs: lote } });
+          const estados = await consultarInsignias(lote);
           for (const r of lote) cache.set(r, estados.find((e) => e.ref.toLowerCase() === r) ?? null);
         } catch { /* se reintenta la próxima vez que se abra el panel */ }
       }

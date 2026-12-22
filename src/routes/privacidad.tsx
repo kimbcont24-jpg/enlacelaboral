@@ -28,6 +28,7 @@ function Privacidad() {
             <p><strong>Si buscas empleo y aplicas sin cuenta:</strong> tu nombre, tu WhatsApp o correo, el mensaje que escribas, las respuestas a las preguntas de la empresa y, si tú lo eliges, tu CV en texto.</p>
             <p><strong>Si creas tu cuenta (opcional):</strong> tu correo, tu CV, las vacantes que guardas y el seguimiento de tus aplicaciones, para que no los pierdas si cambias de teléfono. Si activas «Banco de talento», las empresas registradas pueden ver tu perfil e invitarte. Puedes apagarlo cuando quieras.</p>
             <p><strong>Sin cuenta, tu CV se queda en tu teléfono.</strong> No lo subimos a ningún lado hasta que aplicas o lo guardas en tu cuenta.</p>
+            <p><strong>Si haces una prueba de insignia:</strong> tu nombre, tu correo, tus respuestas, tu resultado, el tiempo que tardaste y las veces que saliste de la pantalla.</p>
             <p><strong>Si eres empresa:</strong> el nombre de la empresa, el RNC o la cédula, el nombre, correo y teléfono de contacto, y las vacantes que publicas.</p>
             <p><strong>Datos de uso:</strong> contamos cuántas veces se ve cada vacante, sin guardar quién la vio. En el creador de CV contamos cuántas visitas, descargas y diseños se usan cada día. No guardamos quién fue ni lo que escribes en tu CV. {ADSENSE_CONECTADO ? <>En algunas páginas mostramos anuncios de Google, que usan cookies propias (ver <a href="#anuncios" className="font-semibold text-primary underline">Anuncios de Google</a> y <Link to="/cookies" className="font-semibold text-primary underline">cookies</Link>).</> : <>No usamos publicidad ni rastreadores de terceros (ver <Link to="/cookies" className="font-semibold text-primary underline">cookies</Link>).</>}</p>
             <p>No pedimos ni guardamos foto, edad, sexo, estado civil, religión ni información de salud. Si tienes una discapacidad, no estás obligado a decirlo.</p>
@@ -42,6 +43,7 @@ function Privacidad() {
 
           <Bloque id="quien" titulo="Quién los ve">
             <p><strong>La empresa a la que aplicas</strong> ve tu nombre, tu contacto, tu mensaje, tus respuestas y tu CV si lo incluiste. Solo esa empresa, no las demás.</p>
+            <p><strong>Quien abra el enlace de tu insignia,</strong> o la busque con su serie y tu primer nombre, ve tu primer nombre, la prueba, el nivel y la fecha. Tus respuestas y tu resultado por área no se le muestran a ninguna empresa.</p>
             <p><strong>El equipo de Enlace Laboral</strong> puede verlos para dar soporte y evitar abusos.</p>
             <p><strong>Empresas verificadas, si estás en el Banco de Talento:</strong> ven tu perfil sin tu contacto. Tu contacto solo va a la empresa cuya oportunidad aceptes.</p>
             <p><strong>Proveedores que nos dan el servicio:</strong> la base de datos y el alojamiento de la página, que pueden estar fuera de República Dominicana. Ellos guardan la información, pero no la usan para nada propio.</p>

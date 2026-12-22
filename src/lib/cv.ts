@@ -23,7 +23,7 @@ export type CV = {
   referencias: boolean;
   /** Para quien empieza: estudios antes que experiencia. */
   formacionPrimero?: boolean;
-  /** Habilidades verificadas (insignias ganadas en /insignias). */
+  /** Insignias de habilidad ganadas en /insignias (pruebas en línea). */
   insignias?: Insignia[];
 };
 

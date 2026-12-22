@@ -2,11 +2,11 @@ import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ImageDown, Loader2 } from "lucide-react";
 
-import { Medalla } from "@/components/insignias/Sello";
+import { MARCAS, Medalla } from "@/components/insignias/Sello";
 import { LogoMarca } from "@/components/site/Logo";
 import { leerCV } from "@/lib/cv";
 import { cssFuentesCanal, cargarFuentesCanal } from "@/lib/fuentes-canal";
-import { NIVEL_SENTIDO, NIVEL_TXT, infoPrueba, serieInsignia, type Insignia } from "@/lib/insignias-datos";
+import { NIVEL_TXT, infoPrueba, serieInsignia, verificarUrl, type Insignia } from "@/lib/insignias-datos";
 
 /**
  * Imagen de la insignia para el estado de WhatsApp, historias de Instagram y LinkedIn (1080 × 1920).
@@ -14,36 +14,30 @@ import { NIVEL_SENTIDO, NIVEL_TXT, infoPrueba, serieInsignia, type Insignia } fr
  */
 const W = 1080, H = 1920;
 const F = { fontFamily: '"FC Figtree", Figtree, system-ui, sans-serif' };
+const T = { fontFamily: '"FC Bricolage", "Bricolage Grotesque", Figtree, sans-serif', fontWeight: 800 } as const;
 
-function Pieza({ i, nombre }: { i: Insignia; nombre: string }) {
+export function PiezaInsignia({ i, nombre }: { i: Insignia; nombre: string }) {
   const info = infoPrueba(i.prueba)!;
-  const oro = i.nivel === "destacado";
   return (
-    <div style={{ ...F, width: W, height: H, position: "relative", overflow: "hidden", background: "#06004b", color: "#fff", display: "flex", flexDirection: "column", alignItems: "center", padding: "110px 90px 90px", boxSizing: "border-box" }}>
-      <div style={{ position: "absolute", left: -260, top: -220, width: 900, height: 900, borderRadius: 9999, background: `radial-gradient(circle, ${info.color}cc, transparent 65%)` }} />
-      <div style={{ position: "absolute", right: -320, bottom: -260, width: 1000, height: 1000, borderRadius: 9999, background: "radial-gradient(circle, #5B39F999, transparent 65%)" }} />
-      <div style={{ position: "absolute", inset: 0, backgroundImage: "radial-gradient(rgba(255,255,255,.13) 2px, transparent 2.4px)", backgroundSize: "44px 44px" }} />
-      <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 18, background: "rgba(255,255,255,.1)", borderRadius: 999, padding: "14px 34px 14px 16px" }}>
-        <span style={{ display: "grid", placeItems: "center", width: 64, height: 64, borderRadius: 18, background: "#fff" }}><LogoMarca className="h-[46px] w-auto" /></span>
-        <span style={{ fontSize: 36, fontWeight: 800 }}>Enlace Laboral</span>
+    <div style={{ ...F, width: W, height: H, position: "relative", overflow: "hidden", background: "#06004b", color: "#fff", boxSizing: "border-box", padding: "104px 84px 92px", display: "flex", flexDirection: "column" }}>
+      <svg viewBox="0 0 120 120" width={1960} height={1960} style={{ position: "absolute", left: -440, top: -30 }}>
+        {MARCAS.map(({ a0, a1 }, k) => { const p = (g: number) => { const t = (g * Math.PI) / 180; return `${60 + 48 * Math.cos(t)},${60 + 48 * Math.sin(t)}`; }; return <path key={k} d={`M${p(a0)}A48,48 0 0 1 ${p(a1)}`} fill="none" stroke="#5B39F9" strokeOpacity=".5" strokeWidth="7" />; })}
+      </svg>
+      <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 22 }}>
+        <span style={{ display: "grid", placeItems: "center", width: 84, height: 84, borderRadius: 24, background: "#fff" }}><LogoMarca className="h-[60px] w-auto" /></span>
+        <span style={{ fontSize: 44, fontWeight: 800 }}>Enlace Laboral</span>
       </div>
-      <p style={{ position: "relative", marginTop: 70, fontSize: 40, fontWeight: 800, letterSpacing: 8, textTransform: "uppercase", color: "#f9c400" }}>{nombre ? `${nombre} ganó` : "Gané mi insignia"}</p>
-      <div style={{ position: "relative", marginTop: 40 }}><Medalla prueba={i.prueba} nivel={i.nivel} size={560} /></div>
-      <p style={{ position: "relative", marginTop: 40, fontSize: 34, fontWeight: 800, letterSpacing: 6, textTransform: "uppercase", color: "rgba(255,255,255,.65)" }}>{info.nombre}</p>
-      <h1 style={{ position: "relative", margin: "10px 0 0", fontSize: 104, lineHeight: 1.02, fontWeight: 800, textAlign: "center", letterSpacing: -2 }}>{info.sello}</h1>
-      <p style={{ position: "relative", marginTop: 26, fontSize: 46, lineHeight: 1.25, fontStyle: "italic", fontFamily: '"FC Serif", Georgia, serif', textAlign: "center", color: "rgba(255,255,255,.9)" }}>«{info.lema}»</p>
-      <p style={{ position: "relative", marginTop: 40, fontSize: 31, fontWeight: 700, whiteSpace: "nowrap", background: oro ? "#f9c400" : "#dfe3ec", color: "#06004b", borderRadius: 999, padding: "16px 40px" }}>
-        {oro ? "Oro" : "Plata"} · {NIVEL_TXT[i.nivel]} · {NIVEL_SENTIDO[i.nivel].toLowerCase()}
+      <h1 style={{ ...T, position: "relative", margin: "92px 0 0", fontSize: info.nombre.length > 20 ? 116 : 138, lineHeight: 0.96, letterSpacing: "-.045em" }}>{info.nombre}</h1>
+      <div style={{ position: "relative", margin: "74px auto 0" }}><Medalla prueba={i.prueba} nivel={i.nivel} size={760} oscuro /></div>
+      <p style={{ position: "relative", margin: "auto 0 0", fontSize: 52, lineHeight: 1.24, fontWeight: 700 }}>
+        {nombre ? `${nombre} resolvió` : "Resolví"} situaciones de trabajo en una prueba en línea y {nombre ? "ganó" : "gané"} el nivel <span style={{ color: i.nivel === "destacado" ? "#f9c400" : "#dfe5f0" }}>{NIVEL_TXT[i.nivel]}</span>.
       </p>
-      <div style={{ position: "relative", marginTop: "auto", width: "100%", textAlign: "center", borderTop: "2px solid rgba(255,255,255,.15)", paddingTop: 40 }}>
-        <p style={{ fontSize: 34, fontWeight: 700, color: "rgba(255,255,255,.8)" }}>Habilidad verificada · Serie {serieInsignia(i.ref)}</p>
-        <p style={{ marginTop: 14, fontSize: 40, fontWeight: 800 }}>Haz la tuya gratis en <span style={{ color: "#f9c400" }}>enlacelaboralrd.com/insignias</span></p>
-      </div>
+      <p style={{ position: "relative", margin: "34px 0 0", paddingTop: 34, borderTop: "3px solid rgba(255,255,255,.28)", fontSize: 36, lineHeight: 1.35, color: "#dcd6ff" }}>Serie {serieInsignia(i.ref)}. Haz la tuya gratis en <b style={{ color: "#fff" }}>enlacelaboralrd.com/insignias</b></p>
     </div>
   );
 }
 
-export function BotonImagenInsignia({ i, oscuro = false, className = "" }: { i: Insignia; oscuro?: boolean; className?: string }) {
+export function BotonImagenInsignia({ i, className = "", texto = "Imagen" }: { i: Insignia; className?: string; texto?: string }) {
   const [pintar, setPintar] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const nodo = useRef<HTMLDivElement>(null);
@@ -66,7 +60,7 @@ export function BotonImagenInsignia({ i, oscuro = false, className = "" }: { i: 
       const archivo = new File([blob], `insignia-${i.prueba}-${serieInsignia(i.ref)}.png`, { type: "image/png" });
       const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
       if (nav.canShare?.({ files: [archivo] })) {
-        await nav.share({ files: [archivo], text: `Gané mi insignia «${infoPrueba(i.prueba)?.sello}» en Enlace Laboral. Haz la tuya gratis: https://enlacelaboralrd.com/insignias` }).catch(() => undefined);
+        await nav.share({ files: [archivo], text: `Gané la insignia de ${infoPrueba(i.prueba)?.nombre} en Enlace Laboral, nivel ${NIVEL_TXT[i.nivel]}. Se comprueba aquí: ${verificarUrl(i.ref)}` }).catch(() => undefined);
       } else {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -84,13 +78,12 @@ export function BotonImagenInsignia({ i, oscuro = false, className = "" }: { i: 
 
   return (
     <>
-      <button type="button" onClick={crear} disabled={ocupado}
-        className={`${className || (oscuro ? "inline-flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-white/60 text-sm font-bold hover:bg-white/10" : "inline-flex items-center gap-1 text-xs font-bold text-[#06004b] hover:underline")} disabled:opacity-60`}>
-        {ocupado ? <Loader2 className="size-4 animate-spin" /> : <ImageDown className={oscuro ? "size-5" : "size-3.5"} />} {oscuro ? "Imagen para mi estado" : "Imagen"}
+      <button type="button" onClick={crear} disabled={ocupado} aria-busy={ocupado} className={className}>
+        {ocupado ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : texto !== "Imagen" && <ImageDown className="size-5" aria-hidden="true" />}{ocupado ? "Creando" : texto}
       </button>
       {pintar && typeof document !== "undefined" && createPortal(
         <div aria-hidden="true" style={{ position: "fixed", left: -20000, top: 0, pointerEvents: "none" }}>
-          <div ref={nodo}><Pieza i={i} nombre={nombre} /></div>
+          <div ref={nodo}><PiezaInsignia i={i} nombre={nombre} /></div>
         </div>,
         document.body,
       )}

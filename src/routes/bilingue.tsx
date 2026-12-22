@@ -330,7 +330,7 @@ function Bilingue() {
               {[
                 { I: FileText, t: "Tu CV listo", d: "Créalo gratis y pon tu nivel de inglés bien claro: «Inglés avanzado (conversacional)» dice más que «inglés».", to: "/cv" as const, b: "Crear mi CV" },
                 { I: Mic, t: "Entrevista sin nervios", d: "Preguntas reales, qué responder y cómo calmarte antes de la llamada o la prueba de inglés.", to: "/entrevista" as const, b: "Prepararme" },
-                { I: BadgeCheck, t: "Insignias de competencias", d: "Servicio al cliente, comunicación, trabajo bajo presión: demuéstralo y llévalo en tu CV.", to: "/insignias" as const, b: "Ver insignias" },
+                { I: BadgeCheck, t: "Insignias de habilidad", d: "Inglés de trabajo y servicio al cliente. Haz la prueba en línea y, si te va bien, lleva la insignia en tu CV.", to: "/insignias" as const, b: "Ver insignias" },
                 { I: Users, t: "Banco de Talento", d: "Inscríbete y deja que las empresas que buscan bilingües te encuentren aunque hoy no apliques.", to: "/banco-de-talento" as const, b: "Inscribirme gratis" },
                 { I: Laptop, t: "Trabajo remoto", d: "Todas las vacantes para trabajar desde tu casa en República Dominicana.", to: "/remoto" as const, b: "Ver Enlace Remoto" },
                 { I: ShieldCheck, t: "Nadie serio te cobra", d: "Ni el curso de inglés «obligatorio» ni la prueba. Si te piden dinero para contratarte, es estafa.", to: "/herramientas/verificar-oferta" as const, b: "Verificar una oferta" },

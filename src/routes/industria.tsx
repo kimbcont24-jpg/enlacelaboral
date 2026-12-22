@@ -348,7 +348,7 @@ function Industria() {
             <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {[
                 { I: Users, t: "Banco de Talento", d: "Operarios, técnicos e ingenieros se inscriben para que las plantas los encuentren aunque hoy no haya una vacante abierta.", to: "/banco-de-talento" as const, b: "Inscribirme gratis" },
-                { I: BadgeCheck, t: "Insignias de competencias", d: "Trabajo en equipo, atención al detalle, responsabilidad: el candidato demuestra lo que sabe hacer y lo lleva en su CV.", to: "/insignias" as const, b: "Ver insignias" },
+                { I: BadgeCheck, t: "Insignias de habilidad", d: "Almacén e inventario, atención al detalle, organización. La persona hace una prueba en línea y, si le va bien, la insignia sale en su CV.", to: "/insignias" as const, b: "Ver insignias" },
                 { I: Mic, t: "Listos para la entrevista", d: "Preguntas reales, pruebas técnicas, cómo hablar de salario y cómo calmar los nervios antes de la entrevista en la planta.", to: "/entrevista" as const, b: "Prepararme" },
                 { I: Calculator, t: "Cuentas claras", d: "Calcula tu salario neto, tus horas extra, tu regalía y tu liquidación. Saber cuánto llega al bolsillo lo cambia todo.", to: "/herramientas" as const, b: "Calcular" },
                 { I: Building2, t: "Empresas con vacantes claras", d: "Las empresas que dicen salario y beneficios se destacan. Así el que acepta llega sabiendo y se queda.", to: "/empresas-claras" as const, b: "Ver empresas" },
