@@ -1,5 +1,6 @@
 import satori from "satori";
 import { initWasm, Resvg } from "@resvg/resvg-wasm";
+import { componerNombre } from "./monograma";
 
 /**
  * Imagen de vista previa (1200×630) de una vacante, para WhatsApp, Facebook, Instagram y Google.
@@ -355,25 +356,55 @@ function modeloObservatorioIG(d: DatosObservatorio): Nodo {
 export const imagenObservatorio = (d: DatosObservatorio, origen: string, vertical = false) =>
   vertical ? render(modeloObservatorioIG(d), 1080, 1350, origen) : render(modeloObservatorio(d), 1200, 630, origen);
 
-/* ───────── Duelo de empresas: «Mi top 3 para trabajar en RD» (16 dic 2026) ───────── */
-const MEDALLAS = ["#ffd84d", "#d9e1ec", "#e8a06a"];
-export function modeloDuelo(top: string[]): Nodo {
-  const fila = (t: string, i: number) => h("div", { style: { alignItems: "center", gap: 24, marginTop: i ? 18 : 0 } },
-    h("div", { style: { width: 76, height: 76, borderRadius: 999, background: MEDALLAS[i], color: NAVY, alignItems: "center", justifyContent: "center", fontSize: 40, fontWeight: 800, flexShrink: 0 } }, String(i + 1)),
-    h("div", { style: { fontSize: t.length > 26 ? 40 : 50, fontWeight: 800, letterSpacing: -1, color: "#fff", maxWidth: 820 } }, t));
-  return h("div", { style: { width: 1200, height: 630, flexDirection: "column", background: "linear-gradient(135deg, #0d3a70 0%, #061a36 100%)", fontFamily: "Figtree", color: "#fff", position: "relative", overflow: "hidden", padding: "52px 72px" } },
-    h("div", { style: { position: "absolute", right: -160, top: -160, width: 520, height: 520, borderRadius: 999, background: "rgba(29,111,242,0.32)" } }),
-    h("div", { style: { position: "absolute", right: 70, bottom: 40, fontSize: 300, fontWeight: 900, color: "rgba(255,216,77,0.10)", letterSpacing: -12 } }, "VS"),
-    h("div", { style: { alignItems: "center", justifyContent: "space-between" } },
-      h("div", { style: { alignItems: "center", gap: 14, padding: "10px 26px", borderRadius: 999, background: AMARILLO, color: NAVY, fontSize: 26, fontWeight: 800 } }, "DUELO DE EMPRESAS"),
-      h("div", { style: { alignItems: "center", gap: 14 } }, marca(52, "#fff", CIELO), h("div", { style: { fontSize: 30, fontWeight: 800, color: "#fff" } }, "Enlace Laboral"))),
-    ...(top.length ? [
-      h("div", { style: { fontSize: 58, fontWeight: 800, letterSpacing: -2, marginTop: 34 } }, "Mi top 3 para trabajar en RD"),
-      h("div", { style: { flexDirection: "column", marginTop: 30 } }, ...top.slice(0, 3).map(fila)),
-    ] : [
-      h("div", { style: { fontSize: 92, fontWeight: 800, letterSpacing: -3, lineHeight: 1.02, marginTop: 50, maxWidth: 900 } }, "¿Dónde prefieres trabajar en RD?"),
-      h("div", { style: { fontSize: 36, fontWeight: 600, color: "rgba(255,255,255,0.85)", marginTop: 24, maxWidth: 860 } }, "Dos empresas. Un toque. Mira si el país piensa igual que tú."),
-    ]),
-    h("div", { style: { marginTop: "auto", fontSize: 30, fontWeight: 700, color: CIELO } }, top.length ? "¿Y el tuyo? Juega en enlacelaboralrd.com/duelo" : "Juega gratis en enlacelaboralrd.com/duelo"));
+/* ───────── Duelo de empresas (16 dic 2026; rediseño del 22 dic): los mismos dos colores y la misma diagonal de /duelo ───────── */
+const NOCHE_DUELO = "#061a36", FRANJAS = [[AMARILLO, NOCHE_DUELO], [AZUL, "#fff"], [CIELO, NOCHE_DUELO]] as const;
+const poligono = (puntos: string, fill: string) => h("polygon", { points: puntos, fill });
+const letrero = (tam: number, texto: string, extra: Record<string, unknown> = {}) => h("div", { style: { fontFamily: "Unbounded", fontWeight: 900, fontSize: tam, lineHeight: 1.06, letterSpacing: -tam * 0.035, whiteSpace: "nowrap", ...extra } }, texto);
+const logoDuelo = (tam: number) => h("div", { style: { alignItems: "center", gap: tam * 0.4 } }, marca(Math.round(tam * 1.5), "#fff", CIELO), h("div", { style: { fontSize: tam, fontWeight: 800 } }, "Enlace Laboral"));
+
+/** Las tres franjas del top 3. `alto`: el de la primera y el de las otras dos. */
+function franjasDuelo(top: string[], y: number, x: number, alto: [number, number], margen: number, letra: [number, number]): Nodo[] {
+  const SESGO = 0.32, HUECO = 10, col = alto[0] * 0.52;
+  let arriba = y;
+  return top.slice(0, 3).flatMap((t, i) => {
+    const al = alto[i ? 1 : 0]!, y0 = arriba, fin = x - (y0 - y) * SESGO, [fondo, tinta] = FRANJAS[i]!;
+    arriba += al + HUECO;
+    const espacio = fin - al * SESGO - margen - col - 24;
+    const { lineas, ancho } = componerNombre(t, espacio / (al * 0.78));
+    const tam = Math.min(letra[i ? 1 : 0]!, espacio / ancho, (al * 0.78) / (lineas.length * 1.06));
+    return [
+      h("svg", { width: Math.ceil(fin), height: al, viewBox: `0 0 ${Math.ceil(fin)} ${al}`, style: { position: "absolute", left: 0, top: y0 } }, poligono(`0,0 ${fin},0 ${fin - al * SESGO},${al} 0,${al}`, fondo)),
+      h("div", { style: { position: "absolute", left: margen, top: y0, height: al, alignItems: "center", color: tinta } },
+        letrero(al * 0.5, String(i + 1), { width: col }),
+        h("div", { style: { flexDirection: "column" } }, ...lineas.map((l) => letrero(tam, l)))),
+    ];
+  });
 }
-export const imagenDuelo = (top: string[], origen: string) => render(modeloDuelo(top), 1200, 630, origen);
+
+/** Vista previa del enlace (1200×630): el top 3 de quien comparte o, si no hay, la invitación a jugar. */
+export function modeloDuelo(top: string[]): Nodo {
+  const base = { width: 1200, height: 630, position: "relative", background: NOCHE_DUELO, fontFamily: "Figtree", color: "#fff", overflow: "hidden" };
+  if (top.length) return h("div", { style: base },
+    h("div", { style: { position: "absolute", left: 64, top: 48 } }, letrero(47, "Mi top 3 para trabajar en RD")),
+    ...franjasDuelo(top, 140, 905, [186, 112], 64, [84, 48]),
+    h("div", { style: { position: "absolute", right: 56, bottom: 52, flexDirection: "column", alignItems: "flex-end" } },
+      letrero(40, "¿Coincides?", { color: AMARILLO }), h("div", { style: { fontSize: 25, fontWeight: 800, marginTop: 12 } }, "enlacelaboralrd.com/duelo")),
+    h("div", { style: { position: "absolute", right: 56, bottom: 176 } }, logoDuelo(24)));
+  return h("div", { style: base },
+    h("div", { style: { position: "absolute", left: 0, top: 50, width: 1200, justifyContent: "center" } }, letrero(46, "¿Dónde prefieres trabajar en RD?")),
+    h("svg", { width: 1200, height: 392, viewBox: "0 0 1200 392", style: { position: "absolute", left: 0, top: 148 } }, poligono("0,0 658,0 534,392 0,392", AZUL), poligono("666,0 1200,0 1200,392 542,392", AMARILLO)),
+    h("div", { style: { position: "absolute", left: 0, top: 148, width: 540, height: 392, alignItems: "center", justifyContent: "center" } }, letrero(100, "¿Aquí")),
+    h("div", { style: { position: "absolute", left: 672, top: 148, width: 528, height: 392, alignItems: "center", justifyContent: "center", color: NOCHE_DUELO } }, letrero(88, "o allá?")),
+    h("div", { style: { position: "absolute", left: 531, top: 275, width: 138, height: 138, borderRadius: 999, background: NOCHE_DUELO, alignItems: "center", justifyContent: "center" } }, letrero(42, "VS")),
+    h("div", { style: { position: "absolute", left: 56, right: 56, bottom: 26, justifyContent: "space-between", alignItems: "center" } }, logoDuelo(25), h("div", { style: { fontSize: 25, fontWeight: 800 } }, "enlacelaboralrd.com/duelo")));
+}
+
+/** La misma, vertical (1080×1920), para el estado de WhatsApp y las historias. Arriba y abajo queda libre lo que tapa la app. */
+export const modeloDueloEstado = (top: string[]): Nodo =>
+  h("div", { style: { width: 1080, height: 1920, position: "relative", background: NOCHE_DUELO, fontFamily: "Figtree", color: "#fff", overflow: "hidden" } },
+    h("div", { style: { position: "absolute", left: 72, top: 236 } }, logoDuelo(38)),
+    h("div", { style: { position: "absolute", left: 72, top: 352, flexDirection: "column" } }, letrero(104, "Mi top 3"), letrero(76, "para trabajar en RD", { marginTop: 10 })),
+    ...franjasDuelo(top, 636, 1060, [330, 214], 72, [132, 84]),
+    h("div", { style: { position: "absolute", left: 72, top: 1478, flexDirection: "column" } }, letrero(76, "¿Coincides?", { color: AMARILLO }), h("div", { style: { fontSize: 42, fontWeight: 800, marginTop: 20 } }, "Juega en enlacelaboralrd.com/duelo")));
+
+export const imagenDuelo = (top: string[], origen: string, estado = false) => estado && top.length ? render(modeloDueloEstado(top), 1080, 1920, origen) : render(modeloDuelo(top), 1200, 630, origen);

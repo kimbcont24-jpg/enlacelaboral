@@ -1,0 +1,316 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+
+import type { AccionVacante, PanelApi } from "@/components/panel/contexto";
+import { supabase } from "@/integrations/supabase/client";
+import { diasRestantes } from "@/lib/claridad";
+import { guardarCierre, type CierreResultado } from "@/lib/contrataciones";
+import { todasLasFilas } from "@/lib/paginar";
+import { CAMPOS_CANDIDATO, CAMPOS_EMPRESA, etapaDe, primerNombre, recibeCorreo, type Candidato, type EmpresaPerfil, type Evento } from "@/lib/panel";
+import { leerRespuestas } from "@/lib/preguntas";
+import { activarPush, estadoPush, refrescarPush, type EstadoPush } from "@/lib/push";
+import { rowToVacante, SELECT, type Vacante, type VacanteRow } from "@/lib/vacantes";
+import { cargarVistas, type Vistas } from "@/lib/vistas";
+
+/**
+ * Los datos del panel de empresas y todo lo que se puede hacer con ellos (22 dic 2026).
+ *
+ * Velocidad: lo normal es que entre la persona dueña de la cuenta, así que su empresa, sus vacantes y sus candidatos se
+ * piden de una vez, sin hacer fila. Los candidatos llegan en una sola consulta (antes se pedían por grupos de 150 vacantes)
+ * y las cuentas con cientos de vacantes cargan 200 y piden más cuando hace falta.
+ * Al volver al panel se ve al instante lo último que se cargó, y se actualiza por detrás.
+ */
+
+type Solicitud = PanelApi["solicitudes"][number];
+type Datos = { yo: PanelApi["yo"]; uid: string; empresa: EmpresaPerfil; vacantes: Vacante[]; total: number; candidatos: Candidato[]; solicitudes: Solicitud[]; vistas: Record<string, Vistas> };
+
+export type EstadoPanel = "cargando" | "sin-sesion" | "es-candidato" | "crear" | "error" | "listo";
+
+const PAGINA = 200;
+const CADA_MS = 90_000;
+/** Lo último que se vio, solo en este navegador y solo mientras no se cierre la pestaña. */
+let memoria: Datos | null = null;
+// Al salir de la cuenta (desde cualquier página) se olvida.
+if (typeof window !== "undefined") supabase.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") memoria = null; });
+
+const aCandidato = (r: Record<string, unknown>): Candidato => {
+  const { vacantes: _, ...c } = r;
+  return { ...(c as unknown as Candidato), historial: Array.isArray(r["historial"]) ? (r["historial"] as Evento[]) : [], respuestas: leerRespuestas(r["respuestas"]) };
+};
+const recientes = (a: Vacante, b: Vacante) => b.creado.localeCompare(a.creado);
+
+async function traerCandidatos(dueno: string): Promise<Candidato[]> {
+  const filas = await todasLasFilas<Record<string, unknown>>((a, b) =>
+    supabase.from("aplicaciones").select(`${CAMPOS_CANDIDATO},vacantes!inner(owner_id)` as "*").eq("vacantes.owner_id" as "id", dueno)
+      .order("created_at", { ascending: false }).order("id").range(a, b) as unknown as PromiseLike<{ data: Record<string, unknown>[] | null; error: unknown }>);
+  return filas.map(aCandidato);
+}
+
+async function traerVacantes(dueno: string, desde = 0) {
+  const { data, count, error } = await supabase.from("vacantes").select(SELECT, { count: "exact" }).eq("owner_id", dueno)
+    .order("created_at", { ascending: false }).order("id").range(desde, desde + PAGINA - 1);
+  if (error) throw error;
+  const filas = (data as unknown as VacanteRow[]).map(rowToVacante);
+  return { filas, total: Math.max(count ?? 0, filas.length + desde) };
+}
+
+/** Vacantes de las que hay candidatos pero que quedaron fuera de la primera página (cuentas muy grandes). */
+async function completarVacantes(filas: Vacante[], candidatos: Candidato[]): Promise<Vacante[]> {
+  const hay = new Set(filas.map((v) => v.id));
+  const faltan = [...new Set(candidatos.map((c) => c.vacante_id))].filter((id) => !hay.has(id));
+  const grupos = Array.from({ length: Math.ceil(faltan.length / 100) }, (_, i) => faltan.slice(i * 100, i * 100 + 100));
+  const extra = await Promise.all(grupos.map(async (ids) => ((await supabase.from("vacantes").select(SELECT).in("id", ids)).data ?? []) as unknown as VacanteRow[]));
+  return [...filas, ...extra.flat().map(rowToVacante)].sort(recientes);
+}
+
+async function traerTodo(dueno: string) {
+  const [e, v, candidatos, s] = await Promise.all([
+    supabase.from("empresas").select(CAMPOS_EMPRESA).eq("owner_id", dueno).limit(1).maybeSingle(),
+    traerVacantes(dueno),
+    traerCandidatos(dueno),
+    supabase.from("solicitudes_empresa").select("tipo,vacante_id,estado,detalle").eq("owner_id", dueno).order("created_at", { ascending: false }).limit(100),
+  ]);
+  if (e.error) throw e.error;
+  const fila = e.data as unknown as (EmpresaPerfil & { plantillas: unknown }) | null;
+  return {
+    empresa: fila ? { ...fila, plantillas: (fila.plantillas ?? {}) as EmpresaPerfil["plantillas"] } : null,
+    vacantes: await completarVacantes(v.filas, candidatos),
+    total: v.total,
+    candidatos,
+    solicitudes: (s.data ?? []) as unknown as Solicitud[],
+  };
+}
+
+/** El error dice de quién es el problema: antes todo se culpaba al internet y nadie avisaba que el panel estaba roto. */
+const avisarError = (error: { code?: string; message?: string } | null, que = "guardar el cambio") => {
+  if (error?.code === "42501") toast.error(`No pudimos ${que}. No es tu internet: es un problema de Enlace.`, { description: "Escríbenos a info@enlacelaboralrd.com y lo resolvemos.", duration: 10_000 });
+  else toast.error(`No se pudo ${que}. Revisa tu internet e intenta otra vez.`);
+};
+
+export function useDatosPanel({ demo, alLlegar }: { demo: boolean; alLlegar: (nuevos: Candidato[]) => void }) {
+  const qc = useQueryClient();
+  const guardada = demo ? null : memoria;
+  const [estado, setEstado] = useState<EstadoPanel>(guardada ? "listo" : "cargando");
+  const [datos, setDatos] = useState<Datos | null>(guardada);
+  const [idSesion, setIdSesion] = useState("");
+  const [avisos, setAvisos] = useState<EstadoPush | null>(null);
+  const actual = useRef<Datos | null>(datos);
+  actual.current = datos;
+  const llego = useRef(alLlegar);
+  llego.current = alLlegar;
+  const ultima = useRef(0);
+
+  const poner = useCallback((f: (d: Datos) => Datos) => setDatos((d) => {
+    if (!d) return d;
+    const n = f(d);
+    actual.current = n;
+    if (!demo) memoria = n;
+    return n;
+  }), [demo]);
+
+  /* ───── Carga ───── */
+
+  const cargar = useCallback(async () => {
+    try {
+      let id: string, correo: string, tipo: string | undefined;
+      if (demo) {
+        ({ id, correo } = (await import("@/lib/panel-demo")).SESION_DEMO);
+        tipo = "empresa";
+      } else {
+        const { data } = await supabase.auth.getSession();
+        if (!data.session) { memoria = null; setEstado("sin-sesion"); return; }
+        id = data.session.user.id;
+        correo = data.session.user.email ?? "";
+        tipo = (data.session.user.user_metadata as { tipo?: string } | undefined)?.tipo;
+        // En esta computadora entró otra cuenta: lo de la anterior no se enseña ni un segundo.
+        if (memoria && memoria.yo.id !== id) { memoria = null; setDatos(null); setEstado("cargando"); }
+      }
+      setIdSesion(id);
+      const [{ data: d1 }, propio] = await Promise.all([supabase.rpc("mi_dueno"), traerTodo(id)]);
+      let dueno = d1 as string | null;
+      if (!dueno) {
+        // Quizás la invitaron a un equipo con su correo: al aceptar, el panel trabaja con los datos del dueño.
+        await supabase.rpc("equipo_aceptar");
+        dueno = ((await supabase.rpc("mi_dueno")).data as string | null) ?? id;
+      }
+      const t = dueno === id ? propio : await traerTodo(dueno);
+      if (!t.empresa) {
+        // Candidatos con cuenta (guardaron su CV) no tienen panel: van a su búsqueda.
+        // Quien se registró como empresa o equipo se queda y termina sus datos (aunque tenga ficha de candidato).
+        if (tipo !== "empresa" && tipo !== "equipo") {
+          const { count } = await supabase.from("candidatos").select("user_id", { count: "exact", head: true }).eq("user_id", id);
+          if (count) { setEstado("es-candidato"); return; }
+        }
+        setEstado("crear");
+        return;
+      }
+      const d: Datos = { yo: { id, correo, dueno: dueno === id }, uid: dueno, ...t, empresa: t.empresa, vistas: actual.current?.vistas ?? {} };
+      if (!demo) memoria = d;
+      actual.current = d;
+      ultima.current = Date.now();
+      setDatos(d);
+      setEstado("listo");
+      // Las vistas no detienen nada: llegan un momento después.
+      void cargarVistas().then((vistas) => poner((x) => ({ ...x, vistas })));
+    } catch {
+      // Sin conexión: si ya había algo en pantalla se queda; si no, se ofrece reintentar (nunca «publica tu primera vacante»).
+      setEstado((e) => (e === "listo" ? e : "error"));
+    }
+  }, [demo, poner]);
+
+  useEffect(() => {
+    let vivo = true;
+    let apagar: (() => void) | undefined;
+    void (async () => {
+      // Demo: primero se cierra el paso a la base de datos y después se pide todo.
+      // Lo que otras páginas dejaron guardado de una empresa no se mezcla con la otra, ni al entrar ni al salir.
+      const olvidar = () => qc.removeQueries({ predicate: (q) => q.queryKey[0] !== "vacantes" });
+      if (demo) { const d = await import("@/lib/panel-demo"); if (!vivo) return; olvidar(); const fin = d.encenderDemo(); apagar = () => { fin(); olvidar(); }; }
+      await cargar();
+    })();
+    void estadoPush().then((e) => {
+      if (!vivo) return;
+      setAvisos(e);
+      // Si este dispositivo ya recibía avisos (por ejemplo, de cuando aplicaba a empleos), se unen a la cuenta de la empresa.
+      if (e === "activo" && !demo) void refrescarPush().catch(() => undefined);
+    });
+    return () => { vivo = false; apagar?.(); };
+  }, [cargar, demo, qc]);
+
+  const refrescar = useCallback(async () => {
+    const d = actual.current;
+    if (!d || document.visibilityState !== "visible" || Date.now() - ultima.current < 20_000) return;
+    ultima.current = Date.now();
+    try {
+      const candidatos = await traerCandidatos(d.uid);
+      const antes = new Set((actual.current?.candidatos ?? []).map((c) => c.id));
+      const vacantes = await completarVacantes(actual.current?.vacantes ?? [], candidatos);
+      poner((x) => ({ ...x, candidatos, vacantes }));
+      const nuevos = candidatos.filter((c) => !antes.has(c.id));
+      if (nuevos.length) llego.current(nuevos);
+    } catch { /* sin conexión: se intenta en la próxima vuelta */ }
+  }, [poner]);
+
+  // Llegan solos: en vivo cuando se puede, y una revisión cada minuto y medio por si acaso.
+  const uid = datos?.uid;
+  useEffect(() => {
+    if (!uid || demo) return;
+    const canal = supabase.channel(`panel-${uid}`).on("postgres_changes", { event: "INSERT", schema: "public", table: "aplicaciones" }, (pl) => {
+      const c = aCandidato(pl.new as Record<string, unknown>);
+      const d = actual.current;
+      if (!d || !d.vacantes.some((v) => v.id === c.vacante_id) || d.candidatos.some((x) => x.id === c.id)) return;
+      poner((x) => ({ ...x, candidatos: [c, ...x.candidatos] }));
+      llego.current([c]);
+    }).subscribe();
+    const t = window.setInterval(() => void refrescar(), CADA_MS);
+    const volver = () => void refrescar();
+    document.addEventListener("visibilitychange", volver);
+    return () => { void supabase.removeChannel(canal); window.clearInterval(t); document.removeEventListener("visibilitychange", volver); };
+  }, [uid, demo, poner, refrescar]);
+
+  const recargar = useCallback(async () => {
+    const d = actual.current;
+    if (!d) return;
+    try {
+      const t = await traerTodo(d.uid);
+      if (!t.empresa) return;
+      const ids = new Set(t.vacantes.map((v) => v.id));
+      poner((x) => ({ ...x, ...t, empresa: t.empresa!, vacantes: x.vacantes.length > PAGINA ? [...t.vacantes, ...x.vacantes.filter((v) => !ids.has(v.id))].sort(recientes) : t.vacantes }));
+    } catch { toast.error("No se pudo actualizar. Revisa tu internet."); }
+  }, [poner]);
+
+  const cargarMas = useCallback(async () => {
+    const d = actual.current;
+    if (!d) return;
+    try {
+      const { filas, total } = await traerVacantes(d.uid, d.vacantes.length);
+      poner((x) => { const ids = new Set(x.vacantes.map((v) => v.id)); return { ...x, total, vacantes: [...x.vacantes, ...filas.filter((v) => !ids.has(v.id))].sort(recientes) }; });
+    } catch { toast.error("No se pudieron cargar más vacantes. Revisa tu internet."); }
+  }, [poner]);
+
+  /* ───── Candidatos ───── */
+
+  const actualizar = useCallback<PanelApi["actualizar"]>(async (c, cambios, evento) => {
+    const d = actual.current;
+    const antes = d?.candidatos.find((x) => x.id === c.id) ?? c;
+    const completo: Partial<Candidato> = { ...cambios };
+    if (evento) completo.historial = [...antes.historial, { t: new Date().toISOString(), ...evento, ...(d?.yo.dueno === false ? { por: d.yo.correo.split("@")[0] } : {}) }].slice(-200);
+    const cambiar = (n: Candidato) => poner((x) => ({ ...x, candidatos: x.candidatos.map((y) => (y.id === c.id ? n : y)) }));
+    cambiar({ ...antes, ...completo });
+    const { error } = await supabase.from("aplicaciones").update(completo as never).eq("id", c.id);
+    if (error) { cambiar(antes); avisarError(error); return false; }
+    return true;
+  }, [poner]);
+
+  const mover = useCallback(async (c: Candidato, etapa: Candidato["etapa"], o: { silencioso?: boolean; escribir?: (c: Candidato) => void } = {}): Promise<boolean> => {
+    const antes = actual.current?.candidatos.find((x) => x.id === c.id) ?? c;
+    if (antes.etapa === etapa) return true;
+    const e = etapaDe(etapa);
+    const ok = await actualizar(antes, { etapa, etapa_at: new Date().toISOString() }, { tipo: "etapa", texto: `Pasó a «${e.label}»` });
+    if (!ok || o.silencioso) return ok;
+    const nombre = primerNombre(antes.nombre);
+    const correo = !recibeCorreo(antes) ? undefined
+      : etapa === "contratado" ? "En 30 minutos le llega un correo con la noticia."
+      : etapa === "descartado" ? "En unas horas le llega un correo amable." : undefined;
+    const deshacer = () => void actualizar(antes, { etapa: antes.etapa, etapa_at: antes.etapa_at, historial: antes.historial });
+    // En celular el aviso lleva un solo botón, para no tapar a la persona que sigue.
+    const puedeEscribir = o.escribir && etapa !== "nuevo" && etapa !== "descartado" && window.innerWidth >= 1024;
+    toast.success(etapa === "nuevo" ? `${nombre} volvió a «Por revisar»` : `${nombre} está en «${e.label}»`, {
+      description: correo,
+      duration: 7000,
+      ...(puedeEscribir
+        ? { action: { label: "Escribirle", onClick: () => o.escribir!({ ...antes, etapa }) }, cancel: { label: "Deshacer", onClick: deshacer } }
+        : { action: { label: "Deshacer", onClick: deshacer } }),
+    });
+    return true;
+  }, [actualizar]);
+
+  /* ───── Vacantes ───── */
+
+  const accionVacante = useCallback(async (v: Vacante, a: AccionVacante, cierre?: { resultado: CierreResultado; cuantos: number }) => {
+    const vencida = diasRestantes(v) <= 0;
+    const cambios = a === "pausar" ? { estado: "pausada" } : a === "cerrar" ? { estado: "cerrada" } : a === "renovar" || vencida ? { estado: "publicada", created_at: new Date().toISOString() } : { estado: "publicada" };
+    const { data, error } = await supabase.from("vacantes").update(cambios).eq("id", v.id).select(SELECT).single();
+    if (error || !data) return void avisarError(error, "cambiar la vacante");
+    const n = rowToVacante(data as unknown as VacanteRow);
+    if (a === "cerrar" && cierre) await guardarCierre(v.id, cierre.resultado, cierre.cuantos);
+    poner((x) => ({ ...x, vacantes: x.vacantes.map((y) => (y.id === v.id ? n : y)).sort(recientes) }));
+    if (n.estado === "rechazada") return void toast.error("No se pudo publicar: no cumple las reglas de Enlace Laboral.", { description: "Si crees que es un error, escríbenos a info@enlacelaboralrd.com.", duration: 10_000 });
+    toast.success(n.estado === "revision" ? "Enviada a revisión. Sale publicada cuando la aprobemos."
+      : a === "pausar" ? "Pausada. Ya no se ve en la página."
+      : a === "cerrar" ? (cierre?.resultado === "no_cubierta" ? "Cerrada. Cuando quieras, vuelve a publicarla." : "Cerrada. ¡Felicidades por la contratación!")
+      : a === "renovar" ? "Renovada. Se ve 30 días más." : "Publicada otra vez.");
+    await qc.invalidateQueries({ queryKey: ["vacantes"] });
+  }, [poner, qc]);
+
+  const pedir = useCallback<PanelApi["pedir"]>(async (tipo, vacanteId, detalle) => {
+    const d = actual.current;
+    if (!d) return false;
+    const { error } = await supabase.from("solicitudes_empresa").insert({ empresa_id: d.empresa.id, owner_id: d.uid, tipo, vacante_id: vacanteId ?? null, detalle: detalle?.trim().slice(0, 500) || null });
+    if (error) { avisarError(error, "enviar la solicitud"); return false; }
+    poner((x) => ({ ...x, solicitudes: [{ tipo, vacante_id: vacanteId ?? null, estado: "nueva" }, ...x.solicitudes] }));
+    toast.success({ destacar: "Pedido recibido. Te escribimos hoy para activarlo. Pagas solo cuando esté activo.", prueba: "¡Listo! Activamos tu prueba de 14 días y te avisamos. No pagas nada.", asistido: "Recibido. Te escribimos para conocer el puesto. Pagas solo si contratas.", plan_empresa: "Solicitud recibida. Te escribimos para activar tu plan." }[tipo]);
+    return true;
+  }, [poner]);
+
+  /* ───── Avisos ───── */
+
+  const pedirAvisos = useCallback(async () => {
+    if (demo) return void toast("En tu panel, este botón activa los avisos en tu celular o computadora.");
+    const r = await activarPush();
+    setAvisos(r === "error" ? "inactivo" : r);
+    if (r === "activo") toast.success("Listo. Te avisamos en este dispositivo cuando alguien aplique.");
+    else if (r === "iphone_instalar") toast("En iPhone, primero pon Enlace en tu pantalla de inicio.", { description: "Toca el botón Compartir de Safari y luego «Agregar a inicio». Abre Enlace desde ahí y activa los avisos.", duration: 14_000 });
+    else if (r === "bloqueado") toast.error("Tu navegador tiene bloqueados los avisos de Enlace.", { description: "Toca el candado que está al lado de la dirección, permite las notificaciones y vuelve a intentar.", duration: 12_000 });
+    else if (r === "no_soporta") toast.error("Este navegador no permite avisos. Prueba con Chrome o Edge.");
+    else if (r === "error") toast.error("No se pudieron activar. Intenta otra vez.");
+  }, [demo]);
+
+  const setEmpresa = useCallback((empresa: EmpresaPerfil) => poner((x) => ({ ...x, empresa })), [poner]);
+  /** Cuenta sin datos de empresa: al guardarlos se carga el panel. */
+  const alCrear = useCallback(() => { setEstado("cargando"); void cargar(); }, [cargar]);
+  const salir = useCallback(async () => { memoria = null; if (!demo) await supabase.auth.signOut(); }, [demo]);
+
+  return { estado, datos, idSesion, avisos, reintentar: () => { setEstado("cargando"); void cargar(); }, alCrear, salir, recargar, cargarMas, actualizar, mover, accionVacante, pedir, pedirAvisos, setEmpresa };
+}

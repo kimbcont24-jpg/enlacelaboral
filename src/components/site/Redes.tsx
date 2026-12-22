@@ -1,6 +1,7 @@
-import { Mail } from "lucide-react";
+import { Linkedin, Mail } from "lucide-react";
 
-import { CANAL_TELEGRAM, CANAL_WHATSAPP, CORREO_EMPRESAS, CORREO_INFO, INSTAGRAM } from "@/lib/vacantes";
+import { cn } from "@/lib/utils";
+import { CANAL_TELEGRAM, CANAL_WHATSAPP, CORREO_EMPRESAS, CORREO_INFO, INSTAGRAM, LINKEDIN } from "@/lib/vacantes";
 
 type Icono = ({ className }: { className?: string }) => React.ReactElement;
 
@@ -14,27 +15,49 @@ export const IconoInstagram: Icono = ({ className }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" /></svg>
 );
 
-export const REDES: { nombre: string; usuario: string; href: string; I: Icono; color: string; texto: string }[] = [
-  { nombre: "WhatsApp", usuario: "Canal Enlace Laboral", href: CANAL_WHATSAPP, I: IconoWhatsApp, color: "#1fa855", texto: "Cada vacante nueva, en tu celular." },
+export const IconoLinkedIn: Icono = ({ className }) => <Linkedin aria-hidden="true" className={className} fill="currentColor" strokeWidth={0} />;
+
+type Red = { nombre: string; usuario: string; href: string; I: Icono; color: string; texto: string };
+const WHATSAPP: Red = { nombre: "WhatsApp", usuario: "Canal Enlace Laboral", href: CANAL_WHATSAPP, I: IconoWhatsApp, color: "#25d366", texto: "Cada vacante nueva, en tu celular." };
+const LINKEDIN_RED: Red = { nombre: "LinkedIn", usuario: "Enlace Laboral RD", href: LINKEDIN, I: IconoLinkedIn, color: "#0a66c2", texto: "Vacantes y consejos para tu carrera." };
+
+/** Las redes oficiales, para la página de Contacto. */
+export const REDES: Red[] = [
+  WHATSAPP,
   { nombre: "Telegram", usuario: "@enlacelaboral", href: CANAL_TELEGRAM, I: IconoTelegram, color: "#229ed9", texto: "Las vacantes llegan solas al canal." },
-  { nombre: "Instagram", usuario: "@enlacelaboralrd", href: INSTAGRAM, I: IconoInstagram, color: "#d6249f", texto: "Consejos, guías y vacantes destacadas." },
+  { nombre: "Instagram", usuario: "@enlacelaboralrd", href: INSTAGRAM, I: IconoInstagram, color: "radial-gradient(circle at 22% 108%, #ffd24a 0%, #ff7a2a 28%, #dc2060 56%, #b3239b 78%, #6a3bdc 106%)", texto: "Consejos, guías y vacantes destacadas." },
+  LINKEDIN_RED,
 ];
 
-/** Íconos redondos para el pie de página. */
-export function RedesIconos() {
+/**
+ * Una red en el pie: su logo en grande y con su color, como el ícono de la app en el celular, para reconocerla de lejos.
+ * El color va solo en el logo; el botón es blanco en todas. Los tamaños (@[…]) dependen de la banda del pie, que es el contenedor. Instagram va aparte y más grande (SigueInstagram, «pie»).
+ */
+function RedPie({ red, titulo = red.nombre, detalle, className, children }: { red: Red; titulo?: React.ReactNode; detalle: string; className?: string; children: React.ReactNode }) {
   return (
-    <ul className="flex gap-2" aria-label="Síguenos">
-      {REDES.map((r) => (
-        <li key={r.nombre}>
-          <a href={r.href} target="_blank" rel="noopener noreferrer" aria-label={`${r.nombre} de Enlace Laboral (${r.usuario})`} title={`${r.nombre} · ${r.usuario}`}
-            className="grid size-11 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-            <r.I className="size-5" />
-          </a>
-        </li>
-      ))}
-    </ul>
+    <a href={red.href} target="_blank" rel="noopener noreferrer" title={red.usuario}
+      className={cn("pie-red grid grid-cols-[auto_1fr] items-center gap-x-3.5 text-white @[20rem]:grid-cols-[auto_1fr_auto] @[44rem]:grid-cols-[auto_1fr]", className)}>
+      <span className="pie-red-logo grid size-14 place-items-center rounded-2xl @[44rem]:size-16 @[44rem]:rounded-[1.125rem]" style={{ background: red.color }}><red.I className={red === WHATSAPP ? "size-[66%]" : "size-[58%]"} /></span>
+      <span>
+        <span className="block text-lg font-extrabold leading-tight tracking-tight">{titulo}</span>
+        <span className="pie-suave mt-0.5 block text-balance text-[.84375rem] leading-snug">{detalle}</span>
+      </span>
+      <span className="pie-boton col-start-2 mt-3 justify-self-start @[20rem]:col-start-3 @[20rem]:mt-0 @[44rem]:col-span-2 @[44rem]:col-start-1 @[44rem]:mt-3.5">{children}</span>
+    </a>
   );
 }
+
+export const WhatsAppPie = ({ className }: { className?: string }) => (
+  <RedPie red={WHATSAPP} titulo={<><span className="@[44rem]:hidden">Canal de </span>WhatsApp</>} detalle="Vacantes nuevas en tu celular" className={className}>Unirme<span className="hidden @[44rem]:inline">&nbsp;al canal</span></RedPie>
+);
+export const LinkedInPie = ({ className }: { className?: string }) => (
+  <RedPie red={LINKEDIN_RED} detalle="Vacantes y consejos para tu carrera" className={className}>Seguir</RedPie>
+);
+export const TelegramPie = () => (
+  <a href={CANAL_TELEGRAM} target="_blank" rel="noopener noreferrer" className="pie-enlace inline-flex min-h-11 items-center gap-2.5 font-medium md:min-h-9">
+    <IconoTelegram className="size-[18px] shrink-0" /> También en Telegram
+  </a>
+);
 
 /** Tarjetas de canales y correos para la página de Contacto. */
 export function CanalesContacto() {
@@ -53,7 +76,7 @@ export function CanalesContacto() {
           </a>
         ))}
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         {REDES.map((r) => (
           <a key={r.nombre} href={r.href} target="_blank" rel="noopener noreferrer" className="rounded-2xl border border-border bg-surface p-4 hover:border-primary">
             <span className="flex items-center gap-2 font-bold"><span className="grid size-9 place-items-center rounded-xl text-white" style={{ background: r.color }}><r.I className="size-5" /></span>{r.nombre}</span>

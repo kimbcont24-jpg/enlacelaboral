@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 
 import { IconoInstagram } from "@/components/site/Redes";
 import { INSTAGRAM } from "@/lib/vacantes";
+import { cn } from "@/lib/utils";
 
 /**
  * Invitaciones a seguir @enlacelaboralrd en Instagram.
@@ -13,6 +14,7 @@ import { INSTAGRAM } from "@/lib/vacantes";
  *   y entra en la espera del «¿y ahora qué?»; Instagram le da qué hacer mientras tanto.
  * - Un solo toque: en el celular el enlace abre la app de Instagram directo en el perfil.
  * - Sin acoso: el aviso flotante sale una vez, y si la persona ya tocó «Seguir» no vuelve a salir.
+ * - Se tiene que reconocer de lejos: el logo grande y los colores de Instagram dicen qué es antes de leer (22 dic 2026, pie de página).
  */
 
 const CLAVE_SIGUE = "enlace-ig-sigue"; // ya tocó «Seguir»
@@ -37,9 +39,29 @@ function Boton({ texto = "Seguir en Instagram", className = "" }: { texto?: stri
   );
 }
 
-/** "boton" para columnas y el pie; "tarjeta" para celular; "banda" para secciones anchas; "aplicar" para después de aplicar. */
-export function SigueInstagram({ variante = "banda", className = "" }: { variante?: "boton" | "tarjeta" | "banda" | "aplicar"; className?: string }) {
+/**
+ * "pie" para el pie de página; "boton" para columnas; "tarjeta" para celular; "banda" para secciones anchas; "aplicar" para después de aplicar.
+ *
+ * «pie» (22 dic 2026): Kim necesita seguidores y pidió que se note de lejos que es Instagram. Es la única tarjeta llena de color del pie;
+ * WhatsApp y LinkedIn llevan el color solo en su logo (Redes.tsx). Todo el bloque se puede tocar. Colores y brillo: `.ig-tarjeta` en styles.css.
+ */
+export function SigueInstagram({ variante = "banda", className = "" }: { variante?: "pie" | "boton" | "tarjeta" | "banda" | "aplicar"; className?: string }) {
   if (variante === "boton") return <Boton className={`w-full ${className}`} />;
+
+  if (variante === "pie") {
+    return (
+      <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" onClick={marcarSigue}
+        className={cn("ig-tarjeta relative grid grid-cols-[auto_1fr] items-center gap-x-3.5 overflow-hidden rounded-[1.375rem] px-4 py-[1.125rem] text-white @[20rem]:grid-cols-[auto_1fr_auto] @[44rem]:gap-x-4 @[44rem]:p-5", className)}>
+        <IconoInstagram className="ig-logo size-14 @[44rem]:size-[4.25rem]" />
+        <span>
+          <span className="block text-xl font-extrabold leading-tight tracking-tight @[44rem]:text-2xl @[44rem]:leading-tight">Instagram</span>
+          <span className="hidden text-[.9375rem] font-bold leading-snug @[26rem]:block">@enlacelaboralrd</span>
+          <span className="mt-0.5 block text-balance text-[.84375rem] font-medium leading-snug">Vacantes, consejos y alertas de estafas</span>
+        </span>
+        <span className="pie-boton col-start-2 mt-3 justify-self-start @[20rem]:col-start-3 @[20rem]:mt-0">Seguir</span>
+      </a>
+    );
+  }
 
   if (variante === "aplicar") {
     return (
@@ -83,16 +105,19 @@ export function SigueInstagram({ variante = "banda", className = "" }: { variant
 /**
  * Aviso flotante, abajo a la izquierda (Nexa está a la derecha).
  * Sale desde la 2.ª página vista, tras 25 segundos, una vez cada 10 días; nunca más si ya tocó «Seguir».
- * No sale en el panel, el admin, el acceso ni la baja.
+ * No sale en el panel, el admin, el acceso ni la baja, ni en medio del Duelo (tapaba las empresas), ni en las insignias
+ * (tapaba la escena de la página, no se puede distraer a quien hace una prueba y la verificación la abre una empresa).
+ * Espera mientras el pie está a la vista: ahí ya está la misma invitación (22 dic 2026).
  */
+const SIN_AVISO = /^\/(admin|panel|auth|baja|renovar|insignias|empresas$|duelo)/;
 export function AvisoInstagram() {
   const [ver, setVer] = useState(false);
+  const [enPie, setEnPie] = useState(true);
 
   useEffect(() => {
     let t = 0;
     try {
-      // En /insignias tapaba la escena de la página, y en la verificación quien mira es una empresa.
-      if (/^\/(admin|panel|auth|baja|renovar|insignias|empresas$)/.test(location.pathname)) return;
+      if (SIN_AVISO.test(location.pathname)) return;
       if (yaSigue()) return;
       const visitas = Number(sessionStorage.getItem(CLAVE_VISITAS) ?? "0") + 1;
       sessionStorage.setItem(CLAVE_VISITAS, String(visitas));
@@ -100,6 +125,8 @@ export function AvisoInstagram() {
       if (visto && Date.now() - new Date(visto).getTime() < 10 * 864e5) return;
       if (visitas < 2) return;
       t = window.setTimeout(() => {
+        // En esos 25 segundos pudo pasar a una de esas páginas.
+        if (SIN_AVISO.test(location.pathname)) return;
         try { localStorage.setItem(CLAVE_AVISO, new Date().toISOString()); } catch { /* sin almacenamiento */ }
         setVer(true);
       }, 25000);
@@ -107,9 +134,20 @@ export function AvisoInstagram() {
     return () => window.clearTimeout(t);
   }, []);
 
-  if (!ver) return null;
+  useEffect(() => {
+    if (!ver) return;
+    const medir = () => {
+      const pie = document.querySelector("footer.pie");
+      setEnPie(!!pie && pie.getBoundingClientRect().top < window.innerHeight);
+    };
+    medir();
+    window.addEventListener("scroll", medir, { passive: true });
+    return () => window.removeEventListener("scroll", medir);
+  }, [ver]);
+
+  if (!ver || enPie) return null;
   return (
-    <div role="dialog" aria-label="Síguenos en Instagram" className="fixed bottom-24 left-3 z-40 w-[min(20rem,calc(100vw-1.5rem))] animate-in fade-in slide-in-from-bottom-4 rounded-2xl border border-border bg-background p-4 shadow-2xl sm:bottom-6 sm:left-6">
+    <div role="dialog" aria-label="Síguenos en Instagram" className="fixed bottom-24 left-3 z-40 w-[min(20rem,calc(100vw-1.5rem))] animate-in fade-in slide-in-from-bottom-4 rounded-2xl border border-border bg-background p-4 shadow-2xl lg:bottom-20 lg:left-4">
       <button type="button" onClick={() => setVer(false)} aria-label="Cerrar" className="absolute right-2 top-2 grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"><X className="size-4" /></button>
       <div className="flex items-center gap-3 pr-6">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl text-white" style={{ background: DEGRADADO }}><IconoInstagram className="size-5" /></span>

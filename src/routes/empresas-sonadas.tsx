@@ -44,7 +44,7 @@ function Pagina() {
           <Bloque slug="mejor-entrevista" titulo="Mejor experiencia de entrevista" Icono={Sparkles} sub="Empresas donde los candidatos vivieron la mejor entrevista de su vida." />
 
           <Link to="/duelo" className="group flex flex-wrap items-center gap-4 rounded-3xl bg-[#061a36] p-6 text-white transition hover:-translate-y-0.5 sm:p-8">
-            <span className="grid size-14 place-items-center rounded-full bg-[#ffd84d] font-display text-xl font-black italic text-[#0a2f5c]">VS</span>
+            <span aria-hidden="true" className="grid size-16 place-items-center rounded-2xl bg-[linear-gradient(105deg,#1d6ff2_50%,#ffd84d_50.2%)]"><span className="grid size-9 place-items-center rounded-full bg-[#061a36] font-display text-xs font-extrabold">VS</span></span>
             <span className="min-w-0 flex-1"><span className="block font-display text-2xl font-extrabold">Duelo de empresas</span><span className="text-white/75">Dos empresas, un toque. Juega 10 duelos y mira si el país piensa igual que tú.</span></span>
             <span className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#0a2f5c] group-hover:bg-[#ffd84d]">Jugar <ArrowRight className="size-4" aria-hidden="true" /></span>
           </Link>

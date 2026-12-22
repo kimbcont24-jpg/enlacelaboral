@@ -8,8 +8,9 @@ import { COMPROMISOS, revisarDiscriminacion } from "@/lib/inclusion";
 import { AvisoExclusion } from "@/components/site/AvisoExclusion";
 import { FormFichaConfidencial, InterruptorConfidencial } from "@/components/site/FichaConfidencial";
 import { faltaEnFicha, fichaVacia, nombreEnTexto, resumenFicha, type Ficha } from "@/lib/confidencial";
-import { ArrowLeft, ArrowRight, Check, Copy, Crown, MapPin, MessageCircle, Plus, ShieldCheck, Sparkles, Upload } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, Crown, MapPin, Plus, ShieldCheck, Sparkles, Upload } from "lucide-react";
 
+import { MuestraHoja } from "@/components/panel/MuestraHoja";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
@@ -157,10 +158,11 @@ function Empresas() {
             </ul>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/auth" search={{ modo: "registro" }} className="btn-aplicar inline-flex min-h-12 items-center rounded-2xl px-6 text-base">Crear cuenta de empresa</Link>
-              <Link to="/auth" className="inline-flex min-h-12 items-center rounded-2xl border border-white/30 px-6 text-base font-bold text-white hover:bg-white/10">Ya tengo cuenta</Link>
+              <a href="/panel?demo=1" className="inline-flex min-h-12 items-center rounded-2xl border border-white/30 px-6 text-base font-bold text-white hover:bg-white/10">Probarlo sin crear cuenta</a>
             </div>
+            <p className="mt-4 text-[15px] text-white/85">¿Ya tienes cuenta? <Link to="/auth" className="font-bold text-white underline underline-offset-4">Entra a tu panel</Link></p>
           </div>
-          <MuestraPanel />
+          <MuestraHoja className="entra [animation-delay:200ms]" />
         </div>
       </section>
 
@@ -221,46 +223,6 @@ function Empresas() {
         </div>
       </section>
       <Footer />
-    </div>
-  );
-}
-
-/** Vista de muestra del panel (ilustración con nombres de ejemplo, no datos reales). */
-function MuestraPanel() {
-  const cols = [
-    { t: "Nuevos", c: "#1d6ff2", gente: [["Ana R.", "3/4 requisitos"], ["Luis M.", "2/4 requisitos"]] },
-    { t: "Entrevista", c: "#e0a106", gente: [["Carla P.", "Mañana · 10:00 a. m."]] },
-    { t: "Contratados", c: "#22c55e", gente: [["José D.", "¡Empieza el lunes!"]] },
-  ];
-  return (
-    <div className="entra relative [animation-delay:200ms]" aria-label="Ejemplo de cómo se ve el panel de empresa" role="img">
-      <div className="rounded-[1.75rem] bg-white/10 p-2 shadow-[0_40px_80px_-30px_rgba(0,0,0,.7)] ring-1 ring-white/15 backdrop-blur">
-        <div className="rounded-[1.4rem] bg-[#f4f6f9] p-4 text-foreground sm:p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-extrabold">Auxiliar de almacén</p>
-            <span className="rounded-full bg-success/12 px-2 py-0.5 text-[11px] font-bold text-success">Activa</span>
-          </div>
-          <div className="mt-4 grid grid-cols-3 gap-2.5">
-            {cols.map((col) => (
-              <div key={col.t} className="rounded-xl bg-[#e6eaf1] p-2">
-                <p className="flex items-center gap-1.5 px-1 pb-2 text-[11px] font-extrabold"><span className="size-1.5 rounded-full" style={{ backgroundColor: col.c }} />{col.t}</p>
-                <div className="space-y-2">
-                  {col.gente.map(([n, d]) => (
-                    <div key={n} className="rounded-lg bg-white p-2 shadow-[0_1px_2px_rgb(20_33_58/.08)]">
-                      <p className="truncate text-xs font-bold">{n}</p>
-                      <p className="mt-0.5 truncate text-[10px] text-muted-foreground">{d}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-      <div className="absolute -bottom-6 -left-3 max-w-[15rem] rounded-2xl bg-white p-3 text-foreground shadow-xl sm:-left-8">
-        <div className="ml-auto rounded-xl rounded-tr-sm bg-[#d9fdd3] px-3 py-2 text-[12px] leading-snug text-[#111b21]">Hola Carla, te escribe Almacenes Ejemplo. Queremos invitarte a una entrevista mañana a las 10:00 a. m.</div>
-        <p className="mt-1.5 flex items-center gap-1 text-[10px] font-semibold text-muted-foreground"><MessageCircle className="size-3 text-[#1fa855]" /> Enviado por WhatsApp desde tu panel</p>
-      </div>
     </div>
   );
 }

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { Accessibility, X } from "lucide-react";
 
+import { EVENTO_ACCESIBILIDAD } from "@/lib/accesibilidad";
+
 type Ajustes = { letra: 0 | 1 | 2 | 3; contraste: boolean; enlaces: boolean; quieto: boolean; lectura: boolean };
 const K = "enlace-accesibilidad";
 const INICIAL: Ajustes = { letra: 0, contraste: false, enlaces: false, quieto: false, lectura: false };
@@ -19,15 +21,16 @@ function aplicar(a: Ajustes) {
 /** Botón fijo «Accesibilidad»: letra más grande, alto contraste, enlaces subrayados, sin movimiento y lectura más cómoda. */
 export function Accesibilidad() {
   const [abierto, setAbierto] = useState(false);
-  // En el panel de empresas (celular) hay barra abajo: el botón sube para no taparla.
-  const enPanel = useRouterState({ select: (s) => /^\/(panel|admin|centro-talento)/.test(s.location.pathname) });
-  // El panel de empresas tiene barra lateral; el de admin usa menú arriba.
-  const conBarraLateral = useRouterState({ select: (s) => /^\/panel/.test(s.location.pathname) });
+  // En el admin (celular) hay barra abajo: el botón sube para no taparla.
+  const enPanel = useRouterState({ select: (s) => /^\/(admin|centro-talento)/.test(s.location.pathname) });
+  // En el panel de empresas no hay botón flotante (tapaba los botones de trabajo): se abre desde el menú de la cuenta y desde «Más».
+  const enMenu = useRouterState({ select: (s) => /^\/panel/.test(s.location.pathname) });
   // En la página de una vacante (celular) también hay una barra fija con "Aplicar".
   const enVacante = useRouterState({ select: (s) => /^\/(vacantes|empresa)\/[^/]+/.test(s.location.pathname) });
   const subir = enPanel || enVacante;
   const [a, setA] = useState<Ajustes>(INICIAL);
   useEffect(() => { const x = leer(); setA(x); aplicar(x); }, []);
+  useEffect(() => { const f = () => setAbierto(true); window.addEventListener(EVENTO_ACCESIBILIDAD, f); return () => window.removeEventListener(EVENTO_ACCESIBILIDAD, f); }, []);
   useEffect(() => { if (!abierto) return; const t = (e: KeyboardEvent) => { if (e.key === "Escape") setAbierto(false); }; document.addEventListener("keydown", t); return () => document.removeEventListener("keydown", t); }, [abierto]);
   const cambiar = (c: Partial<Ajustes>) => { const n = { ...a, ...c }; setA(n); aplicar(n); try { localStorage.setItem(K, JSON.stringify(n)); } catch { /* sin almacenamiento */ } };
   const activos = a.letra + Number(a.contraste) + Number(a.enlaces) + Number(a.quieto) + Number(a.lectura);
@@ -56,12 +59,12 @@ export function Accesibilidad() {
   );
   return (
     <div className="no-print">
-      <button type="button" onClick={() => setAbierto((x) => !x)} aria-expanded={abierto} aria-controls="panel-accesibilidad" aria-label="Accesibilidad: tamaño de letra y contraste" className={`fixed left-3 z-[60] grid size-10 place-items-center rounded-full bg-[#0a2f5c] text-white shadow-lg ring-2 ring-white transition-[transform,opacity] duration-300 hover:bg-[#123f78] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ffbf00] lg:left-4 lg:size-12 ${ocultar ? "pointer-events-none -translate-x-[160%] opacity-0" : ""} ${subir ? `bottom-24 lg:bottom-4 ${conBarraLateral ? "lg:left-[17rem]" : ""}` : "bottom-4"}`}>
+      {!enMenu && <button type="button" onClick={() => setAbierto((x) => !x)} aria-expanded={abierto} aria-controls="panel-accesibilidad" aria-label="Accesibilidad: tamaño de letra y contraste" className={`fixed left-3 z-[60] grid size-10 place-items-center rounded-full bg-[#0a2f5c] text-white shadow-lg ring-2 ring-white transition-[transform,opacity] duration-300 hover:bg-[#123f78] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ffbf00] lg:left-4 lg:size-12 ${ocultar ? "pointer-events-none -translate-x-[160%] opacity-0" : ""} ${subir ? "bottom-24 lg:bottom-4" : "bottom-4"}`}>
         <Accessibility className="size-5 lg:size-6" aria-hidden="true" />
         {activos > 0 && <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-[#1d6ff2] text-[10px] font-bold">{activos}</span>}
-      </button>
+      </button>}
       {abierto && (
-        <div id="panel-accesibilidad" role="dialog" aria-label="Accesibilidad" className={`fixed left-4 z-[60] w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-border bg-surface p-4 shadow-2xl max-h-[calc(100dvh-7rem)] overflow-y-auto ${subir ? `bottom-40 lg:bottom-20 ${conBarraLateral ? "lg:left-[17rem]" : ""}` : "bottom-20"}`}>
+        <div id="panel-accesibilidad" role="dialog" aria-label="Accesibilidad" className={`fixed left-4 z-[60] w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-border bg-surface p-4 shadow-2xl max-h-[calc(100dvh-7rem)] overflow-y-auto ${enMenu ? "bottom-24 lg:bottom-auto lg:left-auto lg:right-6 lg:top-20" : subir ? "bottom-40 lg:bottom-20" : "bottom-20"}`}>
           <div className="flex items-center justify-between">
             <p className="flex items-center gap-2 font-extrabold"><Accessibility className="size-5 text-primary" aria-hidden="true" /> Accesibilidad</p>
             <button type="button" onClick={() => setAbierto(false)} aria-label="Cerrar" className="grid size-8 place-items-center rounded-lg hover:bg-muted"><X className="size-4" /></button>

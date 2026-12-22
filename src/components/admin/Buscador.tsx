@@ -12,7 +12,7 @@ export type Comando = { id: string; titulo: string; grupo: string; pistas?: stri
 
 const normal = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-export function Buscador({ abierto, onCerrar, comandos, onVer, onBorradores }: { abierto: boolean; onCerrar: () => void; comandos: Comando[]; onVer?: (f: RefFicha) => void; onBorradores?: () => void }) {
+export function Buscador({ abierto, onCerrar, comandos, onVer, onBorradores, ayuda }: { abierto: boolean; onCerrar: () => void; comandos: Comando[]; onVer?: (f: RefFicha) => void; onBorradores?: () => void; /** Qué se puede buscar aquí (el panel de empresas dice lo suyo). */ ayuda?: string }) {
   const [texto, setTexto] = useState("");
   const [sel, setSel] = useState(0);
   const entrada = useRef<HTMLInputElement>(null);
@@ -60,7 +60,7 @@ export function Buscador({ abierto, onCerrar, comandos, onVer, onBorradores }: {
       <div role="dialog" aria-modal="true" aria-label="Buscar en el panel" className="w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3 border-b border-border px-4">
           <Search className="size-5 text-muted-foreground" aria-hidden="true" />
-          <input ref={entrada} value={texto} onChange={(e) => setTexto(e.target.value)} onKeyDown={tecla} placeholder={onVer ? "Busca una vacante, empresa, candidato o sección" : "¿Qué quieres hacer? Ej.: borradores, publicar, crm, pausar…"} className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none" role="combobox" aria-expanded="true" aria-controls="buscador-lista" aria-activedescendant={lista[sel] ? `cmd-${lista[sel]!.id}` : undefined} />
+          <input ref={entrada} value={texto} onChange={(e) => setTexto(e.target.value)} onKeyDown={tecla} placeholder={ayuda ?? (onVer ? "Busca una vacante, empresa, candidato o sección" : "¿Qué quieres hacer? Ej.: borradores, publicar, crm, pausar…")} className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none" role="combobox" aria-expanded="true" aria-controls="buscador-lista" aria-activedescendant={lista[sel] ? `cmd-${lista[sel]!.id}` : undefined} />
           {buscando && <Loader2 className="size-4 animate-spin text-primary" aria-label="Buscando" />}
           <kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">Esc</kbd>
         </div>

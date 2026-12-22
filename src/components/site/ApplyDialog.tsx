@@ -1,3 +1,4 @@
+import { contarHuecos } from "@/lib/cv-huecos";
 import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { PreguntaSemana } from "@/components/site/PreguntaSemana";
 import { GuardarNube } from "@/components/site/GuardarNube";
@@ -224,7 +225,7 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
         </fieldset>
       )}
       {cv ? (
-        <label className="flex items-start gap-2.5 rounded-xl bg-secondary px-4 py-3 text-sm"><input type="checkbox" checked={incluirCv} onChange={(e) => setIncluirCv(e.target.checked)} className="mt-0.5 size-4 accent-[var(--cta)]" /> <span>Incluir mi CV ({cv.nombre}). <Link to="/cv" onClick={onClose} className="font-semibold text-primary underline">Editarlo</Link></span></label>
+        <label className="flex items-start gap-2.5 rounded-xl bg-secondary px-4 py-3 text-sm"><input type="checkbox" checked={incluirCv} onChange={(e) => setIncluirCv(e.target.checked)} className="mt-0.5 size-4 accent-[var(--cta)]" /> <span>Incluir mi CV ({cv.nombre}). <Link to="/cv" onClick={onClose} className="font-semibold text-primary underline">Editarlo</Link>{incluirCv && contarHuecos(cv) > 0 && <span className="mt-1 block font-semibold text-[#8a5200]">Tu CV todavía tiene datos entre [corchetes]. Complétalos antes de enviarlo.</span>}</span></label>
       ) : <SinCv />}
       <details className="group text-sm">
         <summary className="flex cursor-pointer list-none items-center gap-1.5 py-1 font-semibold text-primary">Agregar un mensaje <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" /></summary>

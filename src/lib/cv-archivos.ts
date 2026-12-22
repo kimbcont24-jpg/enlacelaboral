@@ -1,5 +1,6 @@
 import { cvVacio, lineasLogros, type CV, type Experiencia } from "@/lib/cv";
 import { colorDe, letrasDe, ordenDe, TITULOS as TITULOS_CV, type Bloque } from "@/lib/cv-disenos";
+import { leerPagina } from "@/lib/cv-columnas";
 import { emisorTxt, esInsignia, infoPrueba, NIVEL_TXT, verificarUrl } from "@/lib/insignias-datos";
 
 export const nombreArchivo = (cv: CV, ext: string) => `CV-${(cv.nombre.trim() || "mi-cv").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "")}.${ext}`;
@@ -85,47 +86,8 @@ export async function leerArchivo(file: File): Promise<string> {
     for (let i = 1; i <= Math.min(pdf.numPages, 4); i++) {
       const pg = await pdf.getPage(i);
       const tc = await pg.getTextContent();
-      // Junta los trozos por renglón; si hay dos columnas (diseños con barra lateral), lee primero una y luego la otra.
-      type Pieza = { x: number; fin: number; t: string };
-      const filas = new Map<number, Pieza[]>();
-      for (const it of tc.items as { str: string; transform: number[]; width: number }[]) {
-        if (!it.str) continue;
-        const y = Math.round(it.transform[5]! / 3) * 3;
-        if (!filas.has(y)) filas.set(y, []);
-        filas.get(y)!.push({ x: it.transform[4]!, fin: it.transform[4]! + (it.width || 0), t: it.str });
-      }
-      const segmentos = [...filas.entries()].sort((a, b) => b[0] - a[0]).map(([y, ps]) => {
-        ps.sort((a, b) => a.x - b.x);
-        const segs: Pieza[] = [];
-        for (const p of ps) {
-          const u = segs[segs.length - 1];
-          if (u && p.x - u.fin < 40) { u.t += p.x - u.fin > 1.5 && !u.t.endsWith(" ") ? ` ${p.t}` : p.t; u.fin = Math.max(u.fin, p.fin); }
-          else segs.push({ ...p });
-        }
-        return { y, segs: segs.map((s) => ({ ...s, t: s.t.replace(/\s+/g, " ").trim() })).filter((s) => s.t) };
-      });
-      // ¿Dos columnas (barra lateral)? Busca un "pasillo" vertical que ningún texto cruza, con texto a ambos lados.
-      const ancho = pg.getViewport({ scale: 1 }).width;
-      const segs = segmentos.flatMap((f) => f.segs);
-      const bins = new Array(Math.ceil(ancho / 2)).fill(0) as number[];
-      for (const sg of segs) for (let x = Math.floor(sg.x / 2); x < Math.ceil(sg.fin / 2) && x < bins.length; x++) bins[x]!++;
-      let corte = 0;
-      for (let i = Math.floor((ancho * 0.2) / 2); i < Math.floor((ancho * 0.72) / 2); i++) {
-        let j = i; while (j < bins.length && bins[j]! === 0) j++;
-        if ((j - i) * 2 >= 18) {
-          const xa = i * 2, xb = j * 2;
-          const der = segs.filter((sg) => sg.x >= xb && sg.x < xb + 30).length, izq = segs.filter((sg) => sg.fin <= xa).length;
-          if (der >= 6 && izq >= 6) { corte = (xa + xb) / 2; break; }
-        }
-        i = j;
-      }
-      if (corte) {
-        const izq = segmentos.map((f) => f.segs.filter((sg) => sg.x < corte).map((sg) => sg.t).join(" ")).filter(Boolean);
-        const der = segmentos.map((f) => f.segs.filter((sg) => sg.x >= corte).map((sg) => sg.t).join(" ")).filter(Boolean);
-        // La columna principal (más texto) va primero, para que el nombre y el perfil queden arriba.
-        const largo = (l: string[]) => l.join("").length;
-        paginas.push((largo(der) > largo(izq) ? [...der, ...izq] : [...izq, ...der]).join("\n"));
-      } else paginas.push(segmentos.map((f) => f.segs.map((sg) => sg.t).join(" ")).join("\n"));
+      const trozos = (tc.items as { str: string; transform: number[]; width: number }[]).filter((it) => it.str).map((it) => ({ x: it.transform[4]!, fin: it.transform[4]! + (it.width || 0), y: it.transform[5]!, t: it.str }));
+      paginas.push(leerPagina(trozos, pg.getViewport({ scale: 1 }).width, (t) => !!tituloDe(t), i === 1).join("\n"));
     }
     return paginas.join("\n");
   }
@@ -147,7 +109,15 @@ const TITULOS: [keyof typeof secciones0, RegExp][] = [
   ["idiomas", /^idiomas\s*:?$/],
   ["otros", /^(referencias( personales| laborales)?|datos personales|informacion adicional|otros datos|contacto|datos de contacto|informacion de contacto)\s*:?$/],
 ];
+/** ¿Este renglón es el título de una sección? */
+function tituloDe(l: string) {
+  if (l.length >= 60) return undefined;
+  const t = sinAcentos(l).replace(/[^a-zñ ]/g, "").trim(), junto = t.replace(/ /g, "");
+  return TITULOS.find(([, re]) => re.test(t) || new RegExp(re.source.replace(/ /g, "\\s?")).test(junto));
+}
 const secciones0 = { cabeza: [] as string[], resumen: [] as string[], experiencia: [] as string[], educacion: [] as string[], cursos: [] as string[], habilidades: [] as string[], idiomas: [] as string[], otros: [] as string[] };
+/** Palabras con las que empieza un puesto. */
+const CARGO = /^(analista|auxiliar|asistente|gerente|director|coordinador|supervisor|encargad|especialista|ejecutiv|jefe|jefa|tecnic|operari|operador|cajer|vendedor|chofer|mensajer|recepcionista|secretari|contador|ingenier|abogad|enfermer|medic|docente|profesor|maestr|psicolog|disenador|desarrollador|programador|consultor|asesor|agente|oficial|camarer|meser|cocin|conserje|mecanic|electricista|reclutador|pasante|ayudante|representante|promotor|administrador|lider|trainee)/;
 const RE_ANIO = /(19|20)\d{2}/;
 const limpiar = (l: string) => l.replace(/^\s*[-•*▪●◦·]\s*/, "").trim();
 /** Renglones que no son contenido de la sección (referencias, iniciales sueltas, datos de otra parte). */
@@ -161,15 +131,16 @@ export function interpretarCV(texto: string): CV {
   const lineas: string[] = [];
   for (const l of crudas) {
     const prev = lineas[lineas.length - 1];
-    if (prev && ((/^[a-záéíóúñ(]/.test(l) && !/[.:]$/.test(prev)) || /,$/.test(prev))) lineas[lineas.length - 1] += ` ${l}`;
+    // Palabra partida al final del renglón: «especiali-» + «zada».
+    if (prev && /\p{Ll}-$/u.test(prev) && /^\p{Ll}/u.test(l)) { lineas[lineas.length - 1] = prev.slice(0, -1) + l; continue; }
+    if (prev && !tituloDe(prev) && !tituloDe(l) && /\s(de|del|en|la|el|los|las|con|para|por|y|e|a)$/i.test(prev)) { lineas[lineas.length - 1] += ` ${l}`; continue; }
+    if (prev && !tituloDe(prev) && ((/^[a-záéíóúñ(]/.test(l) && !/[.:]$/.test(prev)) || /,$/.test(prev))) lineas[lineas.length - 1] += ` ${l}`;
     else lineas.push(l);
   }
   const s = structuredClone(secciones0);
   let actual: keyof typeof s = "cabeza";
   for (const l of lineas) {
-    const t = sinAcentos(l).replace(/[^a-zñ ]/g, "").trim();
-    const junto = t.replace(/ /g, "");
-    const hit = l.length < 60 ? TITULOS.find(([, re]) => re.test(t) || new RegExp(re.source.replace(/ /g, "\\s?")).test(junto)) : undefined;
+    const hit = tituloDe(l);
     if (hit) { actual = hit[0]; continue; }
     s[actual].push(l);
   }
@@ -183,8 +154,10 @@ export function interpretarCV(texto: string): CV {
   // Nombres en MAYÚSCULAS («MARÍA PÉREZ») se pasan a «María Pérez»; las partículas quedan en minúscula.
   const tituloNombre = (n: string) => n === n.toUpperCase() ? n.toLowerCase().replace(/(^|\s)(\p{L})/gu, (_m, a: string, b: string) => a + b.toUpperCase()).replace(/\s(De|Del|La|Las|Los|Y)(?=\s)/g, (m) => m.toLowerCase()) : n;
   const nombreCrudo = cabeza.find((l) => l.split(" ").length >= 2 && l.split(" ").length <= 5 && !/\d/.test(l) && !/curriculum|vitae|hoja de vida/i.test(l)) ?? "";
-  const nombre = tituloNombre(nombreCrudo);
+  let nombre = tituloNombre(nombreCrudo);
   const despues = cabeza.slice(cabeza.indexOf(nombreCrudo) + 1);
+  // Nombre largo partido en dos renglones: «Ana Lucía Peña» + «Gómez».
+  if (nombreCrudo && despues.length > 1 && /^\p{Lu}\p{L}+$/u.test(despues[0]!) && !CARGO.test(sinAcentos(despues[0]!)) && CARGO.test(sinAcentos(despues[1]!))) nombre += ` ${tituloNombre(despues.shift()!)}`;
   const puesto = despues.find((l) => l.length > 3 && l.length < 50 && /[a-záéíóúñ]/.test(l) && !/\d/.test(l) && !/,/.test(l)) ?? "";
   const ciudad = todo.match(/\b(Santo Domingo( Este| Norte| Oeste)?|Distrito Nacional|Santiago|La Romana|Punta Cana|Puerto Plata|San Crist[oó]bal|La Vega|San Pedro de Macor[ií]s|Hig[uü]ey|Moca|San Francisco de Macor[ií]s|Ban[ií]|Bávaro|Bavaro|Azua|Bonao)\b/i)?.[0] ?? "";
 
@@ -207,18 +180,22 @@ export function interpretarCV(texto: string): CV {
       else cur.logros = [cur.logros, l].filter(Boolean).join("\n");
     }
   }
-  // El centro suele ir solo en el renglón de abajo («Licenciatura… 2018» / «UASD»): se junta con su título.
-  const reglonesEdu: string[] = [];
+  // Muchos CV ponen la empresa arriba y el puesto debajo: se acomoda cuando el puesto se reconoce.
+  for (const e of exp) if (e.empresa && CARGO.test(sinAcentos(e.empresa)) && !CARGO.test(sinAcentos(e.puesto))) [e.puesto, e.empresa] = [e.empresa, e.puesto];
+  // Estudios: el título, el centro y el año pueden venir en un renglón o en tres.
+  const GRADO = /^(lic\b|licda|licencia|ing\b|ingenier|bachill|tecnic|tecnolog|maestr|master|mba|diplom|especialid|especializ|doctor|postgrado|posgrado|grado|profesorado)/;
+  const CENTRO = /(universidad|instituto|liceo|colegio|escuela|politecnico|academia|school|college|university|uasd|pucmm|unapec|intec|unibe|unphu|infotep|utesa|ucsd|ucateci|unicaribe|uapa|itla|o&m)/;
+  const edu: { titulo: string; centro: string; anio: string }[] = [];
   for (const l of s.educacion.map(limpiar).filter(util)) {
-    const previo = reglonesEdu[reglonesEdu.length - 1];
-    if (previo && !RE_ANIO.test(l) && l.length < 70 && RE_ANIO.test(previo) && !/,/.test(previo) && !/^(lic|ing|bachill|tecnic|maestr|diplom|curso|doctor|master|postgrado)/.test(sinAcentos(l).toLowerCase())) reglonesEdu[reglonesEdu.length - 1] = `${previo.replace(RE_ANIO, "").trim()}, ${l} ${previo.match(RE_ANIO)![0]}`;
-    else reglonesEdu.push(l);
+    const plano = sinAcentos(l), anio = l.match(RE_ANIO)?.[0] ?? "";
+    const [uno = "", dos = ""] = l.replace(/[(]?(19|20)\d{2}(\s*[–-]\s*((19|20)\d{2}|actualidad|presente))?[)]?/i, "").replace(/[()|·–-]+\s*$/, "").split(/\s+[|·–-]\s+|,\s*/).map((x) => x.trim());
+    const u = edu[edu.length - 1];
+    if (u && !uno) { u.anio ||= anio; continue; }
+    if (u && !u.centro && !dos && GRADO.test(plano) && CENTRO.test(sinAcentos(u.titulo)) && !GRADO.test(sinAcentos(u.titulo))) { u.centro = u.titulo; u.titulo = uno; u.anio ||= anio; continue; }
+    if (u && !u.centro && !dos && !GRADO.test(plano) && (CENTRO.test(plano) || (GRADO.test(sinAcentos(u.titulo)) && !(u.anio && anio)))) { u.centro = uno; u.anio ||= anio; continue; }
+    edu.push({ titulo: uno, centro: dos, anio });
   }
-  const edu = reglonesEdu.slice(0, 6).map((l) => {
-    const anio = l.match(RE_ANIO)?.[0] ?? "";
-    const [titulo = "", centro = ""] = l.replace(RE_ANIO, "").replace(/[()–-]+\s*$/, "").split(/\s+[|·–-]\s+|,\s*/).map((x) => x.trim());
-    return { titulo, centro, anio };
-  });
+  edu.splice(6);
   const cursos = s.cursos.map(limpiar).filter(util).slice(0, 8).map((l) => {
     const anio = l.match(RE_ANIO)?.[0] ?? "";
     const [nombre = "", centro = ""] = l.replace(RE_ANIO, "").replace(/[()–-]+\s*$/, "").split(/\s+[|·–-]\s+|,\s*/).map((x) => x.trim());

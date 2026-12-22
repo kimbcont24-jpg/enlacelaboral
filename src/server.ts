@@ -206,10 +206,10 @@ async function ogObservatorio(mes: string, vertical: boolean, origen: string): P
 }
 
 /**
- * /og/duelo.png?t=<id>-<id>-<id> → «Mi top 3 para trabajar en RD» del Duelo de empresas.
+ * /og/duelo.png?t=<id>-<id>-<id> → «Mi top 3 para trabajar en RD» del Duelo de empresas. Con &estado=1, vertical para WhatsApp e historias.
  * Solo acepta ids de empresas del duelo (nunca texto libre), así nadie arma una imagen con otro mensaje.
  */
-async function ogDuelo(t: string, origen: string): Promise<Response> {
+async function ogDuelo(t: string, origen: string, estado = false): Promise<Response> {
   const ids = t.split("-").map((x) => Number(x)).filter((n) => Number.isInteger(n) && n > 0).slice(0, 3);
   try {
     if (!ids.length) {
@@ -221,7 +221,7 @@ async function ogDuelo(t: string, origen: string): Promise<Response> {
     const pool = (await r.json()) as { id: number; nombre: string }[];
     const top = ids.map((id) => pool.find((e) => e.id === id)?.nombre).filter((x): x is string => !!x);
     if (!top.length) return imagenRespaldo(origen);
-    const png = await imagenDuelo(top, origen);
+    const png = await imagenDuelo(top, origen, estado);
     return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=86400", "vercel-cdn-cache-control": "public, s-maxage=2592000" } });
   } catch (e) {
     console.error("og duelo", e);
@@ -1202,7 +1202,7 @@ export default {
     if (ogBlog) return ogArticulo(ogBlog[1]!, url.origin);
     const ogEmp = url.pathname.match(/^\/og\/empleos\/([a-z0-9-]{1,120})\.png$/);
     if (ogEmp) return ogLanding(ogEmp[1]!, url.searchParams.get("n") ?? "", url.origin);
-    if (url.pathname === "/og/duelo.png") return ogDuelo(url.searchParams.get("t") ?? "", url.origin);
+    if (url.pathname === "/og/duelo.png") return ogDuelo(url.searchParams.get("t") ?? "", url.origin, url.searchParams.get("estado") === "1");
     const ogObs = url.pathname.match(/^\/og\/observatorio\/(\d{4}-\d{2})(-ig)?\.png$/);
     if (ogObs) return ogObservatorio(ogObs[1]!, !!ogObs[2], url.origin);
     // ads.txt de Google AdSense: solo existe cuando hay cuenta conectada (VITE_ADSENSE_CLIENT, ver lib/anuncios).

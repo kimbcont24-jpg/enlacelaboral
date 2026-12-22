@@ -17,6 +17,10 @@ import { guardarArchivo, Listo, type PDFListo } from "@/components/cv/Listo";
 import { EnviarCV } from "@/components/cv/EnviarCV";
 import { ALTO_A4, HojaPagina, useAjuste, type Ajuste } from "@/components/cv/Pagina";
 import { Anillo, CV_MUESTRA, MasQueUnPDF, nivelCV, OjoReclutadora, PasosCV, PortadaCV, type EstiloCV } from "@/components/cv/Estudio";
+import { AntesDeBajar } from "@/components/cv/AntesDeBajar";
+import { AvisoHuecos, Huecos } from "@/components/cv/Huecos";
+import { PrimeraMirada } from "@/components/cv/PrimeraMirada";
+import { contarHuecos, unirCortadas } from "@/lib/cv-huecos";
 import { Entrevista } from "@/components/cv/Entrevista";
 import { mejorarLogro, perfilDesdeDatos } from "@/lib/cv-redactar";
 import { useVersiones } from "@/lib/cv-versiones";
@@ -26,7 +30,7 @@ import { descargarImagen, descargarWord, nombreArchivo } from "@/lib/cv-archivos
 
 type Estilo = EstiloCV;
 import { cvVacio, lineasLogros, textoCV, useCV, type CV, type Curso, type Educacion, type Experiencia } from "@/lib/cv";
-import { carta, IDIOMAS, NIVELES, revisar, rolDe, ROLES, VERBOS, type Rol } from "@/lib/cv-ayuda";
+import { carta, IDIOMAS, NIVELES, revisar, rolDe, ROLES, VERBOS, type Aviso, type Rol } from "@/lib/cv-ayuda";
 import { coincidencia } from "@/lib/panel";
 import { useVacantes, type Vacante } from "@/lib/vacantes";
 
@@ -93,6 +97,11 @@ function CrearCV() {
   const cerrarListo = useCallback(() => setListo((l) => { if (l) window.setTimeout(() => URL.revokeObjectURL(l.url), 60000); return null; }), []);
   const aplicar = useApply();
   const [imprimir, setImprimir] = useState<"cv" | "carta">("cv");
+  const [llenando, setLlenando] = useState(false);
+  const [mirada, setMirada] = useState(false);
+  /** Descarga en espera mientras se muestra la última revisión. */
+  const [pendiente, setPendiente] = useState<"pdf" | "word" | "imagen" | null>(null);
+  const cerrarHuecos = useCallback(() => setLlenando(false), []), cerrarMirada = useCallback(() => setMirada(false), []), cerrarPendiente = useCallback(() => setPendiente(null), []);
   const [textoCarta, setTextoCarta] = useState("");
   const [cartaPara, setCartaPara] = useState({ puesto: "", empresa: "" });
   const [rolElegido, setRolElegido] = useState<string>("");
@@ -109,6 +118,8 @@ function CrearCV() {
 
   const rol: Rol | null = ROLES.find((r) => r.id === rolElegido) ?? rolDe(cv);
   const revision = useMemo(() => revisar(cv), [cv]);
+  const faltan = useMemo(() => contarHuecos(cv), [cv]);
+  const errores = revision.avisos.filter((a) => a.tipo === "error");
   // Conteo anónimo: solo el paso, nunca lo que se escribe.
   useEffect(() => { contarCV("entro"); }, []);
   const empezado = cargado && cv.nombre.trim().length > 2, terminado = empezado && revision.puntos >= 85;
@@ -134,6 +145,14 @@ function CrearCV() {
     document.getElementById("estudio")?.scrollIntoView({ behavior: "smooth", block: "start" });
     if (vacio) window.setTimeout(() => document.getElementById("cv-nombre")?.focus({ preventScroll: true }), 650);
   };
+  const irAlPaso = (id: string) => { setPaso(id as Paso); setVistaMovil("editar"); document.getElementById("estudio")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const arreglar = (a: Aviso) => {
+    setPendiente(null);
+    if (a.accion === "huecos") return setLlenando(true);
+    if (a.accion === "importar") return setHerramienta("importar");
+    if (a.accion === "unir") { setCV(unirCortadas(cv)); return void toast.success("Listo: unimos las palabras cortadas."); }
+    irAlPaso(a.seccion);
+  };
   const abrirCarta = () => { setCartaPara({ puesto: "", empresa: "" }); setTextoCarta(carta(cv, "", "")); setHerramienta("carta"); };
 
   const imprimirHoja = (que: "cv" | "carta") => {
@@ -157,9 +176,10 @@ function CrearCV() {
     const nombre = cv.nombre.trim();
     return crearPDF(nodo, { titulo: que === "cv" ? `CV ${nombre}` : `Carta de presentación ${nombre}`.trim(), autor: nombre, asunto: cv.puesto.trim(), claves: que === "cv" ? cv.habilidades.split(",").map((h) => h.trim()).filter(Boolean) : [], pie: que === "cv" ? nombre : undefined });
   };
-  const descargar = async (que: "cv" | "carta" = "cv") => {
+  const descargar = async (que: "cv" | "carta" = "cv", igual = false) => {
     if (que === "cv" && !cv.nombre.trim()) return void toast.error("Escribe al menos tu nombre.");
     if (bajando) return;
+    if (que === "cv" && errores.length && !igual) return setPendiente("pdf");
     setBajando(true);
     try {
       const blob = await hacerPDF(que);
@@ -175,13 +195,15 @@ function CrearCV() {
     } finally { setBajando(false); }
   };
   const copiar = async () => { try { await navigator.clipboard.writeText(textoCV(cv)); toast.success("CV copiado como texto."); } catch { toast.error("No se pudo copiar."); } };
-  const bajarWord = async () => {
+  const bajarWord = async (igual = false) => {
     if (!cv.nombre.trim()) return void toast.error("Escribe al menos tu nombre.");
+    if (errores.length && !igual) return setPendiente("word");
     try { await descargarWord(cv, estilo); contarCV("word", estilo.plantilla); toast.success("CV en Word descargado."); } catch { toast.error("No se pudo crear el Word. Intenta otra vez."); }
   };
-  const bajarImagen = async () => {
+  const bajarImagen = async (igual = false) => {
     if (!cv.nombre.trim()) return void toast.error("Escribe al menos tu nombre.");
     if (bajando) return;
+    if (errores.length && !igual) return setPendiente("imagen");
     setBajando(true);
     try { await descargarImagen(await hacerPDF("cv"), cv); contarCV("imagen", estilo.plantilla); toast.success("Imagen descargada. Ya la puedes mandar por WhatsApp."); } catch { toast.error("No se pudo crear la imagen. Prueba con el PDF."); } finally { setBajando(false); }
   };
@@ -191,7 +213,7 @@ function CrearCV() {
     <div className="min-h-screen bg-background text-foreground" data-imprimir={imprimir}>
       <div className="no-print"><Header /></div>
 
-      <PortadaCV cv={cv} cargado={cargado} estilo={estilo} puntos={revision.puntos} siguiente={faltante?.t ?? null} onEmpezar={irAlEstudio} onImportar={() => setHerramienta("importar")} onDescargar={() => void descargar()} onDisenos={() => setGaleria(true)} bajando={bajando} />
+      <PortadaCV cv={cv} cargado={cargado} estilo={estilo} puntos={revision.puntos} faltan={faltan} paginas={ajuste.paginas} onCompletar={() => setLlenando(true)} siguiente={faltante?.t ?? null} onEmpezar={irAlEstudio} onImportar={() => setHerramienta("importar")} onDescargar={() => void descargar()} onDisenos={() => setGaleria(true)} bajando={bajando} />
 
       <div className="mx-auto max-w-[90rem] px-4 pb-20 sm:px-6">
         {/* Barra del estudio: versiones, avance, acciones y pasos */}
@@ -232,10 +254,10 @@ function CrearCV() {
                 {faltante && faltante.id !== paso && <button type="button" onClick={() => { setPaso(faltante.id); setVistaMovil("editar"); }} className="mt-1.5 text-[13px] font-bold text-[#1557c4] hover:underline">Siguiente: {faltante.t.toLowerCase()} (2 min) →</button>}
               </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setHerramienta("importar")} className="inline-flex h-10 items-center gap-2 rounded-xl border border-border px-3.5 text-sm font-semibold hover:border-[#1d6ff2] hover:text-[#1557c4]"><Upload className="size-4" /> <span className="hidden sm:inline">Importar mi CV</span><span className="sm:hidden">Importar</span></button>
-            <div className="relative">
-              <button type="button" onClick={() => setMenuHerr((x) => !x)} aria-expanded={menuHerr} className="inline-flex h-10 items-center gap-2 rounded-xl border border-border px-3.5 text-sm font-semibold hover:border-[#1d6ff2] hover:text-[#1557c4]"><Sparkles className="size-4" /> Herramientas</button>
+            <div className="relative flex w-full gap-2 sm:w-auto sm:flex-wrap max-sm:[&>*]:flex-1">
+            <button type="button" onClick={() => setHerramienta("importar")} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border px-2 sm:px-3.5 text-sm font-semibold hover:border-[#1d6ff2] hover:text-[#1557c4]"><Upload className="size-4 max-sm:hidden" /> <span className="hidden sm:inline">Importar mi CV</span><span className="sm:hidden">Importar</span></button>
+            <div className="sm:relative">
+              <button type="button" onClick={() => setMenuHerr((x) => !x)} aria-expanded={menuHerr} className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-border px-2 sm:px-3.5 text-sm font-semibold hover:border-[#1d6ff2] hover:text-[#1557c4]"><Sparkles className="size-4 max-sm:hidden" /> Herramientas</button>
               {menuHerr && (
                 <>
                   <button type="button" aria-hidden="true" tabIndex={-1} onClick={() => setMenuHerr(false)} className="fixed inset-0 z-30 cursor-default" />
@@ -251,8 +273,8 @@ function CrearCV() {
                 </>
               )}
             </div>
-            <div className="relative">
-              <button type="button" onClick={() => setMenuBajar((x) => !x)} aria-expanded={menuBajar} className="btn-aplicar inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm"><Download className="size-4" /> {bajando ? "Preparando…" : "Descargar"}</button>
+            <div className="sm:relative">
+              <button type="button" onClick={() => setMenuBajar((x) => !x)} aria-expanded={menuBajar} className="btn-aplicar inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl px-2 text-sm sm:px-4"><Download className="size-4 max-sm:hidden" /> {bajando ? "Preparando…" : "Descargar"}</button>
               {menuBajar && (
                 <>
                   <button type="button" aria-hidden="true" tabIndex={-1} onClick={() => setMenuBajar(false)} className="fixed inset-0 z-30 cursor-default" />
@@ -273,6 +295,8 @@ function CrearCV() {
           </div>
         </div>
 
+        <AvisoHuecos n={faltan} onAbrir={() => setLlenando(true)} className="mt-4" />
+
         <div className="no-print mt-4 flex rounded-xl border border-border bg-surface p-1 lg:hidden">
           {(["editar", "ver"] as const).map((v) => <button key={v} type="button" onClick={() => setVistaMovil(v)} className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-sm font-bold ${vistaMovil === v ? "bg-[#0a2f5c] text-white" : ""}`}>{v === "editar" ? <><Pencil className="size-4" /> Editar</> : <><Eye className="size-4" /> Ver mi CV</>}</button>)}
         </div>
@@ -281,14 +305,14 @@ function CrearCV() {
           {/* Revisor + consejo del paso (computadora grande) */}
           <aside className="no-print hidden xl:block">
             <div className="sticky top-24 space-y-4">
-              <Revisor r={revision} onIr={(s) => setPaso(s as Paso)} />
+              <Revisor r={revision} onArreglar={arreglar} />
               <OjoReclutadora texto={PASOS[i]!.ojo} />
             </div>
           </aside>
 
           {/* Editor */}
           <main lang="es" spellCheck className={`no-print min-w-0 ${vistaMovil === "ver" ? "hidden lg:block" : ""}`}>
-            <div className="mb-4 xl:hidden"><Revisor r={revision} onIr={(s) => setPaso(s as Paso)} compacto /></div>
+            <div className="mb-4 xl:hidden"><Revisor r={revision} onArreglar={arreglar} compacto /></div>
             <div className="overflow-hidden rounded-3xl border border-border bg-surface shadow-[var(--shadow-soft)]">
               <div className="h-1 bg-muted" aria-hidden="true"><div className="h-full rounded-r-full bg-[#1d6ff2] transition-[width] duration-500" style={{ width: `${((i + 1) / PASOS.length) * 100}%` }} /></div>
               <div className="p-5 sm:p-7">
@@ -336,7 +360,7 @@ function CrearCV() {
             <div className="lg:sticky lg:top-24">
               <div className="cve-mesa rounded-3xl p-3 sm:p-4">
                 <CambioRapido estilo={estilo} onEstilo={guardarEstilo} onVerTodos={() => setGaleria(true)} />
-                <Vista cv={cv} estilo={estilo} ajuste={ajuste} onAmpliar={() => setAmpliar(true)} />
+                <Vista cv={cv} estilo={estilo} ajuste={ajuste} onAmpliar={() => setAmpliar(true)} onMirada={cv.nombre.trim() ? () => setMirada(true) : undefined} />
                 <div className="no-print mt-3 grid grid-cols-2 gap-2">
                   <button type="button" onClick={() => void descargar()} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white px-3 text-sm font-extrabold text-[#0a2f5c] transition-transform hover:-translate-y-0.5"><Download className="size-4" /> {bajando ? "Preparando…" : "Descargar PDF"}</button>
                   <a href="#enviar-cv" className="btn-aplicar inline-flex h-12 items-center justify-center gap-2 rounded-xl px-3 text-sm"><Send className="size-4" /> Enviar a vacantes</a>
@@ -347,10 +371,14 @@ function CrearCV() {
         </div>
         <Coleccion cv={cv} muestra={CV_MUESTRA} estilo={estilo} onElegir={(e) => { guardarEstilo(e); if (cv.nombre.trim()) setVistaMovil("ver"); document.getElementById("estudio")?.scrollIntoView({ behavior: "smooth", block: "start" }); toast.success(`Listo: diseño ${disenoDe(e.plantilla).t}.`); }} />
         <MasQueUnPDF onComparar={() => setHerramienta("comparar")} onCarta={abrirCarta} onEntrevista={() => setHerramienta("entrevista")} />
+        <AvisoHuecos n={faltan} onAbrir={() => setLlenando(true)} className="mt-12" />
         <EnviarCV cv={cv} />
       </div>
 
-      {herramienta === "comparar" && <Comparar cv={cv} setCV={setCV} onAplicar={(v) => { setHerramienta(null); aplicar(v); }} onCerrar={() => setHerramienta(null)} onCarta={(v) => { const empresa = v.empresa === "Empresa no indicada" ? "" : v.empresa; setCartaPara({ puesto: v.titulo, empresa }); setTextoCarta(carta(cv, v.titulo, empresa)); setHerramienta("carta"); }} />}
+      {herramienta === "comparar" && <Comparar cv={cv} setCV={setCV} onAplicar={(v) => { setHerramienta(null); aplicar(v); }} onCopia={versiones && versiones.lista.length < 8 ? (v) => { crear(`Para ${v.titulo}`.slice(0, 40), "copia"); toast.success("Copia creada. Tu CV original queda igual."); } : undefined} onCerrar={() => setHerramienta(null)} onCarta={(v) => { const empresa = v.empresa === "Empresa no indicada" ? "" : v.empresa; setCartaPara({ puesto: v.titulo, empresa }); setTextoCarta(carta(cv, v.titulo, empresa)); setHerramienta("carta"); }} />}
+      {llenando && <Huecos cv={cv} setCV={setCV} onCerrar={cerrarHuecos} />}
+      {mirada && <PrimeraMirada cv={cv} errores={errores.map((a) => a.texto)} onCerrar={cerrarMirada} onIr={(p) => { cerrarMirada(); irAlPaso(p); }}><Vista cv={cv} estilo={estilo} ajuste={ajuste} soloHoja /></PrimeraMirada>}
+      {pendiente && <AntesDeBajar avisos={errores} onArreglar={arreglar} onCerrar={cerrarPendiente} onSeguir={() => { const q = pendiente; setPendiente(null); if (q === "pdf") void descargar("cv", true); else if (q === "word") void bajarWord(true); else void bajarImagen(true); }} />}
       {herramienta === "entrevista" && <Entrevista rol={rol} onCerrar={() => setHerramienta(null)} />}
       {ampliar && (
         <div className="no-print fixed inset-0 z-[70] overflow-y-auto bg-[#0a1a33]/80 p-4 sm:p-8" role="dialog" aria-modal="true" aria-label="Tu CV en grande" onClick={() => setAmpliar(false)}>
@@ -390,7 +418,7 @@ function CrearCV() {
 /* ───────── Vista previa a escala, con aviso de una página ───────── */
 
 const ANCHO = 794; // A4 a 96 ppp
-function Vista({ cv, estilo, ajuste, onAmpliar }: { cv: CV; estilo: Estilo; ajuste: Ajuste; onAmpliar?: () => void }) {
+function Vista({ cv, estilo, ajuste, onAmpliar, onMirada, soloHoja = false }: { cv: CV; estilo: Estilo; ajuste: Ajuste; onAmpliar?: () => void; onMirada?: () => void; soloHoja?: boolean }) {
   const marco = useRef<HTMLDivElement>(null);
   const hoja = useRef<HTMLDivElement>(null);
   const [escala, setEscala] = useState(1);
@@ -407,12 +435,12 @@ function Vista({ cv, estilo, ajuste, onAmpliar }: { cv: CV; estilo: Estilo; ajus
   const paginas = ajuste.paginas;
   return (
     <div>
-      <div className="no-print mb-2 flex items-center justify-between gap-2 text-sm">
-        <span className="flex items-center gap-2"><span className="font-extrabold text-white">Así queda</span>{onAmpliar && <button type="button" onClick={onAmpliar} className="inline-flex h-8 items-center gap-1 rounded-lg bg-white/10 px-2.5 text-xs font-bold text-white hover:bg-white/20"><Expand className="size-3.5" /> Ampliar</button>}</span>
+      {!soloHoja && <div className="no-print mb-2 flex flex-wrap items-center justify-between gap-2 text-sm">
+        <span className="flex flex-wrap items-center gap-2"><span className="font-extrabold text-white">Así queda</span>{onAmpliar && <button type="button" onClick={onAmpliar} className="inline-flex h-8 items-center gap-1 rounded-lg bg-white/10 px-2.5 text-xs font-bold text-white hover:bg-white/20"><Expand className="size-3.5" /> Ampliar</button>}{onMirada && <button type="button" onClick={onMirada} className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#ffd84d] px-2.5 text-xs font-extrabold text-[#0a2f5c] hover:brightness-105"><Eye className="size-3.5" /> Prueba de 7 segundos</button>}</span>
         {paginas === 2 && cv.experiencia.filter((e) => e.puesto.trim()).length >= 4 ? <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e3f6eb] px-2.5 py-1 text-xs font-bold text-success"><CheckCircle2 className="size-3.5" /> 2 páginas, bien para tu trayectoria</span>
           : paginas > 1 ? <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff1cc] px-2.5 py-1 text-xs font-bold text-[#7a4a00]"><AlertTriangle className="size-3.5" /> Ocupa {paginas} páginas{estilo.plantilla !== "compacto" && ": prueba «Compacto»"}</span>
           : <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e3f6eb] px-2.5 py-1 text-xs font-bold text-success"><CheckCircle2 className="size-3.5" /> Cabe en una página</span>}
-      </div>
+      </div>}
       <div ref={marco} className="relative w-full" style={{ height: alto * escala }}>
         <div ref={hoja} className="absolute left-0 top-0 origin-top-left" style={{ width: ANCHO, transform: `scale(${escala})` }}>
           <HojaPagina cv={cv} estilo={estilo} ajuste={ajuste} />
@@ -448,7 +476,8 @@ function BarraMovil({ viendo, bajando, onVer, onDisenos, onDescargar }: { viendo
 
 /* ───────── Revisor ───────── */
 
-function Revisor({ r, onIr, compacto = false }: { r: ReturnType<typeof revisar>; onIr: (s: string) => void; compacto?: boolean }) {
+const ORDEN_AVISO = { error: 0, mejora: 1, bien: 2 } as const;
+function Revisor({ r, onArreglar, compacto = false }: { r: ReturnType<typeof revisar>; onArreglar: (a: Aviso) => void; compacto?: boolean }) {
   const [abierto, setAbierto] = useState(!compacto);
   const pendientes = r.avisos.filter((a) => a.tipo !== "bien");
   const nivel = nivelCV(r.puntos);
@@ -465,8 +494,8 @@ function Revisor({ r, onIr, compacto = false }: { r: ReturnType<typeof revisar>;
       </button>
       {abierto && (
         <ul className="space-y-0.5 border-t border-border p-2.5">
-          {r.avisos.slice(0, 8).map((a, j) => (
-            <li key={j}><button type="button" onClick={() => onIr(a.seccion)} className="flex w-full items-start gap-2 rounded-xl p-2 text-left text-[13px] leading-snug hover:bg-secondary">
+          {[...r.avisos].sort((a, b) => ORDEN_AVISO[a.tipo] - ORDEN_AVISO[b.tipo]).slice(0, 8).map((a, j) => (
+            <li key={j}><button type="button" onClick={() => onArreglar(a)} className="flex w-full items-start gap-2 rounded-xl p-2 text-left text-[13px] leading-snug hover:bg-secondary">
               {a.tipo === "error" ? <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-destructive" /> : a.tipo === "mejora" ? <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-[#9a5b00]" /> : <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-success" />}
               <span>{a.texto}</span>
             </button></li>
@@ -775,10 +804,11 @@ function Modal({ titulo, onCerrar, children, ancho = "max-w-2xl" }: { titulo: st
   );
 }
 
-function Comparar({ cv, setCV, onCerrar, onCarta, onAplicar }: P & { onCerrar: () => void; onCarta: (v: Vacante) => void; onAplicar: (v: Vacante) => void }) {
+function Comparar({ cv, setCV, onCerrar, onCarta, onAplicar, onCopia }: P & { onCopia?: (v: Vacante) => void; onCerrar: () => void; onCarta: (v: Vacante) => void; onAplicar: (v: Vacante) => void }) {
   const { jobs } = useVacantes();
   const [q, setQ] = useState(cv.puesto);
   const [elegida, setElegida] = useState<Vacante | null>(null);
+  const [copiada, setCopiada] = useState("");
   const lista = jobs.filter((j) => j.requisitos.length > 0 && (!q.trim() || relevancia(j, palabras(q)) >= 2)).slice(0, 12);
   const texto = textoCV(cv);
   const k = elegida ? coincidencia(texto, elegida.requisitos) : null;
@@ -799,6 +829,7 @@ function Comparar({ cv, setCV, onCerrar, onCarta, onAplicar }: P & { onCerrar: (
           <button type="button" onClick={() => setElegida(null)} className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground"><ChevronLeft className="size-4" /> Elegir otra</button>
           <h3 className="text-lg font-extrabold">{elegida.titulo}</h3>
           <p className="text-sm text-muted-foreground">{elegida.empresa}</p>
+          {onCopia && copiada !== elegida.id && <button type="button" onClick={() => { onCopia(elegida); setCopiada(elegida.id); }} className="mt-3 flex w-full items-center gap-3 rounded-xl border border-border p-3 text-left hover:border-[#1d6ff2]"><Layers className="size-5 shrink-0 text-[#1557c4]" /><span><span className="block text-sm font-bold">Hacer una copia de mi CV para esta vacante</span><span className="block text-xs text-muted-foreground">La ajustas sin tocar tu CV original.</span></span></button>}
           {!k ? <p className="mt-4 rounded-xl bg-secondary/60 p-4 text-sm">Completa más tu CV (perfil, experiencia y habilidades) para poder compararlo.</p> : (
             <>
               <div className="mt-4 flex items-center gap-4 rounded-2xl bg-background p-4">

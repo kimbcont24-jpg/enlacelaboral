@@ -5,3 +5,5 @@
  * Para lanzarlo: cambiar a true.
  */
 export const TALENTO_LISTO_ACTIVO = false;
+/** Dónde se guarda el pedido a medias cuando la empresa va a entrar a su cuenta (se lee al abrir el panel). */
+export const VOLVER_TL = "enlace-volver-talento-listo";

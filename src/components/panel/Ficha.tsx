@@ -1,202 +1,177 @@
-import { cumple, textoRespuesta } from "@/lib/preguntas";
-import { useEffect, useRef, useState, useMemo } from "react";
-import { CalendarClock, CalendarPlus, Check, ChevronLeft, ChevronRight, Copy, Mail, MapPin, MessageCircle, Phone, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, CalendarClock, Check, ChevronLeft, ChevronRight, Copy, Mail, MapPin, MessageCircle, Phone, ThumbsUp, X } from "lucide-react";
 import { toast } from "sonner";
 
+import { btnLinea, btnPrimario, btnWhats, Estrellas, EtapaPill, fijarFondo, Persona, TOPE } from "@/components/panel/comun";
 import { usePanel } from "@/components/panel/contexto";
-import { Coincide, Estrellas, Filtro, EtapaPill, Persona } from "@/components/panel/comun";
+import { Aplicacion } from "@/components/panel/Hoja";
 import { SeccionInsignias } from "@/components/panel/InsigniasCandidato";
+import { canales, telBonito } from "@/lib/cv-texto";
 import { insigniaDelPuesto, useInsigniasVerificadas } from "@/lib/insignias-panel";
-import { claveContacto, coincidencia, correoDe, descargarIcs, enlaceGoogleCalendar, ETAPAS, fechaLarga, horaCorta, partirMensaje, telefono, type Candidato, type Etapa } from "@/lib/panel";
+import { claveContacto, cuandoEs, descargarIcs, enlaceGoogleCalendar, estadoVacante, primerNombre, type Candidato, type Etapa } from "@/lib/panel";
+import { useAhora } from "@/lib/reloj";
 import { hace } from "@/lib/vacantes";
 
-export function Ficha({ id, onCerrar, onOtro }: { id: string; onCerrar: () => void; onOtro: (id: string) => void }) {
+/**
+ * Todo sobre una persona, con la decisión siempre a la vista abajo.
+ * En computadora vive al lado de la lista y se lee bajando la página, sin barra propia (en una laptop esa ventanita era muy baja).
+ * Con `onCerrar` (celular, o desde el tablero) ocupa la pantalla y se mueve por dentro.
+ */
+export function Ficha({ c, lista, onDecidir, onAbrir, onCerrar }: { c: Candidato; lista: Candidato[]; onDecidir: (c: Candidato, e: Etapa) => void; onAbrir: (id: string) => void; onCerrar?: () => void }) {
   const p = usePanel();
-  const c = p.candidatos.find((x) => x.id === id);
-  const cerrar = useRef<HTMLButtonElement>(null);
-  const [nota, setNota] = useState(c?.nota ?? "");
-  const soloEsta = useMemo(() => (c ? [c] : []), [c]);
-  const insignias = useInsigniasVerificadas(soloEsta).get(id);
-
-  useEffect(() => { setNota(c?.nota ?? ""); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    cerrar.current?.focus();
-    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") onCerrar(); };
-    document.addEventListener("keydown", tecla);
-    const antes = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.removeEventListener("keydown", tecla); document.body.style.overflow = antes; };
-  }, [onCerrar]);
-
-  if (!c) return null;
+  const ahora = useAhora();
+  const caja = useRef<HTMLDivElement>(null);
+  const todo = useRef<HTMLElement>(null);
+  const volver = useRef<HTMLButtonElement>(null);
   const v = p.vacante(c.vacante_id);
   const puesto = p.puesto(c.vacante_id);
-  const m = partirMensaje(c.mensaje);
-  const k = v ? coincidencia(`${m.mensaje}\n${m.cv}`, v.requisitos) : null;
-  const tel = telefono(c.contacto);
-  const correo = correoDe(c.contacto);
+  const nombre = primerNombre(c.nombre);
+  const { tel, correo } = canales(c);
+  const solo = useMemo(() => [c], [c]);
+  const insignias = useInsigniasVerificadas(solo).get(c.id);
   const otras = p.candidatos.filter((x) => x.id !== c.id && claveContacto(x.contacto) === claveContacto(c.contacto));
+  const i = lista.findIndex((x) => x.id === c.id);
 
-  // Anterior / siguiente dentro de la misma vacante y etapa.
-  const hermanos = p.candidatos.filter((x) => x.vacante_id === c.vacante_id && x.etapa === c.etapa);
-  const i = hermanos.findIndex((x) => x.id === c.id);
+  // Al pasar a otra persona se empieza a leer desde arriba.
+  const encima = !!onCerrar;
+  useEffect(() => {
+    if (encima) { caja.current?.scrollTo({ top: 0 }); return; }
+    const y = todo.current?.getBoundingClientRect().top ?? TOPE;
+    if (y < TOPE) window.scrollBy({ top: y - TOPE, behavior: "instant" });
+  }, [c.id, encima]);
+  // Celular: la lista de atrás no se mueve, y Esc vuelve.
+  useEffect(() => {
+    if (!onCerrar) return;
+    toast.dismiss();
+    volver.current?.focus({ preventScroll: true });
+    const soltar = fijarFondo();
+    const f = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector('[aria-modal="true"]')) onCerrar(); };
+    document.addEventListener("keydown", f);
+    return () => { soltar(); document.removeEventListener("keydown", f); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const copiar = async (t: string) => { try { await navigator.clipboard.writeText(t); toast.success("Copiado"); } catch { toast.error("No se pudo copiar"); } };
-  const indice = ETAPAS.findIndex((e) => e.id === c.etapa);
   const linea = [{ t: c.created_at, texto: `Aplicó a ${puesto}` }, ...c.historial.map((h) => ({ t: h.t, texto: h.por ? `${h.texto} (${h.por})` : h.texto }))].reverse();
-
-  const elegir = (e: Etapa) => { if (e === "entrevista" && c.etapa !== "entrevista") p.agendar(c); else void p.mover(c, e); };
+  const yaPaso = !!c.entrevista_at && new Date(c.entrevista_at).getTime() < ahora;
+  const no = "border-[#14213a]/20 hover:!border-destructive hover:!text-destructive";
 
   return (
-    <div className="fixed inset-0 z-[60] flex justify-end" role="dialog" aria-modal="true" aria-label={`Ficha de ${c.nombre}`}>
-      <button type="button" aria-label="Cerrar" tabIndex={-1} onClick={onCerrar} className="absolute inset-0 bg-[#0a1a33]/40 backdrop-blur-[2px]" />
-      <aside className="ficha-entra relative flex h-full w-full max-w-xl flex-col bg-background shadow-2xl">
-        <header className="flex items-center gap-2 border-b border-border bg-surface px-4 py-3">
-          <button ref={cerrar} type="button" onClick={onCerrar} aria-label="Cerrar ficha" className="grid size-9 place-items-center rounded-lg hover:bg-muted"><X className="size-5" /></button>
-          <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{puesto}</span>
-          {hermanos.length > 1 && (
-            <span className="flex items-center gap-1 text-xs text-muted-foreground">
-              <button type="button" disabled={i <= 0} onClick={() => onOtro(hermanos[i - 1]!.id)} aria-label="Anterior" className="grid size-8 place-items-center rounded-lg hover:bg-muted disabled:opacity-30"><ChevronLeft className="size-4" /></button>
-              {i + 1} de {hermanos.length}
-              <button type="button" disabled={i >= hermanos.length - 1} onClick={() => onOtro(hermanos[i + 1]!.id)} aria-label="Siguiente" className="grid size-8 place-items-center rounded-lg hover:bg-muted disabled:opacity-30"><ChevronRight className="size-4" /></button>
-            </span>
+    <article ref={todo} aria-label={`Ficha de ${c.nombre}`} className={`flex flex-col bg-surface ${encima ? "h-full min-h-0" : "min-h-[calc(100dvh-var(--hueco,15rem))]"}`}>
+      {onCerrar && (
+        <header className="flex h-14 shrink-0 items-center gap-1 border-b border-border px-1.5">
+          <button ref={volver} type="button" onClick={onCerrar} aria-label="Volver a la lista" className="grid size-11 place-items-center rounded-full"><ArrowLeft className="size-6" /></button>
+          <p className="min-w-0 flex-1 truncate font-bold">{puesto}</p>
+          {i >= 0 && lista.length > 1 && (
+            <div className="flex items-center text-sm text-muted-foreground">
+              <button type="button" disabled={i <= 0} onClick={() => onAbrir(lista[i - 1]!.id)} aria-label="Persona anterior" className="grid size-11 place-items-center disabled:opacity-30"><ChevronLeft className="size-5" /></button>
+              <span className="tabular-nums">{i + 1} de {lista.length}</span>
+              <button type="button" disabled={i >= lista.length - 1} onClick={() => onAbrir(lista[i + 1]!.id)} aria-label="Persona siguiente" className="grid size-11 place-items-center disabled:opacity-30"><ChevronRight className="size-5" /></button>
+            </div>
           )}
         </header>
+      )}
 
-        <div className="flex-1 overflow-y-auto">
-          <section className="bg-surface px-5 pb-5 pt-5">
-            <div className="flex items-start gap-4">
-              <Persona nombre={c.nombre} className="size-14 text-lg" />
-              <div className="min-w-0 flex-1">
-                <h2 className="text-xl font-extrabold leading-tight">{c.nombre}</h2>
-                <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><EtapaPill etapa={c.etapa} /> aplicó {hace(c.created_at)}</p>
-                <div className="mt-2"><Estrellas valor={c.puntaje} tam="size-5" onCambio={(n) => void p.actualizar(c, { puntaje: n })} /></div>
-              </div>
+      <div ref={caja} className={`flex-1 ${encima ? "min-h-0 overflow-y-auto overscroll-contain" : ""}`}>
+        <div className="px-5 pb-8 pt-5 sm:px-7 sm:pt-6">
+          <div className="flex items-start gap-4">
+            <Persona nombre={c.nombre} className="size-14 text-xl" />
+            <div className="min-w-0 flex-1">
+              <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-tight">{c.nombre}</h2>
+              <p className="mt-1 text-[15px] text-muted-foreground">Aplicó a <span className="font-semibold text-foreground">{puesto}</span> <span className="whitespace-nowrap">{hace(c.created_at, ahora)}</span></p>
+              {c.etapa !== "nuevo" && <EtapaPill etapa={c.etapa} className="mt-2 sm:hidden" />}
             </div>
-            <button type="button" onClick={() => void copiar(c.contacto)} className="mt-4 flex w-full items-center justify-between rounded-xl border border-border px-3.5 py-2.5 text-left text-sm font-semibold hover:border-primary"><span className="break-all">{c.contacto}</span><Copy className="ml-2 size-4 shrink-0 text-muted-foreground" /></button>
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              {tel ? <button type="button" onClick={() => p.contactar(c)} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#15803d] text-sm font-bold text-white hover:bg-[#116b33]"><MessageCircle className="size-4" /> WhatsApp</button>
-                : correo ? <button type="button" onClick={() => p.contactar(c)} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#0a2f5c] text-sm font-bold text-white"><Mail className="size-4" /> Correo</button>
-                : <span className="grid h-11 place-items-center rounded-xl bg-muted text-xs text-muted-foreground">Sin contacto</span>}
-              {tel ? <a href={`tel:+${tel}`} onClick={() => { if (c.etapa === "nuevo") void p.mover(c, "revision", { silencioso: true }); }} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border text-sm font-bold hover:border-primary"><Phone className="size-4" /> Llamar</a> : <span />}
-              <button type="button" onClick={() => p.agendar(c)} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border text-sm font-bold hover:border-primary"><CalendarPlus className="size-4" /> {c.entrevista_at ? "Cambiar cita" : "Entrevista"}</button>
+            {c.etapa !== "nuevo" && <EtapaPill etapa={c.etapa} className="mt-1.5 max-sm:hidden" />}
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {(tel || correo) && <button type="button" onClick={() => p.escribir(c)} className={tel ? btnWhats : btnPrimario}>{tel ? <MessageCircle className="size-5" aria-hidden="true" /> : <Mail className="size-5" aria-hidden="true" />} Escribirle</button>}
+            {tel && <a href={`tel:+${tel}`} className={btnLinea}><Phone className="size-5" aria-hidden="true" /> Llamar</a>}
+            <button type="button" onClick={() => void copiar(tel ? telBonito(tel) : correo ?? c.contacto)} title="Copiar" className="inline-flex min-h-11 min-w-0 max-w-full items-center gap-2 rounded-xl px-2 text-[15px] font-semibold text-muted-foreground hover:text-foreground"><span className="truncate tabular-nums">{tel ? telBonito(tel) : correo ?? c.contacto}</span><Copy className="size-4 shrink-0" aria-hidden="true" /></button>
+          </div>
+
+          <div className="mt-6 grid gap-x-10 gap-y-7 min-[1200px]:grid-cols-[minmax(0,1fr)_16.5rem]">
+            <div className="min-w-0 space-y-7">
+              {c.entrevista_at && (
+                <section aria-label="Entrevista" className="rounded-2xl bg-[#7c3aed]/[0.07] p-4 text-[15px]">
+                  <p className="flex items-start gap-2 font-extrabold text-[#4c1d95]"><CalendarClock className="mt-0.5 size-5 shrink-0" aria-hidden="true" /> {yaPaso ? "La entrevista fue" : "Entrevista"} {cuandoEs(c.entrevista_at, ahora)}</p>
+                  {c.entrevista_lugar && <p className="mt-1 flex items-start gap-2"><MapPin className="mt-0.5 size-5 shrink-0 text-[#4c1d95]" aria-hidden="true" /> <span className="min-w-0 break-words">{c.entrevista_lugar}</span></p>}
+                  {!yaPaso && <p className="mt-1.5 flex flex-wrap items-center gap-x-4 pl-7 font-bold text-[#4c1d95]"><span className="font-normal max-sm:hidden">Agregar a</span><a href={enlaceGoogleCalendar(c, puesto) ?? "#"} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center underline underline-offset-4">Google Calendar</a><button type="button" onClick={() => descargarIcs(c, puesto)} className="min-h-9 underline underline-offset-4">Outlook o iPhone</button></p>}
+                </section>
+              )}
+              <SeccionInsignias lista={insignias} delPuesto={insigniaDelPuesto(insignias, v)} />
+              <Aplicacion c={c} />
             </div>
-          </section>
 
-          <section className="border-y border-border bg-surface px-5 py-4" aria-label="Etapa">
-            <ol className="flex items-center">
-              {ETAPAS.filter((e) => e.id !== "descartado").map((e, j) => {
-                const hecho = c.etapa !== "descartado" && j <= indice;
-                return (
-                  <li key={e.id} className="flex flex-1 items-center last:flex-none">
-                    <button type="button" onClick={() => elegir(e.id)} className="group flex flex-col items-center gap-1" aria-current={c.etapa === e.id ? "step" : undefined}>
-                      <span className={`grid size-8 place-items-center rounded-full border-2 text-xs font-bold transition-colors ${hecho ? "text-white" : "border-border bg-surface text-muted-foreground group-hover:border-primary"}`} style={hecho ? { backgroundColor: e.color, borderColor: e.color } : undefined}>{hecho && j < indice ? <Check className="size-4" /> : j + 1}</span>
-                      <span className={`text-[11px] font-semibold ${c.etapa === e.id ? "text-foreground" : "text-muted-foreground"}`}>{e.accion}</span>
-                    </button>
-                    {j < 3 && <span className={`mx-1 mb-5 h-0.5 flex-1 rounded ${c.etapa !== "descartado" && j < indice ? "bg-[#1d6ff2]" : "bg-border"}`} />}
-                  </li>
-                );
-              })}
-            </ol>
-            <button type="button" onClick={() => elegir(c.etapa === "descartado" ? "revision" : "descartado")} className="mt-3 text-sm font-semibold text-muted-foreground hover:text-destructive hover:underline">{c.etapa === "descartado" ? "Volver a considerar" : "Descartar a esta persona"}</button>
-          </section>
-
-          {c.entrevista_at && (
-            <section className="mx-5 mt-5 rounded-2xl border border-[#c27803]/30 bg-[#c27803]/5 p-4">
-              <p className="flex items-center gap-2 text-sm font-extrabold text-[#8a5200]"><CalendarClock className="size-4" /> Entrevista: {fechaLarga(c.entrevista_at)}, {horaCorta(c.entrevista_at)}</p>
-              {c.entrevista_lugar && <p className="mt-1 flex items-start gap-1.5 text-sm"><MapPin className="mt-0.5 size-3.5 shrink-0" /> {c.entrevista_lugar}</p>}
-              <div className="mt-3 flex flex-wrap gap-2 text-sm font-bold">
-                <a href={enlaceGoogleCalendar(c, puesto) ?? "#"} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-surface px-3 py-1.5 hover:underline">Google Calendar</a>
-                <button type="button" onClick={() => descargarIcs(c, puesto)} className="rounded-lg bg-surface px-3 py-1.5 hover:underline">Outlook / iPhone</button>
-              </div>
-            </section>
-          )}
-
-          {c.respuestas?.length > 0 && (
-            <section className="px-5 pt-5" aria-label="Preguntas de filtro">
-              <h3 className="flex items-center gap-2 text-sm font-extrabold">Sus respuestas {cumple(c.respuestas) && <Filtro ok={cumple(c.respuestas)!.ok} total={cumple(c.respuestas)!.total} />}</h3>
-              <ul className="mt-3 space-y-2 text-sm">
-                {c.respuestas.map((r) => (
-                  <li key={r.id} className="rounded-xl bg-surface p-3">
-                    <p className="text-muted-foreground">{r.texto}</p>
-                    <p className={`mt-0.5 flex items-center gap-1.5 font-bold ${r.ok === false ? "text-destructive" : ""}`}>{r.ok === true && <Check className="size-4 text-success" />}{r.ok === false && <X className="size-4" />}{textoRespuesta(r)}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <SeccionInsignias lista={insignias} delPuesto={insigniaDelPuesto(insignias, v)} />
-
-          {k && (
-            <section className="px-5 pt-5" aria-label="Requisitos">
-              <h3 className="flex items-center gap-2 text-sm font-extrabold">Requisitos de la vacante <Coincide ok={k.ok.length} total={k.total} /></h3>
-              <p className="mt-1 text-xs text-muted-foreground">Marcamos los requisitos cuyas palabras aparecen en lo que envió. Revísalo tú: es una ayuda, no una decisión.</p>
-              <ul className="mt-3 space-y-1.5 text-sm">
-                {k.ok.map((r) => <li key={r} className="flex items-start gap-2"><Check className="mt-0.5 size-4 shrink-0 text-success" /> {r}</li>)}
-                {k.falta.map((r) => <li key={r} className="flex items-start gap-2 text-muted-foreground"><span className="mt-1.5 size-2 shrink-0 rounded-full border border-current" /> {r}</li>)}
-              </ul>
-            </section>
-          )}
-
-          {m.mensaje && (
-            <section className="px-5 pt-5">
-              <h3 className="text-sm font-extrabold">Su mensaje</h3>
-              <p className="mt-2 whitespace-pre-line rounded-xl bg-surface p-3.5 text-sm">{m.mensaje}</p>
-            </section>
-          )}
-
-          <section className="px-5 pt-5">
-            <h3 className="text-sm font-extrabold">CV</h3>
-            {m.cv ? <Cv texto={m.cv} /> : <p className="mt-2 text-sm text-muted-foreground">Esta persona no adjuntó CV. Puedes pedírselo por WhatsApp.</p>}
-          </section>
-
-          {otras.length > 0 && (
-            <section className="px-5 pt-5">
-              <h3 className="text-sm font-extrabold">También aplicó a</h3>
-              <ul className="mt-2 space-y-1.5">{otras.map((o) => <li key={o.id}><button type="button" onClick={() => onOtro(o.id)} className="flex w-full items-center justify-between rounded-xl bg-surface px-3.5 py-2.5 text-left text-sm hover:bg-secondary"><span className="font-semibold">{p.puesto(o.vacante_id)}</span><EtapaPill etapa={o.etapa} /></button></li>)}</ul>
-            </section>
-          )}
-
-          <section className="px-5 pt-5">
-            <label htmlFor="ficha-nota" className="text-sm font-extrabold">Nota privada</label>
-            <textarea id="ficha-nota" value={nota} onChange={(e) => setNota(e.target.value)} onBlur={() => { if (nota.trim() !== (c.nota ?? "")) void p.actualizar(c, { nota: nota.trim() || null }).then((ok) => ok && toast.success("Nota guardada")); }} rows={3} maxLength={2000} placeholder="Solo la ves tú. Ej.: Disponible desde el lunes, pide RD$30,000." className="mt-2 w-full resize-y rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm" />
-          </section>
-
-          <section className="px-5 pb-8 pt-5">
-            <h3 className="text-sm font-extrabold">Historial</h3>
-            <ol className="mt-3 space-y-3 border-l-2 border-border pl-4">
-              {linea.map((h, j) => (
-                <li key={j} className="relative text-sm">
-                  <span className="absolute -left-[1.4rem] top-1.5 size-2.5 rounded-full border-2 border-background bg-[#1d6ff2]" />
-                  <span className="font-semibold">{h.texto}</span>
-                  <span className="block text-xs text-muted-foreground">{new Date(h.t).toLocaleString("es-DO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
+            <div className="space-y-6 border-t border-border pt-6 min-[1200px]:border-l min-[1200px]:border-t-0 min-[1200px]:pl-7 min-[1200px]:pt-0">
+              <Nota key={c.id} c={c} />
+              {otras.length > 0 && (
+                <section aria-label="También aplicó a">
+                  <h3 className="text-[15px] font-extrabold">También aplicó a</h3>
+                  <ul className="mt-1.5">{otras.map((o) => <li key={o.id}><button type="button" onClick={() => p.abrir(o.id)} className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-[15px] font-semibold text-[#1557c4] hover:underline"><span className="min-w-0 truncate">{p.puesto(o.vacante_id)}</span><EtapaPill etapa={o.etapa} className="shrink-0" /></button></li>)}</ul>
+                </section>
+              )}
+              <details className="group text-[15px]">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-extrabold [&::-webkit-details-marker]:hidden">Historial <ChevronRight className="size-4 transition-transform group-open:rotate-90" aria-hidden="true" /></summary>
+                <ol className="space-y-3 border-l-2 border-border pl-4">
+                  {linea.map((h, j) => <li key={j}><span className="font-semibold">{h.texto}</span><span className="block text-sm text-muted-foreground">{new Date(h.t).toLocaleString("es-DO", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}</span></li>)}
+                </ol>
+              </details>
+            </div>
+          </div>
         </div>
-      </aside>
-    </div>
+      </div>
+
+      <footer className={`shrink-0 border-t border-border bg-surface px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-7 lg:pb-3 ${encima ? "" : "sticky bottom-0 z-10"}`}>
+        {c.etapa === "nuevo" && (
+          <div className="flex gap-2">
+            <button type="button" onClick={() => onDecidir(c, "descartado")} className={`${btnLinea} ${no} min-h-12 flex-1 lg:flex-none lg:px-6`}><X className="size-5" aria-hidden="true" /> No esta vez</button>
+            <button type="button" onClick={() => onDecidir(c, "revision")} className={`${btnPrimario} min-h-12 flex-[1.4] lg:ml-auto lg:flex-none lg:px-10`}><ThumbsUp className="size-5" aria-hidden="true" /> Me interesa</button>
+          </div>
+        )}
+        {c.etapa === "revision" && (
+          <div className="flex gap-2">
+            <button type="button" onClick={() => onDecidir(c, "descartado")} className={`${btnLinea} ${no} min-h-12 lg:px-6`}><X className="size-5" aria-hidden="true" /> No sigue</button>
+            <button type="button" onClick={() => p.agendar(c)} className={`${btnPrimario} min-h-12 flex-1 lg:ml-auto lg:flex-none lg:px-10`}><CalendarClock className="size-5" aria-hidden="true" /> Invitar a entrevista</button>
+          </div>
+        )}
+        {c.etapa === "entrevista" && (
+          <div className="grid grid-cols-2 gap-2 lg:flex lg:items-center">
+            <p className="col-span-2 text-[15px] font-bold lg:mr-auto">{yaPaso ? `¿Cómo te fue con ${nombre}?` : "Cuando decidas:"}</p>
+            <button type="button" onClick={() => onDecidir(c, "descartado")} className={`${btnLinea} ${no} min-h-12 lg:px-6`}>No sigue</button>
+            <button type="button" onClick={() => onDecidir(c, "contratado")} className={`${btnWhats} min-h-12 lg:order-last lg:px-10`}><Check className="size-5" strokeWidth={3} aria-hidden="true" /> Contratar</button>
+            <button type="button" onClick={() => p.agendar(c)} className={`${btnLinea} col-span-2`}>{c.entrevista_at ? "Cambiar la cita" : "Poner fecha"}</button>
+          </div>
+        )}
+        {c.etapa === "contratado" && (
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="mr-auto text-[15px] font-bold text-success">{nombre} es parte del equipo.</p>
+            <button type="button" onClick={() => onDecidir(c, "revision")} className={btnLinea}>Fue un error</button>
+            {v && ["activa", "vencida"].includes(estadoVacante(v).id) && <button type="button" onClick={() => void p.accionVacante(v, "cerrar")} className={btnPrimario}>Cerrar la vacante</button>}
+          </div>
+        )}
+        {c.etapa === "descartado" && (
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-[15px] text-muted-foreground">Decidiste que no sigue.</p>
+            <button type="button" onClick={() => onDecidir(c, "revision")} className={btnLinea}>Volver a considerar</button>
+          </div>
+        )}
+      </footer>
+    </article>
   );
 }
 
-/** Muestra el CV que arma Enlace Laboral con sus secciones separadas. */
-function Cv({ texto }: { texto: string }) {
-  const lineas = texto.split("\n");
-  const titulos = new Set(["Experiencia", "Formación", "Cursos"]);
+/** Lo que piensa la empresa: calificación y nota. Se guarda sola al salir del cuadro. */
+function Nota({ c }: { c: Candidato }) {
+  const p = usePanel();
+  const [nota, setNota] = useState(c.nota ?? "");
+  const guardar = () => { if (nota.trim() !== (c.nota ?? "")) void p.actualizar(c, { nota: nota.trim() || null }).then((ok) => { if (ok) toast.success("Nota guardada"); }); };
   return (
-    <div className="mt-2 space-y-1 rounded-xl bg-surface p-4 text-sm">
-      {lineas.map((l, i) => {
-        const t = l.trim();
-        if (!t) return <div key={i} className="h-2" />;
-        if (i === 0) return <p key={i} className="text-base font-extrabold">{t}</p>;
-        if (titulos.has(t)) return <p key={i} className="pt-2 text-xs font-extrabold text-[#1557c4]">{t}</p>;
-        if (t.startsWith("- ")) return <p key={i} className="pl-3 text-muted-foreground">• {t.slice(2)}</p>;
-        if (/^(Habilidades|Idiomas|Licencia de conducir|Disponibilidad):/.test(t)) { const [a, ...b] = t.split(":"); return <p key={i} className="pt-1"><span className="font-bold">{a}:</span>{b.join(":")}</p>; }
-        if (t.startsWith("•")) return <p key={i} className="font-semibold">{t.slice(1).trim()}</p>;
-        return <p key={i} className="text-muted-foreground">{t}</p>;
-      })}
-    </div>
+    <section aria-label="Tu nota">
+      <label htmlFor={`nota-${c.id}`} className="text-[15px] font-extrabold">Tu nota</label>
+      <p className="text-sm text-muted-foreground">Solo la ve tu equipo.</p>
+      <div className="-ml-1.5 mt-1"><Estrellas valor={c.puntaje} onCambio={(n) => void p.actualizar(c, { puntaje: n })} /></div>
+      <textarea id={`nota-${c.id}`} value={nota} onChange={(e) => setNota(e.target.value)} onBlur={guardar} rows={3} maxLength={2000} placeholder="Ej.: puede empezar el lunes, pide RD$30,000." className="mt-1.5 w-full resize-y rounded-xl border border-[#14213a]/20 bg-surface px-3.5 py-2.5 text-[15px] outline-none focus:border-[#1d6ff2] focus:ring-2 focus:ring-[#1d6ff2]/20" />
+    </section>
   );
 }

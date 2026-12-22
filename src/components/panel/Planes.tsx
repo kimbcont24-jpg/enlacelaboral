@@ -3,7 +3,7 @@ import { BadgeCheck, Check, Crown, Eye, Handshake, MessageCircle, Minus, Rocket,
 import { toast } from "sonner";
 
 import { usePanel } from "@/components/panel/contexto";
-import { campoPanel, Titulo } from "@/components/panel/comun";
+import { campoPanel, Subtitulo as Titulo } from "@/components/panel/comun";
 import { supabase } from "@/integrations/supabase/client";
 import { diasPlan, estadoVacante, MAX_DESTACADAS, planActivo } from "@/lib/panel";
 

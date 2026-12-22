@@ -1,237 +1,313 @@
-import { cumple, textoRespuesta } from "@/lib/preguntas";
-import { useEffect, useMemo, useState } from "react";
-import { BadgeCheck, CalendarClock, Columns3, Download, List, MessageCircle, Search, X, Zap } from "lucide-react";
-import { RevisionRapida } from "@/components/panel/RevisionRapida";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { BadgeCheck, CheckSquare, Columns3, Download, List, MoreHorizontal, Search, X } from "lucide-react";
 import { toast } from "sonner";
 
+import { btnLinea, btnPrimario, campoLista, campoPanel, EtapaPill, Estrellas, hoja, Menu, Pestanas, Persona, Titulo, TOPE, useGrande, Vacio } from "@/components/panel/comun";
 import { usePanel } from "@/components/panel/contexto";
-import { btnLinea, Coincide, Filtro, Estrellas, EtapaPill, Persona, Titulo, Vacio } from "@/components/panel/comun";
-import { claveContacto, coincidencia, descargarCsv, ETAPAS, etapaDe, horaCorta, partirMensaje, type Candidato, type Etapa } from "@/lib/panel";
-import { hace } from "@/lib/vacantes";
-import { ChipInsignias } from "@/components/panel/InsigniasCandidato";
+import { Ficha } from "@/components/panel/Ficha";
+import { leerAplicacion, quienEs, type Aplicacion } from "@/components/panel/Hoja";
 import { insigniaDelPuesto, nombrePrueba, propias, useInsigniasVerificadas } from "@/lib/insignias-panel";
 import { NIVEL_TXT } from "@/lib/insignias-datos";
+import { claveContacto, cuandoEs, descargarCsv, estadoVacante, ETAPAS, etapaDe, horaCorta, type Candidato, type Etapa } from "@/lib/panel";
+import { textoRespuesta } from "@/lib/preguntas";
+import { useAhora } from "@/lib/reloj";
+import { hace } from "@/lib/vacantes";
 
-type Orden = "recientes" | "coincidencia" | "puntaje" | "filtros" | "insignias";
+const Tablero = lazy(() => import("@/components/panel/Tablero").then((m) => ({ default: m.Tablero })));
 
-export function Candidatos() {
+type Orden = "recientes" | "antiguas" | "coincidencia" | "filtros" | "puntaje" | "insignias";
+type Cambiar = (x: { c?: string; e?: Etapa | ""; v?: string }, replace?: boolean) => void;
+const VISTA = "panel-candidatos-vista";
+
+/**
+ * Candidatos como un correo: la lista a la izquierda y la persona completa a la derecha. Al decidir, pasa sola a la siguiente.
+ * La ficha se lee con la rueda normal de la página y la lista se queda al lado, a la vista: funciona igual en una laptop bajita.
+ * En celular se ve la lista y, al tocar a alguien, su ficha a pantalla completa. Las entrevistas son una pestaña más, por día.
+ */
+export function Candidatos({ seleccion, sinPestana, cambiar }: { seleccion?: string; sinPestana: boolean; cambiar: Cambiar }) {
   const p = usePanel();
-  const [vista, setVista] = useState<"tablero" | "lista">(() => {
-    const porDefecto = typeof window !== "undefined" && window.innerWidth < 900 ? "lista" : "tablero";
-    try { return (localStorage.getItem("panel-vista") as "tablero" | "lista") || porDefecto; } catch { return porDefecto; }
-  });
+  const grande = useGrande();
+  const ahora = useAhora();
+  const { vacante, etapa } = p.filtro;
   const [q, setQ] = useState("");
   const [orden, setOrden] = useState<Orden>("recientes");
-  const [sel, setSel] = useState<string[]>([]);
-  const [arrastrando, setArrastrando] = useState<string | null>(null);
-  const [sobre, setSobre] = useState<Etapa | null>(null);
-  const [rapida, setRapida] = useState(false);
   const [soloInsignia, setSoloInsignia] = useState(false);
+  const [sel, setSel] = useState<Set<string> | null>(null);
+  const [vista, setVista] = useState<"lista" | "tablero">(() => { try { return localStorage.getItem(VISTA) === "tablero" ? "tablero" : "lista"; } catch { return "lista"; } });
+  const ponerVista = (v: "lista" | "tablero") => { setVista(v); setSel(null); cambiar({ c: undefined }, true); try { localStorage.setItem(VISTA, v); } catch { /* sin almacenamiento */ } };
+  const tablero = vista === "tablero" && grande;
   const insignias = useInsigniasVerificadas(p.candidatos);
-  useEffect(() => { try { localStorage.setItem("panel-vista", vista); } catch { /* sin almacenamiento */ } }, [vista]);
 
-  const { vacante: vacanteSel, etapa: etapaSel } = p.filtro;
+  // Al entrar se queda en la pestaña con la que abrió: si termina de revisar, ve «Estás al día» y no salta a otra lista.
+  useEffect(() => { if (sinPestana) cambiar({ e: etapa }, true); }, [sinPestana]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Coincidencia y "también aplicó a", calculados una vez por candidato.
-  const extra = useMemo(() => {
-    const por = new Map<string, Set<string>>();
-    for (const c of p.candidatos) { const k = claveContacto(c.contacto); if (k) { if (!por.has(k)) por.set(k, new Set()); por.get(k)!.add(c.vacante_id); } }
-    return new Map(p.candidatos.map((c) => {
-      const v = p.vacante(c.vacante_id);
-      const m = partirMensaje(c.mensaje);
-      return [c.id, { k: v ? coincidencia(`${m.mensaje}\n${m.cv}`, v.requisitos) : null, otras: [...(por.get(claveContacto(c.contacto)) ?? [])].filter((id) => id !== c.vacante_id).length, cv: !!m.cv, f: cumple(c.respuestas ?? []) }];
-    }));
-  }, [p]);
+  const { candidatos, vacante: porId, vacantes } = p;
+  // Se lee cada aplicación una sola vez.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const leidas = useMemo(() => new Map(candidatos.map((c) => [c.id, leerAplicacion(c, porId(c.vacante_id))])), [candidatos, vacantes]);
+  const repetidos = useMemo(() => { const n = new Map<string, number>(); for (const c of candidatos) { const k = claveContacto(c.contacto); if (k) n.set(k, (n.get(k) ?? 0) + 1); } return n; }, [candidatos]);
 
-  // Peso de las insignias de una persona: la que pide la vacante vale más; Destacado más que Sólido.
-  const pesoInsignia = (c: Candidato) => {
-    const l = propias(insignias.get(c.id));
-    if (!l.length) return 0;
-    return (insigniaDelPuesto(l, p.vacante(c.vacante_id)) ? 10 : 0) + l.reduce((n, i) => n + (i.nivel === "destacado" ? 2 : 1), 0);
+  const conInsignia = candidatos.filter((c) => (!vacante || c.vacante_id === vacante) && propias(insignias.get(c.id)).length > 0).length;
+  const base = useMemo(() => {
+    const palabras = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    return candidatos.filter((c) => (!vacante || c.vacante_id === vacante)
+      && (!soloInsignia || propias(insignias.get(c.id)).length > 0)
+      && (!palabras.length || ((t) => palabras.every((w) => t.includes(w)))(`${c.nombre} ${c.contacto} ${c.mensaje ?? ""} ${c.nota ?? ""} ${p.puesto(c.vacante_id)}`.toLowerCase())));
+  }, [candidatos, vacante, q, soloInsignia, insignias, p]);
+
+  const ordenar = useCallback((xs: Candidato[]) => {
+    const peso: Record<Orden, (c: Candidato) => number> = {
+      recientes: () => 0, antiguas: () => 0,
+      coincidencia: (c) => { const k = leidas.get(c.id)?.k; return k ? k.ok.length / k.total : -1; },
+      filtros: (c) => { const f = leidas.get(c.id)?.f; return f ? f.ok / f.total : -1; },
+      puntaje: (c) => c.puntaje ?? 0,
+      insignias: (c) => { const l = propias(insignias.get(c.id)); return (insigniaDelPuesto(l, porId(c.vacante_id)) ? 10 : 0) + l.reduce((n, i) => n + (i.nivel === "destacado" ? 2 : 1), 0); },
+    };
+    const f = peso[orden];
+    return [...xs].sort((a, b) => f(b) - f(a) || (orden === "antiguas" ? a.created_at.localeCompare(b.created_at) : b.created_at.localeCompare(a.created_at)));
+  }, [orden, leidas, insignias, porId]);
+
+  const lista = useMemo(() => {
+    const xs = base.filter((c) => !etapa || c.etapa === etapa);
+    // Entrevistas: primero las que ya pasaron y esperan decisión, luego por fecha, al final las que no tienen día.
+    if (etapa === "entrevista") return [...xs].sort((a, b) => (a.entrevista_at ?? "9").localeCompare(b.entrevista_at ?? "9"));
+    return ordenar(xs);
+  }, [base, etapa, ordenar]);
+
+  const elegido = candidatos.find((c) => c.id === seleccion);
+  const actual = elegido ?? (grande ? lista[0] : undefined);
+
+  // La lista mide lo que queda libre de pantalla y crece al bajar; la ficha llega por lo menos hasta el borde de abajo.
+  const zona = useRef<HTMLDivElement>(null);
+  const hay = candidatos.length > 0;
+  useLayoutEffect(() => {
+    const el = zona.current;
+    if (!el || !grande) return;
+    let raf = 0;
+    const medir = () => {
+      raf = 0;
+      const y = el.getBoundingClientRect().top;
+      el.style.setProperty("--hueco", `${Math.round(y + window.scrollY + 20)}px`);
+      el.style.setProperty("--lista", `${Math.max(220, Math.round(window.innerHeight - Math.max(TOPE, y) - 20))}px`);
+    };
+    const pedir = () => { if (!raf) raf = requestAnimationFrame(medir); };
+    medir();
+    window.addEventListener("scroll", pedir, { passive: true });
+    window.addEventListener("resize", pedir);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", pedir); window.removeEventListener("resize", pedir); };
+  }, [grande, tablero, hay]);
+  // La persona abierta siempre se ve en la lista (al llegar desde otra pantalla o al moverse con el teclado).
+  useEffect(() => {
+    const li = document.getElementById(`p-${actual?.id}`), ul = li?.parentElement;
+    if (!grande || !li || !ul) return;
+    const a = li.getBoundingClientRect(), b = ul.getBoundingClientRect();
+    if (a.top < b.top) ul.scrollTop -= b.top - a.top; else if (a.bottom > b.bottom) ul.scrollTop += a.bottom - b.bottom;
+  }, [actual?.id, grande, tablero]);
+
+  const decidir = useCallback((c: Candidato, e: Etapa) => {
+    if (e === "entrevista" && !c.entrevista_at) return p.agendar(c);
+    const i = lista.findIndex((x) => x.id === c.id);
+    const sigue = etapa ? lista[i + 1] ?? lista[i - 1] : c;
+    void p.mover(c, e);
+    cambiar({ c: sigue?.id }, true);
+  }, [p, lista, etapa, cambiar]);
+
+  // Teclado en computadora: arriba y abajo para moverse; en «Por revisar», izquierda y derecha para decidir.
+  const teclas = useRef<(e: KeyboardEvent) => void>(() => undefined);
+  teclas.current = (e) => {
+    const t = e.target as HTMLElement | null;
+    if (!grande || tablero || !actual || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('[aria-modal="true"],[role="menu"]') || (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.closest('[role="tablist"]')))) return;
+    const i = lista.findIndex((x) => x.id === actual.id);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (t?.closest("article")) return; // leyendo la ficha: las flechas la desplazan
+      const n = lista[i + (e.key === "ArrowDown" ? 1 : -1)];
+      if (n) { e.preventDefault(); cambiar({ c: n.id }, true); }
+    } else if (actual.etapa === "nuevo" && etapa === "nuevo" && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+      e.preventDefault();
+      decidir(actual, e.key === "ArrowRight" ? "revision" : "descartado");
+    }
   };
-  const conInsignia = p.candidatos.filter((c) => (!vacanteSel || c.vacante_id === vacanteSel) && propias(insignias.get(c.id)).length > 0).length;
-  const filtrarInsignia = soloInsignia && conInsignia > 0;
-  const base = p.candidatos.filter((c) => (!vacanteSel || c.vacante_id === vacanteSel) && (!filtrarInsignia || propias(insignias.get(c.id)).length > 0) && (!q || `${c.nombre} ${c.contacto} ${c.mensaje ?? ""} ${c.nota ?? ""}`.toLowerCase().includes(q.toLowerCase())));
-  const ordenar = (xs: Candidato[]) => {
-    if (orden === "filtros") { const r = (c: Candidato) => { const f = extra.get(c.id)?.f; return f ? f.ok / f.total : -1; }; return [...xs].sort((a, b) => r(b) - r(a) || b.created_at.localeCompare(a.created_at)); }
-    if (orden === "insignias") return [...xs].sort((a, b) => pesoInsignia(b) - pesoInsignia(a) || b.created_at.localeCompare(a.created_at));
-    if (orden === "puntaje") return [...xs].sort((a, b) => (b.puntaje ?? 0) - (a.puntaje ?? 0) || b.created_at.localeCompare(a.created_at));
-    if (orden === "coincidencia") { const r = (c: Candidato) => { const k = extra.get(c.id)?.k; return k ? k.ok.length / k.total : -1; }; return [...xs].sort((a, b) => r(b) - r(a)); }
-    return xs;
+  useEffect(() => { const f = (e: KeyboardEvent) => teclas.current(e); window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f); }, []);
+
+  const exportar = (cs: Candidato[]) => {
+    descargarCsv(`candidatos-${new Date().toISOString().slice(0, 10)}.csv`, [
+      ["Nombre", "Contacto", "Vacante", "Paso", "Calificación", "Insignias", "Aplicó", "Entrevista", "Nota", "Respuestas", "Mensaje y CV"],
+      ...cs.map((c) => [c.nombre, c.contacto, p.puesto(c.vacante_id), etapaDe(c.etapa).corto, c.puntaje ?? "", propias(insignias.get(c.id)).map((i) => `${nombrePrueba(i.prueba)} (${NIVEL_TXT[i.nivel]})`).join("; "), new Date(c.created_at).toLocaleDateString("es-DO"), c.entrevista_at ? new Date(c.entrevista_at).toLocaleString("es-DO") : "", c.nota ?? "", (c.respuestas ?? []).map((r) => `${r.texto} ${textoRespuesta(r)}`).join(" | "), c.mensaje ?? ""]),
+    ]);
+    toast.success(`Descargamos ${cs.length === 1 ? "1 persona" : `${cs.length} personas`}. Ábrelo con Excel.`);
   };
-  const lista = ordenar(base.filter((c) => !etapaSel || c.etapa === etapaSel));
-  const nuevosSel = p.candidatos.filter((c) => c.etapa === "nuevo" && (!vacanteSel || c.vacante_id === vacanteSel)).length;
-
-  const exportar = (cs: Candidato[]) => descargarCsv(`candidatos-${new Date().toISOString().slice(0, 10)}.csv`, [
-    ["Nombre", "Contacto", "Vacante", "Etapa", "Valoración", "Insignias", "Aplicó", "Entrevista", "Nota", "Respuestas", "Mensaje y CV"],
-    ...cs.map((c) => [c.nombre, c.contacto, p.puesto(c.vacante_id), etapaDe(c.etapa).corto, c.puntaje ?? "", propias(insignias.get(c.id)).map((i) => `${nombrePrueba(i.prueba)} (${NIVEL_TXT[i.nivel]})`).join("; "), new Date(c.created_at).toLocaleDateString("es-DO"), c.entrevista_at ? new Date(c.entrevista_at).toLocaleString("es-DO") : "", c.nota ?? "", (c.respuestas ?? []).map((r) => `${r.texto} ${textoRespuesta(r)}`).join(" | "), c.mensaje ?? ""]),
-  ]);
-
-  const moverGrupo = async (etapa: Etapa) => {
-    const cs = p.candidatos.filter((c) => sel.includes(c.id));
-    for (const c of cs) await p.mover(c, etapa, { silencioso: true });
-    toast.success(`${cs.length} ${cs.length === 1 ? "persona movida" : "personas movidas"} a ${etapaDe(etapa).label}.`);
-    setSel([]);
+  const moverVarios = async (e: Etapa) => {
+    const cs = candidatos.filter((c) => sel?.has(c.id));
+    setSel(null);
+    const bien = (await Promise.all(cs.map((c) => p.mover(c, e, { silencioso: true })))).filter(Boolean).length;
+    if (bien) toast.success(`${bien === 1 ? "1 persona pasó" : `${bien} personas pasaron`} a «${etapaDe(e).label}»`);
   };
 
-  const soltar = (etapa: Etapa) => {
-    const c = p.candidatos.find((x) => x.id === arrastrando);
-    setArrastrando(null); setSobre(null);
-    if (!c || c.etapa === etapa) return;
-    if (etapa === "entrevista") p.agendar(c); else void p.mover(c, etapa);
-  };
-
-  if (!p.candidatos.length) {
+  if (!candidatos.length) {
+    const abierta = vacantes.find((v) => estadoVacante(v).id === "activa");
     return (
       <>
         <Titulo titulo="Candidatos" />
-        <Vacio titulo="Aquí te llegan las personas que aplican" texto="Cuando alguien aplique a tus vacantes lo verás aquí con su contacto y su CV. Comparte tu vacante para que llegue más gente.">
-          <button type="button" onClick={() => p.ir("vacantes")} className="btn-aplicar h-11 rounded-xl px-5">Ir a mis vacantes</button>
+        <Vacio titulo="Aquí te llegan las personas que aplican" texto={abierta ? "Cada una llega con su contacto, su CV y lo que le preguntaste. Comparte tu vacante para que aplique más gente." : "Publica una vacante gratis y las personas aplican desde Enlace. Cada una te llega aquí con su contacto y su CV."}>
+          {abierta ? <button type="button" onClick={() => p.compartir(abierta)} className={btnPrimario}>Compartir «{abierta.titulo}»</button> : <button type="button" onClick={() => p.ir("publicar")} className={btnPrimario}>Publicar una vacante</button>}
         </Vacio>
       </>
     );
   }
 
+  const cuenta = (e: Etapa) => base.filter((c) => c.etapa === e).length;
+  const pestanas = [...ETAPAS.map((e) => ({ id: e.id as Etapa | "", t: e.label as string, n: cuenta(e.id), alerta: e.id === "nuevo" })), { id: "" as const, t: "Todos", n: base.length }];
+  const conCandidatos = vacantes.filter((v) => candidatos.some((c) => c.vacante_id === v.id));
+
   return (
     <>
-      {rapida && <RevisionRapida vacante={vacanteSel || undefined} onCerrar={() => setRapida(false)} />}
-      <Titulo titulo="Candidatos" sub={`${p.candidatos.length} en total · ${p.candidatos.filter((c) => c.etapa === "nuevo").length} sin revisar`}>
-        <div className="flex flex-wrap gap-2">
-          {nuevosSel > 0 && <button type="button" onClick={() => setRapida(true)} className="btn-aplicar inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm"><Zap className="size-4" /> Revisar {nuevosSel} {nuevosSel === 1 ? "nuevo" : "nuevos"}</button>}
-          <div className="inline-flex rounded-xl border border-border bg-surface p-1" role="group" aria-label="Vista">
-            <button type="button" aria-pressed={vista === "tablero"} onClick={() => setVista("tablero")} className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold ${vista === "tablero" ? "bg-[#0a2f5c] text-white" : "text-muted-foreground"}`}><Columns3 className="size-4" /> Tablero</button>
-            <button type="button" aria-pressed={vista === "lista"} onClick={() => setVista("lista")} className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold ${vista === "lista" ? "bg-[#0a2f5c] text-white" : "text-muted-foreground"}`}><List className="size-4" /> Lista</button>
-          </div>
-          <button type="button" onClick={() => exportar(lista)} className={btnLinea} title="Descargar para abrir en Excel"><Download className="size-4" /><span className="hidden sm:inline">Excel</span></button>
-        </div>
-      </Titulo>
-
-      <div className="grid gap-2 sm:grid-cols-[minmax(0,16rem)_1fr_auto]">
-        <select value={vacanteSel} onChange={(e) => p.ir("candidatos", { vacante: e.target.value, etapa: etapaSel })} aria-label="Vacante" className="h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm font-semibold">
-          <option value="">Todas las vacantes</option>
-          {p.vacantes.filter((v) => p.candidatos.some((c) => c.vacante_id === v.id)).map((v) => <option key={v.id} value={v.id}>{v.titulo} ({p.candidatos.filter((c) => c.vacante_id === v.id).length})</option>)}
-        </select>
-        <label className="relative">
-          <span className="sr-only">Buscar</span>
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar nombre, teléfono o palabra del CV (ej.: Excel)" className="h-11 w-full rounded-xl border border-border bg-surface pl-9 pr-9 text-sm" />
-          {q && <button type="button" onClick={() => setQ("")} aria-label="Borrar búsqueda" className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground"><X className="size-4" /></button>}
+      <div className="mb-3 grid items-center gap-2.5 sm:grid-cols-2 lg:flex">
+        <h1 className="font-display text-[1.45rem] font-extrabold tracking-tight sm:col-span-2 sm:text-[1.6rem] lg:mr-auto">Candidatos</h1>
+        {conCandidatos.length > 1 && (
+          <select value={vacante} onChange={(e) => cambiar({ v: e.target.value, c: undefined })} aria-label="Vacante" className={`${campoLista} font-semibold lg:!h-11 lg:w-64`}>
+            <option value="">Todas las vacantes</option>
+            {conCandidatos.map((v) => <option key={v.id} value={v.id}>{v.titulo} ({candidatos.filter((c) => c.vacante_id === v.id).length})</option>)}
+          </select>
+        )}
+        <label className="relative block lg:w-72">
+          <span className="sr-only">Buscar por nombre, teléfono o una palabra del CV</span>
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre o palabra del CV" className={`${campoPanel} pl-11 pr-11 lg:!h-11`} />
+          {q && <button type="button" onClick={() => setQ("")} aria-label="Borrar la búsqueda" className="absolute right-0 top-0 grid h-full w-11 place-items-center text-muted-foreground"><X className="size-5" /></button>}
         </label>
-        <select value={orden} onChange={(e) => setOrden(e.target.value as Orden)} aria-label="Ordenar" className="h-11 rounded-xl border border-border bg-surface px-3 text-sm font-semibold">
-          <option value="recientes">Más recientes</option>
-          <option value="coincidencia">Más requisitos encontrados</option>
-          {p.candidatos.some((c) => c.respuestas?.length) && <option value="filtros">Cumplen mis filtros primero</option>}
-          {conInsignia > 0 && <option value="insignias">Con insignia primero</option>}
-          <option value="puntaje">Mejor valorados</option>
-        </select>
       </div>
 
-      {conInsignia > 0 && (
-        <button type="button" aria-pressed={filtrarInsignia} onClick={() => setSoloInsignia((v) => !v)}
-          className={`mt-3 inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold ${filtrarInsignia ? "border-[#5B39F9] bg-[#5B39F9] text-white" : "border-[#5B39F9]/40 bg-[#5B39F9]/5 text-[#3d22c9] hover:border-[#5B39F9]"}`}>
-          <BadgeCheck className="size-4" aria-hidden="true" /> Con insignia
-          <span className={`rounded-full px-1.5 text-xs tabular-nums ${filtrarInsignia ? "bg-white/20" : "bg-[#5B39F9]/15"}`}>{conInsignia}</span>
-        </button>
-      )}
+      <div className="flex items-end">
+        {tablero ? <div className="flex min-h-12 flex-1 flex-wrap items-center gap-x-5 border-b border-border text-[15px]"><p className="text-muted-foreground">Arrastra a cada persona a su próximo paso.</p><button type="button" onClick={() => ponerVista("lista")} className="min-h-11 font-bold text-[#1557c4] underline-offset-4 hover:underline">Volver a la lista</button></div>
+        : <div className="min-w-0 flex-1"><Pestanas etiqueta="En qué paso está cada persona" opciones={pestanas} activa={etapa} onCambio={(e) => { setSel(null); cambiar({ e, c: undefined }); }} /></div>}
+        <Menu etiqueta="Ordenar y más opciones" className="hidden shrink-0 border-b border-border pb-0.5 pl-2 sm:block"
+          claseBoton="grid size-11 place-items-center rounded-xl hover:bg-[#14213a]/[0.06]"
+          boton={<MoreHorizontal className="size-6" aria-hidden="true" />}
+          grupos={[
+            [{ t: tablero ? "Ver como lista" : "Ver como tablero", d: tablero ? "La persona completa al lado" : "Columnas para arrastrar", I: tablero ? List : Columns3, f: () => ponerVista(tablero ? "lista" : "tablero") }, ...(tablero ? [] : [{ t: "Elegir varias personas", d: "Para moverlas o descargarlas juntas", I: CheckSquare, f: () => setSel(new Set()) }])],
+            [{ t: "Descargar para Excel", I: Download, f: () => exportar(tablero ? base : lista) }],
+          ]} />
+      </div>
 
-      {vista === "tablero" ? (
-        <div className="-mx-4 mt-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
-          <div className="grid grid-cols-[repeat(4,minmax(11.5rem,1fr))_minmax(10rem,0.8fr)] gap-3">
-            {ETAPAS.map((e) => {
-              const col = ordenar(base.filter((c) => c.etapa === e.id));
-              return (
-                <section key={e.id} aria-label={e.label}
-                  onDragOver={(ev) => { if (arrastrando) { ev.preventDefault(); setSobre(e.id); } }}
-                  onDragLeave={() => setSobre((s) => (s === e.id ? null : s))}
-                  onDrop={(ev) => { ev.preventDefault(); soltar(e.id); }}
-                  className={`flex min-h-[18rem] flex-col rounded-2xl p-2 transition-colors ${sobre === e.id ? "bg-[#1d6ff2]/10 ring-2 ring-[#1d6ff2]/40" : "bg-[#e9edf3]"}`}>
-                  <header className="flex items-center justify-between px-2 pb-2 pt-1">
-                    <span className="flex items-center gap-2 text-sm font-extrabold"><span className="size-2 rounded-full" style={{ backgroundColor: e.color }} />{e.label}</span>
-                    <span className="rounded-full bg-surface px-2 text-xs font-bold tabular-nums text-muted-foreground">{col.length}</span>
-                  </header>
-                  <ul className="flex flex-1 flex-col gap-2">
-                    {col.map((c) => {
-                      const x = extra.get(c.id);
-                      return (
-                        <li key={c.id} draggable onDragStart={(ev) => { setArrastrando(c.id); ev.dataTransfer.effectAllowed = "move"; }} onDragEnd={() => { setArrastrando(null); setSobre(null); }} className={arrastrando === c.id ? "opacity-40" : ""}>
-                          <button type="button" onClick={() => p.abrir(c.id)} className="w-full cursor-grab rounded-xl border border-transparent bg-surface p-3 text-left shadow-[0_1px_2px_rgb(20_33_58/0.08)] hover:border-[#1d6ff2]/50 active:cursor-grabbing">
-                            <span className="flex items-start gap-2.5">
-                              <Persona nombre={c.nombre} className="size-8 text-[11px]" />
-                              <span className="min-w-0 flex-1">
-                                <span className="block truncate text-sm font-bold">{c.nombre}</span>
-                                <span className="block truncate text-xs text-muted-foreground">{p.puesto(c.vacante_id)}</span>
-                              </span>
-                            </span>
-                            <span className="mt-2 flex flex-wrap items-center gap-1.5">
-                              <ChipInsignias lista={insignias.get(c.id)} delPuesto={!!insigniaDelPuesto(insignias.get(c.id), p.vacante(c.vacante_id))} />
-                              {x?.f && <Filtro ok={x.f.ok} total={x.f.total} />}
-                              {x?.k && <Coincide ok={x.k.ok.length} total={x.k.total} />}
-                              <Estrellas valor={c.puntaje} />
-                              {x && x.otras > 0 && <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-bold text-primary">+{x.otras} vacante{x.otras > 1 ? "s" : ""}</span>}
-                            </span>
-                            {c.entrevista_at && c.etapa === "entrevista" && <span className="mt-2 flex items-center gap-1 whitespace-nowrap rounded-lg bg-[#c27803]/10 px-2 py-1 text-[11px] font-bold text-[#8a5200]"><CalendarClock className="size-3 shrink-0" />{new Date(c.entrevista_at).toLocaleDateString("es-DO", { weekday: "short", day: "numeric", month: "short" })} · {horaCorta(c.entrevista_at)}</span>}
-                            <span className="mt-2 block text-[11px] text-muted-foreground">Aplicó {hace(c.created_at)}</span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                    {!col.length && <li className="grid flex-1 place-items-center rounded-xl border border-dashed border-[#c7cfdb] p-4 text-center text-xs text-muted-foreground">{arrastrando ? "Suelta aquí" : "Nadie en esta etapa"}</li>}
-                  </ul>
-                </section>
-              );
-            })}
-          </div>
-          <p className="mt-3 hidden text-xs text-muted-foreground lg:block">Arrastra una tarjeta a otra columna para cambiarla de etapa. Al soltarla en Entrevista te pedimos fecha y hora.</p>
-        </div>
+      {tablero ? (
+        <Suspense fallback={null}><Tablero base={ordenar(base)} leidas={leidas} insignias={insignias} /></Suspense>
       ) : (
-        <>
-          <div className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Etapas">
-            {[{ id: "" as const, label: "Todos" }, ...ETAPAS].map((e) => {
-              const n = e.id ? base.filter((c) => c.etapa === e.id).length : base.length;
-              const activo = etapaSel === e.id;
-              return <button key={e.id || "todos"} type="button" role="tab" aria-selected={activo} onClick={() => p.ir("candidatos", { vacante: vacanteSel, etapa: e.id })} className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold ${activo ? "border-[#0a2f5c] bg-[#0a2f5c] text-white" : "border-border bg-surface hover:border-primary"}`}>{e.label}<span className={`rounded-full px-1.5 text-xs tabular-nums ${activo ? "bg-white/20" : "bg-muted"}`}>{n}</span></button>;
-            })}
-          </div>
+        <div ref={zona} className="mt-3 lg:grid lg:grid-cols-[minmax(19rem,23.5rem)_minmax(0,1fr)] lg:items-start lg:gap-4">
+          <div className="flex flex-col lg:sticky lg:top-20 lg:max-h-(--lista)">
+            {sel ? (
+              <div className="mb-2 flex shrink-0 flex-wrap items-center gap-x-5 text-[15px]" role="toolbar" aria-label="Acciones para las personas elegidas">
+                <label className="flex min-h-10 items-center gap-2.5 font-bold"><input type="checkbox" className="size-5 accent-[#1d6ff2]" checked={lista.length > 0 && lista.every((c) => sel.has(c.id))} onChange={(e) => setSel(new Set(e.target.checked ? lista.map((c) => c.id) : []))} /> {sel.size === 0 ? "Elegir a todas" : sel.size === 1 ? "1 elegida" : `${sel.size} elegidas`}</label>
+                <button type="button" onClick={() => setSel(null)} className="ml-auto min-h-10 font-bold text-muted-foreground hover:underline">Cancelar</button>
+                {sel.size > 0 && <div className="flex w-full flex-wrap gap-x-5">
+                  {etapa !== "revision" && <button type="button" onClick={() => void moverVarios("revision")} className="min-h-10 font-bold text-[#1557c4] hover:underline">Me interesan</button>}
+                  {etapa !== "descartado" && <button type="button" onClick={() => void moverVarios("descartado")} className="min-h-10 font-bold text-destructive hover:underline">No siguen</button>}
+                  <button type="button" onClick={() => exportar(candidatos.filter((c) => sel.has(c.id)))} className="min-h-10 font-bold text-[#1557c4] hover:underline">Descargar</button>
+                </div>}
+              </div>
+            ) : lista.length > 1 && etapa !== "entrevista" && (
+              <div className="mb-2 flex min-h-10 flex-wrap items-center justify-between gap-2">
+                <label className="flex items-center text-[15px] text-muted-foreground">
+                  <span className="sr-only">Ordenar</span>
+                  <select value={orden} onChange={(e) => setOrden(e.target.value as Orden)} className="-ml-1 min-h-10 max-w-full cursor-pointer rounded-lg bg-transparent pr-1 font-semibold text-foreground/80 outline-none focus-visible:ring-2 focus-visible:ring-[#1d6ff2]">
+                    <option value="recientes">Primero las más recientes</option>
+                    <option value="antiguas">Primero las que más esperan</option>
+                    <option value="coincidencia">Primero las que más cumplen</option>
+                    {candidatos.some((c) => c.respuestas?.length) && <option value="filtros">Primero las que responden lo que buscas</option>}
+                    <option value="puntaje">Primero las mejor calificadas</option>
+                    {conInsignia > 0 && <option value="insignias">Primero las que tienen insignia</option>}
+                  </select>
+                </label>
+                {conInsignia > 0 && <button type="button" aria-pressed={soloInsignia} onClick={() => setSoloInsignia((x) => !x)} className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-bold ${soloInsignia ? "bg-[#5B39F9] text-white" : "bg-[#5B39F9]/10 text-[#3d22c9]"}`}><BadgeCheck className="size-4" aria-hidden="true" /> Con insignia {conInsignia}</button>}
+              </div>
+            )}
 
-          {sel.length > 0 && (
-            <div className="sticky top-16 z-20 mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-[#0a2f5c] bg-surface p-3 shadow-lg" role="toolbar" aria-label="Acciones para los elegidos">
-              <span className="mr-1 text-sm font-bold">{sel.length} elegidos:</span>
-              {(["revision", "descartado"] as const).map((e) => <button key={e} type="button" onClick={() => void moverGrupo(e)} className={btnLinea}>Mover a {etapaDe(e).label}</button>)}
-              <button type="button" onClick={() => exportar(p.candidatos.filter((c) => sel.includes(c.id)))} className={btnLinea}><Download className="size-4" /> Descargar</button>
-              <button type="button" onClick={() => setSel([])} className="ml-auto text-sm font-semibold text-muted-foreground hover:underline">Quitar selección</button>
-            </div>
-          )}
-
-          {lista.length === 0 ? <p className="mt-4 rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No hay candidatos con este filtro.</p> : (
-            <div className="mt-3 overflow-hidden rounded-2xl border border-border bg-surface">
-              <label className="flex items-center gap-3 border-b border-border px-4 py-2.5 text-xs font-semibold text-muted-foreground">
-                <input type="checkbox" className="size-4" checked={lista.every((c) => sel.includes(c.id))} onChange={(e) => setSel(e.target.checked ? lista.map((c) => c.id) : [])} /> Elegir todos ({lista.length})
-              </label>
-              <ul className="divide-y divide-border">
-                {lista.map((c) => {
-                  const x = extra.get(c.id);
+            {lista.length === 0 ? <SinNadie etapa={etapa} filtrando={!!q || !!vacante || soloInsignia} onLimpiar={() => { setQ(""); setSoloInsignia(false); cambiar({ v: "", c: undefined }); }} cambiar={cambiar} /> : (
+              <ul className={`${hoja} divide-y divide-border overflow-hidden lg:min-h-0 lg:overflow-y-auto`}>
+                {lista.map((c, i) => {
+                  const dia = etapa === "entrevista" ? diaDe(c, ahora) : null;
+                  const antes = etapa === "entrevista" && i > 0 ? diaDe(lista[i - 1]!, ahora) : null;
                   return (
-                    <li key={c.id} className={`flex items-center gap-3 px-4 py-3 ${sel.includes(c.id) ? "bg-secondary/60" : ""}`}>
-                      <input type="checkbox" className="size-4 shrink-0" aria-label={`Elegir a ${c.nombre}`} checked={sel.includes(c.id)} onChange={() => setSel((s) => (s.includes(c.id) ? s.filter((i) => i !== c.id) : [...s, c.id]))} />
-                      <button type="button" onClick={() => p.abrir(c.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                        <Persona nombre={c.nombre} className="size-9 text-xs" />
-                        <span className="min-w-0 flex-1">
-                          <span className="flex flex-wrap items-center gap-2"><span className="truncate font-bold">{c.nombre}</span><EtapaPill etapa={c.etapa} /><Estrellas valor={c.puntaje} /></span>
-                          <span className="block truncate text-xs text-muted-foreground">{p.puesto(c.vacante_id)} · {hace(c.created_at)}{x?.cv ? " · con CV" : ""}</span>
-                        </span>
-                        <ChipInsignias lista={insignias.get(c.id)} delPuesto={!!insigniaDelPuesto(insignias.get(c.id), p.vacante(c.vacante_id))} />
-                        {x?.f && <Filtro ok={x.f.ok} total={x.f.total} />}
-                        {x?.k && <span className="hidden sm:inline"><Coincide ok={x.k.ok.length} total={x.k.total} /></span>}
-                      </button>
-                      <button type="button" onClick={() => p.contactar(c)} aria-label={`Escribir a ${c.nombre}`} className="grid size-9 shrink-0 place-items-center rounded-lg text-[#1fa855] hover:bg-[#15803d]/10"><MessageCircle className="size-5" /></button>
+                    <li key={c.id} id={`p-${c.id}`}>
+                      {dia && dia !== antes && <p className={`px-4 pb-1 pt-3 text-sm font-bold first-letter:uppercase ${dia === PASADAS ? "text-[#5c4600]" : "text-muted-foreground"}`}>{dia}</p>}
+                      <Fila c={c} a={leidas.get(c.id)!} activa={grande && c.id === actual?.id} conVacante={!vacante && conCandidatos.length > 1} conEtapa={!etapa} ahora={ahora}
+                        insignia={propias(insignias.get(c.id)).length > 0} repetida={(repetidos.get(claveContacto(c.contacto)) ?? 1) > 1}
+                        marcada={sel ? sel.has(c.id) : undefined}
+                        onClick={() => (sel ? setSel((s) => { const n = new Set(s); if (!n.delete(c.id)) n.add(c.id); return n; }) : cambiar({ c: c.id }, grande))} />
                     </li>
                   );
                 })}
               </ul>
-            </div>
-          )}
-        </>
+            )}
+          </div>
+
+          {grande && <div className={`${hoja} overflow-clip`}>{actual ? <Ficha c={actual} lista={lista} onDecidir={decidir} onAbrir={(id) => cambiar({ c: id }, true)} /> : <div className="grid min-h-[calc(100dvh-var(--hueco,15rem))] place-items-center p-8 text-center text-muted-foreground"><p>Elige a una persona de la lista para ver su información.</p></div>}</div>}
+        </div>
       )}
+
+      {tablero && elegido && (
+        <div className="fixed inset-0 z-50 flex justify-end">
+          <button type="button" tabIndex={-1} aria-label="Cerrar" onClick={() => cambiar({ c: undefined }, true)} className="absolute inset-0 cursor-default bg-[#071a33]/45" />
+          <div className="ficha-entra relative h-full w-full max-w-3xl"><Ficha c={elegido} lista={base.filter((c) => c.etapa === elegido.etapa)} onDecidir={(c, e) => { if (e === "entrevista" && !c.entrevista_at) p.agendar(c); else void p.mover(c, e); }} onAbrir={(id) => cambiar({ c: id }, true)} onCerrar={() => cambiar({ c: undefined }, true)} /></div>
+        </div>
+      )}
+      {!grande && elegido && <div className="pnl-encima vista-entra fixed inset-0 z-50 bg-surface"><Ficha c={elegido} lista={lista} onDecidir={decidir} onAbrir={(id) => cambiar({ c: id }, true)} onCerrar={() => cambiar({ c: undefined }, true)} /></div>}
     </>
   );
+}
+
+const PASADAS = "Ya pasaron: decide si siguen";
+function diaDe(c: Candidato, ahora: number): string {
+  if (!c.entrevista_at) return "Sin fecha todavía";
+  if (new Date(c.entrevista_at).getTime() < ahora - 36e5) return PASADAS;
+  return cuandoEs(c.entrevista_at, ahora).split(" a las ")[0]!;
+}
+
+function Fila({ c, a, activa, conVacante, conEtapa, ahora, insignia, repetida, marcada, onClick }: { c: Candidato; a: Aplicacion; activa: boolean; conVacante: boolean; conEtapa: boolean; ahora: number; insignia: boolean; repetida: boolean; marcada?: boolean; onClick: () => void }) {
+  const p = usePanel();
+  const noCumple = a.f ? a.f.total - a.f.ok : 0;
+  return (
+    <button type="button" onClick={onClick} aria-current={activa ? "true" : undefined} aria-pressed={marcada} className={`flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors ${activa ? "bg-[#1d6ff2]/[0.09]" : marcada ? "bg-[#1d6ff2]/[0.06]" : "hover:bg-[#14213a]/[0.035]"}`}>
+      {marcada === undefined ? <Persona nombre={c.nombre} /> : <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-full border-2 ${marcada ? "border-[#1d6ff2] bg-[#1d6ff2] text-white" : "border-[#14213a]/25"}`}>{marcada && <CheckSquare className="size-5" />}</span>}
+      <span className="min-w-0 flex-1">
+        <span className="flex items-baseline justify-between gap-3">
+          <span className="truncate text-base font-bold">{c.nombre}</span>
+          <span className="shrink-0 text-sm text-muted-foreground">{c.etapa === "entrevista" && c.entrevista_at ? horaCorta(c.entrevista_at) : hace(c.created_at, ahora).replace(/^hace /, "")}</span>
+        </span>
+        <span className={`block truncate text-[15px] ${a.cv ? "text-foreground/85" : "text-muted-foreground"}`}>{quienEs(a)}</span>
+        {conVacante && <span className="block truncate text-sm text-muted-foreground">{p.puesto(c.vacante_id)}</span>}
+        {(conEtapa || noCumple > 0 || insignia || c.puntaje || repetida) && (
+          <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold">
+            {conEtapa && <EtapaPill etapa={c.etapa} />}
+            {noCumple > 0 && <span className="text-destructive">{noCumple === 1 ? "Una respuesta no es la que buscas" : `${noCumple} respuestas no son las que buscas`}</span>}
+            {insignia && <span className="inline-flex items-center gap-1 text-[#3d22c9]"><BadgeCheck className="size-4" aria-hidden="true" /> Insignia</span>}
+            <Estrellas valor={c.puntaje} />
+            {repetida && <span className="text-muted-foreground">Aplicó a más de una</span>}
+          </span>
+        )}
+      </span>
+    </button>
+  );
+}
+
+/** Pestaña vacía: dice qué va ahí y ofrece el paso que toca. */
+function SinNadie({ etapa, filtrando, onLimpiar, cambiar }: { etapa: Etapa | ""; filtrando: boolean; onLimpiar: () => void; cambiar: Cambiar }) {
+  const p = usePanel();
+  if (filtrando) return <Vacio titulo="Nadie coincide" texto="Prueba con otra palabra o mira todas las vacantes."><button type="button" onClick={onLimpiar} className={btnLinea}>Quitar los filtros</button></Vacio>;
+  const interesan = p.candidatos.filter((c) => c.etapa === "revision").length;
+  const abierta = p.vacantes.find((v) => estadoVacante(v).id === "activa");
+  if (etapa === "nuevo") {
+    return (
+      <Vacio titulo="Estás al día" texto={interesan ? `Nadie espera tu respuesta. ${interesan === 1 ? "Tienes 1 persona que te interesa" : `Tienes ${interesan} personas que te interesan`}: el próximo paso es la entrevista.` : "Nadie espera tu respuesta. Cuando alguien aplique, aparece aquí."}>
+        {interesan > 0 ? <button type="button" onClick={() => cambiar({ e: "revision", c: undefined })} className={btnPrimario}>Ver a quienes te interesan</button> : abierta && <button type="button" onClick={() => p.compartir(abierta)} className={btnLinea}>Compartir una vacante</button>}
+      </Vacio>
+    );
+  }
+  const T: Record<string, [string, string]> = {
+    revision: ["Todavía no marcas a nadie", "Cuando toques «Me interesa» en la ficha de una persona, la encuentras aquí."],
+    entrevista: ["No hay entrevistas agendadas", "Abre a alguien que te interese y toca «Invitar a entrevista». Eliges día, hora y lugar, y le llega el mensaje."],
+    contratado: ["Aquí verás a quienes contrates", "Después de la entrevista, toca «Contratar» en su ficha."],
+    descartado: ["Nadie por aquí", "Las personas que no siguen se guardan aquí, por si una próxima vacante es para ellas."],
+  };
+  const [t, d] = T[etapa] ?? ["Nadie por aquí", ""];
+  return <Vacio titulo={t} texto={d} />;
 }

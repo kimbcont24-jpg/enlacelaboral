@@ -11,6 +11,8 @@ export type ResultadoVoto = { ok: true; igual: number; par: number; posicion: nu
 export type RankingDuelo = { votos: number; personas: number; minimo: number; listo: boolean; items: { nombre: string; sector: string; puntos: number; pct: number; duelos: number }[] };
 
 export const RONDAS = 10;
+/** El ranking del país se publica con 100 duelos de 8 personas (las dos cifras están en `duelo_ranking`; la base solo devuelve la primera). */
+export const PERSONAS_MINIMO = 8;
 
 export async function cargarPool(): Promise<EmpresaDuelo[]> {
   const { data, error } = await supabase.rpc("duelo_pool" as never);
@@ -30,62 +32,74 @@ export async function cargarRankingDuelo(): Promise<RankingDuelo | null> {
   return error || !data ? null : (data as unknown as RankingDuelo);
 }
 
+export type Par = [EmpresaDuelo, EmpresaDuelo];
+export type Voto = { gana: EmpresaDuelo; pierde: EmpresaDuelo; lado: 0 | 1 };
+
+const alAzar = (a: EmpresaDuelo, b: EmpresaDuelo): Par => (Math.random() < 0.5 ? [a, b] : [b, a]);
+
 /**
- * Arma los duelos de una partida: prefiere empresas con menos duelos (para que el ranking sea justo),
- * mezcla duelos del mismo sector (los más reñidos) con duelos entre sectores, y no repite empresa en la partida
- * hasta agotar el grupo.
+ * Un duelo entre dos de las `libres` (las que no han salido en la partida). Prefiere las que tienen menos duelos, para que
+ * el ranking sea justo, y mezcla duelos del mismo sector (los más reñidos) con duelos entre sectores.
+ * Si viene `fija`, una de las dos es esa.
  */
-export function armarPartida(pool: EmpresaDuelo[], rondas = RONDAS): [EmpresaDuelo, EmpresaDuelo][] {
-  if (pool.length < 2) return [];
-  const max = Math.max(1, ...pool.map((e) => e.duelos));
+export function parNuevo(libres: EmpresaDuelo[], fija?: EmpresaDuelo): Par {
+  const max = Math.max(1, ...libres.map((e) => e.duelos));
   const peso = (e: EmpresaDuelo) => 1 + (max - e.duelos) / max * 2;
-  const usadas = new Set<number>();
   const elegir = (lista: EmpresaDuelo[]) => {
     const total = lista.reduce((s, e) => s + peso(e), 0);
     let r = Math.random() * total;
     for (const e of lista) { r -= peso(e); if (r <= 0) return e; }
     return lista[lista.length - 1]!;
   };
-  const pares: [EmpresaDuelo, EmpresaDuelo][] = [];
-  for (let i = 0; i < rondas; i++) {
-    let libres = pool.filter((e) => !usadas.has(e.id));
-    if (libres.length < 2) { usadas.clear(); libres = pool; }
-    const a = elegir(libres);
-    usadas.add(a.id);
-    const mismo = libres.filter((e) => e.id !== a.id && e.sector === a.sector);
-    const otros = libres.filter((e) => e.id !== a.id);
-    const b = elegir(mismo.length && Math.random() < 0.55 ? mismo : otros);
-    usadas.add(b.id);
-    pares.push(Math.random() < 0.5 ? [a, b] : [b, a]);
+  const a = fija ?? elegir(libres);
+  const otras = libres.filter((e) => e.id !== a.id);
+  const mismo = otras.filter((e) => e.sector === a.sector);
+  return alAzar(a, elegir(mismo.length && Math.random() < 0.55 ? mismo : otras));
+}
+
+/** Los primeros duelos son con empresas nuevas; los demás, entre las que la persona fue eligiendo. */
+export const NUEVOS = 5;
+
+/**
+ * De la ronda 6 a la 10 se enfrentan las elegidas: un cruce, dos semifinales, el tercer lugar y la final.
+ * Así el top 3 sale de lo que la persona prefirió de verdad (antes eran las tres primeras que tocó).
+ */
+export function parEntreElegidas(v: Voto[]): Par {
+  const gana = (i: number) => v[i]!.gana, pierde = (i: number) => v[i]!.pierde;
+  switch (v.length) {
+    case 5: return alAzar(gana(0), gana(1));
+    case 6: return alAzar(gana(2), gana(3));
+    case 7: return alAzar(gana(5), gana(4));
+    case 8: return alAzar(pierde(6), pierde(7));
+    default: return alAzar(gana(6), gana(7));
   }
-  return pares;
 }
 
-/** Color fijo por sector (para que la tarjeta se reconozca de un vistazo). */
-export const COLOR_SECTOR: Record<string, string> = {
-  Banca: "#0a3d91", Seguros: "#1b6f8f", Telecom: "#c8102e", Consumo: "#b45309", Comercio: "#0f7a43", Turismo: "#0891b2",
-  "Energía y minería": "#7c5a00", Industria: "#475569", Servicios: "#6d28d9", Salud: "#be185d", Estado: "#0a2f5c",
-  Tecnología: "#1d4ed8", Logística: "#9a3412", Restaurantes: "#b91c1c",
-};
-export const colorSector = (s: string) => COLOR_SECTOR[s] ?? "#0a2f5c";
+/** Ganadora de la final, la otra finalista y la que ganó el tercer lugar. */
+export const podio = (v: Voto[]): EmpresaDuelo[] => (v.length < RONDAS ? [] : [v[9]!.gana, v[9]!.pierde, v[8]!.gana]);
 
-/** Siglas para el monograma: «Banco Popular Dominicano» → «BP», «Claro» → «C», «CEDIMAT» → «CE». */
-export function siglas(nombre: string): string {
-  const limpio = nombre.replace(/\(.*?\)/g, "").replace(/[^\p{L}\p{N}& ]/gu, " ").trim();
-  // Si el nombre tiene unas siglas propias (BHD, KFC, APAP, CEDIMAT), se usan esas (máximo 3 letras).
-  const propia = limpio.split(/\s+/).find((p) => /^[A-ZÁÉÍÓÚÑ]{2,}$/.test(p));
-  if (propia) return propia.slice(0, 3);
-  const palabras = limpio.split(/\s+/).filter((p) => p.length > 2 && !/^(de|del|la|las|los|y)$/i.test(p));
-  if (palabras.length >= 2) return (palabras[0]![0]! + palabras[1]![0]!).toUpperCase();
-  return (palabras[0] ?? limpio).slice(0, 1).toUpperCase();
+/** Qué se está jugando en cada ronda. */
+export function ayudaRonda(n: number): string {
+  if (n < NUEVOS) return "Toca una, sin pensarlo mucho.";
+  if (n === 5) return "Ahora se enfrentan tus elegidas.";
+  if (n < 8) return "Semifinal: la que elijas pasa a la final.";
+  if (n === 8) return "Estas dos van por el tercer lugar.";
+  return "La final: elige tu número 1.";
 }
 
-/** Frase al votar, según cuánta gente eligió lo mismo en ese duelo. */
-export function fraseVoto(igual: number, par: number): { grande: string; texto: string } {
-  if (par < 4) return { grande: "¡Primera huella!", texto: "Eres de las primeras personas en este duelo." };
+export type Marcador = { mio: number; otro: number; enVotos: boolean; frase: string; parte: number };
+
+/**
+ * Lo que se ve al votar. Con pocos votos en ese duelo se muestra el conteo («2 votos» contra «1 voto»), nunca un porcentaje:
+ * con dos o tres personas un 67 % engaña. `parte` (0 a 100) es hasta dónde se corre la línea que separa a las dos empresas.
+ */
+export function marcador(igual: number, par: number): Marcador {
+  const otro = par - igual;
+  if (par < 4) {
+    const frase = par <= 1 ? "¡Abriste el marcador!" : otro === 0 ? "Todos eligen lo mismo que tú" : igual === otro ? "Van empatadas" : igual > otro ? "Tu elegida va ganando" : "Tu elegida va perdiendo";
+    return { mio: igual, otro, enVotos: true, frase, parte: ((igual + 1) / (par + 2)) * 100 };
+  }
   const p = Math.round((igual / par) * 100);
-  if (p >= 75) return { grande: `${p} %`, texto: "Piensas igual que la mayoría." };
-  if (p >= 50) return { grande: `${p} %`, texto: "eligió lo mismo que tú." };
-  if (p >= 30) return { grande: `${p} %`, texto: "Duelo reñido: vas con la minoría." };
-  return { grande: `${p} %`, texto: "¡Contra la corriente! Pocos eligieron igual." };
+  const frase = p >= 75 ? "Piensas igual que la mayoría" : p === 50 ? "Van empatadas" : p > 50 ? "eligió lo mismo que tú" : p >= 30 ? "Duelo reñido: vas con la minoría" : "¡Contra la corriente!";
+  return { mio: p, otro: 100 - p, enVotos: false, frase, parte: p };
 }
