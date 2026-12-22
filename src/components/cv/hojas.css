@@ -53,7 +53,7 @@
 
 /* 3 · Ejecutivo: cabecera a sangre */
 .cvh-d-ejecutivo .cvh-cabeza { padding-top: calc(var(--u) * 3); padding-bottom: calc(var(--u) * 1.9); background: var(--c); }
-.cvh-d-ejecutivo .cvh-nombre { color: #fff; font-weight: 600; font-size: calc(var(--f) * 2.85); }
+.cvh-d-ejecutivo .cvh-nombre { color: #fff; font-weight: 600; font-size: calc(var(--f) * 2.85 * (.4 + .6 * var(--nk))); }
 .cvh-d-ejecutivo .cvh-puesto { color: #fff; font-weight: 400; font-size: calc(var(--f) * 1.32); }
 .cvh-d-ejecutivo .cvh-contacto { margin-top: calc(var(--u) * 1.1); color: #fff; }
 .cvh-d-ejecutivo .cvh-sep { color: #fff; }

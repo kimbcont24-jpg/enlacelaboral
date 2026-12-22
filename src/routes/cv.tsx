@@ -401,7 +401,8 @@ function Vista({ cv, estilo, ajuste, onAmpliar }: { cv: CV; estilo: Estilo; ajus
     <div>
       <div className="no-print mb-2 flex items-center justify-between gap-2 text-sm">
         <span className="flex items-center gap-2"><span className="font-extrabold text-white">Así queda</span>{onAmpliar && <button type="button" onClick={onAmpliar} className="inline-flex h-8 items-center gap-1 rounded-lg bg-white/10 px-2.5 text-xs font-bold text-white hover:bg-white/20"><Expand className="size-3.5" /> Ampliar</button>}</span>
-        {paginas > 1 ? <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff1cc] px-2.5 py-1 text-xs font-bold text-[#7a4a00]"><AlertTriangle className="size-3.5" /> Ocupa {paginas} páginas{estilo.plantilla !== "compacto" && ": prueba «Compacto»"}</span>
+        {paginas === 2 && cv.experiencia.filter((e) => e.puesto.trim()).length >= 4 ? <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e3f6eb] px-2.5 py-1 text-xs font-bold text-success"><CheckCircle2 className="size-3.5" /> 2 páginas, bien para tu trayectoria</span>
+          : paginas > 1 ? <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff1cc] px-2.5 py-1 text-xs font-bold text-[#7a4a00]"><AlertTriangle className="size-3.5" /> Ocupa {paginas} páginas{estilo.plantilla !== "compacto" && ": prueba «Compacto»"}</span>
           : <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e3f6eb] px-2.5 py-1 text-xs font-bold text-success"><CheckCircle2 className="size-3.5" /> Cabe en una página</span>}
       </div>
       <div ref={marco} className="relative w-full" style={{ height: alto * escala }}>

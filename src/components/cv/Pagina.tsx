@@ -75,6 +75,12 @@ function calcular(w: HTMLElement): Ajuste | null {
       const p = paginar(w, hoja);
       if (!mejor || p.paginas < mejor.paginas) mejor = { ...medida(t), aire: 0, ...p };
     }
+    // Trayectoria larga: el espacio que sobra en la última hoja se usa para que todo respire (sin sumar otra hoja).
+    if (mejor && mejor.f >= BASE) for (const t of [0.8, 0.6, 0.4, 0.2]) {
+      ponerSaltos(w, []); con(t);
+      const p = paginar(w, hoja);
+      if (p.paginas <= mejor.paginas) { mejor = { ...medida(t), aire: 0, ...p }; break; }
+    }
     return mejor;
   }
   const buscar = (bajo: number, alto: number, cabe: (x: number) => boolean) => {

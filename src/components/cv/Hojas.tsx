@@ -89,7 +89,7 @@ function Contenido({ b, d, plantilla, datosArriba }: { b: Bloque; d: Datos; plan
     );
   });
   if (b === "edu") return d.edu.map((e, i) => (
-    <div key={i} className="cvh-item cvh-edu" data-b="">
+    <div key={i} className="cvh-item cvh-edu" data-b={d.edu.length < 4 && i < d.edu.length - 1 ? "c" : ""}>
       {plantilla === "linea" && <span className="cvh-nodo" />}
       <div className="cvh-fila"><h4>{e.titulo}{plantilla === "compacto" && e.centro && ","}</h4>{plantilla === "compacto" && e.centro && <span className="cvh-empresa">{e.centro}</span>}{e.anio && <span className="cvh-fecha">{e.anio}</span>}</div>
       {plantilla !== "compacto" && e.centro && <p className="cvh-empresa">{e.centro}</p>}
