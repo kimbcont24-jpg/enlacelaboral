@@ -32,7 +32,8 @@ import { EmpresaAvatar, LogoCirculo } from "@/components/site/EmpresaAvatar";
 import { EscenaPlaya } from "@/components/site/EscenaPlaya";
 import { LogoTurismo, SelloTurismo, SimboloTurismo } from "@/components/site/MarcaTurismo";
 import { EscenaIndustria, LogoIndustria, SelloIndustria, SimboloIndustria } from "@/components/site/EscenaIndustria";
-import { EMPRESA_INDUSTRIAL, ROL_COMERCIAL, esIndustrial } from "@/lib/industria";
+import { SECTOR_ESTETICA, esEstetica, sectorVisible } from "@/lib/estetica";
+import { ROL_COMERCIAL, esEmpresaIndustrial, esIndustrial } from "@/lib/industria";
 import { EMPRESA_TURISTICA, esTuristica } from "@/lib/turismo";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
@@ -211,10 +212,10 @@ function PerfilEmpresa() {
   const turistica = EMPRESA_TURISTICA.test(d.nombre) || (v.length > 0 && nTur / v.length >= .5);
   const planta = v.filter((x) => !ROL_COMERCIAL.test(x.titulo)); // mercaderistas y vendedores no deciden
   const nInd = planta.filter(esIndustrial).length;
-  const industrial = EMPRESA_INDUSTRIAL.test(d.nombre) || (planta.length > 0 && nInd / planta.length >= .5);
+  const industrial = esEmpresaIndustrial(d.nombre) || (planta.length > 0 && nInd / planta.length >= .5);
   // La escena de la portada es la del sector principal: el que más vacantes tiene (si el nombre es de hotel, turismo).
   const nSal = v.filter(esSalud).length;
-  const saludNombre = EMPRESA_SALUD.test(d.nombre) && !EMPRESA_NO_SALUD.test(d.nombre) && !EMPRESA_INDUSTRIAL.test(d.nombre) && !EMPRESA_TURISTICA.test(d.nombre);
+  const saludNombre = EMPRESA_SALUD.test(d.nombre) && !EMPRESA_NO_SALUD.test(d.nombre) && !esEmpresaIndustrial(d.nombre) && !EMPRESA_TURISTICA.test(d.nombre);
   const salud = saludNombre || (v.length > 0 && nSal / v.length >= .5);
   const sectorPrevio: "turismo" | "industria" | null = turistica && (!industrial || EMPRESA_TURISTICA.test(d.nombre) || nTur >= nInd) ? "turismo" : industrial ? "industria" : turistica ? "turismo" : null;
   // Salud gana si el nombre es de una institución de salud (hospital, clínica, laboratorio, farmacia…).
@@ -334,11 +335,13 @@ function PerfilEmpresa() {
                 if (nRemoto > 0) otras.push({ to: "/remoto", t: "Remoto", I: SimboloRemoto });
                 if (nBi > 0) otras.push({ to: "/bilingue", t: "Bilingüe", I: SimboloBilingue });
                 const P = top ? sec[top] : null;
+                const estetica = top === "salud" && esEstetica(d.nombre); // «Enlace Salud · Medicina estética», directo a ese filtro
+                const chip = P && { className: registrada ? CHIP_ALIADA : CHIP_SECTOR, children: <><span className="grid size-6 place-items-center rounded-full bg-white/70"><P.I className="size-5" /></span>{P.t}{estetica && ` · ${SECTOR_ESTETICA}`}</> };
                 return (
                   <>
-                    {P && (
+                    {P && chip && (
                       <div className="mt-2">
-                        <Link to={P.to} className={registrada ? CHIP_ALIADA : CHIP_SECTOR}><span className="grid size-6 place-items-center rounded-full bg-white/70"><P.I className="size-5" /></span>{P.t}</Link>
+                        {estetica ? <Link to="/salud" search={{ tipo: "estetica" }} hash="vacantes" {...chip} /> : <Link to={P.to} {...chip} />}
                       </div>
                     )}
                     {otras.length > 0 && (
@@ -356,7 +359,7 @@ function PerfilEmpresa() {
                 );
               })()}
               <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
-                {(d.consultora || e?.sector) && <span className="inline-flex items-center gap-1.5"><Briefcase className="size-4" /> {d.consultora ? "Consultoría y reclutamiento" : e?.sector}</span>}
+                {(d.consultora || e?.sector) && <span className="inline-flex items-center gap-1.5"><Briefcase className="size-4" /> {d.consultora ? "Consultoría y reclutamiento" : sectorVisible(d.nombre, e?.sector)}</span>}
                 {(e?.provincia || provincias[0]) && <span className="inline-flex items-center gap-1.5"><MapPin className="size-4" /> {e?.provincia ?? provincias[0]}{provincias.length > 1 ? ` y ${provincias.length - 1} más` : ""}</span>}
                 {web && <a href={web} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1.5 hover:underline"><Globe className="size-4" /> {new URL(web).hostname.replace(/^www\./, "")}</a>}
                 {ultima && <span className="inline-flex items-center gap-1.5"><Sparkles className="size-4" /> Última vacante {ultima}</span>}

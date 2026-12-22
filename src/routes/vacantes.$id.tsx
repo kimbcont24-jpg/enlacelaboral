@@ -27,6 +27,7 @@ import { cierreDe, diasRestantes, esNueva, nivelDe, venceTexto, verificacion, ya
 import { BotonGuardar, ChipLinkedIn, ClaridadPill, SelloReclutador } from "@/components/site/JobCard";
 import { VacanteTarjeta } from "@/components/site/VacanteTarjeta";
 import { senalesEmpresa, useEmpresaPublica } from "@/lib/empresa-publica";
+import { sectorVisible } from "@/lib/estetica";
 import { AlertaForm } from "@/components/site/AlertaForm";
 import { ChipEstado } from "@/components/site/SelloEstado";
 import { esSectorPublico, esVacantePublica } from "@/lib/colecciones";
@@ -512,7 +513,7 @@ function SobreEmpresa({ vacanteId }: { vacanteId: string }) {
         <EmpresaAvatar nombre={e.nombre} className="size-12 text-xl" />
         <div className="min-w-0 flex-1">
           <h2 className="flex flex-wrap items-center gap-2 text-lg font-extrabold">{e.nombre}{e.verificada && <span className="inline-flex items-center gap-1 rounded-full bg-success/12 px-2 py-0.5 text-xs font-bold text-success"><BadgeCheck className="size-3.5" /> Verificada</span>}</h2>
-          <p className="text-sm text-muted-foreground">{[e.sector, e.provincia].filter(Boolean).join(" · ") || "Perfil de la empresa"}</p>
+          <p className="text-sm text-muted-foreground">{[sectorVisible(e.nombre, e.sector), e.provincia].filter(Boolean).join(" · ") || "Perfil de la empresa"}</p>
         </div>
       </div>
       {senalesEmpresa(e).length > 0 && <ul className="mt-4 flex flex-wrap gap-2">{senalesEmpresa(e).map((t) => <li key={t} className="inline-flex items-center gap-1.5 rounded-full bg-[#1d6ff2]/10 px-3 py-1 text-xs font-bold text-[#1557c4]"><CheckCircle2 className="size-3.5" /> {t}</li>)}</ul>}
