@@ -131,6 +131,8 @@ function unirPartidos(reqs: string[]): string[] {
 }
 
 const RE_REQ_DURO = /^(educaci|bachiller|licenci|t[eé]cnic|grado|estudiante|experiencia|m[ií]nimo|manejo|dominio|conocimiento|disponibilidad|ingl[eé]s|residir|residente|veh[ií]culo|carro|motor|excel|office|word)/i;
+/** «Enviar hoja de vida a…», «Indicar la posición en el asunto» o un correo suelto: es cómo aplicar, no algo que piden. Va en «Ten en cuenta». */
+const RE_ENVIO = /^(enviar|env[ií][ae]n?|mandar|manda|adjuntar|adjunta|indicar|indica|escribir|escribe|colocar|coloca|poner)\b.*(\bcv\b|curr[ií]cul|hoja de vida|\basunto\b|@)|^[\w.+-]+@[\w-]+(\.[\w-]+)+$/i;
 const BASURA = /^(condiciones laborales|informaci[oó]n no disponible|modalidad|trabajo presencial|empresa verificada|publicado|publicada|requisitos|beneficios|c[oó]mo aplicar\b.*)$/i;
 
 export function presentar(job: Pick<Vacante, "descripcion" | "requisitos" | "salarioMin">): Presentacion {
@@ -197,6 +199,7 @@ export function presentar(job: Pick<Vacante, "descripcion" | "requisitos" | "sal
     if (cuboReq === "ofrece") { p.ofrece.push(limpiar(r)); continue; }
     if (esLugar(r)) { p.lugares.push(mayus(r) + "."); continue; }
     if (cuboReq === "funciones") { p.funciones.push(limpiar(r)); continue; }
+    if (RE_ENVIO.test(r)) { p.notas.push(/@\S+$/.test(r) ? mayus(r) : `${mayus(r)}.`); continue; }
     if (RE_DESEABLE.test(r) || /^se valora/i.test(r)) p.suman.push(limpiar(r.replace(RE_DESEABLE, "").replace(/^se valoran?\s*/i, "")));
     else if (r.split(/\s+/).length <= 3 && !/\d/.test(r) && !/[,(]/.test(r) && !RE_REQ_DURO.test(r)) p.cualidades.push(mayus(r));
     else p.imprescindibles.push(mayus(r));

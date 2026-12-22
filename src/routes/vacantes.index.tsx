@@ -2,13 +2,13 @@ import { EspacioMarca, FranjaReclutador } from "@/components/site/EspacioMarca";
 import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { contarBusqueda } from "@/lib/busquedas";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { JobCard } from "@/components/site/JobCard";
-import { FilaVacante, VistaPrevia } from "@/components/site/VistaPrevia";
+import { FilaVacante, PanelVacante } from "@/components/site/VistaPrevia";
 import { SearchBar } from "@/components/site/SearchBar";
 import { FiltrosRapidos, filtrosVacios, type Filtros } from "@/components/site/Filtros";
 import { useVacantes } from "@/lib/vacantes";
@@ -38,6 +38,11 @@ export const Route = createFileRoute("/vacantes/")({
 
 const TODAS = "Toda República Dominicana";
 
+/** Cómo dejó la persona el listado. Vive en la memoria de la pestaña y solo sirve para esa misma entrada del historial. */
+type Dejado = { entrada: string; filtros: Filtros; orden: Orden; elegida: string | null; visibles: number };
+let dejado: Dejado | null = null;
+const entradaActual = () => (typeof window === "undefined" ? "" : String((window.history.state as { __TSR_key?: string } | null)?.__TSR_key ?? ""));
+
 function Vacantes() {
   const search = Route.useSearch();
   const navigate = useNavigate();
@@ -45,18 +50,25 @@ function Vacantes() {
   const { primeras } = Route.useLoaderData();
   const [puesto, setPuesto] = useState(search.q ?? "");
   const [provinciaBuscador, setProvinciaBuscador] = useState(search.provincia ?? TODAS);
-  const [filtros, setFiltros] = useState<Filtros>(() => filtrosDeBusqueda(search));
-  const [orden, setOrden] = useState<Orden>("reciente");
+  // Al volver atrás (por ejemplo, desde «Ver página completa») el listado sigue donde estaba: mismos filtros, mismas filas y la misma vacante al lado.
+  const [previo] = useState(() => (dejado?.entrada && dejado.entrada === entradaActual() ? dejado : null));
+  const [filtros, setFiltros] = useState<Filtros>(() => previo?.filtros ?? filtrosDeBusqueda(search));
+  const [orden, setOrden] = useState<Orden>(previo?.orden ?? "reciente");
   const [query, setQuery] = useState(search.q ?? "");
-  const [visibles, setVisibles] = useState(TANDA_LISTADO);
+  const [visibles, setVisibles] = useState(previo?.visibles ?? TANDA_LISTADO);
   // Mientras baja la lista completa se muestra la primera tanda que vino dentro de la página, siempre que la persona
   // no haya cambiado nada todavía (misma búsqueda, mismos filtros y mismo orden con que el servidor la armó).
   const adelanto = cargandoLista && primeras && orden === "reciente" && query === (search.q ?? "") && JSON.stringify(filtros) === JSON.stringify(filtrosDeBusqueda(search)) ? primeras : null;
   // «Cargando» solo cuando de verdad no hay nada que mostrar todavía.
   const cargando = cargandoLista && !adelanto;
-  const [elegida, setElegida] = useState<string | null>(null);
+  const [elegida, setElegida] = useState<string | null>(previo?.elegida ?? null);
+  // Cuenta los clics en la lista: también al volver a tocar la misma vacante, el panel arranca desde su comienzo.
+  const [vez, setVez] = useState(0);
 
+  const recienAbierto = useRef(true);
   useEffect(() => {
+    // Al abrir, los filtros ya salieron de la dirección (o de como la persona los dejó).
+    if (recienAbierto.current) { recienAbierto.current = false; return; }
     setFiltros((f) => ({ ...f, area: search.area ?? f.area, provincia: search.provincia ?? f.provincia, modalidad: search.modalidad ?? f.modalidad, experiencia: search.experiencia ?? f.experiencia, fecha: fechaFiltro(search.fecha) ?? f.fecha }));
   }, [search.area, search.provincia, search.modalidad, search.experiencia, search.fecha]);
   // Si la búsqueda cambia en la dirección (atrás/adelante, enlace de otra parte), la caja y los resultados la siguen.
@@ -73,7 +85,15 @@ function Vacantes() {
   const totalVacantes = adelanto ? adelanto.todas : jobs.length;
 
   // Al cambiar filtros, búsqueda u orden se vuelve a las primeras 30.
-  useEffect(() => { setVisibles(TANDA_LISTADO); setElegida(null); }, [filtros, query, orden]);
+  const clave = JSON.stringify([filtros, query, orden]);
+  const claveAnterior = useRef(clave);
+  useEffect(() => {
+    if (claveAnterior.current === clave) return;
+    claveAnterior.current = clave;
+    setVisibles(TANDA_LISTADO);
+    setElegida(null);
+  }, [clave]);
+  useEffect(() => { dejado = { entrada: entradaActual(), filtros, orden, elegida, visibles }; }, [filtros, orden, elegida, visibles]);
   const vista = resultados.find((j) => j.id === elegida) ?? resultados[0];
   const paraMi = resultados.filter((j) => afin.has(j.id)).length;
   const hayFiltros = !!query || Object.values(filtros).some(Boolean);
@@ -86,6 +106,11 @@ function Vacantes() {
     setFiltros((f) => ({ ...f, provincia: prov }));
     void navigate({ to: "/vacantes", search: { q: puesto || undefined, provincia: prov || undefined } });
   };
+
+  // En computadora va pegado a la lista (el panel de al lado puede ser más alto); en celular, debajo de las tarjetas.
+  const verMas = (clase: string) => totalResultados > visibles && (
+    <button type="button" onClick={() => setVisibles((v) => v + TANDA_LISTADO)} className={`${clase} h-12 items-center justify-center rounded-xl border border-border bg-surface px-6 text-sm font-bold text-primary hover:border-primary`}>Ver {Math.min(TANDA_LISTADO, totalResultados - visibles)} más ({totalResultados - visibles} sin mostrar)</button>
+  );
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -133,14 +158,12 @@ function Vacantes() {
             {/* Celular y tableta: tarjetas completas */}
             <div className="space-y-4 lg:hidden">{resultados.slice(0, visibles).map((job, i) => (<Fragment key={job.id}><JobCard job={job} />{(i === 7 || i === 27) && <InvitaBanco origen="listado" area={filtros.area || job.area} turno={i === 7 ? 0 : 1} />}{i % 10 === 9 && <Anuncio className="py-2" />}{i % 10 === 4 && <EspacioMarca espacio="listado" area={filtros.area || job.area} indice={i} turno={Math.floor(i / 10) + (filtros.area ? 1 : 0)} />}</Fragment>))}</div>
             {/* Computadora: lista a la izquierda y la vacante al lado */}
-            <div className="hidden space-y-2.5 lg:block">{resultados.slice(0, visibles).map((job, i) => (<Fragment key={job.id}><FilaVacante job={job} activa={vista?.id === job.id} onElegir={() => setElegida(job.id)} />{(i === 7 || i === 27) && <InvitaBanco origen="listado" area={filtros.area || job.area} turno={i === 7 ? 0 : 1} />}{i % 10 === 9 && <Anuncio className="py-2" />}{i % 10 === 4 && <EspacioMarca espacio="listado" area={filtros.area || job.area} indice={i} turno={Math.floor(i / 10) + (filtros.area ? 1 : 0)} />}</Fragment>))}</div>
-            <div className="sticky top-24 hidden lg:block">{vista && <VistaPrevia job={vista} />}</div>
+            <div className="hidden lg:block"><div className="space-y-2.5">{resultados.slice(0, visibles).map((job, i) => (<Fragment key={job.id}><FilaVacante job={job} activa={vista?.id === job.id} onElegir={() => { setElegida(job.id); setVez((n) => n + 1); }} />{(i === 7 || i === 27) && <InvitaBanco origen="listado" area={filtros.area || job.area} turno={i === 7 ? 0 : 1} />}{i % 10 === 9 && <Anuncio className="py-2" />}{i % 10 === 4 && <EspacioMarca espacio="listado" area={filtros.area || job.area} indice={i} turno={Math.floor(i / 10) + (filtros.area ? 1 : 0)} />}</Fragment>))}</div>{verMas("mt-4 flex w-full")}</div>
+            {vista && <PanelVacante job={vista} vez={vez} />}
           </div>
         )}
         <div className="mt-6 space-y-4">
-          {!cargando && totalResultados > visibles && (
-            <button type="button" onClick={() => setVisibles((v) => v + TANDA_LISTADO)} className="mx-auto flex h-12 items-center justify-center rounded-xl border border-border bg-surface px-6 text-sm font-bold text-primary hover:border-primary lg:mx-0 lg:w-[26rem] xl:w-[28rem]">Ver {Math.min(TANDA_LISTADO, totalResultados - visibles)} más ({totalResultados - visibles} sin mostrar)</button>
-          )}
+          {!cargando && verMas("mx-auto flex lg:hidden")}
           {!cargando && !error && resultados.length === 0 && (
             <div className="rounded-2xl border border-dashed border-border p-8 text-center sm:p-12">
               <p className="font-bold">No encontramos vacantes{query ? ` de «${query}»` : ""} con esos filtros</p>
