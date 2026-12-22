@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { avisarDescarte } from "@/components/panel/AvisoDescarte";
 import type { AccionVacante, PanelApi } from "@/components/panel/contexto";
 import { supabase } from "@/integrations/supabase/client";
 import { diasRestantes } from "@/lib/claridad";
@@ -231,31 +232,43 @@ export function useDatosPanel({ demo, alLlegar }: { demo: boolean; alLlegar: (nu
 
   /* ───── Candidatos ───── */
 
+  const colas = useRef(new Map<string, Promise<unknown>>());
   const actualizar = useCallback<PanelApi["actualizar"]>(async (c, cambios, evento) => {
     const d = actual.current;
     const antes = d?.candidatos.find((x) => x.id === c.id) ?? c;
     const completo: Partial<Candidato> = { ...cambios };
-    if (evento) completo.historial = [...antes.historial, { t: new Date().toISOString(), ...evento, ...(d?.yo.dueno === false ? { por: d.yo.correo.split("@")[0] } : {}) }].slice(-200);
+    if (evento) completo.historial = [...(cambios.historial ?? antes.historial), { t: new Date().toISOString(), ...evento, ...(d?.yo.dueno === false ? { por: d.yo.correo.split("@")[0] } : {}) }].slice(-200);
+    // Dos cambios seguidos a la misma persona (una nota y una decisión) se guardan en orden: el último no borra al anterior.
     const cambiar = (n: Candidato) => poner((x) => ({ ...x, candidatos: x.candidatos.map((y) => (y.id === c.id ? n : y)) }));
     cambiar({ ...antes, ...completo });
-    const { error } = await supabase.from("aplicaciones").update(completo as never).eq("id", c.id);
+    const turno = (colas.current.get(c.id) ?? Promise.resolve()).then(() => supabase.from("aplicaciones").update(completo as never).eq("id", c.id));
+    colas.current.set(c.id, turno.catch(() => undefined));
+    const { error } = await turno;
     if (error) { cambiar(antes); avisarError(error); return false; }
     return true;
   }, [poner]);
 
-  const mover = useCallback(async (c: Candidato, etapa: Candidato["etapa"], o: { silencioso?: boolean; escribir?: (c: Candidato) => void } = {}): Promise<boolean> => {
+  const anotarMotivo = useCallback((ids: string[], motivo: string) => {
+    for (const id of ids) { const c = actual.current?.candidatos.find((x) => x.id === id); if (c?.etapa === "descartado") void actualizar(c, {}, { tipo: "motivo", texto: `Motivo: ${motivo.toLowerCase()}`, motivo }); }
+  }, [actualizar]);
+
+  const mover = useCallback(async (c: Candidato, etapa: Candidato["etapa"], o: { silencioso?: boolean; motivo?: string; escribir?: (c: Candidato) => void } = {}): Promise<boolean> => {
     const antes = actual.current?.candidatos.find((x) => x.id === c.id) ?? c;
     if (antes.etapa === etapa) return true;
     const e = etapaDe(etapa);
-    const ok = await actualizar(antes, { etapa, etapa_at: new Date().toISOString() }, { tipo: "etapa", texto: `Pasó a «${e.label}»` });
+    const ok = await actualizar(antes, { etapa, etapa_at: new Date().toISOString() }, { tipo: "etapa", texto: `Pasó a «${e.label}»${o.motivo ? `: ${o.motivo.toLowerCase()}` : ""}`, ...(o.motivo ? { motivo: o.motivo } : {}) });
     if (!ok || o.silencioso) return ok;
     const nombre = primerNombre(antes.nombre);
     const correo = !recibeCorreo(antes) ? undefined
-      : etapa === "contratado" ? "En 30 minutos le llega un correo con la noticia."
-      : etapa === "descartado" ? "En unas horas le llega un correo amable." : undefined;
+      : etapa === "contratado" ? "En 30 minutos le llega un correo con la noticia." : undefined;
     const deshacer = () => void actualizar(antes, { etapa: antes.etapa, etapa_at: antes.etapa_at, historial: antes.historial });
+    // Descartar tiene consecuencias para la persona: el aviso lo dice, deja apuntar por qué y se puede deshacer.
+    if (etapa === "descartado") {
+      avisarDescarte({ titulo: `Descartaste a ${nombre}`, detalle: recibeCorreo(antes) ? "En 4 horas le llega un correo amable." : undefined, motivo: o.motivo, deshacer, anotar: (motivo) => anotarMotivo([c.id], motivo) });
+      return true;
+    }
     // En celular el aviso lleva un solo botón, para no tapar a la persona que sigue.
-    const puedeEscribir = o.escribir && etapa !== "nuevo" && etapa !== "descartado" && window.innerWidth >= 1024;
+    const puedeEscribir = o.escribir && etapa !== "nuevo" && window.innerWidth >= 1024;
     toast.success(etapa === "nuevo" ? `${nombre} volvió a «Por revisar»` : `${nombre} está en «${e.label}»`, {
       description: correo,
       duration: 7000,
@@ -264,7 +277,25 @@ export function useDatosPanel({ demo, alLlegar }: { demo: boolean; alLlegar: (nu
         : { action: { label: "Deshacer", onClick: deshacer } }),
     });
     return true;
-  }, [actualizar]);
+  }, [actualizar, anotarMotivo]);
+
+  const moverVarios = useCallback<PanelApi["moverVarios"]>(async (cs, etapa, motivo) => {
+    const antes = cs.map((c) => actual.current?.candidatos.find((x) => x.id === c.id) ?? c).filter((c) => c.etapa !== etapa);
+    const bien: Candidato[] = [];
+    // De diez en diez: cien personas no son cien pedidos a la vez.
+    for (let i = 0; i < antes.length; i += 10) {
+      const ok = await Promise.all(antes.slice(i, i + 10).map(async (c) => ((await mover(c, etapa, { silencioso: true, motivo })) ? c : null)));
+      bien.push(...ok.filter((c): c is Candidato => !!c));
+      if (ok.every((x) => !x)) break; // no se está pudiendo guardar: no se insiste con el resto
+    }
+    if (!bien.length) return 0;
+    const deshacer = () => { for (const c of bien) void actualizar(c, { etapa: c.etapa, etapa_at: c.etapa_at, historial: c.historial }); };
+    if (etapa === "descartado") {
+      const n = bien.length, conCorreo = bien.filter(recibeCorreo).length;
+      avisarDescarte({ titulo: `Descartaste a ${n === 1 ? "1 persona" : `${n} personas`}`, detalle: !conCorreo ? undefined : conCorreo === n ? `En 4 horas ${n === 1 ? "le" : "les"} llega un correo amable.` : `En 4 horas le llega un correo amable a ${conCorreo === 1 ? "la que dejó" : `las ${conCorreo} que dejaron`} su correo.`, motivo, deshacer, anotar: (m) => anotarMotivo(bien.map((c) => c.id), m) });
+    } else toast.success(`${bien.length === 1 ? "1 persona pasó" : `${bien.length} personas pasaron`} a «${etapaDe(etapa).label}»`, { duration: 9000, action: { label: "Deshacer", onClick: deshacer } });
+    return bien.length;
+  }, [mover, actualizar, anotarMotivo]);
 
   /* ───── Vacantes ───── */
 
@@ -312,5 +343,5 @@ export function useDatosPanel({ demo, alLlegar }: { demo: boolean; alLlegar: (nu
   const alCrear = useCallback(() => { setEstado("cargando"); void cargar(); }, [cargar]);
   const salir = useCallback(async () => { memoria = null; if (!demo) await supabase.auth.signOut(); }, [demo]);
 
-  return { estado, datos, idSesion, avisos, reintentar: () => { setEstado("cargando"); void cargar(); }, alCrear, salir, recargar, cargarMas, actualizar, mover, accionVacante, pedir, pedirAvisos, setEmpresa };
+  return { estado, datos, idSesion, avisos, reintentar: () => { setEstado("cargando"); void cargar(); }, alCrear, salir, recargar, cargarMas, actualizar, mover, moverVarios, accionVacante, pedir, pedirAvisos, setEmpresa };
 }

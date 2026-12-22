@@ -9,12 +9,34 @@ export const ETAPAS = [
   { id: "revision", label: "Me interesan", corto: "Me interesa", color: "#1d6ff2", tono: "bg-[#1d6ff2]/10 text-[#1557c4]" },
   { id: "entrevista", label: "Entrevista", corto: "Entrevista", color: "#7c3aed", tono: "bg-[#7c3aed]/10 text-[#5b21b6]" },
   { id: "contratado", label: "Contratados", corto: "Contratado", color: "#0f7a43", tono: "bg-[#0f7a43]/12 text-[#0f7a43]" },
-  { id: "descartado", label: "No siguen", corto: "No sigue", color: "#9aa3b2", tono: "bg-muted text-muted-foreground" },
+  { id: "descartado", label: "Descartados", corto: "Descartado", color: "#9aa3b2", tono: "bg-muted text-muted-foreground" },
 ] as const;
 export type Etapa = (typeof ETAPAS)[number]["id"];
 export const etapaDe = (id: string) => ETAPAS.find((e) => e.id === id) ?? ETAPAS[0];
 
-export type Evento = { t: string; tipo: "etapa" | "mensaje" | "entrevista" | "puntaje"; texto: string; por?: string };
+/** Una respuesta de la guía de entrevista: competencia, puntaje de 1 a 5 y lo que se apuntó. */
+export type RespuestaGuia = { c: string; n: number; nota?: string };
+/** Lo que queda guardado al terminar una guía de entrevista. */
+export type Evaluacion = { guia: string; media: number; respuestas: RespuestaGuia[]; opinion?: string };
+/** Un hecho en la historia de la persona. Todo vive en la columna `historial`, así que no hace falta tocar la base para sumar tipos. */
+export type Evento = { t: string; tipo: "etapa" | "mensaje" | "entrevista" | "puntaje" | "motivo" | "comentario" | "evaluacion"; texto: string; por?: string; motivo?: string; eval?: Evaluacion };
+
+/** Por qué no sigue alguien. Sirve para que el informe diga dónde se pierde la gente. */
+export const MOTIVOS = ["Le falta un requisito", "Poca experiencia", "Vive lejos", "Pide más sueldo", "No respondió", "El puesto se cubrió"] as const;
+/** El motivo que se apuntó la última vez que se descartó (null si no se dijo). */
+export const motivoDe = (c: Pick<Candidato, "etapa" | "historial">): string | null => {
+  if (c.etapa !== "descartado") return null;
+  for (let i = c.historial.length - 1; i >= 0; i--) { const h = c.historial[i]!; if (h.motivo) return h.motivo; if (h.tipo === "etapa") return null; }
+  return null;
+};
+/** La última guía de entrevista que se le llenó. */
+export const evaluacionDe = (c: Pick<Candidato, "historial">): (Evaluacion & { t: string; por?: string }) | null => {
+  for (let i = c.historial.length - 1; i >= 0; i--) { const h = c.historial[i]!; if (h.tipo === "evaluacion" && h.eval) return { ...h.eval, t: h.t, por: h.por }; }
+  return null;
+};
+/** Quién lo hizo: del correo «rafael.santana@…» sale «Rafael Santana». */
+export const autorDe = (por: string) => por.split(/[._-]+/).filter(Boolean).map((x) => x[0]!.toUpperCase() + x.slice(1)).join(" ");
+export const comentariosDe = (c: Pick<Candidato, "historial">) => c.historial.filter((h) => h.tipo === "comentario");
 
 export type Candidato = {
   id: string;
@@ -235,7 +257,8 @@ export function descargarCsv(nombre: string, filas: (string | number)[][]) {
 /** Horas promedio entre que alguien aplica y la empresa hace algo con esa persona. */
 export function horasRespuesta(cs: Candidato[]): number | null {
   const hs = cs.map((c) => {
-    const primero = c.historial[0]?.t ?? (c.etapa !== "nuevo" ? c.etapa_at : null);
+    // Una nota interna no es una respuesta.
+    const primero = c.historial.find((h) => h.tipo !== "comentario")?.t ?? (c.etapa !== "nuevo" ? c.etapa_at : null);
     return primero ? (new Date(primero).getTime() - new Date(c.created_at).getTime()) / 36e5 : null;
   }).filter((h): h is number => h !== null && h >= 0);
   return hs.length ? hs.reduce((a, b) => a + b, 0) / hs.length : null;
@@ -270,5 +293,6 @@ export function cuandoEs(iso: string, ahora = Date.now()): string {
   const dia = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const dif = Math.round((dia(d) - dia(new Date(ahora))) / 864e5);
   const cual = dif === 0 ? "hoy" : dif === 1 ? "mañana" : dif === -1 ? "ayer" : d.toLocaleDateString("es-DO", { weekday: "long", day: "numeric", ...(Math.abs(dif) > 20 ? { month: "long" } : {}) });
-  return `${cual} a las ${horaCorta(iso)}`;
+  // La hora no se parte en dos líneas («11:00 a. m.»).
+  return `${cual} a las ${horaCorta(iso).replace(/\s/g, "\u00a0")}`;
 }

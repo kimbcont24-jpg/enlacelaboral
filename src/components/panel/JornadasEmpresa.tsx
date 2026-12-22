@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
-import { ArrowLeft, CalendarDays, Check, Download, ExternalLink, Loader2, MapPin, MessageCircle, Plus, Share2, Users, X } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, Download, ExternalLink, Loader2, MapPin, MessageCircle, Plus, Share2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { usePanel } from "@/components/panel/contexto";
-import { btnLinea, btnPrimario, btnTexto, btnWhats, campoLista, campoPanel, Esqueleto, hoja, Persona, rotulo, Subtitulo as Titulo, Vacio } from "@/components/panel/comun";
+import { btnLinea, btnPrimario, btnTexto, btnWhats, campoLista, campoPanel, Esqueleto, hoja, Persona, rotulo, Subtitulo as Titulo } from "@/components/panel/comun";
 import { supabase } from "@/integrations/supabase/client";
 import { provincias } from "@/lib/data";
-import { cuandoJornada, faltan } from "@/lib/jornadas";
+import { cuandoJornada, diaNum, faltan, mesCorto } from "@/lib/jornadas";
 import { descargarCsv, partirMensaje, planActivo, telefono } from "@/lib/panel";
 import { SITIO } from "@/lib/vacantes";
 
@@ -50,9 +50,13 @@ export function JornadasEmpresa() {
         <button type="button" onClick={() => (puedeCrear ? setVista("nueva") : toast.error((PAGOS_ACTIVOS ? "En Gratis puedes tener 1 jornada próxima. Con el Plan Empresa, sin límite." : "Por ahora puedes tener 1 jornada próxima a la vez.")))} className={btnPrimario}><Plus className="size-5" aria-hidden="true" /> Nueva jornada</button>
       </Titulo>
       {lista.length === 0 ? (
-        <Vacio titulo="Organiza tu primera jornada" texto="Pon fecha, lugar y puestos. La publicamos en Enlace Laboral, la gente se apunta con su CV y tú sabes cuántos van a llegar.">
-          <button type="button" onClick={() => setVista("nueva")} className={btnPrimario}>Crear jornada</button>
-        </Vacio>
+        <section className={`${hoja} p-6 sm:p-8`} aria-label="Cómo funciona una jornada">
+          <h3 className="max-w-xl text-balance text-xl font-extrabold">Si necesitas llenar varios puestos, cítalos a todos el mismo día</h3>
+          <ol className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-3">
+            {[["Pon el día, el lugar y los puestos", "La publicamos gratis en Jornadas de empleo."], ["La gente se apunta con su CV", "Ves quiénes van y les mandas un recordatorio por WhatsApp."], ["Ese día marcas quién llegó", "Y te quedas con la lista completa para seguir el proceso."]].map(([t, d], i) => <li key={t} className="flex gap-3.5 text-[15px]"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#ece7fd] font-extrabold text-[#4b3aa8]">{i + 1}</span><p><span className="block font-bold leading-snug">{t}</span><span className="text-muted-foreground">{d}</span></p></li>)}
+          </ol>
+          <button type="button" onClick={() => setVista("nueva")} className={`${btnPrimario} mt-6`}>Organizar mi primera jornada</button>
+        </section>
       ) : (
         <div className="space-y-8">
           {[["Próximas", proximas], ["Pasadas y canceladas", pasadas]].map(([t, js]) => (js as Fila[]).length > 0 && (
@@ -63,17 +67,19 @@ export function JornadasEmpresa() {
                   const ins = inscritos.filter((i) => i.jornada_id === j.id);
                   return (
                     <li key={j.id}>
-                      <button type="button" onClick={() => setVista(j.id)} className="flex w-full flex-col rounded-2xl border border-border bg-surface p-5 text-left hover:border-[#1d6ff2]">
-                        <div className="flex flex-wrap items-center gap-2">
-                          {j.estado === "revision" ? <span className="rounded-full bg-[#c27803]/12 px-2 py-0.5 text-sm font-bold text-[#8a5200]">En revisión</span> : j.estado === "cancelada" ? <span className="rounded-full bg-muted px-2 py-0.5 text-sm font-bold text-muted-foreground">Cancelada</span> : pasada(j) ? <span className="rounded-full bg-muted px-2 py-0.5 text-sm font-bold">Terminó</span> : <span className="rounded-full bg-[#ffd84d] px-2 py-0.5 text-sm font-extrabold text-[#3d2f00]">{faltan(j.fecha)}</span>}
-                        </div>
-                        <p className="mt-2 text-lg font-extrabold leading-snug">{j.titulo}</p>
-                        <p className="mt-1 flex items-center gap-1.5 text-[15px] text-muted-foreground first-letter:uppercase"><CalendarDays className="size-4" /> {cuandoJornada(j)}</p>
-                        <p className="flex items-center gap-1.5 text-[15px] text-muted-foreground"><MapPin className="size-4" /> {j.lugar}, {j.provincia}</p>
-                        <div className="mt-4 flex items-center gap-4 border-t border-border pt-3 text-sm">
-                          <span className="inline-flex items-center gap-1.5 font-bold"><Users className="size-4 text-[#1d6ff2]" /> {ins.length}{j.cupo ? ` / ${j.cupo}` : ""} apuntados</span>
-                          {pasada(j) && <span className="text-muted-foreground">{ins.filter((i) => i.asistio).length} asistieron</span>}
-                        </div>
+                      <button type="button" onClick={() => setVista(j.id)} className={`${hoja} flex w-full items-stretch overflow-hidden text-left transition-colors hover:border-[#1d6ff2]`}>
+                        <Hoja fecha={j.fecha} apagada={pasada(j) || j.estado === "cancelada"} />
+                        <span className="min-w-0 flex-1 p-4 sm:p-5">
+                          <span className={`inline-block rounded-full px-2.5 py-0.5 text-sm font-bold ${j.estado === "revision" ? "bg-[#c27803]/12 text-[#8a5200]" : j.estado === "cancelada" || pasada(j) ? "bg-muted text-muted-foreground" : "bg-[#ffd84d] text-[#3d2f00]"}`}>{j.estado === "revision" ? "En revisión" : j.estado === "cancelada" ? "Cancelada" : pasada(j) ? "Terminó" : faltan(j.fecha)}</span>
+                          <span className="mt-2 block text-lg font-extrabold leading-snug">{j.titulo}</span>
+                          <span className="mt-1.5 flex items-start gap-2 text-[15px] text-muted-foreground"><CalendarDays className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span className="first-letter:uppercase">{cuandoJornada(j).replace(/\s([ap])\.\s(m)\./g, "\u00a0$1.\u00a0$2.")}</span></span>
+                          <span className="mt-0.5 flex items-start gap-2 text-[15px] text-muted-foreground"><MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{j.lugar}, {j.provincia}</span>
+                          <span className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
+                            {ins.length > 0 && <span className="flex" aria-hidden="true">{ins.slice(0, 4).map((x) => <span key={x.id} className="-ml-2 rounded-full ring-2 ring-surface first:ml-0"><Persona nombre={x.nombre} className="size-8 text-[12px]" /></span>)}</span>}
+                            <strong>{ins.length === 0 ? "Todavía nadie se apunta" : ins.length === 1 ? "1 apuntado" : `${ins.length} apuntados`}{j.cupo ? <span className="font-normal text-muted-foreground"> de {j.cupo}</span> : null}</strong>
+                            {pasada(j) && ins.length > 0 && <span className="text-muted-foreground">Llegaron {ins.filter((x) => x.asistio).length}</span>}
+                          </span>
+                        </span>
                       </button>
                     </li>
                   );
@@ -86,6 +92,15 @@ export function JornadasEmpresa() {
     </>
   );
 }
+
+/** El día, como una hoja de calendario. */
+const Hoja = ({ fecha, apagada }: { fecha: string; apagada: boolean }) => (
+  <span className={`flex w-[5.2rem] shrink-0 flex-col items-center justify-center border-r border-border text-center sm:w-24 ${apagada ? "bg-[#eef1f6] text-[#5a6780]" : "bg-[#ece7fd] text-[#2d2370]"}`}>
+    <span className="text-sm font-bold first-letter:uppercase">{new Date(fecha).toLocaleDateString("es-DO", { weekday: "short" }).replace(".", "")}</span>
+    <span className="text-[2.3rem] font-extrabold leading-none tracking-tight">{diaNum(fecha)}</span>
+    <span className="mt-0.5 text-sm font-bold">{mesCorto(fecha)}</span>
+  </span>
+);
 
 function NuevaJornada({ onListo, onCancelar }: { onListo: () => void; onCancelar: () => void }) {
   const p = usePanel();

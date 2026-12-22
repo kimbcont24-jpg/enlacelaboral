@@ -1,44 +1,50 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Loader2, MapPin, Search, Send } from "lucide-react";
+import { Check, Loader2, MapPin, Search, Send } from "lucide-react";
 import { toast } from "sonner";
 
 import { btnLinea, btnPrimario, campoLista, campoPanel, Dialogo, Esqueleto, hoja, Persona, rotulo, Titulo, Vacio } from "@/components/panel/comun";
 import { usePanel } from "@/components/panel/contexto";
+import { YaLosConoces } from "@/components/panel/YaLosConoces";
 import { supabase } from "@/integrations/supabase/client";
 import type { Talento as Cuenta } from "@/integrations/supabase/types";
 import { buscarEnBanco, solicitarPerfil, textoExperiencia, type PerfilBanco } from "@/lib/banco";
 import { provincias } from "@/lib/data";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
-import { estadoVacante, planActivo, primerNombre } from "@/lib/panel";
+import { coincidencia, estadoVacante, planActivo, primerNombre } from "@/lib/panel";
+import type { Vacante } from "@/lib/vacantes";
 
 const GRATIS_AL_MES = 5;
 
 /** Una persona que pidió que la encuentren: del Banco de Talento o de quienes guardaron su CV. Para la empresa es lo mismo. */
-type Gente = { id: string; de: "banco" | "cv"; nombre: string; puesto: string; lugar: string; datos: string[]; resumen: string; trabajos: string[]; habilidades: string[]; encaja: number | null };
+type Gente = { id: string; de: "banco" | "cv"; nombre: string; puesto: string; lugar: string; ya: boolean; disponible: string; datos: string[]; resumen: string; trabajos: string[]; habilidades: string[]; encaja: number | null };
 type Enviada = { quien: string; vacante: string; estado: string; cuando: string };
 
 const partes = (t: string | null | undefined, n: number) => (t ?? "").split(/[,;\n]/).map((x) => x.trim()).filter(Boolean).slice(0, n);
+const disponible = (d: string | null | undefined) => ({ ya: /inmediat|ahora|ya\b/i.test(d ?? ""), disponible: !d ? "" : /inmediat/i.test(d) ? "Puede empezar ya" : `Puede empezar ${d.toLowerCase()}` });
 const delBanco = (t: PerfilBanco): Gente => ({
-  id: t.id, de: "banco", nombre: t.nombre, puesto: t.puesto, lugar: `${t.provincia}${t.movilidad ? " (se mueve a otras zonas)" : ""}`,
-  datos: [textoExperiencia(t.experiencia), t.estudios, t.disponibilidad && `Disponible: ${t.disponibilidad.toLowerCase()}`, t.modalidad && t.modalidad !== "Me da igual" ? t.modalidad : ""].filter((x): x is string => !!x),
-  resumen: t.resumen ?? "", trabajos: [], habilidades: partes(t.habilidades, 6), encaja: t.coincide,
+  id: t.id, de: "banco", nombre: t.nombre, puesto: t.puesto, lugar: `${t.provincia}${t.movilidad ? ", se mueve a otras zonas" : ""}`, ...disponible(t.disponibilidad),
+  datos: [textoExperiencia(t.experiencia) && `${textoExperiencia(t.experiencia)} de experiencia`, t.estudios, t.modalidad && t.modalidad !== "Me da igual" ? t.modalidad : ""].filter((x): x is string => !!x),
+  resumen: t.resumen ?? "", trabajos: [], habilidades: partes(t.habilidades, 8), encaja: t.coincide,
 });
 const deCuenta = (t: Cuenta): Gente => ({
-  id: t.id, de: "cv", nombre: t.nombre, puesto: t.puesto || "Abierto a oportunidades", lugar: t.ciudad ?? "",
-  datos: [t.educacion[0]?.titulo, t.idiomas?.slice(0, 40), t.licencia && `Licencia ${t.licencia}`, t.disponibilidad && `Disponible: ${t.disponibilidad.toLowerCase()}`].filter((x): x is string => !!x),
-  resumen: t.resumen ?? "", trabajos: t.experiencia.slice(0, 2).map((x) => `${x.puesto}${x.empresa ? ` en ${x.empresa}` : ""}${x.desde ? ` (${x.desde} a ${x.hasta || "hoy"})` : ""}`), habilidades: partes(t.habilidades, 6), encaja: null,
+  id: t.id, de: "cv", nombre: t.nombre, puesto: t.puesto || "Abierto a oportunidades", lugar: t.ciudad ?? "", ...disponible(t.disponibilidad),
+  datos: [t.educacion[0]?.titulo, t.idiomas?.slice(0, 40), t.licencia && `Licencia ${t.licencia.toLowerCase()}`].filter((x): x is string => !!x),
+  resumen: t.resumen ?? "", trabajos: t.experiencia.slice(0, 2).map((x) => `${x.puesto}${x.empresa ? ` en ${x.empresa}` : ""}${x.desde ? ` (${x.desde} a ${x.hasta || "hoy"})` : ""}`), habilidades: partes(t.habilidades, 8), encaja: null,
 });
 
 const ESTADO: Record<string, [string, string]> = {
-  pendiente: ["Invitación enviada. Esperando su respuesta.", "text-[#1557c4]"],
-  aceptada: ["Dijo que sí. Ya está en tus candidatos.", "text-success"],
-  rechazada: ["Por ahora no le interesa.", "text-muted-foreground"],
-  vencida: ["No respondió a tiempo.", "text-muted-foreground"],
+  pendiente: ["Invitada. Esperando su respuesta", "text-[#1557c4]"],
+  aceptada: ["Dijo que sí. Ya está en tus candidatos", "text-success"],
+  rechazada: ["Por ahora no le interesa", "text-muted-foreground"],
+  vencida: ["No respondió a tiempo", "text-muted-foreground"],
 };
 
+/** Qué de lo que pide la vacante aparece en su perfil. */
+const loQuePides = (t: Gente, v: Vacante | undefined) => (v ? coincidencia([t.puesto, t.resumen, ...t.habilidades, ...t.datos, ...t.trabajos].join(". "), v.requisitos) : null);
+
 /**
- * Buscar talento: la empresa no espera a que apliquen, invita. Una sola lista (antes eran dos pestañas que nadie entendía).
- * Doble sí: ve la experiencia sin el contacto; si la persona acepta, llega a Candidatos con su teléfono o correo.
+ * Buscar talento: la empresa no espera a que apliquen, invita. Primero, la gente que ya aplicó antes a otra vacante suya; después,
+ * quienes pidieron que las empresas las encuentren. Doble sí: ve la experiencia sin el contacto; si la persona acepta, llega a Candidatos.
  */
 export function Talento() {
   const p = usePanel();
@@ -76,11 +82,19 @@ export function Talento() {
   }, [p.uid]);
   useEffect(() => { if (p.empresa.verificada) { void buscar({ q: "", prov: "", vac }); void cargarEnviadas(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const titulo = <Titulo titulo="Buscar talento" sub="Personas que pidieron que las empresas las encuentren. Invita a quien te guste: si dice que sí, te llega a Candidatos con su contacto." />;
+  const v = p.vacante(vac);
+  // Primero quien más se parece a lo que pide la vacante.
+  const gente = useMemo(() => {
+    const peso = (t: Gente, k: ReturnType<typeof loQuePides>) => (t.encaja ?? 0) * 0.6 + (k ? (k.ok.length / k.total) * 40 : 0) + (t.ya ? 3 : 0);
+    return (lista ?? []).map((t) => ({ t, k: loQuePides(t, v) })).sort((a, b) => (v ? peso(b.t, b.k) - peso(a.t, a.k) : 0));
+  }, [lista, v]);
+
+  const titulo = <Titulo titulo="Buscar talento" sub="No esperes a que apliquen. Invita a quien encaja: si dice que sí, te llega a Candidatos con su contacto." />;
   if (!p.empresa.verificada) {
     return (
       <>
         {titulo}
+        {v && <div className="mb-6"><YaLosConoces v={v} /></div>}
         <Vacio titulo="Se abre cuando verifiquemos tu empresa" texto="Para cuidar a estas personas, solo las empresas verificadas ven sus perfiles. Casi siempre toma menos de 24 horas, y es más rápido si completas tu sector, provincia y teléfono."><button type="button" onClick={() => p.ir("empresa")} className={btnPrimario}>Completar mis datos</button></Vacio>
       </>
     );
@@ -95,48 +109,57 @@ export function Talento() {
     <>
       {titulo}
       <form role="search" onSubmit={(e) => { e.preventDefault(); void buscar({ q, prov, vac }); }} className="grid grid-cols-2 gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)_14rem]">
-        <label className="block min-w-0"><span className={rotulo}>Para qué vacante</span><select value={vac} onChange={(e) => { setVac(e.target.value); void buscar({ q, prov, vac: e.target.value }); }} className={campoLista}><option value="">Solo estoy mirando</option>{abiertas.map((v) => <option key={v.id} value={v.id}>{v.titulo}</option>)}</select></label>
+        <label className="block min-w-0"><span className={rotulo}>Para qué vacante</span><select value={vac} onChange={(e) => { setVac(e.target.value); void buscar({ q, prov, vac: e.target.value }); }} className={campoLista}><option value="">Solo estoy mirando</option>{abiertas.map((x) => <option key={x.id} value={x.id}>{x.titulo}</option>)}</select></label>
         <label className="order-first col-span-2 block min-w-0 lg:order-none lg:col-span-1"><span className={rotulo}>Puesto o habilidad</span><span className="relative block"><Search className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" /><input type="search" enterKeyHint="search" value={q} onChange={(e) => escribirBusqueda(e.target.value)} placeholder="Cajera, Excel, chofer" className={`${campoPanel} pl-11`} /></span></label>
         <label className="block min-w-0"><span className={rotulo}>Provincia</span><select value={prov} onChange={(e) => { setProv(e.target.value); void buscar({ q, prov: e.target.value, vac }); }} className={campoLista}><option value="">Todo el país</option>{provincias.filter((x) => x !== "Toda República Dominicana" && x !== "Remoto desde RD").map((x) => <option key={x}>{x}</option>)}</select></label>
       </form>
 
-      <p className="mt-4 text-[15px]">
-        {pro ? "Tienes invitaciones sin límite con tu plan." : agotadas ? <><strong>Usaste tus {GRATIS_AL_MES} invitaciones de este mes.</strong> El día 1 tienes {GRATIS_AL_MES} más.{PAGOS_ACTIVOS && <> <button type="button" onClick={() => p.ir("planes")} className="font-bold text-[#1557c4] hover:underline">Ver el plan sin límite</button></>}</> : <>Te quedan <strong>{quedan} de {GRATIS_AL_MES}</strong> invitaciones gratis este mes.</>}
-      </p>
+      {v && !q && !prov && <div className="mt-6"><YaLosConoces v={v} /></div>}
 
-      <div className="mt-4">
-        {lista === null ? <Esqueleto filas={3} />
-          : lista.length === 0 ? <Vacio titulo={q || prov ? "Nadie coincide con esa búsqueda" : "Todavía no hay perfiles para mostrarte"} texto={q || prov ? "Prueba con una palabra más general, como «ventas», o quita la provincia." : "Cada día se apuntan personas nuevas. Mientras tanto, compartir tu vacante es lo que más gente trae."}>{(q || prov) && <button type="button" onClick={() => { setQ(""); setProv(""); void buscar({ q: "", prov: "", vac }); }} className={btnLinea}>Ver todos los perfiles</button>}</Vacio>
-          : (
-            <ul className={`${hoja} divide-y divide-border`}>
-              {lista.map((t) => {
-                const env = enviadas.find((e) => e.quien === t.id && (!vac || e.vacante === vac)) ?? enviadas.find((e) => e.quien === t.id);
-                const est = env ? ESTADO[env.estado] ?? ESTADO["pendiente"]! : null;
-                return (
-                  <li key={`${t.de}-${t.id}`} className="grid gap-x-6 gap-y-4 p-5 lg:grid-cols-[minmax(0,1fr)_13rem] lg:items-center">
-                    <div className="flex min-w-0 items-start gap-4">
-                      <Persona nombre={t.nombre} className="size-12 text-base" />
-                      <div className="min-w-0 flex-1">
-                        <h2 className="text-lg font-extrabold leading-snug">{t.nombre}</h2>
-                        <p className="font-semibold text-foreground/85">{t.puesto}</p>
-                        {t.lugar && <p className="mt-0.5 flex items-center gap-1.5 text-[15px] text-muted-foreground"><MapPin className="size-4 shrink-0" aria-hidden="true" />{t.lugar}</p>}
-                        {t.datos.length > 0 && <p className="mt-1.5 text-[15px]">{t.datos.join(". ")}.</p>}
-                        {t.trabajos.length > 0 && <ul className="mt-1.5 space-y-0.5 text-[15px]">{t.trabajos.map((x) => <li key={x}>{x}</li>)}</ul>}
-                        {t.resumen && <p className="mt-1.5 line-clamp-2 text-[15px] text-muted-foreground">{t.resumen}</p>}
-                        {t.habilidades.length > 0 && <p className="mt-2 flex flex-wrap gap-1.5">{t.habilidades.map((h) => <span key={h} className="rounded-full bg-secondary px-2.5 py-1 text-sm">{h}</span>)}</p>}
-                      </div>
-                    </div>
-                    <div>
-                      {t.encaja !== null && t.encaja >= 40 && !est && <p className={`mb-2 text-[15px] font-bold lg:text-center ${t.encaja >= 70 ? "text-success" : "text-foreground/80"}`}>{t.encaja >= 70 ? "Encaja muy bien" : "Encaja en parte"} <span className="font-normal text-muted-foreground">({t.encaja}%)</span></p>}
-                      {est ? <p className={`text-[15px] font-semibold lg:text-center ${est[1]}`}>{est[0]}{env?.vacante && env.vacante !== vac && <span className="block font-normal text-muted-foreground">{p.puesto(env.vacante)}</span>}</p>
-                        : <button type="button" disabled={agotadas} onClick={() => (abiertas.length ? setInvitar(t) : toast("Primero publica una vacante: la persona necesita saber a qué la invitas.", { action: { label: "Publicar", onClick: () => p.ir("publicar") } }))} className={`${btnPrimario} w-full`}><Send className="size-5" aria-hidden="true" /> Invitar</button>}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+      <div className="mb-3 mt-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+        <h2 className="text-xl font-extrabold">{lista === null ? "Buscando" : gente.length === 0 ? "Personas que quieren que las encuentren" : gente.length === 1 ? "1 persona quiere que la encuentren" : `${gente.length} personas quieren que las encuentren`}</h2>
+        <p className="text-[15px]">
+          {pro ? "Tienes invitaciones sin límite con tu plan." : agotadas ? <><strong>Usaste tus {GRATIS_AL_MES} invitaciones de este mes.</strong> El día 1 tienes {GRATIS_AL_MES} más.{PAGOS_ACTIVOS && <> <button type="button" onClick={() => p.ir("planes")} className="font-bold text-[#1557c4] hover:underline">Ver el plan sin límite</button></>}</> : <>Te quedan <strong>{quedan} de {GRATIS_AL_MES}</strong> invitaciones este mes.</>}
+        </p>
       </div>
+      {lista === null ? <Esqueleto filas={3} />
+        : gente.length === 0 ? <Vacio titulo={q || prov ? "Nadie coincide con esa búsqueda" : "Todavía no hay perfiles para mostrarte"} texto={q || prov ? "Prueba con una palabra más general, como «ventas», o quita la provincia." : "Cada día se apuntan personas nuevas. Mientras tanto, comparte tu vacante para que llegue a más gente."}>{(q || prov) && <button type="button" onClick={() => { setQ(""); setProv(""); void buscar({ q: "", prov: "", vac }); }} className={btnLinea}>Ver todos los perfiles</button>}</Vacio>
+        : (
+          <ul className="grid gap-4 lg:grid-cols-2">
+            {gente.map(({ t, k }) => {
+              const env = enviadas.find((e) => e.quien === t.id && (!vac || e.vacante === vac)) ?? enviadas.find((e) => e.quien === t.id);
+              const est = env ? ESTADO[env.estado] ?? ESTADO["pendiente"]! : null;
+              const nota = t.encaja ?? (k ? Math.round((k.ok.length / k.total) * 100) : null);
+              const encaja = (clase: string) => (v && nota !== null && nota >= 40 ? <span className={`inline-block shrink-0 rounded-full px-2.5 py-1 text-[13px] font-bold ${nota >= 70 ? "bg-[#d5f0e0] text-[#0b5c33]" : "bg-[#eef1f6] text-[#46547a]"} ${clase}`}>{nota >= 70 ? "Encaja muy bien" : "Encaja en parte"}</span> : null);
+              return (
+                <li key={`${t.de}-${t.id}`} className={`${hoja} flex flex-col p-5`}>
+                  <div className="flex items-start gap-3.5">
+                    <Persona nombre={t.nombre} className="size-12 text-base" />
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-lg font-extrabold leading-snug">{t.nombre}</h3>
+                      <p className="text-[15px] font-semibold text-foreground/85">{t.puesto}</p>
+                      {t.lugar && <p className="mt-0.5 flex items-start gap-1.5 text-[15px] text-muted-foreground"><MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{t.lugar}</p>}
+                      {encaja("mt-2 sm:hidden")}
+                    </div>
+                    {encaja("max-sm:hidden")}
+                  </div>
+                  {t.resumen && <p className="mt-3 text-pretty text-[15px] leading-snug">{t.resumen}</p>}
+                  {t.trabajos.length > 0 && <ul className="mt-2.5 space-y-1 text-[15px]">{t.trabajos.map((x) => <li key={x} className="border-l-2 border-[#1d6ff2]/35 pl-3">{x}</li>)}</ul>}
+                  {k && k.ok.length > 0 && <div className="mt-3 text-[15px]"><p className="text-sm font-bold text-muted-foreground">De lo que pides, menciona</p><ul className="mt-1 flex flex-wrap gap-x-5 gap-y-1">{k.ok.map((r) => <li key={r} className="flex items-start gap-1.5 font-semibold"><Check className="mt-0.5 size-4 shrink-0 text-success" strokeWidth={3} aria-hidden="true" />{r}</li>)}</ul></div>}
+                  <p className="mt-3 text-sm text-muted-foreground">{[...t.datos, ...(k?.ok.length ? [] : t.habilidades.slice(0, 5))].join(", ")}</p>
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-4">
+                    {est ? <p className={`flex min-h-11 items-center text-[15px] font-bold ${est[1]}`}><span>{est[0]}{env?.vacante && env.vacante !== vac && <span className="block text-sm font-normal text-muted-foreground">Para {p.puesto(env.vacante)}</span>}</span></p> : (
+                      <>
+                        <p className={`text-[15px] ${t.ya ? "font-bold text-success" : "text-muted-foreground"}`}>{t.disponible}</p>
+                        <button type="button" disabled={agotadas} onClick={() => (abiertas.length ? setInvitar(t) : toast("Primero publica una vacante: la persona necesita saber a qué la invitas.", { action: { label: "Publicar", onClick: () => p.ir("publicar") } }))} aria-label={`Invitar a ${t.nombre}`} className={`${btnPrimario} px-6`}><Send className="size-5" aria-hidden="true" /> Invitar</button>
+                      </>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       {invitar && <Invitar t={invitar} vacInicial={vac || abiertas[0]?.id || ""} onCerrar={() => setInvitar(null)} onListo={() => { setInvitar(null); void cargarEnviadas(); }} />}
     </>
   );

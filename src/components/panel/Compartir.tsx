@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 import { btnLinea, btnWhats, Dialogo } from "@/components/panel/comun";
 import { usePanel } from "@/components/panel/contexto";
-import { abrirCartel, useFlyer } from "@/components/panel/FilaVacante";
+import { abrirCartel, useFlyer } from "@/components/panel/accionesVacante";
 import { conCanal, enlaceWhatsApp, SITIO, type Vacante } from "@/lib/vacantes";
 
 const Facebook = () => <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.6 1.6-1.6h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.2H7.4V14h2.7v8h3.4z" /></svg>;

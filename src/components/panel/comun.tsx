@@ -8,7 +8,7 @@ import { etapaDe, iniciales } from "@/lib/panel";
 /**
  * Piezas del panel de empresas (rediseño del 22 dic 2026).
  * Reglas: letra de 14 px o más, botones de 44 px o más, y cada color significa una sola cosa:
- *   amarillo = alguien te espera · azul = lo que puedes hacer · verde = WhatsApp o ya contratado · rojo = venció o no cumple.
+ *   amarillo = alguien te espera · azul = lo que puedes hacer · verde = WhatsApp o ya contratado · morado = entrevista · rojo = venció o no cumple.
  */
 
 /* ───────── Botones y campos ───────── */
@@ -17,6 +17,8 @@ const base = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl 
 export const btnPrimario = `${base} bg-[#1d6ff2] text-white hover:bg-[#155fd4]`;
 export const btnLinea = `${base} border border-[#14213a]/20 bg-surface text-foreground hover:border-[#1d6ff2] hover:text-[#1557c4]`;
 export const btnWhats = `${base} bg-[#15803d] text-white hover:bg-[#116b33]`;
+/** Morado = entrevista: abrir la guía, puntuar, comparar resultados. */
+export const btnMorado = `${base} bg-[#7c3aed] text-white hover:bg-[#6a2cd8]`;
 export const btnTexto = "inline-flex min-h-11 items-center gap-1.5 text-[15px] font-bold text-[#1557c4] underline-offset-4 hover:underline";
 export const campoPanel = "h-12 w-full rounded-xl border border-[#14213a]/20 bg-surface px-3.5 text-base outline-none placeholder:text-muted-foreground/80 focus:border-[#1d6ff2] focus:ring-2 focus:ring-[#1d6ff2]/20";
 /** Lista para elegir: mismo campo, con su flecha separada del borde. */
@@ -64,7 +66,7 @@ export function Titulo({ titulo, sub, children }: { titulo: string; sub?: ReactN
     <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div className="min-w-0">
         <h1 className="text-balance font-display text-[1.45rem] font-extrabold leading-tight tracking-tight sm:text-[1.75rem]">{titulo}</h1>
-        {sub && <p className="mt-1.5 max-w-2xl text-[15px] text-muted-foreground">{sub}</p>}
+        {sub && <p className="mt-1.5 max-w-2xl text-pretty text-[15px] text-muted-foreground">{sub}</p>}
       </div>
       {children}
     </div>
@@ -75,7 +77,7 @@ export function Titulo({ titulo, sub, children }: { titulo: string; sub?: ReactN
 export function Subtitulo({ titulo, sub, children }: { titulo: string; sub?: ReactNode; children?: ReactNode }) {
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-      <div className="min-w-0"><h2 className="text-xl font-extrabold leading-tight">{titulo}</h2>{sub && <p className="mt-1 max-w-2xl text-[15px] text-muted-foreground">{sub}</p>}</div>
+      <div className="min-w-0"><h2 className="text-xl font-extrabold leading-tight">{titulo}</h2>{sub && <p className="mt-1 max-w-2xl text-pretty text-[15px] text-muted-foreground">{sub}</p>}</div>
       {children}
     </div>
   );

@@ -1312,6 +1312,38 @@ html:has(.pnl) [data-sonner-toast] [data-button] { height: 2.5rem; padding-inlin
 .pnl-lista { appearance: none; cursor: pointer; padding-right: 2.75rem; text-overflow: ellipsis; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314213a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .85rem center; background-size: 1.15rem; }
 @media (prefers-reduced-motion: reduce) { .pnl-hoja { animation: none; } .pnl-sale { display: none; } }
 html.a11y-quieto .pnl-sale { display: none; }
+/* Vacantes como carpetas: detrás, la tapa con su pestaña; en medio, las hojas de la gente; delante, los datos. Al pasar el cursor se abre un poco. */
+.pnl-carpeta { --tapa: #cdc1f6; --frente: #ece7fd; --filo: #cdc1f6; position: relative; display: flex; padding-top: 1.9rem; isolation: isolate; }
+/* Con su menú abierto, la carpeta queda por encima de las de al lado. */
+.pnl-carpeta:has([aria-expanded="true"]) { z-index: 30; }
+.pnl-carpeta-gris { --tapa: #cfd6e2; --frente: #eef1f6; --filo: #d3dae5; }
+.pnl-carpeta[data-hojas="1"] { padding-top: 4.85rem; }
+.pnl-carpeta:is([data-hojas="2"], [data-hojas="3"]) { padding-top: 7.1rem; }
+.pnl-carpeta-atras { position: absolute; z-index: -3; inset: 1.9rem 0 .5rem; border-radius: 0 1rem 1rem 1rem; background: var(--tapa); }
+.pnl-carpeta-pestana { position: absolute; z-index: -3; top: 0; left: 0; display: flex; height: 2.3rem; align-items: center; padding: 0 .4rem .3rem 1.15rem; border-radius: .8rem 0 0 0; background: var(--tapa); color: #2d2370; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.pnl-carpeta-gris .pnl-carpeta-pestana { color: #3f4c63; }
+.pnl-carpeta-pestana::after { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; right: -1.3rem; width: 2.2rem; border-radius: 0 .55rem 0 0; background: inherit; transform: skewX(24deg); transform-origin: bottom; }
+.pnl-carpeta-hojas { position: absolute; z-index: -2; inset: 2.45rem .8rem auto; display: grid; transition: transform .28s var(--ease-out-expo); }
+.pnl-carpeta-hoja { display: flex; height: 5rem; align-items: flex-start; gap: .5rem; padding: .45rem .75rem; border-radius: .7rem .7rem 0 0; box-shadow: 0 -6px 16px -10px rgb(7 26 51 / .35); text-align: left; }
+.pnl-carpeta-hoja + .pnl-carpeta-hoja { margin-top: -2.75rem; }
+.pnl-carpeta-frente { position: relative; display: flex; min-width: 0; min-height: 12.4rem; flex: 1; flex-direction: column; padding: 1.05rem 1.15rem 1.15rem; border: 1px solid var(--filo); border-radius: 1rem; background: var(--frente); box-shadow: 0 -8px 18px -14px rgb(45 35 112 / .45); transform-origin: 50% 100%; transition: transform .28s var(--ease-out-expo); }
+@media (hover: hover) and (pointer: fine) {
+  .pnl-carpeta:hover .pnl-carpeta-hojas { transform: translateY(-.4rem); }
+  .pnl-carpeta:not([data-hojas="0"]):hover .pnl-carpeta-frente:not(:has([aria-expanded="true"])) { transform: perspective(1100px) rotateX(-5deg); }
+}
+@media (prefers-reduced-motion: reduce) { .pnl-carpeta-hojas, .pnl-carpeta-frente { transition: none; } .pnl-carpeta:hover :is(.pnl-carpeta-hojas, .pnl-carpeta-frente) { transform: none !important; } }
+html.a11y-quieto .pnl-carpeta:hover :is(.pnl-carpeta-hojas, .pnl-carpeta-frente) { transform: none !important; }
+/* El camino de una vacante: cuatro tramos en punta de flecha, uno detrás del otro. */
+.pnl-camino .pnl-tramo { border-radius: .9rem; }
+@media (min-width: 1024px) {
+  .pnl-camino .pnl-tramo { --punta: 1.15rem; border-radius: 0; clip-path: polygon(0 0, calc(100% - var(--punta)) 0, 100% 50%, calc(100% - var(--punta)) 100%, 0 100%, var(--punta) 50%); }
+  .pnl-camino li + li { margin-left: calc(-1.15rem + 5px); }
+  .pnl-camino li:first-child .pnl-tramo { clip-path: polygon(0 0, calc(100% - var(--punta)) 0, 100% 50%, calc(100% - var(--punta)) 100%, 0 100%); border-radius: 1rem 0 0 1rem; }
+  .pnl-camino li:last-child .pnl-tramo { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, var(--punta) 50%); border-radius: 0 1rem 1rem 0; }
+}
+/* El informe en papel: hoja carta con márgenes propios y fondo blanco (el resto de la página no se imprime). */
+@page informe { size: letter; margin: .55in .6in .5in; }
+@media print { html:has(.pnl-informe) body { page: informe; } html:has(.pnl-informe), html:has(.pnl-informe) :is(body, main, .pnl) { background: #fff !important; min-height: 0 !important; padding-bottom: 0 !important; } }
 /* Barras de desplazamiento finas y claras en listas y ventanas del panel (en Windows salían gruesas y con flechas). */
 html:has(.pnl) :is(.overflow-y-auto, .lg\:overflow-y-auto, .overflow-x-auto:not([role="tablist"])) { scrollbar-width: thin; scrollbar-color: #c3cedf transparent; }
 

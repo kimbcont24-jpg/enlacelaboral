@@ -136,12 +136,10 @@ export function Candidatos({ seleccion, sinPestana, cambiar }: { seleccion?: str
     ]);
     toast.success(`Descargamos ${cs.length === 1 ? "1 persona" : `${cs.length} personas`}. Ábrelo con Excel.`);
   };
-  const moverVarios = async (e: Etapa) => {
-    const cs = candidatos.filter((c) => sel?.has(c.id));
-    setSel(null);
-    const bien = (await Promise.all(cs.map((c) => p.mover(c, e, { silencioso: true })))).filter(Boolean).length;
-    if (bien) toast.success(`${bien === 1 ? "1 persona pasó" : `${bien} personas pasaron`} a «${etapaDe(e).label}»`);
-  };
+  // Comparar pide de dos a cuatro personas de la misma vacante.
+  const elegidas = sel ? candidatos.filter((c) => sel.has(c.id)) : [];
+  const sePuedeComparar = elegidas.length > 1 && elegidas.length <= 4 && new Set(elegidas.map((c) => c.vacante_id)).size === 1;
+  const moverVarios = (e: Etapa) => { const cs = candidatos.filter((c) => sel?.has(c.id)); setSel(null); void p.moverVarios(cs, e); };
 
   if (!candidatos.length) {
     const abierta = vacantes.find((v) => estadoVacante(v).id === "activa");
@@ -184,7 +182,7 @@ export function Candidatos({ seleccion, sinPestana, cambiar }: { seleccion?: str
           claseBoton="grid size-11 place-items-center rounded-xl hover:bg-[#14213a]/[0.06]"
           boton={<MoreHorizontal className="size-6" aria-hidden="true" />}
           grupos={[
-            [{ t: tablero ? "Ver como lista" : "Ver como tablero", d: tablero ? "La persona completa al lado" : "Columnas para arrastrar", I: tablero ? List : Columns3, f: () => ponerVista(tablero ? "lista" : "tablero") }, ...(tablero ? [] : [{ t: "Elegir varias personas", d: "Para moverlas o descargarlas juntas", I: CheckSquare, f: () => setSel(new Set()) }])],
+            [{ t: tablero ? "Ver como lista" : "Ver como tablero", d: tablero ? "La persona completa al lado" : "Columnas para arrastrar", I: tablero ? List : Columns3, f: () => ponerVista(tablero ? "lista" : "tablero") }, ...(tablero ? [] : [{ t: "Elegir varias personas", d: "Para compararlas, moverlas o descargarlas", I: CheckSquare, f: () => setSel(new Set()) }])],
             [{ t: "Descargar para Excel", I: Download, f: () => exportar(tablero ? base : lista) }],
           ]} />
       </div>
@@ -199,9 +197,10 @@ export function Candidatos({ seleccion, sinPestana, cambiar }: { seleccion?: str
                 <label className="flex min-h-10 items-center gap-2.5 font-bold"><input type="checkbox" className="size-5 accent-[#1d6ff2]" checked={lista.length > 0 && lista.every((c) => sel.has(c.id))} onChange={(e) => setSel(new Set(e.target.checked ? lista.map((c) => c.id) : []))} /> {sel.size === 0 ? "Elegir a todas" : sel.size === 1 ? "1 elegida" : `${sel.size} elegidas`}</label>
                 <button type="button" onClick={() => setSel(null)} className="ml-auto min-h-10 font-bold text-muted-foreground hover:underline">Cancelar</button>
                 {sel.size > 0 && <div className="flex w-full flex-wrap gap-x-5">
-                  {etapa !== "revision" && <button type="button" onClick={() => void moverVarios("revision")} className="min-h-10 font-bold text-[#1557c4] hover:underline">Me interesan</button>}
-                  {etapa !== "descartado" && <button type="button" onClick={() => void moverVarios("descartado")} className="min-h-10 font-bold text-destructive hover:underline">No siguen</button>}
-                  <button type="button" onClick={() => exportar(candidatos.filter((c) => sel.has(c.id)))} className="min-h-10 font-bold text-[#1557c4] hover:underline">Descargar</button>
+                  {etapa !== "revision" && <button type="button" onClick={() => moverVarios("revision")} className="min-h-10 font-bold text-[#1557c4] hover:underline">Me interesan</button>}
+                  {etapa !== "descartado" && <button type="button" onClick={() => moverVarios("descartado")} className="min-h-10 font-bold text-destructive hover:underline">Descartar</button>}
+                  {sePuedeComparar && <button type="button" onClick={() => p.comparar(elegidas.map((c) => c.id))} className="min-h-10 font-bold text-[#1557c4] hover:underline">Comparar</button>}
+                  <button type="button" onClick={() => exportar(elegidas)} className="min-h-10 font-bold text-[#1557c4] hover:underline">Descargar</button>
                 </div>}
               </div>
             ) : lista.length > 1 && etapa !== "entrevista" && (
@@ -306,7 +305,7 @@ function SinNadie({ etapa, filtrando, onLimpiar, cambiar }: { etapa: Etapa | "";
     revision: ["Todavía no marcas a nadie", "Cuando toques «Me interesa» en la ficha de una persona, la encuentras aquí."],
     entrevista: ["No hay entrevistas agendadas", "Abre a alguien que te interese y toca «Invitar a entrevista». Eliges día, hora y lugar, y le llega el mensaje."],
     contratado: ["Aquí verás a quienes contrates", "Después de la entrevista, toca «Contratar» en su ficha."],
-    descartado: ["Nadie por aquí", "Las personas que no siguen se guardan aquí, por si una próxima vacante es para ellas."],
+    descartado: ["Nadie por aquí", "Las personas que descartas se guardan aquí, por si una próxima vacante es para ellas."],
   };
   const [t, d] = T[etapa] ?? ["Nadie por aquí", ""];
   return <Vacio titulo={t} texto={d} />;

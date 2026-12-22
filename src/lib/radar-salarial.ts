@@ -318,8 +318,8 @@ export type Referencia = { resumen: Resumen; puesto: string };
  * Cuánto publican vacantes parecidas (mismas 2 primeras palabras del puesto) en Enlace.
  * Pide solo las que tienen salario (pocas columnas, se guarda 30 min): liviano para la página de la vacante. Nunca con menos de MIN_CALCULO.
  */
-export function useReferenciaSalario(job: { id: string; titulo: string; area: string; salarioMin: number }) {
-  const activo = job.salarioMin <= 0;
+export function useReferenciaSalario(job: { id: string; titulo: string; area: string; salarioMin: number }, /** También si la vacante ya dice su salario (para compararlo). */ siempre = false) {
+  const activo = siempre || job.salarioMin <= 0;
   const q = useQuery({
     queryKey: ["ref-salario"],
     enabled: activo,

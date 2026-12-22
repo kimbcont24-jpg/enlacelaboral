@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { Bell, CalendarClock, ThumbsUp, X } from "lucide-react";
+import { Bell, CalendarClock, ClipboardList, Clock, DoorClosed, Eye, Scale, ThumbsUp, X } from "lucide-react";
 
-import { btnLinea, btnPrimario, btnTexto, btnWhats, hoja, Persona } from "@/components/panel/comun";
+import { Carpeta, CarpetaNueva } from "@/components/panel/Carpeta";
+import { btnLinea, btnMorado, btnPrimario, btnTexto, btnWhats, hoja, Persona } from "@/components/panel/comun";
 import { usePanel } from "@/components/panel/contexto";
 import { EstadoReclamo } from "@/components/panel/EstadoReclamo";
-import { FilaVacante } from "@/components/panel/FilaVacante";
 import { Aplicacion } from "@/components/panel/Hoja";
 import { PrimeraVacante } from "@/components/panel/PrimeraVacante";
 import { SiguientePaso } from "@/components/panel/SiguientePaso";
-import { cuandoEs, diasDesde, estadoVacante, primerNombre, yaLeEscribio, type Candidato, type Etapa } from "@/lib/panel";
+import { nota1 } from "@/lib/entrevista-guias";
+import { cuandoEs, diasDesde, estadoVacante, evaluacionDe, primerNombre, recibeCorreo, yaLeEscribio, type Candidato, type Etapa } from "@/lib/panel";
 import { useAhora } from "@/lib/reloj";
 import { hace, type Vacante } from "@/lib/vacantes";
 
@@ -29,6 +30,9 @@ export function Inicio() {
   if (!vacantes.length) return <>{!p.demo && <EstadoReclamo />}<PrimeraVacante saludo={saludo(new Date(ahora).getHours())} nombre={quien} /></>;
 
   const abiertas = vacantes.filter((v) => ["activa", "vencida", "revision"].includes(estadoVacante(v).id));
+  // Primero las carpetas donde alguien espera respuesta.
+  const espera = (v: Vacante) => candidatos.filter((c) => c.vacante_id === v.id && c.etapa === "nuevo").length;
+  const enOrden = [...abiertas].sort((a, b) => Number(espera(b) > 0) - Number(espera(a) > 0));
   // Acaba de publicar y la estamos revisando: eso es lo que quiere saber, no que «está al día».
   const enRevision = !candidatos.length && abiertas.length > 0 && abiertas.every((v) => estadoVacante(v).id === "revision") ? abiertas : [];
   return (
@@ -52,9 +56,9 @@ export function Inicio() {
         <section aria-label="Tus vacantes" className="min-w-0 max-lg:mt-4 lg:col-start-1">
         <div className="mb-3 flex items-center justify-between gap-4">
           <h2 className="text-xl font-extrabold">Tus vacantes</h2>
-          <button type="button" onClick={() => p.ir("vacantes")} className={btnTexto}>{abiertas.length > 5 ? `Ver las ${p.totalVacantes > vacantes.length ? p.totalVacantes.toLocaleString("es-DO") : vacantes.length}` : "Ver todas"}</button>
+          <button type="button" onClick={() => p.ir("vacantes")} className={btnTexto}>{abiertas.length > 4 ? `Ver las ${p.totalVacantes > vacantes.length ? p.totalVacantes.toLocaleString("es-DO") : vacantes.length}` : "Ver todas"}</button>
         </div>
-        {abiertas.length ? <ul className={`${hoja} @container divide-y divide-border`}>{abiertas.slice(0, 5).map((v) => <FilaVacante key={v.id} v={v} />)}</ul>
+        {abiertas.length ? <ul className="grid gap-x-5 gap-y-7 pt-1 sm:grid-cols-2">{enOrden.slice(0, 4).map((v) => <Carpeta key={v.id} v={v} />)}{abiertas.length < 4 && <CarpetaNueva />}</ul>
           : <div className={`${hoja} flex flex-wrap items-center justify-between gap-4 p-5`}><p className="text-[15px]">No tienes vacantes abiertas en este momento.</p><button type="button" onClick={() => p.ir("publicar")} className={btnPrimario}>Publicar una vacante</button></div>}
         </section>
       </div>
@@ -63,6 +67,8 @@ export function Inicio() {
 }
 
 type Salida = { c: Candidato; hacia: "si" | "no" | "luego" };
+/** Tres descartes en menos de este tiempo es ir sin leer: se para y se pregunta qué quiere hacer con el resto. */
+const RITMO_MS = 9_000;
 
 /** La hoja de la persona que sigue, encima de las que esperan. Al decidir, la hoja sale sellada y aparece la próxima. */
 function Pila({ esperan }: { esperan: Candidato[] }) {
@@ -71,16 +77,26 @@ function Pila({ esperan }: { esperan: Candidato[] }) {
   const [luego, setLuego] = useState<string[]>([]);
   const [salida, setSalida] = useState<Salida | null>(null);
   const caja = useRef<HTMLDivElement>(null);
+  /** Desde cuándo se mira el ritmo: al decir «seguir una por una» se empieza de nuevo. */
+  const desde = useRef(0);
+  const [pausa, setPausa] = useState<"" | "pregunta" | "luego">("");
   const cola = [...esperan.filter((c) => !luego.includes(c.id)), ...luego.map((id) => esperan.find((c) => c.id === id)).filter((c): c is Candidato => !!c)];
   const c = cola[0]!;
   useEffect(() => { if (!salida) return; const t = window.setTimeout(() => setSalida(null), 420); return () => window.clearTimeout(t); }, [salida]);
 
   const decidir = (hacia: Salida["hacia"], etapa?: Etapa) => {
     setSalida({ c, hacia });
+    if (etapa === "descartado") {
+      // Se cuentan los descartes que siguen en pie: si deshizo uno, no va a ciegas.
+      const seguidos = p.candidatos.filter((x) => x.etapa === "descartado" && !!x.etapa_at && new Date(x.etapa_at).getTime() > Math.max(desde.current, Date.now() - RITMO_MS)).length;
+      if (cola.length > 3 && seguidos >= 2) window.setTimeout(() => setPausa("pregunta"), 380);
+    }
     if (etapa) void p.mover(c, etapa); else setLuego((xs) => [...xs.filter((x) => x !== c.id), c.id]);
     // En celular la hoja nueva se lee desde su comienzo.
     if (caja.current && caja.current.getBoundingClientRect().top < 0) caja.current.scrollIntoView({ block: "start", behavior: "smooth" });
   };
+
+  if (pausa) return <Pausa modo={pausa} cola={cola} onSeguir={() => { desde.current = Date.now(); setPausa(""); }} onLuego={() => setPausa("luego")} />;
 
   return (
     <div className="min-w-0">
@@ -88,7 +104,7 @@ function Pila({ esperan }: { esperan: Candidato[] }) {
         <article key={c.id} aria-label={`Aplicación de ${c.nombre}`} className="pnl-hoja relative rounded-[1.25rem] border border-border bg-surface shadow-[0_18px_40px_-28px_rgb(7_26_51/0.55)]">
           <Contenido c={c} ahora={ahora} />
           <footer className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 flex flex-wrap gap-2 rounded-b-[1.2rem] border-t border-border bg-surface p-3 sm:px-6 sm:py-4 lg:bottom-0">
-            <button type="button" onClick={() => decidir("no", "descartado")} className={`${btnLinea} min-h-12 flex-1 hover:!border-destructive hover:!text-destructive sm:flex-none sm:px-6`}><X className="size-5" aria-hidden="true" /> No esta vez</button>
+            <button type="button" onClick={() => decidir("no", "descartado")} className={`${btnLinea} min-h-12 flex-1 hover:!border-destructive hover:!text-destructive sm:flex-none sm:px-6`}><X className="size-5" aria-hidden="true" /> Descartar</button>
             {cola.length > 1 && <button type="button" onClick={() => decidir("luego")} className={`${btnTexto} min-h-12 px-3 !text-muted-foreground hover:!text-foreground max-sm:hidden`}>Dejar para después</button>}
             <button type="button" onClick={() => decidir("si", "revision")} className={`${btnPrimario} min-h-12 flex-[1.3] sm:ml-auto sm:flex-none sm:px-10`}><ThumbsUp className="size-5" aria-hidden="true" /> Me interesa</button>
           </footer>
@@ -98,7 +114,7 @@ function Pila({ esperan }: { esperan: Candidato[] }) {
         {salida && (
           <div key={`s-${salida.c.id}-${salida.hacia}`} aria-hidden="true" className={`pnl-sale pnl-sale-${salida.hacia} pointer-events-none absolute inset-0 overflow-hidden rounded-[1.25rem] border border-border bg-surface`}>
             <Contenido c={salida.c} ahora={ahora} />
-            {salida.hacia !== "luego" && <span className={`pnl-sello absolute left-1/2 top-1/3 rounded-xl border-[5px] whitespace-nowrap px-5 py-2 font-display text-2xl font-extrabold sm:text-3xl ${salida.hacia === "si" ? "border-[#1d6ff2] text-[#1d6ff2]" : "border-[#7b8798] text-[#7b8798]"}`}>{salida.hacia === "si" ? "Me interesa" : "No esta vez"}</span>}
+            {salida.hacia !== "luego" && <span className={`pnl-sello absolute left-1/2 top-1/3 rounded-xl border-[5px] whitespace-nowrap px-5 py-2 font-display text-2xl font-extrabold sm:text-3xl ${salida.hacia === "si" ? "border-[#1d6ff2] text-[#1d6ff2]" : "border-[#7b8798] text-[#7b8798]"}`}>{salida.hacia === "si" ? "Me interesa" : "Descartada"}</span>}
           </div>
         )}
       </div>
@@ -113,6 +129,49 @@ function Pila({ esperan }: { esperan: Candidato[] }) {
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Descartar muy seguido casi nunca es una decisión sobre cada persona: es que el puesto ya se cubrió o que se quiere limpiar la lista.
+ * En vez de dejar que siga a ciegas, se ofrece hacer eso mismo de una vez y bien hecho. (La primera empresa que usó el panel descartó a 24 en un minuto.)
+ */
+function Pausa({ modo, cola, onSeguir, onLuego }: { modo: "pregunta" | "luego"; cola: Candidato[]; onSeguir: () => void; onLuego: () => void }) {
+  const p = usePanel();
+  const [guardando, setGuardando] = useState(false);
+  const [seguro, setSeguro] = useState(false);
+  const n = cola.length, conCorreo = cola.filter(recibeCorreo).length;
+  // El cursor venía haciendo clic: lo primero que caiga aquí encima no cuenta.
+  const aparecio = useRef(Date.now());
+  const conCalma = (f: () => void) => () => { if (Date.now() - aparecio.current > 700) f(); };
+  const ids = [...new Set(cola.map((c) => c.vacante_id))];
+  const vacantes = ids.map((id) => p.vacante(id)).filter((v): v is Vacante => !!v && ["activa", "vencida"].includes(estadoVacante(v).id)).slice(0, 3);
+  if (modo === "luego") return (
+    <div className={`${hoja} flex flex-wrap items-center justify-between gap-4 p-5 sm:p-7`}>
+      <p className="text-[15px]"><span className="block text-lg font-extrabold">{n} personas quedan por revisar</span><span className="text-muted-foreground">Nadie recibió nada. Siguen aquí cuando vuelvas.</span></p>
+      <button type="button" onClick={onSeguir} className={btnPrimario}>Seguir revisando</button>
+    </div>
+  );
+  const opcion = "flex w-full items-start gap-4 rounded-2xl border border-[#14213a]/15 p-4 text-left transition-colors hover:border-[#1d6ff2] hover:bg-[#1d6ff2]/[0.04] disabled:opacity-50";
+  return (
+    <section aria-label="Vas rápido" className="pnl-hoja rounded-[1.25rem] border border-border bg-surface p-5 shadow-[0_18px_40px_-28px_rgb(7_26_51/0.55)] sm:p-7">
+      <h2 className="text-balance text-[1.45rem] font-extrabold leading-tight tracking-tight sm:text-[1.7rem]">Vas rápido. ¿Qué hacemos con las {n} que faltan?</h2>
+      <p className="mt-1.5 max-w-xl text-[15px] text-muted-foreground">Quien dejó su correo recibe un aviso cuando lo descartas. Si no los estás leyendo, hay una forma mejor.</p>
+      <div className="mt-5 space-y-2.5">
+        {vacantes.map((v) => {
+          const avisos = cola.filter((c) => c.vacante_id === v.id && recibeCorreo(c)).length;
+          return <button key={v.id} type="button" onClick={conCalma(() => void p.accionVacante(v, "cerrar"))} className={opcion}><DoorClosed className="mt-0.5 size-6 shrink-0 text-[#0f7a43]" aria-hidden="true" /><span className="text-[15px]"><span className="block font-extrabold">Ya cubrí «{v.titulo}»</span><span className="text-muted-foreground">Cierra la vacante{avisos ? ` y avisamos por correo a ${avisos === 1 ? "la persona que espera" : `${avisos} personas que esperan`}` : ""}.</span></span></button>;
+        })}
+        <button type="button" onClick={conCalma(onSeguir)} className={opcion}><Eye className="mt-0.5 size-6 shrink-0 text-[#1d6ff2]" aria-hidden="true" /><span className="text-[15px]"><span className="block font-extrabold">Seguir una por una</span><span className="text-muted-foreground">Te muestro a la siguiente.</span></span></button>
+        <button type="button" onClick={conCalma(onLuego)} className={opcion}><Clock className="mt-0.5 size-6 shrink-0 text-[#8a6500]" aria-hidden="true" /><span className="text-[15px]"><span className="block font-extrabold">Dejarlas para después</span><span className="text-muted-foreground">Quedan por revisar y nadie recibe nada.</span></span></button>
+        {!seguro ? <button type="button" onClick={conCalma(() => setSeguro(true))} className={opcion}><X className="mt-0.5 size-6 shrink-0 text-destructive" aria-hidden="true" /><span className="text-[15px]"><span className="block font-extrabold">Descartar a las {n}</span><span className="text-muted-foreground">{conCorreo ? `En 4 horas avisamos por correo a ${conCorreo === n ? "todas" : `${conCorreo}`}.` : "Ninguna dejó su correo."}</span></span></button> : (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border-2 border-destructive/50 p-4">
+            <p className="min-w-0 flex-1 basis-56 text-[15px]"><span className="block font-extrabold">¿Descartar a {n} personas sin leerlas?</span><span className="text-muted-foreground">Las encuentras en «Descartados» si cambias de idea.</span></p>
+            <div className="flex gap-2"><button type="button" disabled={guardando} onClick={() => setSeguro(false)} className={btnLinea}>No</button><button type="button" disabled={guardando} onClick={() => { setGuardando(true); void p.moverVarios(cola, "descartado").finally(() => { setGuardando(false); onSeguir(); }); }} className="inline-flex min-h-11 items-center rounded-xl bg-destructive px-4 text-[15px] font-bold text-white hover:brightness-95 disabled:opacity-50">{guardando ? "Guardando…" : "Sí, descartarlas"}</button></div>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -192,21 +251,33 @@ function Entrevistas({ ahora }: { ahora: number }) {
   if (!citas.length) return null;
   return (
     <section aria-label="Entrevistas" className={`${hoja} p-5`}>
-      {decidir.slice(0, 2).map((c) => (
-        <div key={c.id} className="mb-4 border-b border-border pb-4 last:mb-0 last:border-0 last:pb-0">
-          <p className="text-[15px] font-bold leading-snug">¿Cómo te fue con <button type="button" onClick={() => p.abrir(c.id)} className="font-extrabold underline decoration-[#ffd84d] decoration-[3px] underline-offset-4">{c.nombre}</button>?</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">La entrevista fue {cuandoEs(c.entrevista_at!, ahora)}</p>
-          <div className="mt-2.5 grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => void p.mover(c, "descartado")} className={btnLinea}>No sigue</button>
-            <button type="button" onClick={() => void p.mover(c, "contratado")} className={btnWhats}>Contratar</button>
+      {decidir.slice(0, 2).map((c) => {
+        const e = evaluacionDe(c);
+        const rivales = p.candidatos.filter((x) => x.vacante_id === c.vacante_id && x.id !== c.id && ["revision", "entrevista"].includes(x.etapa)).slice(0, 3);
+        const quien = <button type="button" onClick={() => p.abrir(c.id)} className="font-extrabold underline decoration-[#ffd84d] decoration-[3px] underline-offset-4">{c.nombre}</button>;
+        return (
+          <div key={c.id} className="mb-4 border-b border-border pb-4 last:mb-0 last:border-0 last:pb-0">
+            {e ? <p className="text-[15px] font-bold leading-snug">{quien} sacó {nota1(e.media)} de 5 en la entrevista. ¿Qué decides?</p> : <p className="text-[15px] font-bold leading-snug">¿Cómo te fue con {quien}?</p>}
+            <p className="mt-0.5 text-sm text-muted-foreground">{p.puesto(c.vacante_id)}, {cuandoEs(c.entrevista_at!, ahora)}</p>
+            {!e && <button type="button" onClick={() => p.entrevistar(c)} className={`${btnMorado} mt-2.5 w-full`}><ClipboardList className="size-5" aria-hidden="true" /> Anotar cómo le fue</button>}
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => void p.mover(c, "descartado")} className={btnLinea}>Descartar</button>
+              <button type="button" onClick={() => void p.mover(c, "contratado")} className={e ? btnWhats : btnLinea}>Contratar</button>
+            </div>
+            {e && rivales.length > 0 && <button type="button" onClick={() => p.comparar([c.id, ...rivales.map((x) => x.id)])} className={`${btnTexto} mt-1`}><Scale className="size-5" aria-hidden="true" /> Comparar con {rivales.length === 1 ? primerNombre(rivales[0]!.nombre) : `los otros ${rivales.length}`}</button>}
           </div>
-        </div>
-      ))}
+        );
+      })}
       {vienen.length > 0 && (
         <>
           <h2 className="flex items-center gap-2 font-extrabold"><CalendarClock className="size-5 text-[#7c3aed]" aria-hidden="true" /> Próximas entrevistas</h2>
           <ul className="mt-2 divide-y divide-border">
-            {vienen.slice(0, 3).map((c) => <li key={c.id}><button type="button" onClick={() => p.abrir(c.id)} className="w-full py-2.5 text-left hover:text-[#1557c4]"><span className="block text-[15px] font-bold first-letter:uppercase">{cuandoEs(c.entrevista_at!, ahora)}</span><span className="block truncate text-[15px]">{c.nombre}<span className="text-muted-foreground">, {p.puesto(c.vacante_id)}</span></span></button></li>)}
+            {vienen.slice(0, 3).map((c) => (
+              <li key={c.id} className="flex items-center gap-2">
+                <button type="button" onClick={() => p.abrir(c.id)} className="min-w-0 flex-1 py-2.5 text-left hover:text-[#1557c4]"><span className="block text-[15px] font-bold first-letter:uppercase">{cuandoEs(c.entrevista_at!, ahora)}</span><span className="block truncate text-[15px]">{c.nombre}<span className="text-muted-foreground">, {p.puesto(c.vacante_id)}</span></span></button>
+                {!evaluacionDe(c) && <button type="button" onClick={() => p.entrevistar(c)} aria-label={`Guía de preguntas para ${c.nombre}`} className="min-h-11 shrink-0 rounded-xl px-3 text-[15px] font-bold text-[#5b21b6] hover:bg-[#7c3aed]/10">Guía</button>}
+              </li>
+            ))}
           </ul>
           {citas.length > 3 && <button type="button" onClick={() => p.ir("agenda")} className={btnTexto}>Ver todas las entrevistas</button>}
         </>

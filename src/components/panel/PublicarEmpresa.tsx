@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { btnLinea, btnPrimario, btnTexto, campoLista, campoPanel, Chip, hoja, Interruptor, rotulo, Titulo } from "@/components/panel/comun";
 import { OpcionesCompartir } from "@/components/panel/Compartir";
-import { usePanel } from "@/components/panel/contexto";
+import { usePanel, type CampoVacante } from "@/components/panel/contexto";
 import { DesdeFlyer, type Leido } from "@/components/panel/DesdeFlyer";
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { FormFichaConfidencial } from "@/components/site/FichaConfidencial";
@@ -48,7 +48,7 @@ const TITULOS: Record<Paso, string> = { 1: "¿Qué puesto buscas?", 2: "Cuéntan
  * Publicar una vacante en tres pasos, con la vacante armándose al lado (igual que en la página de empresas).
  * Lo escrito se guarda solo: si se cierra la página, sigue donde iba. Para editar, todo está en una sola pantalla.
  */
-export function PublicarEmpresa({ base, duplicar, campo }: { base: Vacante | null; duplicar: boolean; campo?: "sueldo" }) {
+export function PublicarEmpresa({ base, duplicar, campo }: { base: Vacante | null; duplicar: boolean; campo?: CampoVacante }) {
   const p = usePanel();
   const { empresa } = p;
   const qc = useQueryClient();
@@ -77,7 +77,8 @@ export function PublicarEmpresa({ base, duplicar, campo }: { base: Vacante | nul
   const [ficha, setFicha] = useState<Ficha>(() => ({ ...fichaVacia, empresa_real: empresa.nombre, responsable: empresa.contacto_nombre ?? "", correo_corporativo: empresa.contacto_email ?? "", telefono: empresa.contacto_telefono ?? "", sector: base?.confidencial?.sector ?? "", tamano: base?.confidencial?.tamano ?? "" }));
 
   useEffect(() => { if (editar?.confidencial) void leerFicha(editar.id).then((f) => { if (f) setFicha((x) => ({ ...x, ...f })); }); }, [editar?.id, editar?.confidencial]);
-  useEffect(() => { if (campo === "sueldo") { sueldo.current?.scrollIntoView({ block: "center" }); sueldo.current?.focus({ preventScroll: true }); } }, [campo]);
+  // Viene de una sugerencia («Agregar sueldo», «Haz una pregunta»): cae justo en ese campo.
+  useEffect(() => { const x = campo === "sueldo" ? sueldo.current : campo ? document.getElementById(campo) : null; x?.scrollIntoView({ block: "center" }); x?.focus({ preventScroll: true }); }, [campo]);
   // Se guarda sola mientras escribe (solo las nuevas, y nunca la ficha confidencial).
   useEffect(() => {
     if (!nueva || listo || p.demo) return;
@@ -179,7 +180,7 @@ export function PublicarEmpresa({ base, duplicar, campo }: { base: Vacante | nul
     void qc.invalidateQueries({ queryKey: ["vacantes"] });
     setGuardando(false);
     if (v.estado === "rechazada") return void toast.error("No se publicó: no cumple las reglas de Enlace Laboral.", { description: "Por ejemplo, avisos de agencias de reclutamiento. Si crees que es un error, escríbenos a info@enlacelaboralrd.com.", duration: 12_000 });
-    if (editar) { toast.success(v.estado === "revision" ? "Cambios guardados. Los revisamos y sale otra vez." : "Cambios guardados"); p.ir("vacantes"); return; }
+    if (editar) { toast.success(v.estado === "revision" ? "Cambios guardados. Los revisamos y sale otra vez." : "Cambios guardados"); p.ir("vacantes", { vacante: v.id, etapa: "" }); return; }
     if (!p.demo) borrarAMedias(empresa.id);
     setListo({ v, estado: conf && porVerificar(ficha) ? "verificar" : v.estado });
     window.scrollTo({ top: 0 });
@@ -272,7 +273,7 @@ export function PublicarEmpresa({ base, duplicar, campo }: { base: Vacante | nul
 
   const parteDetalles = (
     <div className="space-y-7">
-      <fieldset>
+      <fieldset id="p-preguntas" tabIndex={-1} className="outline-none">
         <legend className={rotulo}>Pregúntales algo al aplicar <span className="font-normal text-muted-foreground">(hasta 3)</span></legend>
         <p className="text-[15px] text-muted-foreground">Así sabes de una vez quién cumple lo indispensable.</p>
         {preguntas.length > 0 && (
@@ -340,7 +341,7 @@ export function PublicarEmpresa({ base, duplicar, campo }: { base: Vacante | nul
           )}
           {(editar || paso > 1) && (
             <div className="mt-8 flex gap-3">
-              <button type="button" disabled={guardando} onClick={() => (editar ? p.ir("vacantes") : irA((paso - 1) as Paso))} className={`${btnLinea} min-h-14 rounded-2xl px-5`}>{editar ? "Cancelar" : <><ArrowLeft className="size-5" aria-hidden="true" /> Atrás</>}</button>
+              <button type="button" disabled={guardando} onClick={() => (editar ? p.ir("vacantes", { vacante: editar.id, etapa: "" }) : irA((paso - 1) as Paso))} className={`${btnLinea} min-h-14 rounded-2xl px-5`}>{editar ? "Cancelar" : <><ArrowLeft className="size-5" aria-hidden="true" /> Atrás</>}</button>
               <button type="submit" disabled={guardando} className={`${btnPrimario} min-h-14 flex-1 rounded-2xl text-lg`}>{guardando && <Loader2 className="size-5 animate-spin" />}{editar ? "Guardar cambios" : paso === 2 ? "Continuar" : guardando ? "Publicando…" : "Publicar gratis"}</button>
             </div>
           )}

@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, CalendarClock, Check, ChevronLeft, ChevronRight, Copy, Mail, MapPin, MessageCircle, Phone, ThumbsUp, X } from "lucide-react";
+import { useEffect, useMemo, useRef } from "react";
+import { ArrowLeft, CalendarClock, Check, ChevronLeft, ChevronRight, ClipboardList, Copy, Mail, MapPin, MessageCircle, Phone, Scale, ThumbsUp, X } from "lucide-react";
 import { toast } from "sonner";
 
-import { btnLinea, btnPrimario, btnWhats, Estrellas, EtapaPill, fijarFondo, Persona, TOPE } from "@/components/panel/comun";
+import { btnLinea, btnMorado, btnPrimario, btnTexto, btnWhats, EtapaPill, fijarFondo, Persona, TOPE } from "@/components/panel/comun";
 import { usePanel } from "@/components/panel/contexto";
+import { ResultadoEntrevista } from "@/components/panel/Evaluacion";
 import { Aplicacion } from "@/components/panel/Hoja";
 import { SeccionInsignias } from "@/components/panel/InsigniasCandidato";
+import { Notas } from "@/components/panel/Notas";
 import { canales, telBonito } from "@/lib/cv-texto";
 import { insigniaDelPuesto, useInsigniasVerificadas } from "@/lib/insignias-panel";
-import { claveContacto, cuandoEs, descargarIcs, enlaceGoogleCalendar, estadoVacante, primerNombre, type Candidato, type Etapa } from "@/lib/panel";
+import { autorDe, claveContacto, cuandoEs, descargarIcs, enlaceGoogleCalendar, estadoVacante, evaluacionDe, MOTIVOS, motivoDe, primerNombre, type Candidato, type Etapa } from "@/lib/panel";
 import { useAhora } from "@/lib/reloj";
 import { hace } from "@/lib/vacantes";
 
@@ -52,8 +54,13 @@ export function Ficha({ c, lista, onDecidir, onAbrir, onCerrar }: { c: Candidato
   }, []);
 
   const copiar = async (t: string) => { try { await navigator.clipboard.writeText(t); toast.success("Copiado"); } catch { toast.error("No se pudo copiar"); } };
-  const linea = [{ t: c.created_at, texto: `Aplicó a ${puesto}` }, ...c.historial.map((h) => ({ t: h.t, texto: h.por ? `${h.texto} (${h.por})` : h.texto }))].reverse();
+  // Las notas tienen su propio lugar: en el historial van solo los hechos.
+  const linea = [{ t: c.created_at, texto: `Aplicó a ${puesto}` }, ...c.historial.filter((h) => h.tipo !== "comentario").map((h) => ({ t: h.t, texto: h.por ? `${h.texto} (${autorDe(h.por)})` : h.texto }))].reverse();
   const yaPaso = !!c.entrevista_at && new Date(c.entrevista_at).getTime() < ahora;
+  const evaluada = !!evaluacionDe(c);
+  const motivo = motivoDe(c);
+  /** Los demás que van avanzados en la misma vacante: con ellos se compara. */
+  const rivales = ["revision", "entrevista"].includes(c.etapa) ? p.candidatos.filter((x) => x.vacante_id === c.vacante_id && x.id !== c.id && ["revision", "entrevista"].includes(x.etapa)).sort((a, b) => (evaluacionDe(b)?.media ?? 0) - (evaluacionDe(a)?.media ?? 0) || (b.puntaje ?? 0) - (a.puntaje ?? 0)) : [];
   const no = "border-[#14213a]/20 hover:!border-destructive hover:!text-destructive";
 
   return (
@@ -96,7 +103,21 @@ export function Ficha({ c, lista, onDecidir, onAbrir, onCerrar }: { c: Candidato
                 <section aria-label="Entrevista" className="rounded-2xl bg-[#7c3aed]/[0.07] p-4 text-[15px]">
                   <p className="flex items-start gap-2 font-extrabold text-[#4c1d95]"><CalendarClock className="mt-0.5 size-5 shrink-0" aria-hidden="true" /> {yaPaso ? "La entrevista fue" : "Entrevista"} {cuandoEs(c.entrevista_at, ahora)}</p>
                   {c.entrevista_lugar && <p className="mt-1 flex items-start gap-2"><MapPin className="mt-0.5 size-5 shrink-0 text-[#4c1d95]" aria-hidden="true" /> <span className="min-w-0 break-words">{c.entrevista_lugar}</span></p>}
-                  {!yaPaso && <p className="mt-1.5 flex flex-wrap items-center gap-x-4 pl-7 font-bold text-[#4c1d95]"><span className="font-normal max-sm:hidden">Agregar a</span><a href={enlaceGoogleCalendar(c, puesto) ?? "#"} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center underline underline-offset-4">Google Calendar</a><button type="button" onClick={() => descargarIcs(c, puesto)} className="min-h-9 underline underline-offset-4">Outlook o iPhone</button></p>}
+                  <p className="mt-1.5 flex flex-wrap items-center gap-x-4 pl-7 font-bold text-[#4c1d95]">
+                    {c.etapa === "entrevista" && <button type="button" onClick={() => p.agendar(c)} className="min-h-9 underline underline-offset-4">Cambiar la cita</button>}
+                    {!yaPaso && <><a href={enlaceGoogleCalendar(c, puesto) ?? "#"} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center underline underline-offset-4">Google Calendar</a><button type="button" onClick={() => descargarIcs(c, puesto)} className="min-h-9 underline underline-offset-4">Outlook o iPhone</button></>}
+                  </p>
+                </section>
+              )}
+              <ResultadoEntrevista c={c} onAbrir={() => p.entrevistar(c)} />
+              {c.etapa === "descartado" && (
+                <section aria-label="Por qué no sigue" className="rounded-2xl bg-background p-4 text-[15px]">
+                  {motivo ? <p><span className="font-extrabold">Motivo:</span> {motivo.toLowerCase()}.</p> : (
+                    <>
+                      <p className="font-extrabold">¿Por qué no sigue? <span className="font-normal text-muted-foreground">La persona no lo ve.</span></p>
+                      <div className="mt-2 flex flex-wrap gap-1.5">{MOTIVOS.map((m) => <button key={m} type="button" onClick={() => void p.actualizar(c, {}, { tipo: "motivo", texto: `Motivo: ${m.toLowerCase()}`, motivo: m })} className="min-h-10 rounded-full border border-[#14213a]/20 bg-surface px-3.5 text-sm font-semibold hover:border-[#1d6ff2] hover:text-[#1557c4]">{m}</button>)}</div>
+                    </>
+                  )}
                 </section>
               )}
               <SeccionInsignias lista={insignias} delPuesto={insigniaDelPuesto(insignias, v)} />
@@ -104,7 +125,14 @@ export function Ficha({ c, lista, onDecidir, onAbrir, onCerrar }: { c: Candidato
             </div>
 
             <div className="space-y-6 border-t border-border pt-6 min-[1200px]:border-l min-[1200px]:border-t-0 min-[1200px]:pl-7 min-[1200px]:pt-0">
-              <Nota key={c.id} c={c} />
+              <Notas key={c.id} c={c} />
+              {rivales.length > 0 && (
+                <section aria-label="Comparar">
+                  <h3 className="text-[15px] font-extrabold">{rivales.length === 1 ? "Hay otra persona en carrera" : `Hay otras ${rivales.length} personas en carrera`}</h3>
+                  <button type="button" onClick={() => p.comparar([c.id, ...rivales.slice(0, 3).map((x) => x.id)])} className={`${btnTexto} text-left`}><Scale className="size-5 shrink-0" aria-hidden="true" /> Compararlas lado a lado</button>
+                </section>
+              )}
+              {!evaluada && c.etapa === "revision" && <button type="button" onClick={() => p.entrevistar(c)} className={`${btnTexto} text-left`}><ClipboardList className="size-5 shrink-0" aria-hidden="true" /> Guía de preguntas para hablar con {nombre}</button>}
               {otras.length > 0 && (
                 <section aria-label="También aplicó a">
                   <h3 className="text-[15px] font-extrabold">También aplicó a</h3>
@@ -125,22 +153,24 @@ export function Ficha({ c, lista, onDecidir, onAbrir, onCerrar }: { c: Candidato
       <footer className={`shrink-0 border-t border-border bg-surface px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-7 lg:pb-3 ${encima ? "" : "sticky bottom-0 z-10"}`}>
         {c.etapa === "nuevo" && (
           <div className="flex gap-2">
-            <button type="button" onClick={() => onDecidir(c, "descartado")} className={`${btnLinea} ${no} min-h-12 flex-1 lg:flex-none lg:px-6`}><X className="size-5" aria-hidden="true" /> No esta vez</button>
+            <button type="button" onClick={() => onDecidir(c, "descartado")} className={`${btnLinea} ${no} min-h-12 flex-1 lg:flex-none lg:px-6`}><X className="size-5" aria-hidden="true" /> Descartar</button>
             <button type="button" onClick={() => onDecidir(c, "revision")} className={`${btnPrimario} min-h-12 flex-[1.4] lg:ml-auto lg:flex-none lg:px-10`}><ThumbsUp className="size-5" aria-hidden="true" /> Me interesa</button>
           </div>
         )}
         {c.etapa === "revision" && (
           <div className="flex gap-2">
-            <button type="button" onClick={() => onDecidir(c, "descartado")} className={`${btnLinea} ${no} min-h-12 lg:px-6`}><X className="size-5" aria-hidden="true" /> No sigue</button>
+            <button type="button" onClick={() => onDecidir(c, "descartado")} className={`${btnLinea} ${no} min-h-12 lg:px-6`}><X className="size-5" aria-hidden="true" /> Descartar</button>
             <button type="button" onClick={() => p.agendar(c)} className={`${btnPrimario} min-h-12 flex-1 lg:ml-auto lg:flex-none lg:px-10`}><CalendarClock className="size-5" aria-hidden="true" /> Invitar a entrevista</button>
           </div>
         )}
         {c.etapa === "entrevista" && (
           <div className="grid grid-cols-2 gap-2 lg:flex lg:items-center">
-            <p className="col-span-2 text-[15px] font-bold lg:mr-auto">{yaPaso ? `¿Cómo te fue con ${nombre}?` : "Cuando decidas:"}</p>
-            <button type="button" onClick={() => onDecidir(c, "descartado")} className={`${btnLinea} ${no} min-h-12 lg:px-6`}>No sigue</button>
-            <button type="button" onClick={() => onDecidir(c, "contratado")} className={`${btnWhats} min-h-12 lg:order-last lg:px-10`}><Check className="size-5" strokeWidth={3} aria-hidden="true" /> Contratar</button>
-            <button type="button" onClick={() => p.agendar(c)} className={`${btnLinea} col-span-2`}>{c.entrevista_at ? "Cambiar la cita" : "Poner fecha"}</button>
+            <p className="col-span-2 text-[15px] font-bold lg:mr-auto">{evaluada ? `¿Contratas a ${nombre}?` : yaPaso ? `¿Cómo te fue con ${nombre}?` : c.entrevista_at ? <span className="inline-block first-letter:uppercase">{cuandoEs(c.entrevista_at, ahora)}</span> : "Falta ponerle fecha"}</p>
+            <button type="button" onClick={() => onDecidir(c, "descartado")} className={`${btnLinea} ${no} min-h-12 lg:px-6`}>Descartar</button>
+            <button type="button" onClick={() => onDecidir(c, "contratado")} className={`${evaluada || yaPaso ? btnWhats : `${btnLinea} hover:!border-[#15803d] hover:!text-[#116b33]`} min-h-12 lg:px-8 ${evaluada ? "lg:order-last" : ""}`}><Check className="size-5" strokeWidth={3} aria-hidden="true" /> Contratar</button>
+            {!evaluada && (c.entrevista_at
+              ? <button type="button" onClick={() => p.entrevistar(c)} className={`${btnMorado} col-span-2 min-h-12 lg:px-6`}><ClipboardList className="size-5" aria-hidden="true" /> {yaPaso ? "Anotar cómo le fue" : "Guía de preguntas"}</button>
+              : <button type="button" onClick={() => p.agendar(c)} className={`${btnPrimario} col-span-2 min-h-12 lg:px-6`}><CalendarClock className="size-5" aria-hidden="true" /> Poner fecha</button>)}
           </div>
         )}
         {c.etapa === "contratado" && (
@@ -152,26 +182,11 @@ export function Ficha({ c, lista, onDecidir, onAbrir, onCerrar }: { c: Candidato
         )}
         {c.etapa === "descartado" && (
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[15px] text-muted-foreground">Decidiste que no sigue.</p>
+            <p className="text-[15px] text-muted-foreground">Descartaste a {nombre}{c.etapa_at ? ` el ${new Date(c.etapa_at).toLocaleDateString("es-DO", { day: "numeric", month: "long" })}` : ""}.</p>
             <button type="button" onClick={() => onDecidir(c, "revision")} className={btnLinea}>Volver a considerar</button>
           </div>
         )}
       </footer>
     </article>
-  );
-}
-
-/** Lo que piensa la empresa: calificación y nota. Se guarda sola al salir del cuadro. */
-function Nota({ c }: { c: Candidato }) {
-  const p = usePanel();
-  const [nota, setNota] = useState(c.nota ?? "");
-  const guardar = () => { if (nota.trim() !== (c.nota ?? "")) void p.actualizar(c, { nota: nota.trim() || null }).then((ok) => { if (ok) toast.success("Nota guardada"); }); };
-  return (
-    <section aria-label="Tu nota">
-      <label htmlFor={`nota-${c.id}`} className="text-[15px] font-extrabold">Tu nota</label>
-      <p className="text-sm text-muted-foreground">Solo la ve tu equipo.</p>
-      <div className="-ml-1.5 mt-1"><Estrellas valor={c.puntaje} onCambio={(n) => void p.actualizar(c, { puntaje: n })} /></div>
-      <textarea id={`nota-${c.id}`} value={nota} onChange={(e) => setNota(e.target.value)} onBlur={guardar} rows={3} maxLength={2000} placeholder="Ej.: puede empezar el lunes, pide RD$30,000." className="mt-1.5 w-full resize-y rounded-xl border border-[#14213a]/20 bg-surface px-3.5 py-2.5 text-[15px] outline-none focus:border-[#1d6ff2] focus:ring-2 focus:ring-[#1d6ff2]/20" />
-    </section>
   );
 }

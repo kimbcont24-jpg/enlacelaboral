@@ -5,13 +5,13 @@ import { toast } from "sonner";
 import { btnLinea, btnTexto, btnWhats, btnPrimario, Dialogo } from "@/components/panel/comun";
 import { usePanel } from "@/components/panel/contexto";
 import { canales, telBonito } from "@/lib/cv-texto";
-import { cuandoEs, enlaceGoogleCalendar, mensajeSugerido, PLANTILLAS, primerNombre, recibeCorreo, textoMensaje, type Candidato, type ClavePlantilla, type Etapa } from "@/lib/panel";
+import { cuandoEs, enlaceGoogleCalendar, mensajeSugerido, primerNombre, recibeCorreo, textoMensaje, type Candidato, type ClavePlantilla, type Etapa } from "@/lib/panel";
 
 const QUE: Record<ClavePlantilla, string> = {
   recibido: "Saludar", cv: "Pedir su CV", entrevista: "Invitar a entrevista", recordatorio: "Recordar la cita", contratado: "Darle la buena noticia", descartado: "Decirle que no sigue",
 };
 /** En los botones va corto, para que las cuatro opciones quepan en una línea. */
-const CORTO: Partial<Record<ClavePlantilla, string>> = { descartado: "No sigue", contratado: "Buena noticia" };
+const CORTO: Partial<Record<ClavePlantilla, string>> = { descartado: "Agradecer", contratado: "Buena noticia" };
 const PARA: Record<Etapa, ClavePlantilla[]> = {
   nuevo: ["recibido", "cv", "entrevista", "descartado"],
   revision: ["recibido", "cv", "entrevista", "descartado"],

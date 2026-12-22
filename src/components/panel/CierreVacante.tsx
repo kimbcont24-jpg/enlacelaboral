@@ -12,10 +12,13 @@ const OPCIONES: { v: CierreResultado; t: string; d: string }[] = [
 ];
 
 /** Al cerrar una vacante preguntamos si se cubrió el puesto. Así Enlace Laboral sabe qué vacantes terminan en contratación. */
-export function CierreVacante({ vacante, yaContratados, onCerrar, onConfirmar }: { vacante: Vacante; yaContratados: number; onCerrar: () => void; onConfirmar: (r: CierreResultado, cuantos: number) => Promise<void> }) {
+export function CierreVacante({ vacante, yaContratados, esperan, conCorreo, onCerrar, onConfirmar }: { vacante: Vacante; yaContratados: number; /** Personas sin decisión final en esta vacante, y a cuántas se les puede avisar por correo. */ esperan: number; conCorreo: number; onCerrar: () => void; onConfirmar: (r: CierreResultado, cuantos: number, avisar: boolean) => Promise<void> }) {
   const [r, setR] = useState<CierreResultado | null>(yaContratados > 0 ? "enlace" : null);
   const [cuantos, setCuantos] = useState(Math.max(1, yaContratados));
+  const [avisar, setAvisar] = useState(true);
   const [guardando, setGuardando] = useState(false);
+  // El correo dice que la empresa siguió con otros perfiles: solo es verdad si el puesto se cubrió.
+  const puedeAvisar = esperan > 0 && (r === "enlace" || r === "otra_via");
 
   return (
     <Dialogo titulo={`Cerrar «${vacante.titulo}»`} sub="Deja de verse y no recibe más aplicaciones. Tus candidatos se quedan en tu panel." onCerrar={onCerrar}>
@@ -42,9 +45,16 @@ export function CierreVacante({ vacante, yaContratados, onCerrar, onConfirmar }:
         </label>
       )}
 
+      {puedeAvisar && (
+        <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl bg-background p-4 text-[15px]">
+          <input type="checkbox" checked={avisar} onChange={(e) => setAvisar(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[#1d6ff2]" />
+          <span><span className="block font-bold">Responderle{esperan === 1 ? " a la persona que espera" : ` a las ${esperan} personas que esperan`}</span><span className="text-sm text-muted-foreground">{esperan === 1 ? "Pasa" : "Pasan"} a «Descartados». {conCorreo === 0 ? `${esperan === 1 ? "No dejó" : "Ninguna dejó"} su correo: puedes escribirle por WhatsApp desde su ficha.` : conCorreo === esperan ? `En 4 horas ${esperan === 1 ? "le" : "les"} llega un correo amable.` : `En 4 horas le llega un correo amable a ${conCorreo === 1 ? "la que dejó" : `las ${conCorreo} que dejaron`} su correo.`}</span></span>
+        </label>
+      )}
+
       <div className="mt-6 flex gap-2">
         <button type="button" onClick={onCerrar} className={`${btnLinea} min-h-12`}>Cancelar</button>
-        <button type="button" disabled={!r || guardando} onClick={() => { if (!r) return; setGuardando(true); void onConfirmar(r, cuantos).finally(() => setGuardando(false)); }} className={`${btnPrimario} min-h-12 flex-1`}>{guardando && <Loader2 className="size-5 animate-spin" />} Cerrar la vacante</button>
+        <button type="button" disabled={!r || guardando} onClick={() => { if (!r) return; setGuardando(true); void onConfirmar(r, cuantos, puedeAvisar && avisar).finally(() => setGuardando(false)); }} className={`${btnPrimario} min-h-12 flex-1`}>{guardando && <Loader2 className="size-5 animate-spin" />} Cerrar la vacante</button>
       </div>
       <p className="mt-3 text-sm text-muted-foreground">Tu respuesta solo la ve el equipo de Enlace Laboral. Nos ayuda a medir cuántas vacantes terminan en una contratación.</p>
     </Dialogo>

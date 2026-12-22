@@ -16,7 +16,7 @@ export function MuestraHoja({ className = "" }: { className?: string }) {
             <li className="flex items-center gap-2 text-muted-foreground"><Minus className="size-4" /> Licencia de conducir</li>
           </ul>
           <div className="mt-5 grid grid-cols-[1fr_1.25fr] gap-2 text-[15px] font-bold">
-            <span className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[#14213a]/20"><X className="size-4" /> No esta vez</span>
+            <span className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[#14213a]/20"><X className="size-4" /> Descartar</span>
             <span className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#1d6ff2] text-white"><ThumbsUp className="size-4" /> Me interesa</span>
           </div>
         </div>

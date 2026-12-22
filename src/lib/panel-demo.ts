@@ -36,6 +36,11 @@ function crearBase(): Base {
   });
   const conCv = (saludo: string, c: string) => `${saludo}\n\n--- CV ---\n${c}`;
   const escribio = (dias: number, texto: string) => ({ t: hace(dias), tipo: "mensaje", texto });
+  /** Una guía de entrevista ya llena. */
+  const evaluo = (dias: number, guia: string, rs: [string, number, string?][], opinion: string) => {
+    const media = Math.round((rs.reduce((a, r) => a + r[1], 0) / rs.length) * 10) / 10;
+    return { t: hace(dias, 3), tipo: "evaluacion", texto: `Entrevista: ${media} de 5`, eval: { guia, media, opinion, respuestas: rs.map(([c, n, nota]) => ({ c, n, ...(nota ? { nota } : {}) })) } };
+  };
 
   return {
     empresas: [{ id: EMPRESA, owner_id: UID, nombre: "Ferretería Ejemplo", verificada: true, contacto_nombre: "Carolina Méndez", contacto_email: "rrhh@example.com", contacto_telefono: "809-555-0100", sector: "Comercio", provincia: "Santo Domingo", descripcion: "Ferretería con tres sucursales en el Gran Santo Domingo. Vendemos materiales de construcción, pintura y herramientas desde 1998, y somos un equipo de 48 personas.", sitio_web: null, plan: "gratis", plan_hasta: null, prueba_usada: false, plantillas: {}, marca: { beneficios: ["Almuerzo o comedor", "Comisiones", "Descuentos para empleados"] }, perfil_slug: null }],
@@ -53,12 +58,16 @@ function crearBase(): Base {
       persona(5, 3, "Franklin Reyes", "829-555-0105", 1, 5, conCv("Tengo licencia categoría 3 y 8 años manejando camión en la capital.", cv("Franklin Reyes", "Chofer", "829-555-0105 · Santo Domingo Norte", "Chofer con ocho años de experiencia en reparto. Récord limpio.", [["Chofer de reparto en Distribuidora del Este (2017 – actualidad)", ["Ruta diaria de 18 entregas", "Cobro contra entrega"]]], ["Bachiller, Liceo Juan Pablo Duarte (2012)"], "manejo de camión, cobros, mecánica básica"))),
       persona(6, 1, "Génesis Almonte", "849-555-0106", 2, 1, "Hola, es mi primer empleo. Terminé el bachillerato este año y aprendo rápido. Puedo ir a una entrevista cuando digan."),
       persona(7, 2, "Rosanna Ventura", "rosanna@example.com", 4, 0, ""),
-      persona(8, 1, "Edwin Castillo", "829-555-0108", 3, 2, conCv("Me gustaría crecer en su empresa.", cv("Edwin Castillo", "Asesor de ventas", "829-555-0108 · edwin@example.com · Santo Domingo Oeste", "Asesor de ventas de materiales de construcción.", [["Asesor de ventas en Materiales del Sur (2019 – 2024)", ["Cartera de 60 maestros constructores", "Cotizaciones en Excel"]]], ["Estudiante de Mercadeo, UASD"], "ventas, Excel, cotizaciones, licencia de conducir")), "revision", { puntaje: 5, historial: [{ t: hace(2), tipo: "etapa", texto: "Pasó a «Me interesan»" }] }),
+      persona(8, 1, "Edwin Castillo", "829-555-0108", 3, 2, conCv("Me gustaría crecer en su empresa.", cv("Edwin Castillo", "Asesor de ventas", "829-555-0108 · edwin@example.com · Santo Domingo Oeste", "Asesor de ventas de materiales de construcción.", [["Asesor de ventas en Materiales del Sur (2019 – 2024)", ["Cartera de 60 maestros constructores", "Cotizaciones en Excel"]]], ["Estudiante de Mercadeo, UASD"], "ventas, Excel, cotizaciones, licencia de conducir")), "revision", { puntaje: 4, nota: "Conoce a muchos maestros constructores. Preguntarle por el horario del sábado.", historial: [{ t: hace(2), tipo: "etapa", texto: "Pasó a «Me interesan»" }, { t: hace(1, 5), tipo: "comentario", texto: "Conoce a muchos maestros constructores. Preguntarle por el horario del sábado.", por: "rafael" }, evaluo(1, "Ventas", [["Escuchar al cliente", 4, "Contó cómo ayudó a un maestro a corregir una lista de materiales."], ["Manejo del no", 4], ["Metas", 5, "Sabe su número: 11 de 12 meses."], ["Responsabilidad", 3, "Vive lejos: toma dos transportes."], ["Motivación", 5]], "Sabe vender materiales. Falta confirmar el sábado.")] }),
       persona(9, 2, "Laura Michelle Tejada", "809-555-0109", 5, 0, "Tengo dos años en caja y referencias.", "revision", { historial: [escribio(4, "Le escribiste por WhatsApp: pedir su CV")] }),
-      persona(10, 1, "Paola Rodríguez", "829-555-0110", 5, 4, conCv("Buenos días, adjunto mi CV.", cv("Paola Rodríguez", "Vendedora", "829-555-0110 · paola@example.com · Santo Domingo", "Seis años en ventas al detalle.", [["Encargada de piso en Tiendas La Nueva (2020 – 2025)", ["Equipo de cinco vendedores", "Inventario semanal"]]], ["Bachiller (2017)"], "ventas, liderazgo, inventario, Excel")), "entrevista", { puntaje: 4, entrevista_at: cita(1, 10), entrevista_lugar: "Sucursal principal, preguntar por Carolina", nota: "Puede empezar el lunes. Pide RD$30,000.", historial: [{ t: hace(3), tipo: "entrevista", texto: "Entrevista agendada" }, escribio(3, "Le escribiste por WhatsApp: invitar a entrevista")] }),
+      persona(10, 1, "Paola Rodríguez", "829-555-0110", 5, 4, conCv("Buenos días, adjunto mi CV.", cv("Paola Rodríguez", "Vendedora", "829-555-0110 · paola@example.com · Santo Domingo", "Seis años en ventas al detalle.", [["Encargada de piso en Tiendas La Nueva (2020 – 2025)", ["Equipo de cinco vendedores", "Inventario semanal"]]], ["Bachiller (2017)"], "ventas, liderazgo, inventario, Excel")), "entrevista", { puntaje: 4, entrevista_at: cita(1, 10), entrevista_lugar: "Sucursal principal, preguntar por Carolina", nota: "Puede empezar el lunes. Pide RD$30,000.", historial: [{ t: hace(3), tipo: "entrevista", texto: "Entrevista agendada" }, escribio(3, "Le escribiste por WhatsApp: invitar a entrevista"), { t: hace(2, 6), tipo: "comentario", texto: "Puede empezar el lunes. Pide RD$30,000." }] }),
       persona(11, 2, "Nathalie Cruz", "849-555-0111", 8, 0, "Cajera con experiencia en banco.", "entrevista", { puntaje: 4, entrevista_at: cita(-1, 15), entrevista_lugar: "Llamada telefónica", historial: [{ t: hace(4), tipo: "entrevista", texto: "Entrevista agendada" }, escribio(4, "Le escribiste por WhatsApp: invitar a entrevista")] }),
-      persona(12, 4, "Starlin Marte", "809-555-0112", 30, 0, "Trabajé en almacén tres años.", "contratado", { puntaje: 5, historial: [{ t: hace(20), tipo: "etapa", texto: "Pasó a «Contratados»" }] }),
-      persona(13, 4, "Pedro Julio Mejía", "829-555-0113", 33, 0, "Me interesa.", "descartado", { historial: [{ t: hace(25), tipo: "etapa", texto: "Pasó a «No siguen»" }] }),
+      persona(12, 4, "Starlin Marte", "809-555-0112", 30, 0, "Trabajé en almacén tres años.", "contratado", { puntaje: 5, etapa_at: hace(20, 1), historial: [{ t: hace(28), tipo: "etapa", texto: "Pasó a «Me interesan»" }, { t: hace(27), tipo: "entrevista", texto: "Entrevista agendada" }, { t: hace(20, 1), tipo: "etapa", texto: "Pasó a «Contratados»" }], entrevista_at: hace(24), entrevista_lugar: "Sucursal principal" }),
+      persona(14, 1, "Carlos Manuel Frías", "849-555-0114", 5, 6, conCv("Saludos. Llevo tres años vendiendo pintura y herramientas.", cv("Carlos Manuel Frías", "Vendedor", "849-555-0114 · carlos@example.com · Distrito Nacional", "Vendedor de pintura y herramientas con tres años de experiencia.", [["Vendedor en Pinturas del Caribe (2022 – 2025)", ["Mezcla de colores y asesoría en tienda"]]], ["Bachiller, Liceo Salomé Ureña (2020)"], "ventas, servicio al cliente, pintura, facilidad para comunicarse")), "entrevista", { puntaje: 4, entrevista_at: cita(-2, 11), entrevista_lugar: "Sucursal principal", historial: [{ t: hace(4), tipo: "entrevista", texto: "Entrevista agendada" }, escribio(4, "Le escribiste por WhatsApp: invitar a entrevista"), evaluo(2, "Ventas", [["Escuchar al cliente", 4, "Hace buenas preguntas antes de ofrecer."], ["Manejo del no", 3], ["Metas", 3, "No recordaba el número exacto."], ["Responsabilidad", 5, "Referencias excelentes."], ["Motivación", 4]], "Conoce el producto y es muy responsable. Le falta soltura con las metas.")] }),
+      persona(15, 4, "Wilkin Peña", "829-555-0115", 34, 0, conCv("Tengo experiencia en almacén y también manejo.", cv("Wilkin Peña", "Auxiliar de almacén y chofer", "829-555-0115 · Santo Domingo Este", "Cinco años entre almacén y reparto.", [["Chofer y almacenista en Distribuidora Oriental (2019 – 2024)", ["Inventario semanal", "Ruta de reparto en el Gran Santo Domingo"]]], ["Bachiller (2016)"], "inventario, licencia categoría 3, montacargas, rutas de Santo Domingo")), "descartado", { etapa_at: hace(20), historial: [{ t: hace(20), tipo: "etapa", texto: "Pasó a «Descartados»: el puesto se cubrió", motivo: "El puesto se cubrió" }] }),
+      persona(16, 2, "Yesenia Marte", "yesenia@example.com", 10, 0, "Trabajé dos años en caja. Vivo en San Pedro de Macorís.", "descartado", { etapa_at: hace(8), historial: [{ t: hace(8), tipo: "etapa", texto: "Pasó a «Descartados»" }, { t: hace(8), tipo: "motivo", texto: "Motivo: vive lejos", motivo: "Vive lejos", por: "rafael" }] }),
+      persona(17, 2, "Joel Encarnación", "849-555-0117", 11, 0, "Busco empleo de cajero, con sueldo de RD$32,000 en adelante.", "descartado", { etapa_at: hace(9), historial: [{ t: hace(9), tipo: "etapa", texto: "Pasó a «Descartados»: pide más sueldo", motivo: "Pide más sueldo" }] }),
+      persona(13, 4, "Pedro Julio Mejía", "829-555-0113", 33, 0, "Me interesa.", "descartado", { etapa_at: hace(25), historial: [{ t: hace(25), tipo: "etapa", texto: "Pasó a «Descartados»: poca experiencia", motivo: "Poca experiencia" }] }),
     ],
     solicitudes_empresa: [],
     miembros: [{ id: "m1", email: "rafael@example.com", nombre: "Rafael Santana", estado: "activo", created_at: hace(40), soy_yo: false }],
@@ -70,10 +79,17 @@ function crearBase(): Base {
     cuentas: [{ id: "c1", nombre: "Héctor L.", puesto: "Encargado de tienda", ciudad: "Santo Domingo Este", resumen: "Diez años en tiendas de materiales, los últimos cuatro como encargado.", habilidades: "inventario, liderazgo, ventas, compras", idiomas: "Español", disponibilidad: "En 15 días", licencia: "Categoría 2", experiencia: [{ puesto: "Encargado de tienda", empresa: "Ferretería del Centro", desde: "2021", hasta: "" }, { puesto: "Vendedor", empresa: "Ferretería del Centro", desde: "2015", hasta: "2021" }], educacion: [{ titulo: "Bachiller", centro: "" }], actualizado: hace(5), invitado: false }],
     banco_solicitudes: [],
     invitaciones: [],
-    jornadas: [],
-    inscripciones_jornada: [],
+    opiniones: [
+      { id: "o1", tipo: "proceso", estrellas: 4, titulo: "Me respondieron rápido", positivo: "Me llamaron a los dos días y el sueldo era el que decía la vacante.", mejorar: "La entrevista empezó media hora tarde.", fecha: hace(12), respuesta: "Gracias por contarlo. Desde este mes dejamos 15 minutos entre una entrevista y otra para no hacer esperar a nadie.", respuesta_fecha: hace(10) },
+      { id: "o2", tipo: "proceso", estrellas: 5, titulo: "Buen trato", positivo: "Me explicaron el puesto completo y me dijeron que no con respeto.", fecha: hace(4) },
+    ],
+    jornadas: [{ id: "00000000-0000-4000-8000-0000000003a1", owner_id: UID, empresa_id: EMPRESA, titulo: "Jornada de empleo Ferretería Ejemplo", descripcion: null, fecha: cita(9, 9), hasta: cita(9, 13), lugar: "Sucursal principal, 2do piso", provincia: "Santo Domingo", puestos: ["Vendedor de tienda", "Cajera", "Chofer de reparto"], llevar: "CV impreso y cédula. Llega 15 minutos antes.", cupo: 40, estado: "publicada", created_at: hace(3) }],
+    inscripciones_jornada: ([["Massiel Durán", "829-555-0121", "Cajera"], ["Robinson Féliz", "809-555-0122", "Chofer de reparto"], ["Ana Lucía Brito", "ana@example.com", "Vendedor de tienda"], ["Kelvin Santos", "849-555-0124", "Vendedor de tienda"], ["Yudelka Ramos", "829-555-0125", "Cajera"]] as const).map(([nombre, contacto, puesto], i) => ({ id: `00000000-0000-4000-8000-0000000004b${i}`, jornada_id: "00000000-0000-4000-8000-0000000003a1", nombre, contacto, puesto, mensaje: i % 2 ? null : "Tengo experiencia y puedo empezar pronto.", asistio: null, created_at: hace(0, 5 + i * 9) })),
   };
 }
+
+const MERCADO: Fila[] = ([["Vendedor de tienda", 21, 20000, 900], ["Cajera", 14, 19500, 700], ["Chofer de reparto", 12, 24000, 1100], ["Auxiliar de almacén", 16, 19000, 650]] as const).flatMap(([titulo, n, base, salto], k) =>
+  Array.from({ length: n }, (_, i) => ({ id: `00000000-0000-4000-8000-00000009${k}0${String(i).padStart(2, "0")}`, titulo, area: k === 0 || k === 1 ? "Ventas" : "Logística", provincia: "Santo Domingo", tipo: "Tiempo completo", experiencia: "1-3 años", salario_min: base + (i % 12) * salto, salario_max: null, created_at: hace(5 + i * 7) })));
 
 const plano = (s: unknown) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -91,10 +107,13 @@ function responder(b: Base, url: string, metodo: string, headers: Headers, cuerp
     const busca = (xs: Fila[]) => xs.filter((x) => (!a["p_q"] || plano(JSON.stringify(x)).includes(plano(a["p_q"]))) && (!a["p_provincia"] || plano(x["provincia"] ?? x["ciudad"]).includes(plano(a["p_provincia"]))));
     switch (ruta.slice(4)) {
       case "mi_dueno": return json(UID);
-      case "vistas_mis_vacantes": return json([31, 22, 9].flatMap((n, k) => Array.from({ length: [7, 13, 24][k]! }, (_, i) => ({ vacante_id: vid(k + 1), dia: hace(i).slice(0, 10), n: Math.max(1, n - ((i * 7) % 11)) }))));
+      case "vistas_mis_vacantes": return json([[31, 7, 0], [22, 13, 0], [9, 24, 0], [12, 14, 27]].flatMap(([n, dias, desde], k) => Array.from({ length: dias! }, (_, i) => ({ vacante_id: vid(k + 1), dia: hace(i + desde!).slice(0, 10), n: Math.max(1, n! - ((i * 7) % 11)) }))));
       case "empresa_audiencia": return json({ vistas: 412, vistas_total: 655, aplicaciones: 13, seguidores: 9, empresa_id: EMPRESA });
       case "empresa_publica": return json([{ ...b["empresas"]![0], activas: 3, responde_pct: 64, contratados: 1 }]);
       case "mi_empresa_slug": return json("ferreteria-ejemplo");
+      // Dos opiniones de ejemplo, para que se vea cómo se responden en público.
+      case "opiniones_empresa_publicas": return json({ slug: "ferreteria-ejemplo", nombre: "Ferretería Ejemplo", general: { promedio: null, total: 2 }, resumen: { proceso: { total: 2 }, trabajo: { total: 0 } }, opiniones: b["opiniones"] });
+      case "responder_opinion": { const o = b["opiniones"]!.find((x) => x.id === a["p_id"]); if (o) Object.assign(o, { respuesta: a["p_texto"] || undefined, respuesta_fecha: hace(0) }); return json(null); }
       case "equipo_lista": return json(b["miembros"]);
       case "equipo_invitar": b["miembros"]!.push({ id: `m${Date.now()}`, email: a["p_email"], nombre: a["p_nombre"], estado: "pendiente", created_at: hace(0), soy_yo: false }); return json(true);
       case "equipo_quitar": b["miembros"] = b["miembros"]!.filter((m) => m.id !== a["p_id"]); return json(true);
@@ -106,6 +125,8 @@ function responder(b: Base, url: string, metodo: string, headers: Headers, cuerp
     }
   }
 
+  // Sueldos de vacantes parecidas, también inventados: con las tres de esta empresa no habría con qué comparar.
+  if (ruta === "vacantes" && u.searchParams.has("salario_min")) return json(MERCADO);
   const tabla = (b[ruta] ??= []);
   const filtros = [...u.searchParams].filter(([k, v]) => !["select", "order", "offset", "limit", "columns", "on_conflict"].includes(k) && !k.includes(".") && /^(eq|in)\./.test(v));
   const pasa = (f: Fila) => filtros.every(([k, v]) => (v.startsWith("eq.") ? String(f[k]) === v.slice(3) : v.slice(4, -1).split(",").map((x) => x.replace(/^"|"$/g, "")).includes(String(f[k]))));

@@ -18,6 +18,8 @@ export const PRINCIPAL: Record<Seccion, Principal> = {
 
 export type TipoPedido = "plan_empresa" | "destacar" | "prueba" | "asistido";
 export type AccionVacante = "renovar" | "pausar" | "reactivar" | "cerrar";
+/** Campo del formulario donde se cae al venir de una sugerencia. */
+export type CampoVacante = "sueldo" | "p-desc" | "p-req" | "p-preguntas";
 export type Filtro = { vacante: string; etapa: Etapa | "" };
 
 export type PanelApi = {
@@ -44,13 +46,19 @@ export type PanelApi = {
   /** Abre a una persona dentro de Candidatos, en la pestaña donde está. */
   abrir: (candidatoId: string) => void;
   actualizar: (c: Candidato, cambios: Partial<Candidato>, evento?: Omit<Evento, "t">) => Promise<boolean>;
-  mover: (c: Candidato, etapa: Etapa, opciones?: { silencioso?: boolean }) => Promise<boolean>;
+  mover: (c: Candidato, etapa: Etapa, opciones?: { silencioso?: boolean; motivo?: string }) => Promise<boolean>;
+  /** Mueve a varias personas a la vez, con un solo «Deshacer». Devuelve cuántas se guardaron. */
+  moverVarios: (cs: Candidato[], etapa: Etapa, motivo?: string) => Promise<number>;
+  /** Guía de entrevista por competencias: preguntas del puesto, puntaje y apuntes. */
+  entrevistar: (c: Candidato) => void;
+  /** Pone a los finalistas lado a lado y prepara la terna para gerencia. */
+  comparar: (ids: string[]) => void;
   /** Ventana para escribirle: elige el mensaje, lo ajusta y lo manda por WhatsApp o correo. */
   escribir: (c: Candidato, clave?: ClavePlantilla) => void;
   agendar: (c: Candidato) => void;
   compartir: (v: Vacante) => void;
   accionVacante: (v: Vacante, a: AccionVacante) => Promise<void>;
-  editarVacante: (v: Vacante, o?: { duplicar?: boolean; campo?: "sueldo" }) => void;
+  editarVacante: (v: Vacante, o?: { duplicar?: boolean; campo?: CampoVacante }) => void;
   pedir: (tipo: TipoPedido, vacanteId?: string, detalle?: string) => Promise<boolean>;
   recargar: () => Promise<void>;
   setEmpresa: (e: EmpresaPerfil) => void;

@@ -1,15 +1,16 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Esqueleto } from "@/components/panel/comun";
-import { PanelCtx, SECCIONES, type AccionVacante, type Filtro, type PanelApi, type Seccion } from "@/components/panel/contexto";
+import { PanelCtx, SECCIONES, type AccionVacante, type CampoVacante, type Filtro, type PanelApi, type Seccion } from "@/components/panel/contexto";
 import { useDatosPanel } from "@/components/panel/datos";
 import { Inicio } from "@/components/panel/Inicio";
 import { Marco, MarcoCargando } from "@/components/panel/Marco";
 import type { Comando } from "@/components/admin/Buscador";
 import type { CierreResultado } from "@/lib/contrataciones";
-import { ETAPAS, etapaDe, type Candidato, type ClavePlantilla, type Etapa } from "@/lib/panel";
+import { ETAPAS, etapaDe, recibeCorreo, type Candidato, type ClavePlantilla, type Etapa } from "@/lib/panel";
+import { puede } from "@/lib/plan-panel";
 import { VOLVER_TL } from "@/lib/talento-listo-flag";
 import type { Vacante } from "@/lib/vacantes";
 
@@ -31,10 +32,14 @@ const Buscador = lazy(() => import("@/components/admin/Buscador").then((m) => ({
 const Escribir = lazy(() => import("@/components/panel/Escribir").then((m) => ({ default: m.Escribir })));
 const Agendar = lazy(() => import("@/components/panel/Agendar").then((m) => ({ default: m.Agendar })));
 const Compartir = lazy(() => import("@/components/panel/Compartir").then((m) => ({ default: m.VentanaCompartir })));
+const Guia = lazy(() => import("@/components/panel/GuiaEntrevista").then((m) => ({ default: m.GuiaEntrevista })));
+const Comparar = lazy(() => import("@/components/panel/Comparar").then((m) => ({ default: m.Comparar })));
 const CierreVacante = lazy(() => import("@/components/panel/CierreVacante").then((m) => ({ default: m.CierreVacante })));
 
 type Search = { s?: Seccion; c?: string; v?: string; e?: Etapa | "todas"; demo?: 1 };
 const UUID = /^[0-9a-f-]{36}$/i;
+/** Quien aplicó a esa vacante y todavía no tiene un sí ni un no. */
+const sinDecidir = (vacante: string) => (c: Candidato) => c.vacante_id === vacante && ["nuevo", "revision", "entrevista"].includes(c.etapa);
 
 export const Route = createFileRoute("/panel")({
   validateSearch: (s: Record<string, unknown>): Search => ({
@@ -58,7 +63,9 @@ function Panel() {
   const [agendando, setAgendando] = useState<Candidato | null>(null);
   const [compartiendo, setCompartiendo] = useState<Vacante | null>(null);
   const [cerrando, setCerrando] = useState<Vacante | null>(null);
-  const [base, setBase] = useState<{ v: Vacante | null; duplicar: boolean; campo?: "sueldo" }>({ v: null, duplicar: false });
+  const [entrevistando, setEntrevistando] = useState<Candidato | null>(null);
+  const [comparando, setComparando] = useState<string[] | null>(null);
+  const [base, setBase] = useState<{ v: Vacante | null; duplicar: boolean; campo?: CampoVacante }>({ v: null, duplicar: false });
   const [buscar, setBuscar] = useState(false);
 
   const poner = useCallback((f: (x: Search) => Search, replace = false) => void navigate({ search: f, replace, resetScroll: false }), [navigate]);
@@ -148,13 +155,13 @@ function Panel() {
     return { vacante: search.v ?? "", etapa };
   }, [seccion, search.e, search.v, porRevisar]);
 
-  const { recargar, cargarMas, actualizar, pedir, pedirAvisos, setEmpresa, avisos } = d;
+  const { recargar, cargarMas, actualizar, moverVarios, pedir, pedirAvisos, setEmpresa, avisos } = d;
   const api = useMemo<PanelApi | null>(() => {
     if (!datos) return null;
     const porId = new Map(datos.vacantes.map((v) => [v.id, v]));
     return {
       demo, uid: datos.uid, yo: datos.yo, empresa: datos.empresa, vacantes: datos.vacantes, totalVacantes: datos.total, candidatos: datos.candidatos, solicitudes: datos.solicitudes, vistas: datos.vistas,
-      filtro, ir, escribir, mover, accionVacante, recargar, cargarMas, actualizar, pedir, pedirAvisos, setEmpresa, avisos,
+      filtro, ir, escribir, mover, moverVarios, entrevistar: (c) => (puede(datos.empresa, "guia") ? setEntrevistando(c) : ir("planes")), comparar: (ids) => (puede(datos.empresa, "comparar") ? setComparando(ids) : ir("planes")), accionVacante, recargar, cargarMas, actualizar, pedir, pedirAvisos, setEmpresa, avisos,
       puesto: (id) => porId.get(id)?.titulo ?? "la vacante",
       vacante: (id) => porId.get(id),
       enlace: (s) => `/panel${s === "inicio" ? (demo ? "?demo=1" : "") : `?s=${s}${demo ? "&demo=1" : ""}`}`,
@@ -163,7 +170,7 @@ function Panel() {
       compartir: setCompartiendo,
       editarVacante: (v, o) => { setBase({ v, duplicar: !!o?.duplicar, campo: o?.campo }); poner((x) => ({ demo: x.demo, s: "publicar" })); window.scrollTo({ top: 0 }); },
     };
-  }, [datos, demo, filtro, ir, abrir, escribir, mover, accionVacante, recargar, cargarMas, actualizar, pedir, pedirAvisos, setEmpresa, avisos, poner]);
+  }, [datos, demo, filtro, ir, abrir, escribir, mover, moverVarios, accionVacante, recargar, cargarMas, actualizar, pedir, pedirAvisos, setEmpresa, avisos, poner]);
 
   const salir = async () => {
     await d.salir();
@@ -181,7 +188,7 @@ function Panel() {
     { id: "a-publicar", titulo: "Publicar una vacante", grupo: "Acciones", pistas: "nueva crear", accion: () => ir("publicar") },
     ...(porRevisar ? [{ id: "a-nuevos", titulo: `Revisar a ${porRevisar === 1 ? "la persona que espera" : `las ${porRevisar} personas que esperan`}`, grupo: "Acciones", pistas: "nuevos candidatos", aviso: porRevisar, accion: () => ir("candidatos", { etapa: "nuevo", vacante: "" }) }] : []),
     ...([["candidatos", "Candidatos", ""], ["agenda", "Entrevistas", "agenda citas calendario"], ["vacantes", "Vacantes", ""], ["talento", "Buscar talento", "banco perfiles"], ["jornadas", "Jornadas de empleo", "ferias"], ["empresa", "Mi empresa", "perfil logo datos"], ["equipo", "Equipo", "usuarios invitar"], ["mensajes", "Mensajes a candidatos", "plantillas whatsapp"], ["opiniones", "Opiniones", "calificaciones"], ["informe", "Informe para gerencia", "reporte pdf"]] as const).map(([s, t, pistas]) => ({ id: `s-${s}`, titulo: t, grupo: "Ir a", pistas, accion: () => ir(s, s === "candidatos" ? { etapa: "", vacante: "" } : undefined) })),
-    ...datos.vacantes.slice(0, 200).map((v) => ({ id: `v-${v.id}`, titulo: v.titulo, grupo: "Vacantes", pistas: v.provincia, detalle: v.provincia, accion: () => ir("candidatos", { vacante: v.id, etapa: "" }) })),
+    ...datos.vacantes.slice(0, 200).map((v) => ({ id: `v-${v.id}`, titulo: v.titulo, grupo: "Vacantes", pistas: v.provincia, detalle: v.provincia, accion: () => ir("vacantes", { vacante: v.id }) })),
     ...datos.candidatos.slice(0, 600).map((c) => ({ id: `c-${c.id}`, titulo: c.nombre, grupo: "Candidatos", pistas: `${c.contacto} ${api.puesto(c.vacante_id)}`, detalle: `${api.puesto(c.vacante_id)}, ${etapaDe(c.etapa).corto.toLowerCase()}`, accion: () => abrir(c) })),
   ];
 
@@ -191,7 +198,7 @@ function Panel() {
         <Suspense fallback={<Esqueleto />}>
           {seccion === "inicio" && <Inicio />}
           {(seccion === "candidatos" || seccion === "agenda") && <Candidatos seleccion={seleccion} sinPestana={!search.e && seccion !== "agenda"} cambiar={cambiar} />}
-          {(seccion === "vacantes" || seccion === "jornadas") && <Vacantes vista={seccion} />}
+          {(seccion === "vacantes" || seccion === "jornadas") && <Vacantes vista={seccion} abierta={seccion === "vacantes" ? search.v : undefined} />}
           {seccion === "publicar" && <Publicar key={`${base.v?.id ?? "nueva"}-${base.duplicar}`} base={base.v} duplicar={base.duplicar} campo={base.campo} />}
           {seccion === "talento" && <Talento />}
           {seccion === "talentolisto" && <TalentoListo />}
@@ -203,8 +210,17 @@ function Panel() {
         {buscar && <Buscador abierto onCerrar={() => setBuscar(false)} comandos={comandos} ayuda="Busca a una persona, una vacante o una sección" />}
         {agendando && <Agendar c={vivo(agendando)} onCerrar={() => setAgendando(null)} />}
         {escribiendo && <Escribir key={`${escribiendo.c.id}-${escribiendo.clave ?? ""}`} c={vivo(escribiendo.c)} clave={escribiendo.clave} onCerrar={() => setEscribiendo(null)} />}
+        {entrevistando && <Guia key={entrevistando.id} c={vivo(entrevistando)} onCerrar={() => setEntrevistando(null)} />}
+        {comparando && <Comparar ids={comparando} onCambiar={setComparando} onCerrar={() => setComparando(null)} />}
         {compartiendo && <Compartir v={compartiendo} onCerrar={() => setCompartiendo(null)} />}
-        {cerrando && <CierreVacante vacante={cerrando} yaContratados={datos.candidatos.filter((c) => c.vacante_id === cerrando.id && c.etapa === "contratado").length} onCerrar={() => setCerrando(null)} onConfirmar={async (resultado, cuantos) => { await accionVacante(cerrando, "cerrar", { resultado, cuantos }); setCerrando(null); }} />}
+        {cerrando && <CierreVacante vacante={cerrando} yaContratados={datos.candidatos.filter((c) => c.vacante_id === cerrando.id && c.etapa === "contratado").length}
+          esperan={datos.candidatos.filter(sinDecidir(cerrando.id)).length} conCorreo={datos.candidatos.filter((c) => sinDecidir(cerrando.id)(c) && recibeCorreo(c)).length} onCerrar={() => setCerrando(null)}
+          onConfirmar={async (resultado, cuantos, avisar) => {
+            const xs = avisar ? datos.candidatos.filter(sinDecidir(cerrando.id)) : [];
+            await accionVacante(cerrando, "cerrar", { resultado, cuantos });
+            setCerrando(null);
+            if (xs.length) await moverVarios(xs, "descartado", "El puesto se cubrió");
+          }} />}
       </Suspense>
     </PanelCtx.Provider>
   );
