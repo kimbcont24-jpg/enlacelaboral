@@ -59,6 +59,7 @@ const secciones = () => seguro(() => import("@/components/admin/Secciones"));
 const CompartirEnCanal = lazy(() => secciones().then((m) => ({ default: m.CompartirEnCanal })));
 const Publicar = lazy(() => secciones().then((m) => ({ default: m.Publicar })));
 const Borradores = lazy(() => seguro(() => import("@/components/admin/Borradores")).then((m) => ({ default: m.Borradores })));
+const UsoNexa = lazy(() => seguro(() => import("@/components/admin/UsoNexa")).then((m) => ({ default: m.UsoNexa })));
 const UsoCV = lazy(() => seguro(() => import("@/components/admin/UsoCV")).then((m) => ({ default: m.UsoCV })));
 const MisVacantes = lazy(() => secciones().then((m) => ({ default: m.MisVacantes })));
 const Aplicaciones = lazy(() => secciones().then((m) => ({ default: m.Aplicaciones })));
@@ -224,6 +225,7 @@ function Admin() {
         { id: "contrataciones", label: "Contrataciones", desc: "Quién consiguió empleo por Enlace", icono: PartyPopper, aviso: contratNuevas, pistas: "contratados consiguio empleo trabajo exito historias testimonios colocaciones resultados impacto" },
         { id: "encuestas", label: "Encuestas", desc: "Pregunta de la semana: resultados y nombres por revisar", icono: Vote, aviso: encuestasPend, pistas: "encuestas pregunta semana votacion sondeo empresa sueño soñada entrevista opinion candidatos resultados" },
         { id: "insignias", label: "Insignias", desc: "Pruebas, resultados y preguntas a ajustar", icono: BadgeCheck, pistas: "pruebas habilidades competencias resultados banco preguntas perfila verificadas nivel" },
+        { id: "usonexa", label: "Nexa", desc: "Cuánto la usan, para qué y qué no supo responder", icono: FileText, pistas: "nexa robot asistente chat preguntas uso numeros metricas" },
         { id: "usocv", label: "Creador de CV", desc: "Cuántos entran, cuántos lo descargan y qué diseños usan", icono: FileText, pistas: "cv curriculum descargas diseños plantillas uso numeros metricas pdf" },
         { id: "pedidos", label: "Pedidos de CV", desc: "Servicios que pidieron los candidatos", icono: FileText, pistas: "impulso cobros" },
         { id: "opiniones", label: "Opiniones", desc: "Reseñas de empresas por moderar", icono: MessageSquareQuote, aviso: opinionesPend, pistas: "reseñas moderar" },
@@ -316,6 +318,7 @@ function Admin() {
             {tab === "contrataciones" && <Contrataciones onVisto={() => setPulso((p) => ({ ...p, contrataciones: 0 }))} />}
             {tab === "encuestas" && <Encuestas onCambio={() => void contar()} />}
             {tab === "insignias" && <Insignias />}
+            {tab === "usonexa" && <UsoNexa />}
             {tab === "usocv" && <UsoCV />}
             {tab === "banco" && <BancoTalento />}
             {tab === "talento" && <TalentoListo onCambio={() => void contar()} />}

@@ -5,6 +5,9 @@ const sinAcentos = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toL
 const VACIAS = new Set("para como con sin por los las del una uno que sus este esta muy mas trabajo empresa servicio general area nivel manejo conocimiento experiencia".split(" "));
 const palabras = (t: string) => sinAcentos(t).replace(/[^a-z0-9ñ+# ]/g, " ").split(/\s+/).filter((w) => w.length >= 4 && !VACIAS.has(w));
 
+/** «cajera» también coincide con «Cajero/a»: se compara sin la terminación de género (22 dic 2026). */
+const raiz = (w: string) => (w.length >= 5 ? w.replace(/(or)as?$/, "$1").replace(/[ao]s?$/, "") : w);
+
 export type Recomendada = { job: Vacante; puntos: number; porque: string[] };
 
 /**
@@ -26,7 +29,7 @@ export function recomendar(cv: CV | null, jobs: Vacante[], excluir: Set<string>,
     const porque: string[] = [];
     for (const [i, p] of puestos.entries()) {
       const ws = palabras(p);
-      if (ws.length && ws.filter((w) => titulo.includes(w)).length / ws.length >= 0.6) { puntos += i === 0 ? 6 : 3; if (!porque.includes(p.trim())) porque.push(p.trim()); }
+      if (ws.length && ws.filter((w) => titulo.includes(raiz(w))).length / ws.length >= 0.6) { puntos += i === 0 ? 6 : 3; if (!porque.includes(p.trim())) porque.push(p.trim()); }
     }
     for (const h of habilidades) {
       const ws = palabras(h);

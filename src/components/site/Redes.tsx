@@ -20,19 +20,25 @@ export const REDES: { nombre: string; usuario: string; href: string; I: Icono; c
   { nombre: "Instagram", usuario: "@enlacelaboralrd", href: INSTAGRAM, I: IconoInstagram, color: "#d6249f", texto: "Consejos, guías y vacantes destacadas." },
 ];
 
-/** Íconos redondos para el pie de página. */
-export function RedesIconos() {
+/**
+ * Pie de página: los canales donde llegan las vacantes, en texto con su ícono.
+ * Instagram va aparte (SigueInstagram, «perfil»). `children`: algo más para la misma lista (instalar la app).
+ */
+export function CanalesVacantes({ className, children }: { className?: string; children?: React.ReactNode }) {
   return (
-    <ul className="flex gap-2" aria-label="Síguenos">
-      {REDES.map((r) => (
-        <li key={r.nombre}>
-          <a href={r.href} target="_blank" rel="noopener noreferrer" aria-label={`${r.nombre} de Enlace Laboral (${r.usuario})`} title={`${r.nombre} · ${r.usuario}`}
-            className="grid size-11 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-            <r.I className="size-5" />
-          </a>
-        </li>
-      ))}
-    </ul>
+    <div className={className}>
+      <p className="pie-titulo">Recibe vacantes en tu celular</p>
+      <ul className="flex flex-wrap gap-x-6 text-sm font-medium md:mt-1">
+        {REDES.filter((r) => r.nombre !== "Instagram").map((r) => (
+          <li key={r.nombre}>
+            <a href={r.href} target="_blank" rel="noopener noreferrer" aria-label={`Recibir vacantes por ${r.nombre}`} title={r.usuario} className="pie-enlace inline-flex min-h-11 items-center gap-2 md:min-h-9">
+              <r.I className="size-[18px] shrink-0" /> {r.nombre}
+            </a>
+          </li>
+        ))}
+        {children}
+      </ul>
+    </div>
   );
 }
 
