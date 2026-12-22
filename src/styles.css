@@ -1686,6 +1686,9 @@ details[open] > .menu-mas { animation: menu-mas-entra .18s ease-out; }
 .fx-anim .fx-reveal.re-wipe::after { background: #8ec1ff; }
 @media (prefers-reduced-motion: reduce) { .re-luz, .re-vivo, .re-tile, .re-habla, .re-onda { animation: none !important; } }
 
+/* Portada clara de Remoto: sin el velo oscuro que en fondo claro se ve gris */
+[data-tema="remoto"] .fx-stack-first::after { background: transparent; }
+
 /* Enlace Salud · portada «Pulso de luz» (20 dic 2026): el latido se dibuja y luego se dibuja la cruz */
 @keyframes sa-luz { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
 @keyframes sa-halo { 0%,100% { opacity: .8; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
