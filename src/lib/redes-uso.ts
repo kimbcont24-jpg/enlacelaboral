@@ -8,7 +8,7 @@ import { CANAL_TELEGRAM, CANAL_WHATSAPP, INSTAGRAM, LINKEDIN } from "@/lib/vacan
  * Un solo oyente sirve para todo el sitio: reconoce la red por la dirección del enlace, así que un botón nuevo se cuenta solo.
  * El lugar sale de `data-lugar` si lo hay (pantalla de «¡Enviada!», ventanita flotante, Nexa); si no, del pie o de la página.
  *
- * Usa el contador que ya existe (`registrar_anuncio`), con la marca `red-instagram`, `red-whatsapp`… Espacios de marcas deja fuera las `red-`.
+ * Usa el contador que ya existe (`registrar_anuncio`), con la marca `red-instagram`, `red-whatsapp`… Espacios de marcas las deja fuera (`MARCAS_REDES`).
  */
 export type RedId = "instagram" | "whatsapp" | "linkedin" | "telegram";
 const DIRECCIONES: Record<RedId, string> = { instagram: INSTAGRAM, whatsapp: CANAL_WHATSAPP, linkedin: LINKEDIN, telegram: CANAL_TELEGRAM };
