@@ -453,7 +453,6 @@ html.a11y-lectura p, html.a11y-lectura li { max-width: 70ch; }
 .cve-hojas { position: absolute; inset: 0 -1.5rem; overflow: hidden; perspective: 1500px; -webkit-mask-image: linear-gradient(#000 80%, transparent 100%); mask-image: linear-gradient(#000 80%, transparent 100%); }
 .cve-pagina { width: calc(794px * var(--s)); height: calc(1123px * var(--s)); overflow: hidden; border-radius: 12px; background: #fff; box-shadow: 0 44px 70px -34px rgb(2 12 30 / .85), 0 0 0 1px rgb(255 255 255 / .12); }
 .cve-pagina > div { width: 794px; transform: scale(var(--s)); transform-origin: top left; }
-.cve-pagina .cv-hoja { border: 0; border-radius: 0; box-shadow: none; max-width: none; }
 .cve-frente { position: absolute; left: 50%; top: 5%; margin-left: calc(794px * var(--s) * -0.44); animation: cve-flota 7s ease-in-out infinite; }
 .cve-inclina { transform: rotateY(-13deg) rotateX(6deg) rotateZ(1.5deg); transform-origin: 50% 30%; transition: transform .6s var(--ease-out-expo); }
 .cve-escena:hover .cve-inclina { transform: rotateY(-6deg) rotateX(3deg) rotateZ(.5deg); }
@@ -471,6 +470,14 @@ html.a11y-lectura p, html.a11y-lectura li { max-width: 70ch; }
   box-shadow: 0 30px 50px -34px rgb(10 47 92 / .8);
 }
 .cve-mesa .cv-hoja { border: 0; box-shadow: 0 26px 44px -26px rgb(2 12 30 / .9); }
+.cvg-tarjeta { display: block; width: 100%; text-align: left; outline: none; }
+.cvg-marco { position: relative; display: block; overflow: hidden; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px rgb(10 47 92 / .12), 0 16px 28px -20px rgb(10 47 92 / .55); transition: transform .3s var(--ease-out-expo), box-shadow .3s var(--ease-out-expo); }
+.cvg-tarjeta:hover .cvg-marco { transform: translateY(-5px); box-shadow: 0 0 0 2px #1d6ff2, 0 28px 40px -24px rgb(10 47 92 / .6); }
+.cvg-tarjeta:focus-visible .cvg-marco { box-shadow: 0 0 0 4px rgb(29 111 242 / .55); }
+.cvg-tarjeta[aria-pressed="true"] .cvg-marco { box-shadow: 0 0 0 3px #1d6ff2, 0 16px 28px -20px rgb(10 47 92 / .55); }
+.cvg-mini { aspect-ratio: 210 / 297; overflow: hidden; background: #fff; pointer-events: none; }
+.cvg-mini > div { width: 794px; transform: scale(var(--s)); transform-origin: top left; }
+.cvg-puesto { position: absolute; right: .5rem; top: .5rem; display: inline-flex; align-items: center; gap: .25rem; border-radius: 99px; background: #1d6ff2; padding: .2rem .6rem; font-size: .75rem; font-weight: 800; color: #fff; }
 .cve-ojo { background: linear-gradient(135deg, rgb(29 111 242 / .09), rgb(29 111 242 / .03)); border: 1px solid rgb(29 111 242 / .18); }
 .cve-tarjeta { transition: transform .25s var(--ease-out-expo), box-shadow .25s var(--ease-out-expo), border-color .25s; }
 .cve-tarjeta:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); border-color: rgb(29 111 242 / .45); }
@@ -478,12 +485,13 @@ html.a11y-lectura p, html.a11y-lectura li { max-width: 70ch; }
 @media print { .cve-mesa { background: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; } .cve-mesa .cv-hoja { box-shadow: none !important; } }
 }
 
-/* Hoja del CV ajustada a una página A4 completa (/cv). Fuera de @layer para ganarle a las utilidades de Tailwind. */
-.cv-medidor { position: absolute; left: -10000px; top: 0; visibility: hidden; pointer-events: none; }
-.cv-ajuste .cv-hoja { max-width: none; }
-.cv-ajuste .cv-hoja section { margin-top: calc(1.5rem + var(--aire, 0px)); }
-.cv-pagina-llena .cv-hoja { min-height: calc((297mm - 1px) / var(--z, 1)); }
-#cv-imprimible { display: none; }
+/* La hoja del CV y sus diseños viven en src/components/cv/hojas.css */
+/* Celular: la barra fija del CV sube los botones flotantes y se quita mientras se escribe. */
+@media (max-width: 1023px) {
+  body[data-barra-cv] :is(.nexa-flota, button[aria-controls="panel-accesibilidad"]) { bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
+  body:has(:is(input, textarea):focus) .cv-barra { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .cvg-marco { transition: none; } }
 /* Portada: acceso a Ferias de empleo (borde de luz que gira, destello y mapa que respira) */
 .faro-borde { background: conic-gradient(from 0deg, transparent 0deg, #ffd84d 50deg, #ffffff 70deg, transparent 120deg, transparent 180deg, #1d6ff2 230deg, #8ec1ff 250deg, transparent 300deg); animation: faro-gira 4.5s linear infinite; }
 @keyframes faro-gira { to { transform: translate(-50%, -50%) rotate(360deg); } }

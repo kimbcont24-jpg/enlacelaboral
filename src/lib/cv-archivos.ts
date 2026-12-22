@@ -1,6 +1,8 @@
 import { cvVacio, lineasLogros, type CV, type Experiencia } from "@/lib/cv";
+import { colorDe, letrasDe, ordenDe, TITULOS as TITULOS_CV, type Bloque } from "@/lib/cv-disenos";
+import { emisorTxt, esInsignia, infoPrueba, NIVEL_TXT, verificarUrl } from "@/lib/insignias-datos";
 
-const nombreArchivo = (cv: CV, ext: string) => `CV-${(cv.nombre.trim() || "mi-cv").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "")}.${ext}`;
+export const nombreArchivo = (cv: CV, ext: string) => `CV-${(cv.nombre.trim() || "mi-cv").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "")}.${ext}`;
 function bajar(blob: Blob, nombre: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -8,47 +10,66 @@ function bajar(blob: Blob, nombre: string) {
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 
-/* ───────── Word (.docx): texto real, lo leen bien los filtros de las empresas ───────── */
+/* ───────── Word (.docx): texto real, con el carácter del diseño elegido ───────── */
 
-export async function descargarWord(cv: CV, colorHex: string) {
-  const { Document, Packer, Paragraph, TextRun, BorderStyle } = await import("docx");
-  const color = colorHex.replace("#", "");
-  const titulo = (t: string) => new Paragraph({ spacing: { before: 240, after: 80 }, border: { bottom: { color, size: 6, style: BorderStyle.SINGLE, space: 2 } }, children: [new TextRun({ text: t.toUpperCase(), bold: true, size: 20, color, characterSpacing: 40 })] });
-  const linea = (t: string, o: { bold?: boolean; size?: number; color?: string } = {}) => new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: t, size: o.size ?? 21, bold: o.bold, color: o.color })] });
+export async function descargarWord(cv: CV, estilo: { plantilla: string; color: string; fuente: string }) {
+  const { AlignmentType, BorderStyle, Document, Packer, Paragraph, ShadingType, TabStopType, TextRun } = await import("docx");
+  const color = colorDe(estilo.color).c.slice(1).toUpperCase(), suave = colorDe(estilo.color).suave.slice(1).toUpperCase();
+  const letras = letrasDe(estilo.plantilla, estilo.fuente), cuerpo = letras.cuerpo.word, titulos = letras.titulos.word;
+  const p = estilo.plantilla;
+  const centro = p === "elegante" || p === "academico", franja = p === "corporativo", llena = p === "tecnico", cabezaLlena = p === "ejecutivo" || p === "creativo";
+  const GRIS = "4B5563", DERECHA = 9906;
+  type P = InstanceType<typeof Paragraph>;
+  const hijos: P[] = [];
+  const alinear = centro ? { alignment: AlignmentType.CENTER } : {};
+  const fondo = (fill: string) => ({ shading: { type: ShadingType.CLEAR, color: "auto", fill } });
+  const titulo = (t: string) => new Paragraph({ heading: "Heading2", keepNext: true, spacing: { before: 260, after: 90 }, ...(p === "elegante" ? alinear : {}), ...(franja ? fondo(suave) : llena ? fondo(color) : { border: { bottom: { color, size: 6, style: BorderStyle.SINGLE, space: 2 } } }), children: [new TextRun({ text: t, bold: true, size: 24, font: titulos, color: llena ? "FFFFFF" : color })] });
+  const linea = (t: string) => new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: t, size: 21 })] });
   const vineta = (t: string) => new Paragraph({ bullet: { level: 0 }, spacing: { after: 30 }, children: [new TextRun({ text: t, size: 21 })] });
-  const hijos: InstanceType<typeof Paragraph>[] = [
-    new Paragraph({ children: [new TextRun({ text: cv.nombre.trim() || "Tu nombre", bold: true, size: 44, color })] }),
-  ];
-  if (cv.puesto.trim()) hijos.push(new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: cv.puesto.trim(), size: 26, color })] }));
-  const contacto = [cv.telefono, cv.correo, cv.ciudad, cv.linkedin].map((x) => x.trim()).filter(Boolean).join("  ·  ");
-  if (contacto) hijos.push(linea(contacto, { size: 19, color: "5B6678" }));
-  if (cv.resumen.trim()) { hijos.push(titulo("Perfil")); hijos.push(linea(cv.resumen.trim())); }
-  const exp = cv.experiencia.filter((e) => e.puesto.trim() || e.empresa.trim());
-  if (exp.length) {
-    hijos.push(titulo("Experiencia"));
-    for (const e of exp) {
-      const f = [e.desde, e.hasta || (e.desde ? "actualidad" : "")].filter(Boolean).join(" – ");
-      hijos.push(new Paragraph({ spacing: { before: 100, after: 30 }, children: [new TextRun({ text: e.puesto, bold: true, size: 22 }), new TextRun({ text: e.empresa ? ` · ${e.empresa}` : "", size: 22, color: "5B6678" }), new TextRun({ text: f ? `   ${f}` : "", size: 19, color: "5B6678" })] }));
-      for (const l of lineasLogros(e.logros)) hijos.push(vineta(l));
-    }
-  }
-  const edu = cv.educacion.filter((e) => e.titulo.trim());
-  if (edu.length) { hijos.push(titulo("Formación")); for (const e of edu) hijos.push(linea([e.titulo, e.centro, e.anio].filter((x) => x.trim()).join(" · "))); }
-  const cur = (cv.cursos ?? []).filter((c) => c.nombre.trim());
-  if (cur.length) { hijos.push(titulo("Cursos y certificaciones")); for (const c of cur) hijos.push(linea([c.nombre, c.centro, c.anio].filter((x) => x.trim()).join(" · "))); }
-  if (cv.habilidades.trim()) { hijos.push(titulo("Habilidades")); hijos.push(linea(cv.habilidades.split(",").map((h) => h.trim()).filter(Boolean).join(" · "))); }
-  const otros = [cv.idiomas.trim() && `Idiomas: ${cv.idiomas.trim()}`, cv.licencia.trim() && `Licencia de conducir: ${cv.licencia.trim()}`, cv.disponibilidad.trim() && `Disponibilidad: ${cv.disponibilidad.trim()}`, cv.referencias && "Referencias disponibles a solicitud."].filter(Boolean) as string[];
-  if (otros.length) { hijos.push(titulo("Otros datos")); for (const o of otros) hijos.push(linea(o)); }
-  const doc = new Document({ styles: { default: { document: { run: { font: "Calibri" } } } }, sections: [{ properties: { page: { margin: { top: 900, bottom: 900, left: 1000, right: 1000 } } }, children: hijos.map((p) => p) }] });
+  const conFecha = (t: string, f: string) => new Paragraph({ keepNext: true, spacing: { before: 110, after: 10 }, tabStops: [{ type: TabStopType.RIGHT, position: DERECHA }], children: [new TextRun({ text: t, bold: true, size: 22 }), ...(f ? [new TextRun({ text: `\t${f}`, size: 20, color: GRIS })] : [])] });
+  const orilla = { color, size: 4, style: BorderStyle.SINGLE, space: 8 };
+  const cab = cabezaLlena ? { ...fondo(color), border: { top: orilla, bottom: orilla, left: orilla, right: orilla } } : {};
+  hijos.push(new Paragraph({ heading: "Heading1", ...alinear, ...cab, spacing: { before: 0, after: 0 }, children: [new TextRun({ text: cv.nombre.trim() || "Tu nombre", bold: p !== "elegante", size: p === "impacto" || p === "elegante" ? 60 : 48, font: titulos, color: cabezaLlena ? "FFFFFF" : color })] }));
+  if (cv.puesto.trim()) hijos.push(new Paragraph({ ...alinear, ...cab, spacing: { after: 0 }, children: [new TextRun({ text: cv.puesto.trim(), size: 26, color: cabezaLlena ? "FFFFFF" : GRIS })] }));
+  const contacto = [cv.telefono, cv.correo, cv.ciudad, cv.linkedin].map((x) => x.trim()).filter(Boolean).join("  |  ");
+  if (contacto) hijos.push(new Paragraph({ ...alinear, ...cab, spacing: { before: 60, after: 60 }, children: [new TextRun({ text: contacto, size: 20, color: cabezaLlena ? "FFFFFF" : GRIS })] }));
+
+  const exp = cv.experiencia.filter((e) => e.puesto.trim() || e.empresa.trim()), edu = cv.educacion.filter((e) => e.titulo.trim()), cur = (cv.cursos ?? []).filter((c) => c.nombre.trim());
+  const empresaNegrita = p === "academico";
+  const partes: Record<Bloque, () => P[]> = {
+    perfil: () => (cv.resumen.trim() ? [linea(cv.resumen.trim())] : []),
+    exp: () => exp.flatMap((e) => {
+      const f = [e.desde.trim(), e.hasta.trim() || (e.desde.trim() ? "Actualidad" : "")].filter(Boolean).join(" – ");
+      const [uno, dos] = empresaNegrita && e.empresa.trim() ? [e.empresa, e.puesto] : [e.puesto || e.empresa, e.puesto ? e.empresa : ""];
+      return [conFecha(uno.trim(), f), ...(dos.trim() ? [new Paragraph({ spacing: { after: 30 }, children: [new TextRun({ text: dos.trim(), size: 21, color: GRIS })] })] : []), ...lineasLogros(e.logros).map(vineta)];
+    }),
+    edu: () => edu.flatMap((e) => [conFecha(e.titulo.trim(), e.anio.trim()), ...(e.centro.trim() ? [new Paragraph({ spacing: { after: 30 }, children: [new TextRun({ text: e.centro.trim(), size: 21, color: GRIS })] })] : [])]),
+    cursos: () => cur.map((c) => linea([c.nombre, c.centro, c.anio].map((x) => x.trim()).filter(Boolean).join(", "))),
+    hab: () => { const h = cv.habilidades.split(",").map((x) => x.trim()).filter(Boolean); return h.length ? [linea(h.join(", "))] : []; },
+    insignias: () => (cv.insignias ?? []).filter(esInsignia).map((i) => linea(`${infoPrueba(i.prueba)?.nombre}, nivel ${NIVEL_TXT[i.nivel].toLowerCase()}. ${emisorTxt(i)}: ${verificarUrl(i.ref)}`)),
+    idiomas: () => (cv.idiomas.trim() ? [linea(cv.idiomas.trim())] : []),
+    otros: () => ([cv.disponibilidad.trim() && `Disponibilidad: ${cv.disponibilidad.trim()}`, cv.licencia.trim() && `Licencia de conducir: ${cv.licencia.trim()}`, cv.referencias && "Referencias disponibles a solicitud."].filter(Boolean) as string[]).map(linea),
+  };
+  for (const b of ordenDe(p, cv.formacionPrimero)) { const l = partes[b](); if (l.length) hijos.push(titulo(TITULOS_CV[b]), ...l); }
+  const doc = new Document({ title: `CV ${cv.nombre.trim()}`, creator: cv.nombre.trim(), styles: { default: { document: { run: { font: cuerpo, color: "1B222C" } } } }, sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 900, bottom: 900, left: 1000, right: 1000 } } }, children: hijos }] });
   bajar(await Packer.toBlob(doc), nombreArchivo(cv, "docx"));
 }
 
-/* ───────── Imagen (.png) para mandar por WhatsApp ───────── */
+/* ───────── Imagen (.png) para mandar por WhatsApp: el mismo PDF, dibujado ───────── */
 
-export async function descargarImagen(nodo: HTMLElement, cv: CV) {
-  const { toPng } = await import("html-to-image");
-  const url = await toPng(nodo, { pixelRatio: 2, backgroundColor: "#ffffff", style: { transform: "none", position: "static", boxShadow: "none" } });
-  const blob = await (await fetch(url)).blob();
+export async function descargarImagen(pdfBlob: Blob, cv: CV) {
+  const pdfjs = await import("pdfjs-dist");
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
+  const pdf = await pdfjs.getDocument({ data: await pdfBlob.arrayBuffer() }).promise;
+  const lienzo = document.createElement("canvas"), escala = pdf.numPages > 2 ? 1.6 : 2.4;
+  const hojas = await Promise.all(Array.from({ length: pdf.numPages }, (_, i) => pdf.getPage(i + 1)));
+  const v = hojas[0]!.getViewport({ scale: escala }), alto = Math.floor(v.height);
+  lienzo.width = Math.floor(v.width); lienzo.height = alto * hojas.length;
+  const c = lienzo.getContext("2d")!;
+  c.fillStyle = "#fff"; c.fillRect(0, 0, lienzo.width, lienzo.height);
+  for (let i = 0; i < hojas.length; i++) await hojas[i]!.render({ canvasContext: c, viewport: hojas[i]!.getViewport({ scale: escala, offsetY: alto * i }), background: "rgba(0,0,0,0)" }).promise;
+  const blob = await new Promise<Blob | null>((ok) => lienzo.toBlob(ok, "image/png"));
+  if (!blob) throw new Error("sin imagen");
   bajar(blob, nombreArchivo(cv, "png"));
 }
 
@@ -186,7 +207,14 @@ export function interpretarCV(texto: string): CV {
       else cur.logros = [cur.logros, l].filter(Boolean).join("\n");
     }
   }
-  const edu = s.educacion.map(limpiar).filter(util).slice(0, 6).map((l) => {
+  // El centro suele ir solo en el renglón de abajo («Licenciatura… 2018» / «UASD»): se junta con su título.
+  const reglonesEdu: string[] = [];
+  for (const l of s.educacion.map(limpiar).filter(util)) {
+    const previo = reglonesEdu[reglonesEdu.length - 1];
+    if (previo && !RE_ANIO.test(l) && l.length < 70 && RE_ANIO.test(previo) && !/,/.test(previo) && !/^(lic|ing|bachill|tecnic|maestr|diplom|curso|doctor|master|postgrado)/.test(sinAcentos(l).toLowerCase())) reglonesEdu[reglonesEdu.length - 1] = `${previo.replace(RE_ANIO, "").trim()}, ${l} ${previo.match(RE_ANIO)![0]}`;
+    else reglonesEdu.push(l);
+  }
+  const edu = reglonesEdu.slice(0, 6).map((l) => {
     const anio = l.match(RE_ANIO)?.[0] ?? "";
     const [titulo = "", centro = ""] = l.replace(RE_ANIO, "").replace(/[()–-]+\s*$/, "").split(/\s+[|·–-]\s+|,\s*/).map((x) => x.trim());
     return { titulo, centro, anio };

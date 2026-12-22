@@ -2,7 +2,8 @@ import { useEffect, useState, type ComponentType, type CSSProperties } from "rea
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Award, BadgeCheck, Check, CheckCircle2, Download, Eye, FileText, Lightbulb, Lock, Mic, Send, ShieldCheck, Sparkles, Target, Upload } from "lucide-react";
 
-import { COLORES, HojaCV, PLANTILLAS, type Color, type Fuente, type Plantilla } from "@/components/cv/Hojas";
+import { HojaCV, type Color, type Fuente, type Plantilla } from "@/components/cv/Hojas";
+import { COLORES, disenoDe, PLANTILLAS } from "@/lib/cv-disenos";
 import { cvVacio, type CV } from "@/lib/cv";
 
 /** CV de ejemplo: se usa en la portada y en las miniaturas de diseño cuando la persona todavía no ha escrito nada. */
@@ -25,7 +26,8 @@ export const CV_MUESTRA: CV = {
   disponibilidad: "Inmediata",
 };
 
-export type EstiloCV = { plantilla: Plantilla; color: Color; fuente: Fuente };
+/** `propio`: la persona eligió el color; si no, cada diseño usa el suyo. */
+export type EstiloCV = { plantilla: Plantilla; color: Color; fuente: Fuente; propio?: boolean };
 
 /** Nivel del CV según el puntaje del revisor: da una meta cercana en vez de solo un número. */
 export function nivelCV(puntos: number): { t: string; color: string } {
@@ -58,22 +60,15 @@ function Pagina({ cv, estilo, className = "" }: { cv: CV; estilo: EstiloCV; clas
   );
 }
 
-const RECORRIDO: { plantilla: Plantilla; color: Color }[] = [
-  { plantilla: "clasico", color: "marino" },
-  { plantilla: "moderno", color: "azul" },
-  { plantilla: "ejecutivo", color: "turquesa" },
-  { plantilla: "elegante", color: "vino" },
-  { plantilla: "minimal", color: "grafito" },
-  { plantilla: "compacto", color: "verde" },
-];
+const RECORRIDO = (["ejecutivo", "creativo", "impacto", "nordico", "elegante", "moderno"] as const).map((plantilla) => ({ plantilla: plantilla as Plantilla, color: disenoDe(plantilla).color as Color }));
 
 /* ───────── Portada ───────── */
 
-export function PortadaCV({ cv, cargado, estilo, puntos, siguiente, onEmpezar, onImportar, onDescargar }: {
+export function PortadaCV({ cv, cargado, estilo, puntos, siguiente, onEmpezar, onImportar, onDescargar, onDisenos, bajando }: {
   cv: CV; cargado: boolean; estilo: EstiloCV; puntos: number;
   /** Nombre del próximo paso sin completar, si queda alguno. */
   siguiente: string | null;
-  onEmpezar: () => void; onImportar: () => void; onDescargar: () => void;
+  onEmpezar: () => void; onImportar: () => void; onDescargar: () => void; onDisenos: () => void; bajando: boolean;
 }) {
   const conDatos = cargado && !!(cv.nombre.trim() || cv.resumen.trim() || cv.experiencia.some((e) => e.puesto.trim()));
   const [vuelta, setVuelta] = useState(0);
@@ -98,7 +93,7 @@ export function PortadaCV({ cv, cargado, estilo, puntos, siguiente, onEmpezar, o
         <div>
           <p className="entra inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-white/90 ring-1 ring-white/15"><Sparkles className="size-4 text-[#ffd84d]" /> Estudio de CV · gratis de verdad</p>
           <h1 className="entra mt-5 text-balance font-display text-[2rem] font-extrabold leading-[1.08] tracking-[-0.03em] [animation-delay:60ms] sm:text-[2.6rem] xl:text-[3.1rem]">Crea un CV que haga que <span className="cve-subraya text-[#ffd84d]">te llamen</span></h1>
-          <p className="entra mt-5 max-w-xl text-pretty text-[17px] leading-relaxed text-white/85 [animation-delay:120ms]">Te guiamos paso a paso con ejemplos para tu puesto, un revisor que te dice qué mejorar y 6 diseños que las empresas leen bien. Al terminar, aplicas a vacantes reales con un toque.</p>
+          <p className="entra mt-5 max-w-xl text-pretty text-[17px] leading-relaxed text-white/85 [animation-delay:120ms]">Te guiamos paso a paso con ejemplos para tu puesto, un revisor que te dice qué mejorar y {PLANTILLAS.length} diseños pensados para lo que mira Gestión Humana. Lo descargas en PDF con un toque y aplicas a vacantes reales.</p>
 
           {conDatos ? (
             <div className="vista-entra mt-7 max-w-xl rounded-3xl bg-white/[0.08] p-4 ring-1 ring-white/15 backdrop-blur-sm sm:p-5">
@@ -111,13 +106,15 @@ export function PortadaCV({ cv, cargado, estilo, puntos, siguiente, onEmpezar, o
               </div>
               <div className="mt-4 flex flex-wrap gap-2.5">
                 <button type="button" onClick={onEmpezar} className="inline-flex h-12 items-center gap-2 rounded-2xl bg-white px-5 text-[15px] font-extrabold text-[#0a2f5c] shadow-[0_14px_30px_-16px_rgb(0_0_0/0.7)] transition-transform hover:-translate-y-0.5">Seguir con mi CV <ArrowRight className="size-4" /></button>
-                <button type="button" onClick={onDescargar} className="inline-flex h-12 items-center gap-2 rounded-2xl border border-white/30 px-5 text-[15px] font-bold text-white hover:bg-white/10"><Download className="size-4" /> Descargar PDF</button>
+                <button type="button" onClick={onDescargar} className="inline-flex h-12 items-center gap-2 rounded-2xl border border-white/30 px-5 text-[15px] font-bold text-white hover:bg-white/10"><Download className="size-4" /> {bajando ? "Preparando…" : "Descargar PDF"}</button>
+                <button type="button" onClick={onDisenos} className="inline-flex h-12 items-center gap-2 px-2 text-[15px] font-bold text-[#ffd84d] underline-offset-4 hover:underline">Cambiar diseño</button>
               </div>
             </div>
           ) : (
             <div className="entra mt-8 flex flex-wrap gap-3 [animation-delay:180ms]">
               <button type="button" onClick={onEmpezar} className="inline-flex h-[3.25rem] items-center gap-2 rounded-2xl bg-white px-7 text-base font-extrabold text-[#0a2f5c] shadow-[0_14px_30px_-16px_rgb(0_0_0/0.7)] transition-transform hover:-translate-y-0.5">Empezar mi CV <ArrowRight className="size-4" /></button>
               <button type="button" onClick={onImportar} className="inline-flex h-[3.25rem] items-center gap-2 rounded-2xl border border-white/30 px-6 text-base font-bold text-white hover:bg-white/10"><Upload className="size-4" /> Ya tengo un CV</button>
+              <button type="button" onClick={onDisenos} className="inline-flex h-[3.25rem] items-center gap-2 px-2 text-base font-bold text-[#ffd84d] underline-offset-4 hover:underline">Ver los {PLANTILLAS.length} diseños</button>
             </div>
           )}
 
@@ -142,8 +139,8 @@ export function PortadaCV({ cv, cargado, estilo, puntos, siguiente, onEmpezar, o
           </div>
           <div className="cve-chip right-0 top-[3%] [animation-delay:-2.2s] max-sm:hidden"><CheckCircle2 className="size-5 text-[#0f7a43]" /> Cabe en una página</div>
           <div className="cve-chip bottom-[13%] left-0 [animation-delay:-3.4s] max-sm:hidden lg:-left-4">
-            <span className="flex -space-x-1">{COLORES.map((c) => <span key={c.id} className="size-4 rounded-full ring-2 ring-white" style={{ backgroundColor: c.c }} />)}</span>
-            <span>{conDatos ? "6 diseños, 6 colores" : <>Diseño <span className="text-[#1557c4]">{nombreDiseno}</span></>}</span>
+            <span className="flex -space-x-1">{COLORES.slice(0, 7).map((c) => <span key={c.id} className="size-4 rounded-full ring-2 ring-white" style={{ backgroundColor: c.c }} />)}</span>
+            <span>{conDatos ? `${PLANTILLAS.length} diseños, ${COLORES.length} colores` : <>Diseño <span className="text-[#1557c4]">{nombreDiseno}</span></>}</span>
           </div>
           <div className="cve-chip bottom-[7%] right-0 bg-[#1d6ff2]! text-white! [animation-delay:-1.2s]"><Send className="size-4" /> Aplicar con mi CV</div>
           {!conDatos && <span className="absolute bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-white/70 ring-1 ring-white/15 max-sm:hidden">CV de ejemplo</span>}
@@ -177,21 +174,6 @@ export function PasosCV<T extends PasoDef>({ pasos, actual, hecho, onIr }: { pas
         })}
       </ol>
     </nav>
-  );
-}
-
-/* ───────── Cambio rápido de diseño, pegado a la vista previa ───────── */
-
-export function CambioRapido({ estilo, onEstilo }: { estilo: EstiloCV; onEstilo: (e: EstiloCV) => void }) {
-  return (
-    <div className="no-print mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-      <div className="flex min-w-0 flex-wrap gap-1" role="group" aria-label="Diseño del CV">
-        {PLANTILLAS.map((p) => <button key={p.id} type="button" onClick={() => onEstilo({ ...estilo, plantilla: p.id })} aria-pressed={estilo.plantilla === p.id} className={`h-7 shrink-0 rounded-full px-2.5 text-xs font-bold transition-colors ${estilo.plantilla === p.id ? "bg-white text-[#0a2f5c]" : "bg-white/10 text-white/85 hover:bg-white/20"}`}>{p.t}</button>)}
-      </div>
-      <div className="ml-auto flex shrink-0 items-center gap-1.5 py-1" role="group" aria-label="Color del CV">
-        {COLORES.map((c) => <button key={c.id} type="button" onClick={() => onEstilo({ ...estilo, color: c.id })} aria-pressed={estilo.color === c.id} aria-label={c.t} title={c.t} className={`size-6 rounded-full ring-2 transition-transform hover:scale-110 ${estilo.color === c.id ? "scale-110 ring-white" : "ring-white/30"}`} style={{ backgroundColor: c.c }} />)}
-      </div>
-    </div>
   );
 }
 

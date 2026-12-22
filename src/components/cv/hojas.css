@@ -1,0 +1,217 @@
+/* Diseños de CV (21 dic 2026). --f: letra base · --u: espacio base · --aire: lo que sobra de la página, repartido entre secciones. */
+.cv-hoja.cvh {
+  --f: var(--cf, 13.8px); --u: var(--cu, 13.8px); --mx: 60px; --tinta: #1b222c; --gris: #4b5563; --raya: #ccd3dc;
+  position: relative; box-sizing: border-box; display: flex; flex-direction: column; width: 210mm; min-height: 297mm; margin: 0; overflow: hidden;
+  background: #fff; color: var(--tinta); font-family: var(--fc); font-size: var(--f); line-height: 1.45; font-weight: 400; text-align: left;
+  letter-spacing: 0; font-variant-ligatures: none; font-kerning: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  overflow-wrap: anywhere; hyphens: none; print-color-adjust: exact; -webkit-print-color-adjust: exact;
+}
+.cvh * { box-sizing: border-box; }
+.cvh :is(h2, h3, h4, p, ul, li, dl, dd, dt) { margin: 0; padding: 0; list-style: none; letter-spacing: inherit; text-wrap: wrap; font-family: inherit; }
+.cvh a { color: inherit; text-decoration: none; }
+.cvh b { font-weight: 700; }
+.cvh .cvh-cabeza { padding: 50px var(--mx) 0; }
+.cvh .cvh-main { flex: 1; padding: 0 var(--mx) 40px; }
+.cvh .cvh-nombre { font-family: var(--ft); font-size: calc(var(--f) * 2.45); line-height: 1.1; font-weight: 700; color: var(--c); word-spacing: .05em; }
+.cvh .cvh-puesto { margin-top: calc(var(--u) * .3); font-size: calc(var(--f) * 1.18); line-height: 1.3; font-weight: 600; color: var(--gris); }
+.cvh .cvh-contacto { display: flex; flex-wrap: wrap; margin-top: calc(var(--u) * .65); font-size: calc(var(--f) * .97); color: var(--gris); }
+.cvh .cvh-sep { margin: 0 .7em; color: #9aa4b1; }
+.cvh .cvh-sec { margin-top: calc(var(--u) * 1.35 + var(--aire, 0px)); }
+.cvh .cvh-tit h3 { font-family: var(--ft); font-size: calc(var(--f) * 1.06); line-height: 1.3; font-weight: 700; color: var(--c); }
+.cvh .cvh-cont { padding-top: calc(var(--u) * .5); }
+.cvh .cvh-item + .cvh-item { margin-top: calc(var(--u) * .95); }
+.cvh .cvh-edu + .cvh-edu { margin-top: calc(var(--u) * .5); }
+.cvh .cvh-fila { display: flex; align-items: baseline; justify-content: space-between; column-gap: 1.4em; }
+.cvh h4 { min-width: 0; font-size: calc(var(--f) * 1.06); line-height: 1.35; font-weight: 700; color: var(--tinta); }
+.cvh .cvh-fecha { flex: none; max-width: 50%; font-size: calc(var(--f) * .95); color: var(--gris); }
+.cvh .cvh-empresa { font-weight: 600; color: var(--gris); }
+.cvh .cvh-lista { margin-top: calc(var(--u) * .25); }
+.cvh .cvh-lista li { display: grid; grid-template-columns: 1.05em minmax(0, 1fr); padding-bottom: calc(var(--u) * .14); }
+.cvh .cvh-punto { color: var(--c); }
+.cvh .cvh-logro { margin-top: calc(var(--u) * .25); }
+.cvh .cvh-cursos li { padding-bottom: calc(var(--u) * .18); }
+.cvh .cvh-gris { color: var(--gris); }
+.cvh .cvh-nota { font-size: calc(var(--f) * .9); color: var(--gris); }
+.cvh .cvh-hab .cvh-lista { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1.6em; margin-top: 0; }
+.cvh .cvh-aviso { margin-top: 28px; color: var(--gris); }
+.cvh .cvh-grid { display: grid; flex: 1; align-items: stretch; }
+.cvh .cvh-lado .cvh-hab .cvh-lista { display: block; }
+.cvh .cvh-lado .cvh-lista li { padding-bottom: calc(var(--u) * .28); }
+
+/* 1 · Clásico */
+.cvh-d-clasico { --cf0: 1; }
+.cvh-d-clasico .cvh-contacto { padding-bottom: calc(var(--u) * .85); border-bottom: 2px solid var(--c); }
+.cvh-d-clasico .cvh-tit { padding-bottom: 3px; border-bottom: 1px solid var(--raya); }
+.cvh-d-clasico .cvh-tit h3 { text-transform: uppercase; letter-spacing: .04em; }
+
+/* 2 · Corporativo: títulos en franja */
+.cvh-d-corporativo .cvh-cabeza { padding-top: 0; }
+.cvh-d-corporativo .cvh-nombre { padding-top: calc(var(--u) * 1.9); border-top: 14px solid var(--c); color: var(--tinta); font-size: calc(var(--f) * 2.3); }
+.cvh-d-corporativo .cvh-puesto { color: var(--c); }
+.cvh-d-corporativo .cvh-tit h3 { padding: calc(var(--u) * .3) 12px; background: var(--suave); font-size: calc(var(--f) * 1.04); }
+.cvh-d-corporativo .cvh-cont { padding-left: 12px; padding-right: 12px; }
+
+/* 3 · Ejecutivo: cabecera a sangre */
+.cvh-d-ejecutivo .cvh-cabeza { padding-top: calc(var(--u) * 3); padding-bottom: calc(var(--u) * 1.9); background: var(--c); }
+.cvh-d-ejecutivo .cvh-nombre { color: #fff; font-weight: 600; font-size: calc(var(--f) * 2.85); }
+.cvh-d-ejecutivo .cvh-puesto { color: #fff; font-weight: 400; font-size: calc(var(--f) * 1.32); }
+.cvh-d-ejecutivo .cvh-contacto { margin-top: calc(var(--u) * 1.1); color: #fff; }
+.cvh-d-ejecutivo .cvh-sep { color: #fff; }
+.cvh-d-ejecutivo .cvh-tit h3 { font-size: calc(var(--f) * 1.36); font-weight: 600; }
+.cvh-d-ejecutivo .cvh-tit { border-bottom: 1px solid var(--c); padding-bottom: 4px; }
+.cvh-d-ejecutivo .cvh-perfil { font-size: calc(var(--f) * 1.06); }
+
+/* 4 · Elegante: centrado */
+.cvh-d-elegante { --mx: 74px; line-height: 1.38; }
+.cvh-d-elegante.cv-hoja { font-size: calc(var(--f) * 1.07); }
+.cvh-d-elegante .cvh-main { font-size: calc(var(--f) * 1.07); }
+.cvh-d-elegante .cvh-cabeza { text-align: center; padding-top: 56px; }
+.cvh-d-elegante .cvh-nombre { font-weight: 400; font-size: calc(var(--f) * 3.2 * var(--nk)); line-height: 1; }
+.cvh-d-elegante .cvh-puesto { font-weight: 400; font-size: calc(var(--f) * 1.45); color: var(--tinta); }
+.cvh-d-elegante .cvh-contacto { justify-content: center; margin-top: calc(var(--u) * 1); padding: calc(var(--u) * .5) 0; border-top: 1px solid var(--c); border-bottom: 1px solid var(--c); font-size: calc(var(--f) * 1.08); }
+.cvh-d-elegante .cvh-tit { text-align: center; }
+.cvh-d-elegante .cvh-tit h3 { font-size: calc(var(--f) * 1.4); font-weight: 600; line-height: 1.2; }
+.cvh-d-elegante h4 { font-size: calc(var(--f) * 1.2); }
+.cvh-d-elegante .cvh-fecha { font-size: calc(var(--f) * 1.08); }
+.cvh-d-elegante .cvh-perfil, .cvh-d-elegante .cvh-idiomas .cvh-cont, .cvh-d-elegante .cvh-otros .cvh-cont { text-align: center; }
+
+/* 5 · Académico: sobrio, institución primero */
+.cvh-d-academico { --mx: 66px; }
+.cvh-d-academico .cvh-cabeza { text-align: center; }
+.cvh-d-academico .cvh-nombre { font-size: calc(var(--f) * 2.05); }
+.cvh-d-academico .cvh-puesto { font-weight: 400; color: var(--tinta); }
+.cvh-d-academico .cvh-contacto { justify-content: center; margin-top: calc(var(--u) * .4); }
+.cvh-d-academico .cvh-tit { border-bottom: 1.5px solid var(--c); padding-bottom: 2px; }
+.cvh-d-academico .cvh-tit h3 { font-size: calc(var(--f) * 1.1); }
+.cvh-d-academico .cvh-fecha { color: var(--tinta); font-weight: 600; }
+.cvh-d-academico .cvh-empresa { font-weight: 400; color: var(--tinta); }
+.cvh-d-academico .cvh-punto { color: var(--tinta); }
+
+/* 6 · Minimal: el espacio hace el trabajo */
+.cvh-d-minimal { --mx: 84px; }
+.cvh-d-minimal .cvh-cabeza { padding-top: 74px; }
+.cvh-d-minimal .cvh-nombre { font-weight: 400; font-size: calc(var(--f) * 3.1); line-height: 1.02; color: var(--tinta); letter-spacing: -.02em; }
+.cvh-d-minimal .cvh-nombre b { font-weight: 800; color: var(--c); }
+.cvh-d-minimal .cvh-puesto { font-weight: 400; margin-top: calc(var(--u) * .6); }
+.cvh-d-minimal .cvh-contacto { font-size: calc(var(--f) * .93); }
+.cvh-d-minimal .cvh-sec { margin-top: calc(var(--u) * 1.7 + var(--aire, 0px)); }
+.cvh-d-minimal .cvh-tit h3 { font-weight: 800; }
+.cvh-d-minimal .cvh-empresa { font-weight: 400; }
+
+/* 7 · Línea de tiempo */
+.cvh-d-linea .cvh-nombre { font-weight: 800; letter-spacing: -.015em; }
+.cvh-d-linea .cvh-cabeza { padding-bottom: calc(var(--u) * .2); }
+.cvh-d-linea .cvh-tit h3 { font-size: calc(var(--f) * 1.2); font-weight: 800; }
+.cvh-d-linea :is(.cvh-exp, .cvh-edu) > .cvh-cont { margin-left: 5px; margin-top: calc(var(--u) * .5); padding: 0 0 0 22px; border-left: 2px solid var(--c); }
+.cvh-d-linea .cvh-item { position: relative; }
+.cvh-d-linea .cvh-nodo { position: absolute; left: -30px; top: calc(var(--f) * .72 - 7px); width: 14px; height: 14px; border-radius: 7px; background: #fff; border: 3px solid var(--c); }
+.cvh-d-linea .cvh-fecha { font-weight: 700; color: var(--c); }
+
+/* 8 · Impacto: titular de cartel */
+.cvh-d-impacto { --mx: 54px; }
+.cvh-d-impacto .cvh-cabeza { padding-top: 46px; }
+.cvh-d-impacto .cvh-nombre { font-weight: 800; font-size: calc(var(--f) * 3.5 * var(--nk)); line-height: .98; letter-spacing: -.03em; color: var(--tinta); }
+.cvh-d-impacto .cvh-puesto { margin-top: calc(var(--u) * .85); color: #fff; font-weight: 700; font-size: calc(var(--f) * 1.2); }
+.cvh-d-impacto .cvh-puesto span { display: inline-block; padding: calc(var(--u) * .3) 14px; background: var(--c); }
+.cvh-d-impacto .cvh-contacto { font-weight: 600; color: var(--tinta); }
+.cvh-d-impacto .cvh-tit { border-top: 3px solid var(--tinta); padding-top: calc(var(--u) * .4); }
+.cvh-d-impacto .cvh-tit h3 { font-size: calc(var(--f) * 1.45); font-weight: 800; line-height: 1.15; letter-spacing: -.01em; }
+.cvh-d-impacto h4 { font-weight: 800; }
+.cvh-d-impacto .cvh-perfil { font-size: calc(var(--f) * 1.1); }
+
+/* 9 · Primer empleo: cabecera clara */
+.cvh-d-primero { --mx: 52px; }
+.cvh-d-primero .cvh-cabeza { margin: 34px 34px 0; padding: calc(var(--u) * 1.7) 34px; border-radius: 22px; background: var(--suave); }
+.cvh-d-primero .cvh-nombre { font-weight: 800; letter-spacing: -.02em; font-size: calc(var(--f) * 2.6); }
+.cvh-d-primero .cvh-puesto { color: var(--tinta); }
+.cvh-d-primero .cvh-main { padding-left: 68px; padding-right: 68px; }
+.cvh-d-primero .cvh-tit h3 { font-size: calc(var(--f) * 1.25); font-weight: 800; }
+.cvh-d-primero .cvh-hab .cvh-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* 10 · Técnico: lo práctico arriba */
+.cvh-d-tecnico { --mx: 52px; }
+.cvh-d-tecnico .cvh-cabeza { padding-top: 44px; }
+.cvh-d-tecnico .cvh-nombre { color: var(--tinta); font-size: calc(var(--f) * 2.3); }
+.cvh-d-tecnico .cvh-puesto { color: var(--c); font-weight: 700; }
+.cvh-d-tecnico .cvh-datos { display: flex; gap: 12px; margin-top: calc(var(--u) * .9); }
+.cvh-d-tecnico .cvh-datos div { flex: 1; padding: calc(var(--u) * .5) 14px; background: var(--suave); }
+.cvh-d-tecnico .cvh-datos dt { font-size: calc(var(--f) * .9); color: var(--gris); }
+.cvh-d-tecnico .cvh-datos dd { font-weight: 700; }
+.cvh-d-tecnico .cvh-tit h3 { padding: calc(var(--u) * .24) 14px; background: var(--c); color: #fff; }
+
+/* 11 · Compacto */
+.cvh-d-compacto { --mx: 46px; line-height: 1.36; }
+.cvh-d-compacto.cv-hoja, .cvh-d-compacto .cvh-main { font-size: calc(var(--f) * .96); }
+.cvh-d-compacto .cvh-cabeza { padding-top: 36px; }
+.cvh-d-compacto .cvh-main { padding-bottom: 32px; }
+.cvh-d-compacto .cvh-nombre { font-size: calc(var(--f) * 1.95); }
+.cvh-d-compacto .cvh-puesto { margin-top: 0; font-size: calc(var(--f) * 1.08); }
+.cvh-d-compacto .cvh-contacto { margin-top: calc(var(--u) * .25); font-size: calc(var(--f) * .9); }
+.cvh-d-compacto .cvh-sec { margin-top: calc(var(--u) * .85 + var(--aire, 0px)); }
+.cvh-d-compacto .cvh-tit { border-top: 1px solid var(--c); padding-top: calc(var(--u) * .3); }
+.cvh-d-compacto .cvh-tit h3 { font-size: calc(var(--f) * 1.02); }
+.cvh-d-compacto .cvh-cont { padding-top: calc(var(--u) * .2); }
+.cvh-d-compacto .cvh-item + .cvh-item { margin-top: calc(var(--u) * .5); }
+.cvh-d-compacto .cvh-fila { justify-content: flex-start; column-gap: .35em; }
+.cvh-d-compacto .cvh-fila .cvh-fecha { margin-left: auto; }
+.cvh-d-compacto h4 { font-size: var(--f); }
+.cvh-d-compacto .cvh-hab .cvh-lista { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 1em; }
+
+/* 12 · Moderno: columna de color */
+.cvh-d-moderno .cvh-grid { grid-template-columns: 33% minmax(0, 1fr); }
+.cvh-d-moderno .cvh-main { grid-column: 2; grid-row: 1; padding: 48px 46px 40px 38px; }
+.cvh-d-moderno .cvh-lado { grid-column: 1; grid-row: 1; padding: 48px 26px 40px 34px; background: var(--c); color: #fff; }
+.cvh-d-moderno .cvh-cabeza { padding: 0; }
+.cvh-d-moderno .cvh-nombre { font-weight: 800; letter-spacing: -.02em; font-size: calc(var(--f) * 2.55); line-height: 1.04; }
+.cvh-d-moderno .cvh-lado .cvh-tit h3 { color: #fff; }
+.cvh-d-moderno .cvh-lado .cvh-tit { border-bottom: 1px solid #fff; padding-bottom: 4px; }
+.cvh-d-moderno .cvh-lado > .cvh-sec:first-child { margin-top: 0; }
+.cvh-d-moderno .cvh-lado .cvh-contacto { display: block; color: #fff; margin-top: calc(var(--u) * .5); }
+.cvh-d-moderno .cvh-lado .cvh-contacto { font-size: calc(var(--f) * .94); }
+.cvh-d-moderno .cvh-lado .cvh-contacto li { padding-bottom: calc(var(--u) * .5); }
+.cvh-d-moderno .cvh-etq { display: block; font-size: calc(var(--f) * .88); font-weight: 700; }
+.cvh-d-moderno .cvh-lado .cvh-punto { color: #fff; }
+.cvh-d-moderno .cvh-main .cvh-tit h3 { font-size: calc(var(--f) * 1.18); font-weight: 800; }
+
+/* 13 · Nórdico: columna clara a la derecha */
+.cvh-d-nordico .cvh-cabeza { padding: 50px 48px calc(var(--u) * 1.5); }
+.cvh-d-nordico .cvh-nombre { font-weight: 800; letter-spacing: -.025em; font-size: calc(var(--f) * 2.9 * var(--nk)); line-height: 1; color: var(--tinta); }
+.cvh-d-nordico .cvh-puesto { color: var(--c); }
+.cvh-d-nordico .cvh-grid { grid-template-columns: minmax(0, 1fr) 31%; border-top: 5px solid var(--c); }
+.cvh-d-nordico .cvh-main { padding: 0 34px 40px 48px; }
+.cvh-d-nordico .cvh-lado { padding: 0 26px 40px 26px; background: var(--suave); }
+.cvh-d-nordico .cvh-tit h3 { font-size: calc(var(--f) * 1.16); }
+
+/* 14 · Suizo: retícula, títulos al margen */
+.cvh-d-suizo { --mx: 50px; }
+.cvh-d-suizo .cvh-cabeza { padding-top: 46px; padding-left: calc(50px + (210mm - 100px) * .245); }
+.cvh-d-suizo .cvh-contacto { font-size: calc(var(--f) * .9); }
+.cvh-d-suizo .cvh-sep { margin: 0 .5em; }
+.cvh-d-suizo .cvh-nombre { font-weight: 700; letter-spacing: -.03em; font-size: calc(var(--f) * 3.1); line-height: 1; }
+.cvh-d-suizo .cvh-puesto { font-weight: 400; color: var(--tinta); font-size: calc(var(--f) * 1.3); margin-top: calc(var(--u) * .5); }
+.cvh-d-suizo .cvh-sec { display: grid; grid-template-columns: 24.5% minmax(0, 1fr); border-top: 1px solid var(--tinta); }
+.cvh-d-suizo .cvh-tit { padding: calc(var(--u) * .5) 14px 0 0; }
+.cvh-d-suizo .cvh-hab .cvh-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cvh-d-suizo .cvh-empresa { font-weight: 400; }
+
+/* 15 · Creativo: cabecera partida en dos colores */
+.cvh-d-creativo .cvh-cabeza { display: grid; grid-template-columns: 65% minmax(0, 1fr); padding: 0; }
+.cvh-d-creativo .cvh-id { padding: calc(var(--u) * 3.4) 34px calc(var(--u) * 2.1) 46px; background: var(--c); }
+.cvh-d-creativo .cvh-nombre { color: #fff; font-weight: 800; letter-spacing: -.03em; font-size: calc(var(--f) * 3.35); line-height: .98; }
+.cvh-d-creativo .cvh-puesto { color: #fff; margin-top: calc(var(--u) * .8); }
+.cvh-d-creativo .cvh-ct { display: flex; align-items: flex-end; padding: calc(var(--u) * 2) 26px calc(var(--u) * 2.1) 28px; background: var(--suave); }
+.cvh-d-creativo .cvh-contacto { display: block; margin: 0; color: var(--tinta); font-weight: 600; }
+.cvh-d-creativo .cvh-contacto li { padding-top: calc(var(--u) * .3); }
+.cvh-d-creativo .cvh-grid { grid-template-columns: 65% minmax(0, 1fr); }
+.cvh-d-creativo .cvh-main { padding: 0 34px 40px 46px; }
+.cvh-d-creativo .cvh-lado { padding: 0 26px 40px 28px; }
+.cvh-d-creativo .cvh-tit h3 { font-size: calc(var(--f) * 1.32); font-weight: 800; letter-spacing: -.01em; }
+
+/* ───── La hoja a tamaño de página (Pagina.tsx) ───── */
+.cv-medidor { position: absolute; left: -10000px; top: 0; visibility: hidden; pointer-events: none; }
+.cv-ajuste { width: 210mm; }
+.cv-ajuste .cv-hoja { min-height: 0; }
+.cv-pagina-llena .cv-hoja { min-height: calc(297mm * var(--paginas, 1) - 1px); }
+.cv-carta { width: 210mm; min-height: calc(297mm - 1px); box-sizing: border-box; padding: 22mm; background: #fff; color: #1b222c; font-size: 15px; line-height: 1.6; white-space: pre-line; font-variant-ligatures: none; font-kerning: none; }
+/* Copia para el PDF y para imprimir: fuera de la vista, pero con medidas. */
+#cv-imprimible { position: absolute; left: -10000px; top: 0; visibility: hidden; pointer-events: none; }
