@@ -1,7 +1,7 @@
 [
  {
   "titulo": "Gerente Jr. de Recursos Humanos",
-  "empresa": "Empresa del sector salud (confidencial)",
+  "empresa": "Empresa del sector salud (vía Nicaury Rodríguez Gestión del Talento)",
   "provincia": "Santiago",
   "area": "Recursos Humanos",
   "modalidad": "Presencial",
@@ -11,11 +11,12 @@
   "requisitos": "Formación en Psicología Organizacional, Administración, Ingeniería Industrial o áreas afines | Experiencia gestionando distintos subsistemas de Recursos Humanos | Reclutamiento y selección | Inducción e integración | Procesamiento y control de nómina | Relaciones laborales y atención a colaboradores | Capacitación y evaluación del desempeño | Excel para análisis y reportes | Criterio para tomar decisiones, iniciativa, discreción y buen trato",
   "fuente": "Flyer de la empresa",
   "aplicar": "talentos@nrtalentos.com · asunto «Gte. Jr. RRHH»",
-  "redes": "si"
+  "redes": "si",
+  "imagen": "https://enlace-rd.vercel.app/flyers/nicaury-rodriguez-gerente-jr-rrhh.jpg"
  },
  {
   "titulo": "Abogado/a con Experiencia en Cobro",
-  "empresa": "Empresa (confidencial)",
+  "empresa": "Empresa (vía Josnnie Adquisición y Talento)",
   "provincia": "Distrito Nacional",
   "area": "Legal",
   "modalidad": "Presencial",
@@ -25,6 +26,7 @@
   "requisitos": "Experiencia comprobable en cobro | Licenciatura en Derecho | Actitud profesional y habilidades de negociación",
   "fuente": "Flyer de la empresa",
   "aplicar": "infoserviciosjosnnievariedades@gmail.com",
-  "redes": "si"
+  "redes": "si",
+  "imagen": "https://enlace-rd.vercel.app/flyers/josnnie-abogado-cobro.jpg"
  }
 ]
