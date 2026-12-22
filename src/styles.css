@@ -1319,6 +1319,8 @@ html:has(.pnl) [data-sonner-toast] [data-button] { height: 2.5rem; padding-inlin
 .pnl-lista { appearance: none; cursor: pointer; padding-right: 2.75rem; text-overflow: ellipsis; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314213a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .85rem center; background-size: 1.15rem; }
 @media (prefers-reduced-motion: reduce) { .pnl-hoja { animation: none; } .pnl-sale { display: none; } }
 html.a11y-quieto .pnl-sale { display: none; }
+/* Barras de desplazamiento finas y claras en listas y ventanas del panel (en Windows salían gruesas y con flechas). */
+html:has(.pnl) :is(.overflow-y-auto, .lg\:overflow-y-auto, .overflow-x-auto:not([role="tablist"])) { scrollbar-width: thin; scrollbar-color: #c3cedf transparent; }
 
 /* ───────── Menú del celular (13 dic 2026): panel que entra desde la derecha y opciones en cascada ───────── */
 .mm-panel { transition: transform .32s var(--ease-out-expo); will-change: transform; }
