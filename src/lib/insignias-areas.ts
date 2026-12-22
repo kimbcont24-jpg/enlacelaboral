@@ -82,7 +82,7 @@ export const DETALLE: Record<PruebaInsignia, DetallePrueba> = {
     areas: [
       { id: "prioridades", nombre: "Decidir qué va primero", mira: "Separar lo urgente de lo que puede esperar.", fuerte: "Escoges bien por dónde empezar y sabes explicar por qué.", practicar: "Antes de empezar el día, escribe qué vence hoy y qué pasa si no se hace." },
       { id: "tiempo", nombre: "Calcular el tiempo", mira: "Saber cuánto toma algo y a qué hora hay que empezar.", fuerte: "Calculas bien cuánto toma cada cosa y cuándo hay que arrancar.", practicar: "Planifica de atrás hacia adelante: parte de la hora de entrega y resta cada paso." },
-      { id: "agenda", nombre: "Manejar la agenda", mira: "Encontrar espacio, evitar choques y confirmar bien.", fuerte: "Encuentras el espacio que sirve para todos y confirmas con los datos completos.", practicar: "Al confirmar una cita, pon siempre fecha, hora, lugar y con quién." },
+      { id: "agenda", nombre: "Manejar la agenda", mira: "Encontrar espacio, evitar choques y confirmar bien.", fuerte: "Encuentras el espacio que sirve para todos y confirmas con los datos completos.", practicar: "Antes de ofrecer una hora, mira el día completo y deja un margen entre una cita y otra." },
       { id: "imprevistos", nombre: "Resolver imprevistos", mira: "Reaccionar cuando el plan se cae.", fuerte: "Cuando algo falla, avisas temprano y buscas otra salida.", practicar: "Si algo se atrasa, avisa ese mismo día y lleva una alternativa." },
     ],
     entrevista: ["Cuénteme de un día en que le pidieron dos cosas urgentes a la vez. ¿Qué hizo?", "¿Cómo lleva el control de lo que tiene pendiente?"],
