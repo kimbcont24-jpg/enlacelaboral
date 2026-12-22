@@ -41,7 +41,7 @@ function mensajeDePagina(ruta: string): string {
   if (ruta.startsWith("/empresas")) return "¿Vas a publicar una vacante? Es rápido y gratis.";
   if (ruta.startsWith("/blog") || ruta.startsWith("/recursos")) return "¿Buscas consejos para tu búsqueda? Tengo atajos para ti.";
   if (ruta.startsWith("/descubrir")) return "Desliza con calma: guarda las que te hagan ilusión.";
-  if (ruta === "/insignias") return "¿No sabes por cuál empezar? Escribe el trabajo que buscas y te la señalo.";
+  if (ruta === "/insignias") return "¿No sabes por cuál empezar? Pregúntame qué insignia te conviene.";
   if (ruta.startsWith("/jornadas")) return "Las ferias son una gran oportunidad. ¿Te ayudo con algo más?";
   return "¿Te ayudo a encontrar lo que buscas?";
 }

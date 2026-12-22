@@ -56,6 +56,7 @@ function ejemplosDe(ruta: string): string[] {
   if (ruta.startsWith("/remoto") || ruta.startsWith("/bilingue")) return ["Servicio al cliente desde casa", "Trabajo bilingüe en Santiago"];
   if (ruta.startsWith("/turismo")) return ["Camarera en Punta Cana", "Recepcionista en Puerto Plata"];
   if (ruta.startsWith("/primer-empleo")) return ["Cajera sin experiencia", "Pasantías en Santo Domingo"];
+  if (ruta.startsWith("/insignias")) return ["¿Qué insignia me conviene?", "¿Qué es una insignia?"];
   return ["Cajera en Santiago", "Chofer desde 25 mil"];
 }
 
@@ -411,7 +412,7 @@ export function NexaPanel({ ruta, onCerrar, onPensar, onEncontro }: { ruta: stri
               className="w-full min-w-0 resize-none rounded-xl border border-border bg-background px-3.5 py-2.5 text-base leading-snug outline-none focus:border-cta focus:ring-2 focus:ring-cta/30 sm:text-sm" />
           ) : (
             <input ref={(el) => { campo.current = el; }} value={texto} onChange={(e) => setTexto(e.target.value)} onFocus={() => onPensar(true)} onBlur={() => onPensar(false)} maxLength={3000} enterKeyHint="send" autoComplete="off"
-              placeholder={oye ? "Te escucho…" : espera === "neto" || espera === "extra" ? "Ej.: 35,000" : espera === "oferta" ? "Pega aquí el mensaje" : vacante && !mensajes.length ? "Pregunta por esta vacante" : "Puesto, lugar, sueldo…"} aria-label="Escríbele a Nexa"
+              placeholder={oye ? "Te escucho…" : espera === "neto" || espera === "extra" ? "Ej.: 35,000" : espera === "oferta" ? "Pega aquí el mensaje" : espera === "insignia" ? "Ej.: cajera" : vacante && !mensajes.length ? "Pregunta por esta vacante" : "Puesto, lugar, sueldo…"} aria-label="Escríbele a Nexa"
               className="h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 text-base outline-none focus:border-cta focus:ring-2 focus:ring-cta/30 sm:text-sm" />
           )}
           {hayVoz && <button type="button" onClick={dictar} aria-pressed={oye} aria-label={oye ? "Dejar de escuchar" : "Hablarle a Nexa"} title="El dictado lo hace tu navegador" className={`grid size-11 shrink-0 place-items-center rounded-xl border transition ${oye ? "nexa-oye border-[#d6336c] bg-[#d6336c] text-white" : "border-border text-primary hover:border-primary"}`}><Mic className="size-4" aria-hidden="true" /></button>}

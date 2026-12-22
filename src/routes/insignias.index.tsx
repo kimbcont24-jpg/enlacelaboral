@@ -68,7 +68,7 @@ function PaginaInsignias() {
   const [aciertos, setAciertos] = useState(0);
   const raiz = useRef<HTMLDivElement>(null);
   const revisado = useRef(false);
-  const abierta = useRef(false);
+  const navigate = Route.useNavigate();
 
   useEffect(() => { void pruebasActivas().then(setDisponibles); }, []);
   useEffect(() => (raiz.current ? iniciarFx(raiz.current) : undefined), []);
@@ -106,14 +106,13 @@ function PaginaInsignias() {
     if (refRegreso) window.history.replaceState(null, "", "/insignias");
   }, [listo, refRegreso, revisar]);
 
-  // Viene desde una vacante («Este puesto pide…»): se abre esa prueba directo.
-  useEffect(() => {
-    if (!pruebaPedida || !listo || abierta.current || refRegreso) return;
-    abierta.current = true;
-    setElegida(pruebaPedida);
-  }, [pruebaPedida, listo, refRegreso]);
+  // Viene desde una vacante («Este puesto pide…») o de Nexa: se abre esa prueba directo. Al cerrarla se limpia el enlace.
+  useEffect(() => { if (pruebaPedida && listo && !refRegreso) setElegida(pruebaPedida); }, [pruebaPedida, listo, refRegreso]);
 
-  const cerrar = useCallback(() => setElegida(null), []);
+  const cerrar = useCallback(() => {
+    setElegida(null);
+    if (pruebaPedida) void navigate({ search: {}, replace: true, resetScroll: false });
+  }, [navigate, pruebaPedida]);
 
   return (
     <div ref={raiz} className="ins min-h-screen">

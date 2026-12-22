@@ -10,6 +10,7 @@
  */
 import { palabras, relevancia, sinTildes } from "@/lib/buscar";
 import { pesos, salarioNeto, VIGENCIA } from "@/lib/calculos";
+import { MINUTOS_MAX, SITUACIONES, infoPrueba, pruebasParaPuesto } from "@/lib/insignias-datos";
 import { CENTRO_PROVINCIA } from "@/lib/jornadas";
 import { filtrosDeBusqueda, resultadosListado, type BusquedaListado } from "@/lib/listado";
 import type { Vacante } from "@/lib/vacantes";
@@ -20,7 +21,7 @@ export type Accion = "guia" | "neto" | "cerca" | "oferta" | "practica" | "cv" | 
 /** `vac`: una pregunta sobre la vacante abierta (ver lib/nexa-saber). */
 export type Chip = { t: string; b?: Busqueda; di?: string; hace?: Accion; vac?: string };
 export type Enlace = { t: string; to: string; search?: Record<string, unknown>; hash?: string; fuera?: string };
-export type Respuesta = { texto: string; puntos?: string[]; jobs?: Vacante[]; total?: number; busqueda?: Busqueda; chips?: Chip[]; enlaces?: Enlace[]; espera?: "neto" | "cerca" | "oferta" | "extra" | "vivo"; porque?: Record<string, string>; aplicar?: Vacante; sin?: string; noSupo?: boolean };
+export type Respuesta = { texto: string; puntos?: string[]; jobs?: Vacante[]; total?: number; busqueda?: Busqueda; chips?: Chip[]; enlaces?: Enlace[]; espera?: "neto" | "cerca" | "oferta" | "extra" | "vivo" | "insignia"; porque?: Record<string, string>; aplicar?: Vacante; sin?: string; noSupo?: boolean };
 
 const plural = (n: number, uno: string, varios: string) => `${n.toLocaleString("es-DO")} ${n === 1 ? uno : varios}`;
 
@@ -355,6 +356,34 @@ export function responderOferta(texto: string): Respuesta {
   };
 }
 
+/** Insignias de habilidad: qué son y por cuál empezar según el trabajo que busca. Usa los mismos datos que /insignias. */
+function responderInsignia(t: string, texto: string): Respuesta {
+  const puesto = t.match(/insignias?\b.*?\b(?:para|de|como)(?: (?:ser|un|una|trabajar|trabajo|puesto|vacante|de|en|el|la|como))* ([a-z].{2,38})$/)?.[1];
+  // «insignia para mi CV» o «de habilidad» no nombran un trabajo.
+  if (puesto && !/^(mi|mis|tu|su|cv|curriculum|linkedin|habilidad|enlace|perfila|que|quien|ustedes|empresas?|algo|todos?|cualquier|poner|aplicar|ganar|ver|hacer|conseguir)\b/.test(puesto)) return insigniaPara(comoLoEscribio(puesto, texto));
+  if (/\b(cual|cuales|que insignias?|por donde)\b.*\b(conviene|convienen|sirve|sirven|empiezo|empezar|hago|escojo|elijo|toca|piden)\b/.test(t)) return { texto: "¿Qué trabajo buscas? Escríbeme el puesto y te digo por cuál empezar.", espera: "insignia" };
+  return {
+    texto: `Una insignia sale de una prueba gratis en línea: ${SITUACIONES} situaciones como las del trabajo, con un máximo de ${MINUTOS_MAX} minutos. Si te va bien, la pones en tu CV y la empresa puede comprobarla. No es un curso ni un título.`,
+    enlaces: [{ t: "Ver las insignias", to: "/insignias" }],
+    chips: [{ t: "¿Cuál me conviene?", di: "¿Qué insignia me conviene?" }],
+  };
+}
+/** La misma palabra con sus tildes, tal como la persona la escribió. */
+function comoLoEscribio(plano: string, texto: string): string {
+  const t = texto.normalize("NFC");
+  const i = sinTildes(t).lastIndexOf(plano);
+  return i < 0 ? plano : t.slice(i, i + plano.length).toLowerCase();
+}
+function insigniaPara(puesto: string): Respuesta {
+  const [una, otra] = pruebasParaPuesto(puesto).recomendadas.map((id) => infoPrueba(id)!);
+  if (!una) return { texto: `No tenemos una prueba específica para «${puesto}». Atención al detalle y Organización sirven en casi cualquier puesto.`, enlaces: [{ t: "Ver todas las insignias", to: "/insignias" }] };
+  return {
+    texto: `Para «${puesto}» empieza por ${una.nombre}.${otra ? ` Después te puede servir ${otra.nombre}.` : ""}`,
+    enlaces: [{ t: `Ver ${una.nombre}`, to: "/insignias", search: { prueba: una.id } }, ...(otra ? [{ t: `Ver ${otra.nombre}`, to: "/insignias", search: { prueba: otra.id } }] : [])],
+    chips: [{ t: `Vacantes de ${puesto}`, b: { q: puesto } }],
+  };
+}
+
 const PREGUNTA = /^(que|como|cuando|donde|por ?que|cual|quien|puedo|puedes|se puede|cuanto|es verdad|debo|tengo que|me pueden)\b/;
 
 /** ¿Es una respuesta que no necesita la lista de vacantes? Devuelve null si lo que toca es buscar. */
@@ -364,6 +393,9 @@ export function responderSinLista(texto: string, espera?: Respuesta["espera"]): 
   if (espera === "oferta" && t.length >= 40) return responderOferta(texto);
   if (espera === "neto" && montoDe(texto, true) && t.length < 40) return responderNeto(texto);
   if (t.length > 180) return responderOferta(texto);
+  const llano = t.replace(/[?!.,;]+/g, " ").replace(/\s+/g, " ").trim();
+  if (/\binsignias?\b/.test(llano)) return responderInsignia(llano, texto);
+  if (espera === "insignia" && llano.length >= 3 && llano.length <= 40) return insigniaPara(comoLoEscribio(llano.replace(/^(de|como|busco|quiero|un|una|trabajo|puesto)( (de|como|un|una|ser|trabajar|trabajo))* /, ""), texto));
   if (/^(mis )?derechos( laborales)?$/.test(t)) return { texto: "¿Sobre qué tema?", chips: [] };
   if (/\bneto\b|me (llega|llegan|llegaria|queda|quedan|quedaria|descuentan|descontarian)\b|descuentos? (de|del) (ley|sueldo|salario)|sueldo libre|\b(afp|sfs|isr)\b/.test(t)) return responderNeto(texto);
   if (/estafa|fraude|(es|sera|seria) (real|confiable|falsa|segura|verdad)|me (piden|pidieron|estan pidiendo) (dinero|pagar|deposit|la cedula)|revisar? (esta|una|la) oferta/.test(t)) {
