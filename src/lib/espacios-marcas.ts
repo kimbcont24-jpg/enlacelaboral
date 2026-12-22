@@ -84,7 +84,7 @@ export const ESPACIOS: { id: EspacioId; nombre: string; donde: string; publico: 
   { id: "blog", nombre: "Al final de cada artículo", donde: "Blog «Entre líneas»", publico: "candidatos", por: "Quien termina un artículo está con la mente abierta a aprender algo más." },
   { id: "insignias", nombre: "Ruta de las insignias", donde: "/insignias (ruta de crecimiento), resultado de la prueba y verificación pública", publico: "todos", por: "La insignia es la puerta de entrada: quien la gana quiere subir de nivel (capacitación) y la empresa que la verifica quiere evaluar a fondo (Perfila). Solo salen Perfila y CENTALIA, cada una en su escalón." },
   { id: "sector", nombre: "Secciones por sector", donde: "/tech (Enlace Tech): bloque para quien recluta tech, tarjeta dentro de las vacantes y paso «Demuéstralo»", publico: "todos", por: "Quien entra a una sección de un sector busca justo ese perfil. Se le ofrece la línea de la marca para ese sector: a la empresa, finalistas evaluados; a quien busca empleo, entrar al banco de talento." },
-  { id: "pie", nombre: "Pie de página", donde: "Todas las páginas, franja «Proyectos aliados»", publico: "todos", por: "Discreto y siempre presente: da a conocer el ecosistema completo." },
+  { id: "pie", nombre: "Pie de página", donde: "Todas las páginas, última fila del pie", publico: "todos", por: "Discreto y siempre presente: da a conocer el ecosistema completo." },
 ];
 
 export type ConfigMarcas = {
