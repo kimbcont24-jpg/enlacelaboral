@@ -95,7 +95,7 @@ export const DETALLE: Record<PruebaInsignia, DetallePrueba> = {
     enFrase: "inglés", buscar: "ingles",
     areas: [
       { id: "comprender", nombre: "Entender mensajes", mira: "Leer un correo o un chat y saber qué te piden.", fuerte: "Lees un mensaje de trabajo en inglés y captas lo que te piden.", practicar: "Lee avisos y correos cortos en inglés y busca primero qué quiere la persona." },
-      { id: "responder", nombre: "Responder bien", mira: "Escoger una respuesta clara y con buen trato.", fuerte: "Respondes con claridad y con el tono que se espera en un trabajo.", practicar: "Apréndete frases completas de trabajo: «Could you hold for a moment?», «May I take a message?»." },
+      { id: "responder", nombre: "Responder bien", mira: "Escoger una respuesta clara y con buen trato.", fuerte: "Respondes con claridad y con el tono que se espera en un trabajo.", practicar: "Apréndete frases completas de trabajo, como «I'll look into it right away» o «Thank you for your patience»." },
       { id: "vocabulario", nombre: "Vocabulario del trabajo", mira: "Palabras de oficina, ventas, envíos y horarios.", fuerte: "Manejas las palabras que más se usan en el trabajo.", practicar: "Haz una lista de 20 palabras de tu área y cuidado con las que se parecen al español." },
       { id: "gramatica", nombre: "Escribir sin errores", mira: "Tiempos verbales, preguntas y frases de todos los días.", fuerte: "Escribes frases correctas en presente y en pasado.", practicar: "Repasa el pasado simple y las preguntas con «did»." },
     ],
