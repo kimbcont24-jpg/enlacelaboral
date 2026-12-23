@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Calculator, ChevronDown, Info, MapPin, Search, Share2, X } from "lucide-react";
+import { ArrowRight, Calculator, ChevronDown, Info, MapPin, Radar, Search, Share2, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { BarraRango, Comparador, Contador } from "@/components/salarios/Piezas";
@@ -74,9 +74,11 @@ function RadarSalarial() {
     <div className="min-h-screen bg-background text-foreground">
       <Header />
 
-      <section className="hero-dark">
-        <div className="mx-auto max-w-5xl px-6 pb-24 pt-12 md:pb-28 md:pt-16">
-          <h1 className="max-w-3xl text-balance text-4xl font-extrabold tracking-tight md:text-6xl">¿Cuánto se ofrece por <span className="text-[#ffd84d]">tu puesto?</span></h1>
+      <section className="relative overflow-hidden bg-[#0a2f5c] text-white">
+        <RadarFondo />
+        <div className="relative mx-auto max-w-5xl px-6 pb-24 pt-12 md:pb-28 md:pt-16">
+          <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-bold text-[#ffd84d]"><Radar className="size-4" aria-hidden="true" /> Radar salarial dominicano</p>
+          <h1 className="mt-4 max-w-3xl text-balance text-4xl font-extrabold tracking-tight md:text-6xl">¿Cuánto se ofrece por <span className="text-[#ffd84d]">tu puesto?</span></h1>
           <p className="mt-4 max-w-2xl text-lg text-white/85">Busca un puesto y mira los sueldos que publican las vacantes en República Dominicana.</p>
           <label className="mt-7 flex h-16 items-center gap-3 rounded-2xl bg-white px-4 text-[#14213a] focus-within:ring-4 focus-within:ring-[#ffd84d]">
             <Search className="size-5 shrink-0 text-[#1d6ff2]" aria-hidden="true" />
@@ -433,5 +435,19 @@ function Encabezado({ id, titulo, texto }: { id: string; titulo: string; texto: 
       <h2 id={id} className="text-2xl font-extrabold md:text-3xl">{titulo}</h2>
       <p className="mt-1 text-muted-foreground">{texto}</p>
     </header>
+  );
+}
+
+/** Ondas de radar de fondo. Se quedan quietas si la persona pidió menos movimiento. */
+function RadarFondo() {
+  return (
+    <svg aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-[520px] opacity-30 md:right-0" viewBox="0 0 400 400">
+      {[60, 110, 160, 200].map((r) => <circle key={r} cx={200} cy={200} r={r} fill="none" stroke="#ffd84d" strokeOpacity={0.35} />)}
+      <g className="motion-safe:animate-[spin_8s_linear_infinite]" style={{ transformOrigin: "200px 200px" }}>
+        <path d="M200 200 L200 0 A200 200 0 0 1 341 59 Z" fill="url(#barrido)" />
+      </g>
+      <defs><linearGradient id="barrido" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#ffd84d" stopOpacity="0" /><stop offset="1" stopColor="#ffd84d" stopOpacity="0.5" /></linearGradient></defs>
+      {[[260, 90], [120, 140], [300, 250], [170, 300]].map(([cx, cy]) => <circle key={`${cx}`} cx={cx} cy={cy} r={4} fill="#ffd84d" />)}
+    </svg>
   );
 }
