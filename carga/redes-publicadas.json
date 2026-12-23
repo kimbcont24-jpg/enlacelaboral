@@ -5470,5 +5470,65 @@
     "canal": "instagram-historia",
     "fecha": "2026-12-23T18:56:00-04:00",
     "post": "17924332725556463"
+  },
+  {
+    "id": "4a4ec55b-f243-490c-b92c-18df0fd6b4d6",
+    "canal": "facebook",
+    "fecha": "2026-12-23",
+    "post": "109048674048597_1552037203691474"
+  },
+  {
+    "id": "005a9a3b-cc88-449c-a89e-bed6047eac4c",
+    "canal": "facebook",
+    "fecha": "2026-12-23",
+    "post": "109048674048597_1552037203691474"
+  },
+  {
+    "id": "69ec2c71-7a94-41b4-85a9-3f63a5975f7c",
+    "canal": "facebook",
+    "fecha": "2026-12-23",
+    "post": "109048674048597_1552037203691474"
+  },
+  {
+    "id": "a4efc6c6-ae33-4eaf-b7ea-0d0199d090e0",
+    "canal": "facebook",
+    "fecha": "2026-12-23",
+    "post": "109048674048597_1552037203691474"
+  },
+  {
+    "id": "588e4a3f-bee5-4543-9fae-4ff1a2d002d8",
+    "canal": "facebook",
+    "fecha": "2026-12-23",
+    "post": "109048674048597_1552037203691474"
+  },
+  {
+    "id": "4a4ec55b-f243-490c-b92c-18df0fd6b4d6",
+    "canal": "instagram",
+    "fecha": "2026-12-23",
+    "post": "18122099060113737"
+  },
+  {
+    "id": "005a9a3b-cc88-449c-a89e-bed6047eac4c",
+    "canal": "instagram",
+    "fecha": "2026-12-23",
+    "post": "18122099060113737"
+  },
+  {
+    "id": "69ec2c71-7a94-41b4-85a9-3f63a5975f7c",
+    "canal": "instagram",
+    "fecha": "2026-12-23",
+    "post": "18122099060113737"
+  },
+  {
+    "id": "a4efc6c6-ae33-4eaf-b7ea-0d0199d090e0",
+    "canal": "instagram",
+    "fecha": "2026-12-23",
+    "post": "18122099060113737"
+  },
+  {
+    "id": "588e4a3f-bee5-4543-9fae-4ff1a2d002d8",
+    "canal": "instagram",
+    "fecha": "2026-12-23",
+    "post": "18122099060113737"
   }
 ]
