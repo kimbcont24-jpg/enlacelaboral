@@ -1,5 +1,6 @@
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
+import { medirPaso } from "@/lib/embudo";
 import type { Vacante } from "@/lib/vacantes";
 
 // La ventana de «Aplicar» (con su CV, contacto directo, guardar en la nube, etc.) ya no viaja en el
@@ -18,7 +19,7 @@ export function ApplyProvider({ children }: { children: ReactNode }) {
   const [job, setJob] = useState<Vacante | null>(null);
   const [usado, setUsado] = useState(false);
   const abrir = useCallback((j: Vacante | null) => {
-    if (j) setUsado(true);
+    if (j) { setUsado(true); medirPaso("aplicar_abrir"); }
     setJob(j);
   }, []);
 

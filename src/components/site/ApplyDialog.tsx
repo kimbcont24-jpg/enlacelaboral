@@ -22,6 +22,7 @@ import { insigniasDe, textoInsignias, type Insignia } from "@/lib/insignias";
 import { correoAplicacion, enlaceConMensaje, mensajeAplicacion, viaAplicar } from "@/lib/mensajes";
 import { usePostulaciones } from "@/lib/postulaciones";
 import { responder } from "@/lib/preguntas";
+import { medirPaso, viaDeEnlace } from "@/lib/embudo";
 import { conLimite, deLaEmpresa, enlaceAplicar, type Vacante } from "@/lib/vacantes";
 import { useParecidas } from "@/lib/parecidas";
 
@@ -130,6 +131,7 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
   // Abrir WhatsApp / correo / sitio: la vacante queda anotada y se muestra el siguiente paso.
   const alAbrir = () => {
     recordar();
+    medirPaso("aplicar_salida", { via: via.clave === "sitio" && enlace ? viaDeEnlace(enlace.href) : via.clave, lugar: "ventana" });
     registrar(job, via.texto);
     setEstado("enviado");
   };
@@ -142,8 +144,8 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
   const preguntas = job.preguntas ?? [];
   const enviarFormulario = async () => {
     const falta = preguntas.find((q) => !(resp[q.id] ?? "").trim());
-    if (falta) { setError(`Responde: «${falta.texto}»`); return; }
-    if (correoAviso.trim() && !correoValido && !contactoEsCorreo && !conCuenta) { setError("Revisa tu correo: parece que le falta algo (ej: nombre@gmail.com). O déjalo vacío."); return; }
+    if (falta) { medirPaso("aplicar_error", { via: via.clave, motivo: "pregunta sin responder" }); setError(`Responde: «${falta.texto}»`); return; }
+    if (correoAviso.trim() && !correoValido && !contactoEsCorreo && !conCuenta) { medirPaso("aplicar_error", { via: via.clave, motivo: "correo mal escrito" }); setError("Revisa tu correo: parece que le falta algo (ej: nombre@gmail.com). O déjalo vacío."); return; }
     setEstado("enviando");
     setError(null);
     // Las insignias viajan siempre con la aplicación, aunque la persona no incluya su CV o todavía no lo haya hecho.
@@ -168,11 +170,13 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
       } catch { err = { message: "red" }; }
     }
     if (err) {
+      medirPaso("aplicar_error", { via: via.clave, motivo: /Ya aplicaste/.test(err.message) ? "ya había aplicado" : /ya no recibe/.test(err.message) ? "vacante cerrada" : /demasiado larga/.test(err.message) ? "mensaje muy largo" : /Demasiadas|Mucho tráfico/.test(err.message) ? "límite de envíos" : "falla técnica" });
       setError(/Ya aplicaste|Demasiadas|Mucho tráfico|ya no recibe|demasiado larga/.test(err.message) ? err.message.replace("Aplicación demasiado larga", "Tu mensaje es demasiado largo. Acórtalo un poco.") : "No pudimos enviar tus datos. Revisa tu internet e intenta de nuevo.");
       setEstado("listo");
       return;
     }
     recordar();
+    medirPaso("aplicar_enviada", { via: via.clave });
     anotarAplicacion(idAplicacion);
     if (porRespaldo) {
       registrar(job, via.clave === "correo" ? "Aplicación desde Enlace Laboral" : "Formulario de Enlace Laboral");
@@ -197,7 +201,15 @@ export function ApplyDialog({ job, onClose, onCambiar }: { job: Vacante | null; 
   const IconoVia = via.clave === "whatsapp" ? MessageCircle : via.clave === "correo" ? Mail : via.clave === "formulario" ? FileText : ExternalLink;
 
   const formulario = (
-    <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void enviarFormulario(); }}>
+    <form
+      className="space-y-3"
+      onInvalidCapture={(e) => {
+        // El navegador avisa una vez por cada campo que falta: se cuenta solo el primero de cada intento.
+        const campoFalta = e.target as HTMLInputElement;
+        if (e.currentTarget.querySelector("input:invalid") === campoFalta) medirPaso("aplicar_error", { via: via.clave, motivo: campoFalta.name === "consentimiento" ? "sin autorizar sus datos" : campoFalta.type === "email" ? "correo mal escrito" : "faltan datos" });
+      }}
+      onSubmit={(e) => { e.preventDefault(); void enviarFormulario(); }}
+    >
       <p className="text-sm text-muted-foreground">{via.clave === "correo" ? "Deja tus datos y te preparamos el correo para la empresa. Sin cuenta, sin costo." : "Deja tus datos y los hacemos llegar a la empresa. Sin cuenta, sin costo."}</p>
       <input required value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" placeholder="Tu nombre completo" aria-label="Tu nombre completo" className={campo} />
       <input required value={contacto} onChange={(e) => setContacto(e.target.value)} autoComplete="tel" placeholder="Tu WhatsApp o correo" aria-label="Tu WhatsApp o correo" className={campo} />
