@@ -17,6 +17,7 @@ import { JobCard } from "@/components/site/JobCard";
 import { CONCURSA_GUIA, CONCURSA_URL, colecciones } from "@/lib/colecciones";
 import { DatosLanding } from "@/components/site/DatosLanding";
 import { combosActivos, descripcionLanding, empresaIndexable, empresasActivas, filtrarLanding, landingsArea, landingsNivel, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, tituloLanding, type Landing } from "@/lib/empleos";
+import { leerMarca } from "@/lib/grupos-enlace";
 import { publicadasCompartidas, SITIO } from "@/lib/vacantes";
 
 export const Route = createFileRoute("/empleos/$slug")({
@@ -35,7 +36,9 @@ export const Route = createFileRoute("/empleos/$slug")({
       : [];
     return { landing, lista, instituciones, relacionados, empresas: empresasActivas(jobs).slice(0, 12) };
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, match }) => {
+    // Enlace del panel «Compartir por grupos»: ?c=wa2 trae el canal y el diseño de la imagen.
+    const diseno = leerMarca((match.search as { c?: unknown }).c)?.diseno ?? 1;
     if (!loaderData) return { meta: [{ title: "Página no encontrada | Enlace Laboral" }, { name: "robots", content: "noindex" }] };
     const { landing, lista } = loaderData;
     const anio = new Date().toLocaleDateString("en-CA", { timeZone: "America/Santo_Domingo" }).slice(0, 4);
@@ -44,7 +47,7 @@ export const Route = createFileRoute("/empleos/$slug")({
     const title = landing.tipo === "empresa" ? `Empleos y vacantes en ${landing.nombre} ${anio}${n} | Enlace Laboral` : `${tituloLanding(landing)} ${anio}${n} | Enlace Laboral`;
     const desc = landing.tipo === "empresa" ? descripcionEmpresa(landing.nombre, lista) : descripcionLanding(landing, lista.length);
     return {
-      meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...metaImagen(imagenLanding(landing.slug, landing.tipo === "empresa" ? landing.nombre : undefined), tituloLanding(landing)), ...(lista.length === 0 || (landing.tipo === "empresa" && !empresaIndexable(landing.nombre, lista.length)) || ((landing.tipo === "combo" || landing.tipo === "puesto") && lista.length < MIN_VACANTES_COMBO) ? [{ name: "robots", content: "noindex, follow" }] : [])],
+      meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...metaImagen(imagenLanding(landing.slug, landing.tipo === "empresa" ? landing.nombre : undefined, diseno), tituloLanding(landing)), ...(lista.length === 0 || (landing.tipo === "empresa" && !empresaIndexable(landing.nombre, lista.length)) || ((landing.tipo === "combo" || landing.tipo === "puesto") && lista.length < MIN_VACANTES_COMBO) ? [{ name: "robots", content: "noindex, follow" }] : [])],
       links: [{ rel: "canonical", href: `${SITIO}/empleos/${landing.slug}` }],
       scripts: [{ type: "application/ld+json", children: ldLanding(landing, lista) }],
     };

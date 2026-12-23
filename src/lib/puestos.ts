@@ -41,6 +41,42 @@ export const PUESTOS: Puesto[] = [
   { slug: "pasantia", nombre: "Pasantía", plural: "Pasantías", re: /pasant|practicante|intern\b|internship|trainee/ },
 ];
 
+/**
+ * Oficios y profesiones con página propia que nacieron para compartir en grupos (22 dic 2026): /empleos/electricista, /empleos/tienda…
+ * Van aparte de PUESTOS a propósito: el Observatorio reparte cada vacante en una sola familia de PUESTOS, y sumar estas cambiaría sus números.
+ * Una vacante puede salir aquí y también en su familia grande («Técnico en refrigeración» está en Técnico y en Refrigeración).
+ */
+export const OFICIOS_EXTRA: Puesto[] = [
+  { slug: "electricista", nombre: "Electricista", plural: "Electricistas", re: /electricist|electromecanic/ },
+  { slug: "mecanico", nombre: "Mecánico", plural: "Mecánicos", re: /\bmecanic[oa]s?\b|tecnico (en |de )?automotriz/ },
+  { slug: "refrigeracion", nombre: "Refrigeración", plural: "Técnicos en refrigeración y aires", re: /refrigeracion|aires? acondicionad|tecnic.*\bhvac\b|climatizacion|chiller/ },
+  { slug: "construccion", nombre: "Construcción", plural: "Construcción, plomería y pintura", re: /albanil|varillero|maestr[oa] (de obra|constructor)|obrero|carpinter|\bpintor|ebanist|plomer|soldador|(ayudante|auxiliar|tecnico) de construccion/ },
+  { slug: "montacargas", nombre: "Montacargas", plural: "Operadores de montacargas", re: /montacarg|forklift/ },
+  { slug: "ayudante", nombre: "Ayudante", plural: "Ayudantes y auxiliares generales", re: /\bayudante|auxiliar general|\bhelper\b/ },
+  { slug: "tienda", nombre: "Tienda", plural: "Personal de tienda", re: /\btiendas?\b|\bdependient|\bretail\b/ },
+  { slug: "camarista", nombre: "Camarista", plural: "Camaristas y ama de llaves", re: /camarist|ama de llaves|housekeep|habitaciones/ },
+  { slug: "bartender", nombre: "Bartender", plural: "Bartenders y baristas", re: /bartender|barman|barista|mixolog/ },
+  { slug: "panadero", nombre: "Panadero", plural: "Panaderos y reposteros", re: /panader|reposter|pasteler/ },
+  { slug: "carnicero", nombre: "Carnicero", plural: "Carniceros", re: /carnicer|butcher/ },
+  { slug: "animador", nombre: "Animador", plural: "Animadores y entretenimiento", re: /animador|animacion|entretenimiento|entertainment|recreacion/ },
+  { slug: "reservas-y-huespedes", nombre: "Reservas y huéspedes", plural: "Reservas y atención al huésped", re: /reservas\b|reservation|concierge|bell ?boy|botones|huesped|guest|guia turist/ },
+  { slug: "cobros", nombre: "Cobros", plural: "Gestores de cobros", re: /\bcobros?\b|cobranza|cobrador|recuperacion de (cartera|credito)/ },
+  { slug: "credito-y-prestamos", nombre: "Crédito y préstamos", plural: "Oficiales de crédito y negocios", re: /credito|prestamo|oficial de negocio/ },
+  { slug: "banca", nombre: "Banca", plural: "Empleos en bancos", re: /\bbanc(a|os|ari[oa]s?)\b|\bbanco\b(?! de talento)|banking|cajer[oa](\/a)? bancari/ },
+  { slug: "auditor", nombre: "Auditor", plural: "Auditores", re: /auditor/ },
+  { slug: "compras", nombre: "Compras", plural: "Compras y suministros", re: /\bcompras\b|comprador|(?<!media )\bbuyer\b|suministro/ },
+  { slug: "comercio-exterior", nombre: "Comercio exterior", plural: "Aduanas y comercio exterior", re: /aduana|importaci|exportaci|comercio exterior/ },
+  { slug: "calidad", nombre: "Calidad", plural: "Control de calidad", re: /\bcalidad\b|\bquality\b/ },
+  { slug: "seguridad-industrial", nombre: "Seguridad industrial", plural: "Seguridad y salud en el trabajo", re: /seguridad (industrial|ocupacional|y salud|e higiene)|\bsso\b|\behs\b|prevencion de riesgos/ },
+  { slug: "datos", nombre: "Datos", plural: "Análisis de datos", re: /\bdatos\b|\bdata\b(?! entry)|power bi|business intelligence|\bbi\b/ },
+  { slug: "proyectos", nombre: "Proyectos", plural: "Gestión de proyectos", re: /proyectos?\b|project/ },
+  { slug: "arquitecto", nombre: "Arquitecto", plural: "Arquitectos", re: /arquitect[oa]s?\b(?!.*(software|soluciones|cloud|datos|sistemas))/ },
+  { slug: "disenador", nombre: "Diseñador", plural: "Diseñadores", re: /disenador|\bdesigner|diseno (grafico|de interiores|industrial)/ },
+  { slug: "nomina", nombre: "Nómina", plural: "Nómina y compensación", re: /nomina|compensaci|payroll/ },
+  { slug: "reclutador", nombre: "Reclutador", plural: "Reclutamiento y selección", re: /reclut|seleccion de personal|talent acquisition|recruiter/ },
+  { slug: "psicologo", nombre: "Psicólogo", plural: "Psicólogos y orientadores", re: /psicolog|orientador/ },
+];
+
 /** Normaliza el título para buscar sin tildes ni mayúsculas. «Coordinador(a)» y «Coordinadora» cuentan igual. */
 const prep = (titulo: string) => sinTildes(titulo).replace(/\((a|as|o|os)\)/g, "");
 
@@ -53,4 +89,4 @@ export function puestoDe(titulo: string): Puesto | null {
 /** ¿La vacante es de esta familia? (una vacante puede entrar en varias familias: «Supervisor de call center»). */
 export const esDelPuesto = (p: Puesto, titulo: string) => p.re.test(prep(titulo));
 
-export const puestoPorSlug = (s: string) => PUESTOS.find((p) => p.slug === s) ?? null;
+export const puestoPorSlug = (s: string) => PUESTOS.find((p) => p.slug === s) ?? OFICIOS_EXTRA.find((p) => p.slug === s) ?? null;

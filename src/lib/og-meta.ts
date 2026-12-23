@@ -18,6 +18,12 @@ const VERSION_PROPIA: Record<string, string> = { insignias: "2" };
 export const imagenPagina = (nombre: "portada" | "vacantes" | "empresas" | "cv" | "entrevista" | "insignias" | "gestion-humana") =>
   `https://enlacelaboralrd.com/og/paginas/${nombre}.png?v=${VERSION_PROPIA[nombre] ?? IMG_VERSION}`;
 
-/** Imagen de una página /empleos/<slug> o de una empresa (con su nombre). */
-export const imagenLanding = (slug: string, empresa?: string) =>
-  `https://enlacelaboralrd.com/og/empleos/${slug}.png${empresa ? `?n=${encodeURIComponent(empresa)}` : ""}`;
+/** Sube este número cuando cambie el diseño de los grupos, para que WhatsApp y Facebook vuelvan a buscar la imagen. */
+const VERSION_GRUPOS = "2";
+/** Imagen de una página /empleos/<slug> o de una empresa (con su nombre). `diseno`: 1 a 4, ver lib/grupos. */
+export const imagenLanding = (slug: string, empresa?: string, diseno = 1) =>
+  `https://enlacelaboralrd.com/og/empleos/${slug}.png${empresa ? `?n=${encodeURIComponent(empresa)}` : `?v=${VERSION_GRUPOS}${diseno > 1 ? `&d=${diseno}` : ""}`}`;
+
+/** Imagen de una búsqueda del listado: /vacantes?q=Servicio. */
+export const imagenBusqueda = (q: string, provincia = "", diseno = 1) =>
+  `https://enlacelaboralrd.com/og/busqueda.png?q=${encodeURIComponent(q)}${provincia ? `&p=${encodeURIComponent(provincia)}` : ""}&v=${VERSION_GRUPOS}${diseno > 1 ? `&d=${diseno}` : ""}`;
