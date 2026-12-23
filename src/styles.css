@@ -301,6 +301,15 @@ html.a11y-quieto .nexa-confeti, html.a11y-quieto .nexa-haz, html.a11y-quieto .ne
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 }
 
+/* Buscador de vacantes: al escribir se ilumina la barra completa (con su misma forma redondeada), no un cuadro dentro del campo. */
+.buscador { outline: 0 solid transparent; transition: outline-color .22s, outline-width .22s, border-color .22s; }
+.buscador:has(:is(input, select):focus) { border-color: #1d6ff2; outline: .3125rem solid rgb(29 111 242 / .2); }
+.hero-dark .buscador:has(:is(input, select):focus) { border-color: #8ec1ff; outline-color: rgb(142 193 255 / .5); }
+.buscador :is(input, select):focus-visible { outline: 0; }
+.buscador input { caret-color: #1d6ff2; }
+.buscador svg { transition: color .22s; }
+.buscador > div:focus-within > svg { color: #1d6ff2; }
+
 /* Panel de empresa: la ficha entra desde la derecha. */
 @keyframes ficha-entra { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 .ficha-entra { animation: ficha-entra 0.28s var(--ease-out-expo) both; }
