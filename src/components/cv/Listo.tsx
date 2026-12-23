@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef } from "react";
-import { Check, Download, ExternalLink, Send, Share2, X } from "lucide-react";
+import { Check, Download, ExternalLink, Send, Share2, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { contarCV } from "@/lib/cv-uso";
+import { PLUS_ACTIVO } from "@/lib/plus-flag";
 
 export type PDFListo = { url: string; archivo: File; carta: boolean; paginas: number };
 
@@ -40,6 +41,7 @@ export function Listo({ pdf, onCerrar, onEnviar, onImprimir }: { pdf: PDFListo; 
         <div className="mt-5 grid gap-2.5">
           {puede && <button type="button" onClick={() => void compartir()} className={`${boton} bg-[#0a2f5c] text-white`}><Share2 className="size-4" /> Compartir por WhatsApp o correo</button>}
           {!pdf.carta && <button type="button" onClick={onEnviar} className={`btn-aplicar ${boton}`}><Send className="size-4" /> Buscar vacantes para mi CV</button>}
+          {!pdf.carta && PLUS_ACTIVO && <a href="/plus" className={`${boton} bg-[#ece5ff] text-[#3a1a8c] hover:bg-[#e0d5ff]`}><Sparkles className="size-4" /> Que me busquen vacantes con este CV</a>}
           <div className="grid grid-cols-2 gap-2.5">
             <a href={pdf.url} target="_blank" rel="noopener" className={`${boton} border border-border hover:border-[#1d6ff2]`}><ExternalLink className="size-4" /> Abrirlo</a>
             <button type="button" onClick={() => guardarArchivo(pdf.url, pdf.archivo.name)} className={`${boton} border border-border hover:border-[#1d6ff2]`}><Download className="size-4" /> Otra vez</button>

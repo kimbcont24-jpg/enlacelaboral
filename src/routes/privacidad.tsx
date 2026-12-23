@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Bloque, LEGAL_ACTUALIZADO, PaginaLegal } from "@/components/site/Legal";
 import { supabase } from "@/integrations/supabase/client";
 import { ADSENSE_CONECTADO } from "@/lib/anuncios";
+import { PLUS_ACTIVO } from "@/lib/plus-flag";
 import { AnunciosGoogle } from "@/components/site/AnunciosGoogle";
 
 export const Route = createFileRoute("/privacidad")({
@@ -22,7 +23,7 @@ function Privacidad() {
         { I: BadgeCheck, t: "Solo los ve la empresa a la que aplicas", d: "Las demás empresas no ven tu aplicación." },
         { I: Trash2, t: "Puedes pedir que los borremos", d: "Cuando quieras, con el formulario al final de esta página." },
       ]}
-      indice={[["que", "Qué datos guardamos"], ["para", "Para qué los usamos"], ["quien", "Quién los ve"], ["donde", "Dónde y por cuánto tiempo"], ["banco", "Banco de Talento"], ["ia", "Sistemas automáticos e IA"], ["fuentes", "Vacantes de otras fuentes"], ...(ADSENSE_CONECTADO ? [["anuncios", "Anuncios de Google"] as [string, string]] : []), ["derechos", "Tus derechos"], ["seguridad", "Si algo sale mal"], ["empresas", "Reglas para empresas"], ["pedir", "Ver, corregir o borrar"]]}>
+      indice={[["que", "Qué datos guardamos"], ["para", "Para qué los usamos"], ["quien", "Quién los ve"], ["donde", "Dónde y por cuánto tiempo"], ["banco", "Banco de Talento"], ...(PLUS_ACTIVO ? [["plus", "Enlace Plus"] as [string, string]] : []), ["ia", "Sistemas automáticos e IA"], ["fuentes", "Vacantes de otras fuentes"], ...(ADSENSE_CONECTADO ? [["anuncios", "Anuncios de Google"] as [string, string]] : []), ["derechos", "Tus derechos"], ["seguridad", "Si algo sale mal"], ["empresas", "Reglas para empresas"], ["pedir", "Ver, corregir o borrar"]]}>
 
           <Bloque id="que" titulo="Qué datos guardamos">
             <p><strong>Si buscas empleo y aplicas sin cuenta:</strong> tu nombre, tu WhatsApp o correo, el mensaje que escribas, las respuestas a las preguntas de la empresa y, si tú lo eliges, tu CV en texto.</p>
@@ -74,6 +75,15 @@ function Privacidad() {
             <p><strong>Cuánto tiempo:</strong> mientras sigas inscrito. Si pasan 12 meses sin que renueves tu interés, pausamos tu inscripción para no recomendarte si ya no buscas.</p>
             <p><strong>Cómo salir:</strong> con el enlace privado que te damos al inscribirte (o en <Link to="/banco-de-talento" className="font-semibold text-primary underline">la página del Banco de Talento</Link> desde el mismo teléfono o con tu cuenta) puedes pausar o borrar tus datos al instante. También puedes pedirlo con el formulario de abajo.</p>
           </Bloque>
+
+          {PLUS_ACTIVO && (
+          <Bloque id="plus" titulo="Enlace Plus">
+            <p><strong>Qué guardamos:</strong> si haces un pedido, tu nombre, correo, WhatsApp, el CV que nos envías, lo que buscas (puestos, provincias, salario mínimo y empresas que quieres evitar), las vacantes que te elegimos y en qué va cada una.</p>
+            <p><strong>Para qué:</strong> solo para elegir tus vacantes, escribir tus mensajes y atender tu pedido. <strong>No le enviamos tu CV a ninguna empresa.</strong> Lo envías tú.</p>
+            <p><strong>Tu pago:</strong> no guardamos números de tarjeta. Si pagas con PayPal, el cobro lo procesa PayPal con sus propias reglas. De una transferencia solo guardamos el número de referencia.</p>
+            <p><strong>Cuánto tiempo:</strong> si no llegas a pagar, borramos tus datos a los 30 días. Si tu plan terminó, al año. Puedes borrarlo todo tú en cualquier momento desde «Ajustes» en tu página. Del pago queda el código, el monto y la fecha, sin tu nombre.</p>
+          </Bloque>
+          )}
 
           <Bloque id="ia" titulo="Sistemas automáticos e inteligencia artificial">
             <p>Usamos sistemas automáticos para ordenar vacantes, sugerir vacantes que encajan contigo y, en el Banco de Talento, calcular qué perfiles encajan mejor con el puesto que pide una empresa. Algunas herramientas del sitio usan inteligencia artificial.</p>

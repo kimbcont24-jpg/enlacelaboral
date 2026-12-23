@@ -50,6 +50,7 @@ const Insignias = lazy(() => seguro(() => import("@/components/admin/Insignias")
 const Encuestas = lazy(() => seguro(() => import("@/components/admin/Encuestas")).then((m) => ({ default: m.Encuestas })));
 const BancoTalento = lazy(() => seguro(() => import("@/components/admin/BancoTalento")).then((m) => ({ default: m.BancoTalento })));
 const TalentoListo = lazy(() => seguro(() => import("@/components/admin/TalentoListo")).then((m) => ({ default: m.TalentoListo })));
+const PlusAdmin = lazy(() => seguro(() => import("@/components/admin/Plus")).then((m) => ({ default: m.Plus })));
 const Vitrina = lazy(() => seguro(() => import("@/components/admin/Vitrina")).then((m) => ({ default: m.Vitrina })));
 const EspaciosMarcas = lazy(() => seguro(() => import("@/components/admin/EspaciosMarcas")).then((m) => ({ default: m.EspaciosMarcas })));
 const Reportes = lazy(() => seguro(() => import("@/components/admin/Reportes")).then((m) => ({ default: m.Reportes })));
@@ -242,6 +243,7 @@ function Admin() {
         { id: "marcaemp", label: "Marca empleadora", desc: "Beneficios, fotos y cultura", icono: Sparkles, aviso: marcaNueva, pistas: "marca empleadora employer branding beneficios fotos cultura meta 10" },
         { id: "crm", label: "Motor de empresas", desc: "Correos para atraer empresas nuevas", icono: Mail, pistas: "crm prospeccion correos alianzas inclusivas" },
         { id: "marcas", label: "Espacios de marcas", desc: "Anuncios de NST, Perfila y CENTALIA", icono: Megaphone, pistas: "anuncios publicidad marcas neuro stem talent perfila centalia patrocinio" },
+        { id: "plus", label: "Enlace Plus", desc: "Plan para candidatos: pagos por confirmar, precios, correos y resultados", icono: Sparkles, pistas: "plus premium pagos transferencias paypal planes candidatos suscripcion dinero ingresos" },
         { id: "vitrina", label: "Enlace Emprende", desc: "Independientes que le venden a empresas: radar, pedidos, correos y lanzamiento", icono: Store, pistas: "emprende vitrina proveedores independientes microempresarios emprendedores pedidos cotizacion catering uniformes sellos fundador" },
       ],
     },
@@ -326,6 +328,7 @@ function Admin() {
             {tab === "banco" && <BancoTalento />}
             {tab === "talento" && <TalentoListo onCambio={() => void contar()} />}
             {tab === "vitrina" && <Vitrina />}
+            {tab === "plus" && <PlusAdmin />}
             {tab === "pedidos" && <Pedidos />}
             {tab === "reportes" && <Reportes onCambio={() => void contar()} />}
             {tab === "empresas" && <Empresas />}

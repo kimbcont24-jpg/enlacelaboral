@@ -1,4 +1,6 @@
 import "./lib/error-capture";
+import { PLUS_ACTIVO } from "@/lib/plus-flag";
+import { rutaPlus } from "@/lib/plus-servidor";
 import { ADS_TXT } from "@/lib/anuncios";
 import { TALENTO_LISTO_ACTIVO } from "@/lib/talento-listo-flag";
 import { VITRINA_ACTIVA } from "@/lib/vitrina-flag";
@@ -87,7 +89,7 @@ async function sitemap(): Promise<Response> {
   } catch {
     filas = [];
   }
-  const fijas = ["/", "/vacantes", "/empresas-contratando", "/turismo", "/industria", "/primer-empleo", "/directo", ...(VITRINA_ACTIVA ? ["/emprende", "/emprende/unete", "/emprende/pedir"] : []), "/salud", "/bilingue", "/tech", "/remoto", "/mandos-medios", "/directivos", "/gestion-humana", "/consultoras", "/empresas", "/recursos", "/cv", "/banco-de-talento", ...(TALENTO_LISTO_ACTIVO ? ["/talento-listo"] : []), ...(PAGOS_ACTIVOS ? ["/impulso"] : []), "/herramientas", "/salarios", "/herramientas/salario-neto", "/herramientas/liquidacion", "/herramientas/regalia-pascual", "/herramientas/comparar-ofertas", "/herramientas/brujula", "/entrevista", "/herramientas/verificar-oferta", "/herramientas/generador-flyers", "/insignias", "/empresas-claras", "/pulso", "/encuestas", "/empresas-sonadas", "/duelo", "/jornadas", "/alianzas", "/empleo-para-todos", "/legal", "/seguridad", "/terminos", "/privacidad", "/cookies", ...(PAGOS_ACTIVOS ? ["/reembolsos"] : []), "/nosotros", "/contacto", "/descubrir", "/explorar"].map((p) => `<url><loc>${origen}${p === "/" ? "/" : p}</loc><lastmod>${hoy}</lastmod><changefreq>${p === "/" || p === "/vacantes" ? "hourly" : "weekly"}</changefreq></url>`);
+  const fijas = ["/", "/vacantes", "/empresas-contratando", "/turismo", "/industria", "/primer-empleo", "/directo", ...(VITRINA_ACTIVA ? ["/emprende", "/emprende/unete", "/emprende/pedir"] : []), "/salud", "/bilingue", "/tech", "/remoto", "/mandos-medios", "/directivos", "/gestion-humana", "/consultoras", "/empresas", "/recursos", "/cv", "/banco-de-talento", ...(TALENTO_LISTO_ACTIVO ? ["/talento-listo"] : []), ...(PAGOS_ACTIVOS ? ["/impulso"] : []), ...(PLUS_ACTIVO ? ["/plus"] : []), "/herramientas", "/salarios", "/herramientas/salario-neto", "/herramientas/liquidacion", "/herramientas/regalia-pascual", "/herramientas/comparar-ofertas", "/herramientas/brujula", "/entrevista", "/herramientas/verificar-oferta", "/herramientas/generador-flyers", "/insignias", "/empresas-claras", "/pulso", "/encuestas", "/empresas-sonadas", "/duelo", "/jornadas", "/alianzas", "/empleo-para-todos", "/legal", "/seguridad", "/terminos", "/privacidad", "/cookies", ...(PAGOS_ACTIVOS || PLUS_ACTIVO ? ["/reembolsos"] : []), "/nosotros", "/contacto", "/descubrir", "/explorar"].map((p) => `<url><loc>${origen}${p === "/" ? "/" : p}</loc><lastmod>${hoy}</lastmod><changefreq>${p === "/" || p === "/vacantes" ? "hourly" : "weekly"}</changefreq></url>`);
   const vacantes = filas.map((f) => `<url><loc>${origen}/vacantes/${f.id}</loc><lastmod>${f.created_at.slice(0, 10)}</lastmod></url>`);
   let notas: { slug: string; updated_at: string }[] = [];
   try {
@@ -1143,7 +1145,7 @@ async function crmEmpresas(request: Request): Promise<Response> {
  * guardada mientras se renueva por detrás (hasta 1 día). Cada publicación nueva borra la caché.
  * La sesión vive en el navegador (localStorage), así que el HTML del servidor es igual para todos.
  */
-const PRIVADAS = /^\/(admin|panel|cuenta|auth|guardadas|renovar|baja|insignias\/prueba|_serverFn|api)(\/|$)/;
+const PRIVADAS = /^\/(admin|panel|cuenta|auth|guardadas|renovar|baja|insignias\/prueba|plus\/mi-plan|_serverFn|api)(\/|$)/;
 function conCacheCDN(request: Request, url: URL, response: Response): Response {
   if (request.method !== "GET" && request.method !== "HEAD") return response;
   if (response.status !== 200 || response.headers.has("set-cookie")) return response;
@@ -1200,6 +1202,8 @@ export default {
     if (url.pathname === "/api/gracias-empresas" || url.pathname === "/api/gracias-empresas/ejemplo") return graciasEmpresas(request, url);
     if (url.pathname === "/api/alertas-envio") return alertasEnvio(request, url);
     if (url.pathname === "/api/alertas-cron") return alertasCron(request, url);
+    const plus = url.pathname.startsWith("/api/plus-") ? rutaPlus(request, url, { sbUrl: SB_URL, sbKey: SB_KEY, pasaLimite }) : null;
+    if (plus) return plus;
     if (url.pathname === "/api/emprende-correos" || url.pathname === "/api/emprende-correos/ejemplo") return emprendeCorreos(request, url);
     if (url.pathname === "/api/aplicaciones-reenvio" || url.pathname === "/api/aplicaciones-reenvio/ejemplo") return aplicacionesReenvio(request, url);
     if (url.pathname === "/api/avisos-candidato" || url.pathname === "/api/avisos-candidato/ejemplo") return avisosCandidato(request, url);

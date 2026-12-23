@@ -5,6 +5,7 @@ import { HojaCV } from "@/components/cv/Hojas";
 import type { EstiloCV } from "@/components/cv/Estudio";
 import { COLORES, disenoDe, GRUPOS, PLANTILLAS, recomendar, type Color, type Grupo, type Plantilla } from "@/lib/cv-disenos";
 import type { CV } from "@/lib/cv";
+import { enPromo, esDePlus } from "@/lib/plus";
 
 export const TOTAL_DISENOS = PLANTILLAS.length;
 /** Color que le toca a un diseño: el que eligió la persona o, si no ha elegido, el propio del diseño. */
@@ -38,7 +39,7 @@ function Tarjeta({ id, cv, estilo, onElegir }: { id: Plantilla; cv: CV; estilo: 
   return (
     <button type="button" onClick={() => onElegir(conDiseno(id, estilo))} aria-pressed={puesto} className="cvg-tarjeta group">
       <span className="cvg-marco"><Miniatura cv={cv} estilo={suyo} />{puesto && <span className="cvg-puesto"><Check className="size-3.5" /> En uso</span>}</span>
-      <span className="mt-3 block text-[15px] font-extrabold leading-tight">{d.t}</span>
+      <span className="mt-3 block text-[15px] font-extrabold leading-tight">{d.t}{esDePlus(id) && <span className="ml-2 inline-block rounded-full bg-[#ece5ff] px-2 py-0.5 align-[1px] text-xs font-extrabold text-[#4c22b0]">{enPromo() ? "Plus, gratis por ahora" : "Plus"}</span>}</span>
       <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{d.ideal}</span>
       <span className="mt-1.5 flex items-center gap-1.5 text-xs font-bold text-[#1557c4]">{d.col === 1 ? <><Rows3 className="size-3.5" /> Una columna</> : <><Columns2 className="size-3.5" /> Dos columnas</>}</span>
     </button>

@@ -11,14 +11,15 @@ import { Calificaciones } from "@/components/empresa/Calificaciones";
 import { MarcaEmpleadora } from "@/components/empresa/Marca";
 import { Opinar } from "@/components/empresa/Opinar";
 import type { Marca } from "@/lib/motivar-empresas";
+import { PLUS_ACTIVO } from "@/lib/plus-flag";
 import type { OpinionesEmpresa, TipoOpinion } from "@/lib/opiniones";
 import type { Vacante } from "@/lib/vacantes";
 
 const COMPROMISO = [
-  ["Nunca cobramos al candidato", "Buscar y aplicar es gratis, siempre."],
+  [PLUS_ACTIVO ? "Aplicar nunca se cobra" : "Nunca cobramos al candidato", "Buscar y aplicar es gratis, siempre."],
   ["Revisamos cada vacante", "La miramos antes de publicarla para reducir estafas."],
   ["Decimos lo que falta", "Si una vacante no tiene sueldo, lo indicamos tal cual."],
-] as const;
+];
 
 /** Personas (círculos) y empresas (cuadros) enlazadas a través del símbolo de Enlace. */
 function EscenaEnlace() {

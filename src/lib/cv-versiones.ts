@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { cvVacio, type CV } from "@/lib/cv";
+import { cvVacio, guardarCV, leerCV, type CV } from "@/lib/cv";
 
 /**
  * Varias versiones del CV (ej.: «Para call center», «Para ventas»). La activa vive también en «enlace-cv»,
@@ -22,6 +22,24 @@ export function guardarVersiones(v: Versiones, avisar = true) {
   if (avisar) window.dispatchEvent(new Event(EV_VERSIONES));
 }
 const nuevoId = () => Math.random().toString(36).slice(2, 10);
+
+/**
+ * Deja lista y abierta una versión desde otra página («Para Auxiliar Contable»), sin tocar las demás. Si ya existía una con
+ * ese nombre, abre esa tal como la persona la dejó. Con 8 guardadas, sale la más vieja que no sea la primera.
+ */
+export function ponerVersion(nombre: string, cv: CV): void {
+  const hoy = new Date().toISOString(), abierto = leerCV(), corto = nombre.trim().slice(0, 40);
+  const base = leerVersiones() ?? { activo: "a", lista: [{ id: "a", nombre: "Mi CV", cv: abierto ?? cvVacio, editado: hoy }] };
+  let lista = abierto ? base.lista.map((x) => (x.id === base.activo ? { ...x, cv: abierto } : x)) : base.lista;
+  let v = lista.find((x) => x.nombre === corto);
+  if (!v) {
+    v = { id: nuevoId(), nombre: corto, cv, editado: hoy };
+    if (lista.length >= 8) { const vieja = [...lista.slice(1)].sort((a, b) => a.editado.localeCompare(b.editado))[0]; lista = lista.filter((x) => x.id !== vieja?.id); }
+    lista = [...lista, v];
+  }
+  guardarVersiones({ activo: v.id, lista });
+  guardarCV(v.cv);
+}
 
 export function useVersiones(cv: CV, setCV: (cv: CV) => void, cargado: boolean) {
   const [v, setV] = useState<Versiones | null>(null);

@@ -15,6 +15,7 @@ import { CENTRO_PROVINCIA } from "@/lib/jornadas";
 import { filtrosDeBusqueda, resultadosListado, type BusquedaListado } from "@/lib/listado";
 import type { Vacante } from "@/lib/vacantes";
 import { analizarOferta } from "@/lib/verificador";
+import { PLUS_ACTIVO } from "@/lib/plus-flag";
 
 export type Busqueda = Omit<BusquedaListado, "incl">;
 export type Accion = "guia" | "neto" | "cerca" | "oferta" | "practica" | "cv" | "derechos";
@@ -326,7 +327,7 @@ const TEMAS: Tema[] = [
   { re: /denunci|discrimina/, r: { texto: "Gracias por avisar. Escríbenos qué pasó y en cuál vacante, y el equipo lo revisa.", enlaces: [{ t: "Reportar", to: "/contacto", search: { tipo: "denuncia" } }] } },
   { re: /(crear|abrir|hacer|tener) (una |mi )?cuenta|registrarme|iniciar sesion|contrasena|mi cuenta/, r: { texto: "Puedes buscar y aplicar sin cuenta. Si la creas, guardas tu CV y recibes vacantes que encajan contigo. Se entra sin contraseña.", enlaces: [{ t: "Mi cuenta", to: "/cuenta" }, { t: "Soy empresa", to: "/auth" }] } },
   { re: /(hablar|comunicar|contactar|contacto|escribir)\b.{0,20}(persona|humano|enlace|ustedes|equipo|alguien)|^contacto$|^ayuda$|telefono de enlace|correo de enlace/, r: { texto: "Claro. El equipo de Enlace Laboral te lee por este formulario o por correo.", enlaces: [{ t: "Escribirle al equipo", to: "/contacto" }] } },
-  { re: /(es|son) gratis|(cuanto )?(cuesta|cobran)\b|hay que pagar|tengo que pagar/, r: { texto: "Buscar, aplicar, crear tu CV y usar las calculadoras es gratis. Y recuerda: una empresa seria no te cobra por entrevistarte ni por contratarte.", chips: [{ t: "Revisar una oferta", hace: "oferta" }] } },
+  { re: /(es|son) gratis|(cuanto )?(cuesta|cobran)\b|hay que pagar|tengo que pagar/, r: { texto: `Buscar, aplicar, crear tu CV y usar las calculadoras es gratis.${PLUS_ACTIVO ? " Enlace Plus se paga y es opcional: te elige vacantes y te prepara los mensajes." : ""} Y recuerda: una empresa seria no te cobra por entrevistarte ni por contratarte.`, chips: [{ t: "Revisar una oferta", hace: "oferta" }] } },
   { re: /discapacidad|autis|tdah|neurodiver|neurodivergen/, r: { texto: "Hay una sección con vacantes y orientación para personas con discapacidad y neurodivergencias.", enlaces: [{ t: "Empleo para todos", to: "/empleo-para-todos" }] } },
   { re: /\bferias?\b|jornadas? de empleo/, r: { texto: "Aquí están las ferias y jornadas de empleo con su fecha y lugar.", enlaces: [{ t: "Ver ferias y jornadas", to: "/jornadas" }] } },
   { re: /banco de talento|dejar mis datos|que las empresas me (vean|encuentren)/, r: { texto: "Inscríbete en el Banco de Talento: cuando una empresa busque tu perfil, podemos recomendarte.", enlaces: [{ t: "Inscribirme", to: "/banco-de-talento" }] } },

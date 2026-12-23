@@ -5,6 +5,7 @@ import { ArrowRight, Award, BadgeCheck, Check, CheckCircle2, Download, Eye, File
 import { HojaCV, type Color, type Fuente, type Plantilla } from "@/components/cv/Hojas";
 import { COLORES, disenoDe, PLANTILLAS } from "@/lib/cv-disenos";
 import { cvVacio, type CV } from "@/lib/cv";
+import { textoDisenos } from "@/lib/plus";
 
 /** CV de ejemplo: se usa en la portada y en las miniaturas de diseño cuando la persona todavía no ha escrito nada. */
 export const CV_MUESTRA: CV = {
@@ -95,7 +96,7 @@ export function PortadaCV({ cv, cargado, estilo, puntos, siguiente, faltan, pagi
         <div>
           <p className="entra inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-white/90 ring-1 ring-white/15"><Sparkles className="size-4 text-[#ffd84d]" /> Estudio de CV · gratis de verdad</p>
           <h1 className="entra mt-5 text-balance font-display text-[2rem] font-extrabold leading-[1.08] tracking-[-0.03em] [animation-delay:60ms] sm:text-[2.6rem] xl:text-[3.1rem]">Crea un CV que haga que <span className="cve-subraya text-[#ffd84d]">te llamen</span></h1>
-          <p className="entra mt-5 max-w-xl text-pretty text-[17px] leading-relaxed text-white/85 [animation-delay:120ms]">Te guiamos paso a paso con ejemplos para tu puesto, un revisor que te dice qué mejorar y {PLANTILLAS.length} diseños pensados para lo que mira Gestión Humana. Lo descargas en PDF con un toque y aplicas a vacantes reales.</p>
+          <p className="entra mt-5 max-w-xl text-pretty text-[17px] leading-relaxed text-white/85 [animation-delay:120ms]">Te guiamos paso a paso con ejemplos para tu puesto, un revisor que te dice qué mejorar y {textoDisenos()} pensados para lo que mira Gestión Humana. Lo descargas en PDF con un toque y aplicas a vacantes reales.</p>
 
           {conDatos ? (
             <div className="vista-entra mt-7 max-w-xl rounded-3xl bg-white/[0.08] p-4 ring-1 ring-white/15 backdrop-blur-sm sm:p-5">

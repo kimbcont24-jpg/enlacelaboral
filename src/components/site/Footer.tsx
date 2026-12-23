@@ -11,6 +11,7 @@ import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { landingsArea, landingsProvincia, nombreCorto, type Landing } from "@/lib/empleos";
 import { PAGINAS_LEGALES } from "@/lib/legal";
 import { SECCIONES_ENLACE, type Ruta } from "@/lib/menu-sitio";
+import { PLUS_ACTIVO } from "@/lib/plus-flag";
 import { TALENTO_LISTO_ACTIVO } from "@/lib/talento-listo-flag";
 import { cn } from "@/lib/utils";
 import { CORREO_EMPRESAS, CORREO_INFO } from "@/lib/vacantes";
@@ -36,6 +37,7 @@ const BUSCA: EnlacePie[] = [
 
 const HERRAMIENTAS: EnlacePie[] = [
   { to: "/cv", t: "Crear mi CV" },
+  ...(PLUS_ACTIVO ? [{ href: "/plus?o=pie", t: "Enlace Plus: vacantes para tu CV", amarillo: true }] : []),
   { to: "/salarios", t: "Radar salarial" },
   { to: "/herramientas/regalia-pascual", t: "Calculadora de regalía pascual" },
   { to: "/herramientas/salario-neto", t: "Calculadora de salario neto" },

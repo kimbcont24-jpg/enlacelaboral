@@ -26,6 +26,8 @@ import { mejorarLogro, perfilDesdeDatos } from "@/lib/cv-redactar";
 import { useVersiones } from "@/lib/cv-versiones";
 import { Importar } from "@/components/cv/Importar";
 import { useApply } from "@/components/site/apply-context";
+import { DisenoPlus, VolverAPlus } from "@/components/plus/EnMiCV";
+import { anotarDiseno, textoDisenos, useDisenosPlus } from "@/lib/plus";
 import { descargarImagen, descargarWord, nombreArchivo } from "@/lib/cv-archivos";
 
 type Estilo = EstiloCV;
@@ -39,9 +41,9 @@ export const Route = createFileRoute("/cv")({
   head: () => ({
     meta: [
       { title: "Crea tu CV gratis, profesional y en minutos | Enlace Laboral" },
-      { name: "description", content: "Haz tu currículum gratis con ejemplos para tu puesto, revisor en vivo, 15 diseños y carta de presentación. PDF de un toque, sin cuenta y sin marca de agua." },
+      { name: "description", content: `Haz tu currículum gratis con ejemplos para tu puesto, revisor en vivo, ${textoDisenos()} y carta de presentación. PDF de un toque, sin cuenta y sin marca de agua.` },
       { property: "og:title", content: "Crea tu CV gratis | Enlace Laboral" },
-      { property: "og:description", content: "Ejemplos para tu puesto, revisor en vivo, 15 diseños y carta de presentación. Gratis y sin marca de agua." },
+      { property: "og:description", content: `Ejemplos para tu puesto, revisor en vivo, ${textoDisenos()} y carta de presentación. Gratis y sin marca de agua.` },
       ...metaImagen(imagenPagina("cv"), "Crea tu CV gratis. Llénalo en minutos y descárgalo en PDF."),
     ],
     links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/cv" }],
@@ -97,6 +99,7 @@ function CrearCV() {
   const cerrarListo = useCallback(() => setListo((l) => { if (l) window.setTimeout(() => URL.revokeObjectURL(l.url), 60000); return null; }), []);
   const aplicar = useApply();
   const [imprimir, setImprimir] = useState<"cv" | "carta">("cv");
+  const { cerrado } = useDisenosPlus(), [avisoDiseno, setAvisoDiseno] = useState(false);
   const [llenando, setLlenando] = useState(false);
   const [mirada, setMirada] = useState(false);
   /** Descarga en espera mientras se muestra la última revisión. */
@@ -105,9 +108,10 @@ function CrearCV() {
   const [textoCarta, setTextoCarta] = useState("");
   const [cartaPara, setCartaPara] = useState({ puesto: "", empresa: "" });
   const [rolElegido, setRolElegido] = useState<string>("");
-  useEffect(() => { setEstilo(leerEstilo()); }, []);
+  useEffect(() => { const e = leerEstilo(); setEstilo(e); anotarDiseno(e.plantilla); }, []);
   const guardarEstilo = (e: Estilo) => {
     setEstilo(e);
+    anotarDiseno(e.plantilla);
     try { localStorage.setItem(K_ESTILO, `${e.plantilla}:${e.color}:${e.fuente}:${e.propio ? 1 : 0}`); } catch { /* sin almacenamiento */ }
     window.dispatchEvent(new Event("enlace-cv-cambio"));
   };
@@ -179,6 +183,7 @@ function CrearCV() {
   const descargar = async (que: "cv" | "carta" = "cv", igual = false) => {
     if (que === "cv" && !cv.nombre.trim()) return void toast.error("Escribe al menos tu nombre.");
     if (bajando) return;
+    if (que === "cv" && cerrado(estilo.plantilla)) return setAvisoDiseno(true);
     if (que === "cv" && errores.length && !igual) return setPendiente("pdf");
     setBajando(true);
     try {
@@ -197,12 +202,14 @@ function CrearCV() {
   const copiar = async () => { try { await navigator.clipboard.writeText(textoCV(cv)); toast.success("CV copiado como texto."); } catch { toast.error("No se pudo copiar."); } };
   const bajarWord = async (igual = false) => {
     if (!cv.nombre.trim()) return void toast.error("Escribe al menos tu nombre.");
+    if (cerrado(estilo.plantilla)) return setAvisoDiseno(true);
     if (errores.length && !igual) return setPendiente("word");
     try { await descargarWord(cv, estilo); contarCV("word", estilo.plantilla); toast.success("CV en Word descargado."); } catch { toast.error("No se pudo crear el Word. Intenta otra vez."); }
   };
   const bajarImagen = async (igual = false) => {
     if (!cv.nombre.trim()) return void toast.error("Escribe al menos tu nombre.");
     if (bajando) return;
+    if (cerrado(estilo.plantilla)) return setAvisoDiseno(true);
     if (errores.length && !igual) return setPendiente("imagen");
     setBajando(true);
     try { await descargarImagen(await hacerPDF("cv"), cv); contarCV("imagen", estilo.plantilla); toast.success("Imagen descargada. Ya la puedes mandar por WhatsApp."); } catch { toast.error("No se pudo crear la imagen. Prueba con el PDF."); } finally { setBajando(false); }
@@ -296,6 +303,8 @@ function CrearCV() {
         </div>
 
         <AvisoHuecos n={faltan} onAbrir={() => setLlenando(true)} className="mt-4" />
+        <VolverAPlus cv={cv} />
+        {avisoDiseno && <DisenoPlus diseno={disenoDe(estilo.plantilla).t} onCerrar={() => setAvisoDiseno(false)} onGratis={() => { guardarEstilo({ ...estilo, plantilla: "clasico", color: estilo.propio ? estilo.color : (disenoDe("clasico").color as Color) }); setAvisoDiseno(false); toast.success("Cambiamos tu CV al diseño Clásico. Lo que escribiste sigue igual."); }} />}
 
         <div className="no-print mt-4 flex rounded-xl border border-border bg-surface p-1 lg:hidden">
           {(["editar", "ver"] as const).map((v) => <button key={v} type="button" onClick={() => setVistaMovil(v)} className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-sm font-bold ${vistaMovil === v ? "bg-[#0a2f5c] text-white" : ""}`}>{v === "editar" ? <><Pencil className="size-4" /> Editar</> : <><Eye className="size-4" /> Ver mi CV</>}</button>)}
