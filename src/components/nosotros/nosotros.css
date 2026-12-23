@@ -1,0 +1,44 @@
+/* /nosotros (23 dic 2026). Solo lo carga esa página. Usa bt-* y fx-* de styles.css; aquí va lo propio. */
+.qs-cinetico { font-size: clamp(1.9rem, 4.6vw, 3.6rem); }
+.qs-foto { margin: 0 .14em 0 .28em; }
+
+/* El CV y lo que ve quien recluta: el resaltador pasa solo */
+@keyframes qs-marca { to { background-size: 100% 100%; } }
+.qs-marca { background: linear-gradient(#ffe58a, #ffe58a) no-repeat 0 0 / 0 100%; border-radius: .2em; padding: 0 .15em; margin: 0 -.15em; animation: qs-marca .6s cubic-bezier(.65, 0, .35, 1) var(--d, 1.4s) forwards; }
+
+/* Las preguntas de reclutamiento: cada fila se enciende al bajar */
+.qs-fila { --on: clamp(0, calc((var(--p, 1) * (var(--n) + .5) - var(--i)) * 1.7), 1); }
+.qs-fila > .qs-num { background: color-mix(in srgb, var(--c) calc(var(--on) * 100%), #dbe3f0); color: color-mix(in srgb, #fff calc(var(--on) * 100%), #4a5a75); }
+.qs-fila > .qs-cuerpo { opacity: calc(.45 + var(--on) * .55); transform: translateX(calc((1 - var(--on)) * 24px)); }
+.qs-linea > span { display: block; height: 100%; background: linear-gradient(180deg, #1d6ff2, #c2185b, #0f7a43); transform-origin: top; transform: scaleY(var(--p, 1)); }
+.qs-chip { transition: background-color .2s, color .2s, translate .2s; }
+.qs-chip:hover { background: var(--c); color: #fff; translate: 0 -2px; }
+
+/* La vacante se levanta de la mesa */
+.qs-mesa { transform-origin: 50% 100%; transform: perspective(1400px) rotateX(calc((1 - var(--p, 1)) * 30deg)) rotateZ(calc(-1.6deg - (1 - var(--p, 1)) * 3deg)) scale(calc(.88 + var(--p, 1) * .12)); }
+.qs-hoja { position: relative; box-shadow: 0 40px 80px -46px rgb(7 26 61 / .7); }
+.qs-hoja::before { content: ""; position: absolute; inset: .9rem -.6rem -.8rem .6rem; z-index: -1; border-radius: inherit; background: #ffd84d; }
+
+/* La conversación: los mensajes llegan uno detrás de otro */
+@keyframes qs-msj { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: none; } }
+.qs-msj { animation: qs-msj .55s cubic-bezier(.2, .8, .3, 1.15) calc(var(--i) * .75s) both; }
+.fx-anim .qs-chat:not(.is-seen) .qs-msj { animation-play-state: paused; }
+
+/* La insignia: el anillo se llena con las 16 situaciones */
+.qs-punto { opacity: calc(.18 + clamp(0, var(--p, 1) * 17 - var(--i), 1) * .82); }
+.qs-sello { transform: rotate(calc((1 - var(--p, 1)) * -40deg)) scale(calc(.7 + var(--p, 1) * .3)); }
+
+.qs-caja { transition: translate .3s cubic-bezier(.2, .7, .2, 1), box-shadow .3s; }
+.qs-caja:hover { translate: 0 -5px; box-shadow: 0 30px 50px -32px rgb(7 26 61 / .6); }
+.qs-caja .qs-ir { transition: translate .25s ease; }
+.qs-caja:hover .qs-ir { translate: 4px 0; }
+
+.qs-caja:focus-visible, .qs-chip:focus-visible { outline: 3px solid #1d6ff2; outline-offset: 3px; }
+
+html.a11y-quieto .qs-marca { background-size: 100% 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .qs-marca { animation: none; background-size: 100% 100%; }
+  .qs-msj { animation: none; }
+  .qs-caja, .qs-chip, .qs-caja .qs-ir { transition: none; }
+  .qs-caja:hover, .qs-chip:hover, .qs-caja:hover .qs-ir { translate: none; }
+}
