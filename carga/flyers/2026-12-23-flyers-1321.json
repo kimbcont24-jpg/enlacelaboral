@@ -1,0 +1,62 @@
+[
+ {
+  "titulo": "Chofer de Distribución",
+  "empresa": "Agua Crystal",
+  "provincia": "Santo Domingo",
+  "area": "Logística",
+  "modalidad": "Campo",
+  "tipo": "Tiempo completo",
+  "experiencia": "No indica",
+  "descripcion": "Agua Crystal busca chofer de distribución, responsable de garantizar la entrega oportuna y segura de agua envasada a los clientes, manteniendo el estándar de servicio y el cuidado del vehículo. Salario RD$31,000 más horas extras y beneficios de ley. Ubicación por confirmar.",
+  "requisitos": "Normativas de tránsito y seguridad vial | Mantenimiento básico de vehículos | Uso de sistemas de gestión de rutas (si aplica) | Destrezas de conducción y manejo defensivo | Capacidad para realizar cálculos básicos | Manejo de documentos y bitácoras de entrega",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "e.rosario@aguacrystal.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/agua-crystal-chofer-distribucion.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Supervisor/a de Bodega (Almacén)",
+  "empresa": "Bepensa Dominicana",
+  "provincia": "La Altagracia (Punta Cana)",
+  "area": "Logística",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "No indica",
+  "descripcion": "Bepensa Bebidas busca supervisor/a de bodega en Punta Cana para asegurar que los procesos del área aporten a satisfacer las necesidades de los clientes y entregar productos con calidad, tiempo y forma. Horario rotativo (incluye amanecida).",
+  "requisitos": "Ingeniero/a Industrial, Lic. en Administración de Empresas o carreras afines | Experiencia en el área de almacén | Experiencia supervisando personal | Experiencia realizando inventarios | Conocimientos de logística y distribución | Disponibilidad de horario rotativo (incluyendo amanecida)",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "Tel. (829) 520-5908 (Yuleyni Tavarez)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/bepensa-supervisor-bodega-punta-cana.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Supervisor/a de Reparto",
+  "empresa": "Bepensa Dominicana",
+  "provincia": "La Altagracia (Punta Cana)",
+  "area": "Logística",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "No indica",
+  "descripcion": "Bepensa Bebidas (Coca-Cola) busca supervisor/a de reparto en Punta Cana para asegurar la entrega del producto al cliente y al personal de reparto, cumpliendo la visita y entrega en tiempo y forma a todos los clientes con pedidos.",
+  "requisitos": "Profesional o estudiante de término de Industrial, Logística o Administración | Licencia categoría 02 mecánico | Manejo de personal | Administración de rutas | Servicio al cliente y técnicas de ventas | Manejo de objeciones | Office (Word y Excel) nivel intermedio",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "Tel. (829) 520-5908 (Yuleyni Tavarez)",
+  "imagen": "https://enlace-rd.vercel.app/flyers/bepensa-supervisor-reparto-punta-cana.jpg",
+  "redes": "si"
+ },
+ {
+  "titulo": "Secretario/a",
+  "empresa": "Unigastro (Centro Médico de Gastroenterología)",
+  "provincia": "Santo Domingo",
+  "area": "Administración",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "No indica",
+  "descripcion": "Unigastro, centro médico de gastroenterología, busca secretario/a para su sucursal de Boca Chica. Se valoran las habilidades de comunicación y servicio al paciente.",
+  "requisitos": "Habilidades de comunicación y servicio al paciente | Manejo de computadora y herramientas de oficina | Organización, responsabilidad y puntualidad",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "unigastrord@gmail.com",
+  "sin_imagen": "el flyer pide «buena presencia» y nombra el puesto solo en femenino («Secretaria»); no se copió el requisito",
+  "redes": "si"
+ }
+]
