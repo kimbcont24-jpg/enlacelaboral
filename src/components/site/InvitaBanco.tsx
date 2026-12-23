@@ -2,7 +2,7 @@ import { ArrowRight, Lock, Sparkles, Target, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { leerTokenBanco, misOportunidades } from "@/lib/banco";
-import { useVacantes } from "@/lib/vacantes";
+import { useVacantesSi } from "@/lib/vacantes";
 
 /** Ganchos que rotan en el listado (21 dic 2026). {a} = área, {n} = vacantes de hoy en esa área. */
 const GANCHOS_AREA = [
@@ -23,7 +23,9 @@ const GANCHOS = [
  * - Si está inscrito sin nada pendiente: no estorba.
  */
 export function InvitaBanco({ origen, className = "", grande = false, area = "", variante = "lista", turno = 0 }: { origen: string; className?: string; grande?: boolean; area?: string; variante?: "lista" | "ficha" | "simple"; turno?: number }) {
-  const { jobs } = useVacantes();
+  // El conteo solo sale en la tarjeta del listado, donde la lista ya está. En las demás (la banda del pie de página, por ejemplo)
+  // no se pide: hacía bajar la lista completa, unos 375 KB, en casi todas las páginas del sitio (22 dic 2026).
+  const { jobs } = useVacantesSi(!grande && variante === "lista");
   const [token, setToken] = useState<string | null>(null);
   const [pendientes, setPendientes] = useState(0);
   useEffect(() => {

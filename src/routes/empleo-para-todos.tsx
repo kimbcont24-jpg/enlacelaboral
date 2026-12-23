@@ -95,8 +95,11 @@ function EmpleoParaTodos() {
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.05fr_1fr]">
           <div>
             <p className="fx-up inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-white/90 ring-1 ring-white/15"><ShieldCheck className="size-4 text-[#ffd84d]" aria-hidden="true" /> Cero discriminación · Gratis</p>
-            <h1 className="fx-up mt-4 max-w-3xl text-balance font-display text-[2.4rem] font-extrabold leading-[1.04] tracking-tight [animation-delay:.1s] md:text-[3.8rem]">
-              Empleo para <span className="bt-subraya relative whitespace-nowrap text-[#ffd84d]">todas<svg aria-hidden="true" viewBox="0 0 300 24" preserveAspectRatio="none" className="bt-trazo absolute -bottom-2 left-0 h-4 w-full"><path d="M4 16 C 60 6, 120 22, 180 10 S 270 8, 296 14" fill="none" stroke="#ff5c8a" strokeWidth="6" strokeLinecap="round" pathLength={1} /></svg></span> las personas
+            <h1 className="fx-up mt-4 max-w-3xl font-display text-[2.4rem] font-extrabold leading-[1.04] tracking-tight [animation-delay:.1s] md:text-[3.8rem]">
+              {/* Las líneas van partidas a mano: con la letra de respaldo o con la de la marca ocupa lo mismo y nada se mueve */}
+              <span className="block">Empleo para </span>
+              <span className="block"><span className="bt-subraya relative whitespace-nowrap text-[#ffd84d]">todas<svg aria-hidden="true" viewBox="0 0 300 24" preserveAspectRatio="none" className="bt-trazo absolute -bottom-2 left-0 h-4 w-full"><path d="M4 16 C 60 6, 120 22, 180 10 S 270 8, 296 14" fill="none" stroke="#ff5c8a" strokeWidth="6" strokeLinecap="round" pathLength={1} /></svg></span> las </span>
+              <span className="block">personas</span>
             </h1>
             <p className="fx-up mt-5 max-w-xl text-lg text-white/85 [animation-delay:.2s]">Aquí ninguna vacante puede pedirte edad, sexo ni foto. Y si conseguir trabajo se te hace más difícil por tu situación, te decimos qué vacantes te sirven, qué decir y quién te ayuda gratis.</p>
             <div className="fx-up mt-7 flex flex-wrap gap-3 [animation-delay:.3s]">
@@ -121,7 +124,7 @@ function EmpleoParaTodos() {
             {CASOS.map((c) => (
               <li key={c.id} className="last:col-span-2 md:last:col-span-1">
                 <a href={`#${c.id}`} onClick={() => setCaso(c.id)} className="ept-caso flex h-full flex-col overflow-hidden rounded-2xl shadow-[0_18px_40px_-22px_rgb(0_0_0/.8)]" style={{ background: c.color }}>
-                  <span className="block overflow-hidden"><img src={U(c.foto, 432, 260, c.recorte)} alt="" loading="lazy" width={432} height={260} className="h-[6.5rem] w-full object-cover sm:h-[8rem]" style={c.foco ? { objectPosition: c.foco } : undefined} /></span>
+                  <span className="block overflow-hidden"><img src={U(c.foto, 432, 260, c.recorte?.[0])} alt="" loading="lazy" width={432} height={260} className="h-[6.5rem] w-full object-cover sm:h-[8rem]" /></span>
                   <span className="flex flex-1 items-center justify-between gap-2 px-3.5 py-3 text-white">
                     <span className="min-w-0"><b className="block font-extrabold leading-tight">{c.titulo}</b><span className="mt-0.5 block text-[0.8rem] font-semibold">{n(c.id) > 0 ? `${miles(n(c.id))} ${n(c.id) === 1 ? "vacante" : "vacantes"} hoy` : "Qué hacer y quién te ayuda"}</span></span>
                     <ArrowRight className="ept-ir size-5 shrink-0" aria-hidden="true" />
