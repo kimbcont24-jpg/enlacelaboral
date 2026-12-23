@@ -338,17 +338,6 @@ html.a11y-quieto *, html.a11y-quieto *::before, html.a11y-quieto *::after { anim
 html.a11y-lectura body { letter-spacing: 0.03em; word-spacing: 0.12em; line-height: 1.75; }
 html.a11y-lectura p, html.a11y-lectura li { max-width: 70ch; }
 
-/* ───────── Empleo para todas las personas: constelación «enlace», aparición al bajar ───────── */
-@keyframes ept-fluye { to { stroke-dashoffset: -24; } }
-@keyframes ept-flota { 0%, 100% { transform: translate(-50%, -50%) translateY(0); } 50% { transform: translate(-50%, -50%) translateY(-6px); } }
-@keyframes ept-latido { 0% { transform: scale(.9); opacity: .55; } 100% { transform: scale(1.9); opacity: 0; } }
-@keyframes ept-gira { to { transform: rotate(360deg); } }
-.ept-linea { stroke-dasharray: 4 8; animation: ept-fluye 1.6s linear infinite; }
-.ept-nodo { position: absolute; transform: translate(-50%, -50%); animation: ept-flota 5s ease-in-out infinite; }
-.ept-latido::before { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: currentColor; animation: ept-latido 2.4s ease-out infinite; }
-.ept-orbita { animation: ept-gira 60s linear infinite; transform-origin: center; }
-.ept-grano { background-image: radial-gradient(rgb(10 47 92 / 0.07) 1px, transparent 1px); background-size: 18px 18px; }
-
 /* ───────── Logo que se enlaza al bajar (EnlaceAnimado) ───────── */
 .enl-fondo {
   background:
@@ -419,7 +408,6 @@ html.a11y-lectura p, html.a11y-lectura li { max-width: 70ch; }
   .enl-fondo { animation: none; background-size: 100% 100%; }
   .enl-fondo.mix-blend-multiply { mix-blend-mode: normal; }
   .enl-halo { filter: none; }
-  .ept-orbita, .ept-nodo, .ept-latido::before { animation: none; }
 }
 
 /* Perfil de empresa: manchas de color de la portada */
@@ -870,14 +858,9 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 .ent-trazo { stroke-dasharray: 320; stroke-dashoffset: 320; animation: ent-trazo 1.1s .75s cubic-bezier(.2,.7,.2,1) forwards; }
 @media (prefers-reduced-motion: reduce) { .ent-trazo { animation: none; stroke-dashoffset: 0; } }
 
-/* Empleo para todas las personas (/empleo-para-todos) · 6 dic 2026 */
-.fx-deal > * { opacity: clamp(0, calc(var(--p, 1) * 2), 1); }
-@media (min-width: 1024px) { .fx-deal > * {
-  transform: translateX(calc((1 - var(--p, 1)) * var(--k) * -102%)) rotate(calc((1 - var(--p, 1)) * var(--k) * 8deg)) translateY(calc((1 - var(--p, 1)) * 60px)); } }
-.ept-num { background: color-mix(in srgb, var(--c) calc(var(--on) * 100%), #c9d3e3); transform: scale(calc(.8 + var(--on) * .2)); }
-.ept-marca { transform: rotate(calc((1 - var(--p, 1)) * -25deg)) scale(calc(.8 + var(--p, 1) * .2)); }
+/* La X de los avisos que se tachan (/talento-listo) */
 .fx-strike .ept-x { opacity: calc(.35 + var(--on) * .65); transform: scale(calc(.6 + var(--on) * .4)) rotate(calc((1 - var(--on)) * -90deg)); }
-@media (prefers-reduced-motion: reduce) { .fx-deal > *, .ept-num, .ept-marca, .fx-strike .ept-x { transform: none !important; opacity: 1 !important; } }
+@media (prefers-reduced-motion: reduce) { .fx-strike .ept-x { transform: none !important; opacity: 1 !important; } }
 
 /* =========================================================================
    Empresas claras (/empresas-claras) · 10 dic 2026 · un efecto por sección

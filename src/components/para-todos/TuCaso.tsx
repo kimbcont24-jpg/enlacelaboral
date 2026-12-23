@@ -189,7 +189,7 @@ function Fila({ j }: { j: FilaCaso }) {
       <Link to="/vacantes/$id" params={{ id: j.id }} className="group flex min-h-[4.25rem] items-center gap-3 py-3">
         <span className="min-w-0 flex-1">
           <span className="block truncate font-bold leading-snug group-hover:underline">{j.titulo}</span>
-          <span className="block truncate text-sm text-muted-foreground">{[j.empresa, nombreCorto(j.provincia), j.salario].filter(Boolean).join(" · ")}</span>
+          <span className="block truncate text-sm text-muted-foreground">{j.por && <b className="font-bold text-[var(--c)]">{j.por} · </b>}{[j.empresa, nombreCorto(j.provincia), j.salario].filter(Boolean).join(" · ")}</span>
         </span>
         <ChevronRight className="size-5 shrink-0 text-[var(--c)] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
       </Link>
