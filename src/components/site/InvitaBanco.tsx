@@ -22,7 +22,7 @@ const GANCHOS = [
  * - Si ya está inscrito y una empresa pidió su perfil: aviso destacado para responder.
  * - Si está inscrito sin nada pendiente: no estorba.
  */
-export function InvitaBanco({ origen, className = "", grande = false, area = "", variante = "lista", turno = 0 }: { origen: string; className?: string; grande?: boolean; area?: string; variante?: "lista" | "ficha" | "simple"; turno?: number }) {
+export function InvitaBanco({ origen, className = "", grande = false, area = "", variante = "lista", turno = 0 }: { origen: string; className?: string; grande?: boolean; area?: string; variante?: "lista" | "ficha" | "simple" | "grupo"; turno?: number }) {
   // El conteo solo sale en la tarjeta del listado, donde la lista ya está. En las demás (la banda del pie de página, por ejemplo)
   // no se pide: hacía bajar la lista completa, unos 375 KB, en casi todas las páginas del sitio (22 dic 2026).
   const { jobs } = useVacantesSi(!grande && variante === "lista");
@@ -78,6 +78,20 @@ export function InvitaBanco({ origen, className = "", grande = false, area = "",
         <span className="min-w-0 flex-1">
           <span className="block font-extrabold">¿Esta no es para ti? Deja que te busquen{conArea ? ` para ${area}` : ""}.</span>
           <span className="block text-sm text-muted-foreground">Banco de Talento: gratis, en 1 minuto. Te avisamos cuando una empresa verificada pida tu perfil y tú decides.</span>
+        </span>
+        <ArrowRight className="size-5 shrink-0 text-[#1557c4] transition group-hover:translate-x-1" />
+      </a>
+    );
+  }
+
+  // Páginas de grupo (/empleos/…): clara y corta, con el área ya marcada en el formulario (23 dic 2026).
+  if (variante === "grupo") {
+    return (
+      <a href={`${href}${conArea ? `&a=${encodeURIComponent(area)}` : ""}`} className={`group flex items-center gap-3 rounded-2xl border border-[#1d6ff2]/25 bg-surface p-4 text-left transition hover:border-[#1d6ff2] ${className}`}>
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#ffd84d] text-[#071A33]"><Users className="size-5" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-extrabold leading-snug">{conArea ? `Que las empresas que buscan gente de ${area} te encuentren a ti` : "Que las empresas te encuentren a ti"}</span>
+          <span className="mt-0.5 block text-sm text-muted-foreground">Entra gratis al Banco de Talento en 1 minuto. No se muestra tu teléfono y tú decides a cuál le dices que sí.</span>
         </span>
         <ArrowRight className="size-5 shrink-0 text-[#1557c4] transition group-hover:translate-x-1" />
       </a>
