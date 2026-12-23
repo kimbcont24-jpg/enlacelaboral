@@ -19,9 +19,9 @@ export function EsperanCandidatos() {
   const filas = (x.resultado?.items ?? []).filter((i) => i.mediana);
   return (
     <section aria-labelledby="esperan" className="rounded-3xl border border-border bg-surface p-6 md:p-8">
-      <p className="inline-flex items-center gap-1.5 rounded-full bg-[#ffd84d] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#0a2f5c]"><Users className="size-3.5" aria-hidden="true" /> Nuevo · la otra mitad del mercado</p>
+      <p className="inline-flex items-center gap-1.5 rounded-full bg-[#ffd84d] px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-[#0a2f5c]"><Users className="size-3.5" aria-hidden="true" /> La voz de los candidatos</p>
       <h2 id="esperan" className="mt-3 text-2xl font-extrabold md:text-3xl">Lo que esperan ganar los candidatos</h2>
-      <p className="mt-2 max-w-3xl text-muted-foreground">Arriba ves lo que ofrecen las vacantes. Aquí, lo que las personas dicen que esperan ganar en su próximo empleo, de forma anónima. Cuando las dos cifras se alejan, ahí está la razón de muchas vacantes que no se llenan.</p>
+      <p className="mt-2 max-w-3xl text-muted-foreground">Arriba ves lo que ofrecen las vacantes. Aquí, lo que las personas dicen que esperan ganar en su próximo empleo, de forma anónima.</p>
 
       {x.listo && filas.length > 0 ? (
         <>
