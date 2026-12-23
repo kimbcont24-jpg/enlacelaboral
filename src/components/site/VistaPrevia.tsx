@@ -79,6 +79,7 @@ export function VistaPrevia({ job }: { job: Vacante }) {
             <p className="text-sm text-white/70">Publicada {job.publicado}</p>
           </div>
           {afin && <span title="Según lo que buscas" className="hidden shrink-0 rounded-full bg-white/12 px-3 py-1 text-xs font-bold text-white xl:inline">✦ Coincide con: {afin.porque.slice(0, 2).join(", ")}</span>}
+          <Link to="/vacantes/$id" params={{ id: job.id }} className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-[#ffd84d] px-4 py-2.5 text-sm font-extrabold text-[#0a2f5c] shadow-[0_6px_16px_-8px_rgb(217_148_0/0.9)] transition-[transform,filter] hover:-translate-y-0.5 hover:brightness-105 motion-reduce:transform-none">Ver página completa <ArrowUpRight className="size-4" aria-hidden="true" /></Link>
         </div>
         <h2 className="mt-3.5 text-balance text-[1.6rem] font-extrabold leading-[1.12] tracking-[-0.02em]">{job.titulo}</h2>
         {job.salarioMin > 0 && <p className="mt-3 font-display text-[1.5rem] font-bold leading-none tracking-tight text-[#7ff0b8]">{job.salario} <span className="font-sans text-sm font-semibold text-white/70">al mes</span></p>}
