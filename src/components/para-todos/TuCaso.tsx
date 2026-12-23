@@ -79,7 +79,7 @@ function Panel({ c, activo, cuenta, total, enTodoElPais, provincia, setProvincia
         <div className="flex items-center gap-4 lg:sticky lg:top-28 lg:block lg:self-start">
           <div className="relative w-[7rem] shrink-0 lg:mx-auto lg:w-auto lg:max-w-[19rem]">
             <div aria-hidden="true" className="absolute inset-x-0 bottom-0 top-5 rounded-[1.1rem] bg-[var(--c)] lg:top-12 lg:rounded-[2rem]" />
-            <img src={U(c.foto, 560, 640, c.recorte)} alt="" loading="lazy" width={560} height={640} className="relative mx-auto h-[7rem] w-[84%] rounded-[.8rem] object-cover lg:h-[20rem] lg:rounded-[1.5rem] lg:shadow-[0_24px_40px_-24px_rgb(7_26_61/.6)]" style={c.foco ? { objectPosition: c.foco } : undefined} />
+            <img src={U(c.foto, 560, 640, c.recorte?.[1])} alt="" loading="lazy" width={560} height={640} className="relative mx-auto h-[7rem] w-[84%] rounded-[.8rem] object-cover lg:h-[20rem] lg:rounded-[1.5rem] lg:shadow-[0_24px_40px_-24px_rgb(7_26_61/.6)]" />
             {!!cuenta && n > 0 && <span className="bt-chip absolute -right-2 bottom-8 hidden rounded-xl bg-white px-3 py-2 text-sm font-extrabold text-[#071a3d] shadow-xl lg:block" style={{ "--k": 0 } as Css}><span className="mr-1.5 inline-block size-3 rounded-sm bg-[var(--c)] align-middle" />{miles(n)} {n === 1 ? "vacante" : "vacantes"} hoy</span>}
           </div>
           <div className="min-w-0">

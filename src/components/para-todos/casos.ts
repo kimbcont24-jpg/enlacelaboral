@@ -13,7 +13,7 @@ export type Caso = {
   id: CasoId; I: typeof Sprout; color: string;
   /** En las tarjetas y las pestañas. */ corto: string;
   /** Como lo diría la persona. */ titulo: string;
-  /** Foto libre de Unsplash, ilustrativa. En «Neurodivergencia» no sale nadie: una condición no se le pone a la cara de una persona. */ foto: string; foco?: string; /** Cómo recorta Unsplash (por defecto, buscando la cara). */ recorte?: string;
+  /** Foto libre de Unsplash, ilustrativa. En «Neurodivergencia» no sale nadie: una condición no se le pone a la cara de una persona. */ foto: string; /** Cómo recorta Unsplash [la tarjeta, la foto grande]. Por defecto busca la cara. */ recorte?: [string, string];
   para: string;
   /** Qué vacantes salen. */ regla: string;
   /** Solo cuentan las que la empresa marcó: puede haber cero, y se dice así. */ soloMarcadas?: { como: string; pero: string };
@@ -31,7 +31,7 @@ const OPORTUNIDAD: Recurso = { n: "Oportunidad 14-24", d: "Programa del Gobierno
 export const CASOS: Caso[] = [
   {
     id: "primer-empleo", I: Sprout, color: "#0f7a43", corto: "Primer empleo", titulo: "Busco mi primer empleo",
-    foto: "photo-1690264617102-0d4d1faa1322",
+    foto: "photo-1662850886700-4ec19bd30d11",
     para: "Para quien nunca ha trabajado o apenas está empezando.",
     regla: "Salen las que dicen «sin experiencia» y las que llevan la marca «Primer empleo».",
     plan: [
@@ -49,7 +49,7 @@ export const CASOS: Caso[] = [
   },
   {
     id: "estudiantes", I: GraduationCap, color: "#1d6ff2", corto: "Estudiantes", titulo: "Estoy estudiando",
-    foto: "photo-1765650113732-be18bf97956b", foco: "50% 22%",
+    foto: "photo-1546525848-3ce03ca516f6",
     para: "Para quien necesita un trabajo que le deje ir a clases.",
     regla: "Salen las pasantías, las de medio tiempo y las que llevan la marca «Para estudiantes».",
     plan: [
@@ -66,7 +66,7 @@ export const CASOS: Caso[] = [
   },
   {
     id: "horario-flexible", I: Clock, color: "#be185d", corto: "Horario flexible", titulo: "Necesito otro horario",
-    foto: "photo-1588346986082-dbadd9babce0", foco: "50% 55%",
+    foto: "photo-1606787842412-2b5ad3552bac",
     para: "Para quien cuida a alguien, tiene otro trabajo o no puede cumplir una jornada completa.",
     regla: "Salen las de medio tiempo, las de trabajo desde casa y las que llevan la marca «Horario flexible».",
     plan: [
@@ -83,7 +83,7 @@ export const CASOS: Caso[] = [
   },
   {
     id: "discapacidad", I: Accessibility, color: "#6d28d9", corto: "Discapacidad", titulo: "Tengo una discapacidad",
-    foto: "photo-1633466158216-d1c0e8b1b0b4", foco: "35% 60%",
+    foto: "photo-1633466158216-d1c0e8b1b0b4", recorte: ["focalpoint&fp-x=.42&fp-y=.4", "focalpoint&fp-x=.42&fp-y=.5"],
     para: "Para quien tiene una discapacidad física, visual, auditiva, intelectual o psicosocial, se note o no.",
     regla: "Salen solo las que la empresa marcó como inclusivas. No lo adivinamos ni lo marcamos por ella.",
     soloMarcadas: { como: "como inclusiva", pero: "Ninguna puede pedirte «perfecto estado de salud»." },
