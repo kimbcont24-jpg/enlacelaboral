@@ -235,13 +235,13 @@ async function ogDuelo(t: string, origen: string, estado = false): Promise<Respo
  * /og/empleos/<slug>.png → vista previa de las páginas /empleos/* (provincia, área, puesto, colección, combinación)
  * y de las empresas (?n=<nombre>, solo si el nombre corresponde al slug). Diseños aprobados el 7 dic 2026.
  */
-async function ogLanding(s: string, n: string, origen: string, diseno: Diseno = 1): Promise<Response> {
+async function ogLanding(s: string, n: string, origen: string, diseno?: Diseno): Promise<Response> {
   const l = resolverLanding(s, []);
   let nodo;
   if (l?.tipo === "provincia") {
     const nc = nombreCorto(l.nombre);
     nodo = l.nombre === "Remoto desde RD" ? ogProvincia("Empleos", "remotos desde RD", "Vacantes para trabajar desde casa, con información clara.") : ogProvincia("Empleos en", nc, `Vacantes disponibles en ${nc}, con información clara.`);
-  } else if (l?.tipo === "combo") {
+  } else if (l?.tipo === "combo" && !diseno) {
     const nc = nombreCorto(l.provincia.nombre);
     nodo = ogProvincia(tituloLanding(l.base), `en ${nc}`, `Vacantes disponibles en ${nc}, con información clara.`);
   } else if (l) {
@@ -260,13 +260,13 @@ async function ogLanding(s: string, n: string, origen: string, diseno: Diseno = 
   }
 }
 
-const disenoDe = (d: string | null): Diseno => (/^[1-4]$/.test(d ?? "") ? (Number(d) as Diseno) : 1);
+const disenoDe = (d: string | null) => (/^[1-4]$/.test(d ?? "") ? (Number(d) as Diseno) : undefined);
 
 /**
  * /og/busqueda.png?q=Servicio → vista previa de una búsqueda del listado (/vacantes?q=…). Con &p=Santiago, la de provincia.
  * Solo dibuja palabras que salen en las vacantes publicadas: nadie puede armar una imagen de Enlace con otro mensaje.
  */
-async function ogBusqueda(q: string, p: string, origen: string, diseno: Diseno): Promise<Response> {
+async function ogBusqueda(q: string, p: string, origen: string, diseno?: Diseno): Promise<Response> {
   const texto = busquedaLimpia(q);
   const prov = landingsProvincia.find((l) => l.nombre === p);
   try {

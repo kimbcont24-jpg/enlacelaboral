@@ -17,8 +17,11 @@ export type Diseno = (typeof DISENOS)[number]["n"];
 export const CANALES = { wa: "Canal de WhatsApp", es: "Estado de WhatsApp", gr: "Grupos de WhatsApp", fb: "Facebook", li: "LinkedIn", tg: "Telegram" } as const;
 export type Canal = keyof typeof CANALES;
 
-export function leerMarca(c: unknown): { canal: Canal; diseno: Diseno } | null {
+export function leerMarca(c: unknown): { canal: Canal; diseno: Diseno | undefined } | null {
   const m = typeof c === "string" ? c.match(/^(wa|es|gr|fb|li|tg)([1-4])?$/) : null;
-  return m ? { canal: m[1] as Canal, diseno: (Number(m[2] ?? 1) as Diseno) } : null;
+  return m ? { canal: m[1] as Canal, diseno: m[2] ? (Number(m[2]) as Diseno) : undefined } : null;
 }
-export const marcaEnlace = (canal: Canal, diseno: Diseno) => `${canal}${diseno === 1 ? "" : diseno}`;
+export const marcaEnlace = (canal: Canal, diseno?: Diseno) => `${canal}${diseno ?? ""}`;
+
+/** El contador guarda nombres de hasta 40 letras (ver lib/canal-uso, que corta igual). */
+export const claveGrupo = (slug: string) => slug.slice(0, 40);

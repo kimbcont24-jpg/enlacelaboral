@@ -34,7 +34,7 @@ const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 function vistaPrevia(s: Search, total: number | undefined) {
   const general = { title: "Vacantes en República Dominicana | Enlace Laboral", desc: "Busca vacantes en toda República Dominicana. Filtra por área, ubicación, salario y modalidad.", imagen: imagenPagina("vacantes"), alt: "Vacantes de empleo en RD. Vacantes nuevas todos los días en todo el país.", propia: false };
   if (total === 0) return general;
-  const diseno = leerMarca(s.c)?.diseno ?? 1;
+  const diseno = leerMarca(s.c)?.diseno;
   const q = busquedaLimpia(s.q), area = landingsArea.find((l) => l.nombre === s.area), prov = landingsProvincia.find((l) => l.nombre === s.provincia);
   const donde = prov ? (prov.nombre === "Remoto desde RD" ? "desde casa" : `en ${nombreCorto(prov.nombre)}`) : "";
   const que = q ? `Vacantes de ${q}` : area ? tituloLanding(area) : prov ? "Vacantes" : "";

@@ -153,6 +153,11 @@ const icono = (t: TrazosIcono, tam: number, color: string, grosor = 1.7) =>
   h("svg", { width: tam, height: tam, viewBox: "0 0 24 24", fill: "none", stroke: color, "stroke-width": grosor, "stroke-linecap": "round", "stroke-linejoin": "round" }, ...t.map(([e, a]) => h(e, a)));
 export type Pieza = { linea1: string; linea2: string; trazos: TrazosIcono };
 const dosLineas = (p: Pieza, ancho: number, c1: string, c2: string, max = 82) => {
+  // Oficio + provincia: las dos partes pueden ser largas, así que cada una se reparte en hasta 2 o 3 líneas.
+  if (p.linea2.startsWith("en ")) {
+    const a = encajar(p.linea1, ancho, 74, 38, 3), b = encajar(p.linea2, ancho, 66, 38, 2);
+    return div({ flexDirection: "column", gap: 10 }, titular(a, c1, p.linea1, { letterSpacing: -3, maxWidth: ancho }), titular(Math.min(a, b), c2, p.linea2, { letterSpacing: -2, maxWidth: ancho }));
+  }
   const t = encajar(p.linea2, ancho, max, 40, 3), t1 = Math.min(t, encajar(p.linea1, ancho, max, 40, 1));
   return div({ flexDirection: "column", gap: 4 }, titular(t1, c1, p.linea1, { letterSpacing: -3 }), titular(t, c2, p.linea2, { letterSpacing: -3, maxWidth: ancho }));
 };

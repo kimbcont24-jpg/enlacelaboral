@@ -38,7 +38,7 @@ export const Route = createFileRoute("/empleos/$slug")({
   },
   head: ({ loaderData, match }) => {
     // Enlace del panel «Compartir por grupos»: ?c=wa2 trae el canal y el diseño de la imagen.
-    const diseno = leerMarca((match.search as { c?: unknown }).c)?.diseno ?? 1;
+    const diseno = leerMarca((match.search as { c?: unknown }).c)?.diseno;
     if (!loaderData) return { meta: [{ title: "Página no encontrada | Enlace Laboral" }, { name: "robots", content: "noindex" }] };
     const { landing, lista } = loaderData;
     const anio = new Date().toLocaleDateString("en-CA", { timeZone: "America/Santo_Domingo" }).slice(0, 4);
