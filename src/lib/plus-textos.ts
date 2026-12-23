@@ -115,8 +115,10 @@ function fraseExperiencia(cv: CV, x: Elegida, ahora: number, corta = false): str
   const tareas = lineasLogros(e.logros).map(limpiarLogro).filter((o) => o.length > 5 && o.length <= 60 && !/[:|]/.test(o)).slice(0, 2).map(baja);
   return tareas.length ? `${base}, en ${y(tareas)}.` : `${base}.`;
 }
+/** «experiencia previa…» → «la experiencia previa…», para que la frase se lea como se dice. */
+const conArticulo = (t: string) => t.replace(/^(experiencia|licencia|licenciatura|certificaci[oó]n)\b/, "la $1").replace(/^(bachillerato|manejo|dominio|conocimiento|uso|curso|ingl[eé]s)\b/, "el $1").replace(/^(conocimientos|cursos)\b/, "los $1");
 function fraseRequisitos(x: Elegida): string {
-  const r = x.tiene.map(sinPunto).filter((t) => t.length >= 4 && t.length <= 75 && !/[;:]/.test(t) && /^(experiencia|manejo|dominio|conocimientos?|licencia de|ingl[eé]s|excel|bachiller|licenciatura|uso|microsoft|office|sap|quickbooks|curso|certificaci)/i.test(t)).slice(0, 2).map((t) => baja(t.replace(/^bachiller\b/i, "bachillerato")));
+  const r = x.tiene.map(sinPunto).filter((t) => t.length >= 4 && t.length <= 75 && !/[;:]/.test(t) && /^(experiencia|manejo|dominio|conocimientos?|licencia de|ingl[eé]s|excel|bachiller|licenciatura|uso|microsoft|office|sap|quickbooks|curso|certificaci)/i.test(t)).slice(0, 2).map((t) => conArticulo(baja(t.replace(/^bachiller\b/i, "bachillerato"))));
   return r.length ? `De lo que piden, cumplo con ${y(r)}.` : "";
 }
 
