@@ -9,6 +9,7 @@ import { AvisoSeguimiento } from "@/components/site/AvisoSeguimiento";
 import { AvisoInstagram } from "@/components/site/SigueInstagram";
 import { iniciarInstalable } from "@/components/site/InstalarApp";
 import { Accesibilidad } from "@/components/site/Accesibilidad";
+import { Analitica, scriptAnalitica } from "@/components/site/Analitica";
 import { Header } from "@/components/site/Header";
 import { scriptAviso } from "@/components/site/AvisoGlobal";
 import { temaDe } from "@/lib/temas-seccion";
@@ -148,8 +149,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     scripts: [
       // Vercel Web Analytics: visitas, páginas, origen y dispositivo (sin cookies).
-      { children: "window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};" },
-      { src: "/_vercel/insights/script.js", defer: true },
+      { children: scriptAnalitica },
+      { src: "/_vercel/insights/script.js", defer: true, "data-disable-auto-track": "1" },
       { children: scriptRescate },{ children: scriptApariencia }, { children: scriptEntrada }, { children: scriptAviso }, { type: "application/ld+json", children: MARCA_LD }],
   }),
   shellComponent: RootShell,
@@ -197,6 +198,7 @@ function RootComponent() {
       <ApplyProvider>
         {/* En las secciones «Enlace X» todo lo fijo (menú, logo, avisos, robot, accesibilidad) toma sus colores. */}
         <div className="contents" data-tema={tema?.id} style={tema?.vars as CSSProperties | undefined}>
+        <Analitica />
         <EntradaLogo />
         <Outlet />
         <RobotNexa />
