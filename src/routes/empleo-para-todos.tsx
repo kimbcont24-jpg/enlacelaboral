@@ -121,10 +121,10 @@ function EmpleoParaTodos() {
         <nav aria-labelledby="t-casos" className="rounded-t-[40px] bg-[#071a3d] px-4 pb-10 pt-7 sm:px-6">
           <h2 id="t-casos" className="mb-4 text-center text-sm font-extrabold uppercase tracking-widest text-[#ffd84d]">¿Cuál es tu caso?</h2>
           <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-3 md:grid-cols-5 md:gap-4">
-            {CASOS.map((c) => (
+            {CASOS.map((c, i) => (
               <li key={c.id} className="last:col-span-2 md:last:col-span-1">
                 <a href={`#${c.id}`} onClick={() => setCaso(c.id)} className="ept-caso flex h-full flex-col overflow-hidden rounded-2xl shadow-[0_18px_40px_-22px_rgb(0_0_0/.8)]" style={{ background: c.color }}>
-                  <span className="block overflow-hidden"><img src={U(c.foto, 432, 260, c.recorte?.[0])} alt="" loading="lazy" width={432} height={260} className="h-[6.5rem] w-full object-cover sm:h-[8rem]" /></span>
+                  <span className="block overflow-hidden"><img src={U(c.foto, i === CASOS.length - 1 ? 720 : 432, 260, c.recorte?.[0])} alt="" loading="lazy" width={432} height={260} className="h-[6.5rem] w-full object-cover sm:h-[8rem]" /></span>
                   <span className="flex flex-1 items-center justify-between gap-2 px-3.5 py-3 text-white">
                     <span className="min-w-0"><b className="block font-extrabold leading-tight">{c.titulo}</b><span className="mt-0.5 block text-[0.8rem] font-semibold">{n(c.id) > 0 ? `${miles(n(c.id))} ${n(c.id) === 1 ? "vacante" : "vacantes"} hoy` : "Qué hacer y quién te ayuda"}</span></span>
                     <ArrowRight className="ept-ir size-5 shrink-0" aria-hidden="true" />
@@ -287,18 +287,18 @@ function Escena() {
       <img src={U(FOTO.portada, 720, 900)} alt="" width={720} height={900} fetchPriority="high" className="bt-mancha-foto absolute bottom-2 left-1/2 h-[84%] w-[76%] -translate-x-1/2 object-cover object-top" />
       <div className="fx-depth-front absolute inset-0">
         <p className="absolute right-0 top-0 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white/80 ring-1 ring-white/20">Ejemplo</p>
-        <div className="fx-pop absolute -left-2 bottom-[24%] w-[12.5rem] rounded-2xl bg-white p-3.5 text-[#071a3d] shadow-[0_24px_50px_-20px_rgb(0_0_0/.7)] sm:-left-8" style={{ animationDelay: ".6s, 1.4s" }}>
+        <div className="fx-pop absolute -left-2 bottom-[12%] w-[10.4rem] rounded-2xl bg-white p-3 text-[#071a3d] shadow-[0_24px_50px_-20px_rgb(0_0_0/.7)] sm:-left-8 sm:bottom-[24%] sm:w-[12.5rem] sm:p-3.5" style={{ animationDelay: ".6s, 1.4s" }}>
           <p className="text-xs font-bold text-[#5b6b85]">Un aviso común</p>
-          <p className="font-extrabold">Se busca cajero/a</p>
-          <ul className="mt-1.5 space-y-1 text-[0.9rem] font-semibold text-[#4a5a75]">
+          <p className="text-[0.95rem] font-extrabold sm:text-base">Se busca cajero/a</p>
+          <ul className="mt-1.5 space-y-1 text-[0.85rem] font-semibold text-[#4a5a75] sm:text-[0.9rem]">
             {["De 18 a 25 años", "Buena presencia", "CV con foto"].map((x, i) => <li key={x}><span className="ept-raya" style={{ "--d": `${1.5 + i * .45}s` } as Css}>{x}</span></li>)}
           </ul>
         </div>
-        <div className="fx-pop absolute -right-1 top-[16%] w-[11.5rem] rounded-2xl rounded-br-md bg-white px-3.5 py-2.5 text-[#071a3d] shadow-[0_24px_50px_-20px_rgb(0_0_0/.7)] sm:-right-6" style={{ animationDelay: ".85s, 2s" }}>
+        <div className="fx-pop absolute -right-1 top-[9%] w-[11rem] sm:top-[16%] sm:w-[11.5rem] rounded-2xl rounded-br-md bg-white px-3.5 py-2.5 text-[#071a3d] shadow-[0_24px_50px_-20px_rgb(0_0_0/.7)] sm:-right-6" style={{ animationDelay: ".85s, 2s" }}>
           <p className="text-xs font-bold text-[#1557c4]">Qué decir</p>
           <p className="text-[0.9rem] font-semibold leading-snug">«¿El horario me deja ir a clases?»</p>
         </div>
-        <div className="fx-pop absolute bottom-6 right-0 flex items-center gap-2 rounded-2xl bg-[#071a3d] px-3.5 py-2.5 font-extrabold text-white shadow-[0_24px_50px_-20px_rgb(0_0_0/.7)] ring-2 ring-[#ffd84d]" style={{ animationDelay: "1.1s, 2.6s" }}>
+        <div className="fx-pop absolute bottom-1 right-0 flex items-center gap-2 rounded-2xl bg-[#071a3d] px-3 py-2 text-[0.95rem] font-extrabold text-white sm:bottom-6 sm:px-3.5 sm:py-2.5 sm:text-base shadow-[0_24px_50px_-20px_rgb(0_0_0/.7)] ring-2 ring-[#ffd84d]" style={{ animationDelay: "1.1s, 2.6s" }}>
           <span className="grid size-7 place-items-center rounded-full bg-[#ffd84d] text-[#071a3d]"><Check className="size-4 stroke-[3]" /></span> Aquí no se puede pedir
         </div>
       </div>
