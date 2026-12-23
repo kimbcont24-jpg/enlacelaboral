@@ -48,6 +48,16 @@ create table if not exists public.plus_pedidos (
   reportado_at timestamptz, pagado_at timestamptz, cerrado_at timestamptz, por text, version_terminos text not null default 'plus-v1-2026-12-22');
 create index if not exists plus_pedidos_estado on public.plus_pedidos (estado, created_at desc);
 
+-- Códigos: activan un plan sin que la persona pague. Sirven para probar con gente de confianza y para que una empresa
+-- (por ejemplo, al desvincular personal), una universidad o un familiar lo regale.
+create table if not exists public.plus_codigos (
+  codigo text primary key check (codigo ~ '^[A-Z0-9][A-Z0-9-]{3,23}$'), created_at timestamptz not null default now(),
+  plan text not null references public.plus_planes(id), usos int not null default 1 check (usos between 1 and 2000), usados int not null default 0,
+  vence timestamptz, para text not null default '' check (length(para) <= 120),
+  monto int not null default 0 check (monto between 0 and 5000000),   -- lo que pagó por el grupo quien lo regala
+  activo boolean not null default true);
+alter table public.plus_pedidos add column if not exists cupon text;
+
 create table if not exists public.plus_vacantes (
   id uuid primary key default gen_random_uuid(), created_at timestamptz not null default now(),
   miembro_id uuid not null references public.plus_miembros(id) on delete cascade,
@@ -71,11 +81,13 @@ create index if not exists plus_correos_estado on public.plus_correos (estado, c
 alter table public.plus_config enable row level security;   alter table public.plus_planes enable row level security;
 alter table public.plus_miembros enable row level security; alter table public.plus_pedidos enable row level security;
 alter table public.plus_vacantes enable row level security; alter table public.plus_correos enable row level security;
-revoke all on public.plus_config, public.plus_planes, public.plus_miembros, public.plus_pedidos, public.plus_vacantes, public.plus_correos from anon, authenticated;
+alter table public.plus_codigos enable row level security;
+revoke all on public.plus_config, public.plus_planes, public.plus_miembros, public.plus_pedidos, public.plus_vacantes, public.plus_correos, public.plus_codigos from anon, authenticated;
 grant select, update on public.plus_config, public.plus_planes to authenticated;
+grant select, insert, update on public.plus_codigos to authenticated;
 grant select on public.plus_miembros, public.plus_pedidos, public.plus_vacantes, public.plus_correos to authenticated;
 do $$ declare t text; begin
-  foreach t in array array['plus_config', 'plus_planes', 'plus_miembros', 'plus_pedidos', 'plus_vacantes', 'plus_correos'] loop
+  foreach t in array array['plus_config', 'plus_planes', 'plus_miembros', 'plus_pedidos', 'plus_vacantes', 'plus_correos', 'plus_codigos'] loop
     execute format('drop policy if exists %I on public.%I', t || '_admin', t);
     execute format('create policy %I on public.%I for all to authenticated using (has_role(auth.uid(), ''admin''::app_role)) with check (has_role(auth.uid(), ''admin''::app_role))', t || '_admin', t);
   end loop;
@@ -147,11 +159,18 @@ language sql stable security definer set search_path to 'public' as $f$
 create or replace function public.plus_pedir(p jsonb) returns jsonb
 language plpgsql security definer set search_path to 'public', 'extensions' as $f$
 declare c plus_config; pl plus_planes; m plus_miembros; v_correo text := lower(trim(coalesce(p->>'correo', ''))); v_tel text := regexp_replace(coalesce(p->>'whatsapp', ''), '\D', '', 'g');
+  cu plus_codigos; v_cup text := upper(trim(coalesce(p->>'cupon', '')));
   v_cod text; v_id uuid; v_nuevo boolean := false; letras text := '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; b bytea;
 begin
   select * into c from plus_config where id = 1;
-  if not c.ventas_activas and not has_role(auth.uid(), 'admin'::app_role) then raise exception 'plus_cerrado'; end if;
-  select * into pl from plus_planes where id = p->>'plan' and activo;
+  if v_cup <> '' then
+    select * into cu from plus_codigos where codigo = v_cup for update;
+    if cu.codigo is null or not cu.activo or cu.usados >= cu.usos or cu.vence < now() then raise exception 'cupon'; end if;
+    if exists (select 1 from plus_pedidos o join plus_miembros x on x.id = o.miembro_id where lower(x.correo) = v_correo and o.cupon = v_cup and o.estado = 'pagado') then raise exception 'usado'; end if;
+  end if;
+  -- Con un código se puede entrar aunque las ventas estén cerradas: así se hace la prueba antes de cobrar.
+  if not c.ventas_activas and cu.codigo is null and not has_role(auth.uid(), 'admin'::app_role) then raise exception 'plus_cerrado'; end if;
+  select * into pl from plus_planes where id = coalesce(cu.plan, p->>'plan') and (activo or cu.codigo is not null);
   if pl.id is null then raise exception 'plan'; end if;
   if v_correo !~ '^[^@\s]+@[^@\s]+\.[^@\s]{2,}$' or length(v_correo) > 160 then raise exception 'correo'; end if;
   if length(v_tel) not between 10 and 15 then raise exception 'whatsapp'; end if;
@@ -177,8 +196,14 @@ begin
     for i in 0..4 loop v_cod := v_cod || substr(letras, 1 + get_byte(b, i) % length(letras), 1); end loop;
     exit when not exists (select 1 from plus_pedidos where codigo = v_cod);
   end loop;
-  insert into plus_pedidos (codigo, miembro_id, plan, precio) values (v_cod, m.id, pl.id, pl.precio) returning id into v_id;
+  insert into plus_pedidos (codigo, miembro_id, plan, precio, cupon) values (v_cod, m.id, pl.id, case when cu.codigo is null then pl.precio else 0 end, cu.codigo) returning id into v_id;
   insert into consentimientos (formulario, fila_id, contacto, version) values ('enlace_plus', v_id::text, left(v_correo, 200), 'plus-v1-2026-12-22');
+  if cu.codigo is not null then
+    update plus_codigos set usados = usados + 1 where codigo = cu.codigo;
+    perform privado.plus_activar(v_id, 'codigo', cu.codigo, 0, 'DOP', 'codigo');
+    if not v_nuevo then perform privado.plus_encolar('acceso', m.id); end if;
+    return jsonb_build_object('codigo', v_cod, 'precio', 0, 'plan', pl.nombre, 'token', case when v_nuevo then m.token end, 'existente', not v_nuevo, 'datos_pago', '', 'enlace', null, 'activado', true);
+  end if;
   perform privado.plus_encolar('pedido', m.id, v_id);
   if not v_nuevo then perform privado.plus_encolar('acceso', m.id); end if;
   if c.correos_activos then perform privado.plus_llamar(); end if;
@@ -219,7 +244,7 @@ begin
   if m.id is null then return null; end if;
   update plus_miembros set visto_at = now() where id = m.id and (visto_at is null or visto_at < now() - interval '1 hour');
   select * into c from plus_config where id = 1;
-  select * into o from plus_pedidos where miembro_id = m.id and estado = 'pagado' order by pagado_at desc limit 1;
+  select * into o from plus_pedidos where miembro_id = m.id and estado = 'pagado' and precio > 0 order by pagado_at desc limit 1;
   return jsonb_build_object(
     'nombre', m.nombre, 'correo', m.correo, 'whatsapp', m.whatsapp, 'cv', m.cv, 'prefs', m.prefs, 'tareas', m.tareas,
     'estado', case when m.estado = 'activo' and m.vence < now() then 'vencido' else m.estado end, 'provisional', m.provisional, 'plan', m.plan,
@@ -350,7 +375,7 @@ begin
     where id in (select id from plus_correos where estado = 'pendiente' and (privado.plus_de_dia() or tipo in ('pedido', 'activado', 'acceso', 'devuelto') or (tipo = 'seleccion' and entrega = 1)) order by (tipo in ('seleccion', 'vence', 'recordatorio', 'sin_vacantes')), created_at limit greatest(least(libres, 15), 0) for update skip locked) returning *)
   select coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'tipo', t.tipo, 'correo', m.correo, 'nombre', m.nombre, 'token', m.token, 'puesto', coalesce(m.prefs->'puestos'->>0, m.cv->>'puesto'),
     'plan', (select nombre from plus_planes where id = m.plan), 'vence', m.vence, 'provisional', m.provisional, 'entrega', t.entrega, 'garantia', c.dias_garantia, 'datos_pago', case when t.tipo in ('pedido', 'recordatorio') then c.datos_pago end,
-    'pedido', (select jsonb_build_object('codigo', o.codigo, 'precio', o.precio, 'plan', (select nombre from plus_planes where id = o.plan), 'estado', o.estado, 'pagado_at', o.pagado_at, 'metodo', o.metodo) from plus_pedidos o where o.id = t.pedido_id),
+    'pedido', (select jsonb_build_object('codigo', o.codigo, 'precio', o.precio, 'plan', (select nombre from plus_planes where id = o.plan), 'estado', o.estado, 'pagado_at', o.pagado_at, 'metodo', o.metodo, 'regalo', (select para from plus_codigos where codigo = o.cupon)) from plus_pedidos o where o.id = t.pedido_id),
     'vacantes', case when t.tipo = 'seleccion' then (select coalesce(jsonb_agg(jsonb_build_object('id', v.id, 'titulo', v.titulo, 'provincia', v.provincia, 'etiquetas', v.etiquetas, 'salario_min', v.salario_min, 'salario_max', v.salario_max, 'pct', s.pct, 'porque', s.porque) order by s.pct desc), '[]'::jsonb) from plus_vacantes s join vacantes v on v.id = s.vacante_id where s.miembro_id = m.id and s.entrega = t.entrega) end,
     'seguir', case when t.tipo = 'seleccion' then (select count(*) from plus_vacantes s where s.miembro_id = m.id and s.estado = 'enviada' and s.enviada_at < now() - interval '6 days') end,
     'resumen', case when t.tipo = 'vence' then (select jsonb_build_object('recibidas', count(*), 'enviadas', count(*) filter (where s.enviada_at is not null), 'entrevistas', count(*) filter (where s.estado in ('entrevista', 'contratado'))) from plus_vacantes s where s.miembro_id = m.id) end)), '[]'::jsonb)
@@ -429,10 +454,11 @@ begin
   return jsonb_build_object(
     'activos', (select count(*) from plus_miembros where estado in ('activo', 'pausado') and vence > now() and not provisional),
     'por_confirmar', (select count(*) from plus_pedidos where estado = 'reportado'), 'devoluciones', (select count(*) from plus_miembros where devolver_at is not null),
-    'mes', (select coalesce(sum(precio), 0) from plus_pedidos where estado = 'pagado' and date_trunc('month', pagado_at at time zone 'America/Santo_Domingo') = date_trunc('month', now() at time zone 'America/Santo_Domingo')),
-    'total', (select coalesce(sum(precio), 0) from plus_pedidos where estado = 'pagado'),
-    'pedidos30', (select count(*) from plus_pedidos where created_at > now() - interval '30 days'), 'pagados30', (select count(*) from plus_pedidos where estado = 'pagado' and pagado_at > now() - interval '30 days'),
-    'renovaron', (select count(*) from (select miembro_id from plus_pedidos where estado = 'pagado' and miembro_id is not null group by 1 having count(*) > 1) z),
+    'mes', (select coalesce(sum(precio), 0) from plus_pedidos where estado = 'pagado' and date_trunc('month', pagado_at at time zone 'America/Santo_Domingo') = date_trunc('month', now() at time zone 'America/Santo_Domingo'))
+      + (select coalesce(sum(monto), 0) from plus_codigos where date_trunc('month', created_at at time zone 'America/Santo_Domingo') = date_trunc('month', now() at time zone 'America/Santo_Domingo')),
+    'total', (select coalesce(sum(precio), 0) from plus_pedidos where estado = 'pagado') + (select coalesce(sum(monto), 0) from plus_codigos),
+    'pedidos30', (select count(*) from plus_pedidos where cupon is null and created_at > now() - interval '30 days'), 'pagados30', (select count(*) from plus_pedidos where cupon is null and estado = 'pagado' and pagado_at > now() - interval '30 days'),
+    'renovaron', (select count(*) from (select miembro_id from plus_pedidos where estado = 'pagado' and cupon is null and miembro_id is not null group by 1 having count(*) > 1) z),
     'recibidas', (select count(*) from plus_vacantes), 'enviadas', (select count(*) from plus_vacantes where enviada_at is not null),
     'entrevistas', (select count(*) from plus_vacantes where estado in ('entrevista', 'contratado')), 'empleos', (select count(*) from plus_miembros where empleo_at is not null),
     'correos_hoy', (select count(*) from plus_correos where estado = 'enviado' and (enviado_at at time zone 'America/Santo_Domingo')::date = (now() at time zone 'America/Santo_Domingo')::date), 'correos_cola', (select count(*) from plus_correos where estado = 'pendiente'),

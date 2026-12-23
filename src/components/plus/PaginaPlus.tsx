@@ -19,12 +19,12 @@ import { useVacantes } from "@/lib/vacantes";
 
 const EJEMPLOS = ["Auxiliar contable", "Chofer", "Servicio al cliente", "Analista de Recursos Humanos", "Soporte técnico"];
 
-export function PaginaPlus({ plan, pedido, pago }: { plan?: IdPlan; pedido?: string; pago?: string }) {
+export function PaginaPlus({ plan, pedido, pago, cupon }: { plan?: IdPlan; pedido?: string; pago?: string; cupon?: string }) {
   const info = useInfoPlus(), { jobs, cargando } = useVacantes(), mio = useMiPerfil(), [prov, setProv] = useMiProvincia();
   const [puesto, setPuesto] = useState(""), [escrito, setEscrito] = useState("");
-  const [abierto, setAbierto] = useState<{ plan: IdPlan; codigo?: string } | null>(null);
+  const [abierto, setAbierto] = useState<{ plan: IdPlan; codigo?: string; cupon?: string } | null>(null);
   const cerrar = useCallback(() => setAbierto(null), []);
-  useEffect(() => { if (pedido) setAbierto({ plan: plan ?? "mes", codigo: pedido }); else if (plan) setAbierto({ plan }); }, [plan, pedido]);
+  useEffect(() => { if (pedido) setAbierto({ plan: plan ?? "mes", codigo: pedido }); else if (plan || cupon) setAbierto({ plan: plan ?? "mes", cupon }); }, [plan, pedido, cupon]);
   const suyo = cvAlcanza(mio);
   // Mientras no escriba nada: su propio CV o, si no tiene, un puesto de ejemplo.
   const buscado = puesto || (suyo ? mio.puesto : EJEMPLOS[0]!), usaSuyo = suyo && (!puesto || puesto.trim().toLowerCase() === mio.puesto.trim().toLowerCase());
@@ -61,6 +61,7 @@ export function PaginaPlus({ plan, pedido, pago }: { plan?: IdPlan; pedido?: str
       <Planes info={info} onElegir={comprar} />
       <NoHace />
       <Preguntas info={info} />
+      <Regalo />
 
       <section className="bg-[#ffd84d] text-[#1c1140]">
         <div className="mx-auto flex max-w-[76rem] flex-wrap items-center justify-between gap-6 px-4 py-14 sm:px-6"><h2 className="max-w-2xl font-display text-3xl font-extrabold leading-tight md:text-4xl">Tu primera selección llega minutos después de pagar</h2><button type="button" onClick={() => comprar("mes")} className="pl-btn pl-btn-m text-[1.05rem]">Empezar ahora <ArrowRight className="size-5" aria-hidden="true" /></button></div>
@@ -177,6 +178,17 @@ function Preguntas({ info }: { info: InfoPlus }) {
     ["¿Qué pasa cuando se termina?", "Dejas de recibir selecciones y ya. Lo que descargaste es tuyo, y tu página queda abierta para que consultes tus mensajes."],
   ];
   return <section className="pl-claro bg-white"><div className="mx-auto grid max-w-[76rem] gap-x-14 gap-y-6 px-4 pb-20 sm:px-6 lg:grid-cols-[.7fr_1fr]"><h2 className="font-display text-3xl font-extrabold leading-tight md:text-[2.4rem]">Preguntas</h2><div>{q.map(([a, b]) => <details key={a} className="pl-faq"><summary>{a}<Plus className="size-5" aria-hidden="true" /></summary><p className="max-w-[62ch] pb-5 text-[16px] leading-relaxed text-[#443a66]">{b}</p></details>)}</div></div></section>;
+}
+
+/** Quien paga puede ser la empresa: un código por grupo para quienes salen, estudian o empiezan. */
+function Regalo() {
+  const { ref, clase } = useAlVer<HTMLUListElement>();
+  return (
+    <section className="pl-claro bg-[#e9e1ff]"><div className="mx-auto grid max-w-[76rem] items-center gap-x-14 gap-y-8 px-4 py-16 sm:px-6 md:py-20 lg:grid-cols-[1.05fr_1fr]">
+      <div><h2 className="font-display text-3xl font-extrabold leading-tight md:text-[2.4rem]">Regálaselo a tu gente</h2><p className="mt-4 max-w-xl text-lg leading-relaxed text-[#443a66]">Una desvinculación se vive mejor cuando la empresa ayuda con lo que sigue. Te damos un código para tu grupo y cada persona lo activa por su cuenta, sin pagar.</p><a href="/contacto?tipo=empresa" className="pl-btn pl-btn-m mt-7">Pedir un código para un grupo</a></div>
+      <ul ref={ref} className={`grid gap-3 ${clase}`}>{[["Empresas que desvinculan", "La persona sale con ayuda concreta para encontrar lo próximo. Tú ves cuántas lo usaron, nunca quiénes ni a dónde aplican."], ["Universidades e institutos", "Para egresados que buscan su primer empleo y no saben qué escribirle a una empresa."], ["Familia y amistades", "También puedes regalar uno solo. Escríbenos y te lo enviamos."]].map(([a, b]) => <li key={a} className="rounded-3xl bg-white p-5 sm:p-6"><p className="text-lg font-extrabold">{a}</p><p className="mt-1 text-[15.5px] leading-relaxed text-[#443a66]">{b}</p></li>)}</ul>
+    </div></section>
+  );
 }
 
 /** Lo que ve el público mientras el interruptor está apagado. */

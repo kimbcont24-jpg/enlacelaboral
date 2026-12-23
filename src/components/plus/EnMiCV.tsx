@@ -13,7 +13,7 @@ export function VolverAPlus({ cv }: { cv: CV }) {
   return (
     <div className="no-print mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#1c1140] px-5 py-3.5 text-white">
       <p className="min-w-0 flex-1 basis-60 text-[15px] leading-snug">{listo ? "Tu CV ya alcanza para elegir tus vacantes. Mientras más completo, mejor quedan los mensajes." : "Pon al menos tu nombre, el puesto que buscas y una experiencia o un estudio. Después seguimos con tu pedido."}</p>
-      <div className="flex items-center gap-1.5">{listo && <a href={irAPlus(`plan=${encodeURIComponent(plan)}`)} onClick={quitar} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#ffd84d] px-4 font-extrabold text-[#1c1140]">Seguir con mi pedido <ArrowRight className="size-4" aria-hidden="true" /></a>}<button type="button" onClick={quitar} aria-label="Quitar este aviso" className="grid size-11 place-items-center rounded-xl hover:bg-white/10"><X className="size-5" /></button></div>
+      <div className="flex items-center gap-1.5">{listo && <a href={irAPlus(new URLSearchParams(Object.fromEntries([["plan", plan.split("~")[0]!], ["codigo", plan.split("~")[1] ?? ""]].filter(([, v]) => v))).toString())} onClick={quitar} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#ffd84d] px-4 font-extrabold text-[#1c1140]">Seguir con mi pedido <ArrowRight className="size-4" aria-hidden="true" /></a>}<button type="button" onClick={quitar} aria-label="Quitar este aviso" className="grid size-11 place-items-center rounded-xl hover:bg-white/10"><X className="size-5" /></button></div>
     </div>
   );
 }

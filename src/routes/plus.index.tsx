@@ -10,10 +10,11 @@ const PLANES = new Set(["kit", "mes", "trimestre"]);
 
 /** Enlace Plus (22 dic 2026): plan opcional para candidatos. Con el interruptor apagado se ve «Muy pronto»; completa con ?vista=1. */
 export const Route = createFileRoute("/plus/")({
-  validateSearch: (s: Record<string, unknown>): { vista?: string; plan?: IdPlan; pedido?: string; pago?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { vista?: string; plan?: IdPlan; pedido?: string; pago?: string; codigo?: string } => ({
     vista: s["vista"] != null ? String(s["vista"]) : undefined,
     plan: PLANES.has(String(s["plan"])) ? (String(s["plan"]) as IdPlan) : undefined,
     pedido: /^EP-[2-9A-Z]{5}$/i.test(String(s["pedido"] ?? "")) ? String(s["pedido"]).toUpperCase() : undefined,
+    codigo: /^[A-Z0-9][A-Z0-9-]{3,23}$/i.test(String(s["codigo"] ?? "")) ? String(s["codigo"]).toUpperCase() : undefined,
     pago: s["pago"] === "cancelado" || s["pago"] === "revisar" ? s["pago"] : undefined,
   }),
   head: () => (PLUS_ACTIVO
@@ -23,11 +24,11 @@ export const Route = createFileRoute("/plus/")({
 });
 
 function Plus() {
-  const { vista, plan, pedido, pago } = Route.useSearch();
+  const { vista, plan, pedido, pago, codigo } = Route.useSearch();
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main>{PLUS_ACTIVO || vista === "1" || pedido ? <PaginaPlus plan={plan} pedido={pedido} pago={pago} /> : <MuyProntoPlus />}</main>
+      <main>{PLUS_ACTIVO || vista === "1" || pedido || codigo ? <PaginaPlus plan={plan} pedido={pedido} pago={pago} cupon={codigo} /> : <MuyProntoPlus />}</main>
       <Footer />
     </div>
   );

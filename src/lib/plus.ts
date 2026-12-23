@@ -30,7 +30,7 @@ export async function rpcPlus<T>(fn: string, args: Record<string, unknown> = {})
 /** Mensaje para la persona a partir del error de la base. */
 export function errorPlus(e: unknown): string {
   const m = String((e as { message?: string })?.message ?? e);
-  const t: Record<string, string> = { plus_cerrado: "Todavía no estamos recibiendo pedidos. Vuelve pronto.", correo: "Revisa tu correo.", whatsapp: "Revisa tu WhatsApp: deben ser 10 números.", nombre: "Escribe tu nombre.", acepto: "Falta aceptar los términos.", cv: "Tu CV necesita al menos el puesto que buscas.", limite: "Hiciste varios pedidos hoy. Intenta mañana o escríbenos.", pedido: "No encontramos ese pedido con ese correo.", referencia: "Escribe el número de referencia de tu transferencia.", fuera_de_plazo: "El plazo para pedir la devolución ya pasó. Escríbenos y lo vemos.", plan: "Ese plan no está disponible." };
+  const t: Record<string, string> = { plus_cerrado: "Todavía no estamos recibiendo pedidos. Vuelve pronto.", correo: "Revisa tu correo.", whatsapp: "Revisa tu WhatsApp: deben ser 10 números.", nombre: "Escribe tu nombre.", acepto: "Falta aceptar los términos.", cv: "Tu CV necesita al menos el puesto que buscas.", limite: "Hiciste varios pedidos hoy. Intenta mañana o escríbenos.", pedido: "No encontramos ese pedido con ese correo.", referencia: "Escribe el número de referencia de tu transferencia.", fuera_de_plazo: "El plazo para pedir la devolución ya pasó. Escríbenos y lo vemos.", plan: "Ese plan no está disponible.", cupon: "Ese código no existe, ya venció o se agotó.", usado: "Ya usaste ese código con este correo." };
   return Object.entries(t).find(([k]) => m === k || m.startsWith(k))?.[1] ?? "No se pudo completar. Intenta otra vez en un minuto.";
 }
 
@@ -49,7 +49,7 @@ export type MiPlan = {
   empleo_at: string | null; baja_correos: boolean; devolver_at: string | null; garantia_hasta: string | null;
   vacantes: VacantePlus[]; pedidos: { codigo: string; plan: string; precio: number; estado: string; creado: string; pagado_at: string | null }[];
 };
-export type Pedido = { codigo: string; precio: number; plan: string; token: string | null; existente: boolean; datos_pago: string; enlace: string | null };
+export type Pedido = { codigo: string; precio: number; plan: string; token: string | null; existente: boolean; datos_pago: string; enlace: string | null; /** Entró con un código: ya está activo y no hay nada que pagar. */ activado?: boolean };
 
 // ───────── El enlace personal, guardado en este equipo ─────────
 export const LLAVE_PLUS = "enlace-plus";

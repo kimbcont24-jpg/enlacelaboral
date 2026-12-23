@@ -1,5 +1,5 @@
-import { Check, ExternalLink, Loader2, Undo2, X } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { Check, Copy, ExternalLink, Gift, Loader2, Undo2, X } from "lucide-react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -13,6 +13,7 @@ type Config = { ventas_activas: boolean; correos_activos: boolean; por_entrega: 
 type FilaPlan = { id: IdPlan; nombre: string; precio: number; orden: number };
 type FilaPedido = { id: string; codigo: string; plan: IdPlan; precio: number; estado: "espera" | "reportado" | "pagado" | "anulado" | "reembolsado"; metodo: string | null; referencia: string | null; reportado_at: string | null; pagado_at: string | null; created_at: string; miembro_id: string | null };
 type FilaMiembro = { id: string; nombre: string; correo: string; whatsapp: string; estado: string; plan: string | null; vence: string | null; provisional: boolean; devolver_at: string | null };
+type FilaCodigo = { codigo: string; plan: IdPlan; usos: number; usados: number; vence: string | null; para: string; monto: number; activo: boolean; created_at: string };
 type Resumen = { activos: number; por_confirmar: number; devoluciones: number; mes: number; total: number; pedidos30: number; pagados30: number; renovaron: number; recibidas: number; enviadas: number; entrevistas: number; empleos: number; correos_hoy: number; correos_cola: number };
 const boton = "inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border px-3.5 text-sm font-semibold hover:border-primary disabled:opacity-50";
 const fuerte = "inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-50";
@@ -65,7 +66,37 @@ export function Plus() {
         </Tarjeta>
         <Tarjeta titulo="Correos que salen solos" ayuda="Toca uno para verlo con datos inventados."><ul className="divide-y divide-border">{TIPOS_CORREO_PLUS.map((t) => <li key={t.id}><a href={`/api/plus-ronda/ejemplo?tipo=${t.id}`} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 py-2.5 hover:text-primary"><span><span className="block font-semibold">{t.nombre}</span><span className="block text-sm text-muted-foreground">{t.cuando}</span></span><ExternalLink className="size-4 shrink-0" /></a></li>)}</ul></Tarjeta>
       </div>
-      <Tarjeta titulo="Últimos pedidos">{ped.length === 0 ? <p className="text-sm text-muted-foreground">Todavía no hay.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[40rem] text-left text-sm"><thead className="text-muted-foreground"><tr>{["Código", "Persona", "Plan", "Total", "Estado", "Fecha"].map((h) => <th key={h} className="py-2 pr-4 font-semibold">{h}</th>)}</tr></thead><tbody className="divide-y divide-border">{ped.slice(0, 40).map((o) => <tr key={o.id}><td className="py-2.5 pr-4 font-semibold tabular-nums">{o.codigo}</td><td className="pr-4">{o.miembro_id ? mi[o.miembro_id]?.nombre ?? "—" : "Borró sus datos"}</td><td className="pr-4">{planes.find((p) => p.id === o.plan)?.nombre ?? o.plan}</td><td className="pr-4 tabular-nums">{rd(o.precio)}</td><td className="pr-4">{{ espera: "Sin pagar", reportado: "Por confirmar", pagado: o.metodo === "paypal" ? "Pagado por PayPal" : "Pagado", anulado: "Anulado", reembolsado: "Devuelto" }[o.estado]}</td><td>{fechaRD(o.pagado_at ?? o.created_at)}</td></tr>)}</tbody></table></div>}</Tarjeta>
+      <Codigos planes={planes} alCambiar={cargar} />
+      <Tarjeta titulo="Últimos pedidos">{ped.length === 0 ? <p className="text-sm text-muted-foreground">Todavía no hay.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[40rem] text-left text-sm"><thead className="text-muted-foreground"><tr>{["Código", "Persona", "Plan", "Total", "Estado", "Fecha"].map((h) => <th key={h} className="py-2 pr-4 font-semibold">{h}</th>)}</tr></thead><tbody className="divide-y divide-border">{ped.slice(0, 40).map((o) => <tr key={o.id}><td className="py-2.5 pr-4 font-semibold tabular-nums">{o.codigo}</td><td className="pr-4">{o.miembro_id ? mi[o.miembro_id]?.nombre ?? "—" : "Borró sus datos"}</td><td className="pr-4">{planes.find((p) => p.id === o.plan)?.nombre ?? o.plan}</td><td className="pr-4 tabular-nums">{rd(o.precio)}</td><td className="pr-4">{{ espera: "Sin pagar", reportado: "Por confirmar", pagado: o.metodo === "codigo" ? "Con código" : o.metodo === "paypal" ? "Pagado por PayPal" : "Pagado", anulado: "Anulado", reembolsado: "Devuelto" }[o.estado]}</td><td>{fechaRD(o.pagado_at ?? o.created_at)}</td></tr>)}</tbody></table></div>}</Tarjeta>
     </div>
+  );
+}
+
+/** Códigos que activan un plan sin que la persona pague: para probar, para un grupo de una empresa o para un regalo. */
+function Codigos({ planes, alCambiar }: { planes: FilaPlan[]; alCambiar: () => Promise<void> }) {
+  const [l, setL] = useState<FilaCodigo[] | null>(null), [f, setF] = useState({ para: "", plan: "trimestre" as IdPlan, usos: "10", dias: "60", monto: "" }), [ocupado, setOcupado] = useState(false);
+  const cargar = useCallback(async () => { const { data } = await tabla("plus_codigos").select("*").order("created_at", { ascending: false }).limit(60); setL((data ?? []) as unknown as FilaCodigo[]); }, []);
+  useEffect(() => { void cargar(); }, [cargar]);
+  async function crear(e: FormEvent) {
+    e.preventDefault(); setOcupado(true);
+    // Sin letras ni números que se confundan al dictarlos por teléfono.
+    const al = crypto.getRandomValues(new Uint8Array(6)), codigo = `PLUS-${[...al].map((n) => "23456789ABCDEFGHJKMNPQRSTUVWXYZ"[n % 31]).join("")}`, dias = Number(f.dias);
+    const { error } = await tabla("plus_codigos").insert({ codigo, plan: f.plan, usos: Math.max(1, Number(f.usos) || 1), para: f.para.trim(), monto: Number(f.monto.replace(/\D/g, "")) || 0, vence: dias ? new Date(Date.now() + dias * 864e5).toISOString() : null } as never);
+    setOcupado(false); if (error) { toast.error("No se creó. Revisa la cantidad."); return; }
+    toast.success(`Código ${codigo} listo`); setF({ ...f, para: "", monto: "" }); void cargar(); void alCambiar();
+  }
+  const enlace = (c: string) => `https://enlacelaboralrd.com/plus?codigo=${c}`;
+  return (
+    <Tarjeta titulo="Códigos para regalar el plan" ayuda="Funcionan aunque las ventas estén apagadas. Úsalos para probar con gente de confianza y para los grupos que te compre una empresa.">
+      <form onSubmit={(e) => void crear(e)} className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_.7fr_.8fr_1fr_auto]">
+        <label className="block"><span className={rotulo}>Quién lo regala (sale en el correo)</span><input id="cod-para" value={f.para} maxLength={120} onChange={(e) => setF({ ...f, para: e.target.value })} placeholder="Vacío si es una prueba" className={campo} /></label>
+        <label className="block"><span className={rotulo}>Plan</span><select id="cod-plan" value={f.plan} onChange={(e) => setF({ ...f, plan: e.target.value as IdPlan })} className={campo}>{planes.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}</select></label>
+        <label className="block"><span className={rotulo}>Personas</span><input id="cod-usos" inputMode="numeric" value={f.usos} onChange={(e) => setF({ ...f, usos: e.target.value.replace(/\D/g, "").slice(0, 4) })} className={campo} /></label>
+        <label className="block"><span className={rotulo}>Vence en días</span><input id="cod-dias" inputMode="numeric" value={f.dias} onChange={(e) => setF({ ...f, dias: e.target.value.replace(/\D/g, "").slice(0, 3) })} className={campo} /></label>
+        <label className="block"><span className={rotulo}>Lo que te pagaron</span><input id="cod-monto" inputMode="numeric" value={f.monto} onChange={(e) => setF({ ...f, monto: e.target.value })} placeholder="RD$0" className={campo} /></label>
+        <button disabled={ocupado} className={`${fuerte} h-11`}><Gift className="size-4" /> Crear</button>
+      </form>
+      {l && l.length > 0 && <ul className="mt-5 divide-y divide-border">{l.map((c) => { const venc = !!c.vence && new Date(c.vence) < new Date(); return <li key={c.codigo} className={`flex flex-wrap items-center justify-between gap-3 py-3 ${c.activo && !venc ? "" : "opacity-60"}`}><div className="min-w-0"><p className="font-bold tabular-nums">{c.codigo}{c.para ? <span className="font-semibold"> · {c.para}</span> : null}</p><p className="text-sm text-muted-foreground">{c.usados} de {c.usos} usados · {planes.find((p) => p.id === c.plan)?.nombre ?? c.plan}{c.monto ? ` · ${rd(c.monto)}` : ""}{c.vence ? ` · ${venc ? "venció" : "vence"} el ${new Date(c.vence).toLocaleDateString("es-DO", { day: "numeric", month: "short" })}` : ""}</p></div><div className="flex items-center gap-2"><button type="button" onClick={() => void navigator.clipboard.writeText(enlace(c.codigo)).then(() => toast.success("Enlace copiado")).catch(() => toast.message(enlace(c.codigo)))} className={boton}><Copy className="size-4" /> Copiar enlace</button><Interruptor activo={c.activo} etiqueta={`Código ${c.codigo}`} onCambio={(v) => void tabla("plus_codigos").update({ activo: v } as never).eq("codigo", c.codigo).then(() => cargar())} /></div></li>; })}</ul>}
+    </Tarjeta>
   );
 }

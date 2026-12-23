@@ -8,7 +8,7 @@ import { rowToVacante, type VacanteRow } from "@/lib/vacantes";
 export type TipoCorreoPlus = "pedido" | "recordatorio" | "activado" | "seleccion" | "sin_vacantes" | "vence" | "acceso" | "devuelto";
 export type CorreoPlus = {
   id: string; tipo: TipoCorreoPlus; correo: string; nombre: string; token: string; puesto: string | null; plan: string | null; vence: string | null; provisional: boolean; entrega: number | null; garantia: number; datos_pago: string | null;
-  pedido: { codigo: string; precio: number; plan: string; estado: string; pagado_at: string | null; metodo: string | null } | null;
+  pedido: { codigo: string; precio: number; plan: string; estado: string; pagado_at: string | null; metodo: string | null; /** Quién regaló el plan, si entró con un código. */ regalo?: string | null } | null;
   vacantes: { id: string; titulo: string; provincia: string; etiquetas: string[] | null; salario_min: number | null; salario_max: number | null; pct: number; porque: string[] }[] | null;
   seguir: number | null; resumen: { recibidas: number; enviadas: number; entrevistas: number } | null;
 };
@@ -38,7 +38,7 @@ export function asuntoPlus(c: CorreoPlus): string {
   switch (c.tipo) {
     case "pedido": return `Tu pedido ${c.pedido?.codigo ?? ""}: cómo pagarlo`;
     case "recordatorio": return `Tu pedido ${c.pedido?.codigo ?? ""} sigue guardado`;
-    case "activado": return `Recibo ${c.pedido?.codigo ?? ""}: tu plan está activo`;
+    case "activado": return c.pedido?.precio === 0 ? "Tu plan está activo" : `Recibo ${c.pedido?.codigo ?? ""}: tu plan está activo`;
     case "seleccion": return v.length === 1 ? `1 vacante para ti: ${v[0]!.titulo}` : `${v.length} vacantes para ti, con sus mensajes listos`;
     case "sin_vacantes": return "Esta semana no encontramos una que valga la pena";
     case "vence": return `Tu plan termina el ${dia(c.vence)}`;
@@ -56,6 +56,8 @@ function cuerpo(c: CorreoPlus): { titulo: string; html: string } {
         + tabla([["Código", `<strong style="font-size:18px;">${esc(o?.codigo ?? "")}</strong>`], ["Plan", esc(o?.plan ?? "")], ["Total", `<strong>${rd(o?.precio ?? 0)}</strong>, un solo pago`], ...(c.datos_pago ? [["Transferir a", esc(c.datos_pago).replace(/\n/g, "<br>")] as [string, string]] : [])])
         + boton(`${SITIO}/plus?pedido=${encodeURIComponent(o?.codigo ?? "")}`, "Ya pagué, activar mi plan") + chico("Nunca te pediremos tu clave del banco ni el número completo de tu tarjeta. Aplicar a vacantes en Enlace es gratis, con o sin plan.") };
     case "activado":
+      if (o?.precio === 0) return { titulo: "Tu plan está activo", html: p(`${hola}Tu código funcionó y no tienes que pagar nada.${o.regalo ? ` Es un regalo de ${esc(o.regalo)}.` : ""}`) + tabla([["Plan", esc(o.plan)], ["Termina", `${dia(c.vence)}. No se renueva solo`]])
+        + p("Tu primera selección se está armando ahora y te llega en unos minutos. Mientras tanto puedes revisar tu kit.") + boton(entrar, "Entrar a mi plan") + chico("Lo que buscas y a dónde aplicas es privado. El enlace de este correo es personal, no lo reenvíes.") };
       return { titulo: "Tu plan está activo", html: p(`${hola}Recibimos tu pago. Este correo es tu recibo.`) + tabla([["Recibo", esc(o?.codigo ?? "")], ["Plan", esc(o?.plan ?? "")], ["Pagaste", rd(o?.precio ?? 0)], ["Fecha", dia(o?.pagado_at ?? null)], ["Termina", `${dia(c.vence)}. No se renueva solo`]])
         + p("Tu primera selección se está armando ahora y te llega en unos minutos. Mientras tanto puedes revisar tu kit.") + boton(entrar, "Entrar a mi plan") + chico(`Tienes ${c.garantia} días hábiles para pedir tu dinero de vuelta desde tu página, sin dar explicaciones. El enlace de este correo es personal, no lo reenvíes.`) };
     case "seleccion": {
