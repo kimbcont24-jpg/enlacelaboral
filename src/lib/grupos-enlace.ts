@@ -1,0 +1,24 @@
+/** Lo que necesitan las páginas para leer un enlace compartido. Va aparte de lib/grupos porque lo usa el `head` de las rutas, que viaja en el arranque del sitio: aquí no entran los íconos. */
+
+/** Deja la búsqueda lista para mostrarse: sin signos raros, corta y con la primera letra en mayúscula. Vacía si no sirve. */
+export function busquedaLimpia(q: string | undefined): string {
+  const t = (q ?? "").replace(/[^\p{L}\p{N}+#/ ]/gu, " ").replace(/\s+/g, " ").trim();
+  if (t.length < 3 || t.length > 40 || t.split(" ").length > 5) return "";
+  return t[0]!.toUpperCase() + t.slice(1);
+}
+
+
+/* ───────── Diseños y canales del enlace: ?c=wa2 ───────── */
+
+export const DISENOS = [{ n: 1, nombre: "Diagonal" }, { n: 2, nombre: "Ola blanca" }, { n: 3, nombre: "Azul" }, { n: 4, nombre: "Amarillo" }] as const;
+export type Diseno = (typeof DISENOS)[number]["n"];
+
+/** De dónde llega la gente. La clave va corta en el enlace para que se vea limpio en el canal. */
+export const CANALES = { wa: "Canal de WhatsApp", es: "Estado de WhatsApp", gr: "Grupos de WhatsApp", fb: "Facebook", li: "LinkedIn", tg: "Telegram" } as const;
+export type Canal = keyof typeof CANALES;
+
+export function leerMarca(c: unknown): { canal: Canal; diseno: Diseno } | null {
+  const m = typeof c === "string" ? c.match(/^(wa|es|gr|fb|li|tg)([1-4])?$/) : null;
+  return m ? { canal: m[1] as Canal, diseno: (Number(m[2] ?? 1) as Diseno) } : null;
+}
+export const marcaEnlace = (canal: Canal, diseno: Diseno) => `${canal}${diseno === 1 ? "" : diseno}`;

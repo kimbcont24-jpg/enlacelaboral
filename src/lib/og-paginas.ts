@@ -1,5 +1,6 @@
 import { GLIFOS } from "../components/insignias/glifos";
 import { IDS_PRUEBA, infoPrueba, type PruebaInsignia } from "./insignias-datos";
+import type { TrazosIcono } from "./iconos-grupos";
 import { h, marca, render, type Nodo } from "./og";
 
 /**
@@ -9,7 +10,7 @@ import { h, marca, render, type Nodo } from "./og";
  * Fijas (archivo en public/og/paginas, se generan con `npx tsx scripts/og-paginas.mts`):
  *   portada (L) · vacantes (A) · empresas (I) · cv (E) · entrevista (J) · insignias (H)
  * Dinámicas (las arma el servidor en /og/empleos/<slug>.png):
- *   provincia y combinación puesto + provincia (F) · área, puesto y colección (K) · empresa (M)
+ *   provincia y combinación puesto + provincia (F) · área, puesto, nivel y colección (K, en cuatro diseños) · empresa (M)
  */
 
 const NOCHE = "#06172E", NOCHE2 = "#040F20", NAVY = "#0B2E5C", AZUL = "#1E6FF0", AZUL_E = "#1A5FD6", CIELO = "#8EC1FF", ORO = "#FFC93C";
@@ -144,22 +145,46 @@ export function provincia(linea1: string, linea2: string, apoyo: string): Nodo {
       div({ alignItems: "center", gap: 16 }, pildora("Aplica gratis en 1 minuto", ORO, "#071A33"), div({ fontSize: 23, fontWeight: 800 }, "enlacelaboralrd.com"))));
 }
 
-/* ───────── K · Área, puesto o colección ───────── */
-export function area(linea1: string, linea2: string): Nodo {
-  const t = Math.min(encajar(linea2, 540, 76, 40, 3), encajar(linea1, 540, 76, 40, 1));
-  return div({ width: 1200, height: 630, position: "relative", overflow: "hidden", background: NOCHE, color: "#fff", fontFamily: F },
-    // La diagonal va como SVG: satori no aplica clip-path.
-    div({ position: "absolute", left: 0, top: 0 },
-      h("svg", { width: 1200, height: 630, viewBox: "0 0 1200 630" },
-        h("polygon", { points: "768,0 1200,0 1200,630 552,630", fill: AZUL }),
-        h("polygon", { points: "749,0 768,0 552,630 533,630", fill: ORO }))),
-    div({ position: "absolute", right: -90, top: 150 }, marca(439, "#ffffff", "#ffffff")),
-    div({ position: "absolute", left: 64, top: 60, bottom: 54, width: 560, flexDirection: "column", justifyContent: "space-between" },
-      logo(27),
-      div({ flexDirection: "column" }, titular(t, "#fff", linea1, { letterSpacing: -3 }), titular(t, ORO, linea2, { letterSpacing: -3, maxWidth: 540 })),
-      div({ fontSize: 23, fontWeight: 800 }, "enlacelaboralrd.com")),
-    div({ position: "absolute", right: 56, top: 60, padding: "12px 22px", borderRadius: 999, background: NOCHE, fontSize: 22, fontWeight: 800 }, "Aplica gratis en 1 minuto"));
-}
+/* ───────── Grupos para compartir (22 dic 2026) ─────────
+ * Un oficio, área u oportunidad, con su ícono. Cuatro diseños para que el canal no repita siempre la misma imagen:
+ * 1 diagonal (la K del 7 dic, ahora con ícono) · 2 ola blanca · 3 azul · 4 amarillo. Los colores y la ola son de la línea aprobada en Instagram.
+ */
+const icono = (t: TrazosIcono, tam: number, color: string, grosor = 1.7) =>
+  h("svg", { width: tam, height: tam, viewBox: "0 0 24 24", fill: "none", stroke: color, "stroke-width": grosor, "stroke-linecap": "round", "stroke-linejoin": "round" }, ...t.map(([e, a]) => h(e, a)));
+export type Pieza = { linea1: string; linea2: string; trazos: TrazosIcono };
+const dosLineas = (p: Pieza, ancho: number, c1: string, c2: string, max = 82) => {
+  const t = encajar(p.linea2, ancho, max, 40, 3), t1 = Math.min(t, encajar(p.linea1, ancho, max, 40, 1));
+  return div({ flexDirection: "column", gap: 4 }, titular(t1, c1, p.linea1, { letterSpacing: -3 }), titular(t, c2, p.linea2, { letterSpacing: -3, maxWidth: ancho }));
+};
+const lienzo = (fondo: string, color: string, ...c: unknown[]) => div({ width: 1200, height: 630, position: "relative", overflow: "hidden", background: fondo, color, fontFamily: F }, ...c);
+const capa = (...c: unknown[]) => div({ position: "absolute", left: 0, top: 0 }, h("svg", { width: 1200, height: 630, viewBox: "0 0 1200 630" }, ...c));
+const columna = (ancho: number, ...c: unknown[]) => div({ position: "absolute", left: 64, top: 56, bottom: 52, width: ancho, flexDirection: "column", justifyContent: "space-between" }, ...c);
+const web = (color?: string) => div({ fontSize: 24, fontWeight: 800, ...(color ? { color } : {}) }, "enlacelaboralrd.com");
+
+const grupoDiagonal = (p: Pieza): Nodo => lienzo(NOCHE, "#fff",
+  capa(h("polygon", { points: "768,0 1200,0 1200,630 552,630", fill: AZUL }), h("polygon", { points: "749,0 768,0 552,630 533,630", fill: ORO })),
+  div({ position: "absolute", left: 776, top: 172 }, icono(p.trazos, 360, "#ffffff", 1.6)),
+  columna(560, logo(27), dosLineas(p, 540, "#fff", ORO, 76), web()),
+  div({ position: "absolute", right: 48, top: 52, padding: "12px 22px", borderRadius: 999, background: NOCHE, fontSize: 22, fontWeight: 800 }, "Aplica gratis en 1 minuto"));
+
+const grupoOla = (p: Pieza): Nodo => lienzo("#ffffff", NAVY,
+  capa(h("path", { d: "M815 0 C 690 150, 900 300, 770 470 C 730 525, 725 580, 745 630 L1200 630 L1200 0 Z", fill: ORO }),
+    h("path", { d: "M845 0 C 720 150, 930 300, 800 470 C 760 525, 755 580, 775 630 L1200 630 L1200 0 Z", fill: NAVY })),
+  div({ position: "absolute", left: 878, top: 188, width: 254, height: 254, borderRadius: 999, border: `10px solid ${ORO}`, alignItems: "center", justifyContent: "center" }, icono(p.trazos, 142, "#ffffff", 1.8)),
+  columna(690, logo(29, NAVY, AZUL), dosLineas(p, 640, NAVY, AZUL), div({ alignItems: "center", gap: 20 }, pildora("Aplica gratis", ORO, NAVY), web(NAVY))));
+
+const grupoAzul = (p: Pieza): Nodo => lienzo(AZUL_E, "#fff",
+  div({ position: "absolute", left: 700, top: -70, opacity: 0.16 }, icono(p.trazos, 760, "#ffffff", 1.2)),
+  div({ position: "absolute", right: 74, top: 158, width: 314, height: 314, borderRadius: 78, background: "#ffffff", transform: "rotate(7deg)", boxShadow: `16px 18px 0 ${NAVY}`, alignItems: "center", justifyContent: "center" }, icono(p.trazos, 188, AZUL_E, 1.9)),
+  columna(690, logo(29, "#fff", "#fff"), dosLineas(p, 660, "#fff", ORO), div({ alignItems: "center", gap: 20 }, pildora("Aplica gratis, sin cuenta", "#fff", AZUL_E), web())));
+
+const grupoOro = (p: Pieza): Nodo => lienzo(ORO, NOCHE,
+  div({ position: "absolute", left: 742, top: 24, width: 640, height: 640, borderRadius: 9999, background: NOCHE }),
+  div({ position: "absolute", left: 838, top: 178 }, icono(p.trazos, 290, ORO, 1.7)),
+  columna(660, logo(29, NOCHE, AZUL_E), dosLineas(p, 640, NOCHE, NOCHE), div({ alignItems: "center", gap: 20 }, pildora("Mira las vacantes", NOCHE, "#fff"), web())));
+
+const GRUPO = { 1: grupoDiagonal, 2: grupoOla, 3: grupoAzul, 4: grupoOro };
+export const grupo = (p: Pieza, diseno: 1 | 2 | 3 | 4 = 1): Nodo => GRUPO[diseno](p);
 
 /* ───────── M · Empresa ───────── */
 /**

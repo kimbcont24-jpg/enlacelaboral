@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
-import { ShieldCheck, ImageUp, Inbox, Instagram, Star, Loader2, Send, Settings, ToggleRight, Type, Palette, UserCog, History, Download, LayoutDashboard, Briefcase, SquarePen, ListChecks, FileSpreadsheet, ShieldAlert, Users, FileText, MessageSquareQuote, Building2, BadgeCheck, Sparkles, Mail, Megaphone, Rocket, Clapperboard, Newspaper, PartyPopper, Radar, Vote, LayoutGrid, MousePointerClick, Store } from "lucide-react";
+import { ShieldCheck, ImageUp, Inbox, Instagram, Star, Loader2, Send, Settings, ToggleRight, Type, Palette, UserCog, History, Download, LayoutDashboard, Briefcase, SquarePen, ListChecks, FileSpreadsheet, ShieldAlert, Users, FileText, MessageSquareQuote, Building2, BadgeCheck, Sparkles, Mail, Megaphone, Rocket, Clapperboard, Newspaper, PartyPopper, Radar, Vote, LayoutGrid, MousePointerClick, Store, Share2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Header } from "@/components/site/Header";
@@ -62,6 +62,7 @@ const Borradores = lazy(() => seguro(() => import("@/components/admin/Borradores
 const UsoNexa = lazy(() => seguro(() => import("@/components/admin/UsoNexa")).then((m) => ({ default: m.UsoNexa })));
 const UsoCV = lazy(() => seguro(() => import("@/components/admin/UsoCV")).then((m) => ({ default: m.UsoCV })));
 const UsoRedes = lazy(() => seguro(() => import("@/components/admin/UsoRedes")).then((m) => ({ default: m.UsoRedes })));
+const CompartirGrupos = lazy(() => seguro(() => import("@/components/admin/CompartirGrupos")).then((m) => ({ default: m.CompartirGrupos })));
 const MisVacantes = lazy(() => secciones().then((m) => ({ default: m.MisVacantes })));
 const Aplicaciones = lazy(() => secciones().then((m) => ({ default: m.Aplicaciones })));
 const CargaMasiva = lazy(() => secciones().then((m) => ({ default: m.CargaMasiva })));
@@ -249,6 +250,7 @@ function Admin() {
       id: "crecer", label: "Crecer", icono: Rocket, aviso: avisosRec,
       items: [
         { id: "avisosrec", label: "Avisos a reclutadores", desc: "Avisa con un toque a quien publicó en LinkedIn: que te siga, publique y reclame su empresa", icono: Megaphone, aviso: avisosRec, pistas: "linkedin reclutadores avisar comentar mensaje conexion seguir pagina publicar reclamar empresa muro publicacion" },
+        { id: "grupos", label: "Compartir por grupos", desc: "Enlaces con su imagen por oficio, área o provincia, listos para tu canal, y cuánta gente trajo cada uno", icono: Share2, pistas: "grupos oficios profesiones areas enlaces canal whatsapp estado facebook linkedin telegram compartir imagen tarjeta choferes servicio limpieza visitas" },
         { id: "usoredes", label: "Toques en tus redes", desc: "Cuánta gente va a Instagram, WhatsApp, LinkedIn y Telegram, y desde qué lugar", icono: MousePointerClick, pistas: "seguidores seguir instagram whatsapp linkedin telegram canal redes toques clics pie numeros metricas" },
         { id: "feed", label: "Feed de Instagram", desc: "Lo publicado y lo que viene, como se ve en el perfil", icono: LayoutGrid, pistas: "instagram feed cuadricula programadas proximas publicadas calendario contenido" },
         { id: "estudio", label: "Estudio viral", desc: "Piezas para Instagram y WhatsApp", icono: Clapperboard, pistas: "instagram carrusel redes whatsapp" },
@@ -323,6 +325,7 @@ function Admin() {
             {tab === "usonexa" && <UsoNexa />}
             {tab === "usocv" && <UsoCV />}
             {tab === "usoredes" && <UsoRedes />}
+            {tab === "grupos" && <CompartirGrupos />}
             {tab === "banco" && <BancoTalento />}
             {tab === "talento" && <TalentoListo onCambio={() => void contar()} />}
             {tab === "vitrina" && <Vitrina />}
