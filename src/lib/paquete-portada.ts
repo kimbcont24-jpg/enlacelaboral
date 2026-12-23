@@ -27,6 +27,7 @@ import { resumirClaras } from "@/lib/motivar-empresas";
 import { fetchObservatorio, mesPortada } from "@/lib/observatorio";
 import { aPortada, elegirPortada, portadaPorDefecto } from "@/lib/portada";
 import { esPrimerEmpleo } from "@/lib/primer-empleo";
+import { contarParaTodos, type ResumenParaTodos } from "@/lib/para-todos";
 import { proyectar } from "@/lib/rd-mapa";
 import { esRemotoOHibrido } from "@/lib/remoto";
 import { esSalud } from "@/lib/salud";
@@ -215,3 +216,13 @@ export async function paquetePortada(espera = ESPERA_MS): Promise<PaquetePortada
   }
   return limite(memo.p, espera, null);
 }
+
+// ── /empleo-para-todos (22 dic 2026) ──
+/** Los números y las primeras vacantes de cada caso, ya contados. Se guarda 10 minutos: leer el texto de toda la lista toma su tiempo. */
+const paraTodos = guardado(10, async (): Promise<ResumenParaTodos | null> => {
+  const jobs = await fetchPublicadas();
+  if (!jobs.length) throw new Error("sin vacantes");
+  return contarParaTodos(jobs);
+}, null as ResumenParaTodos | null);
+/** Solo servidor. Si tarda, la página sale sin los números y el navegador los pide aparte (/api/para-todos). */
+export const resumenParaTodos = (espera = ESPERA_MS) => limite(paraTodos(), espera, null);
