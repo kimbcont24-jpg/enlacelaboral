@@ -850,6 +850,21 @@ async function portada(): Promise<Response> {
 }
 
 /**
+ * /api/para-todos (22 dic 2026) → los números y las primeras vacantes de cada caso de /empleo-para-todos (≈3 KB en vez de la lista
+ * completa). Se pide solo si la página llegó sin ellos o vieja de la CDN, o si la persona viene de otra página del sitio.
+ */
+async function paraTodos(): Promise<Response> {
+  try {
+    const r = await (await import("@/lib/paquete-portada")).resumenParaTodos(8000);
+    if (!r) throw new Error("sin resumen");
+    return new Response(JSON.stringify(r), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=60", "vercel-cdn-cache-control": "public, s-maxage=300, stale-while-revalidate=600" } });
+  } catch (e) {
+    console.error("para-todos", e);
+    return new Response(JSON.stringify({ error: "para-todos" }), { status: 503, headers: SIN_GUARDAR });
+  }
+}
+
+/**
  * /api/insignias-demanda (22 dic 2026) → en cuántas vacantes abiertas se menciona cada habilidad de las insignias. Sale de
  * la misma lista en memoria (no toca la base) y se guarda una hora en la CDN.
  */
@@ -1196,6 +1211,7 @@ export default {
     if (url.pathname === "/api/vacantes-parecidas") return vacantesParecidas(url);
     if (url.pathname === "/api/vacantes-total") return vacantesTotal();
     if (url.pathname === "/api/portada") return portada();
+    if (url.pathname === "/api/para-todos") return paraTodos();
     if (url.pathname === "/api/insignias-demanda") return insigniasDemanda();
     if (url.pathname === "/api/observatorio") return observatorioApi(url);
     if (url.pathname === "/api/telegram") return telegram();
