@@ -124,7 +124,11 @@ function EmpleoParaTodos() {
             {CASOS.map((c, i) => (
               <li key={c.id} className="last:col-span-2 md:last:col-span-1">
                 <a href={`#${c.id}`} onClick={() => setCaso(c.id)} className="ept-caso flex h-full flex-col overflow-hidden rounded-2xl shadow-[0_18px_40px_-22px_rgb(0_0_0/.8)]" style={{ background: c.color }}>
-                  <span className="block overflow-hidden"><img src={U(c.foto, i === CASOS.length - 1 ? 720 : 432, 260, c.recorte?.[0])} alt="" loading="lazy" width={432} height={260} className="h-[6.5rem] w-full object-cover sm:h-[8rem]" /></span>
+                  {/* En el celular la última va a todo el ancho: ahí se pide más ancha para que no salga borrosa */}
+                  <picture className="block overflow-hidden">
+                    {i === CASOS.length - 1 && <source media="(max-width: 767px)" srcSet={U(c.foto, 720, 260, c.recorte?.[0])} />}
+                    <img src={U(c.foto, 432, 260, c.recorte?.[0])} alt="" loading="lazy" width={432} height={260} className="h-[6.5rem] w-full object-cover sm:h-[8rem]" />
+                  </picture>
                   <span className="flex flex-1 items-center justify-between gap-2 px-3.5 py-3 text-white">
                     <span className="min-w-0"><b className="block font-extrabold leading-tight">{c.titulo}</b><span className="mt-0.5 block text-[0.8rem] font-semibold">{n(c.id) > 0 ? `${miles(n(c.id))} ${n(c.id) === 1 ? "vacante" : "vacantes"} hoy` : "Qué hacer y quién te ayuda"}</span></span>
                     <ArrowRight className="ept-ir size-5 shrink-0" aria-hidden="true" />
