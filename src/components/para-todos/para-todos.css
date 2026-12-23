@@ -6,6 +6,7 @@
 
 /* Portada: lo que no se puede pedir se tacha solo */
 .ept-raya { background: linear-gradient(#e11d48, #e11d48) no-repeat 0 56% / 0 .14em; animation: ept-raya .55s cubic-bezier(.65, 0, .35, 1) var(--d, 1.2s) forwards; }
+html.a11y-quieto .ept-raya { background-size: 100% .14em; }
 
 /* «Cómo funciona»: el título del Banco de Talento, un poco más pequeño */
 .ept-cinetico { font-size: clamp(2rem, 4.7vw, 3.7rem); }

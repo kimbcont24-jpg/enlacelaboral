@@ -5,7 +5,7 @@
 import { COMPROMISOS, enCamino, etiquetaCompromiso, revisarVacante, type Compromiso } from "@/lib/inclusion";
 import { propiasPrimero, type Vacante } from "@/lib/vacantes";
 
-export type FilaCaso = Pick<Vacante, "id" | "titulo" | "empresa" | "provincia" | "salario">;
+export type FilaCaso = Pick<Vacante, "id" | "titulo" | "empresa" | "provincia" | "salario"> & { /** Por qué sale aquí, cuando no todas salen por lo mismo. */ por: string };
 export type CuentaCaso = { n: number; filas: FilaCaso[] };
 export type ResumenParaTodos = {
   /** Cuándo se armó: si la página llega vieja de la CDN, el navegador pide una al día (/api/para-todos). */
@@ -18,12 +18,18 @@ export type ResumenParaTodos = {
 
 const FILAS = 4;
 
+function motivo(j: Vacante, id: Compromiso): string {
+  if (id === "estudiantes") return j.tipo === "Pasantía" || j.tipo === "Medio tiempo" ? j.tipo : "Para estudiantes";
+  if (id === "horario-flexible") return j.tipo === "Medio tiempo" ? "Medio tiempo" : j.modalidad === "Remoto" ? "Desde casa" : "Horario flexible";
+  return "";
+}
+
 /** Las de un caso (y una provincia). Primero las que llevan la marca, después lo más reciente. */
 export function contarCaso(jobs: Vacante[], id: Compromiso, provincia = ""): CuentaCaso {
   const suyas = propiasPrimero(jobs.filter((j) => enCamino(j, id) && (!provincia || j.provincia === provincia)));
   const marca = etiquetaCompromiso(id);
   const orden = [...suyas.filter((j) => j.categorias.includes(marca)), ...suyas.filter((j) => !j.categorias.includes(marca))];
-  return { n: suyas.length, filas: orden.slice(0, FILAS).map(({ id, titulo, empresa, provincia, salario }) => ({ id, titulo, empresa, provincia, salario })) };
+  return { n: suyas.length, filas: orden.slice(0, FILAS).map((j) => ({ id: j.id, titulo: j.titulo, empresa: j.empresa, provincia: j.provincia, salario: j.salario, por: motivo(j, id) })) };
 }
 
 export function contarParaTodos(jobs: Vacante[]): ResumenParaTodos {
