@@ -62,14 +62,14 @@ export const TelegramPie = () => (
 /** Tarjetas de canales y correos para la página de Contacto. */
 export function CanalesContacto() {
   const correos = [
-    { t: "Preguntas generales", d: "Dudas, sugerencias, prensa y alianzas.", c: CORREO_INFO },
-    { t: "Empresas", d: "Publicar vacantes, tu cuenta y planes.", c: CORREO_EMPRESAS },
+    { t: "Preguntas generales", d: "Dudas, sugerencias, prensa y alianzas.", c: CORREO_INFO, asunto: "" },
+    { t: "Empresas", d: "Publicar vacantes, tu cuenta y planes.", c: CORREO_EMPRESAS, asunto: "Soy empresa: " },
   ];
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
         {correos.map((x) => (
-          <a key={x.c} href={`mailto:${x.c}`} className="group rounded-2xl border border-border bg-surface p-4 hover:border-primary">
+          <a key={x.t} href={`mailto:${x.c}${x.asunto ? `?subject=${encodeURIComponent(x.asunto)}` : ""}`} className="group rounded-2xl border border-border bg-surface p-4 hover:border-primary">
             <span className="flex items-center gap-2 font-bold"><Mail className="size-5 text-primary" aria-hidden="true" /> {x.t}</span>
             <span className="mt-1 block text-sm text-muted-foreground">{x.d}</span>
             <span className="mt-2 block break-all font-semibold text-primary group-hover:underline">{x.c}</span>

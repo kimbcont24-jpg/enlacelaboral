@@ -588,7 +588,8 @@ export const INSTAGRAM = "https://www.instagram.com/enlacelaboralrd";
 export const LINKEDIN = "https://www.linkedin.com/company/enlacelaboralrd";
 /** Correos oficiales (Zoho Mail). aplicaciones@ es solo remitente de avisos automáticos: no se publica. */
 export const CORREO_INFO = "info@enlacelaboralrd.com";
-export const CORREO_EMPRESAS = "empresas@enlacelaboralrd.com";
+/** empresas@ no aparece entre los correos de la cuenta de info@ en Zoho (23 dic 2026): se usa info@, que sí se atiende. Si se crea, cambiarlo aquí. */
+export const CORREO_EMPRESAS = CORREO_INFO;
 
 // ---------- Total de vacantes abiertas (para el menú) ----------
 // Consulta liviana (solo cuenta, sin traer las vacantes) y se recuerda en la sesión.

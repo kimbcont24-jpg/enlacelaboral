@@ -160,7 +160,7 @@ export function Footer() {
                 <ul className="pie-lista lg:grid-cols-2 lg:gap-x-8 xl:grid-cols-1">
                   <li><Link to="/contacto" className="pie-enlace pie-amarillo">Contacto y ayuda</Link></li>
                   <li><Link to="/herramientas/verificar-oferta" className="pie-enlace">Verificador de estafas</Link></li>
-                  {[CORREO_INFO, CORREO_EMPRESAS].map((c) => <li key={c}><a href={`mailto:${c}`} className="pie-enlace">{c.split("@")[0]}@<wbr />{c.split("@")[1]}</a></li>)}
+                  {[...new Set([CORREO_INFO, CORREO_EMPRESAS])].map((c) => <li key={c}><a href={`mailto:${c}`} className="pie-enlace">{c.split("@")[0]}@<wbr />{c.split("@")[1]}</a></li>)}
                 </ul>
                 <p className="pie-suave mt-2 max-w-sm text-sm leading-relaxed md:mt-3"><strong className="text-white">Cuídate:</strong> ninguna empresa seria te cobra por entrevistarte o contratarte. <Link to="/seguridad" className="pie-amarillo whitespace-nowrap py-1.5 underline underline-offset-4">Cómo evitar estafas</Link></p>
               </div>

@@ -15,7 +15,7 @@ export const Route = createFileRoute("/contacto")({
     ...(["contacto", "empresa", "denuncia", "perfil", "retiro"].includes(s["tipo"] as string) ? { tipo: s["tipo"] as Tipo } : {}),
     ...(typeof s["empresa"] === "string" && /^[a-z0-9-]{2,120}$/.test(s["empresa"]) ? { empresa: s["empresa"] } : {}),
   }),
-  head: () => ({ meta: [{ title: "Contacto y ayuda | Enlace Laboral" }, { name: "description", content: "Correos oficiales, canal de WhatsApp y Telegram, Instagram, preguntas frecuentes y formulario para escribirle al equipo de Enlace Laboral." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/contacto" }] }),
+  head: () => ({ meta: [{ title: "Contacto y ayuda | Enlace Laboral" }, { property: "og:title", content: "Contacto y ayuda | Enlace Laboral" }, { property: "og:description", content: "Correo oficial, redes, preguntas frecuentes y formulario para escribirle a Enlace Laboral." }, { name: "description", content: "Correos oficiales, canal de WhatsApp y Telegram, Instagram, preguntas frecuentes y formulario para escribirle al equipo de Enlace Laboral." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/contacto" }] }),
   component: Contacto,
 });
 
