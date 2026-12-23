@@ -8,6 +8,7 @@ import { directorioFijo } from "@/lib/directorio-fijo";
 import { institucionesEstado } from "@/lib/estado";
 import { AlertaForm } from "@/components/site/AlertaForm";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
+import { CompartirEmpleos } from "@/components/site/CompartirEmpleos";
 import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { SimboloGH } from "@/components/gestion-humana/Marca";
 import { Footer } from "@/components/site/Footer";
@@ -111,6 +112,7 @@ function Empleos() {
           </section>
 
           <aside className="space-y-6 lg:col-span-4">
+            {landing.tipo !== "empresa" && lista.length > 0 && <CompartirEmpleos slug={landing.slug} titulo={titulo} imagen={imagenLanding(landing.slug)} total={lista.length} />}
             <CanalWhatsApp variante="tarjeta" />
             <SigueInstagram variante="tarjeta" />
             <nav className="rounded-2xl border border-border bg-surface p-5" aria-label="Empleos por tipo de oportunidad">
@@ -173,6 +175,8 @@ function ldLanding(landing: Landing, lista: { id: string; titulo: string }[]): s
   const migas = [{ n: "Inicio", u: SITIO }, { n: "Vacantes", u: `${SITIO}/vacantes` }, ...(landing.tipo === "combo" ? [{ n: tituloLanding(landing.base), u: `${SITIO}/empleos/${landing.base.slug}` }] : []), { n: tituloLanding(landing), u: url }];
   return JSON.stringify([
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: migas.map((m, i) => ({ "@type": "ListItem", position: i + 1, name: m.n, item: m.u })) },
+    // La imagen principal de la página, para que Google sepa cuál mostrar.
+    ...(landing.tipo !== "empresa" ? [{ "@context": "https://schema.org", "@type": "CollectionPage", "@id": url, url, name: tituloLanding(landing), description: descripcionLanding(landing, lista.length), inLanguage: "es-DO", isPartOf: { "@type": "WebSite", name: "Enlace Laboral RD", url: SITIO }, primaryImageOfPage: { "@type": "ImageObject", url: imagenLanding(landing.slug), contentUrl: imagenLanding(landing.slug), width: 1200, height: 630, caption: `${tituloLanding(landing)} · Enlace Laboral RD` } }] : []),
     ...(lista.length ? [{ "@context": "https://schema.org", "@type": "ItemList", name: tituloLanding(landing), numberOfItems: lista.length, itemListElement: lista.slice(0, 20).map((j, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITIO}/vacantes/${j.id}`, name: j.titulo })) }] : []),
   ]).replace(/</g, "\\u003c");
 }

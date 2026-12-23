@@ -116,6 +116,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:site_name", content: "Enlace Laboral RD" },
       { property: "og:locale", content: "es_DO" },
       { property: "og:type", content: "website" },
+      // Deja que Google muestre la imagen grande junto al resultado. Las páginas con noindex ponen la suya y reemplazan esta.
+      { name: "robots", content: "index, follow, max-image-preview:large" },
       { property: "og:title", content: "Enlace Laboral · Empleos en República Dominicana" },
       { property: "og:description", content: "Vacantes reales de empresas, portales e instituciones de República Dominicana, en un solo lugar. Aplicar es gratis." },
       { property: "og:image", content: "https://enlacelaboralrd.com/og/paginas/portada.png?v=1" },

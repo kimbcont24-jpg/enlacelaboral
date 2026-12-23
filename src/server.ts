@@ -13,6 +13,7 @@ import { consumeLastCapturedError } from "./lib/error-capture";
 import { enviarCodigo } from "./lib/enviar-codigo.server";
 import { renderErrorPage } from "./lib/error-page";
 import { combosActivos, empresaIndexable, filtrarLanding, landingsArea, landingsColeccion, landingsNivel, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, slug, tituloLanding } from "./lib/empleos";
+import { imagenLanding } from "./lib/og-meta";
 import { empresa as ogEmpresa, grupo as ogGrupo, imagenPagina, provincia as ogProvincia } from "./lib/og-paginas";
 import { busquedaConocida, iconoBusqueda, piezaGrupo, trazosDe } from "./lib/grupos";
 import { busquedaLimpia, type Diseno } from "./lib/grupos-enlace";
@@ -116,16 +117,19 @@ async function sitemap(): Promise<Response> {
   // Provincias y áreas sin vacantes llevan noindex: no se mandan en el sitemap.
   const provConVacantes = new Set(filas.map((f) => f.provincia)); const areaConVacantes = new Set(filas.map((f) => f.area));
   const conVacantes = (l: { tipo: string; nombre: string }) => filas.length === 0 || (l.tipo === "provincia" ? l.nombre === "Remoto desde RD" || provConVacantes.has(l.nombre) : areaConVacantes.has(l.nombre));
-  const landings = [...landingsColeccion.map((l) => l.slug), ...[...landingsProvincia, ...landingsArea].filter(conVacantes).map((l) => l.slug), ...empresas].filter(Boolean).map((s) => `<url><loc>${origen}/empleos/${s}</loc><lastmod>${hoy}</lastmod><changefreq>daily</changefreq></url>`);
+  // Con la imagen de cada grupo, para que Google la encuentre (la misma dirección que se ve en la página). Las de empresas no llevan.
+  const deEmpresa = new Set(empresas);
+  const urlEmpleos = (s: string) => `<url><loc>${origen}/empleos/${s}</loc><lastmod>${hoy}</lastmod><changefreq>daily</changefreq>${deEmpresa.has(s) ? "" : `<image:image><image:loc>${imagenLanding(s).replace(/&/g, "&amp;")}</image:loc></image:image>`}</url>`;
+  const landings = [...landingsColeccion.map((l) => l.slug), ...[...landingsProvincia, ...landingsArea].filter(conVacantes).map((l) => l.slug), ...empresas].filter(Boolean).map(urlEmpleos);
   // Puestos (/empleos/chofer) y combinaciones (/empleos/chofer-en-santiago): solo con 3 vacantes o más.
   const comoVacantes = filas.map((f) => ({ titulo: f.titulo ?? "", provincia: f.provincia ?? "", area: f.area ?? "", modalidad: "" })) as unknown as Parameters<typeof combosActivos>[0];
   const niveles = landingsNivel.filter((l) => filtrarLanding(l, comoVacantes).length >= MIN_VACANTES_COMBO).map((l) => l.slug);
   const puestos = landingsPuesto.filter((l) => filtrarLanding(l, comoVacantes).length >= MIN_VACANTES_COMBO).map((l) => l.slug);
   const combos = combosActivos(comoVacantes).map((c) => c.landing.slug);
   const yaEstan = new Set(landings.map((u) => u.slice(u.indexOf("/empleos/") + 9, u.indexOf("</loc>"))));
-  const masLandings = [...new Set([...niveles, ...puestos, ...combos])].filter((s) => !yaEstan.has(s)).map((s) => `<url><loc>${origen}/empleos/${s}</loc><lastmod>${hoy}</lastmod><changefreq>daily</changefreq></url>`);
+  const masLandings = [...new Set([...niveles, ...puestos, ...combos])].filter((s) => !yaEstan.has(s)).map(urlEmpleos);
   const observatorio = [`<url><loc>${origen}/observatorio</loc><lastmod>${hoy}</lastmod><changefreq>weekly</changefreq></url>`, ...mesesObservatorio().map((m) => `<url><loc>${origen}/observatorio/${m}</loc><changefreq>monthly</changefreq></url>`)];
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...fijas, ...observatorio, ...blog, ...landings, ...masLandings, ...fichas, ...vacantes].join("")}</urlset>`;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${[...fijas, ...observatorio, ...blog, ...landings, ...masLandings, ...fichas, ...vacantes].join("")}</urlset>`;
   return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600", "vercel-cdn-cache-control": "public, s-maxage=3600, stale-while-revalidate=86400" } });
 }
 
