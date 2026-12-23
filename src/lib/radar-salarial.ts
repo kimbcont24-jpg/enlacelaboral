@@ -38,6 +38,10 @@ export type Observacion = {
   grupo: string;
   /** "ficha": el salario venía en su campo. "texto": lo dijo la descripción (por ejemplo, el flyer). */
   fuente: "ficha" | "texto";
+  /** Empresa en clave (no se puede leer cuál es): sirve para saber si una cifra depende de una sola empresa. */
+  emp?: string | null;
+  /** Falso si la vacante ya cerró: cuenta para las cifras, pero no se enlaza. */
+  abierta: boolean;
 };
 
 export type Nivel = "insuficiente" | "pequena" | "moderada" | "amplia";
@@ -133,6 +137,17 @@ export function posicion(oferta: number, r: Resumen): number {
   return Math.round(((menores + iguales / 2) / r.n) * 10);
 }
 
+/** Una cifra por área o provincia solo se muestra si no depende de pocas empresas. */
+export const MIN_EMPRESAS = 5;
+export function confiable(obs: Observacion[], min = MIN_RANGO, empresas = MIN_EMPRESAS, topeUna = 0.5): boolean {
+  if (obs.length < min) return false;
+  const conEmp = obs.filter((o) => o.emp);
+  if (!conEmp.length) return true; // lectura de respaldo: no trae la empresa
+  const cuenta = new Map<string, number>();
+  for (const o of conEmp) cuenta.set(o.emp!, (cuenta.get(o.emp!) ?? 0) + 1);
+  return cuenta.size >= empresas && Math.max(...cuenta.values()) <= obs.length * topeUna;
+}
+
 // ---------- Filtros y búsquedas ----------
 
 export type Filtro = { q?: string; area?: string; provincia?: string; experiencia?: string; todas?: boolean };
@@ -174,16 +189,27 @@ const bonito = (t: string) => {
   return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase().replace(/\b(rrhh|rr\.hh\.|ti|it)\b/gi, (m) => m.toUpperCase());
 };
 
-export type FilaArea = { area: string; resumen: Resumen };
-export function porArea(obs: Observacion[]): FilaArea[] {
+export type FilaPor = { nombre: string; resumen: Resumen; confiable: boolean };
+export function por(campo: "area" | "provincia" | "experiencia", obs: Observacion[]): FilaPor[] {
   const mapa = new Map<string, Observacion[]>();
-  for (const o of obs) { const l = mapa.get(o.area); if (l) l.push(o); else mapa.set(o.area, [o]); }
-  return [...mapa.entries()].map(([area, l]) => ({ area, resumen: resumir(l)! })).sort((a, b) => b.resumen.n - a.resumen.n);
+  for (const o of obs) { const l = mapa.get(o[campo]); if (l) l.push(o); else mapa.set(o[campo], [o]); }
+  return [...mapa.entries()].map(([nombre, l]) => ({ nombre, resumen: resumir(l)!, confiable: confiable(l) })).sort((a, b) => b.resumen.n - a.resumen.n);
+}
+
+/** Tramos de sueldo para el gráfico. El último no tiene tope. */
+const CORTES = [0, 20_000, 30_000, 40_000, 50_000, 60_000, 100_000, Infinity];
+export type Tramo = { t: string; n: number };
+export function tramos(obs: Observacion[]): Tramo[] {
+  const miles = (n: number) => `${n / 1000},000`;
+  return CORTES.slice(0, -1).map((a, i) => {
+    const b = CORTES[i + 1]!;
+    return { t: a === 0 ? `Menos de ${miles(b)}` : b === Infinity ? `${miles(a)} o más` : `${miles(a)} a ${miles(b)}`, n: obs.filter((o) => o.valor >= a && o.valor < b).length };
+  });
 }
 
 // ---------- Datos ----------
 
-export type Fila = { id: string; titulo: string; area: string; provincia: string; tipo: string; experiencia: string; salario_min: number; salario_max: number | null; created_at: string; descripcion?: string | null };
+export type Fila = { id: string; titulo: string; area: string; provincia: string; tipo: string; experiencia: string; salario_min: number; salario_max: number | null; created_at: string; descripcion?: string | null; emp?: string | null; abierta?: boolean };
 
 const NUM = String.raw`(\d{1,3}(?:[,.]\d{3})+|\d{4,6})(?:\.\d{2})?`;
 const RE_TEXTO = new RegExp(String.raw`(?:salario|sueldo|pago|paga|ofrecemos)[^\n\d]{0,45}?(?:RD\$|DOP|\$)?\s*` + NUM + String.raw`(?:\s*(?:-|–|a|hasta|y)\s*(?:RD\$|\$)?\s*` + NUM + ")?", "i");
@@ -247,7 +273,7 @@ export function aObservaciones(filas: Fila[]): Observacion[] {
     const id = `${claveGrupo(stems)}|${min}|${max ?? ""}|${r.provincia}`;
     if (vistas.has(id)) continue;
     vistas.add(id);
-    out.push({ id: r.id, titulo: r.titulo, area: r.area, provincia: r.provincia, tipo: r.tipo, experiencia: r.experiencia, salarioMin: min, salarioMax: max, valor, fecha: r.created_at, stems, grupo: claveGrupo(stems), fuente });
+    out.push({ id: r.id, titulo: r.titulo, area: r.area, provincia: r.provincia, tipo: r.tipo, experiencia: r.experiencia, salarioMin: min, salarioMax: max, valor, fecha: r.created_at, stems, grupo: claveGrupo(stems), fuente, emp: r.emp ?? null, abierta: r.abierta !== false });
   }
   return out;
 }
@@ -256,7 +282,18 @@ export type DatosRadar = { obs: Observacion[]; total: number; conSalario: number
 
 const COLUMNAS = "id,titulo,area,provincia,tipo,experiencia,salario_min,salario_max,created_at";
 
+/**
+ * Vacantes abiertas y cerradas de los últimos 12 meses, ya sin repetidas (función radar_salarios de la base, 21 dic 2026).
+ * Si la función falla, se usa la lectura de siempre: solo las abiertas.
+ */
 export async function fetchObservaciones(): Promise<DatosRadar> {
+  const { data, error } = await supabase.rpc("radar_salarios" as never);
+  const d = data as unknown as { total: number; filas: Fila[] } | null;
+  if (!error && d?.filas?.length) return { obs: aObservaciones(d.filas), total: d.total, conSalario: d.filas.length };
+  return leerAbiertas();
+}
+
+async function leerAbiertas(): Promise<DatosRadar> {
   const desde = new Date();
   desde.setMonth(desde.getMonth() - MESES);
   const d = desde.toISOString();
@@ -274,7 +311,7 @@ export async function fetchObservaciones(): Promise<DatosRadar> {
 }
 
 export function useObservaciones() {
-  const q = useQuery({ queryKey: ["radar-salarial", 2], queryFn: fetchObservaciones, staleTime: 5 * 60_000 });
+  const q = useQuery({ queryKey: ["radar-salarial", 3], queryFn: fetchObservaciones, staleTime: 5 * 60_000 });
   return { obs: q.data?.obs ?? [], total: q.data?.total ?? 0, conSalario: q.data?.conSalario ?? 0, cargando: q.isLoading, error: q.isError };
 }
 
@@ -289,15 +326,11 @@ export const MINIMOS = [
 ] as const;
 export const MINIMO_GRANDE = 29_988;
 
-/** Canasta familiar (bienes y servicios de un hogar), Banco Central. */
+/** Canasta familiar (Banco Central). Solo la usa el Observatorio: Kim la sacó de /salarios el 23 dic 2026. */
 export const CANASTA = { nacional: 49_613.15, mesNacional: "julio 2026", ozama: 57_384, mesOzama: "septiembre 2026" } as const;
-
-/** Horas de trabajo al mes con la jornada legal de 44 horas semanales. */
-export const HORAS_MES = (44 * 52) / 12;
 
 export const FUENTES_RADAR = [
   { nombre: "Salario mínimo 2026 (Resolución CNS-01-2025) — Ministerio de Trabajo", url: "https://mt.gob.do/" },
-  { nombre: "Canasta familiar por región y quintil — Banco Central", url: "https://www.bancentral.gov.do/a/d/2534-precios" },
 ];
 
 export const pesos = (n: number) => `RD$${Math.round(n).toLocaleString("es-DO")}`;
