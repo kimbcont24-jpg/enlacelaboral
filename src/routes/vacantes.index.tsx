@@ -1,5 +1,7 @@
 import { EspacioMarca, FranjaReclutador } from "@/components/site/EspacioMarca";
-import { imagenPagina, metaImagen } from "@/lib/og-meta";
+import { imagenBusqueda, imagenLanding, imagenPagina, metaImagen } from "@/lib/og-meta";
+import { busquedaLimpia, leerMarca } from "@/lib/grupos-enlace";
+import { landingsArea, landingsProvincia, nombreCorto, tituloLanding } from "@/lib/empleos";
 import { abrirNexa } from "@/lib/nexa-contexto";
 import { contarBusqueda } from "@/lib/busquedas";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -21,19 +23,46 @@ import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { tienePerfil, useAfinidades } from "@/lib/afinidad";
 import { Anuncio } from "@/components/site/Anuncio";
 
-type Search = { q?: string; provincia?: string; area?: string; modalidad?: string; tipo?: string; experiencia?: string; salarioMin?: string; incl?: string; fecha?: string; claras?: string };
+type Search = { q?: string; provincia?: string; area?: string; modalidad?: string; tipo?: string; experiencia?: string; salarioMin?: string; incl?: string; fecha?: string; claras?: string; c?: string };
 
 const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 
+/**
+ * Título e imagen al compartir una búsqueda (22 dic 2026). Antes /vacantes?q=Servicio salía en WhatsApp con la tarjeta general,
+ * sin decir de qué eran las vacantes. Si la búsqueda no trae resultados, queda la general.
+ */
+function vistaPrevia(s: Search, total: number | undefined) {
+  const general = { title: "Vacantes en República Dominicana | Enlace Laboral", desc: "Busca vacantes en toda República Dominicana. Filtra por área, ubicación, salario y modalidad.", imagen: imagenPagina("vacantes"), alt: "Vacantes de empleo en RD. Vacantes nuevas todos los días en todo el país.", propia: false };
+  if (total === 0) return general;
+  const diseno = leerMarca(s.c)?.diseno ?? 1;
+  const q = busquedaLimpia(s.q), area = landingsArea.find((l) => l.nombre === s.area), prov = landingsProvincia.find((l) => l.nombre === s.provincia);
+  const donde = prov ? (prov.nombre === "Remoto desde RD" ? "desde casa" : `en ${nombreCorto(prov.nombre)}`) : "";
+  const que = q ? `Vacantes de ${q}` : area ? tituloLanding(area) : prov ? "Vacantes" : "";
+  if (!que) return general;
+  const titulo = `${que}${donde ? ` ${donde}` : ""}`;
+  return {
+    title: `${titulo}${total ? ` (${total})` : ""} | Enlace Laboral`,
+    desc: `${total ? `${total === 1 ? "1 vacante publicada" : `${total} vacantes publicadas`}` : "Vacantes publicadas"} ${donde || "en República Dominicana"}. Aplica gratis, sin cuenta.`,
+    imagen: q ? imagenBusqueda(q, prov?.nombre, diseno) : imagenLanding(area ? (prov && prov.nombre !== "Remoto desde RD" ? `${area.slug}-en-${prov.slug}` : area.slug) : prov!.slug, undefined, diseno),
+    alt: titulo, propia: true,
+  };
+}
+
 export const Route = createFileRoute("/vacantes/")({
-  validateSearch: (s: Record<string, unknown>): Search => ({ q: str(s["q"]), provincia: str(s["provincia"]), area: str(s["area"]), modalidad: str(s["modalidad"]), tipo: str(s["tipo"]), experiencia: str(s["experiencia"]), salarioMin: str(s["salarioMin"]), incl: str(s["incl"]), fecha: ["hoy", "ayer", "semana"].includes(String(s["fecha"])) ? String(s["fecha"]) : undefined, claras: s["claras"] === "si" ? "si" : undefined }),
+  validateSearch: (s: Record<string, unknown>): Search => ({ q: str(s["q"]), provincia: str(s["provincia"]), area: str(s["area"]), modalidad: str(s["modalidad"]), tipo: str(s["tipo"]), experiencia: str(s["experiencia"]), salarioMin: str(s["salarioMin"]), incl: str(s["incl"]), fecha: ["hoy", "ayer", "semana"].includes(String(s["fecha"])) ? String(s["fecha"]) : undefined, claras: s["claras"] === "si" ? "si" : undefined, c: str(s["c"]) }),
   // El servidor manda con la página las primeras 30 vacantes de esa búsqueda (ver lib/listado): el listado se ve
   // desde el primer momento. En el navegador no se pide nada aquí: la lista completa llega como siempre.
   // Solo lo arma el servidor, y se importa aquí adentro a propósito: lo que usa un `loader` viaja en el arranque de TODAS
   // las páginas (y este trae los filtros y la búsqueda). En el navegador esta rama ni siquiera existe.
   loaderDeps: ({ search }) => search,
   loader: async ({ deps }) => ({ primeras: import.meta.env.SSR ? await (await import("@/lib/listado")).primerasDelListado(deps) : null }),
-  head: () => ({ meta: [{ title: "Vacantes en República Dominicana | Enlace Laboral" }, { name: "description", content: "Busca vacantes en toda República Dominicana. Filtra por área, ubicación, salario y modalidad." }, ...metaImagen(imagenPagina("vacantes"), "Vacantes de empleo en RD. Vacantes nuevas todos los días en todo el país.")], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/vacantes" }] }),
+  head: ({ match, loaderData }) => {
+    const busqueda = match.search as Search;
+    const v = vistaPrevia(busqueda, loaderData?.primeras?.total);
+    // og:url con la búsqueda: Facebook sigue la dirección canónica, que es la del listado general.
+    const og = v.propia ? [{ property: "og:title", content: v.title }, { property: "og:description", content: v.desc }, { property: "og:url", content: `https://enlacelaboralrd.com/vacantes?${new URLSearchParams(Object.entries({ q: busqueda.q, area: busqueda.area, provincia: busqueda.provincia }).filter((e): e is [string, string] => !!e[1]))}` }] : [];
+    return { meta: [{ title: v.title }, { name: "description", content: v.desc }, ...og, ...metaImagen(v.imagen, v.alt)], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/vacantes" }] };
+  },
   component: Vacantes,
 });
 

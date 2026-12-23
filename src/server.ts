@@ -13,7 +13,9 @@ import { consumeLastCapturedError } from "./lib/error-capture";
 import { enviarCodigo } from "./lib/enviar-codigo.server";
 import { renderErrorPage } from "./lib/error-page";
 import { combosActivos, empresaIndexable, filtrarLanding, landingsArea, landingsColeccion, landingsNivel, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, slug, tituloLanding } from "./lib/empleos";
-import { area as ogArea, empresa as ogEmpresa, imagenPagina, provincia as ogProvincia } from "./lib/og-paginas";
+import { empresa as ogEmpresa, grupo as ogGrupo, imagenPagina, provincia as ogProvincia } from "./lib/og-paginas";
+import { busquedaConocida, iconoBusqueda, piezaGrupo, trazosDe } from "./lib/grupos";
+import { busquedaLimpia, type Diseno } from "./lib/grupos-enlace";
 import { NOMBRE_PUESTO, calcularObservatorio, esMesValido, mesActual, mesesObservatorio, nombreMes, rangoMes, type FilaObs, type Observatorio } from "./lib/observatorio";
 import { imagenArticulo, imagenDuelo, imagenObservatorio, imagenPortadaIG, imagenVacante, imagenVacanteIG } from "./lib/og";
 import { categoria, minutosLectura } from "./lib/blog";
@@ -233,7 +235,7 @@ async function ogDuelo(t: string, origen: string, estado = false): Promise<Respo
  * /og/empleos/<slug>.png → vista previa de las páginas /empleos/* (provincia, área, puesto, colección, combinación)
  * y de las empresas (?n=<nombre>, solo si el nombre corresponde al slug). Diseños aprobados el 7 dic 2026.
  */
-async function ogLanding(s: string, n: string, origen: string): Promise<Response> {
+async function ogLanding(s: string, n: string, origen: string, diseno: Diseno = 1): Promise<Response> {
   const l = resolverLanding(s, []);
   let nodo;
   if (l?.tipo === "provincia") {
@@ -243,9 +245,7 @@ async function ogLanding(s: string, n: string, origen: string): Promise<Response
     const nc = nombreCorto(l.provincia.nombre);
     nodo = ogProvincia(tituloLanding(l.base), `en ${nc}`, `Vacantes disponibles en ${nc}, con información clara.`);
   } else if (l) {
-    const t = tituloLanding(l);
-    const m = t.match(/^(Empleos de|Empleos|Pasantías)\s+(.+)$/);
-    nodo = m ? ogArea(m[1]!, m[2]!.replace("en República Dominicana", "en RD")) : ogArea("Empleos", t);
+    nodo = ogGrupo(piezaGrupo(l), diseno);
   } else {
     const nombre = n.trim().slice(0, 80);
     if (!nombre || slug(nombre) !== s) return imagenRespaldo(origen);
@@ -256,6 +256,27 @@ async function ogLanding(s: string, n: string, origen: string): Promise<Response
     return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=86400", "vercel-cdn-cache-control": "public, s-maxage=2592000, stale-while-revalidate=86400" } });
   } catch (e) {
     console.error("og empleos", e);
+    return imagenRespaldo(origen);
+  }
+}
+
+const disenoDe = (d: string | null): Diseno => (/^[1-4]$/.test(d ?? "") ? (Number(d) as Diseno) : 1);
+
+/**
+ * /og/busqueda.png?q=Servicio → vista previa de una búsqueda del listado (/vacantes?q=…). Con &p=Santiago, la de provincia.
+ * Solo dibuja palabras que salen en las vacantes publicadas: nadie puede armar una imagen de Enlace con otro mensaje.
+ */
+async function ogBusqueda(q: string, p: string, origen: string, diseno: Diseno): Promise<Response> {
+  const texto = busquedaLimpia(q);
+  const prov = landingsProvincia.find((l) => l.nombre === p);
+  try {
+    if (!texto || !busquedaConocida(texto, await fetchPublicadas())) return imagenRespaldo(origen);
+    const donde = prov ? nombreCorto(prov.nombre) : "";
+    const nodo = donde ? ogProvincia(`Vacantes: ${texto}`, `en ${donde}`, `Vacantes disponibles en ${donde}, con información clara.`) : ogGrupo({ linea1: "Vacantes de", linea2: texto, trazos: trazosDe(iconoBusqueda(texto)) }, diseno);
+    const png = await imagenPagina(nodo, origen);
+    return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=86400", "vercel-cdn-cache-control": "public, s-maxage=2592000, stale-while-revalidate=86400" } });
+  } catch (e) {
+    console.error("og busqueda", e);
     return imagenRespaldo(origen);
   }
 }
@@ -1235,7 +1256,8 @@ export default {
     const ogBlog = url.pathname.match(/^\/og\/blog\/([a-z0-9-]{1,90})\.png$/);
     if (ogBlog) return ogArticulo(ogBlog[1]!, url.origin);
     const ogEmp = url.pathname.match(/^\/og\/empleos\/([a-z0-9-]{1,120})\.png$/);
-    if (ogEmp) return ogLanding(ogEmp[1]!, url.searchParams.get("n") ?? "", url.origin);
+    if (ogEmp) return ogLanding(ogEmp[1]!, url.searchParams.get("n") ?? "", url.origin, disenoDe(url.searchParams.get("d")));
+    if (url.pathname === "/og/busqueda.png") return ogBusqueda(url.searchParams.get("q") ?? "", url.searchParams.get("p") ?? "", url.origin, disenoDe(url.searchParams.get("d")));
     if (url.pathname === "/og/duelo.png") return ogDuelo(url.searchParams.get("t") ?? "", url.origin, url.searchParams.get("estado") === "1");
     const ogObs = url.pathname.match(/^\/og\/observatorio\/(\d{4}-\d{2})(-ig)?\.png$/);
     if (ogObs) return ogObservatorio(ogObs[1]!, !!ogObs[2], url.origin);
