@@ -55,17 +55,28 @@ const IRREG: Record<string, string> = { hice: "hizo", puse: "puso", tuve: "tuvo"
 /** Presente en primera persona que la gente usa en su CV («Preparo las conciliaciones»). */
 const PRESENTE: Record<string, string> = Object.fromEntries(("preparo registro manejo superviso coordino realizo elaboro reviso controlo organizo apoyo gestiono cobro limpio cocino opero entrego despacho archivo redacto diseño programo desarrollo analizo concilio facturo capacito entreno lidero llevo verifico reporto planifico asesoro monitoreo reparo instalo ayudo trabajo administro ejecuto evalúo implemento actualizo cuadro atraigo recluto entrevisto selecciono audito visito promuevo enseño").split(" ").map((w) => [w, `${w.replace("ú", "u").slice(0, -1)}ó`])
   .concat([["atiendo", "atendió"], ["vendo", "vendió"], ["sirvo", "sirvió"], ["conduzco", "condujo"], ["recibo", "recibió"], ["hago", "hizo"], ["dirijo", "dirigió"], ["mantengo", "mantuvo"], ["doy", "dio"], ["atraigo", "atrajo"], ["promuevo", "promovió"], ["resuelvo", "resolvió"], ["distribuyo", "distribuyó"]]));
+/** «Atendía», «vendía»: vale igual para yo y para él o ella. Por lista, porque «auditoría» o «mensajería» terminan igual. */
+const COPRETERITO = /^(atendía|vendía|hacía|recibía|resolvía|mantenía|tenía|servía|dirigía|conducía|distribuía|escribía|cumplía)$/;
 type Forma = "pasado" | "presente" | "infinitivo" | "nombre";
 /** Cómo está escrita una línea del CV: «Preparé…», «Preparo…», «Preparar…» o «Preparación de…». */
 function formaDe(l: string): { w: string; cola: string; forma: Forma } {
   const [w0 = "", ...resto] = l.split(" "), w = w0.toLowerCase(), cola = resto.join(" ");
-  if (/^[a-záéíóúñü]+[éí]$/.test(w) || IRREG[w]) return { w, cola, forma: "pasado" };
+  if (/^[a-záéíóúñü]+([éí]|[a-z]aba)$/.test(w) || IRREG[w] || COPRETERITO.test(w)) return { w, cola, forma: "pasado" };
   if (PRESENTE[w] && !/^(de|del|en|y|con)\b/i.test(cola)) return { w, cola, forma: "presente" };
   if (/^[a-záéíóúñ]+(ar|er|ir)$/.test(w) && w.length > 4 && !/^(primer|taller|alquiler|mujer|celular|escolar|familiar|auxiliar|bienestar)$/.test(w)) return { w, cola, forma: "infinitivo" };
   return { w, cola, forma: "nombre" };
 }
 const el3 = (w: string) => IRREG[w] ?? (w.endsWith("qué") ? `${w.slice(0, -3)}có` : w.endsWith("gué") ? `${w.slice(0, -3)}gó` : w.endsWith("cé") ? `${w.slice(0, -2)}zó` : w.endsWith("uí") ? `${w.slice(0, -1)}yó` : w.endsWith("é") ? `${w.slice(0, -1)}ó` : w.endsWith("í") ? `${w.slice(0, -1)}ió` : w);
-const limpiarLogro = (logro: string) => sinPunto(logro.replace(/\[[^\]]*\]/g, "").replace(/^[-•*]\s*/, ""));
+/**
+ * Las sugerencias del CV traen espacios por llenar («durante [tiempo]»). Si quedaron sin llenar, la frase se usa
+ * solo cuando se entiende sin el dato; si no, devuelve vacío y esa línea no sale en ningún mensaje ni en la carta.
+ */
+const sinHuecos = (t: string) => {
+  const a = t.trim().replace(/(?<!debajo|encima|promedio)\s+(?:en|a|durante|de)\s+\[[^\]]*\]\s*\.?$/i, "").replace(/\s+en\s+\[porcentaje\](?=\s+con\s)/i, "")
+    .replace(/(?<!hasta|durante|promedio de|ventas|producción diaria)\s+\[número\](?=\s+(?!(?:a|de|del|en|y|o|al|por)\s)[a-záéíóúñ]+)/gi, "");
+  return /\[/.test(a) ? "" : a;
+};
+const limpiarLogro = (logro: string) => sinPunto(sinHuecos(logro).replace(/^[-•*]\s*/, ""));
 /** «Preparo…» → «preparé…»: para hablar de un trabajo que ya pasó. */
 function enPasado(logro: string): string | null {
   const l = limpiarLogro(logro), { w, cola, forma } = formaDe(l);
@@ -78,7 +89,7 @@ function enTercera(logro: string): string | null {
   const l = limpiarLogro(logro);
   if (l.length < 8 || l.length > 140 || /[:|]/.test(l)) return null;
   const { w, cola, forma } = formaDe(l);
-  return forma === "nombre" ? null : `${forma === "presente" ? PRESENTE[w] : el3(forma === "infinitivo" ? pasado(w) : w)} ${cola.replace(/\bmis?\b/g, (m) => (m === "mis" ? "sus" : "su"))}`;
+  return forma === "nombre" ? null : `${forma === "presente" ? PRESENTE[w] : el3(forma === "infinitivo" ? pasado(w) : w)} ${cola.replace(/\bmis?\b/g, (m) => (m === "mis" ? "sus" : "su")).replace(/(?<=\s[yoe]\s)[a-záéíóúñü]+(?=\s)/g, (v) => (IRREG[v] || (/[éí]$/.test(v) && !/^(café|té|comité|ahí|así|aquí|allí)$/.test(v)) ? el3(v) : v))}`;
 }
 /**
  * Pasa un logro del CV a una frase que se pueda decir en primera persona. Si no está seguro, devuelve null
@@ -156,7 +167,7 @@ const fechaLarga = (t: string) => {
   return a && i >= 0 ? `${MESES_LARGOS[i]} de ${a}` : una(t);
 };
 const experiencias = (cv: CV) => cv.experiencia.filter((e) => e.puesto.trim());
-const nominal = (l: string) => { const t = limpiarLogro(l); return t.length > 5 && t.length <= 90 && formaDe(t).forma === "nombre" && !/[:|]/.test(t) ? baja(t) : null; };
+const nominal = (l: string) => { const t = limpiarLogro(l); return t.length > 5 && t.length <= 90 && !/^cero\s/i.test(t) && formaDe(t).forma === "nombre" && !/[:|]/.test(t) ? baja(t) : null; };
 
 export type Kit = { exp: Experiencia | null; pedirCarta: string; carta: string; pedirReferencia: string; avisoReferencia: string; hoja: string; pedirLinkedIn: string; muestraLinkedIn: string };
 /** Todo para conseguir una carta, dos referencias y una recomendación en LinkedIn, a partir de una experiencia del CV. */
