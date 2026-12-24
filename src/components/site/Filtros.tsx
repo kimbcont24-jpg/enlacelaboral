@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SlidersHorizontal } from "lucide-react";
+import { MapPin, SlidersHorizontal } from "lucide-react";
 
 import { esClara, NIVELES, nivelDe } from "@/lib/claridad";
 import { diaRD, type Vacante } from "@/lib/vacantes";
@@ -39,6 +39,17 @@ export function FiltrosRapidos({ value, onChange, className = "" }: { value: Fil
   return (
     <div className={`flex flex-col gap-3 ${className}`}>
       <div className="-mx-4 flex items-center justify-start gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden" role="group" aria-label="Atajos">
+        {/* Celular: «Filtros» y la ubicación abren la misma línea de los atajos, para que la primera vacante quede a la vista. */}
+        <button type="button" onClick={() => setMas((m) => !m)} aria-expanded={mas} className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-semibold md:hidden ${mas || activos ? "border-primary bg-primary/10 text-primary" : "border-border bg-surface"}`}>
+          <SlidersHorizontal className="size-4" aria-hidden="true" /> Filtros{activos ? ` (${activos})` : ""}
+        </button>
+        <span className="relative inline-flex shrink-0 md:hidden">
+          <MapPin className={`pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 ${value.provincia ? "text-primary" : "text-muted-foreground"}`} aria-hidden="true" />
+          <select aria-label="Ubicación" value={value.provincia} onChange={(e) => set("provincia")(e.target.value)} className={`max-w-[10rem] truncate rounded-full border py-2 pl-9 pr-2 text-sm font-semibold ${value.provincia ? "border-primary bg-primary/10 text-primary" : "border-border bg-surface"}`}>
+            <option value="">Todo el país</option>
+            {provincias.slice(1).map((p) => (<option key={p} value={p}>{p}</option>))}
+          </select>
+        </span>
         <Chip activo={value.fecha === "hoy"} onClick={() => set("fecha")(value.fecha === "hoy" ? "" : "hoy")}>Publicadas hoy</Chip>
         <Chip activo={value.fecha === "ayer"} onClick={() => set("fecha")(value.fecha === "ayer" ? "" : "ayer")}>Ayer</Chip>
         <Chip activo={value.claras === "si"} onClick={() => set("claras")(value.claras === "si" ? "" : "si")}>Vacantes claras 6/6</Chip>
@@ -48,12 +59,9 @@ export function FiltrosRapidos({ value, onChange, className = "" }: { value: Fil
         <Chip activo={value.incl === "neurodivergencia"} onClick={() => set("incl")(value.incl === "neurodivergencia" ? "" : "neurodivergencia")}>Neurodiversidad</Chip>
         <Chip activo={value.modalidad === "Remoto"} onClick={() => set("modalidad")(value.modalidad === "Remoto" ? "" : "Remoto")}>Desde casa</Chip>
       </div>
-      <button type="button" onClick={() => setMas((m) => !m)} aria-expanded={mas} className="mx-auto inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-primary md:hidden">
-        <SlidersHorizontal className="size-4" aria-hidden="true" /> {mas ? "Ocultar filtros" : `Más filtros${activos ? ` (${activos})` : ""}`}
-      </button>
       <div className={`${mas ? "flex" : "hidden"} flex-wrap items-center justify-start gap-2 md:flex`}>
       <Select label="Área" value={value.area} onChange={set("area")} options={areas.map((a) => ({ value: a, label: a }))} />
-      <Select label="Ubicación" value={value.provincia} onChange={set("provincia")} options={provincias.slice(1).map((p) => ({ value: p, label: p }))} />
+      <span className="hidden md:contents"><Select label="Ubicación" value={value.provincia} onChange={set("provincia")} options={provincias.slice(1).map((p) => ({ value: p, label: p }))} /></span>
       <Select label="Salario" value={value.salarioMin} onChange={set("salarioMin")} options={[...(value.salarioMin && !rangosSalario.some((r) => String(r.min) === value.salarioMin) ? [{ value: value.salarioMin, label: Number(value.salarioMin) <= 1000 ? "Dicen el sueldo" : `Desde RD$${Number(value.salarioMin).toLocaleString("es-DO")}` }] : []), ...rangosSalario.map((r) => ({ value: String(r.min), label: r.label }))]} />
       <Select label="Modalidad" value={value.modalidad} onChange={set("modalidad")} options={modalidades.map((m) => ({ value: m, label: m }))} />
       <Select label="Nivel del puesto" value={value.nivel} onChange={set("nivel")} options={NIVELES.map((n) => ({ value: n, label: n }))} />

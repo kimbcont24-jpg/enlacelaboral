@@ -6,7 +6,7 @@
 import { filtrarJobs, filtrosVacios, type Filtros } from "@/components/site/Filtros";
 import { palabras, relevancia } from "@/lib/buscar";
 import { claridad } from "@/lib/claridad";
-import { fetchPublicadas, propiasPrimero, type Vacante } from "@/lib/vacantes";
+import { esDeLinkedIn, fetchPublicadas, propiasPrimero, type Vacante } from "@/lib/vacantes";
 
 export type Orden = "reciente" | "salario" | "claridad" | "parati";
 export type BusquedaListado = { q?: string; provincia?: string; area?: string; modalidad?: string; tipo?: string; experiencia?: string; salarioMin?: string; incl?: string; fecha?: string; claras?: string };
@@ -32,6 +32,39 @@ function claves(j: Vacante) {
   return c;
 }
 
+/** Cuántas destacadas abren el listado (Kim, 23 dic 2026). Antes salían todas arriba y tapaban las de hoy con vacantes de semanas. */
+export const DESTACADAS_ARRIBA = 3;
+const diaHoy = () => Math.floor((Date.now() - 4 * 3600e3) / 864e5);
+
+/**
+ * Las destacadas que abren hoy: una por empresa, y cada día le toca a las tres empresas siguientes, para que todas tengan su turno.
+ * Las demás conservan su etiqueta y van en su lugar por fecha. Las de LinkedIn no abren el listado.
+ */
+export function destacadasDelDia(lista: Vacante[], dia = diaHoy()): Vacante[] {
+  const porEmpresa = new Map<string, Vacante[]>();
+  for (const j of lista) {
+    if (!j.destacada || esDeLinkedIn(j)) continue;
+    const k = j.empresa.trim().toLowerCase();
+    const g = porEmpresa.get(k);
+    if (g) g.push(j); else porEmpresa.set(k, [j]);
+  }
+  // Orden fijo por nombre: así el turno no salta cuando entra una vacante nueva de la misma empresa.
+  const empresas = [...porEmpresa.keys()].sort();
+  const n = empresas.length, cuantas = Math.min(DESTACADAS_ARRIBA, n);
+  return Array.from({ length: cuantas }, (_, i) => {
+    const paso = dia * DESTACADAS_ARRIBA + i, g = porEmpresa.get(empresas[paso % n]!)!;
+    // Si la empresa tiene varias, en cada vuelta sale otra.
+    return g[Math.floor(paso / n) % g.length]!;
+  });
+}
+
+/** Cuántas de las primeras son las destacadas del día (para saber dónde empiezan las más nuevas). */
+export function cuantasAbren(lista: Vacante[]): number {
+  let n = 0;
+  while (n < DESTACADAS_ARRIBA && lista[n]?.destacada) n++;
+  return n;
+}
+
 export function resultadosListado(jobs: Vacante[], filtros: Filtros, query: string, orden: Orden, afin: Map<string, { puntos: number }>): Vacante[] {
   const filtradas = filtrarJobs(jobs, filtros, query);
   // Con búsqueda escrita, primero las que lo dicen en el título y luego las que lo mencionan en el texto.
@@ -44,7 +77,13 @@ export function resultadosListado(jobs: Vacante[], filtros: Filtros, query: stri
   if (orden === "claridad") return [...list].sort((a, b) => claves(b).puntos - claves(a).puntos);
   // Más recientes: dentro del mismo día, las vacantes claras 6/6 salen primero (premio a la transparencia).
   // Las de LinkedIn no ocupan las primeras 6 y entran de una en una entre las propias (pedido de Kim, 28 nov).
-  return propiasPrimero([...list].sort((a, b) => porRel(a, b) || Number(!!b.destacada) - Number(!!a.destacada) || claves(b).dia - claves(a).dia || claves(b).clara - claves(a).clara));
+  const recientes = [...list].sort((a, b) => porRel(a, b) || claves(b).dia - claves(a).dia || claves(b).clara - claves(a).clara || b.creado.localeCompare(a.creado));
+  // Con una búsqueda escrita, solo abren las destacadas que responden tan bien como la mejor.
+  const tope = ps.length && recientes[0] ? rel.get(recientes[0].id) ?? 0 : 0;
+  const arriba = destacadasDelDia(ps.length ? recientes.filter((j) => (rel.get(j.id) ?? 0) === tope) : recientes);
+  if (!arriba.length) return propiasPrimero(recientes);
+  const ids = new Set(arriba.map((j) => j.id));
+  return [...arriba, ...propiasPrimero(recientes.filter((j) => !ids.has(j.id)), 6 - arriba.length)];
 }
 
 /** Cuántas se muestran de entrada (y cuántas suma «Ver más»). */

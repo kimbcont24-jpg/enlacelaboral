@@ -18,8 +18,9 @@ import { SelectorVista } from "@/components/site/SelectorVista";
 import { contarVistaListado, listadoRecordado, recordarListado, useVistaListado } from "@/lib/vista-listado";
 import { SearchBar } from "@/components/site/SearchBar";
 import { FiltrosRapidos, filtrosVacios, type Filtros } from "@/components/site/Filtros";
-import { useVacantes } from "@/lib/vacantes";
-import { fechaFiltro, filtrosDeBusqueda, resultadosListado, TANDA_LISTADO, type Orden } from "@/lib/listado";
+import { diaRD, useVacantes } from "@/lib/vacantes";
+import { useAhora } from "@/lib/reloj";
+import { cuantasAbren, fechaFiltro, filtrosDeBusqueda, resultadosListado, TANDA_LISTADO, type Orden } from "@/lib/listado";
 import { AlertaForm } from "@/components/site/AlertaForm";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
 import { InvitaBanco } from "@/components/site/InvitaBanco";
@@ -150,40 +151,54 @@ function Vacantes() {
     return i === 7 || i === 27 || i % 10 === 9 || i % 10 === 4 ? <div className={clase}>{algo}</div> : null;
   };
 
-  return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Header />
-      <div className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6 md:pt-10">
-        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{filtros.fecha === "hoy" ? "Vacantes publicadas hoy" : filtros.fecha === "ayer" ? "Vacantes publicadas ayer" : filtros.fecha === "7" ? "Vacantes de los últimos 7 días" : "Vacantes disponibles"}</h1>
-        <div className="mt-5"><SearchBar puesto={puesto} provincia={provinciaBuscador} onPuesto={setPuesto} onProvincia={setProvinciaBuscador} onSubmit={buscar} /></div>
-        <FiltrosRapidos value={filtros} onChange={setFiltros} className="mt-4" />
-        {!cargando && conPerfil && paraMi > 0 && (
-          <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl border border-[#1d6ff2]/25 bg-[#1d6ff2]/[0.05] px-4 py-3 text-sm">
-            <Sparkles className="size-5 shrink-0 text-[#1557c4]" />
-            <p className="min-w-0 flex-1"><b>{paraMi} {paraMi === 1 ? "vacante encaja" : "vacantes encajan"} contigo</b> <span className="text-muted-foreground">según lo que buscas{perfil.puesto.trim() ? ` (${perfil.puesto.trim()})` : ""}. Las marcamos con ✦.</span></p>
-            {orden !== "parati" ? <button type="button" onClick={() => setOrden("parati")} className="h-9 shrink-0 rounded-xl bg-[#1d6ff2] px-4 font-bold text-white hover:bg-[#155fd4]">Verlas primero</button>
-              : <Link to="/guardadas" search={{ ver: "parati" }} className="shrink-0 font-semibold text-[#1557c4] hover:underline">Cambiar lo que busco</Link>}
-          </div>
-        )}
-        {!cargando && !conPerfil && totalVacantes > 0 && (
-          <Link to="/guardadas" search={{ ver: "parati" }} className="mt-5 flex items-center gap-3 rounded-2xl border border-dashed border-[#1d6ff2]/40 px-4 py-3 text-sm hover:border-[#1d6ff2]">
+  const ahora = useAhora();
+  // Después de las destacadas del día se dice dónde empiezan las más nuevas (solo en el listado normal: sin búsqueda ni filtro de fecha).
+  const abren = orden === "reciente" && !query && !filtros.fecha ? cuantasAbren(resultados) : 0;
+  const rotulo = (i: number, clase = "") => {
+    const v = resultados[i];
+    if (!abren || i !== abren || !v) return null;
+    const dia = diaRD(v.creado);
+    return <h2 className={`text-base font-bold ${clase || "pt-2"}`}>{dia === diaRD(ahora) ? "Publicadas hoy" : dia === diaRD(ahora - 864e5) ? "Publicadas ayer" : "Las más nuevas"}</h2>;
+  };
+  const invita = !conPerfil && totalVacantes > 0;
+  const invitaPerfil = (clase = "") => (
+          <Link to="/guardadas" search={{ ver: "parati" }} className={`${clase} flex items-center gap-3 rounded-2xl border border-dashed border-[#1d6ff2]/40 px-4 py-3 text-sm hover:border-[#1d6ff2]`}>
             <Sparkles className="size-5 shrink-0 text-[#1557c4]" />
             <span className="min-w-0 flex-1"><b>¿Quieres ver primero las que encajan contigo?</b> <span className="text-muted-foreground">Dinos qué buscas en 3 toques y las marcamos.</span></span>
             <span className="shrink-0 font-bold text-[#1557c4]">Empezar</span>
           </Link>
+  );
+  /** Celular: los dos avisos que antes iban arriba salen entre las vacantes, para que lo primero que se vea sea una vacante. */
+  const movil = (i: number, clase = "empty:hidden md:hidden") => i === 5 && invita ? <div className={clase}>{invitaPerfil()}</div> : i === 11 ? <div className={clase}><FranjaReclutador area={filtros.area || undefined} ocultar={conPerfil} /></div> : null;
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <Header />
+      <div className="mx-auto max-w-7xl px-4 pb-20 pt-4 sm:px-6 md:pt-10">
+        <h1 className="text-xl font-bold tracking-tight md:text-3xl">{filtros.fecha === "hoy" ? "Vacantes publicadas hoy" : filtros.fecha === "ayer" ? "Vacantes publicadas ayer" : filtros.fecha === "7" ? "Vacantes de los últimos 7 días" : "Vacantes disponibles"}</h1>
+        <div className="mt-3 md:mt-5"><SearchBar compacta puesto={puesto} provincia={provinciaBuscador} onPuesto={setPuesto} onProvincia={setProvinciaBuscador} onSubmit={buscar} /></div>
+        <FiltrosRapidos value={filtros} onChange={(f) => { if (f.provincia !== filtros.provincia) setProvinciaBuscador(f.provincia || TODAS); setFiltros(f); }} className="mt-3 md:mt-4" />
+        {!cargando && conPerfil && paraMi > 0 && (
+          <div className="mt-2 flex items-center gap-2.5 rounded-2xl border border-[#1d6ff2]/25 bg-[#1d6ff2]/[0.05] py-1.5 pl-3 pr-1.5 text-sm md:mt-5 md:gap-3 md:px-4 md:py-3">
+            <Sparkles className="size-5 shrink-0 text-[#1557c4]" />
+            <p className="min-w-0 flex-1"><b>{paraMi} {paraMi === 1 ? "vacante encaja" : "vacantes encajan"} contigo</b> <span className="hidden text-muted-foreground md:inline">según lo que buscas{perfil.puesto.trim() ? ` (${perfil.puesto.trim()})` : ""}. Las marcamos con ✦.</span></p>
+            {orden !== "parati" ? <button type="button" onClick={() => setOrden("parati")} className="h-9 shrink-0 rounded-xl bg-[#1d6ff2] px-4 font-bold text-white hover:bg-[#155fd4]">Verlas primero</button>
+              : <Link to="/guardadas" search={{ ver: "parati" }} className="shrink-0 font-semibold text-[#1557c4] hover:underline">Cambiar lo que busco</Link>}
+          </div>
         )}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b md:mt-8 border-border pb-4">
-          <p className="text-sm text-muted-foreground"><span className="font-bold text-foreground">{totalResultados}</span> {totalResultados === 1 ? "vacante" : "vacantes"}</p>
-          <div className="order-last w-full sm:order-none sm:ml-auto sm:w-auto"><SelectorVista vista={modo} onElegir={elegirModo} /></div>
-          <select value={orden} onChange={(e) => setOrden(e.target.value as Orden)} aria-label="Ordenar" className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-medium">
+        {!cargando && invita && <div className="hidden md:block">{invitaPerfil("mt-5")}</div>}
+        <div className="mt-2 flex items-center gap-2 border-border md:mt-8 md:gap-3 md:border-b md:pb-4">
+          <p className="mr-auto whitespace-nowrap text-sm text-muted-foreground"><span className="font-bold text-foreground">{totalResultados.toLocaleString("en-US")}</span> {totalResultados === 1 ? "vacante" : "vacantes"}</p>
+          <div className="order-last shrink-0 sm:order-none"><SelectorVista vista={modo} onElegir={elegirModo} /></div>
+          <select value={orden} onChange={(e) => setOrden(e.target.value as Orden)} aria-label="Ordenar" className="h-10 min-w-0 rounded-full border border-border bg-surface pl-2.5 pr-0 text-sm font-medium sm:px-4">
             {conPerfil && <option value="parati">Más parecidas a mí</option>}
-            <option value="reciente">Más recientes</option>
+            <option value="reciente">Recientes</option>
             <option value="salario">Mayor salario</option>
-            <option value="claridad">Más completas primero</option>
+            <option value="claridad">Más completas</option>
           </select>
         </div>
         {/* Una línea para quien recluta. No sale a quien ya dijo qué empleo busca. */}
-        {!cargando && resultados.length > 0 && <FranjaReclutador area={filtros.area || undefined} ocultar={conPerfil} className="mt-4" />}
+        {!cargando && resultados.length > 0 && <div className="hidden md:block"><FranjaReclutador area={filtros.area || undefined} ocultar={conPerfil} className="mt-4" /></div>}
         {error && !cargando && jobs.length === 0 && (
           <div className="mt-6 rounded-2xl border border-dashed border-border p-8 text-center">
             <p className="font-bold">No pudimos traer las vacantes en este momento</p>
@@ -195,11 +210,11 @@ function Vacantes() {
         {!cargando && resultados.length > 0 && (
           <div onClickCapture={alTocar}>
             {/* Celular y tableta: tarjetas completas, en todas las vistas menos la compacta */}
-            {modo !== "compacta" && <div className="mt-6 space-y-4 lg:hidden">{lista.map((job, i) => (<Fragment key={job.id}><JobCard job={job} />{intercalado(job, i)}</Fragment>))}</div>}
+            {modo !== "compacta" && <div className="mt-3 space-y-4 md:mt-6 lg:hidden">{lista.map((job, i) => (<Fragment key={job.id}>{rotulo(i)}<JobCard job={job} />{movil(i)}{intercalado(job, i)}</Fragment>))}</div>}
             {/* Computadora, «Con detalle»: lista a la izquierda y la vacante al lado */}
             {modo === "detalle" && (
               <div className="mt-6 hidden lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
-                <div className="space-y-2.5">{lista.map((job, i) => (<Fragment key={job.id}><FilaVacante job={job} activa={vista?.id === job.id} onElegir={() => setElegida(job.id)} />{intercalado(job, i)}</Fragment>))}</div>
+                <div className="space-y-2.5">{lista.map((job, i) => (<Fragment key={job.id}>{rotulo(i)}<FilaVacante job={job} activa={vista?.id === job.id} onElegir={() => setElegida(job.id)} />{intercalado(job, i)}</Fragment>))}</div>
                 <div className="sticky top-24">{vista && <VistaPrevia job={vista} />}</div>
               </div>
             )}
@@ -207,6 +222,7 @@ function Vacantes() {
             {modo === "tarjetas" && (
               <div className="mt-6 hidden gap-4 lg:grid lg:grid-cols-3">{lista.map((job, i) => (
                 <Fragment key={job.id}>
+                  {rotulo(i, "col-span-full")}
                   <VacanteTarjeta job={job} conFecha />
                   {(i === 8 || i === 26) && <div className="col-span-full"><InvitaBanco origen="listado" area={filtros.area || job.area} turno={i === 8 ? 0 : 1} /></div>}
                   {i % 12 === 11 && <div className="col-span-full empty:hidden"><Anuncio className="py-2" /></div>}
@@ -216,9 +232,9 @@ function Vacantes() {
             )}
             {/* «Compacta»: una por línea, en computadora y en celular */}
             {modo === "compacta" && (
-              <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-surface">
+              <div className="mt-3 overflow-hidden rounded-2xl border border-border bg-surface md:mt-6">
                 <CabezaCompacta />
-                <div className="divide-y divide-border">{lista.map((job, i) => (<Fragment key={job.id}><FilaCompacta job={job} />{intercalado(job, i, "p-3 empty:hidden")}</Fragment>))}</div>
+                <div className="divide-y divide-border">{lista.map((job, i) => (<Fragment key={job.id}>{rotulo(i, "bg-secondary/60 px-4 py-2")}<FilaCompacta job={job} />{movil(i, "p-3 empty:hidden md:hidden")}{intercalado(job, i, "p-3 empty:hidden")}</Fragment>))}</div>
               </div>
             )}
           </div>
