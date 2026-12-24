@@ -4,6 +4,8 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { TIPOS_CORREO_PLUS } from "@/lib/correo-plus";
+import { ROLES } from "@/lib/cv-ayuda";
+import { numerosEntrevista, type NumerosEntrevista } from "@/lib/entrevista-uso";
 import { rd, rpcPlus, type IdPlan } from "@/lib/plus";
 import { DISENOS_GRATIS_HASTA, PLUS_ACTIVO } from "@/lib/plus-flag";
 import { campo, fechaRD, haceDesde, Interruptor, Kpi, rotulo, Tarjeta } from "./comun";
@@ -66,9 +68,26 @@ export function Plus() {
         </Tarjeta>
         <Tarjeta titulo="Correos que salen solos" ayuda="Toca uno para verlo con datos inventados."><ul className="divide-y divide-border">{TIPOS_CORREO_PLUS.map((t) => <li key={t.id}><a href={`/api/plus-ronda/ejemplo?tipo=${t.id}`} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 py-2.5 hover:text-primary"><span><span className="block font-semibold">{t.nombre}</span><span className="block text-sm text-muted-foreground">{t.cuando}</span></span><ExternalLink className="size-4 shrink-0" /></a></li>)}</ul></Tarjeta>
       </div>
+      <InteresEntrevista />
       <Codigos planes={planes} alCambiar={cargar} />
       <Tarjeta titulo="Últimos pedidos">{ped.length === 0 ? <p className="text-sm text-muted-foreground">Todavía no hay.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[40rem] text-left text-sm"><thead className="text-muted-foreground"><tr>{["Código", "Persona", "Plan", "Total", "Estado", "Fecha"].map((h) => <th key={h} className="py-2 pr-4 font-semibold">{h}</th>)}</tr></thead><tbody className="divide-y divide-border">{ped.slice(0, 40).map((o) => <tr key={o.id}><td className="py-2.5 pr-4 font-semibold tabular-nums">{o.codigo}</td><td className="pr-4">{o.miembro_id ? mi[o.miembro_id]?.nombre ?? "—" : "Borró sus datos"}</td><td className="pr-4">{planes.find((p) => p.id === o.plan)?.nombre ?? o.plan}</td><td className="pr-4 tabular-nums">{rd(o.precio)}</td><td className="pr-4">{{ espera: "Sin pagar", reportado: "Por confirmar", pagado: o.metodo === "codigo" ? "Con código" : o.metodo === "paypal" ? "Pagado por PayPal" : "Pagado", anulado: "Anulado", reembolsado: "Devuelto" }[o.estado]}</td><td>{fechaRD(o.pagado_at ?? o.created_at)}</td></tr>)}</tbody></table></div>}</Tarjeta>
     </div>
+  );
+}
+
+/** Cuánta gente usa la preparación de entrevistas y para qué área: sirve para decidir precio y a quién ofrecerle la ayuda de pago. */
+function InteresEntrevista() {
+  const [d, setD] = useState<NumerosEntrevista | null>(null), [falla, setFalla] = useState(false);
+  useEffect(() => { numerosEntrevista(30).then(setD, () => setFalla(true)); }, []);
+  const n = (p: keyof NumerosEntrevista["pasos"]) => Number(d?.pasos[p] ?? 0);
+  return (
+    <Tarjeta titulo="Preparación de entrevistas, 30 días" ayuda="Conteo anónimo de /entrevista. Mira cuánta gente practica antes de poner un precio.">
+      {falla ? <p className="text-sm text-muted-foreground">No se pudieron leer los números.</p> : !d ? <Loader2 className="size-5 animate-spin text-muted-foreground" aria-label="Cargando" /> : <>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">{([["Entraron", "entro"], ["Abrieron la práctica", "practico"], ["Escribieron una respuesta", "respondio"], ["Terminaron la práctica", "termino"], ["Calcularon su salario", "salario"], ["Tocaron la ayuda de pago", "ayuda"]] as const).map(([t, p]) => <div key={p} className="flex justify-between gap-2 border-b border-border pb-2"><dt>{t}</dt><dd className="font-bold tabular-nums">{n(p)}</dd></div>)}</dl>
+        <p className="mt-4 text-sm text-muted-foreground">{d.roles.length ? `Áreas más buscadas: ${d.roles.slice(0, 6).map((x) => `${ROLES.find((r) => r.id === x.rol)?.nombre ?? x.rol} (${x.n})`).join(", ")}.` : "Todavía no hay áreas contadas."}</p>
+        <a href="/entrevista?vista=1" target="_blank" rel="noreferrer" className={`${boton} mt-3`}>Ver la ayuda de pago (solo tú) <ExternalLink className="size-4" /></a>
+      </>}
+    </Tarjeta>
   );
 }
 

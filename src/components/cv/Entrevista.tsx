@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle2, ChevronLeft, ChevronRight, Lightbulb, Mic, Square, Target, X, XCircle } from "lucide-react";
+import { Check, CheckCircle2, Copy, ChevronLeft, ChevronRight, Lightbulb, Mic, Square, Target, X, XCircle } from "lucide-react";
 
 import { CONSEJOS_DIA, GENERALES, POR_ROL, revisarRespuesta, type Pregunta } from "@/lib/entrevista";
+import { contarEntrevista } from "@/lib/entrevista-uso";
 import type { Rol } from "@/lib/cv-ayuda";
 
 const K = "enlace-entrevista";
@@ -20,8 +21,15 @@ export function Entrevista({ rol, onCerrar }: { rol: Rol | null; onCerrar: () =>
   const texto = resp[q.id] ?? "";
   const revision = texto.trim() ? revisarRespuesta(q, texto) : [];
   const hechas = preguntas.filter((x) => (resp[x.id] ?? "").trim().split(/\s+/).length >= 15).length;
-  const guardar = (v: string) => { const n = { ...resp, [q.id]: v }; setResp(n); try { localStorage.setItem(K, JSON.stringify(n)); } catch { /* sin almacenamiento */ } };
+  const guardar = (v: string) => { if (v.trim().split(/\s+/).length >= 15) contarEntrevista("respondio", rol?.id); const n = { ...resp, [q.id]: v }; setResp(n); try { localStorage.setItem(K, JSON.stringify(n)); } catch { /* sin almacenamiento */ } };
   const ir = (d: number) => { window.clearInterval(reloj.current); setSegundos(null); setI((x) => Math.min(preguntas.length - 1, Math.max(0, x + d))); };
+  const [copiado, setCopiado] = useState(false);
+  const escritas = preguntas.filter((x) => (resp[x.id] ?? "").trim());
+  const copiarTodo = async () => {
+    const t = escritas.map((x) => `${x.p}\n${resp[x.id]!.trim()}`).join("\n\n");
+    try { await navigator.clipboard.writeText(t); setCopiado(true); window.setTimeout(() => setCopiado(false), 2000); } catch { window.prompt("Copia tus respuestas", t); }
+  };
+  const terminar = () => { contarEntrevista("termino", rol?.id); onCerrar(); };
   const cronometro = () => {
     if (segundos !== null) { window.clearInterval(reloj.current); setSegundos(null); return; }
     setSegundos(90);
@@ -60,20 +68,22 @@ export function Entrevista({ rol, onCerrar }: { rol: Rol | null; onCerrar: () =>
               <div className="rounded-2xl bg-background p-4"><p className="text-xs font-extrabold text-[#1557c4]">Qué buscan con esta pregunta</p><p className="mt-1.5 text-[14px] leading-relaxed">{q.buscan}</p></div>
               <div className="rounded-2xl bg-[#ffd84d]/15 p-4"><p className="flex items-center gap-1.5 text-xs font-extrabold text-[#6b5000]"><Lightbulb className="size-3.5" /> Cómo responder</p><p className="mt-1.5 text-[14px] leading-relaxed">{q.como}</p></div>
             </div>
+            {q.ejemplo && <details key={q.id} className="mt-3 rounded-2xl border border-border p-4"><summary className="cursor-pointer text-sm font-bold">Ver una respuesta de ejemplo</summary><p className="mt-2 text-[15px] leading-relaxed">«{q.ejemplo}»</p><p className="mt-2 text-sm text-muted-foreground">La persona es inventada. Cuenta tus propios datos.</p></details>}
             <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
               <label htmlFor="resp" className="text-sm font-bold">Tu respuesta</label>
               <button type="button" onClick={cronometro} className={`inline-flex h-9 items-center gap-2 rounded-xl px-3 text-sm font-bold ${segundos !== null ? "bg-destructive text-white" : "border border-border hover:border-[#1d6ff2]"}`}>{segundos !== null ? <><Square className="size-3.5" /> {Math.floor(segundos / 60)}:{String(segundos % 60).padStart(2, "0")}</> : <><Mic className="size-4" /> Practicar en voz alta (1:30)</>}</button>
             </div>
-            <textarea id="resp" value={texto} onChange={(e) => guardar(e.target.value)} rows={6} lang="es" spellCheck placeholder="Escríbela como la dirías. Después léela en voz alta con el cronómetro." className="mt-2 w-full resize-y rounded-2xl border border-border bg-background px-4 py-3 text-[15px] leading-relaxed outline-none focus:border-[#1d6ff2] focus:ring-2 focus:ring-[#1d6ff2]/15" />
+            <textarea id="resp" value={texto} onChange={(e) => guardar(e.target.value)} rows={6} lang="es" spellCheck placeholder="Escríbela como la dirías. Después léela en voz alta con el cronómetro." className="mt-2 min-h-36 w-full shrink-0 resize-y rounded-2xl border border-border bg-background px-4 py-3 text-[15px] leading-relaxed outline-none focus:border-[#1d6ff2] focus:ring-2 focus:ring-[#1d6ff2]/15" />
             {revision.length > 0 && (
               <ul className="mt-3 space-y-1.5">{revision.map((r) => <li key={r.texto} className="flex items-start gap-2 text-sm">{r.ok ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" /> : <XCircle className="mt-0.5 size-4 shrink-0 text-[#c27803]" />}{r.texto}</li>)}</ul>
             )}
             <p className="mt-3 text-xs text-muted-foreground">Tus respuestas se guardan solo en este teléfono o computadora.</p>
+            {escritas.length > 1 && <button type="button" onClick={() => void copiarTodo()} className="mt-3 inline-flex min-h-11 items-center gap-2 self-start rounded-xl border border-border px-4 text-sm font-bold hover:border-[#1d6ff2]">{copiado ? <Check className="size-4 text-success" /> : <Copy className="size-4" />} {copiado ? "Copiadas" : `Copiar mis ${escritas.length} respuestas`}</button>}
             <details className="mt-4 rounded-xl bg-background p-3 md:hidden"><summary className="cursor-pointer text-sm font-bold">El día de la entrevista</summary><ul className="mt-2 space-y-1.5 text-[13px] text-muted-foreground">{CONSEJOS_DIA.map((c) => <li key={c}>• {c}</li>)}</ul></details>
             <div className="mt-auto flex items-center justify-between gap-3 pt-6">
               <button type="button" disabled={i === 0} onClick={() => ir(-1)} className="inline-flex h-11 items-center gap-1 rounded-xl px-3 text-sm font-semibold text-muted-foreground hover:text-foreground disabled:invisible"><ChevronLeft className="size-4" /> Anterior</button>
               {i < preguntas.length - 1 ? <button type="button" onClick={() => ir(1)} className="inline-flex h-11 items-center gap-1 rounded-xl bg-[#0a2f5c] px-5 text-sm font-bold text-white">Siguiente pregunta <ChevronRight className="size-4" /></button>
-                : <button type="button" onClick={onCerrar} className="btn-aplicar h-11 rounded-xl px-5 text-sm">Terminar</button>}
+                : <button type="button" onClick={terminar} className="btn-aplicar h-11 rounded-xl px-5 text-sm">Terminar</button>}
             </div>
           </div>
         </div>

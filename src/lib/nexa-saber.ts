@@ -141,7 +141,7 @@ const general = (id: string) => GENERALES.find((g) => g.id === id)!;
 /** Cinco preguntas: dos del puesto (si se reconoce) y las que casi siempre hacen. */
 export function crearPractica(puesto: string, cv: CV | null): Practica {
   const rol = rolDe({ puesto: puesto || cv?.puesto || "", experiencia: puesto ? [] : cv?.experiencia ?? [] });
-  const propias = rol ? POR_ROL[rol.id] ?? [] : [];
+  const propias = rol ? (POR_ROL[rol.id] ?? []).slice(0, 2) : [];
   const preguntas = [general("g1"), ...(propias.length ? propias : [general("g4"), general("g2")]), general("g6"), general("g7")];
   return { puesto: puesto || cv?.puesto.trim() || "", preguntas, i: 0, bien: 0, total: 0 };
 }

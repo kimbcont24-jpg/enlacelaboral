@@ -1,10 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import {
-  ArrowRight, BriefcaseBusiness, Building2, CalendarCheck, Check, CircleHelp, Copy, HandCoins, Handshake, Hourglass, Lightbulb, ListChecks, Lock,
-  Map as MapIcon, MessageCircleQuestion, Mic, Plus, Radar, Search, ShieldCheck, Sparkles, Target, TrendingDown, Trophy, Wind, Wrench, X, XCircle,
+  ArrowRight, BriefcaseBusiness, CalendarCheck, Check, CircleHelp, Copy, ExternalLink, HandCoins, Handshake, Hourglass, Lightbulb, ListChecks, Lock,
+  Map as MapIcon, MessageCircleQuestion, Mic, Plus, Radar, Search, ShieldCheck, Sparkles, Target, TrendingDown, TriangleAlert, Trophy, Wind, Wrench, X, XCircle,
 } from "lucide-react";
 
 import { Entrevista } from "@/components/cv/Entrevista";
@@ -15,11 +15,18 @@ import { iniciarFx } from "@/lib/fx-pagina";
 import { ROLES, rolDe, type Rol } from "@/lib/cv-ayuda";
 import { slug } from "@/lib/empleos";
 import { CONSEJOS_DIA, GENERALES, POR_ROL, type Pregunta } from "@/lib/entrevista";
-import { ANTES_DE_ACEPTAR, ERRORES_SALARIO, SITUACIONES, rangoSugerido } from "@/lib/negociar";
+import { DERECHOS, FORMATOS, HISTORIA, PARA_ELLOS, PLANES, REVISADO } from "@/lib/entrevista-preparar";
+import { contarEntrevista } from "@/lib/entrevista-uso";
+import { ANTES_DE_ACEPTAR, ERRORES_SALARIO, SITUACIONES, rangoSugerido, type Situacion } from "@/lib/negociar";
+import { PAGOS_ACTIVOS } from "@/lib/pagos";
+import { PLUS_ACTIVO } from "@/lib/plus-flag";
 import { MIN_CALCULO, MIN_RANGO, MINIMO_GRANDE, TEXTO_NIVEL, fetchObservaciones, filtrar, pesos, resumir } from "@/lib/radar-salarial";
 import { SITIO } from "@/lib/vacantes";
 
-type Search = { q?: string; rol?: string; empresa?: string };
+/** Ayuda de pago: apagada. Se ve con ?vista=1 o cuando se enciendan PLUS_ACTIVO o PAGOS_ACTIVOS. */
+const EnEntrevista = lazy(() => import("@/components/plus/EnEntrevista"));
+
+type Search = { q?: string; rol?: string; empresa?: string; vista?: string };
 const str = (v: unknown, max = 80) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
 
 export const Route = createFileRoute("/entrevista")({
@@ -28,11 +35,12 @@ export const Route = createFileRoute("/entrevista")({
     // Solo se revisa la forma aquí (un rol que no exista se ignora en la página) para no cargar la lista de roles en todo el sitio.
     rol: typeof s["rol"] === "string" && /^[a-z0-9-]{1,40}$/.test(s["rol"]) ? s["rol"] : undefined,
     empresa: str(s["empresa"], 100),
+    vista: String(s["vista"] ?? "") === "1" ? "1" : undefined,
   }),
   head: () => ({
     meta: [
       { title: "Prepárate para tu entrevista de trabajo: preguntas, salario y nervios | Enlace Laboral" },
-      { name: "description", content: "Las preguntas que más hacen en las entrevistas en República Dominicana, cómo responderlas, cuánto pedir de salario según vacantes reales y cómo calmar los nervios. Gratis y sin registro." },
+      { name: "description", content: "Preguntas de entrevista de trabajo en República Dominicana con respuestas de ejemplo, según tu puesto. Cuánto pedir de salario, cómo calmar los nervios y qué no te pueden exigir. Gratis." },
       { property: "og:title", content: "Prepárate para tu entrevista · Enlace Laboral" },
       { property: "og:description", content: "Qué te van a preguntar, cuánto pedir y cómo llegar con calma. Gratis, sin registro." },
       ...metaImagen(imagenPagina("entrevista"), "Prepárate para tu entrevista. Preguntas frecuentes y cómo hablar de salario."),
@@ -46,10 +54,12 @@ const corto = (r: Rol) => r.nombre.split(" / ")[0]!;
 type Css = CSSProperties & Record<`--${string}`, string | number>;
 
 const PASOS = [
-  { id: "ruta", n: 1, t: "Antes, durante y después", c: "La ruta" },
+  { id: "plan", n: 1, t: "Tu plan", c: "Plan" },
   { id: "preguntas", n: 2, t: "Las preguntas", c: "Preguntas" },
-  { id: "nervios", n: 3, t: "Los nervios", c: "Nervios" },
-  { id: "salario", n: 4, t: "El salario", c: "Salario" },
+  { id: "formatos", n: 3, t: "Tipos de entrevista", c: "Tipos" },
+  { id: "nervios", n: 4, t: "Los nervios", c: "Nervios" },
+  { id: "salario", n: 5, t: "El salario", c: "Salario" },
+  { id: "derechos", n: 6, t: "Tus derechos", c: "Derechos" },
 ] as const;
 
 const TOTAL_PREGUNTAS = GENERALES.length + Object.values(POR_ROL).reduce((a, l) => a + l.length, 0);
@@ -63,7 +73,7 @@ function CentroEntrevista() {
   const [texto, setTexto] = useState(s.q ?? "");
   const [practicar, setPracticar] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
-  const [activo, setActivo] = useState<string>("ruta");
+  const [activo, setActivo] = useState<string>("plan");
   const barraPasos = useRef<HTMLDivElement>(null);
 
   // El puesto escrito se guarda en la dirección (para compartir y para volver) con un pequeño retraso.
@@ -96,6 +106,11 @@ function CentroEntrevista() {
   }, [activo]);
 
   const rol = useMemo<Rol | null>(() => (s.rol ? ROLES.find((r) => r.id === s.rol) ?? null : s.q ? rolDe({ puesto: s.q, experiencia: [] }) : null), [s.rol, s.q]);
+  // Conteo anónimo: qué se usa y para qué área. No sale nada de lo que la persona escribe.
+  useEffect(() => { contarEntrevista("entro"); }, []);
+  useEffect(() => { if (rol) contarEntrevista("puesto", rol.id); }, [rol]);
+  const abrirPractica = () => { contarEntrevista("practico", rol?.id); setPracticar(true); };
+  const conAyuda = PLUS_ACTIVO || PAGOS_ACTIVOS || s.vista === "1";
   const elegirRol = (r: Rol) => void navigate({ search: (p) => ({ ...p, rol: p.rol === r.id ? undefined : r.id }), replace: true, resetScroll: false });
 
   return (
@@ -121,7 +136,7 @@ function CentroEntrevista() {
               </span>
             </h1>
             <p className="fx-up mt-6 max-w-xl text-lg leading-relaxed text-white/80 [animation-delay:.2s]">
-              {s.empresa ? <>Para tu entrevista en <b className="text-white">{s.empresa}</b>: qué</> : "Qué"} te van a preguntar, cómo responder con tus palabras, cuánto pedir de salario y cómo calmar los nervios. Gratis y sin registro.
+              {s.empresa ? <>Para tu entrevista en <b className="text-white">{s.empresa}</b>: qué</> : "Qué"} te van a preguntar, cómo responder, cuánto pedir de salario y qué no te pueden exigir. Gratis y sin registro.
             </p>
 
             <div className="fx-up [animation-delay:.3s]">
@@ -139,16 +154,16 @@ function CentroEntrevista() {
             </div>
 
             <div className="fx-up mt-7 flex flex-wrap gap-3 [animation-delay:.4s]">
-              <button type="button" onClick={() => setPracticar(true)} className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-[#ffd84d] px-6 font-extrabold text-[#0a2f5c] shadow-[0_12px_24px_-12px_rgba(255,216,77,.9)]"><Mic className="size-4" aria-hidden="true" /> Practicar ahora</button>
+              <button type="button" onClick={abrirPractica} className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-[#ffd84d] px-6 font-extrabold text-[#0a2f5c] shadow-[0_12px_24px_-12px_rgba(255,216,77,.9)]"><Mic className="size-4" aria-hidden="true" /> Practicar ahora</button>
               <a href="#salario" className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-white/10 px-5 font-bold text-white ring-1 ring-white/25 hover:bg-white/20"><HandCoins className="size-4" aria-hidden="true" /> Cuánto pedir de salario</a>
             </div>
 
             <dl className="fx-up mt-9 grid max-w-xl grid-cols-2 gap-x-6 gap-y-4 border-t border-white/15 pt-6 [animation-delay:.5s] sm:grid-cols-4">
               {[
-                [TOTAL_PREGUNTAS, "preguntas con respuesta"],
+                [TOTAL_PREGUNTAS, "preguntas explicadas"],
                 [ROLES.length, "áreas de trabajo"],
+                [FORMATOS.length, "tipos de entrevista"],
                 [SITUACIONES.length, "frases para el salario"],
-                [1, "minuto para calmarte"],
               ].map(([n, t]) => (
                 <div key={t}>
                   <dt className="sr-only">{t}</dt>
@@ -187,16 +202,19 @@ function CentroEntrevista() {
                 </a>
               ))}
             </div>
-            <button type="button" onClick={() => setPracticar(true)} aria-label="Practicar ahora" className="fx-btn inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#ffd84d] px-3 text-sm font-extrabold text-[#0a2f5c] sm:px-4"><Mic className="size-4" aria-hidden="true" /><span className="hidden sm:inline">Practicar</span></button>
+            <button type="button" onClick={abrirPractica} aria-label="Practicar ahora" className="fx-btn inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#ffd84d] px-3 text-sm font-extrabold text-[#0a2f5c] sm:px-4"><Mic className="size-4" aria-hidden="true" /><span className="hidden sm:inline">Practicar</span></button>
           </nav>
           <div className="h-[3px]"><div data-fx-progreso className="h-full origin-left bg-gradient-to-r from-[#1d6ff2] via-[#5aa0ff] to-[#ffd84d]" style={{ transform: "scaleX(0)" }} /></div>
         </div>
 
         <main className="mx-auto max-w-6xl space-y-24 px-5 py-16 sm:px-6 md:space-y-32 md:py-20">
-          <Ruta empresa={s.empresa} />
-          <Preguntas rol={rol} onPracticar={() => setPracticar(true)} />
+          <Plan empresa={s.empresa} />
+          <Preguntas rol={rol} onPracticar={abrirPractica} />
+          <Formatos />
           <Nervios />
           <Salario puesto={s.q ?? (rol ? corto(rol) : "")} />
+          <Derechos />
+          {conAyuda && <Suspense fallback={null}><EnEntrevista rol={rol?.id ?? ""} vista={s.vista === "1"} /></Suspense>}
 
           {/* Cierre: zoom que se abre */}
           <section data-scrub className="fx-zoom relative overflow-hidden bg-[#0a2f5c] px-7 py-10 text-white md:px-12 md:py-14">
@@ -204,7 +222,7 @@ function CentroEntrevista() {
             <div className="relative grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
               <div className="fx-zoom-text">
                 <h2 className="text-balance text-3xl font-extrabold tracking-tight md:text-4xl">¿Todavía buscando la entrevista?</h2>
-                <p className="mt-3 max-w-xl text-lg text-white/80">Arma tu CV gratis y aplica a vacantes reales. Muchas dicen cuánto pagan.</p>
+                <p className="mt-3 max-w-xl text-lg text-white/80">Arma tu CV gratis y aplica a vacantes reales. También puedes ver solo las que dicen cuánto pagan.</p>
                 <div className="mt-7 flex flex-wrap gap-3">
                   <Link to="/vacantes" className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-[#ffd84d] px-6 font-extrabold text-[#0a2f5c]">Ver vacantes <ArrowRight className="size-4" /></Link>
                   <Link to="/cv" className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-white/10 px-5 font-bold ring-1 ring-white/25 hover:bg-white/20">Hacer mi CV</Link>
@@ -289,67 +307,78 @@ function Cabeza({ n, id, titulo, children, accion }: { n: number; id: string; ti
   );
 }
 
-/* ---------- 1. Antes, durante y después: línea que recorre y enciende cada paso ---------- */
-function Ruta({ empresa }: { empresa?: string }) {
-  const pasos = [
-    {
-      I: Building2, t: "Antes", sub: "Llega sabiendo", color: "#1d6ff2",
-      items: [
-        <>Investiga la empresa: qué hacen, qué dicen quienes trabajaron ahí. {empresa ? <Link to="/empresa/$id" params={{ id: slug(empresa) }} className="font-semibold text-primary underline">Ver el perfil de {empresa}</Link> : <Link to="/empresas-contratando" className="font-semibold text-primary underline">Busca la empresa aquí</Link>}.</>,
-        <>Relee la vacante y marca 3 requisitos. Para cada uno, piensa un ejemplo real tuyo.</>,
-        <>Prepara tu presentación de un minuto: quién eres, qué sabes hacer y por qué te interesa el puesto.</>,
-        <>Ten listo tu número de salario (abajo te ayudamos).</>,
-      ],
-    },
-    {
-      I: MessageCircleQuestion, t: "Durante", sub: "Cuenta historias", color: "#0f7a43",
-      items: [
-        <>Responde con historias, no con adjetivos: qué pasó, qué te tocaba, qué hiciste y qué lograste.</>,
-        <>Si no entiendes una pregunta, pide que la repitan. Tomarte 3 segundos para pensar está bien.</>,
-        <>Nunca hables mal de un jefe o empresa anterior.</>,
-        <>Al final, haz 1 o 2 preguntas y pregunta cuáles son los próximos pasos.</>,
-      ],
-    },
-    {
-      I: CalendarCheck, t: "Después", sub: "Da seguimiento", color: "#c27803",
-      items: [
-        <>Ese mismo día, envía un mensaje corto para agradecer el tiempo.</>,
-        <>Anota la fecha en <Link to="/guardadas" search={{ ver: "postulaciones" } as never} className="font-semibold text-primary underline">Mis aplicaciones</Link>: a los 5 días sin respuesta te damos un mensaje de seguimiento listo.</>,
-        <>Si te dicen que no, pregunta con respeto qué podrías mejorar. Cada entrevista es práctica.</>,
-      ],
-    },
-  ];
+/* ---------- Pestañas: todo el texto queda en la página (también para Google) y se enseña un panel a la vez ---------- */
+function Pestanas({ id, etiqueta, items, inicial = 0 }: { id: string; etiqueta: string; items: { id: string; t: ReactNode; panel: ReactNode }[]; inicial?: number }) {
+  const [k, setK] = useState(inicial);
+  const caja = useRef<HTMLDivElement>(null);
+  const tecla = (e: KeyboardEvent) => {
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const n = (k + d + items.length) % items.length;
+    setK(n);
+    caja.current?.querySelectorAll<HTMLElement>('[role="tab"]')[n]?.focus();
+  };
   return (
-    <section id="ruta" aria-labelledby="ruta-t" className="scroll-mt-36">
-      <Cabeza n={1} id="ruta-t" titulo="Antes, durante y después">Una entrevista empieza días antes y termina después de salir. Sigue la ruta.</Cabeza>
-      <div data-scrub="steps" className="fx-steps relative mt-10" style={{ "--n": pasos.length } as Css}>
-        <div aria-hidden="true" className="fx-track"><span /></div>
-        <ol className="relative grid gap-5 md:grid-cols-3">
-          {pasos.map((p, i) => (
-            <li key={p.t} className="fx-step relative rounded-3xl border border-border bg-surface p-6 pl-16 md:pl-6 md:pt-16" style={{ "--i": i, "--c": p.color } as Css}>
-              <span aria-hidden="true" className="fx-dot absolute left-4 top-6 size-[22px] rounded-full ring-4 ring-surface md:left-1/2 md:top-4 md:-translate-x-1/2" />
-              <div className="flex items-center gap-3">
-                <span className="grid size-12 shrink-0 place-items-center rounded-2xl text-white shadow-[0_12px_24px_-12px_var(--c)]" style={{ background: p.color }}><p.I className="size-5" aria-hidden="true" /></span>
-                <div><h3 className="text-xl font-extrabold leading-tight">{p.t}</h3><p className="text-sm font-semibold" style={{ color: p.color }}>{p.sub}</p></div>
-              </div>
-              <ul className="mt-4 space-y-2.5 text-[15px] leading-relaxed text-muted-foreground">
-                {p.items.map((it, k) => <li key={k} className="flex gap-2"><Check className="mt-1 size-4 shrink-0" style={{ color: p.color }} aria-hidden="true" /><span>{it}</span></li>)}
-              </ul>
-            </li>
-          ))}
-        </ol>
+    <div>
+      <div ref={caja} role="tablist" aria-label={etiqueta} onKeyDown={tecla} className="flex flex-wrap gap-2">
+        {items.map((x, i) => (
+          <button key={x.id} type="button" role="tab" id={`${id}-t-${x.id}`} aria-controls={`${id}-p-${x.id}`} aria-selected={i === k} tabIndex={i === k ? 0 : -1} onClick={() => setK(i)} className={`min-h-11 rounded-full px-4 text-left text-[15px] font-bold transition ${i === k ? "bg-[#0a2f5c] text-white" : "bg-[#e8f0fe] text-[#0a2f5c] hover:bg-[#d6e5fd]"}`}>{x.t}</button>
+        ))}
       </div>
-      <ListaDelDia />
-    </section>
+      {items.map((x, i) => <div key={x.id} role="tabpanel" id={`${id}-p-${x.id}`} aria-labelledby={`${id}-t-${x.id}`} hidden={i !== k} className="mt-4">{x.panel}</div>)}
+    </div>
   );
 }
 
+/* ---------- 1. Tu plan según el tiempo que queda ---------- */
+function Plan({ empresa }: { empresa?: string }) {
+  return (
+    <section id="plan" aria-labelledby="plan-t" className="scroll-mt-36">
+      <Cabeza n={1} id="plan-t" titulo="¿Cuándo es tu entrevista?">Según el tiempo que tengas, esto es lo que más te conviene hacer.</Cabeza>
+      <div className="fx-reveal mt-8 rounded-3xl border border-border bg-surface p-5 md:p-7">
+        <Pestanas id="plan" etiqueta="Cuándo es la entrevista" inicial={1} items={PLANES.map((p) => ({ id: p.id, t: p.t, panel: (
+          <>
+            <p className="text-muted-foreground">{p.nota} {empresa && <Link to="/empresa/$id" params={{ id: slug(empresa) }} className="font-semibold text-primary underline">Ver el perfil de {empresa}</Link>}</p>
+            <ol className="mt-4 grid gap-x-8 gap-y-3 md:grid-cols-2">
+              {p.pasos.map((x, i) => (
+                <li key={x.t} className="flex gap-3">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#ffd84d] text-sm font-extrabold tabular-nums text-[#0a2f5c]">{i + 1}</span>
+                  <span className="pt-0.5 leading-relaxed">{x.t} {x.a && <a href={`#${x.a}`} className="whitespace-nowrap font-semibold text-primary underline">Ir a esa parte</a>}</span>
+                </li>
+              ))}
+            </ol>
+          </>
+        ) }))} />
+      </div>
+      <ListaDelDia />
+      <div className="fx-reveal mt-6 flex gap-4 rounded-3xl border border-border bg-surface p-6">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#0f7a43] text-white"><CalendarCheck className="size-5" aria-hidden="true" /></span>
+        <div>
+          <h3 className="text-lg font-extrabold">Cuando salgas</h3>
+          <p className="mt-1 leading-relaxed text-muted-foreground">Agradece el tiempo con un mensaje corto ese mismo día y anota la fecha en <Link to="/guardadas" search={{ ver: "postulaciones" } as never} className="font-semibold text-primary underline">Mis aplicaciones</Link>. A los 5 días sin respuesta te damos el mensaje de seguimiento. Si te dicen que no, pregunta con respeto qué podrías mejorar.</p>
+          <div className="mt-3"><Copiar texto={GRACIAS} etiqueta="Copiar mensaje de agradecimiento" /></div>
+        </div>
+      </div>
+    </section>
+  );
+}
+const GRACIAS = "Buenas tardes, [nombre]. Gracias por la entrevista de hoy para el puesto de [puesto]. Me interesó lo que me contó sobre [algo que te dijeron]. Quedo pendiente de los próximos pasos. Saludos, [tu nombre].";
+
+const LISTA = "enlace-entrevista-lista";
 /* Lista del día que la persona puede ir marcando */
 function ListaDelDia() {
   const [hechos, setHechos] = useState<Set<number>>(() => new Set());
+  // Lo marcado se queda en este equipo por ese día, por si cierra la página.
+  const hoy = () => new Date().toLocaleDateString("en-CA");
+  useEffect(() => { try { const g = JSON.parse(localStorage.getItem(LISTA) ?? "null") as { dia?: string; m?: number[] } | null; if (g?.dia === hoy() && Array.isArray(g.m)) setHechos(new Set(g.m)); } catch { /* sin almacenamiento */ } }, []);
   const total = CONSEJOS_DIA.length;
   const listo = hechos.size === total;
-  const marcar = (i: number) => setHechos((h) => { const n = new Set(h); if (n.has(i)) n.delete(i); else n.add(i); return n; });
+  const marcar = (i: number) => {
+    const n = new Set(hechos); if (n.has(i)) n.delete(i); else n.add(i);
+    setHechos(n);
+    try { localStorage.setItem(LISTA, JSON.stringify({ dia: hoy(), m: [...n] })); } catch { /* sin almacenamiento */ }
+  };
   return (
     <div className="fx-reveal mt-6 overflow-hidden rounded-3xl border border-border bg-surface">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-4">
@@ -394,23 +423,34 @@ function Preguntas({ rol, onPracticar }: { rol: Rol | null; onPracticar: () => v
       <div className="fx-reveal relative mt-10 overflow-hidden rounded-[2rem] bg-[#ffd84d] p-6 text-[#0a2f5c] md:p-8">
         <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-white/30 blur-2xl" />
         <p className="relative flex items-center gap-2 text-lg font-extrabold md:text-xl"><Lightbulb className="size-5" aria-hidden="true" /> El truco para casi todas: cuenta una historia en 4 partes</p>
-        <ol data-fx-seen className="fx-cards relative mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <ol data-fx-seen className="fx-cards relative mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {STAR.map(({ t, d, I }, i) => (
             <li key={t} className="fx-flip fx-tilt rounded-2xl bg-white p-4 shadow-[0_16px_30px_-22px_rgba(10,47,92,.6)]" style={{ animationDelay: `${i * 110}ms` }}>
               <div className="flex items-center justify-between"><span className="grid size-10 place-items-center rounded-xl bg-[#0a2f5c] text-[#ffd84d]"><I className="size-5" aria-hidden="true" /></span><span className="text-3xl font-extrabold text-[#0a2f5c]/15">{i + 1}</span></div>
               <p className="mt-3 text-base font-extrabold leading-tight sm:text-lg">{t}</p>
               <p className="text-sm text-[#3b4a63]">{d}</p>
+              <p className="mt-3 border-t border-[#0a2f5c]/10 pt-3 text-[15px] leading-snug">«{HISTORIA[i]}»</p>
             </li>
           ))}
         </ol>
-        <p className="relative mt-4 text-sm font-semibold text-[#5a4300]">En Gestión Humana lo llaman método STAR. Las empresas que entrevistan por competencias esperan respuestas así.</p>
+        <p className="relative mt-4 text-sm font-semibold text-[#5a4300]">En Gestión Humana se conoce como método STAR. Prepara 2 o 3 historias tuyas y te sirven para casi todas las preguntas.</p>
       </div>
 
       {delPuesto.length > 0 && <Lista key={`rol-${rol!.id}`} titulo={`Para ${corto(rol!).toLowerCase()}`} preguntas={delPuesto} destacado />}
       <Lista titulo="En casi todas las entrevistas" preguntas={GENERALES} />
+      <p className="mt-4 text-sm text-muted-foreground">Las respuestas de ejemplo son de personas inventadas, para que veas la forma. Cuenta siempre tus propios datos.</p>
+
+      <div className="fx-reveal mt-10 rounded-3xl border border-border bg-surface p-6 md:p-8">
+        <h3 className="flex items-center gap-2.5 text-xl font-extrabold"><MessageCircleQuestion className="size-6 text-[#1557c4]" aria-hidden="true" /> Lo que puedes preguntar tú</h3>
+        <p className="mt-1 text-muted-foreground">Escoge dos. También te ayudan a decidir si te conviene ese trabajo.</p>
+        <ul className="mt-5 grid gap-x-8 gap-y-5 md:grid-cols-2">{PARA_ELLOS.map((x) => <li key={x.p} className="border-t border-border pt-4"><p className="font-bold leading-snug">«{x.p}»</p><p className="mt-1 text-[15px] text-muted-foreground">{x.dice}</p></li>)}</ul>
+      </div>
     </section>
   );
 }
+
+/** Dos columnas independientes: al abrir una pregunta no queda un hueco al lado, y en el celular se mantiene el orden. */
+const enDos = <T,>(l: T[]): [T, number][][] => { const x = l.map((q, i): [T, number] => [q, i]), m = Math.ceil(l.length / 2); return [x.slice(0, m), x.slice(m)]; };
 
 function Lista({ titulo, preguntas, destacado }: { titulo: string; preguntas: Pregunta[]; destacado?: boolean }) {
   return (
@@ -418,9 +458,13 @@ function Lista({ titulo, preguntas, destacado }: { titulo: string; preguntas: Pr
       <h3 className={`flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider ${destacado ? "text-[#1557c4]" : "text-muted-foreground"}`}>
         {destacado && <span className="ent-punto size-2 rounded-full bg-[#1d6ff2]" aria-hidden="true" />}{titulo}
       </h3>
-      <ul data-fx-seen className="fx-qlist mt-4 grid gap-3 lg:grid-cols-2">
-        {preguntas.map((q, i) => <PreguntaItem key={q.id} q={q} n={i + 1} destacado={destacado} i={i} />)}
-      </ul>
+      <div className="mt-4 grid items-start gap-3 lg:grid-cols-2">
+        {enDos(preguntas).map((l, c) => (
+          <ul key={c} data-fx-seen className="fx-qlist grid gap-3">
+            {l.map(([q, i]) => <PreguntaItem key={q.id} q={q} n={i + 1} destacado={destacado} i={i} />)}
+          </ul>
+        ))}
+      </div>
     </div>
   );
 }
@@ -441,6 +485,8 @@ function PreguntaItem({ q, n, i, destacado }: { q: Pregunta; n: number; i: numbe
             <div className="grid gap-3 px-5 pb-5 sm:grid-cols-2">
               <div className="rounded-2xl bg-background p-4"><p className="text-xs font-extrabold uppercase tracking-wide text-[#1557c4]">Qué buscan</p><p className="mt-1 text-[15px] leading-relaxed">{q.buscan}</p></div>
               <div className="rounded-2xl bg-[#ffd84d]/20 p-4"><p className="text-xs font-extrabold uppercase tracking-wide text-[#6b5000]">Cómo responder</p><p className="mt-1 text-[15px] leading-relaxed">{q.como}</p>{q.tipo === "salario" && <a href="#salario" className="mt-2 inline-block text-sm font-bold text-primary underline">Calcula tu rango</a>}</div>
+              {q.ejemplo && <div className="rounded-2xl border border-border p-4 sm:col-span-2"><p className="text-xs font-extrabold uppercase tracking-wide text-[#0f7a43]">Así puede sonar</p><p className="mt-1 text-[15px] leading-relaxed">«{q.ejemplo}»</p></div>}
+              {q.evita && <p className="flex gap-2 text-[15px] leading-relaxed sm:col-span-2"><XCircle className="mt-1 size-4 shrink-0 text-[#c27803]" aria-hidden="true" /><span><b>Evita:</b> {q.evita}</span></p>}
             </div>
           </div>
         </div>
@@ -449,11 +495,31 @@ function PreguntaItem({ q, n, i, destacado }: { q: Pregunta; n: number; i: numbe
   );
 }
 
-/* ---------- 3. Los nervios: palabras que se encienden + pensamientos que se tachan ---------- */
+/* ---------- 3. Tipos de entrevista ---------- */
+function Formatos() {
+  return (
+    <section id="formatos" aria-labelledby="form-t" className="scroll-mt-36">
+      <Cabeza n={3} id="form-t" titulo="¿Cómo va a ser la entrevista?">Si no te lo dijeron, pregúntalo cuando te citen. La preparación cambia.</Cabeza>
+      <div className="fx-reveal mt-8 rounded-3xl border border-border bg-surface p-5 md:p-7">
+        <Pestanas id="form" etiqueta="Tipo de entrevista" items={FORMATOS.map((f) => ({ id: f.id, t: f.t, panel: (
+          <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+            <div>
+              <p className="text-lg leading-relaxed">{f.que}</p>
+              <p className="mt-4 flex gap-2 rounded-2xl bg-[#fff4cc] p-4 text-[15px] leading-relaxed text-[#5a4300]"><TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{f.ojo}</p>
+            </div>
+            <ul className="space-y-3">{f.haz.map((x) => <li key={x} className="flex gap-3 leading-relaxed"><Check className="mt-1 size-4 shrink-0 text-[#0f7a43]" aria-hidden="true" />{x}</li>)}</ul>
+          </div>
+        ) }))} />
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 4. Los nervios: palabras que se encienden + pensamientos que se tachan ---------- */
 const FASES = [{ t: "Inhala por la nariz", s: 4 }, { t: "Sostén el aire", s: 4 }, { t: "Bota el aire despacio", s: 6 }] as const;
 const VUELTAS = 4;
 const PENSAMIENTOS = [
-  { viejo: "Estoy nervioso", nuevo: "Estoy entusiasmado", d: "Es la misma sensación con otro nombre, y cambiarle el nombre ayuda a rendir mejor." },
+  { viejo: "Estoy nervioso", nuevo: "Estoy entusiasmado", d: "El cuerpo se siente igual. En un estudio de Harvard, quienes se lo dijeron así rindieron mejor que quienes intentaron calmarse." },
   { viejo: "Me voy a quedar en blanco", nuevo: "Ya lo practiqué en voz alta", d: "Lo que ya dijiste una vez sale más fácil la segunda." },
   { viejo: "Me están examinando", nuevo: "Es una conversación", d: "Tú también estás viendo si esa empresa te conviene." },
   { viejo: "No puedo calmarme", nuevo: "Boto el aire despacio", d: "Botar el aire más lento de lo que lo tomas calma el cuerpo." },
@@ -470,7 +536,7 @@ function Nervios() {
     reloj.current = window.setTimeout(() => setPaso((p) => p + 1), FASES[paso % FASES.length]!.s * 1000);
     return () => window.clearTimeout(reloj.current);
   }, [activo, paso]);
-  const empezar = () => { setPaso(0); setActivo(true); };
+  const empezar = () => { contarEntrevista("respiro"); setPaso(0); setActivo(true); };
   const fase = FASES[paso % FASES.length]!;
   const terminado = !activo && paso >= FASES.length * VUELTAS;
   const grande = activo && paso % FASES.length !== 2;
@@ -481,7 +547,7 @@ function Nervios() {
   return (
     <section id="nervios" aria-labelledby="nerv-t" className="scroll-mt-36">
       <p className="fx-reveal flex items-center gap-3 text-sm font-extrabold uppercase tracking-widest text-[#1557c4]">
-        <span className="text-5xl font-extrabold leading-none text-transparent [-webkit-text-stroke:1.5px_#1d6ff2] md:text-6xl">03</span> Paso 3
+        <span className="text-5xl font-extrabold leading-none text-transparent [-webkit-text-stroke:1.5px_#1d6ff2] md:text-6xl">04</span> Paso 4
       </p>
       <h2 id="nerv-t" data-scrub="steps" aria-label={TITULO_NERVIOS} className="fx-words mt-3 max-w-4xl text-balance text-3xl font-extrabold tracking-tight md:text-5xl md:leading-[1.08]" style={{ "--n": palabras.length } as Css}>
         {palabras.map((w, i) => <span key={i} aria-hidden="true" style={{ "--i": i } as Css} className={i >= 4 ? "text-[#1557c4]" : undefined}>{w}{" "}</span>)}
@@ -503,6 +569,7 @@ function Nervios() {
               </li>
             ))}
           </ul>
+          <p className="mt-6 border-t border-border pt-4 text-sm text-muted-foreground">Estudio: Brooks, A. W. (2014), <a href="https://pubmed.ncbi.nlm.nih.gov/24364682/" target="_blank" rel="noreferrer" className="font-semibold text-primary underline">Journal of Experimental Psychology: General</a>. Si la ansiedad te impide hacer tu vida normal, habla con un profesional de la salud mental.</p>
         </div>
 
         <div className="fx-reveal fx-right relative overflow-hidden rounded-3xl bg-[#0a2f5c] p-8 text-center text-white lg:sticky lg:top-40">
@@ -534,7 +601,7 @@ function Nervios() {
   );
 }
 
-/* ---------- 4. El salario ---------- */
+/* ---------- 5. El salario ---------- */
 const ICONOS_SIT = [HandCoins, CircleHelp, Hourglass, TrendingDown, Lock, Handshake];
 const num = (t: string) => Number(t.replace(/[^\d]/g, "")) || 0;
 const miles = (t: string) => { const n = num(t); return n ? n.toLocaleString("es-DO") : ""; };
@@ -548,11 +615,12 @@ function Salario({ puesto }: { puesto: string }) {
   const rango = hayDatos ? rangoSugerido(resumen) : null;
   const neto = num(necesito);
   const piso = neto > 0 ? Math.ceil(brutoParaNeto(neto) / 500) * 500 : 0;
+  useEffect(() => { if (piso > 0) contarEntrevista("salario"); }, [piso]);
   const frase = rango ? `Por lo que he visto en vacantes parecidas, aspiro a entre ${pesos(Math.max(rango.desde, piso))} y ${pesos(Math.max(rango.hasta, piso + 2000))} al mes. Estoy en disposición de conversarlo según los beneficios.` : "";
 
   return (
     <section id="salario" aria-labelledby="sal-t" className="scroll-mt-36">
-      <Cabeza n={4} id="sal-t" titulo="Cómo hablar de salario">Hablar de dinero da pena a casi todo el mundo. Es más fácil cuando llegas con un número que tiene base y sabes qué decir en cada momento.</Cabeza>
+      <Cabeza n={5} id="sal-t" titulo="Cómo hablar de salario">Hablar de dinero da pena a casi todo el mundo. Es más fácil cuando llegas con un número que tiene base y sabes qué decir en cada momento.</Cabeza>
 
       {/* Tu número */}
       <div data-scrub className="fx-tilt3d mt-10 grid gap-4 lg:grid-cols-2">
@@ -603,19 +671,10 @@ function Salario({ puesto }: { puesto: string }) {
       )}
 
       {/* Situaciones */}
-      <h3 className="fx-reveal mt-16 text-2xl font-extrabold tracking-tight md:text-3xl">Qué decir en cada momento</h3>
-      <p className="fx-reveal mt-2 text-muted-foreground">Seis momentos que casi siempre llegan. Cada uno con una frase lista para usar.</p>
-      <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {SITUACIONES.map((x, i) => { const I = ICONOS_SIT[i % ICONOS_SIT.length]!; return (
-          <article key={x.id} className="fx-reveal fx-wipe flex flex-col rounded-3xl border border-border bg-surface p-6 transition-shadow duration-300 hover:shadow-[0_24px_50px_-30px_rgba(10,47,92,.55)]" style={{ "--fx-d": `${(i % 3) * 110}ms` } as Css}>
-            <div className="flex items-center justify-between"><span className="ent-ico grid size-11 place-items-center rounded-2xl bg-[#0a2f5c] text-[#ffd84d]"><I className="size-5" aria-hidden="true" /></span><span className="text-sm font-extrabold tabular-nums text-muted-foreground">{String(i + 1).padStart(2, "0")}</span></div>
-            <h4 className="mt-4 text-lg font-extrabold leading-snug">{x.titulo}</h4>
-            <p className="mt-1 text-sm text-muted-foreground">{x.pasa}</p>
-            <blockquote className="mt-3 rounded-2xl bg-background p-4 text-[15px] leading-relaxed">«{x.frase}»</blockquote>
-            <p className="mt-3 flex gap-2 text-sm text-[#6b5000]"><Lightbulb className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{x.clave}</p>
-            <div className="mt-auto pt-4"><Copiar texto={x.frase} /></div>
-          </article>
-        ); })}
+      <h3 className="fx-reveal mt-14 text-2xl font-extrabold tracking-tight md:text-3xl">Qué decir en cada momento</h3>
+      <p className="fx-reveal mt-2 text-muted-foreground">Toca el momento en que estás y copia la frase.</p>
+      <div className="mt-6 grid items-start gap-3 lg:grid-cols-2">
+        {enDos(SITUACIONES).map((l, c) => <div key={c} className="grid gap-3">{l.map(([x, i]) => <SituacionItem key={x.id} x={x} I={ICONOS_SIT[i % ICONOS_SIT.length]!} primera={i === 0} />)}</div>)}
       </div>
 
       {/* Antes de aceptar */}
@@ -641,14 +700,57 @@ function Salario({ puesto }: { puesto: string }) {
   );
 }
 
-function Copiar({ texto, claro }: { texto: string; claro?: boolean }) {
+function SituacionItem({ x, I, primera }: { x: Situacion; I: typeof HandCoins; primera: boolean }) {
+  const [abierta, setAbierta] = useState(primera);
+  const id = `sit-${x.id}`;
+  return (
+    <div data-open={abierta} className="ent-q self-start rounded-2xl border border-border bg-surface">
+      <button type="button" aria-expanded={abierta} aria-controls={id} onClick={() => setAbierta((a) => !a)} className="flex w-full items-center gap-4 px-5 py-4 text-left">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#0a2f5c] text-[#ffd84d]"><I className="size-5" aria-hidden="true" /></span>
+        <span className="flex-1 font-bold leading-snug">{x.titulo}</span>
+        <span className="ent-q-mas grid size-8 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"><Plus className="size-4" aria-hidden="true" /></span>
+      </button>
+      <div id={id} className="fx-acc" inert={!abierta}>
+        <div><div className="px-5 pb-5">
+          <p className="text-[15px] text-muted-foreground">{x.pasa}</p>
+          <blockquote className="mt-3 rounded-2xl bg-background p-4 leading-relaxed">«{x.frase}»</blockquote>
+          <p className="mt-3 flex gap-2 text-[15px] text-[#6b5000]"><Lightbulb className="mt-1 size-4 shrink-0" aria-hidden="true" />{x.clave}</p>
+          <div className="mt-4"><Copiar texto={x.frase} /></div>
+        </div></div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 6. Tus derechos ---------- */
+function Derechos() {
+  return (
+    <section id="derechos" aria-labelledby="der-t" className="scroll-mt-36">
+      <Cabeza n={6} id="der-t" titulo="Lo que no deberían pedirte">Si pasa, puedes responder con calma. Aquí está lo que dice la norma y una frase para cada caso.</Cabeza>
+      <ul className="mt-8 grid gap-4 md:grid-cols-2">
+        {DERECHOS.map((x) => (
+          <li key={x.t} className="fx-reveal flex flex-col rounded-3xl border border-border bg-surface p-6">
+            <h3 className="text-xl font-extrabold leading-snug">{x.t}</h3>
+            <p className="mt-2 leading-relaxed text-muted-foreground">{x.ley}</p>
+            <blockquote className="mb-4 mt-4 rounded-2xl bg-background p-4 leading-relaxed">«{x.di}»</blockquote>
+            <a href={x.url} target="_blank" rel="noreferrer" className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline">{x.fuente} <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" /></a>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-5 max-w-3xl text-[15px] leading-relaxed text-muted-foreground">Si te pasó, puedes consultar al Ministerio de Trabajo. Si fue con una vacante que viste aquí, <Link to="/contacto" search={{ tipo: "denuncia" } as never} className="font-semibold text-primary underline">repórtala y la revisamos</Link>. ¿Dudas de una oferta? <Link to="/herramientas/verificar-oferta" className="font-semibold text-primary underline">Verifícala</Link>.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Es información general y no sustituye la consulta con un abogado. Normas revisadas el {REVISADO}.</p>
+    </section>
+  );
+}
+
+function Copiar({ texto, claro, etiqueta = "Copiar frase" }: { texto: string; claro?: boolean; etiqueta?: string }) {
   const [ok, setOk] = useState(false);
   const copiar = async () => {
-    try { await navigator.clipboard.writeText(texto); setOk(true); window.setTimeout(() => setOk(false), 2000); } catch { window.prompt("Copia el texto", texto); }
+    try { await navigator.clipboard.writeText(texto); setOk(true); contarEntrevista("copio"); window.setTimeout(() => setOk(false), 2000); } catch { window.prompt("Copia el texto", texto); }
   };
   return (
-    <button type="button" onClick={() => void copiar()} className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-bold ${claro ? "bg-white/10 ring-1 ring-white/25 hover:bg-white/20" : "border border-border hover:border-primary"}`}>
-      {ok ? <Check className="size-4 text-success" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />} {ok ? "Copiada" : "Copiar frase"}
+    <button type="button" onClick={() => void copiar()} className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3.5 text-sm font-bold ${claro ? "bg-white/10 ring-1 ring-white/25 hover:bg-white/20" : "border border-border hover:border-primary"}`}>
+      {ok ? <Check className="size-4 text-success" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />} {ok ? "Copiado" : etiqueta}
     </button>
   );
 }
