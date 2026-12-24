@@ -1,6 +1,6 @@
 import { filtrarLanding, landingCombo, nombreCorto, provinciasCombo, tituloLanding, type Landing } from "@/lib/empleos";
 import type { FilaMetrica } from "@/lib/espacios-marcas";
-import { piezaGrupo, todosLosGrupos, type TipoGrupo } from "@/lib/grupos";
+import { todosLosGrupos, type TipoGrupo } from "@/lib/grupos";
 import { claveGrupo, type Canal } from "@/lib/grupos-enlace";
 import { supabase } from "@/integrations/supabase/client";
 import type { Vacante } from "@/lib/vacantes";
@@ -16,7 +16,8 @@ const ficha = (landing: Landing, tipo: Ficha["tipo"], nombre: string, vacantes: 
 };
 const porTotal = (a: Ficha, b: Ficha) => b.total - a.total;
 
-export const fichasDe = (jobs: Vacante[]): Ficha[] => todosLosGrupos().map((g) => ficha(g.landing, g.tipo, g.nombre, filtrarLanding(g.landing, jobs))).filter((f) => f.total >= MINIMO).sort(porTotal);
+/** Todos, también los que hoy tienen pocas vacantes: para revisar los diseños. */
+export const todasLasFichas = (jobs: Vacante[]): Ficha[] => todosLosGrupos().map((g) => ficha(g.landing, g.tipo, g.nombre, filtrarLanding(g.landing, jobs))).sort(porTotal);
 
 /** Un grupo cruzado con cada provincia. */
 export function combinar(base: Ficha): Ficha[] {
@@ -76,4 +77,3 @@ export function sugerencias(fichas: Ficha[], combos: Ficha[], historia: Map<stri
   return elegidas;
 }
 
-export const iconoDe = (f: Ficha) => (f.tipo === "provincia" ? null : piezaGrupo(f.landing).trazos);
