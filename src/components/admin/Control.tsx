@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, ExternalLink, Plus, Save, Trash2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { BarraAviso } from "@/components/site/AvisoGlobal";
 import { usePanel } from "@/components/admin/Inicio";
 import { CONTROLES, MAX_MENSAJES_AVISO, useControles, useGuardarControl, type ClaveControl, type MensajeAviso } from "@/lib/controles";
 import { MAX_TARJETAS, elegirPortada, esAliada, portadaPorDefecto, useGuardarPortada, usePortada, type ConfigPortada, type Motivo } from "@/lib/portada";
+import { leerMetricas } from "@/lib/espacios-marcas";
 import { useVacantes } from "@/lib/vacantes";
 
 const N8N = "https://kimberlycontreras.app.n8n.cloud/workflow/";
@@ -69,11 +71,12 @@ function AvisoSitio() {
   const [tipo, setTipo] = useState<"info" | "alerta">("alerta");
   const [visible, setVisible] = useState(false);
   const [hasta, setHasta] = useState("");
+  const [vivos, setVivos] = useState(true);
   const [listo, setListo] = useState(false);
   useEffect(() => {
     if (!listo && (aviso.mensajes.length || aviso.visible)) {
       setMensajes(aviso.mensajes.length ? aviso.mensajes.map((m) => ({ ...m })) : [{ ...mensajeVacio }]);
-      setTipo(aviso.tipo); setVisible(aviso.visible); setHasta(aviso.hasta); setListo(true);
+      setTipo(aviso.tipo); setVisible(aviso.visible); setHasta(aviso.hasta); setVivos(aviso.vivos); setListo(true);
     }
   }, [aviso, listo]);
 
@@ -82,7 +85,7 @@ function AvisoSitio() {
   const llenos = mensajes.filter((m) => m.texto.trim().length >= 3).map((m) => ({ texto: m.texto.trim().slice(0, 200), etiqueta: m.etiqueta.trim().slice(0, 14), enlace: m.enlace.trim().slice(0, 300), boton: m.boton.trim().slice(0, 24) }));
 
   const aplicar = async (mostrar: boolean) => {
-    if (mostrar && !llenos.length) return void toast.error("Escribe al menos un mensaje.");
+    if (mostrar && !llenos.length && !vivos) return void toast.error("Escribe al menos un mensaje o enciende los mensajes vivos.");
     const malo = llenos.find((m) => m.enlace && !/^(\/|https?:\/\/)/i.test(m.enlace));
     if (mostrar && malo) return void toast.error(`El enlace «${malo.enlace}» debe empezar con / (página del sitio) o con https://`);
     const r = await Promise.all([
@@ -90,13 +93,18 @@ function AvisoSitio() {
       guardar("aviso_texto", llenos[0]?.texto ?? ""),
       guardar("aviso_tipo", tipo),
       guardar("aviso_hasta", hasta),
+      guardar("aviso_vivos", vivos ? "on" : "off"),
       guardar("ctl_aviso", mostrar ? "on" : "off"),
     ]);
     if (r.every(Boolean)) { setVisible(mostrar); toast.success(mostrar ? "Aviso publicado en todo el sitio" : "Aviso quitado"); } else toast.error("No se pudo guardar el aviso");
   };
 
   return (
-    <Tarjeta titulo="Aviso para todo el sitio" ayuda="La barra de arriba de todas las páginas. Pon hasta 5 mensajes: rotan solos cada 5 segundos (se detienen si pasan el cursor). Úsala para promociones, novedades o mantenimiento.">
+    <Tarjeta titulo="Aviso para todo el sitio" ayuda="La barra de arriba de todas las páginas. Tus mensajes salen mezclados con los vivos, que el sitio escribe solo con los números del momento. Para resaltar algo, ponlo entre **dos asteriscos**.">
+      <div className="mb-4 flex items-start justify-between gap-3 rounded-xl border border-border bg-muted/30 p-3">
+        <div><p className="font-semibold">Mensajes vivos</p><p className="mt-0.5 text-sm text-muted-foreground">Vacantes de hoy, primer empleo, sueldos, trabajo desde casa, CV y más. Cambian cada día y según la página. Guarda para aplicar el cambio.</p></div>
+        <Interruptor activo={vivos} etiqueta="Mensajes vivos" onCambio={setVivos} />
+      </div>
       <div className="space-y-3">
         {mensajes.map((m, n) => (
           <div key={n} className="rounded-xl border border-border bg-muted/30 p-3">
@@ -124,7 +132,7 @@ function AvisoSitio() {
         <label className="block"><span className={rotulo}>Estilo</span><select className={campo} value={tipo} onChange={(e) => setTipo(e.target.value as "info" | "alerta")}><option value="alerta">Amarillo (llama la atención)</option><option value="info">Azul (informativo)</option></select></label>
         <label className="block"><span className={rotulo}>Se quita solo el (opcional)</span><input type="date" className={campo} value={hasta} onChange={(e) => setHasta(e.target.value)} /></label>
       </div>
-      {hasta && <p className="mt-1 text-xs text-muted-foreground">Deja de verse al terminar ese día. Bórralo si quieres que se quede hasta que lo quites tú.</p>}
+      {hasta && <p className="mt-1 text-xs text-muted-foreground">Tus mensajes dejan de verse al terminar ese día; los vivos siguen. Bórralo si quieres que se queden hasta que los quites tú.</p>}
 
       {llenos.length > 0 && (
         <div className="mt-4">
@@ -137,7 +145,26 @@ function AvisoSitio() {
         {visible && <Button variant="outline" onClick={() => void aplicar(false)}>Quitar aviso</Button>}
         <span className="text-sm text-muted-foreground">{visible ? "Ahora se ve en el sitio." : "Ahora no se ve."}</span>
       </div>
+      <ResultadosAviso />
     </Tarjeta>
+  );
+}
+
+/** Qué mensajes funcionan: cuántas visitas lo vieron y cuántas lo tocaron en 30 días. */
+function ResultadosAviso() {
+  const { data } = useQuery({ queryKey: ["aviso-resultados"], queryFn: () => leerMetricas(30, "avisos"), staleTime: 60_000, retry: false });
+  if (!data?.length) return <p className="mt-4 text-sm text-muted-foreground">Aquí verás qué mensajes toca más la gente, en cuanto haya visitas contadas.</p>;
+  const suma = new Map<string, { v: number; c: number }>();
+  for (const f of data) { const s = suma.get(f.espacio) ?? { v: 0, c: 0 }; s.v += f.vistas; s.c += f.clics; suma.set(f.espacio, s); }
+  const filas = [...suma].sort((a, b) => b[1].c - a[1].c || b[1].v - a[1].v);
+  return (
+    <div className="mt-5">
+      <p className={rotulo}>Qué mensajes funcionan (últimos 30 días)</p>
+      <table className="mt-1 w-full text-sm">
+        <thead><tr className="border-b border-border text-left text-muted-foreground"><th className="py-1.5 font-semibold">Mensaje</th><th className="py-1.5 text-right font-semibold">Lo vieron</th><th className="py-1.5 text-right font-semibold">Lo tocaron</th><th className="py-1.5 text-right font-semibold">%</th></tr></thead>
+        <tbody>{filas.map(([id, s]) => <tr key={id} className="border-b border-border/60"><td className="py-1.5">{id.startsWith("kim-") ? `Tuyo: ${id.slice(4).replace(/-/g, " ")}…` : id.replace(/-/g, " ")}</td><td className="py-1.5 text-right tabular-nums">{s.v}</td><td className="py-1.5 text-right tabular-nums">{s.c}</td><td className="py-1.5 text-right tabular-nums">{s.v ? `${((s.c / s.v) * 100).toFixed(1)}%` : "–"}</td></tr>)}</tbody>
+      </table>
+    </div>
   );
 }
 

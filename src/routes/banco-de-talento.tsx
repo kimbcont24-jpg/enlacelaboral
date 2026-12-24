@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { AvisosBanco } from "@/components/site/AvisosBanco";
 import type { CSSProperties } from "react";
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/banco-de-talento")({
   head: () => ({
     meta: [
       { title: "Banco de Talento: que las empresas te busquen a ti | Enlace Laboral" },
-      { name: "description", content: "Inscríbete gratis en 1 minuto. Las empresas verificadas de República Dominicana buscan en el Banco de Talento de Enlace Laboral y piden los perfiles que encajan. Tú decides: tu contacto solo se comparte si dices que sí." },
+      ...metaImagen(imagenPagina("banco-de-talento"), "Que las empresas te busquen a ti"), { name: "description", content: "Inscríbete gratis en 1 minuto. Las empresas verificadas de República Dominicana buscan en el Banco de Talento de Enlace Laboral y piden los perfiles que encajan. Tú decides: tu contacto solo se comparte si dices que sí." },
       { property: "og:title", content: "Banco de Talento de Enlace Laboral" },
       { property: "og:description", content: "Gratis. Las empresas verificadas te encuentran y tú decides. Inscríbete en 1 minuto." },
     ],

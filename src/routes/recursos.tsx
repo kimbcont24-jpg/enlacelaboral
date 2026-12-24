@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type ComponentType, type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/recursos")({
   head: () => ({
     meta: [
       { title: "Consejos para conseguir empleo en RD, desde Gestión Humana | Enlace Laboral" },
-      { name: "description", content: "Cómo se selecciona personal en República Dominicana y cómo usarlo a tu favor: CV, llamada de filtro, pruebas psicométricas, entrevista, salario, oferta y salida. Con ejemplos para copiar y fuentes." },
+      ...metaImagen(imagenPagina("recursos"), "Lo que miran al contratarte"), { name: "description", content: "Cómo se selecciona personal en República Dominicana y cómo usarlo a tu favor: CV, llamada de filtro, pruebas psicométricas, entrevista, salario, oferta y salida. Con ejemplos para copiar y fuentes." },
       { property: "og:title", content: "Lo que de verdad miran las empresas al contratar · Enlace Laboral" },
       { property: "og:description", content: "Consejos de reclutamiento y psicología del trabajo para buscar empleo en RD. Con ejemplos listos para copiar." },
     ],

@@ -1,31 +1,17 @@
-/* ───────── Instagram · piezas de vacantes (línea aprobada por Kim el 13 dic 2026) ─────────
- * Las plantillas viven en src/lib/linea.ts (las comparte el contenido del feed).
- * Carrusel: portada «N vacantes nuevas hoy» → vacantes (4 versiones que rotan: Ola, Navy, Azul, Blanca)
- * → lista «Vacantes disponibles» → cierre con el enlace.
+/* ───────── Instagram y Facebook · piezas de vacantes ─────────
+ * Desde el 24 dic 2026 llevan el estilo de las imágenes de WhatsApp (dibujos de los oficios). Las plantillas viven en lib/og-ig.ts.
+ * Carrusel: portada (7 que se turnan) → vacantes (4 diseños) → lista (3) → cierre (3). El contenido del feed sigue en lib/linea.ts.
  */
-import { renderLinea, VERSIONES_VACANTE, portadaVacantes, listaVacantes, cierreVacantes, oficioDe, type Vac } from "./linea";
+import { render } from "./og";
+import { cierre, lista, portada, vacante, type Resumen } from "./og-ig";
 
-export type DatosIG = { id: string; titulo: string; empresa: string; provincia: string; modalidad: string; tipo: string; salario: string; conSalario: boolean };
-export type ResumenIG = { titulo: string; empresa: string; provincia: string; salario: string };
-const SIN = "Empresa no indicada";
+export type DatosIG = { id: string; titulo: string; empresa: string; provincia: string; modalidad: string; salario: string; area?: string };
+export type ResumenIG = Resumen;
+const pieza = (nodo: Parameters<typeof render>[0], origen: string, salida?: number) => render(nodo, 1080, 1350, origen, salida);
 
-export const lugarCorto = (p: string) => (p.match(/\(([^)]+)\)/)?.[1] ?? p).trim();
-export const iconoDe = oficioDe;
-export const NOMBRES_ESTILOS = ["Ola", "Navy", "Azul", "Blanca"];
-
-const aVac = (d: DatosIG): Vac => ({
-  titulo: d.titulo.trim(),
-  empresa: d.empresa && d.empresa !== SIN ? d.empresa : undefined,
-  lugar: lugarCorto(d.provincia),
-  modalidad: d.modalidad,
-  jornada: `${d.tipo}, ${d.modalidad.toLowerCase()}`,
-  salario: d.conSalario ? d.salario.replace(/\s*[–-]\s*/, " - ") : "",
-  oficio: oficioDe(d.titulo),
-});
-
-/** posicion = lugar en el carrusel; dia = número del día (cambia el punto de partida para que no se repita igual) */
-export const vacanteIG2 = (d: DatosIG, posicion: number, dia: number, origen: string) => renderLinea(VERSIONES_VACANTE[(posicion + dia) % VERSIONES_VACANTE.length]!(aVac(d)), origen);
-export const vacanteIGEstilo = (d: DatosIG, estilo: number, origen: string) => renderLinea(VERSIONES_VACANTE[estilo % VERSIONES_VACANTE.length]!(aVac(d)), origen);
-export const portadaIG2 = (lista: ResumenIG[], fecha: string, _dia: number, origen: string) => renderLinea(portadaVacantes(lista.length, fecha), origen);
-export const listaIG2 = (titulos: string[], origen: string) => renderLinea(listaVacantes(titulos), origen);
-export const cierreIG2 = (origen: string) => renderLinea(cierreVacantes(), origen);
+/** `posicion` = lugar en el carrusel; `dia` = número del día, para que el mismo lugar no repita diseño al otro día. */
+export const vacanteIG2 = (d: DatosIG, posicion: number, dia: number, origen: string, salida?: number) => pieza(vacante({ ...d, salario: d.salario.replace("–", "-") }, posicion, dia), origen, salida);
+/** `turno` avanza en cada carrusel (hay dos al día), así la portada no se repite hasta que han salido las siete. */
+export const portadaIG2 = (l: ResumenIG[], fecha: string, turno: number, origen: string) => pieza(portada(l, fecha, turno), origen);
+export const listaIG2 = (l: ResumenIG[], turno: number, origen: string) => pieza(lista(l, turno), origen);
+export const cierreIG2 = (turno: number, origen: string) => pieza(cierre(turno), origen);

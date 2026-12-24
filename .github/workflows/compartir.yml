@@ -1,0 +1,49 @@
+name: Grupos y aliadas para redes
+on:
+  workflow_dispatch:
+    inputs:
+      tipo:
+        description: "grupo o aliada"
+        required: true
+        default: grupo
+      slug:
+        description: "Opcional: grupo o empresa exacta (chofer, motor-plan)"
+        required: false
+      corrida:
+        description: "Marca para reconocer la pieza en pieza.json"
+        required: false
+concurrency:
+  group: compartir-redes
+jobs:
+  compartir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx tsx scripts/compartir-redes.mts
+        env:
+          TIPO: ${{ inputs.tipo }}
+          SLUG: ${{ inputs.slug }}
+          CORRIDA: ${{ inputs.corrida }}
+      - name: Pasar a JPG
+        run: |
+          pip install -q pillow
+          python3 -c "import glob,os;from PIL import Image
+          [ (Image.open(f).convert('RGB').save(f[:-4]+'.jpg','JPEG',quality=92), os.remove(f)) for f in glob.glob('carga/compartir/*.png') ]"
+      - run: |
+          git config user.name "Imágenes Enlace Laboral"
+          git config user.email "bot@enlacelaboralrd.com"
+          git add -A carga/compartir
+          git commit -m "Grupos y aliadas para redes [skip ci]" || echo "sin cambios"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            echo "push falló (intento $i), reintento en 15 s"; sleep 15
+          done
+          exit 1

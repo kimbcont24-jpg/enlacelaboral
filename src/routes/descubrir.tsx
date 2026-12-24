@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, ArrowRight, Bookmark, Check, Flame, Loader2, Send, SlidersHorizontal, Sparkles, Undo2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -16,7 +17,7 @@ import { usePostulaciones } from "@/lib/postulaciones";
 import { diaRD, useVacantes, type Vacante } from "@/lib/vacantes";
 
 export const Route = createFileRoute("/descubrir")({
-  head: () => ({ meta: [{ title: "Descubrir: vacantes que encajan contigo | Enlace Laboral" }, { name: "description", content: "Dinos dónde estás, qué sabes hacer y cuánta experiencia tienes. Te mostramos una vacante a la vez y te decimos por qué encaja." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/descubrir" }] }),
+  head: () => ({ meta: [{ title: "Descubrir: vacantes que encajan contigo | Enlace Laboral" }, ...metaImagen(imagenPagina("descubrir"), "Una vacante a la vez"), { name: "description", content: "Dinos dónde estás, qué sabes hacer y cuánta experiencia tienes. Te mostramos una vacante a la vez y te decimos por qué encaja." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/descubrir" }] }),
   component: Descubrir,
 });
 

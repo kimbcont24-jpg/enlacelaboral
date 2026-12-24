@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 import { btnLinea, btnWhats, Dialogo } from "@/components/panel/comun";
 import { usePanel } from "@/components/panel/contexto";
-import { abrirCartel, useFlyer } from "@/components/panel/accionesVacante";
+import { useFlyer } from "@/components/panel/accionesVacante";
 import { conCanal, enlaceWhatsApp, SITIO, type Vacante } from "@/lib/vacantes";
 
 const Facebook = () => <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.6 1.6-1.6h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.2H7.4V14h2.7v8h3.4z" /></svg>;
@@ -30,7 +30,7 @@ export function OpcionesCompartir({ v }: { v: Vacante }) {
         {nativo && <button type="button" onClick={() => void navigator.share({ title: v.titulo, text: `${v.titulo}, ${v.provincia}`, url: conCanal(url, "empresa", "compartir") }).catch(() => undefined)} className={btnLinea}><Share2 className="size-5" aria-hidden="true" /> Otra app</button>}
       </div>
       <ul className="mt-4 divide-y divide-border border-t border-border">
-        <li><button type="button" onClick={() => abrirCartel(v, p.empresa.nombre)} className={fila}><QrCode className="size-6 shrink-0 text-[#1d6ff2]" aria-hidden="true" /><span className="min-w-0 flex-1"><span className="block font-bold">Cartel con QR para tu local</span><span className="block text-sm text-muted-foreground">Lo imprimes y la gente aplica con su celular.</span></span><ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" /></button></li>
+        <li><button type="button" onClick={() => flyer(v, "carta")} className={fila}><QrCode className="size-6 shrink-0 text-[#1d6ff2]" aria-hidden="true" /><span className="min-w-0 flex-1"><span className="block font-bold">Cartel con QR para tu local</span><span className="block text-sm text-muted-foreground">Lo imprimes y la gente aplica con su celular.</span></span><ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" /></button></li>
         <li><button type="button" onClick={() => flyer(v)} className={fila}><Megaphone className="size-6 shrink-0 text-[#1d6ff2]" aria-hidden="true" /><span className="min-w-0 flex-1"><span className="block font-bold">Flyer para tu Instagram</span><span className="block text-sm text-muted-foreground">Con tu logo y los datos de la vacante ya puestos.</span></span><ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" /></button></li>
       </ul>
     </div>

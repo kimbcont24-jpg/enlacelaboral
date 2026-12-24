@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -10,14 +11,14 @@ import { NIVELES_INFO, nivelDe } from "@/lib/clasificacion";
 import { empresasActivas, slug } from "@/lib/empleos";
 import { publicadasCompartidas, SITIO, type Vacante } from "@/lib/vacantes";
 import { cn } from "@/lib/utils";
-import { useAhora } from "@/lib/reloj";
 
 export const Route = createFileRoute("/explorar")({
-  loader: async ({ context }) => ({ jobs: await publicadasCompartidas(context.queryClient).catch(() => [] as Vacante[]) }),
+  // 24 dic 2026: viajan las cuentas ya hechas, no la lista completa (la página pesaba 3 MB para mostrar solo números).
+  loader: async ({ context }) => contar(await publicadasCompartidas(context.queryClient).catch(() => [] as Vacante[]), Date.now()),
   head: () => ({
     meta: [
       { title: "Mapa del empleo en RD: vacantes por área, sector y provincia | Enlace Laboral" },
-      { name: "description", content: "Mira en vivo dónde está el empleo en República Dominicana: qué áreas contratan más, en qué provincias, cuántas vacantes son sin experiencia, del sector público o con salario visible." },
+      ...metaImagen(imagenPagina("explorar"), "¿Dónde está el empleo en RD?"), { name: "description", content: "Mira en vivo dónde está el empleo en República Dominicana: qué áreas contratan más, en qué provincias, cuántas vacantes son sin experiencia, del sector público o con salario visible." },
       { property: "og:title", content: "Mapa del empleo en República Dominicana · Enlace Laboral" },
       { property: "og:description", content: "Las vacantes activas clasificadas por área, tipo de oportunidad, provincia y nivel." },
     ],
@@ -29,6 +30,8 @@ export const Route = createFileRoute("/explorar")({
 /* ───────── Datos ───────── */
 
 type Grupo = { key: string; nombre: string; slug: string | null; jobs: Vacante[] };
+/** Un grupo ya contado: lo único que la página muestra de sus vacantes. */
+type Contado = { key: string; nombre: string; slug: string | null; total: number; r: ReturnType<typeof resumen> };
 type Lente = "area" | "puesto" | "oportunidad" | "provincia" | "nivel";
 
 const LENTES: { id: Lente; label: string; pregunta: string }[] = [
@@ -74,32 +77,45 @@ function resumen(g: Grupo, ahora: number) {
     mediana,
     sinExp: pct(g.jobs.filter((j) => j.experiencia === "Sin experiencia").length, g.jobs.length),
     empresas: empresasActivas(g.jobs).slice(0, 4),
-    recientes: [...g.jobs].sort((a, b) => b.creado.localeCompare(a.creado)).slice(0, 4),
+    recientes: [...g.jobs].sort((a, b) => b.creado.localeCompare(a.creado)).slice(0, 4).map(({ id, titulo, empresa, provincia }) => ({ id, titulo, empresa, provincia })),
+  };
+}
+
+function contar(jobs: Vacante[], ahora: number) {
+  const s = semana(ahora);
+  const grupos = Object.fromEntries(LENTES.map((l) => [l.id, agrupar(jobs, l.id).map((g): Contado => ({ key: g.key, nombre: g.nombre, slug: g.slug, total: g.jobs.length, r: resumen(g, ahora) }))])) as Record<Lente, Contado[]>;
+  return {
+    grupos,
+    totales: {
+      vacantes: jobs.length,
+      empresas: empresasActivas(jobs).length,
+      nuevas: jobs.filter((j) => new Date(j.creado).getTime() >= s).length,
+      salario: pct(jobs.filter((j) => j.salarioMin > 0).length, jobs.length),
+    },
   };
 }
 
 /* ───────── Ranking ───────── */
 
 /** Ranking con barras: cada nombre se lee completo, en computadora y en celular. */
-function Ranking({ grupos, activo, onElegir }: { grupos: Grupo[]; activo: string; onElegir: (k: string) => void }) {
-  const visibles = grupos.filter((g) => g.jobs.length > 0).sort((a, b) => b.jobs.length - a.jobs.length);
-  const total = visibles.reduce((a, g) => a + g.jobs.length, 0);
-  const max = Math.max(1, ...visibles.map((g) => g.jobs.length));
-  const s = semana(useAhora());
+function Ranking({ grupos, activo, onElegir }: { grupos: Contado[]; activo: string; onElegir: (k: string) => void }) {
+  const visibles = grupos.filter((g) => g.total > 0).sort((a, b) => b.total - a.total);
+  const total = visibles.reduce((a, g) => a + g.total, 0);
+  const max = Math.max(1, ...visibles.map((g) => g.total));
   if (!visibles.length) return <p className="rounded-2xl bg-secondary/60 p-8 text-center text-sm text-muted-foreground">Cargando vacantes…</p>;
   return (
     <ol className="space-y-1.5">
       {visibles.map((g, i) => {
         const sel = g.key === activo;
-        const nuevas = g.jobs.filter((j) => new Date(j.creado).getTime() >= s).length;
-        const ancho = Math.max(3, (g.jobs.length / max) * 100);
+        const nuevas = g.r.nuevas;
+        const ancho = Math.max(3, (g.total / max) * 100);
         return (
           <li key={g.key} className="mosaico-tile" style={{ animationDelay: `${i * 30}ms` }}>
             <button
               type="button"
               onClick={() => onElegir(g.key)}
               aria-pressed={sel}
-              aria-label={`${g.nombre}: ${g.jobs.length} vacantes`}
+              aria-label={`${g.nombre}: ${g.total} vacantes`}
               className={cn(
                 "group grid w-full grid-cols-[1.75rem_1fr_auto] items-center gap-x-3 gap-y-1.5 rounded-2xl border px-3 py-3 text-left transition-all sm:grid-cols-[1.75rem_minmax(9rem,13rem)_1fr_5.5rem] sm:px-4",
                 sel ? "border-[#0a2f5c] bg-[#0a2f5c] text-white shadow-lg" : "border-transparent hover:border-border hover:bg-secondary/60",
@@ -114,8 +130,8 @@ function Ranking({ grupos, activo, onElegir }: { grupos: Grupo[]; activo: string
                 <span className={cn("block h-full rounded-full transition-[width] duration-700", sel ? "bg-white" : i < 3 ? "bg-primary" : "bg-primary/45 group-hover:bg-primary/70")} style={{ width: `${ancho}%` }} />
               </span>
               <span className="col-start-3 row-start-1 text-right leading-none sm:col-start-4">
-                <span className="block text-lg font-extrabold tabular-nums tracking-tight sm:text-xl">{g.jobs.length.toLocaleString("es-DO")}</span>
-                <span className={cn("text-xs font-semibold tabular-nums", sel ? "text-white/65" : "text-muted-foreground")}>{pct(g.jobs.length, total)}%</span>
+                <span className="block text-lg font-extrabold tabular-nums tracking-tight sm:text-xl">{g.total.toLocaleString("es-DO")}</span>
+                <span className={cn("text-xs font-semibold tabular-nums", sel ? "text-white/65" : "text-muted-foreground")}>{pct(g.total, total)}%</span>
               </span>
             </button>
           </li>
@@ -128,24 +144,15 @@ function Ranking({ grupos, activo, onElegir }: { grupos: Grupo[]; activo: string
 /* ───────── Página ───────── */
 
 function Explorar() {
-  // La hora con que se calculan los tiempos («hace 3 h», «Nueva»…): la de la página al conectarla; después, la real (ver lib/reloj).
-  const ahora = useAhora();
-  const { jobs } = Route.useLoaderData();
+  const { grupos: todos, totales } = Route.useLoaderData();
   const [lente, setLente] = useState<Lente>("area");
-  const grupos = useMemo(() => agrupar(jobs, lente), [jobs, lente]);
-  const mayor = useMemo(() => [...grupos].sort((a, b) => b.jobs.length - a.jobs.length)[0]?.key ?? "", [grupos]);
+  const grupos = todos[lente];
+  const mayor = useMemo(() => [...grupos].sort((a, b) => b.total - a.total)[0]?.key ?? "", [grupos]);
   const [elegido, setElegido] = useState<string | null>(null);
   const activo = grupos.find((g) => g.key === elegido) ? (elegido as string) : mayor;
   const g = grupos.find((x) => x.key === activo);
-  const r = g ? resumen(g, ahora) : null;
+  const r = g?.r ?? null;
 
-  const s = semana(ahora);
-  const totales = {
-    vacantes: jobs.length,
-    empresas: empresasActivas(jobs).length,
-    nuevas: jobs.filter((j) => new Date(j.creado).getTime() >= s).length,
-    salario: pct(jobs.filter((j) => j.salarioMin > 0).length, jobs.length),
-  };
   const lenteInfo = LENTES.find((l) => l.id === lente)!;
   const cambiar = (l: Lente) => { setLente(l); setElegido(null); };
 
@@ -204,9 +211,9 @@ function Explorar() {
                 <div key={g.key} className="flex flex-col rounded-3xl border border-border p-5 lg:sticky lg:top-24 [animation:entra-arriba_.35s_ease-out]">
                   <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{lenteInfo.label}</p>
                   <h3 className="mt-1 text-2xl font-extrabold leading-tight tracking-tight">{g.nombre}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground"><b className="text-foreground">{g.jobs.length}</b> {g.jobs.length === 1 ? "vacante" : "vacantes"}{r.nuevas > 0 && <> · <b className="text-[#1d6ff2]">+{r.nuevas}</b> esta semana</>}</p>
+                  <p className="mt-1 text-sm text-muted-foreground"><b className="text-foreground">{g.total}</b> {g.total === 1 ? "vacante" : "vacantes"}{r.nuevas > 0 && <> · <b className="text-[#1d6ff2]">+{r.nuevas}</b> esta semana</>}</p>
 
-                  {g.jobs.length > 0 ? (
+                  {g.total > 0 ? (
                     <>
                       <dl className="mt-5 grid grid-cols-3 divide-x divide-border rounded-2xl bg-secondary/60 py-3 text-center">
                         <div className="px-2"><dd className="text-lg font-extrabold tabular-nums">{r.conSalario}%</dd><dt className="text-[11px] leading-tight text-muted-foreground">con salario</dt></div>
@@ -248,7 +255,7 @@ function Explorar() {
 
                   <div className="mt-auto pt-5">
                     {g.slug ? (
-                      <Link to="/empleos/$slug" params={{ slug: g.slug }} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary font-bold text-white transition-transform hover:-translate-y-0.5">Ver {g.jobs.length > 0 ? `las ${g.jobs.length} vacantes` : "la página"} <ArrowRight className="size-4" aria-hidden="true" /></Link>
+                      <Link to="/empleos/$slug" params={{ slug: g.slug }} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary font-bold text-white transition-transform hover:-translate-y-0.5">Ver {g.total > 0 ? `las ${g.total} vacantes` : "la página"} <ArrowRight className="size-4" aria-hidden="true" /></Link>
                     ) : (
                       <Link to="/vacantes" className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary font-bold text-white">Ver y filtrar vacantes <ArrowRight className="size-4" aria-hidden="true" /></Link>
                     )}
@@ -269,11 +276,11 @@ function Explorar() {
               <div key={l}>
                 <p className="border-b border-border pb-2 text-xs font-extrabold uppercase tracking-wider text-muted-foreground">{LENTES.find((x) => x.id === l)!.label}</p>
                 <ul className="mt-1">
-                  {agrupar(jobs, l).filter((x) => x.slug).sort((a, b) => b.jobs.length - a.jobs.length).map((x) => (
+                  {todos[l].filter((x) => x.slug).sort((a, b) => b.total - a.total).map((x) => (
                     <li key={x.key}>
                       <Link to="/empleos/$slug" params={{ slug: x.slug! }} className="flex items-baseline justify-between gap-3 border-b border-dashed border-border py-2.5 text-sm hover:text-primary">
                         <span className="font-semibold">{x.nombre}</span>
-                        <span className="tabular-nums text-muted-foreground">{x.jobs.length}</span>
+                        <span className="tabular-nums text-muted-foreground">{x.total}</span>
                       </Link>
                     </li>
                   ))}

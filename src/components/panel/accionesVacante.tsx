@@ -6,9 +6,8 @@ import { toast } from "sonner";
 import type { Opcion } from "@/components/panel/comun";
 import { usePanel } from "@/components/panel/contexto";
 import { supabase } from "@/integrations/supabase/client";
-import { imprimirCartel } from "@/lib/cartel";
 import { diasRestantes } from "@/lib/claridad";
-import { JORNADAS, MODALIDADES, prepararDesdeVacante } from "@/lib/flyers";
+import { JORNADAS, MODALIDADES, prepararDesdeVacante, type FormatoId } from "@/lib/flyers";
 import { compromisosDe } from "@/lib/inclusion";
 import { marcaDe } from "@/lib/motivar-empresas";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
@@ -20,23 +19,24 @@ import { SITIO, type Vacante } from "@/lib/vacantes";
 export function useFlyer() {
   const p = usePanel();
   const navegar = useNavigate();
-  return (v: Vacante) => {
+  return (v: Vacante, formato?: FormatoId) => {
     if (p.demo) return void toast("Con tu cuenta, aquí se abre el generador con los datos de tu vacante ya puestos.");
     const marca = marcaDe(p.empresa.marca);
     prepararDesdeVacante({
-      vacante: v.titulo, logoUrl: marca.logo, fotoUrl: marca.fotos?.[0],
+      vacante: v.titulo, formato,
+      // Confidencial: ni el nombre, ni el logo, ni la foto de la empresa.
+      logoUrl: v.confidencial ? undefined : marca.logo, fotoUrl: v.confidencial ? undefined : marca.fotos?.[0],
       datos: {
         empresa: v.confidencial ? "" : p.empresa.nombre, puesto: v.titulo, ubicacion: v.provincia,
         modalidad: MODALIDADES.includes(v.modalidad) ? v.modalidad : "", jornada: JORNADAS.includes(v.tipo) ? v.tipo : "",
         salMin: v.salarioMin > 0 ? String(v.salarioMin) : "", salMax: v.salarioMax && v.salarioMax > v.salarioMin ? String(v.salarioMax) : "", periodo: "al mes",
         requisitos: v.requisitos.map((r) => r.trim()).filter(Boolean).slice(0, 5), beneficios: (marca.beneficios ?? []).slice(0, 4),
-        compromisos: compromisosDe(v.categorias).map((c) => c.id), enlace: `${SITIO}/vacantes/${v.id}?utm_source=flyer`,
+        compromisos: compromisosDe(v.categorias).map((c) => c.id), enlace: `${SITIO}/vacantes/${v.id}?utm_source=${formato === "carta" ? "cartel" : "flyer"}`,
       },
     });
     void navegar({ to: "/herramientas/generador-flyers" });
   };
 }
-export const abrirCartel = (v: Vacante, empresa: string) => void imprimirCartel(v, v.confidencial ? "Empresa confidencial" : empresa).then((ok) => { if (!ok) toast.error("Permite las ventanas emergentes para ver el cartel."); });
 
 export type Principal = { t: string; I?: ComponentType<{ className?: string }>; f: () => void; fuerte: boolean };
 
@@ -94,7 +94,7 @@ export function useVacante(v: Vacante) {
     [
       { t: "Editar", I: Pencil, f: () => p.editarVacante(v) },
       { t: "Usar como base para otra", I: Copy, f: () => p.editarVacante(v, { duplicar: true }) },
-      ...(activa ? [{ t: "Cartel con QR para tu local", I: QrCode, f: () => abrirCartel(v, p.empresa.nombre) }, { t: "Flyer para tus redes", I: Megaphone, f: () => flyer(v) }] : []),
+      ...(activa ? [{ t: "Cartel con QR para tu local", I: QrCode, f: () => flyer(v, "carta") }, { t: "Flyer para tus redes", I: Megaphone, f: () => flyer(v) }] : []),
     ],
     [
       ...(activa && pro ? [{ t: v.destacada ? "Quitar el destacado" : "Destacar", d: v.destacada ? undefined : "Sale primero en el listado", I: Star, f: () => void destacar(!v.destacada) }] : []),

@@ -15,11 +15,19 @@ import { consumeLastCapturedError } from "./lib/error-capture";
 import { enviarCodigo } from "./lib/enviar-codigo.server";
 import { renderErrorPage } from "./lib/error-page";
 import { combosActivos, empresaIndexable, filtrarLanding, landingsArea, landingsColeccion, landingsNivel, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, slug, tituloLanding } from "./lib/empleos";
-import { empresa as ogEmpresa, grupo as ogGrupo, imagenPagina, provincia as ogProvincia } from "./lib/og-paginas";
-import { busquedaConocida, iconoBusqueda, piezaGrupo, trazosDe } from "./lib/grupos";
-import { busquedaLimpia, type Diseno } from "./lib/grupos-enlace";
+import { imagenLanding } from "./lib/og-meta";
+import { articulo as ogPortadaArticulo } from "./lib/og-blog";
+import { nodoEmpresa, puestosDe } from "./lib/og-empresa";
+import { datosBusqueda, datosGrupo, nodoGrupo, realesDe } from "./lib/og-grupos";
+import { clasico, clasicoBusqueda } from "./lib/og-grupos-clasicos";
+import { logoListo } from "./lib/og-logo";
+import { ilustracionDe } from "./lib/blog-temas";
+import { marcaDe } from "./lib/motivar-empresas";
+import { busquedaConocida } from "./lib/grupos";
+import { busquedaLimpia, esAnterior, type Diseno } from "./lib/grupos-enlace";
 import { NOMBRE_PUESTO, calcularObservatorio, esMesValido, mesActual, mesesObservatorio, nombreMes, rangoMes, type FilaObs, type Observatorio } from "./lib/observatorio";
-import { imagenArticulo, imagenDuelo, imagenObservatorio, imagenPortadaIG, imagenVacante, imagenVacanteIG } from "./lib/og";
+import { imagenDuelo, imagenObservatorio, imagenVacante, render } from "./lib/og";
+import { portadaIG2, vacanteIG2 } from "./lib/ig";
 import { categoria, minutosLectura } from "./lib/blog";
 import { contarDemanda } from "./lib/insignias-demanda";
 import { aligerar, empresaDe, fetchPublicadas, leerMeta, publicadasServidor, rowToVacante, SELECT as SELECT_VACANTES, SITIO, type VacanteRow } from "./lib/vacantes";
@@ -118,16 +126,19 @@ async function sitemap(): Promise<Response> {
   // Provincias y áreas sin vacantes llevan noindex: no se mandan en el sitemap.
   const provConVacantes = new Set(filas.map((f) => f.provincia)); const areaConVacantes = new Set(filas.map((f) => f.area));
   const conVacantes = (l: { tipo: string; nombre: string }) => filas.length === 0 || (l.tipo === "provincia" ? l.nombre === "Remoto desde RD" || provConVacantes.has(l.nombre) : areaConVacantes.has(l.nombre));
-  const landings = [...landingsColeccion.map((l) => l.slug), ...[...landingsProvincia, ...landingsArea].filter(conVacantes).map((l) => l.slug), ...empresas].filter(Boolean).map((s) => `<url><loc>${origen}/empleos/${s}</loc><lastmod>${hoy}</lastmod><changefreq>daily</changefreq></url>`);
+  // Con la imagen de cada grupo, para que Google la encuentre (la misma dirección que se ve en la página). Las de empresas no llevan.
+  const deEmpresa = new Set(empresas);
+  const urlEmpleos = (s: string) => `<url><loc>${origen}/empleos/${s}</loc><lastmod>${hoy}</lastmod><changefreq>daily</changefreq>${deEmpresa.has(s) ? "" : `<image:image><image:loc>${imagenLanding(s).replace(/&/g, "&amp;")}</image:loc></image:image>`}</url>`;
+  const landings = [...landingsColeccion.map((l) => l.slug), ...[...landingsProvincia, ...landingsArea].filter(conVacantes).map((l) => l.slug), ...empresas].filter(Boolean).map(urlEmpleos);
   // Puestos (/empleos/chofer) y combinaciones (/empleos/chofer-en-santiago): solo con 3 vacantes o más.
   const comoVacantes = filas.map((f) => ({ titulo: f.titulo ?? "", provincia: f.provincia ?? "", area: f.area ?? "", modalidad: "" })) as unknown as Parameters<typeof combosActivos>[0];
   const niveles = landingsNivel.filter((l) => filtrarLanding(l, comoVacantes).length >= MIN_VACANTES_COMBO).map((l) => l.slug);
   const puestos = landingsPuesto.filter((l) => filtrarLanding(l, comoVacantes).length >= MIN_VACANTES_COMBO).map((l) => l.slug);
   const combos = combosActivos(comoVacantes).map((c) => c.landing.slug);
   const yaEstan = new Set(landings.map((u) => u.slice(u.indexOf("/empleos/") + 9, u.indexOf("</loc>"))));
-  const masLandings = [...new Set([...niveles, ...puestos, ...combos])].filter((s) => !yaEstan.has(s)).map((s) => `<url><loc>${origen}/empleos/${s}</loc><lastmod>${hoy}</lastmod><changefreq>daily</changefreq></url>`);
+  const masLandings = [...new Set([...niveles, ...puestos, ...combos])].filter((s) => !yaEstan.has(s)).map(urlEmpleos);
   const observatorio = [`<url><loc>${origen}/observatorio</loc><lastmod>${hoy}</lastmod><changefreq>weekly</changefreq></url>`, ...mesesObservatorio().map((m) => `<url><loc>${origen}/observatorio/${m}</loc><changefreq>monthly</changefreq></url>`)];
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...fijas, ...observatorio, ...blog, ...landings, ...masLandings, ...fichas, ...vacantes].join("")}</urlset>`;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${[...fijas, ...observatorio, ...blog, ...landings, ...masLandings, ...fichas, ...vacantes].join("")}</urlset>`;
   return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600", "vercel-cdn-cache-control": "public, s-maxage=3600, stale-while-revalidate=86400" } });
 }
 
@@ -141,11 +152,11 @@ const imagenRespaldo = (origen: string) =>
 const pesos = (n: number) => `RD$${n.toLocaleString("es-DO")}`;
 
 /** /og/blog/<slug>.png → imagen de vista previa de un artículo del blog. */
-async function ogArticulo(slugArt: string, origen: string): Promise<Response> {
-  type Nota = { titulo: string; categoria: string; autor: string; contenido: string };
+async function ogArticulo(slugArt: string, origen: string, mini = false): Promise<Response> {
+  type Nota = { titulo: string; categoria: string; autor: string; contenido: string; etiquetas: string[] | null };
   let fila: Nota | null = null;
   try {
-    const r = await fetch(`${SB_URL}/rest/v1/blog_articulos?select=titulo,categoria,autor,contenido&slug=eq.${encodeURIComponent(slugArt)}&estado=eq.publicado&limit=1`, { headers: { apikey: SB_KEY } });
+    const r = await fetch(`${SB_URL}/rest/v1/blog_articulos?select=titulo,categoria,autor,contenido,etiquetas&slug=eq.${encodeURIComponent(slugArt)}&estado=eq.publicado&limit=1`, { headers: { apikey: SB_KEY } });
     if (r.ok) fila = ((await r.json()) as Nota[])[0] ?? null;
   } catch {
     fila = null;
@@ -153,8 +164,8 @@ async function ogArticulo(slugArt: string, origen: string): Promise<Response> {
   if (!fila) return new Response("No encontrado", { status: 404 });
   const c = categoria(fila.categoria);
   try {
-    const png = await imagenArticulo({ titulo: fila.titulo, tema: c.t, color: c.color, autor: fila.autor, minutos: minutosLectura(fila.contenido) }, origen);
-    return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=3600, s-maxage=86400" } });
+    const png = await render(ogPortadaArticulo({ titulo: fila.titulo, tema: c.t, autor: fila.autor, minutos: minutosLectura(fila.contenido), dibujo: ilustracionDe(fila.titulo, fila.categoria, fila.etiquetas ?? []) }), 1200, 630, origen, mini ? 480 : undefined);
+    return new Response(png as BodyInit, { headers: mini ? MINIATURA : { "content-type": "image/png", "cache-control": "public, max-age=3600, s-maxage=86400" } });
   } catch (e) {
     console.error(e);
     return imagenRespaldo(origen);
@@ -167,17 +178,18 @@ async function ogPortadaIG(ids: string, origen: string): Promise<Response> {
   if (!lista.length) return new Response("Faltan ids", { status: 400 });
   let filas: VacanteRow[] = [];
   try {
-    const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=id,titulo,provincia,modalidad,tipo,salario_min,salario_max,requisitos,etiquetas,estado&id=in.(${lista.join(",")})`, { headers: { apikey: SB_KEY } });
+    const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=${SELECT_VACANTES}&id=in.(${lista.join(",")})`, { headers: { apikey: SB_KEY } });
     if (r.ok) filas = (await r.json()) as VacanteRow[];
   } catch { filas = []; }
   const orden = lista.map((id) => filas.find((f) => f.id === id)).filter(Boolean) as VacanteRow[];
   if (!orden.length) return new Response("No encontradas", { status: 404 });
   const fecha = new Date(Date.now() - 4 * 3600e3).toLocaleDateString("es-DO", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
   try {
-    const png = await imagenPortadaIG(orden.map((f) => {
-      const { meta } = leerMeta(f.etiquetas); const min = f.salario_min ?? 0;
-      return { titulo: f.titulo, empresa: empresaDe(meta["empresa"]), provincia: f.provincia, salario: min > 0 ? pesos(min) : "" };
-    }), fecha.charAt(0).toUpperCase() + fecha.slice(1), origen);
+    const dia = Math.floor((Date.now() - 4 * 3600e3) / 864e5);
+    const png = await portadaIG2(orden.map((f) => {
+      const v = rowToVacante(f);
+      return { titulo: v.titulo, empresa: v.empresa, provincia: v.provincia, area: v.area, salario: v.salarioMin > 0 ? pesos(v.salarioMin) : "" };
+    }), fecha.charAt(0).toUpperCase() + fecha.slice(1), dia, origen);
     return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=3600, s-maxage=86400" } });
   } catch (e) {
     console.error(e);
@@ -189,7 +201,7 @@ async function ogPortadaIG(ids: string, origen: string): Promise<Response> {
  * /og/observatorio/AAAA-MM.png (1200×630) y /og/observatorio/AAAA-MM-ig.png (1080×1350) → tarjeta del mes para compartir.
  * Toma los números de /api/observatorio (ya guardados en la CDN), así no vuelve a leer la base.
  */
-async function ogObservatorio(mes: string, vertical: boolean, origen: string): Promise<Response> {
+async function ogObservatorio(mes: string, vertical: boolean, origen: string, mini = false): Promise<Response> {
   if (!esMesValido(mes)) return new Response("No encontrado", { status: 404 });
   try {
     const r = await fetch(`${origen}/api/observatorio?mes=${mes}&v=2`);
@@ -200,7 +212,8 @@ async function ogObservatorio(mes: string, vertical: boolean, origen: string): P
     const png = await imagenObservatorio({
       mes: nombreMes(mes), total: n(d.total), empresas: n(d.empresas), pctSalario: d.pctSalario, sueldo: d.mediana ? `RD$${n(d.mediana)}` : "Pocos datos",
       provincias: (d.mapa ?? []).length, puestos: d.puestos.map((p) => NOMBRE_PUESTO[p.t] ?? p.t), provincia: (d.provincias[0]?.t ?? "").replace(/\s*\(.*?\)/, ""), bajoCanasta: d.alcance?.bajoCanasta ?? null,
-    }, origen, vertical);
+    }, origen, vertical, mini ? (vertical ? 270 : 480) : undefined);
+    if (mini) return new Response(png as BodyInit, { headers: MINIATURA });
     const seg = d.enCurso ? 21_600 : 2_592_000;
     return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=3600", "vercel-cdn-cache-control": `public, s-maxage=${seg}, stale-while-revalidate=86400` } });
   } catch (e) {
@@ -233,50 +246,78 @@ async function ogDuelo(t: string, origen: string, estado = false): Promise<Respo
   }
 }
 
+/** Seis horas en la CDN: la imagen lleva la cantidad de vacantes. Si la página cambió de cantidad, su enlace trae otro `t` y se arma de nuevo. */
+const CON_CANTIDAD = { "content-type": "image/png", "cache-control": "public, max-age=3600", "vercel-cdn-cache-control": "public, s-maxage=21600, stale-while-revalidate=86400" };
+/** Las miniaturas del panel: solo las ve el equipo, así que se guardan un día entero. */
+const MINIATURA = { "content-type": "image/png", "cache-control": "public, max-age=21600", "vercel-cdn-cache-control": "public, s-maxage=86400, stale-while-revalidate=604800" };
+
+/** Logo de una empresa verificada, listo para dibujarse. Null si no tiene. */
+async function logoEmpresa(s: string, origen: string) {
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/empresas_logos`, { method: "POST", headers: { apikey: SB_KEY, authorization: `Bearer ${SB_KEY}`, "content-type": "application/json" }, body: "{}", signal: AbortSignal.timeout(3000) });
+    if (!r.ok) return null;
+    const f = ((await r.json()) as { nombre: string; perfil_slug: string | null; logo: string }[]).find((x) => x.perfil_slug === s || slug(x.nombre) === s);
+    const url = f && marcaDe({ logo: f.logo }).logo;
+    return url ? await logoListo(url, origen) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** ¿Tiene su cuenta verificada? Solo esas llevan el diseño «Empresa aliada», diga lo que diga el enlace. */
+async function esAliadaServidor(s: string): Promise<boolean> {
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/empresas_aliadas_slugs`, { method: "POST", headers: { apikey: SB_KEY, authorization: `Bearer ${SB_KEY}`, "content-type": "application/json" }, body: "{}", signal: AbortSignal.timeout(3000) });
+    return r.ok && ((await r.json()) as unknown[]).some((x) => (typeof x === "string" ? x : String(Object.values(x as object)[0] ?? "")) === s);
+  } catch {
+    return false;
+  }
+}
+
 /**
- * /og/empleos/<slug>.png → vista previa de las páginas /empleos/* (provincia, área, puesto, colección, combinación)
- * y de las empresas (?n=<nombre>, solo si el nombre corresponde al slug). Diseños aprobados el 7 dic 2026.
+ * /og/empleos/<slug>.png → vista previa de las páginas /empleos/* (provincia, área, puesto, colección, combinación; lib/og-grupos)
+ * y de las empresas (?n=<nombre>, solo si el nombre corresponde al slug; lib/og-empresa). Estilo del 24 dic 2026.
+ * La cantidad se cuenta aquí: lo que diga el enlace no se dibuja.
  */
-async function ogLanding(s: string, n: string, origen: string, diseno: Diseno = 1): Promise<Response> {
+async function ogLanding(s: string, n: string, origen: string, diseno?: Diseno, mini = false): Promise<Response> {
+  const jobs = await fetchPublicadas().catch(() => []);
   const l = resolverLanding(s, []);
   let nodo;
-  if (l?.tipo === "provincia") {
-    const nc = nombreCorto(l.nombre);
-    nodo = l.nombre === "Remoto desde RD" ? ogProvincia("Empleos", "remotos desde RD", "Vacantes para trabajar desde casa, con información clara.") : ogProvincia("Empleos en", nc, `Vacantes disponibles en ${nc}, con información clara.`);
-  } else if (l?.tipo === "combo") {
-    const nc = nombreCorto(l.provincia.nombre);
-    nodo = ogProvincia(tituloLanding(l.base), `en ${nc}`, `Vacantes disponibles en ${nc}, con información clara.`);
-  } else if (l) {
-    nodo = ogGrupo(piezaGrupo(l), diseno);
+  if (l) {
+    const lista = filtrarLanding(l, jobs);
+    nodo = esAnterior(diseno) ? clasico(l, diseno!) : nodoGrupo(datosGrupo(l, lista.length, diseno === 2 ? realesDe(l, lista) : []), diseno);
   } else {
-    const nombre = n.trim().slice(0, 80);
+    const suyas = jobs.filter((j) => slug(j.empresa) === s || (!!j.recluta && slug(j.recluta) === s)), v = suyas[0];
+    const pedido = n.trim().slice(0, 80);
+    const nombre = v ? (slug(v.empresa) === s ? v.empresa : v.recluta!) : pedido;
     if (!nombre || slug(nombre) !== s) return imagenRespaldo(origen);
-    nodo = ogEmpresa(nombre);
+    const [logo, aliada] = await Promise.all([logoEmpresa(s, origen), diseno === 3 ? esAliadaServidor(s) : false]);
+    nodo = nodoEmpresa({ nombre, slug: s, total: suyas.length, logo, aliada, puestos: diseno === 2 ? puestosDe(suyas) : [] }, diseno);
   }
   try {
-    const png = await imagenPagina(nodo, origen);
-    return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=86400", "vercel-cdn-cache-control": "public, s-maxage=2592000, stale-while-revalidate=86400" } });
+    return new Response((await render(nodo, 1200, 630, origen, mini ? 480 : undefined)) as BodyInit, { headers: mini ? MINIATURA : CON_CANTIDAD });
   } catch (e) {
     console.error("og empleos", e);
     return imagenRespaldo(origen);
   }
 }
 
-const disenoDe = (d: string | null): Diseno => (/^[1-4]$/.test(d ?? "") ? (Number(d) as Diseno) : 1);
+const disenoDe = (d: string | null) => (/^[1-9]$/.test(d ?? "") ? (Number(d) as Diseno) : undefined);
 
 /**
  * /og/busqueda.png?q=Servicio → vista previa de una búsqueda del listado (/vacantes?q=…). Con &p=Santiago, la de provincia.
  * Solo dibuja palabras que salen en las vacantes publicadas: nadie puede armar una imagen de Enlace con otro mensaje.
  */
-async function ogBusqueda(q: string, p: string, origen: string, diseno: Diseno): Promise<Response> {
+async function ogBusqueda(q: string, p: string, origen: string, diseno?: Diseno): Promise<Response> {
   const texto = busquedaLimpia(q);
   const prov = landingsProvincia.find((l) => l.nombre === p);
   try {
-    if (!texto || !busquedaConocida(texto, await fetchPublicadas())) return imagenRespaldo(origen);
-    const donde = prov ? nombreCorto(prov.nombre) : "";
-    const nodo = donde ? ogProvincia(`Vacantes: ${texto}`, `en ${donde}`, `Vacantes disponibles en ${donde}, con información clara.`) : ogGrupo({ linea1: "Vacantes de", linea2: texto, trazos: trazosDe(iconoBusqueda(texto)) }, diseno);
-    const png = await imagenPagina(nodo, origen);
-    return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=86400", "vercel-cdn-cache-control": "public, s-maxage=2592000, stale-while-revalidate=86400" } });
+    const jobs = await fetchPublicadas();
+    if (!texto || !busquedaConocida(texto, jobs)) return imagenRespaldo(origen);
+    // Se cuenta igual que en el listado, para que la imagen y la página digan lo mismo.
+    const { filtrosDeBusqueda, resultadosListado } = await import("./lib/listado");
+    const lista = resultadosListado(jobs, filtrosDeBusqueda({ q: texto, provincia: prov?.nombre }), texto, "reciente", new Map());
+    return new Response((await render(esAnterior(diseno) ? clasicoBusqueda(texto, prov, diseno!) : nodoGrupo(datosBusqueda(texto, lista.length, prov, diseno === 2 ? realesDe(null, lista) : []), diseno), 1200, 630, origen)) as BodyInit, { headers: CON_CANTIDAD });
   } catch (e) {
     console.error("og busqueda", e);
     return imagenRespaldo(origen);
@@ -284,24 +325,22 @@ async function ogBusqueda(q: string, p: string, origen: string, diseno: Diseno):
 }
 
 /** /og/vacantes/<id>.png → imagen de vista previa para redes y WhatsApp. /og/ig/<id>.png → versión vertical 1080×1350 para Instagram. */
-async function ogVacante(id: string, origen: string, ig = false): Promise<Response> {
+async function ogVacante(id: string, origen: string, ig = false, mini = false): Promise<Response> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return new Response("No encontrada", { status: 404 });
   let fila: VacanteRow | null = null;
   try {
-    const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=id,titulo,provincia,modalidad,tipo,salario_min,salario_max,requisitos,etiquetas,estado&id=eq.${id}&limit=1`, { headers: { apikey: SB_KEY } });
+    const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=${SELECT_VACANTES}&id=eq.${id}&limit=1`, { headers: { apikey: SB_KEY } });
     if (r.ok) fila = ((await r.json()) as VacanteRow[])[0] ?? null;
   } catch {
     fila = null;
   }
   if (!fila) return new Response("No encontrada", { status: 404 });
-  const { meta } = leerMeta(fila.etiquetas);
-  const min = fila.salario_min ?? 0, max = fila.salario_max ?? 0;
   try {
-    const png = await (ig ? imagenVacanteIG : imagenVacante)({
-      titulo: fila.titulo, empresa: empresaDe(meta["empresa"]), provincia: fila.provincia, modalidad: fila.modalidad, tipo: fila.tipo,
-      conSalario: min > 0, salario: max > min ? `${pesos(min)} – ${pesos(max)}` : min > 0 ? pesos(min) : "",
-    }, origen);
-    return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=3600, s-maxage=86400" } });
+    // Título, empresa y salario salen igual que en la página de la vacante.
+    const v = rowToVacante(fila);
+    const comun = { titulo: v.titulo, empresa: v.empresa, provincia: v.provincia, modalidad: v.modalidad, salario: v.salario };
+    const png = ig ? await vacanteIG2({ id: v.id, area: v.area, ...comun }, 0, Math.floor(Date.now() / 864e5), origen, mini ? 270 : undefined) : await imagenVacante({ id: v.id, area: v.area, ...comun }, origen, mini ? 480 : undefined);
+    return new Response(png as BodyInit, { headers: mini ? MINIATURA : { "content-type": "image/png", "cache-control": "public, max-age=3600, s-maxage=86400" } });
   } catch (e) {
     console.error(e);
     return imagenRespaldo(origen);
@@ -886,6 +925,23 @@ async function paraTodos(): Promise<Response> {
 }
 
 /**
+ * /api/aviso-vivo (24 dic 2026) → los mensajes de la barra de arriba con números reales (≈5 KB). Sale de la misma lista en
+ * memoria (no toca la base) y la CDN lo guarda 10 minutos: se calcula pocas veces por hora.
+ */
+async function avisoVivo(): Promise<Response> {
+  try {
+    // Si la base falló, el sitio usa una lista de respaldo que trae todo con la fecha de hoy: diría «hoy entraron 300». Mejor sin números.
+    const { vacantes: lista, filas } = await publicadasServidor();
+    if (!lista.length || !filas.has(lista[0]!.id)) throw new Error("sin la lista real");
+    const datos = (await import("@/lib/aviso-vivo-datos")).escribirAvisos(lista);
+    return new Response(JSON.stringify(datos), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300", "vercel-cdn-cache-control": "public, s-maxage=600, stale-while-revalidate=1800" } });
+  } catch (e) {
+    console.error("aviso-vivo", e);
+    return new Response(JSON.stringify({ error: "lista" }), { status: 503, headers: SIN_GUARDAR });
+  }
+}
+
+/**
  * /api/insignias-demanda (22 dic 2026) → en cuántas vacantes abiertas se menciona cada habilidad de las insignias. Sale de
  * la misma lista en memoria (no toca la base) y se guarda una hora en la CDN.
  */
@@ -1220,6 +1276,11 @@ export default {
     if (HOSTS_VIEJOS.has(url.hostname) && !url.pathname.startsWith("/api/") && (request.method === "GET" || request.method === "HEAD")) {
       return new Response(null, { status: 301, headers: { location: `${SITIO}${url.pathname}${url.search}`, "cache-control": "public, max-age=86400" } });
     }
+    // «Baoruco» pasó a «Bahoruco» (24 dic 2026): los enlaces ya compartidos siguen llegando.
+    if (/baoruco/i.test(url.pathname + url.search) && /^\/(empleos|og\/empleos|vacantes)\b/.test(url.pathname) && (request.method === "GET" || request.method === "HEAD")) {
+      const bien = (x: string) => x.replace(/baoruco/g, "bahoruco").replace(/Baoruco/g, "Bahoruco");
+      return new Response(null, { status: 301, headers: { location: `${SITIO}${bien(url.pathname)}${bien(url.search)}`, "cache-control": "public, max-age=86400" } });
+    }
     // Un archivo de /assets que llega aquí no existe (los que existen los sirve Vercel directo).
     // Se responde 404 sin guardar en memoria: así un archivo que faltó un segundo durante una publicación
     // no queda «roto» en el navegador de la gente.
@@ -1233,6 +1294,7 @@ export default {
     if (url.pathname === "/api/vacantes-total") return vacantesTotal();
     if (url.pathname === "/api/portada") return portada();
     if (url.pathname === "/api/para-todos") return paraTodos();
+    if (url.pathname === "/api/aviso-vivo") return avisoVivo();
     if (url.pathname === "/api/insignias-demanda") return insigniasDemanda();
     if (url.pathname === "/api/observatorio") return observatorioApi(url);
     if (url.pathname === "/api/telegram") return telegram();
@@ -1253,18 +1315,18 @@ export default {
     if (url.pathname === "/api/crm-empresas" && request.method === "POST") return crmEmpresas(request);
     if (url.pathname === "/sitemap.xml") return sitemap();
     const og = url.pathname.match(/^\/og\/vacantes\/([0-9a-f-]{36})\.png$/i);
-    if (og) return ogVacante(og[1]!, url.origin);
+    if (og) return ogVacante(og[1]!, url.origin, false, url.searchParams.has("m"));
     const ogIG = url.pathname.match(/^\/og\/ig\/([0-9a-f-]{36})\.png$/i);
-    if (ogIG) return ogVacante(ogIG[1]!, url.origin, true);
+    if (ogIG) return ogVacante(ogIG[1]!, url.origin, true, url.searchParams.has("m"));
     if (url.pathname === "/og/ig/portada.png") return ogPortadaIG(url.searchParams.get("ids") ?? "", url.origin);
     const ogBlog = url.pathname.match(/^\/og\/blog\/([a-z0-9-]{1,90})\.png$/);
-    if (ogBlog) return ogArticulo(ogBlog[1]!, url.origin);
+    if (ogBlog) return ogArticulo(ogBlog[1]!, url.origin, url.searchParams.has("m"));
     const ogEmp = url.pathname.match(/^\/og\/empleos\/([a-z0-9-]{1,120})\.png$/);
-    if (ogEmp) return ogLanding(ogEmp[1]!, url.searchParams.get("n") ?? "", url.origin, disenoDe(url.searchParams.get("d")));
+    if (ogEmp) return ogLanding(ogEmp[1]!, url.searchParams.get("n") ?? "", url.origin, disenoDe(url.searchParams.get("d")), url.searchParams.has("m"));
     if (url.pathname === "/og/busqueda.png") return ogBusqueda(url.searchParams.get("q") ?? "", url.searchParams.get("p") ?? "", url.origin, disenoDe(url.searchParams.get("d")));
     if (url.pathname === "/og/duelo.png") return ogDuelo(url.searchParams.get("t") ?? "", url.origin, url.searchParams.get("estado") === "1");
     const ogObs = url.pathname.match(/^\/og\/observatorio\/(\d{4}-\d{2})(-ig)?\.png$/);
-    if (ogObs) return ogObservatorio(ogObs[1]!, !!ogObs[2], url.origin);
+    if (ogObs) return ogObservatorio(ogObs[1]!, !!ogObs[2], url.origin, url.searchParams.has("m"));
     // ads.txt de Google AdSense: solo existe cuando hay cuenta conectada (VITE_ADSENSE_CLIENT, ver lib/anuncios).
     if (url.pathname === "/ads.txt") {
       return ADS_TXT

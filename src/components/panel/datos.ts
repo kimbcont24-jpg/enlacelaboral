@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { avisarDescarte } from "@/components/panel/AvisoDescarte";
 import type { AccionVacante, PanelApi } from "@/components/panel/contexto";
 import { supabase } from "@/integrations/supabase/client";
+import { enVivo } from "@/integrations/supabase/extras";
 import { diasRestantes } from "@/lib/claridad";
 import { guardarCierre, type CierreResultado } from "@/lib/contrataciones";
 import { todasLasFilas } from "@/lib/paginar";
@@ -205,17 +206,23 @@ export function useDatosPanel({ demo, alLlegar }: { demo: boolean; alLlegar: (nu
   const uid = datos?.uid;
   useEffect(() => {
     if (!uid || demo) return;
-    const canal = supabase.channel(`panel-${uid}`).on("postgres_changes", { event: "INSERT", schema: "public", table: "aplicaciones" }, (pl) => {
+    let quitar: (() => void) | undefined, fuera = false;
+    // La librería de avisos en vivo se baja solo aquí; si no llega, queda la revisión de cada minuto y medio.
+    void enVivo().then((rt) => {
+      if (fuera) return;
+      const canal = rt.channel(`panel-${uid}`).on("postgres_changes", { event: "INSERT", schema: "public", table: "aplicaciones" }, (pl) => {
       const c = aCandidato(pl.new as Record<string, unknown>);
       const d = actual.current;
       if (!d || !d.vacantes.some((v) => v.id === c.vacante_id) || d.candidatos.some((x) => x.id === c.id)) return;
       poner((x) => ({ ...x, candidatos: [c, ...x.candidatos] }));
       llego.current([c]);
-    }).subscribe();
+      }).subscribe();
+      quitar = () => void rt.removeChannel(canal);
+    }).catch(() => {});
     const t = window.setInterval(() => void refrescar(), CADA_MS);
     const volver = () => void refrescar();
     document.addEventListener("visibilitychange", volver);
-    return () => { void supabase.removeChannel(canal); window.clearInterval(t); document.removeEventListener("visibilitychange", volver); };
+    return () => { fuera = true; quitar?.(); window.clearInterval(t); document.removeEventListener("visibilitychange", volver); };
   }, [uid, demo, poner, refrescar]);
 
   const recargar = useCallback(async () => {

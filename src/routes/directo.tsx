@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { provincias } from "@/lib/data";
 import { EMPRESA_PARTICULAR, esEnlaceYa, OFICIOS_YA, oficioYa, type OficioYa } from "@/lib/enlace-ya";
 import { revisarDiscriminacion } from "@/lib/inclusion";
-import { imagenLanding, metaImagen } from "@/lib/og-meta";
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { conLimite, publicadasCompartidas, SITIO, type Vacante } from "@/lib/vacantes";
 
 type Busqueda = { oficio?: OficioYa; provincia?: string };
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/directo")({
     meta: [
       { title: TITULO }, { name: "description", content: DESC },
       { property: "og:title", content: "Enlace Directo · Trabajos con familias y particulares, trato directo" }, { property: "og:description", content: DESC },
-      ...metaImagen(imagenLanding("sin-experiencia"), "Trabajos en casas de familia en República Dominicana"),
+      ...metaImagen(imagenPagina("directo"), "Trabajos en casas de familia en República Dominicana"),
     ],
     links: [{ rel: "canonical", href: `${SITIO}/directo` }],
   }),

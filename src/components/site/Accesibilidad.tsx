@@ -25,8 +25,8 @@ export function Accesibilidad() {
   const enPanel = useRouterState({ select: (s) => /^\/(admin|centro-talento)/.test(s.location.pathname) });
   // En el panel de empresas no hay botón flotante (tapaba los botones de trabajo): se abre desde el menú de la cuenta y desde «Más».
   const enMenu = useRouterState({ select: (s) => /^\/panel/.test(s.location.pathname) });
-  // En la página de una vacante (celular) también hay una barra fija con "Aplicar".
-  const enVacante = useRouterState({ select: (s) => /^\/(vacantes|empresa)\/[^/]+/.test(s.location.pathname) });
+  // En la página de una vacante y en el generador de flyers (celular) también hay una barra fija con "Aplicar".
+  const enVacante = useRouterState({ select: (s) => /^\/((vacantes|empresa)\/[^/]+|herramientas\/generador-flyers)/.test(s.location.pathname) });
   const subir = enPanel || enVacante;
   const [a, setA] = useState<Ajustes>(INICIAL);
   useEffect(() => { const x = leer(); setA(x); aplicar(x); }, []);

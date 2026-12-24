@@ -184,6 +184,30 @@ function EspacioListado({ area, indice, turno, className }: { area?: string; ind
   );
 }
 
+/**
+ * Páginas de grupo (/empleos/…, 23 dic 2026). Más sutil que la tarjeta oscura de /vacantes: fondo claro y del alto de una vacante.
+ * `gancho`: la segunda, solo en grupos largos. Le habla a quien recluta con el gancho del día; si la marca no tiene ganchos, no sale.
+ */
+export function EspacioGrupo({ area, gancho = false }: { area?: string; gancho?: boolean }) {
+  const { config } = useConfigMarcas();
+  const prueba = usePrueba();
+  const semilla = useSemilla();
+  const dia = useDia();
+  const marca = elegirUna(candidatas(config, "grupos", area, prueba), semilla, area);
+  const g = gancho && marca && marca.ganchos.length > 0 ? anuncioRecluta(marca, "grupos", area, 1, dia) : null;
+  const ref = useVista(!marca ? null : gancho ? g?.clave ?? null : anuncioDe(marca, "grupos", area).clave, "grupos");
+  if (!marca || (gancho && !g)) return null;
+  if (!g) return <TarjetaMarca marca={marca} espacio="grupos" area={area} etiqueta={config.etiqueta} variante="fila" refEl={ref} />;
+  return (
+    <aside ref={ref as React.Ref<HTMLElement>} style={estilo(marca)} aria-label={`${config.etiqueta}: ${marca.nombre}`} className="em-tarjeta group relative overflow-hidden rounded-2xl border border-border bg-surface p-4">
+      <span aria-hidden="true" className="em-filete absolute inset-x-0 top-0 h-1" />
+      <div className="flex items-center justify-between gap-2"><Etiqueta texto={config.etiqueta} /><LogoMarca marca={marca} className="h-7" /></div>
+      <p className="mt-2.5 text-[15px] leading-snug"><span className="font-extrabold text-[var(--mc)]">{g.para}</span> <span className="font-bold text-foreground">{g.frase}</span></p>
+      <a href={g.href} target="_blank" rel={marca.tipo === "patrocinada" ? "sponsored noopener noreferrer" : "noopener noreferrer"} onClick={() => registrar(g.claveClic, "grupos", "clic")} className="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-[var(--mc)] hover:underline">{g.boton} <ArrowUpRight className="size-4" aria-hidden="true" /></a>
+    </aside>
+  );
+}
+
 const CLAVE_CERRADA = "enlace_franja_recluta";
 
 /**
@@ -223,7 +247,7 @@ export function FranjaReclutador({ area, ocultar, className }: { area?: string; 
 }
 
 /** Un espacio con una sola marca (rota entre las que apliquen). Si no hay nada que mostrar, no ocupa lugar. */
-export function EspacioMarca({ turno, ...props }: { espacio: Exclude<EspacioId, "empresas" | "pie" | "reclutador" | "sector">; area?: string; indice?: number; /** Solo listado: qué número de tarjeta es (0, 1, 2…). */ turno?: number; className?: string }) {
+export function EspacioMarca({ turno, ...props }: { espacio: Exclude<EspacioId, "empresas" | "pie" | "reclutador" | "sector" | "grupos">; area?: string; indice?: number; /** Solo listado: qué número de tarjeta es (0, 1, 2…). */ turno?: number; className?: string }) {
   if (props.espacio === "listado") return <EspacioListado area={props.area} indice={props.indice ?? 0} turno={turno} className={props.className} />;
   return <EspacioGeneral {...props} />;
 }

@@ -1,0 +1,47 @@
+[
+ {
+  "empresa": "Macrotech",
+  "provincia": "Santo Domingo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "fuente": "Publicación de LinkedIn de Macrotech",
+  "redes": "si",
+  "aplicar": "talentos@macrotech.com.do",
+  "titulo": "Supervisor/a de Facilidades",
+  "area": "Operaciones",
+  "experiencia": "3+ años",
+  "descripcion": "Macrotech busca un/a Supervisor/a de Facilidades para dirigir y gestionar las actividades de mantenimiento, infraestructura y servicios generales de las distintas localidades de la empresa, asegurando la operatividad, conservación y adecuación de las instalaciones y la disponibilidad de los servicios y recursos necesarios. Ubicación por confirmar.",
+  "requisitos": "Título de Ingeniería Civil, Industrial, Eléctrica, Electromecánica o carreras afines | Mínimo 3 años en puestos similares | Experiencia en proyectos, infraestructura, materiales, construcción y servicios generales | Manejo de presupuestos de construcción | Habilidades de supervisión | Interpretación de planos en general, electromecánica y climatización | Paquete Office",
+  "imagen": "https://enlace-rd.vercel.app/flyers/macrotech-supervisor-facilidades.jpg"
+ },
+ {
+  "empresa": "Macrotech",
+  "provincia": "Santo Domingo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "fuente": "Publicación de LinkedIn de Macrotech",
+  "redes": "si",
+  "aplicar": "talentos@macrotech.com.do",
+  "titulo": "Ingeniero/a de Proyectos de Infraestructura",
+  "area": "Operaciones",
+  "experiencia": "1-3 años",
+  "descripcion": "Macrotech busca un/a Ingeniero/a de Proyectos de Infraestructura para ejecutar la gestión y el seguimiento de los proyectos de infraestructura física de la organización. Ubicación por confirmar.",
+  "requisitos": "Título en Ingeniería Civil o Arquitectura | 1 a 2 años de experiencia en puestos similares | AutoCAD | Adobe Illustrator | Photoshop | InDesign | Modelado 3D y render (SketchUp, Revit) | MS Office",
+  "imagen": "https://enlace-rd.vercel.app/flyers/macrotech-ingeniero-proyectos-infraestructura.jpg"
+ },
+ {
+  "empresa": "Macrotech",
+  "provincia": "Santo Domingo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "fuente": "Publicación de LinkedIn de Macrotech",
+  "redes": "si",
+  "aplicar": "talentos@macrotech.com.do · https://lnkd.in/eB2KUAeg",
+  "titulo": "Coordinador/a de Control de Gestión de Ingeniería Biomédica",
+  "area": "Operaciones",
+  "experiencia": "3+ años",
+  "descripcion": "Macrotech busca un/a Coordinador/a de Control de Gestión de Ingeniería Biomédica para gestionar la documentación asociada a los servicios técnicos biomédicos en el taller, centros médicos, actividades comerciales y almacén, y apoyar las iniciativas de mejora continua de las operaciones y procesos de la gerencia. Ubicación por confirmar.",
+  "requisitos": "Título de Ingeniería Electrónica, Eléctrica, Mecánica o Electromecánica, Industrial o Administración de Empresas | Mínimo 4 años de experiencia en posiciones similares | Gestión de procesos e indicadores de gestión | SAP",
+  "imagen": "https://enlace-rd.vercel.app/flyers/macrotech-coordinador-ingenieria-biomedica.jpg"
+ }
+]

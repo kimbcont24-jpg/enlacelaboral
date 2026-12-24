@@ -1,7 +1,7 @@
 import type { ComponentType, CSSProperties } from "react";
 import type { LinkProps } from "@tanstack/react-router";
 import { VITRINA_ACTIVA } from "@/lib/vitrina-flag";
-import { Code2, House, Languages,
+import { Building2, CalendarDays, Code2, House, Languages,
   Accessibility, Activity, Award, BadgeCheck, Calculator, ChartColumn, Compass, Crown, Factory,
   GraduationCap, IdCard, Layers, Lightbulb, Map, MessagesSquare, Newspaper, Palmtree, Sparkles, Stethoscope, Users, UserSearch, Wallet, Handshake, Store } from "lucide-react";
 
@@ -76,5 +76,12 @@ export const GRUPOS_MAS: GrupoMenu[] = [
   },
 ];
 
+/** Estaban en el menú principal hasta el 24 dic 2026. En computadora abren el panel «Más»; el celular ya las muestra sueltas (MenuMovil). */
+export const DEL_MENU: OpcionMenu[] = [
+  { to: "/empresas-contratando", label: "Empresas contratando", icono: Building2 },
+  { to: "/jornadas", label: "Ferias de empleo", icono: CalendarDays },
+  { to: "/alianzas", label: "Alianzas", icono: Handshake },
+];
+
 /** Para marcar «Más» como activo cuando la persona está en una de sus páginas. */
-export const RUTAS_MAS: string[] = [SECCIONES_ENLACE, ...GRUPOS_MAS].flatMap((g) => g.opciones.map((o) => o.to as string)).concat("/banco-de-talento");
+export const RUTAS_MAS: string[] = [SECCIONES_ENLACE, ...GRUPOS_MAS].flatMap((g) => g.opciones.map((o) => o.to as string)).concat(DEL_MENU.map((o) => o.to as string), "/banco-de-talento");

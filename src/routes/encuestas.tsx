@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { ArrowRight, Building2, Factory } from "lucide-react";
@@ -11,7 +12,7 @@ export const Route = createFileRoute("/encuestas")({
   head: () => ({
     meta: [
       { title: "Pregunta de la semana: ¿qué piensan los candidatos en RD? | Enlace Laboral" },
-      { name: "description", content: "Preguntas de 10 segundos sobre el empleo en República Dominicana: la empresa donde sueñas trabajar, la mejor entrevista de tu vida y más. Anónimas. Responde y mira qué dicen los demás." },
+      ...metaImagen(imagenPagina("encuestas"), "¿Pensamos igual?"), { name: "description", content: "Preguntas de 10 segundos sobre el empleo en República Dominicana: la empresa donde sueñas trabajar, la mejor entrevista de tu vida y más. Anónimas. Responde y mira qué dicen los demás." },
       { property: "og:title", content: "¿Pensamos igual? Pregunta de la semana · Enlace Laboral" },
       { property: "og:description", content: "Responde en 10 segundos y mira qué contestaron otros candidatos en RD." },
     ],

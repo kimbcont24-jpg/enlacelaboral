@@ -1,0 +1,62 @@
+[
+ {
+  "provincia": "Santo Domingo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "titulo": "Especialista en Cobranzas (español y bilingües)",
+  "empresa": "Empresa de prestigio internacional (vía KLC Consulting)",
+  "area": "Servicio al Cliente",
+  "experiencia": "No indica",
+  "descripcion": "Empresa de prestigio internacional busca agentes de cobranza comprometidos para la gestión telefónica y la negociación de planes de pago, en español y bilingües. Ofrece salario fijo competitivo más comisiones por logro de objetivos, estabilidad laboral y oportunidades de crecimiento, capacitación constante, ubicación con fácil acceso a transporte público y excelente ambiente laboral. El flyer no indica la ubicación: ubicación por confirmar.",
+  "requisitos": "Experiencia en cobranza telefónica (deseable) | Excelente comunicación y habilidad de negociación | Orientación a resultados y organización | Disponibilidad inmediata",
+  "aplicar": "klceconsulting@gmail.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/klc-especialista-cobranzas.jpg"
+ },
+ {
+  "provincia": "Santo Domingo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "titulo": "Valet Parking",
+  "empresa": "2work",
+  "area": "Otros",
+  "experiencia": "No indica",
+  "descripcion": "2work busca personal para Valet Parking. El flyer no indica la ubicación: ubicación por confirmar.",
+  "requisitos": "Licencia de conducir al día | Discreto | Respetuoso | Proactivo",
+  "aplicar": "merodcat@gmail.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/2work-valet-parking.jpg"
+ },
+ {
+  "provincia": "Santo Domingo",
+  "modalidad": "Presencial",
+  "tipo": "Por proyecto",
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "titulo": "Técnico/a de Imágenes Médicas (cobertura por servicio)",
+  "empresa": "CMMD",
+  "area": "Salud",
+  "experiencia": "No indica",
+  "descripcion": "CMMD busca personal para cobertura por servicio como Técnico/a de Imágenes Médicas en Charles de Gaulle (Santo Domingo Este). Domingos y días feriados, de 8:00 a. m. a 5:00 p. m. Pago por servicio. Nombre de la empresa deducido del correo (confirmar).",
+  "requisitos": "Licencia vigente y comprobable | Graduado/a en Imágenes Médicas | Experiencia comprobable | Manejo de Rayos X y Tomografía | Estudios con y sin contraste | Experiencia en sistema GLOAR | Dominio de herramientas tecnológicas | Disponibilidad para realizar coberturas",
+  "aplicar": "recursoshumanos@cmmdorg.com · Tel. 829-755-6281",
+  "imagen": "https://enlace-rd.vercel.app/flyers/cmmd-tecnico-imagenes-medicas.jpg"
+ },
+ {
+  "provincia": "Santo Domingo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "fuente": "Flyer de la empresa",
+  "redes": "si",
+  "titulo": "Gerente General (Sector Agroindustrial)",
+  "empresa": "Empresa agroindustrial (vía APS Talento)",
+  "area": "Administración",
+  "experiencia": "3+ años",
+  "descripcion": "Búsqueda ejecutiva de APS Talento para una empresa del sector agroindustrial en Santo Domingo: Gerente General para liderar la operación en República Dominicana y su expansión internacional. Bilingüe español/inglés.",
+  "requisitos": "Trayectoria en la industria agroindustrial | Visión estratégica y sólido liderazgo | Experiencia comercial en mercados internacionales, especialmente USA | Bilingüe español / inglés",
+  "aplicar": "captacion@apsdr.com",
+  "imagen": "https://enlace-rd.vercel.app/flyers/aps-gerente-general-agroindustrial.jpg"
+ }
+]

@@ -40,7 +40,7 @@ export const CENTRO_PROVINCIA: Record<string, [number, number]> = {
   "Peravia (Baní)": [18.2796, -70.3313], "Sánchez Ramírez (Cotuí)": [19.0527, -70.1492], "Samaná": [19.2058, -69.3369],
   "María Trinidad Sánchez (Nagua)": [19.3832, -69.8474], "Hermanas Mirabal (Salcedo)": [19.3776, -70.4167], "Valverde (Mao)": [19.5517, -71.0781],
   "Monte Cristi": [19.8473, -71.6458], "Dajabón": [19.5487, -71.7083], "Santiago Rodríguez": [19.4717, -71.3395], "Azua": [18.4532, -70.7349],
-  "San Juan": [18.8059, -71.2296], "Barahona": [18.2085, -71.1008], "Baoruco (Neiba)": [18.4815, -71.4199], "Independencia (Jimaní)": [18.4929, -71.851],
+  "San Juan": [18.8059, -71.2296], "Barahona": [18.2085, -71.1008], "Bahoruco (Neiba)": [18.4815, -71.4199], "Independencia (Jimaní)": [18.4929, -71.851],
   "Pedernales": [18.0384, -71.744], "Elías Piña": [18.8766, -71.705], "San José de Ocoa": [18.5465, -70.5062], "Monte Plata": [18.807, -69.7845],
   "Hato Mayor": [18.7629, -69.2563], "El Seibo": [18.765, -69.0389],
 };

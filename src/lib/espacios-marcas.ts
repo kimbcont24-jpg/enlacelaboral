@@ -72,7 +72,7 @@ export type Marca = {
   ganchos: Gancho[];
 };
 
-export type EspacioId = "aplicacion" | "listado" | "reclutador" | "ficha" | "empresas" | "publicar" | "blog" | "pie" | "insignias" | "sector";
+export type EspacioId = "aplicacion" | "listado" | "reclutador" | "ficha" | "empresas" | "publicar" | "blog" | "pie" | "insignias" | "sector" | "grupos";
 
 export const ESPACIOS: { id: EspacioId; nombre: string; donde: string; publico: "candidatos" | "empresas" | "todos"; por: string }[] = [
   { id: "aplicacion", nombre: "Después de aplicar", donde: "Pantalla de «¡Aplicación enviada!»", publico: "candidatos", por: "El momento de más atención: la persona ya aplicó y queda esperando. Se le ofrece algo útil que hacer." },
@@ -84,6 +84,7 @@ export const ESPACIOS: { id: EspacioId; nombre: string; donde: string; publico: 
   { id: "blog", nombre: "Al final de cada artículo", donde: "Blog «Entre líneas»", publico: "candidatos", por: "Quien termina un artículo está con la mente abierta a aprender algo más." },
   { id: "insignias", nombre: "Ruta de las insignias", donde: "/insignias (sección «Una insignia cuenta una parte de ti»), resultado de la prueba y verificación pública", publico: "todos", por: "La insignia es la antesala: mira una habilidad. Aquí Perfila ofrece la evaluación completa (a la empresa que comprueba una insignia y a quien la gana) y CENTALIA, practicar antes de repetir. Solo salen esas dos marcas." },
   { id: "sector", nombre: "Secciones por sector", donde: "/tech (Enlace Tech): bloque para quien recluta tech, tarjeta dentro de las vacantes y paso «Demuéstralo». /gestion-humana (Enlace Gestión Humana): renglón después de la 6.ª vacante, radiografía después del bingo y una línea junto a «Publicar mi vacante»", publico: "todos", por: "Quien entra a una sección de un sector busca justo ese perfil. Se le ofrece la línea de la marca para ese sector: a la empresa, finalistas evaluados; a quien busca empleo, entrar al banco de talento." },
+  { id: "grupos", nombre: "Páginas de grupo", donde: "/empleos/… (los enlaces de «Compartir por grupos»): tarjeta clara entre las vacantes y, en los grupos largos, un gancho para quien recluta", publico: "todos", por: "Aquí llega la gente de WhatsApp, Instagram y Google. Va en claro para no competir con las vacantes: primero le habla a quien busca empleo en esa área y deja otra puerta para la empresa que contrata ese perfil." },
   { id: "pie", nombre: "Pie de página", donde: "Todas las páginas, última fila del pie", publico: "todos", por: "Discreto y siempre presente: da a conocer el ecosistema completo." },
 ];
 
@@ -150,7 +151,7 @@ export const NST_EJEMPLO: Marca = {
 export const marcasPorDefecto: ConfigMarcas = {
   activo: false,
   etiqueta: "Proyecto aliado",
-  espacios: { aplicacion: true, listado: true, reclutador: true, ficha: true, empresas: true, publicar: true, blog: true, pie: true, insignias: true, sector: true },
+  espacios: { aplicacion: true, listado: true, reclutador: true, ficha: true, empresas: true, publicar: true, blog: true, pie: true, insignias: true, sector: true, grupos: true },
   marcas: [NST_EJEMPLO],
 };
 
@@ -375,7 +376,7 @@ export function anuncioDe(m: Marca, espacio: EspacioId, area?: string): Anuncio 
   if (paraEmpresas) {
     return { clave, linea: d.nombre, frase: d.fraseEmpresas || fraseDe(m, espacio), boton: d.botonEmpresas || m.boton, href: enlaceLinea(m, d, espacio, "empresas"), empresas: null };
   }
-  const dosPuertas = (espacio === "ficha" || espacio === "listado") && m.publico === "ambos" && !!d.fraseEmpresas;
+  const dosPuertas = (espacio === "ficha" || espacio === "listado" || espacio === "grupos") && m.publico === "ambos" && !!d.fraseEmpresas;
   return {
     clave, linea: d.nombre,
     frase: d.frase || fraseDe(m, espacio),
@@ -411,7 +412,7 @@ export type AnuncioRecluta = {
  * `base` corre la rotación de ganchos (cambia cada día y evita que la franja y la tarjeta digan lo mismo).
  * Devuelve null si la marca no tiene nada para empresas (entonces se usa la tarjeta de siempre).
  */
-export function anuncioRecluta(m: Marca, espacio: "listado" | "reclutador" | "sector", area: string | undefined, turno: number, base = 0): AnuncioRecluta | null {
+export function anuncioRecluta(m: Marca, espacio: "listado" | "reclutador" | "sector" | "grupos", area: string | undefined, turno: number, base = 0): AnuncioRecluta | null {
   if (m.publico === "candidatos") return null;
   const d = destinoDe(m, area);
   const linea = d && d.fraseEmpresas ? d : null;
@@ -457,11 +458,11 @@ export type FilaMetrica = { dia: string; marca: string; espacio: string; vistas:
 const MARCAS_REDES = ["red-instagram", "red-whatsapp", "red-linkedin", "red-telegram"];
 
 /** Lee el contador (solo administradoras): las marcas por un lado y las redes por otro. Va por páginas porque la base entrega 1,000 filas por vez. */
-export async function leerMetricas(dias: number, que: "marcas" | "redes" | "canales"): Promise<FilaMetrica[]> {
+export async function leerMetricas(dias: number, que: "marcas" | "redes" | "canales" | "avisos"): Promise<FilaMetrica[]> {
   const filas: FilaMetrica[] = [];
   for (let i = 0; ; i += 1000) {
     const q = supabase.rpc("anuncios_resumen" as never, { p_dias: dias } as never);
-    const { data, error } = await (que === "canales" ? q.like("marca", "canal-%") : que === "redes" ? q.in("marca", MARCAS_REDES) : q.not("marca", "in", `(${MARCAS_REDES.join(",")})`).not("marca", "like", "canal-%")).order("dia", { ascending: false }).order("marca").order("espacio").range(i, i + 999);
+    const { data, error } = await (que === "avisos" ? q.eq("marca", "aviso-arriba") : que === "canales" ? q.like("marca", "canal-%") : que === "redes" ? q.in("marca", MARCAS_REDES) : q.not("marca", "in", `(${MARCAS_REDES.join(",")})`).not("marca", "like", "canal-%").not("marca", "like", "listado-%").not("marca", "like", "aviso-%")).order("dia", { ascending: false }).order("marca").order("espacio").range(i, i + 999);
     if (error) throw error;
     const pagina = (data ?? []) as unknown as FilaMetrica[];
     filas.push(...pagina);

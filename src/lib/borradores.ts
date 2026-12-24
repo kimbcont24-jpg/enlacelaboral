@@ -1,6 +1,6 @@
 /** Borradores: vacantes que envían las empresas (o llegan por correo) y esperan revisión en Admin → Borradores. */
 import type { Ficha } from "@/lib/confidencial";
-import { areas, modalidades, opcionesExperiencia, provincias, tiposEmpleo } from "@/lib/data";
+import { areas, modalidades, opcionesExperiencia, provinciaBien, provincias, tiposEmpleo } from "@/lib/data";
 import { extraer, type Borrador } from "@/lib/extraer";
 import { COMPROMISOS } from "@/lib/inclusion";
 import { textoOriginal } from "@/lib/textoEmpresa";
@@ -63,7 +63,7 @@ export function desdeBorradorRow(r: BorradorRow): Borrador {
     ...b,
     titulo: r.titulo?.trim() || b.titulo,
     empresa: r.empresa?.trim() || b.empresa,
-    provincia: r.provincia && provincias.slice(1).includes(r.provincia) ? r.provincia : b.provincia,
+    provincia: r.provincia && provincias.slice(1).includes(provinciaBien(r.provincia)) ? provinciaBien(r.provincia) : b.provincia,
     // Empresa: el correo que escribió en el aviso; si no hay, el que puso en el formulario.
     aplicar: deEmpresa ? correoEnTexto || r.contacto_email?.trim() || b.aplicar : b.aplicar || (r.origen === "empresa" ? r.contacto_email?.trim() || "" : ""),
     fuente: r.fuente?.trim() || b.fuente || (r.origen === "correo" ? "Correo recibido" : ""),

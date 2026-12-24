@@ -1,3 +1,4 @@
+import { Fragment, type ReactNode } from "react";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { imagenLanding, metaImagen } from "@/lib/og-meta";
 
@@ -8,8 +9,11 @@ import { directorioFijo } from "@/lib/directorio-fijo";
 import { institucionesEstado } from "@/lib/estado";
 import { AlertaForm } from "@/components/site/AlertaForm";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
+import { CompartirEmpleos } from "@/components/site/CompartirEmpleos";
 import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { SimboloGH } from "@/components/gestion-humana/Marca";
+import { EspacioGrupo } from "@/components/site/EspacioMarca";
+import { InvitaBanco } from "@/components/site/InvitaBanco";
 import { Footer } from "@/components/site/Footer";
 import { Anuncio } from "@/components/site/Anuncio";
 import { Header } from "@/components/site/Header";
@@ -38,7 +42,7 @@ export const Route = createFileRoute("/empleos/$slug")({
   },
   head: ({ loaderData, match }) => {
     // Enlace del panel «Compartir por grupos»: ?c=wa2 trae el canal y el diseño de la imagen.
-    const diseno = leerMarca((match.search as { c?: unknown }).c)?.diseno ?? 1;
+    const diseno = leerMarca((match.search as { c?: unknown }).c)?.diseno;
     if (!loaderData) return { meta: [{ title: "Página no encontrada | Enlace Laboral" }, { name: "robots", content: "noindex" }] };
     const { landing, lista } = loaderData;
     const anio = new Date().toLocaleDateString("en-CA", { timeZone: "America/Santo_Domingo" }).slice(0, 4);
@@ -47,7 +51,7 @@ export const Route = createFileRoute("/empleos/$slug")({
     const title = landing.tipo === "empresa" ? `Empleos y vacantes en ${landing.nombre} ${anio}${n} | Enlace Laboral` : `${tituloLanding(landing)} ${anio}${n} | Enlace Laboral`;
     const desc = landing.tipo === "empresa" ? descripcionEmpresa(landing.nombre, lista) : descripcionLanding(landing, lista.length);
     return {
-      meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...metaImagen(imagenLanding(landing.slug, landing.tipo === "empresa" ? landing.nombre : undefined, diseno), tituloLanding(landing)), ...(lista.length === 0 || (landing.tipo === "empresa" && !empresaIndexable(landing.nombre, lista.length)) || ((landing.tipo === "combo" || landing.tipo === "puesto") && lista.length < MIN_VACANTES_COMBO) ? [{ name: "robots", content: "noindex, follow" }] : [])],
+      meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...metaImagen(imagenLanding(landing.slug, landing.tipo === "empresa" ? landing.nombre : undefined, diseno, lista.length), tituloLanding(landing)), ...(lista.length === 0 || (landing.tipo === "empresa" && !empresaIndexable(landing.nombre, lista.length)) || ((landing.tipo === "combo" || landing.tipo === "puesto") && lista.length < MIN_VACANTES_COMBO) ? [{ name: "robots", content: "noindex, follow" }] : [])],
       links: [{ rel: "canonical", href: `${SITIO}/empleos/${landing.slug}` }],
       scripts: [{ type: "application/ld+json", children: ldLanding(landing, lista) }],
     };
@@ -64,11 +68,48 @@ function descripcionEmpresa(nombre: string, lista: { titulo: string }[]): string
   return `${cuantas} en ${nombre}${como}. Mira el salario cuando la empresa lo indica y aplica gratis, sin cuenta.`;
 }
 
+/** Área que más pesa en el grupo («Médico» → Salud), para que las promociones hablen de ella. Si ninguna llega a la mitad, manda la vacante de al lado. */
+function areaDelGrupo(lista: { area: string }[]): string {
+  const cuenta = new Map<string, number>();
+  for (const j of lista) cuenta.set(j.area, (cuenta.get(j.area) ?? 0) + 1);
+  const [area, n] = [...cuenta].sort((a, b) => b[1] - a[1])[0] ?? ["", 0];
+  return area !== "Otros" && n * 2 >= lista.length ? area : "";
+}
+
+/**
+ * Promociones propias entre las vacantes del grupo (23 dic 2026): Neuro STEM Talent, Banco de Talento e Instagram, en ese orden,
+ * y un gancho para quien recluta si el grupo es largo. Van en claro y separadas; en grupos cortos se reparten y las que no caben cierran la lista.
+ */
+function promosDe(lista: { area: string }[], areaFija: string): { entre: Map<number, ReactNode>; alFinal: ReactNode[] } {
+  const visibles = Math.min(lista.length, 40);
+  const paso = visibles >= 15 ? 5 : Math.max(2, Math.floor(visibles / 3));
+  const primera = visibles >= 15 ? 3 : paso - 1;
+  const fija = areaFija || areaDelGrupo(lista);
+  const areaEn = (i: number) => fija || lista[Math.min(i, visibles - 1)]?.area || "";
+  const hacer = [
+    (i: number) => <EspacioGrupo key="nst" area={areaEn(i)} />,
+    (i: number) => <InvitaBanco key="banco" origen="grupo" variante="grupo" area={areaEn(i)} />,
+    () => <SigueInstagram key="ig" />,
+    (i: number) => <EspacioGrupo key="gancho" area={areaEn(i)} gancho />,
+  ];
+  const entre = new Map<number, ReactNode>();
+  const alFinal: ReactNode[] = [];
+  hacer.forEach((f, k) => {
+    const i = k === 3 ? 22 : primera + paso * k;
+    if (i < visibles - 1) entre.set(i, f(i));
+    else if (k < 3) alFinal.push(f(i));
+  });
+  return { entre, alFinal };
+}
+
 function Empleos() {
   const { landing, lista, instituciones, empresas, relacionados } = Route.useLoaderData();
   const titulo = tituloLanding(landing);
   const area = landing.tipo === "area" ? landing.nombre : landing.tipo === "combo" && landing.base.tipo === "area" ? landing.base.nombre : "";
   const provincia = landing.tipo === "provincia" && landing.nombre !== "Remoto desde RD" ? landing.nombre : landing.tipo === "combo" ? landing.provincia.nombre : "";
+  // La página de una empresa es de ella: ahí no van promociones entre sus vacantes.
+  const conPromos = landing.tipo !== "empresa" && lista.length > 0;
+  const promos = conPromos ? promosDe(lista, area) : null;
   const tituloRelacionados = landing.tipo === "provincia" ? `Puestos con más vacantes en ${nombreCorto(landing.nombre)}` : landing.tipo === "combo" ? `Otros empleos en ${nombreCorto(landing.provincia.nombre)}` : "Por provincia";
 
   return (
@@ -98,7 +139,7 @@ function Empleos() {
           <section className="min-w-0 lg:col-span-8" aria-label="Vacantes">
             {lista.length > 0 ? (
               <>
-                <div className="space-y-4">{lista.slice(0, 40).map((job) => <JobCard key={job.id} job={job} />)}</div>
+                <div className="space-y-4">{lista.slice(0, 40).map((job, i) => <Fragment key={job.id}><JobCard job={job} />{promos?.entre.get(i)}</Fragment>)}{promos?.alFinal}</div>
                 {lista.length > 40 && <p className="mt-6 text-center text-sm text-muted-foreground">Mostrando 40 de {lista.length}. <Link to="/vacantes" className="font-semibold text-primary underline">Ver todas las vacantes</Link> y filtrar.</p>}
               </>
             ) : (
@@ -111,8 +152,9 @@ function Empleos() {
           </section>
 
           <aside className="space-y-6 lg:col-span-4">
+            {landing.tipo !== "empresa" && lista.length > 0 && <CompartirEmpleos slug={landing.slug} titulo={titulo} imagen={imagenLanding(landing.slug, undefined, undefined, lista.length)} total={lista.length} />}
             <CanalWhatsApp variante="tarjeta" />
-            <SigueInstagram variante="tarjeta" />
+            {!conPromos && <SigueInstagram variante="tarjeta" />}
             <nav className="rounded-2xl border border-border bg-surface p-5" aria-label="Empleos por tipo de oportunidad">
               <p className="font-bold">Por tipo de oportunidad</p>
               <ul className="mt-3 flex flex-wrap gap-2">
@@ -173,6 +215,8 @@ function ldLanding(landing: Landing, lista: { id: string; titulo: string }[]): s
   const migas = [{ n: "Inicio", u: SITIO }, { n: "Vacantes", u: `${SITIO}/vacantes` }, ...(landing.tipo === "combo" ? [{ n: tituloLanding(landing.base), u: `${SITIO}/empleos/${landing.base.slug}` }] : []), { n: tituloLanding(landing), u: url }];
   return JSON.stringify([
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: migas.map((m, i) => ({ "@type": "ListItem", position: i + 1, name: m.n, item: m.u })) },
+    // La imagen principal de la página, para que Google sepa cuál mostrar.
+    ...(landing.tipo !== "empresa" ? [{ "@context": "https://schema.org", "@type": "CollectionPage", "@id": url, url, name: tituloLanding(landing), description: descripcionLanding(landing, lista.length), inLanguage: "es-DO", isPartOf: { "@type": "WebSite", name: "Enlace Laboral RD", url: SITIO }, primaryImageOfPage: { "@type": "ImageObject", url: imagenLanding(landing.slug), contentUrl: imagenLanding(landing.slug), width: 1200, height: 630, caption: `${tituloLanding(landing)} · Enlace Laboral RD` } }] : []),
     ...(lista.length ? [{ "@context": "https://schema.org", "@type": "ItemList", name: tituloLanding(landing), numberOfItems: lista.length, itemListElement: lista.slice(0, 20).map((j, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITIO}/vacantes/${j.id}`, name: j.titulo })) }] : []),
   ]).replace(/</g, "\\u003c");
 }

@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
 
@@ -7,7 +8,7 @@ import { PAGINAS_LEGALES } from "@/components/site/Legal";
 import { ADSENSE_CONECTADO } from "@/lib/anuncios";
 
 export const Route = createFileRoute("/legal")({
-  head: () => ({ meta: [{ title: "Confianza y legal | Enlace Laboral" }, { name: "description", content: "Términos, privacidad, cookies, pagos y reembolsos, empleo seguro y contacto de Enlace Laboral, en palabras sencillas." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/legal" }] }),
+  head: () => ({ meta: [{ title: "Confianza y legal | Enlace Laboral" }, ...metaImagen(imagenPagina("legal"), "Las reglas, en palabras claras"), { name: "description", content: "Términos, privacidad, cookies, pagos y reembolsos, empleo seguro y contacto de Enlace Laboral, en palabras sencillas." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/legal" }] }),
   component: Legal,
 });
 

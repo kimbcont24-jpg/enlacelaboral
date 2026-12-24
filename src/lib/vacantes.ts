@@ -1,3 +1,4 @@
+import { provinciaBien } from "@/lib/data";
 import { fechaLimite } from "@/lib/claridad";
 import { leerPreguntas, type Pregunta } from "@/lib/preguntas";
 import { useQuery, type QueryClient } from "@tanstack/react-query";
@@ -227,7 +228,7 @@ export function rowToVacante(r: VacanteRow): Vacante {
     id: r.id,
     titulo: tituloInclusivo(r.titulo.replace(SEXO_EN_TITULO, "").replace(COLA_ROTA, "").trim() || r.titulo),
     empresa: empresaConRecluta(meta["empresa"], meta["recluta"]),
-    provincia: r.provincia,
+    provincia: provinciaBien(r.provincia),
     modalidad: r.modalidad,
     tipo: r.tipo,
     experiencia: r.experiencia,
@@ -588,7 +589,8 @@ export const INSTAGRAM = "https://www.instagram.com/enlacelaboralrd";
 export const LINKEDIN = "https://www.linkedin.com/company/enlacelaboralrd";
 /** Correos oficiales (Zoho Mail). aplicaciones@ es solo remitente de avisos automáticos: no se publica. */
 export const CORREO_INFO = "info@enlacelaboralrd.com";
-export const CORREO_EMPRESAS = "empresas@enlacelaboralrd.com";
+/** empresas@ no aparece entre los correos de la cuenta de info@ en Zoho (23 dic 2026): se usa info@, que sí se atiende. Si se crea, cambiarlo aquí. */
+export const CORREO_EMPRESAS = CORREO_INFO;
 
 // ---------- Total de vacantes abiertas (para el menú) ----------
 // Consulta liviana (solo cuenta, sin traer las vacantes) y se recuerda en la sesión.

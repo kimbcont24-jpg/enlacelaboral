@@ -1,4 +1,6 @@
 import { PerfilOficial } from "@/components/empresa/PerfilOficial";
+import perfilOficialCss from "@/components/empresa/perfil-oficial.css?url";
+import { datosCasa, type DatosCasa } from "@/lib/perfil-casa";
 import { calcularPulso, type CifrasPulso } from "@/components/site/PulsoHoy";
 import { SimboloRemoto } from "@/components/site/MarcaRemoto";
 import { esRemotoOHibrido } from "@/lib/remoto";
@@ -13,7 +15,8 @@ import { EMPRESA_NO_SALUD, EMPRESA_SALUD, esSalud } from "@/lib/salud";
 import { SimboloPrimerEmpleo } from "@/components/site/EscenaPrimerEmpleo";
 import { esPrimerEmpleo } from "@/lib/primer-empleo";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
-import { imagenLanding, metaImagen } from "@/lib/og-meta";
+import { leerMarca } from "@/lib/grupos-enlace";
+import { imagenLanding, imagenPagina, metaImagen } from "@/lib/og-meta";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Award, BadgeCheck, Bell, BellRing, Briefcase, CheckCircle2, ChevronDown, Eye, Globe, Handshake, TrendingUp, MapPin, PenLine, Share2, ShieldCheck, Sparkles, Star, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -41,7 +44,7 @@ import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { VacanteTarjeta } from "@/components/site/VacanteTarjeta";
 import { supabase } from "@/integrations/supabase/client";
-import { slug as slugDe } from "@/lib/empleos";
+import { empleosEsPrincipal, esEmpresaGenerica, slug as slugDe } from "@/lib/empleos";
 import { senalesEmpresa, sitioSeguro, type EmpresaPublica } from "@/lib/empresa-publica";
 import { cargarOpiniones, general, useOpiniones, type OpinionesEmpresa, type TipoOpinion } from "@/lib/opiniones";
 import { colorEmpresa, haceDias, radiografia, useSeguirEmpresa, type Radiografia } from "@/lib/perfil-empresa";
@@ -62,7 +65,7 @@ const esConsultora = async (s: string) => {
   return (data as unknown) === true;
 };
 
-type Datos = { slug: string; nombre: string; /** Consultora o firma de reclutamiento: su perfil reúne lo que publica para sus clientes. */ consultora: boolean; cuenta: EmpresaPublica | null; vacantes: Vacante[]; opiniones: OpinionesEmpresa | null; rx: Radiografia; pulso: CifrasPulso | null; /** Institución fija del directorio que nunca ha publicado en Enlace (su perfil no se manda a Google). */ fija: boolean; portal: string | null };
+type Datos = { slug: string; nombre: string; /** Consultora o firma de reclutamiento: su perfil reúne lo que publica para sus clientes. */ consultora: boolean; cuenta: EmpresaPublica | null; vacantes: Vacante[]; opiniones: OpinionesEmpresa | null; rx: Radiografia; pulso: CifrasPulso | null; /** Solo el perfil oficial de Enlace. */ casa: DatosCasa | null; /** Institución fija del directorio que nunca ha publicado en Enlace (su perfil no se manda a Google). */ fija: boolean; portal: string | null; /** Su página de empleos (/empleos/<slug>) es la que se manda a Google: así no compiten dos páginas de la misma empresa. */ principalEmpleos: boolean };
 
 /**
  * Perfil de empresa: /empresa/<id> (empresa con cuenta) o /empresa/<slug> (cualquier empresa con vacantes en Enlace).
@@ -133,21 +136,32 @@ export const Route = createFileRoute("/empresa/$id")({
     const slug = slugDe(nombre);
     const opiniones = await cargarOpiniones(slug).catch(() => null);
     const consultora = todas.some((j) => !!j.recluta && slugDe(j.recluta) === slug) || (vacantes.length === 0 && (await esConsultora(slug)));
-    return { slug, nombre, consultora, cuenta, vacantes, opiniones, rx: radiografia(nombre, vacantes, todas), pulso: slug === PERFIL_PROPIO ? pulsoCasa(todas) : null, fija, portal };
+    return { slug, nombre, consultora, cuenta, vacantes, opiniones, rx: radiografia(nombre, vacantes, todas), pulso: slug === PERFIL_PROPIO ? pulsoCasa(todas) : null, casa: slug === PERFIL_PROPIO ? await datosCasa(todas) : null, fija, portal, principalEmpleos: slug !== PERFIL_PROPIO && empleosEsPrincipal(slug, todas) };
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, match }) => {
+    // Enlace del panel «Todos los diseños»: ?c=wa3 trae el canal y el diseño de la imagen.
+    const diseno = leerMarca((match.search as { c?: unknown }).c)?.diseno;
     if (!loaderData) return { meta: [{ title: "Empresa | Enlace Laboral" }, { name: "robots", content: "noindex" }] };
     const { nombre, vacantes, opiniones, slug } = loaderData;
+    if (slug === PERFIL_PROPIO) {
+      const titulo = "Enlace RD: perfil oficial de Enlace Laboral";
+      const texto = "Reclutadores al servicio de la gente. Mira cómo revisamos las vacantes, lo que entró hoy y lo que puedes hacer gratis en Enlace Laboral.";
+      return {
+        meta: [{ title: titulo }, { name: "description", content: texto }, { property: "og:title", content: titulo }, { property: "og:description", content: texto }, ...metaImagen(imagenPagina("nosotros"), "Reclutadores al servicio de la gente")],
+        links: [{ rel: "canonical", href: `${SITIO}/empresa/${slug}` }, { rel: "preconnect", href: "https://images.unsplash.com" }, { rel: "stylesheet", href: perfilOficialCss }],
+      };
+    }
     const g = general(opiniones ?? undefined);
-    const title = `${nombre}: opiniones, calificaciones y empleos | Enlace Laboral`;
+    // La gente busca «<empresa> empleos / vacantes»: esas palabras van primero.
+    const title = `${nombre}: empleos, vacantes y opiniones | Enlace Laboral`;
     const desc = `${g.promedio != null ? `${nombre} tiene ${g.promedio.toFixed(1)} de 5 estrellas en ${g.total} opiniones. ` : `Opiniones sobre ${nombre} y su proceso de selección. `}${vacantes.length ? `${vacantes.length} ${vacantes.length === 1 ? "vacante abierta" : "vacantes abiertas"} en República Dominicana.` : "Mira sus vacantes en Enlace Laboral."}`;
     const ld = g.promedio != null ? {
       "@context": "https://schema.org", "@type": "EmployerAggregateRating",
       itemReviewed: { "@type": "Organization", name: nombre }, ratingValue: g.promedio, ratingCount: g.total, bestRating: 5, worstRating: 1,
     } : null;
     return {
-      meta: [{ title }, ...(loaderData.fija ? [{ name: "robots", content: "noindex, follow" }] : []), { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...metaImagen(imagenLanding(slug, nombre), loaderData.fija ? `${nombre} en Enlace Laboral` : `${nombre} tiene vacantes abiertas`)],
-      links: [{ rel: "canonical", href: `${SITIO}/empresa/${slug}` }],
+      meta: [{ title }, ...(loaderData.fija || esEmpresaGenerica(nombre) ? [{ name: "robots", content: "noindex, follow" }] : []), { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...metaImagen(imagenLanding(slug, nombre, diseno, vacantes.length), loaderData.fija ? `${nombre} en Enlace Laboral` : `${nombre} tiene vacantes abiertas`)],
+      links: [{ rel: "canonical", href: `${SITIO}/${loaderData.principalEmpleos ? "empleos" : "empresa"}/${slug}` }],
       scripts: ld ? [{ type: "application/ld+json", children: JSON.stringify(ld) }] : [],
     };
   },
@@ -243,8 +257,7 @@ function PerfilEmpresa() {
   };
 
   if (d.slug === PERFIL_PROPIO) {
-    return <PerfilOficial nombre={d.nombre} descripcion={e?.descripcion?.trim() || "Enlace Laboral conecta a personas que buscan empleo con empresas que necesitan talento en República Dominicana."}
-      marca={marca} pulso={d.pulso} vacantes={v} opiniones={opiniones} sigue={seguir.sigue} onSeguir={alternarSeguir} onCompartir={() => void compartir()} />;
+    return <PerfilOficial nombre={d.nombre} marca={marca} pulso={d.pulso} casa={d.casa} vacantes={v} opiniones={opiniones} sigue={seguir.sigue} onSeguir={alternarSeguir} onCompartir={() => void compartir()} />;
   }
 
   return (
@@ -457,6 +470,7 @@ function PerfilEmpresa() {
                       {todas ? "Ver menos" : `Ver las ${ordenadas.length} vacantes`} <ChevronDown className={`size-4 transition-transform ${todas ? "rotate-180" : ""}`} />
                     </button>
                   )}
+                  {d.principalEmpleos && <p className="mt-4 text-center text-sm"><Link to="/empleos/$slug" params={{ slug: d.slug }} className="font-bold text-[#1557c4] hover:underline">Empleos y vacantes en {d.nombre} →</Link></p>}
                 </>
               )}
             </Aparece>

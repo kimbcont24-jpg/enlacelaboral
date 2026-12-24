@@ -542,7 +542,7 @@ const miles = (t: string) => { const n = num(t); return n ? n.toLocaleString("es
 function Salario({ puesto }: { puesto: string }) {
   const [necesito, setNecesito] = useState("");
   const q = puesto.trim();
-  const datos = useQuery({ queryKey: ["radar-salarial", 2], queryFn: fetchObservaciones, staleTime: 5 * 60_000, enabled: q.length >= 3 });
+  const datos = useQuery({ queryKey: ["radar-salarial", 3], queryFn: fetchObservaciones, staleTime: 5 * 60_000, enabled: q.length >= 3 });
   const resumen = useMemo(() => (datos.data && q.length >= 3 ? resumir(filtrar(datos.data.obs, { q })) : null), [datos.data, q]);
   const hayDatos = !!resumen && resumen.n >= MIN_CALCULO;
   const rango = hayDatos ? rangoSugerido(resumen) : null;

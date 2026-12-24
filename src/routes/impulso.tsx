@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
 import { useEffect, useRef, useState } from "react";
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/impulso")({
   head: () => ({
     meta: [
       { title: "Impulso Laboral: CV profesional y orientación | Enlace Laboral" },
-      { name: "description", content: "Te hacemos el CV, la carta y el perfil de LinkedIn, y te orientamos en vivo. Oferta de lanzamiento desde RD$500, con entrega en menos de 24 horas." },
+      ...metaImagen(imagenPagina("impulso"), "Tu próximo paso, con ayuda"), { name: "description", content: "Te hacemos el CV, la carta y el perfil de LinkedIn, y te orientamos en vivo. Oferta de lanzamiento desde RD$500, con entrega en menos de 24 horas." },
       { property: "og:title", content: "Impulso Laboral | Enlace Laboral" },
       { property: "og:description", content: "CV profesional, carta, LinkedIn y orientación en vivo. Oferta de lanzamiento desde RD$500." },
     ],

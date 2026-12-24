@@ -1,125 +1,5 @@
 [
   {
-    "id": "9d4ac469-1dc0-44f8-abfb-796d62d1d281",
-    "canal": "facebook",
-    "fecha": "2026-11-24",
-    "post": "109048674048597_1520636943498167"
-  },
-  {
-    "id": "8b5945d4-f898-49e7-8a8a-6a5dd56a9646",
-    "canal": "facebook",
-    "fecha": "2026-11-24",
-    "post": "109048674048597_1520636943498167"
-  },
-  {
-    "id": "72ca68a4-a526-4ea4-9bf6-9fad91529b2c",
-    "canal": "facebook",
-    "fecha": "2026-11-24",
-    "post": "109048674048597_1520636943498167"
-  },
-  {
-    "id": "4f733a25-ebf2-4320-8770-a54403e270dd",
-    "canal": "facebook",
-    "fecha": "2026-11-24",
-    "post": "109048674048597_1520636943498167"
-  },
-  {
-    "id": "c606dbeb-5077-49ca-8944-21c16ab6c614",
-    "canal": "facebook",
-    "fecha": "2026-11-24",
-    "post": "109048674048597_1520636943498167"
-  },
-  {
-    "id": "e5e438db-e04c-4859-a589-f7408c208437",
-    "canal": "facebook",
-    "fecha": "2026-11-24",
-    "post": "109048674048597_1520984753463386"
-  },
-  {
-    "id": "e5e438db-e04c-4859-a589-f7408c208437",
-    "canal": "instagram",
-    "fecha": "2026-11-24",
-    "post": "18014507397003774"
-  },
-  {
-    "id": "6818dc5e-83a5-4f75-84a6-0e4185df2a7f",
-    "canal": "facebook",
-    "fecha": "2026-11-24",
-    "post": "109048674048597_1520984753463386"
-  },
-  {
-    "id": "6818dc5e-83a5-4f75-84a6-0e4185df2a7f",
-    "canal": "instagram",
-    "fecha": "2026-11-24",
-    "post": "18014507397003774"
-  },
-  {
-    "id": "168adf18-8dc7-47ac-a1a0-ff9091c78f9b",
-    "canal": "facebook",
-    "fecha": "2026-11-24",
-    "post": "109048674048597_1520984753463386"
-  },
-  {
-    "id": "168adf18-8dc7-47ac-a1a0-ff9091c78f9b",
-    "canal": "instagram",
-    "fecha": "2026-11-24",
-    "post": "18014507397003774"
-  },
-  {
-    "id": "6cbb0c2c-fbbc-4ce3-bad6-99a39c158578",
-    "canal": "facebook",
-    "fecha": "2026-11-24",
-    "post": "109048674048597_1520984753463386"
-  },
-  {
-    "id": "6cbb0c2c-fbbc-4ce3-bad6-99a39c158578",
-    "canal": "instagram",
-    "fecha": "2026-11-24",
-    "post": "18014507397003774"
-  },
-  {
-    "id": "e127845b-ae3d-4a0a-b089-895dff78446f",
-    "canal": "facebook",
-    "fecha": "2026-11-24",
-    "post": "109048674048597_1520984753463386"
-  },
-  {
-    "id": "e127845b-ae3d-4a0a-b089-895dff78446f",
-    "canal": "instagram",
-    "fecha": "2026-11-24",
-    "post": "18014507397003774"
-  },
-  {
-    "id": "e5e438db-e04c-4859-a589-f7408c208437",
-    "canal": "linkedin",
-    "fecha": "2026-11-24",
-    "post": "urn:li:share:7531135746783612928"
-  },
-  {
-    "id": "6818dc5e-83a5-4f75-84a6-0e4185df2a7f",
-    "canal": "linkedin",
-    "fecha": "2026-11-24",
-    "post": "urn:li:share:7531135746783612928"
-  },
-  {
-    "id": "168adf18-8dc7-47ac-a1a0-ff9091c78f9b",
-    "canal": "linkedin",
-    "fecha": "2026-11-24",
-    "post": "urn:li:share:7531135746783612928"
-  },
-  {
-    "id": "6cbb0c2c-fbbc-4ce3-bad6-99a39c158578",
-    "canal": "linkedin",
-    "fecha": "2026-11-24",
-    "post": "urn:li:share:7531135746783612928"
-  },
-  {
-    "id": "e127845b-ae3d-4a0a-b089-895dff78446f",
-    "canal": "linkedin",
-    "fecha": "2026-11-24",
-    "post": "urn:li:share:7531135746783612928"
-  },
-  {
     "id": "a64a0503-1803-4052-b9e2-1e159b2ccb44",
     "canal": "facebook",
     "fecha": "2026-11-25",
@@ -5140,5 +5020,683 @@
     "canal": "instagram-historia-comunidad",
     "fecha": "2026-12-22T21:43:47-04:00",
     "post": "17976368274197037"
+  },
+  {
+    "id": "1a9baf9c-9807-4072-bcf3-393570cc4e57",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T08:44:29-04:00",
+    "post": "17923046247501110"
+  },
+  {
+    "id": "b499a486-f6b0-478e-a388-0de0cee26791",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T08:45:29-04:00",
+    "post": "17917521042482844"
+  },
+  {
+    "tema": "verificar-oferta",
+    "canal": "instagram-historia-comunidad",
+    "fecha": "2026-12-23T08:45:29-04:00",
+    "post": "18114486056277186"
+  },
+  {
+    "id": "148a40e2-6db5-4cc8-83e1-e6d8dcb7687d",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T08:46:29-04:00",
+    "post": "18142297661504718"
+  },
+  {
+    "id": "dba2dc9a-6f06-4773-afe8-5d26862ba102",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T08:47:29-04:00",
+    "post": "18113757380250035"
+  },
+  {
+    "id": "dba2dc9a-6f06-4773-afe8-5d26862ba102",
+    "canal": "linkedin-flyer",
+    "fecha": "2026-12-23T08:57:00-04:00",
+    "post": "urn:li:share:7541486397849796608"
+  },
+  {
+    "id": "cd0c6769-ad38-4f26-8d53-4af22f9f895a",
+    "canal": "instagram-estrella",
+    "fecha": "2026-12-23T09:35:00-04:00",
+    "post": "18115009097575260"
+  },
+  {
+    "id": "cd0c6769-ad38-4f26-8d53-4af22f9f895a",
+    "canal": "facebook-estrella",
+    "fecha": "2026-12-23T09:35:00-04:00",
+    "post": "109048674048597_1551629103732284"
+  },
+  {
+    "id": "770ed11b-065b-4dae-b183-2f912f6323bc",
+    "canal": "instagram-estrella",
+    "fecha": "2026-12-23T09:35:00-04:00",
+    "post": "18115009097575260"
+  },
+  {
+    "id": "770ed11b-065b-4dae-b183-2f912f6323bc",
+    "canal": "facebook-estrella",
+    "fecha": "2026-12-23T09:35:00-04:00",
+    "post": "109048674048597_1551629103732284"
+  },
+  {
+    "id": "d50bec46-f93d-482e-845e-496ea6b0618c",
+    "canal": "instagram-estrella",
+    "fecha": "2026-12-23T09:35:00-04:00",
+    "post": "18115009097575260"
+  },
+  {
+    "id": "d50bec46-f93d-482e-845e-496ea6b0618c",
+    "canal": "facebook-estrella",
+    "fecha": "2026-12-23T09:35:00-04:00",
+    "post": "109048674048597_1551629103732284"
+  },
+  {
+    "id": "e82d469e-3cf4-4592-8776-87d05d64a214",
+    "canal": "instagram-estrella",
+    "fecha": "2026-12-23T09:35:00-04:00",
+    "post": "18115009097575260"
+  },
+  {
+    "id": "e82d469e-3cf4-4592-8776-87d05d64a214",
+    "canal": "facebook-estrella",
+    "fecha": "2026-12-23T09:35:00-04:00",
+    "post": "109048674048597_1551629103732284"
+  },
+  {
+    "id": "5fb305d0-26cb-4225-9029-af20d33aeb1a",
+    "canal": "instagram-estrella",
+    "fecha": "2026-12-23T09:35:00-04:00",
+    "post": "18115009097575260"
+  },
+  {
+    "id": "5fb305d0-26cb-4225-9029-af20d33aeb1a",
+    "canal": "facebook-estrella",
+    "fecha": "2026-12-23T09:35:00-04:00",
+    "post": "109048674048597_1551629103732284"
+  },
+  {
+    "id": "fb56dfbd-32ea-44a8-bf71-6cffc59d82df",
+    "canal": "instagram-estrella",
+    "fecha": "2026-12-23T09:35:00-04:00",
+    "post": "18115009097575260"
+  },
+  {
+    "id": "fb56dfbd-32ea-44a8-bf71-6cffc59d82df",
+    "canal": "facebook-estrella",
+    "fecha": "2026-12-23T09:35:00-04:00",
+    "post": "109048674048597_1551629103732284"
+  },
+  {
+    "id": "cd0c6769-ad38-4f26-8d53-4af22f9f895a",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T09:35:00-04:00",
+    "post": "18143383147635716"
+  },
+  {
+    "id": "efcbd2d3-a1fe-43f4-9a7d-5d4cb2f59b61",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T10:44:50-04:00",
+    "post": "17973265761018048"
+  },
+  {
+    "tema": "consejo-cv-logros",
+    "canal": "instagram-historia-comunidad",
+    "fecha": "2026-12-23T10:45:30-04:00",
+    "post": "17943029211407889"
+  },
+  {
+    "id": "f5057035-bb20-40df-aa28-e08ca85f821e",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T10:46:15-04:00",
+    "post": "18168206977559415"
+  },
+  {
+    "id": "23d20bab-ca3e-4f40-9c21-64610239bb5d",
+    "canal": "facebook",
+    "fecha": "2026-12-23T11:51:37-04:00",
+    "post": "109048674048597_1551751563720038"
+  },
+  {
+    "id": "bfdcbbc2-71e2-4978-b532-a06a847eba22",
+    "canal": "facebook",
+    "fecha": "2026-12-23T11:51:37-04:00",
+    "post": "109048674048597_1551751563720038"
+  },
+  {
+    "id": "d12a9952-5d2d-496d-926d-16afe310de8a",
+    "canal": "facebook",
+    "fecha": "2026-12-23T11:51:37-04:00",
+    "post": "109048674048597_1551751563720038"
+  },
+  {
+    "id": "7b65fa64-121a-4d7b-91f3-f462ed23a683",
+    "canal": "facebook",
+    "fecha": "2026-12-23T11:51:37-04:00",
+    "post": "109048674048597_1551751563720038"
+  },
+  {
+    "id": "5b822bf4-e3ea-474e-91ed-7615c872a450",
+    "canal": "facebook",
+    "fecha": "2026-12-23T11:51:37-04:00",
+    "post": "109048674048597_1551751563720038"
+  },
+  {
+    "id": "f5057035-bb20-40df-aa28-e08ca85f821e",
+    "canal": "linkedin-flyer",
+    "fecha": "2026-12-23T11:58:00-04:00",
+    "post": "urn:li:share:7541531743040987136"
+  },
+  {
+    "id": "2563100b-7c25-4bb0-b113-1899411816d7",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T12:45:45-04:00",
+    "post": "18069726026549179"
+  },
+  {
+    "id": "b1803082-6b69-4b64-b43d-6270c4b031b7",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T12:46:25-04:00",
+    "post": "18104998877444358"
+  },
+  {
+    "tema": "humor-expectativa-realidad",
+    "canal": "instagram-historia-comunidad",
+    "fecha": "2026-12-23T12:47:06-04:00",
+    "post": "17962321497311288"
+  },
+  {
+    "id": "b8dd8a05-327d-4c4f-af97-0af67a7ea2f2",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T12:47:47-04:00",
+    "post": "17931004257202274"
+  },
+  {
+    "id": "01138fd0-5890-4cd6-9b42-e3936579c29c",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T12:48:28-04:00",
+    "post": "18081218570787283"
+  },
+  {
+    "tema": "siguenos-diciembre",
+    "canal": "instagram-historia-comunidad",
+    "fecha": "2026-12-23T12:49:05-04:00",
+    "post": "18228202624346649"
+  },
+  {
+    "id": "8a0c12e3-7124-420a-bc81-a9b466238a25",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T14:45:10-04:00",
+    "post": "18229235728339564"
+  },
+  {
+    "id": "35caed3c-4715-4a62-a110-725903e82526",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T14:45:50-04:00",
+    "post": "17996285228863603"
+  },
+  {
+    "tema": "calculadora-comparar-ofertas",
+    "canal": "instagram-historia-comunidad",
+    "fecha": "2026-12-23T14:46:30-04:00",
+    "post": "17889936666510970"
+  },
+  {
+    "id": "35caed3c-4715-4a62-a110-725903e82526",
+    "canal": "linkedin-flyer",
+    "fecha": "2026-12-23T14:54:25-04:00",
+    "post": "urn:li:share:7541576968576688129"
+  },
+  {
+    "id": "8a0c12e3-7124-420a-bc81-a9b466238a25",
+    "canal": "instagram-destacada",
+    "fecha": "2026-12-23T15:23:47-04:00",
+    "post": "17953151514362091"
+  },
+  {
+    "id": "148a40e2-6db5-4cc8-83e1-e6d8dcb7687d",
+    "canal": "instagram-destacada",
+    "fecha": "2026-12-23T15:23:47-04:00",
+    "post": "17953151514362091"
+  },
+  {
+    "id": "1317329c-785a-4af5-86d7-7b72bc3a23bb",
+    "canal": "instagram-destacada",
+    "fecha": "2026-12-23T15:23:47-04:00",
+    "post": "17953151514362091"
+  },
+  {
+    "id": "0abe376f-f8d2-4624-a1f9-d06e510d0cf5",
+    "canal": "instagram-destacada",
+    "fecha": "2026-12-23T15:23:47-04:00",
+    "post": "17953151514362091"
+  },
+  {
+    "id": "1ff1530c-896a-4455-be55-21753ba24b9c",
+    "canal": "instagram-destacada",
+    "fecha": "2026-12-23T15:23:47-04:00",
+    "post": "17953151514362091"
+  },
+  {
+    "id": "7a82e045-53c8-435b-8211-76281e277021",
+    "canal": "instagram-destacada",
+    "fecha": "2026-12-23T15:23:47-04:00",
+    "post": "17953151514362091"
+  },
+  {
+    "tema": "comparte-nochebuena",
+    "canal": "instagram-historia-comunidad",
+    "fecha": "2026-12-23T16:44:01-04:00",
+    "post": "18004720019825148"
+  },
+  {
+    "id": "d55fe33d-05cf-4637-967a-acc9a8c313e2",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T18:50:00-04:00",
+    "post": "18130261094293539"
+  },
+  {
+    "id": "a326cd8e-8d40-456c-a837-87a77f35953c",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T18:50:40-04:00",
+    "post": "18194356141364963"
+  },
+  {
+    "tema": "reflexion-mas-de-40",
+    "canal": "instagram-historia-comunidad",
+    "fecha": "2026-12-23T18:51:20-04:00",
+    "post": "18203311402399507"
+  },
+  {
+    "id": "3cad71d8-2f19-427c-9d7c-a3a5260dcdcf",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T18:52:00-04:00",
+    "post": "17893035975485574"
+  },
+  {
+    "id": "d0b89c7d-2e18-4d73-a145-294b88e8bb47",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T18:52:40-04:00",
+    "post": "18114192506249358"
+  },
+  {
+    "id": "016b18d1-2462-4876-9124-dcb6d285d357",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T18:53:20-04:00",
+    "post": "18430977793152853"
+  },
+  {
+    "tema": "refiere-empresas",
+    "canal": "instagram-historia-comunidad",
+    "fecha": "2026-12-23T18:54:00-04:00",
+    "post": "18120390221162164"
+  },
+  {
+    "id": "bd757330-f571-4322-a79c-2c7c5a705b97",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T18:54:40-04:00",
+    "post": "17899496082429346"
+  },
+  {
+    "id": "75cd7050-12e6-42fe-a4f8-bde2ee939a9b",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T18:55:20-04:00",
+    "post": "18139192096744661"
+  },
+  {
+    "id": "e28f5610-e040-4bc5-8ba2-9124867d16ca",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T18:56:00-04:00",
+    "post": "17924332725556463"
+  },
+  {
+    "id": "4a4ec55b-f243-490c-b92c-18df0fd6b4d6",
+    "canal": "facebook",
+    "fecha": "2026-12-23",
+    "post": "109048674048597_1552037203691474"
+  },
+  {
+    "id": "005a9a3b-cc88-449c-a89e-bed6047eac4c",
+    "canal": "facebook",
+    "fecha": "2026-12-23",
+    "post": "109048674048597_1552037203691474"
+  },
+  {
+    "id": "69ec2c71-7a94-41b4-85a9-3f63a5975f7c",
+    "canal": "facebook",
+    "fecha": "2026-12-23",
+    "post": "109048674048597_1552037203691474"
+  },
+  {
+    "id": "a4efc6c6-ae33-4eaf-b7ea-0d0199d090e0",
+    "canal": "facebook",
+    "fecha": "2026-12-23",
+    "post": "109048674048597_1552037203691474"
+  },
+  {
+    "id": "588e4a3f-bee5-4543-9fae-4ff1a2d002d8",
+    "canal": "facebook",
+    "fecha": "2026-12-23",
+    "post": "109048674048597_1552037203691474"
+  },
+  {
+    "id": "4a4ec55b-f243-490c-b92c-18df0fd6b4d6",
+    "canal": "instagram",
+    "fecha": "2026-12-23",
+    "post": "18122099060113737"
+  },
+  {
+    "id": "005a9a3b-cc88-449c-a89e-bed6047eac4c",
+    "canal": "instagram",
+    "fecha": "2026-12-23",
+    "post": "18122099060113737"
+  },
+  {
+    "id": "69ec2c71-7a94-41b4-85a9-3f63a5975f7c",
+    "canal": "instagram",
+    "fecha": "2026-12-23",
+    "post": "18122099060113737"
+  },
+  {
+    "id": "a4efc6c6-ae33-4eaf-b7ea-0d0199d090e0",
+    "canal": "instagram",
+    "fecha": "2026-12-23",
+    "post": "18122099060113737"
+  },
+  {
+    "id": "588e4a3f-bee5-4543-9fae-4ff1a2d002d8",
+    "canal": "instagram",
+    "fecha": "2026-12-23",
+    "post": "18122099060113737"
+  },
+  {
+    "id": "4a4ec55b-f243-490c-b92c-18df0fd6b4d6",
+    "canal": "linkedin",
+    "fecha": "2026-12-23",
+    "post": "urn:li:share:7541644873519710208"
+  },
+  {
+    "id": "005a9a3b-cc88-449c-a89e-bed6047eac4c",
+    "canal": "linkedin",
+    "fecha": "2026-12-23",
+    "post": "urn:li:share:7541644873519710208"
+  },
+  {
+    "id": "69ec2c71-7a94-41b4-85a9-3f63a5975f7c",
+    "canal": "linkedin",
+    "fecha": "2026-12-23",
+    "post": "urn:li:share:7541644873519710208"
+  },
+  {
+    "id": "a4efc6c6-ae33-4eaf-b7ea-0d0199d090e0",
+    "canal": "linkedin",
+    "fecha": "2026-12-23",
+    "post": "urn:li:share:7541644873519710208"
+  },
+  {
+    "id": "588e4a3f-bee5-4543-9fae-4ff1a2d002d8",
+    "canal": "linkedin",
+    "fecha": "2026-12-23",
+    "post": "urn:li:share:7541644873519710208"
+  },
+  {
+    "id": "5d1dd1a8-7493-40f8-acae-95c57d87aa89",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T20:43:40-04:00",
+    "post": "17974398912227351"
+  },
+  {
+    "tema": "cv-y-entrevista-gratis",
+    "canal": "instagram-historia-comunidad",
+    "fecha": "2026-12-23T20:44:30-04:00",
+    "post": "18082875563726041"
+  },
+  {
+    "id": "68e1f26b-fc0d-4326-946d-0000e3b7044e",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T21:44:00-04:00",
+    "post": "18658796446042527"
+  },
+  {
+    "tema": "consegui-empleo",
+    "canal": "instagram-historia-comunidad",
+    "fecha": "2026-12-23T21:44:40-04:00",
+    "post": "18085719821458098"
+  },
+  {
+    "id": "c10329fa-6c83-4024-92a0-adb348e0c0b2",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-23T21:45:20-04:00",
+    "post": "17930863020443170"
+  },
+  {
+    "id": "1034291f-6933-4f59-9efb-b4e130e5ff0a",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-24T08:45:51-04:00",
+    "post": "17927279208327248"
+  },
+  {
+    "id": "1eeb417b-4111-4282-96ab-a87687c50b8d",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-24T08:46:33-04:00",
+    "post": "17924120982537829"
+  },
+  {
+    "tema": "canal-telegram-nochebuena",
+    "canal": "instagram-historia-comunidad",
+    "fecha": "2026-12-24T08:47:12-04:00",
+    "post": "18106642055532164"
+  },
+  {
+    "id": "6b6b0a08-f7ad-4d09-9d33-65de675b6a42",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-24T08:47:52-04:00",
+    "post": "18115085393250507"
+  },
+  {
+    "id": "47917eb4-123b-4763-a4b5-5af485bd9bef",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-24T08:48:33-04:00",
+    "post": "18204879223390376"
+  },
+  {
+    "id": "6b99bd92-da24-4cab-a0fd-2375bd39226b",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-24T08:49:14-04:00",
+    "post": "17974843626231732"
+  },
+  {
+    "id": "88d4d4fb-a985-40de-862c-aff480b2c047",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-24T08:49:57-04:00",
+    "post": "18104325620434517"
+  },
+  {
+    "id": "bc5b4a6a-7d57-43b8-9fce-f22e80febf04",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-24T08:50:41-04:00",
+    "post": "18420651376092543"
+  },
+  {
+    "id": "bc5b4a6a-7d57-43b8-9fce-f22e80febf04",
+    "canal": "linkedin-flyer",
+    "fecha": "2026-12-24T08:57:00-04:00",
+    "post": "urn:li:share:7541848826534420481"
+  },
+  {
+    "id": "90af0909-d6fc-4501-b700-a163ce9f72e1",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-24T10:44:50-04:00",
+    "post": "18011120889008606"
+  },
+  {
+    "id": "e81f093c-323b-4d5f-b8fb-40eed0dfb1c8",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-24T10:45:35-04:00",
+    "post": "18420392200095781"
+  },
+  {
+    "tema": "alerta-estafa-nochebuena",
+    "canal": "instagram-historia-comunidad",
+    "fecha": "2026-12-24T10:46:05-04:00",
+    "post": "18440595907151976"
+  },
+  {
+    "id": "016b18d1-2462-4876-9124-dcb6d285d357",
+    "canal": "facebook",
+    "fecha": "2026-12-24T11:55:00-04:00",
+    "post": "109048674048597_1552744090287452"
+  },
+  {
+    "id": "619ae3a5-be2a-4c99-ad22-fe6a77cdd381",
+    "canal": "facebook",
+    "fecha": "2026-12-24T11:55:00-04:00",
+    "post": "109048674048597_1552744090287452"
+  },
+  {
+    "id": "8fa35ac1-5e7f-4f7b-949a-9f027a4a2a60",
+    "canal": "facebook",
+    "fecha": "2026-12-24T11:55:00-04:00",
+    "post": "109048674048597_1552744090287452"
+  },
+  {
+    "id": "8a0c12e3-7124-420a-bc81-a9b466238a25",
+    "canal": "facebook",
+    "fecha": "2026-12-24T11:55:00-04:00",
+    "post": "109048674048597_1552744090287452"
+  },
+  {
+    "id": "c1a1cbf1-418c-4fa3-a5f1-5beb2a1d6935",
+    "canal": "facebook",
+    "fecha": "2026-12-24T11:55:00-04:00",
+    "post": "109048674048597_1552744090287452"
+  },
+  {
+    "id": "90af0909-d6fc-4501-b700-a163ce9f72e1",
+    "canal": "linkedin-flyer",
+    "fecha": "2026-12-24T11:54:53-04:00",
+    "post": "urn:li:share:7541894095170969600"
+  },
+  {
+    "id": "93aa5c4e-e9c0-47fb-9b71-1b5512291c3e",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-24T12:45:34-04:00",
+    "post": "18089415869335470"
+  },
+  {
+    "id": "49b9d6a3-0ff1-4142-89b9-0d29ca1de900",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-24T12:46:16-04:00",
+    "post": "18130873822938240"
+  },
+  {
+    "tema": "humor-diccionario-candidato",
+    "canal": "instagram-historia-comunidad",
+    "fecha": "2026-12-24T12:47:01-04:00",
+    "post": "18156817771480502"
+  },
+  {
+    "id": "aa678fa6-a6a0-48c8-a950-d0f1dcd05023",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-24T12:47:42-04:00",
+    "post": "17936571054163067"
+  },
+  {
+    "tema": "siguenos-notificaciones",
+    "canal": "instagram-historia-comunidad",
+    "fecha": "2026-12-24T12:48:27-04:00",
+    "post": "18139335313824325"
+  },
+  {
+    "id": "f310f8d8-e34b-4fed-9984-5c6d3b6ce09a",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-24T14:44:52-04:00",
+    "post": "18022882463963822"
+  },
+  {
+    "id": "1f2a2745-594e-40c4-bd68-f2045d6d2cc7",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-24T14:45:34-04:00",
+    "post": "18087305624546221"
+  },
+  {
+    "tema": "refiere-empresas-gratis",
+    "canal": "instagram-historia-comunidad",
+    "fecha": "2026-12-24T14:46:16-04:00",
+    "post": "18107570987532826"
+  },
+  {
+    "id": "1db92c1c-8678-4a15-8633-0295d5843f9e",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-24T14:47:02-04:00",
+    "post": "18118340627463711"
+  },
+  {
+    "id": "1db92c1c-8678-4a15-8633-0295d5843f9e",
+    "canal": "linkedin-flyer",
+    "fecha": "2026-12-24T14:58:00-04:00",
+    "post": "urn:li:share:7541939521395920896"
+  },
+  {
+    "id": "1eeb417b-4111-4282-96ab-a87687c50b8d",
+    "canal": "instagram-destacada",
+    "fecha": "2026-12-24T15:25:00-04:00",
+    "post": "18143841679637029"
+  },
+  {
+    "id": "6b6b0a08-f7ad-4d09-9d33-65de675b6a42",
+    "canal": "instagram-destacada",
+    "fecha": "2026-12-24T15:25:00-04:00",
+    "post": "18143841679637029"
+  },
+  {
+    "id": "1f2a2745-594e-40c4-bd68-f2045d6d2cc7",
+    "canal": "instagram-destacada",
+    "fecha": "2026-12-24T15:25:00-04:00",
+    "post": "18143841679637029"
+  },
+  {
+    "id": "6b99bd92-da24-4cab-a0fd-2375bd39226b",
+    "canal": "instagram-destacada",
+    "fecha": "2026-12-24T15:25:00-04:00",
+    "post": "18143841679637029"
+  },
+  {
+    "id": "47917eb4-123b-4763-a4b5-5af485bd9bef",
+    "canal": "instagram-destacada",
+    "fecha": "2026-12-24T15:25:00-04:00",
+    "post": "18143841679637029"
+  },
+  {
+    "id": "88d4d4fb-a985-40de-862c-aff480b2c047",
+    "canal": "instagram-destacada",
+    "fecha": "2026-12-24T15:25:00-04:00",
+    "post": "18143841679637029"
+  },
+  {
+    "id": "0f6d53bd-94c4-4306-a76a-093ec1411286",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-24T16:43:50-04:00",
+    "post": "18135959692769302"
+  },
+  {
+    "id": "1caa2a61-7b04-4e28-b06d-0a04c702400a",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-24T16:44:40-04:00",
+    "post": "18101233610145141"
+  },
+  {
+    "tema": "reflexion-estudia-y-trabaja",
+    "canal": "instagram-historia-comunidad",
+    "fecha": "2026-12-24T16:45:25-04:00",
+    "post": "18136829677838829"
+  },
+  {
+    "id": "70dd3700-abf4-494c-8259-5782c9e548cd",
+    "canal": "instagram-historia",
+    "fecha": "2026-12-24T16:46:10-04:00",
+    "post": "18123825692084806"
   }
 ]

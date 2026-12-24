@@ -1,0 +1,32 @@
+[
+ {
+  "titulo": "Encargado/a de Recursos Humanos",
+  "empresa": "ALDUCA",
+  "provincia": "Santo Domingo",
+  "area": "Recursos Humanos",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "3+ años",
+  "descripcion": "ALDUCA (Engineering & Architecture Solutions, Grupo ALDUCA: SRAD y TEKBOX) busca un/a Encargado/a de Recursos Humanos. Ofrece salario competitivo, todos los beneficios de ley y estabilidad y crecimiento en un grupo de ingeniería y construcción. Ubicación por confirmar.",
+  "requisitos": "Licenciatura en Psicología Industrial, Administración o afines | 3 a 5 años de experiencia en gestión humana | Dominio de nómina, TSS y Código de Trabajo | Prestaciones laborales y liquidaciones | Excel y Office avanzado",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "alduca@alduca.com.do (asunto: Recursos Humanos) · WhatsApp/Tel. 809-236-1810",
+  "redes": "si",
+  "imagen": "https://enlace-rd.vercel.app/flyers/alduca-encargado-recursos-humanos.jpg"
+ },
+ {
+  "titulo": "Encargado/a de Compras",
+  "empresa": "ALDUCA",
+  "provincia": "Santo Domingo",
+  "area": "Logística",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "1-3 años",
+  "descripcion": "ALDUCA (Engineering & Architecture Solutions) busca un/a Encargado/a de Compras. Funciones: cotizar y comparar precios, calidad y condiciones comerciales; negociar precios, plazos de entrega y condiciones de pago; elaborar órdenes de compra y darles seguimiento; coordinar la entrega de materiales en las obras; registrar y evaluar proveedores; gestionar servicios externos; preparar informes de compras. Ubicación por confirmar.",
+  "requisitos": "Licenciatura o técnico superior en Administración, Negocios, Logística, Contabilidad o áreas afines | Mínimo 2 años en compras y abastecimiento | Conocimiento del mercado de materiales de construcción | Experiencia en negociación con proveedores | Excel y sistemas administrativos | Disponibilidad para visitar proveedores y obras",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "alduca@alduca.com.do (asunto: Compras) · WhatsApp/Tel. 809-236-1810",
+  "redes": "si",
+  "imagen": "https://enlace-rd.vercel.app/flyers/alduca-encargado-compras.jpg"
+ }
+]

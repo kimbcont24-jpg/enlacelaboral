@@ -1,10 +1,11 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BadgeCheck, Ban, Flag, Search, Siren } from "lucide-react";
 
 import { Bloque, LEGAL_ACTUALIZADO, PaginaLegal } from "@/components/site/Legal";
 
 export const Route = createFileRoute("/seguridad")({
-  head: () => ({ meta: [{ title: "Empleo seguro: cómo evitar estafas | Enlace Laboral" }, { name: "description", content: "Señales de una oferta de empleo falsa en República Dominicana, cómo verificar una empresa y qué hacer si te estafaron." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/seguridad" }] }),
+  head: () => ({ meta: [{ title: "Empleo seguro: cómo evitar estafas | Enlace Laboral" }, ...metaImagen(imagenPagina("seguridad"), "Busca empleo sin caer en estafas"), { name: "description", content: "Señales de una oferta de empleo falsa en República Dominicana, cómo verificar una empresa y qué hacer si te estafaron." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/seguridad" }] }),
   component: Seguridad,
 });
 

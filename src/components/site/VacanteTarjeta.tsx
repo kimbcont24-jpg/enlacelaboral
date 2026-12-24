@@ -15,7 +15,7 @@ import { ChipCercania } from "@/components/site/CercaDeTi";
 import { useAhora } from "@/lib/reloj";
 
 /** Tarjeta compacta para cuadrículas (portada). */
-export function VacanteTarjeta({ job }: { job: Vacante }) {
+export function VacanteTarjeta({ job, conFecha = false }: { job: Vacante; /** Dice cuándo salió (listado de /vacantes). */ conFecha?: boolean }) {
   const ahora = useAhora();
   const aplicar = useApply();
   const etiqueta = job.modalidad === "Remoto" ? "Desde casa" : job.tipo;
@@ -41,7 +41,7 @@ export function VacanteTarjeta({ job }: { job: Vacante }) {
       ) : (
         <p className="mt-4 text-sm font-semibold text-muted-foreground/80">Sueldo no indicado</p>
       )}
-      <p className="mt-2 flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-3.5 shrink-0" aria-hidden="true" /> {job.provincia}<ChipCercania job={job} className="ml-1" /></p>
+      <p className="mt-2 flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-3.5 shrink-0" aria-hidden="true" /> {job.provincia}<ChipCercania job={job} className="ml-1" />{conFecha && <span>· {job.publicado}</span>}</p>
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-bold text-primary">{etiqueta}</span>
         {esVacantePublica(job) && <ChipEstado />}

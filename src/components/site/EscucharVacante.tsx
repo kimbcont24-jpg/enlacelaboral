@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Square, Volume2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { unirAbreviaturas } from "@/lib/presentar";
 
 /**
  * «Escuchar vacante»: lee la ficha en voz alta con la voz del propio celular o computadora (gratis, sin servicios externos).
@@ -48,7 +49,7 @@ export function EscucharVacante({ partes, className, claro = true }: Props) {
     const turno = ++cola.current;
     const voz = vozEspanol();
     // Frases cortas: en algunos celulares una frase muy larga se corta a los 15 segundos.
-    const frases = partes.map(limpiar).filter(Boolean).flatMap((p) => p.split(/(?<=[.!?:;])\s+/)).filter((f) => f.length > 1);
+    const frases = partes.map(limpiar).filter(Boolean).flatMap((p) => unirAbreviaturas(p.split(/(?<=[.!?:;])\s+/))).filter((f) => f.length > 1);
     if (!frases.length) return;
     setHablando(true);
     frases.forEach((f, i) => {

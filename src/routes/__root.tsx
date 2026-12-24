@@ -9,7 +9,9 @@ import { AvisoSeguimiento } from "@/components/site/AvisoSeguimiento";
 import { AvisoInstagram } from "@/components/site/SigueInstagram";
 import { iniciarInstalable } from "@/components/site/InstalarApp";
 import { Accesibilidad } from "@/components/site/Accesibilidad";
+import { Analitica, scriptAnalitica } from "@/components/site/Analitica";
 import { Header } from "@/components/site/Header";
+import { avisoVivoParaPagina, sembrarAvisoVivo } from "@/lib/aviso-vivo";
 import { scriptAviso } from "@/components/site/AvisoGlobal";
 import { temaDe } from "@/lib/temas-seccion";
 import { Footer } from "@/components/site/Footer";
@@ -59,7 +61,7 @@ const MARCA_LD = JSON.stringify({
       email: "info@enlacelaboralrd.com",
       contactPoint: [
         { "@type": "ContactPoint", contactType: "customer support", email: "info@enlacelaboralrd.com", areaServed: "DO", availableLanguage: "es" },
-        { "@type": "ContactPoint", contactType: "sales", email: "empresas@enlacelaboralrd.com", areaServed: "DO", availableLanguage: "es" },
+        { "@type": "ContactPoint", contactType: "sales", email: "info@enlacelaboralrd.com", areaServed: "DO", availableLanguage: "es" },
       ],
       sameAs: ["https://www.linkedin.com/company/enlacelaboralrd", "https://www.facebook.com/109048674048597", "https://www.instagram.com/enlacelaboralrd", "https://t.me/enlacelaboral", "https://whatsapp.com/channel/0029Vb7GW0UKLaHf3idEm62D"],
     },
@@ -94,6 +96,9 @@ function NotFoundComponent() {
   );
 }
 
+// De dónde toma el servidor los mensajes vivos: la copia de la CDN del sitio (en pruebas locales, AVISOS_ORIGEN).
+const SITIO_AVISOS = (import.meta.env.SSR && typeof process !== "undefined" && process.env["AVISOS_ORIGEN"]) || "https://enlacelaboralrd.com";
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   // Lo que toda página necesita para pintarse completa desde el primer momento (aviso de arriba, textos y
   // el número de vacantes del menú) viaja dentro de la página. Solo lo arma el servidor, de su copia en memoria;
@@ -101,8 +106,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   // `hora`: el momento en que se escribió la página (ver lib/reloj: evita que React la reconstruya al abrir una copia guardada).
   loader: async () => {
     const hora = Date.now();
-    const [contenido, total] = await Promise.all([contenidoParaPagina(), totalParaPagina()]);
-    return { contenido, total, hora };
+    const [contenido, total, avisoVivo] = await Promise.all([contenidoParaPagina(), totalParaPagina(), avisoVivoParaPagina(SITIO_AVISOS)]);
+    return { contenido, total, hora, avisoVivo };
   },
   staleTime: Infinity,
   head: ({ loaderData }) => ({
@@ -116,6 +121,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:site_name", content: "Enlace Laboral RD" },
       { property: "og:locale", content: "es_DO" },
       { property: "og:type", content: "website" },
+      // Deja que Google muestre la imagen grande junto al resultado. Las páginas con noindex ponen la suya y reemplazan esta.
+      { name: "robots", content: "index, follow, max-image-preview:large" },
       { property: "og:title", content: "Enlace Laboral · Empleos en República Dominicana" },
       { property: "og:description", content: "Vacantes reales de empresas, portales e instituciones de República Dominicana, en un solo lugar. Aplicar es gratis." },
       { property: "og:image", content: "https://enlacelaboralrd.com/og/paginas/portada.png?v=1" },
@@ -146,8 +153,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     scripts: [
       // Vercel Web Analytics: visitas, páginas, origen y dispositivo (sin cookies).
-      { children: "window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};" },
-      { src: "/_vercel/insights/script.js", defer: true },
+      { children: scriptAnalitica },
+      { src: "/_vercel/insights/script.js", defer: true, "data-disable-auto-track": "1" },
       { children: scriptRescate },{ children: scriptApariencia }, { children: scriptEntrada }, { children: scriptAviso }, { type: "application/ld+json", children: MARCA_LD }],
   }),
   shellComponent: RootShell,
@@ -174,6 +181,7 @@ function RootComponent() {
   const inicio = Route.useLoaderData();
   sembrarContenido(inicio?.contenido);
   sembrarTotal(inicio?.total);
+  sembrarAvisoVivo(inicio?.avisoVivo);
   // Mientras la página se arma (servidor) o se conecta (navegador), los tiempos se calculan con la hora en que se escribió
   // (ver lib/reloj). La sueltan los propios componentes al quedar conectados; por si en la página no hay ninguno, a los 10 s.
   if (typeof window === "undefined" || !conectada) fijarHoraDePagina(inicio?.hora);
@@ -195,6 +203,7 @@ function RootComponent() {
       <ApplyProvider>
         {/* En las secciones «Enlace X» todo lo fijo (menú, logo, avisos, robot, accesibilidad) toma sus colores. */}
         <div className="contents" data-tema={tema?.id} style={tema?.vars as CSSProperties | undefined}>
+        <Analitica />
         <EntradaLogo />
         <Outlet />
         <RobotNexa />

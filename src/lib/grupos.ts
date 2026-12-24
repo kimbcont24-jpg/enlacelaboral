@@ -43,6 +43,12 @@ export const trazosDe = (icono: string | undefined): TrazosIcono => ICONOS_GRUPO
 
 /** Las dos líneas y el ícono de la imagen de un grupo. */
 export function piezaGrupo(l: Landing): { linea1: string; linea2: string; trazos: TrazosIcono } {
+  if (l.tipo === "combo") {
+    const b = piezaGrupo(l.base);
+    // «Choferes / en Santiago»; los que no se entienden solos llevan «Empleos» delante.
+    const solo = /^(Sin experiencia|Salario visible|Bilingües|Sector público)$/.test(b.linea2);
+    return { linea1: solo ? `${b.linea1} ${b.linea2.toLowerCase()}` : b.linea2, linea2: `en ${nombreCorto(l.provincia.nombre)}`, trazos: b.trazos };
+  }
   const [icono, corto] = GRUPOS[l.slug] ?? ["briefcase"];
   const nombre = corto ?? (l.tipo === "puesto" ? puestoPorSlug(l.slug)?.plural ?? l.nombre : l.nombre);
   return { linea1: ANTES[l.slug] ?? "Empleos de", linea2: nombre, trazos: trazosDe(icono) };

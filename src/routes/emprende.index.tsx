@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight, BadgeCheck, FileCheck2, Building2, CalendarHeart, Check, ChevronDown, Clock3, HeartHandshake, Megaphone, Receipt, Search, Sparkles, Store, X,
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/emprende/")({
     ? {
       meta: [
         { title: `${NOMBRE_VITRINA}: independientes y microempresas que le resuelven a tu empresa | Enlace Laboral` },
-        { name: "description", content: "Bizcochos, uniformes, fotos, talleres, diseño, catering y más: proveedores de República Dominicana para empresas, con sellos e Índice de confianza. Pide cotización gratis o crea tu perfil si eres emprendedor." },
+        ...metaImagen(imagenPagina("emprende"), "Contrata a quien emprende"), { name: "description", content: "Bizcochos, uniformes, fotos, talleres, diseño, catering y más: proveedores de República Dominicana para empresas, con sellos e Índice de confianza. Pide cotización gratis o crea tu perfil si eres emprendedor." },
       ],
       links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/emprende" }],
     }

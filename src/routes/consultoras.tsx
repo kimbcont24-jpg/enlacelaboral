@@ -9,7 +9,7 @@ import { SelloReclutador } from "@/components/site/JobCard";
 import { supabase } from "@/integrations/supabase/client";
 import { directorioEmpresas } from "@/lib/directorio-empresas";
 import { slug } from "@/lib/empleos";
-import { imagenLanding, metaImagen } from "@/lib/og-meta";
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { nombreEmpresa } from "@/lib/presentar";
 import { useAhora } from "@/lib/reloj";
 import { hace, publicadasCompartidas, SITIO, type Vacante } from "@/lib/vacantes";
@@ -58,7 +58,7 @@ export const Route = createFileRoute("/consultoras")({
     meta: [
       { title: TITULO }, { name: "description", content: DESC },
       { property: "og:title", content: "Enlace Consultoras · Quienes reclutan para las empresas en RD" }, { property: "og:description", content: DESC },
-      ...metaImagen(imagenLanding("consultoras", "Consultoras"), "Consultoras de reclutamiento en República Dominicana"),
+      ...metaImagen(imagenPagina("consultoras"), "Consultoras de reclutamiento en República Dominicana"),
     ],
     links: [{ rel: "canonical", href: `${SITIO}/consultoras` }],
   }),

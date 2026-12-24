@@ -20,7 +20,7 @@ export type MensajeAviso = { texto: string; etiqueta: string; enlace: string; bo
 
 export type Controles = {
   activos: Record<ClaveControl, boolean>;
-  aviso: { visible: boolean; texto: string; tipo: "info" | "alerta"; hasta: string; mensajes: MensajeAviso[] };
+  aviso: { visible: boolean; texto: string; tipo: "info" | "alerta"; hasta: string; mensajes: MensajeAviso[]; vivos: boolean; vencido: boolean };
 };
 
 export const MAX_MENSAJES_AVISO = 5;
@@ -43,7 +43,7 @@ function leerMensajes(json: string | undefined, textoViejo: string): MensajeAvis
 
 const porDefecto: Controles = {
   activos: { ctl_empresas: true, ctl_pedidos: true, ctl_avisos_pedidos: true, ctl_redes: true, ctl_renovar: true, ctl_hojas: true },
-  aviso: { visible: false, texto: "", tipo: "info", hasta: "", mensajes: [] },
+  aviso: { visible: false, texto: "", tipo: "info", hasta: "", mensajes: [], vivos: false, vencido: false },
 };
 
 function aControles(contenido: ContenidoSitio): Controles {
@@ -55,7 +55,9 @@ function aControles(contenido: ContenidoSitio): Controles {
   const hasta = (m.get("aviso_hasta") ?? "").trim();
   const vencido = /^\d{4}-\d{2}-\d{2}$/.test(hasta) && Date.now() > new Date(`${hasta}T23:59:59-04:00`).getTime();
   const mensajes = leerMensajes(m.get("aviso_mensajes"), texto);
-  return { activos, aviso: { visible: m.get("ctl_aviso") === "on" && mensajes.length > 0 && !vencido, texto, tipo: m.get("aviso_tipo") === "alerta" ? "alerta" : "info", hasta, mensajes } };
+  // «aviso_vivos»: mensajes que escribe el sitio con números reales (lib/aviso-vivo). La fecha de quitarse solo aplica a los de Kim.
+  const vivos = m.get("aviso_vivos") !== "off";
+  return { activos, aviso: { vivos, vencido, visible: m.get("ctl_aviso") === "on" && (vivos || (mensajes.length > 0 && !vencido)), texto, tipo: m.get("aviso_tipo") === "alerta" ? "alerta" : "info", hasta, mensajes } };
 }
 
 /**

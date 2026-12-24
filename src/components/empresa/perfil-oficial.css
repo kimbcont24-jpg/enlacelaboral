@@ -1,0 +1,51 @@
+/* /empresa/enlace-rd (24 dic 2026). Solo lo carga ese perfil. Usa fx-* y bt-* de styles.css; aquí va lo propio (po-*).
+   --p lo pone lib/fx-pagina con el scroll. Sin JavaScript vale 1: se ve el estado final. */
+
+/* 1 · El CV se aparta y aparece la persona */
+.po-cv { --q: clamp(0, calc((var(--p, 1) - .42) / .38), 1); height: 210vh; }
+.po-cv-fijo { position: sticky; top: var(--hdr, 72px); min-height: calc(100svh - var(--hdr, 72px)); }
+.po-foto { opacity: calc(.12 + var(--q) * .88); filter: grayscale(calc(1 - var(--q))); transform: scale(calc(.92 + var(--q) * .08)); }
+.po-hoja { transform-origin: 0 0; transform: translate(calc(var(--q) * -22%), calc(var(--q) * -4%)) rotate(calc(-2deg - var(--q) * 8deg)) scale(calc(1 - var(--q) * .52)); box-shadow: 0 34px 70px -30px rgb(0 0 0 / .8); }
+.po-ve { --k: clamp(0, calc(var(--q) * 4.2 - 1.1 - var(--i)), 1); opacity: var(--k); transform: translateX(calc((1 - var(--k)) * 46px)); }
+.po-dice { opacity: calc(1 - var(--q) * .62); }
+.po-luz { background: linear-gradient(#ffd84d, #ffd84d) no-repeat 0 94% / calc(var(--q) * 100%) .13em; }
+
+/* 2 · Dos puertas: la que eliges se abre */
+.po-puerta { transition: flex-grow .6s cubic-bezier(.2, .7, .2, 1), background-color .35s; }
+.po-dentro { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .5s cubic-bezier(.2, .7, .2, 1), opacity .35s, visibility 0s .5s; }
+.po-dentro > div { overflow: hidden; min-height: 0; }
+.po-puerta.is-abierta .po-dentro { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition-delay: 0s; }
+.po-paso { transition: translate .2s ease; }
+.po-paso:hover { translate: 5px 0; }
+
+/* 3 · Así miramos una vacante: cada línea se revisa al bajar */
+.po-linea { --on: clamp(0, calc((var(--p, 1) * (var(--n) + .8) - var(--i)) * 1.7), 1); }
+.po-mal { background: linear-gradient(#d81b60, #d81b60) no-repeat 0 56% / calc(var(--on) * 100%) 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.po-nota { opacity: var(--on); transform: translateX(calc((1 - var(--on)) * 22px)); }
+
+/* 4 · «Aquí sí»: las tarjetas se montan una sobre otra */
+.po-pila > li { position: sticky; top: calc(var(--hdr, 72px) + 16px + var(--i) * 16px); }
+
+/* 5 · En vivo */
+@keyframes po-late { 0% { box-shadow: 0 0 0 0 rgb(15 157 88 / .55); } 70%, 100% { box-shadow: 0 0 0 11px rgb(15 157 88 / 0); } }
+.po-late { animation: po-late 1.9s ease-out infinite; }
+
+/* 6 · Línea de tiempo */
+.po-via > span { display: block; height: 100%; background: #ffd84d; transform-origin: top; transform: scaleY(var(--p, 1)); }
+.po-hito { --on: clamp(0, calc((var(--p, 1) * (var(--n) + .5) - var(--i)) * 1.7), 1); }
+.po-hito > .po-punto { background: color-mix(in srgb, #ffd84d calc(var(--on) * 100%), #1c3a66); }
+.po-hito > div { opacity: calc(.4 + var(--on) * .6); transform: translateX(calc((1 - var(--on)) * 20px)); }
+
+.po-foco:focus-visible { outline: 3px solid #1d6ff2; outline-offset: 3px; }
+.po-foco-claro:focus-visible { outline: 3px solid #ffd84d; outline-offset: 3px; }
+
+/* Pantallas muy bajitas (celular acostado): sin escena fija */
+@media (max-height: 540px) { .po-cv { height: auto; --q: 1; } .po-cv-fijo { position: static; } .po-pila > li { position: static; } }
+html.a11y-quieto .po-cv { height: auto; --q: 1; }
+html.a11y-quieto .po-cv-fijo, html.a11y-quieto .po-pila > li { position: static; }
+@media (prefers-reduced-motion: reduce) {
+  .po-cv { height: auto; --q: 1; }
+  .po-cv-fijo, .po-pila > li { position: static; }
+  .po-puerta, .po-dentro, .po-paso { transition: none; }
+  .po-late { animation: none; }
+}

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { campo, rotulo } from "@/components/admin/comun";
 import { supabase } from "@/integrations/supabase/client";
+import { almacen } from "@/integrations/supabase/extras";
 import { areas, modalidades, opcionesExperiencia, provincias, tiposEmpleo } from "@/lib/data";
 import type { Borrador } from "@/lib/extraer";
 import { AVISO_CORREO, analizarTexto, crearLector, esRepetida, leerFoto, prepararFoto, type Lector } from "@/lib/ocr";
@@ -141,9 +142,9 @@ export function DesdeFotos({ uid }: { uid: string }) {
       const blob = blobs.current.get(it.id);
       if (blob) {
         const ruta = `${new Date().getFullYear()}/${crypto.randomUUID()}.jpg`;
-        const { error: eSub } = await supabase.storage.from("flyers").upload(ruta, blob, { contentType: "image/jpeg", cacheControl: "31536000" });
+        const { error: eSub } = await (await almacen()).from("flyers").upload(ruta, blob, { contentType: "image/jpeg", cacheControl: "31536000" });
         if (eSub) toast.error("No pude guardar la imagen. La vacante se publica sin ella.");
-        else imagen = supabase.storage.from("flyers").getPublicUrl(ruta).data.publicUrl;
+        else imagen = (await almacen()).from("flyers").getPublicUrl(ruta).data.publicUrl;
       }
       const fila = filaDesde({ ...it.b, imagen });
       const empresaId = await miEmpresa(uid);
