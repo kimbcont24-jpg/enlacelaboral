@@ -3,6 +3,8 @@ import { Check, Copy, Download, ExternalLink, Loader2, Search, X } from "lucide-
 import { toast } from "sonner";
 
 import { campo, rotulo, Tarjeta } from "@/components/admin/comun";
+import { Mensaje } from "@/components/admin/Mensaje";
+import { fraseDeHoy } from "@/lib/frases-compartir";
 import { boton, Editor, pastilla } from "@/components/admin/CompartirGrupos";
 import { buscarPiezas, empresasConDiseno, FAMILIAS, notasPublicadas, todasLasPiezas, unir, type Empresa, type Familia, type Nota, type Pieza } from "@/lib/disenos-panel";
 import { CANALES, disenosDe, DISENOS, type Canal } from "@/lib/grupos-enlace";
@@ -60,7 +62,7 @@ export function Disenos() {
 
   return (
     <div className="space-y-5">
-      <Tarjeta titulo="Todos los diseños" ayuda={`${n(total)} ${buscando ? "encontrados" : "imágenes en pequeño"}. Toca una para verla en grande. Cargan a medida que bajas.`}>
+      <Tarjeta titulo="Todos los diseños" ayuda={`${n(total)} ${buscando ? "encontrados" : "imágenes en pequeño"}. «Copiar con frase» lleva un mensaje listo con su enlace, y cambia cada día. Toca la imagen para elegir otra frase.`}>
         <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_14rem]">
           <label><span className={rotulo}>Empresa, puesto, provincia o página</span>
             <span className="relative block"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" /><input type="search" value={empresa ? empresa.nombre : texto} onChange={(e) => { setEmpresa(null); setTexto(e.target.value); }} placeholder="Escribe el nombre de la empresa" className={`${campo} pl-9`} /></span>
@@ -121,10 +123,11 @@ function Mini({ p, canal, abrir }: { p: Pieza; canal: Canal; abrir: (p: Pieza) =
         <span className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{p.detalle}</span>
       </button>
       {p.oculta ? <p className="mt-2 text-xs font-semibold text-[#6b4a00]">No lo compartas aún</p> : (
-        <div className="mt-2 flex items-center gap-1 border-t border-border pt-1.5">
+        <><button type="button" onClick={() => void copiar(fraseDeHoy(p.frases(canal, enlace), p.id).texto, "Mensaje copiado. Pégalo y comparte.")} className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-2 text-sm font-bold text-white"><Copy className="size-4 shrink-0" aria-hidden="true" /> Copiar con frase</button>
+        <div className="mt-1 flex items-center gap-1 border-t border-border pt-1.5">
           <a href={enlace} target="_blank" rel="noopener" title={enlace} className="min-w-0 flex-1 truncate text-xs text-primary hover:underline">{enlace.replace("https://", "")}</a>
           <button type="button" aria-label={`Copiar el enlace de ${p.nombre}`} onClick={() => void copiar(enlace, "Enlace copiado.").then((ok) => { if (ok) { setCopiado(true); setTimeout(() => setCopiado(false), 2000); } })} className="grid size-9 shrink-0 place-items-center rounded-lg text-primary hover:bg-muted">{copiado ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}</button>
-        </div>
+        </div></>
       )}
     </li>
   );
@@ -141,12 +144,11 @@ function EnGrande({ p, canal, cerrar }: { p: Pieza; canal: Canal; cerrar: () => 
         {p.grupo ? <Editor f={p.grupo.f} inicial={p.grupo.d} canalInicial={canal} /> : (
           <Tarjeta titulo={p.nombre} ayuda={p.detalle}>
             <img src={p.grande} width={alta ? 1080 : 1200} height={alta ? 1350 : 630} alt={`Diseño de ${p.nombre}`} className={`${alta ? "mx-auto aspect-[4/5] max-w-sm" : "aspect-[1200/630]"} w-full rounded-xl border border-border bg-muted`} />
-            {p.oculta ? <p className="mt-4 rounded-xl bg-[#fff6db] p-3 text-sm font-semibold text-[#6b4a00]">Esta página todavía no está publicada. No compartas su enlace.</p> : <p className="mt-4 break-all text-sm font-semibold text-primary">{enlace}</p>}
-            <div className="mt-4 flex flex-wrap gap-2">
-              {!p.oculta && <button type="button" onClick={() => void copiar(enlace, "Enlace copiado.")} className={`${boton} bg-primary text-white`}><Copy className="size-4" aria-hidden="true" /> Copiar enlace</button>}
+            {p.oculta ? <p className="mt-4 rounded-xl bg-[#fff6db] p-3 text-sm font-semibold text-[#6b4a00]">Esta página todavía no está publicada. No compartas su enlace.</p> : null}
+            <Mensaje id={p.id} frases={p.oculta ? null : p.frases} canal={canal} enlace={enlace}>
               <a href={p.grande} download={`enlace-${p.id}.png`} className={`${boton} border border-border hover:border-primary`}><Download className="size-4" aria-hidden="true" /> Imagen</a>
               {!p.oculta && <a href={enlace.split("?")[0]} target="_blank" rel="noopener" className={`${boton} border border-border hover:border-primary`}>Abrir la página <ExternalLink className="size-4" aria-hidden="true" /></a>}
-            </div>
+            </Mensaje>
           </Tarjeta>
         )}
       </div>

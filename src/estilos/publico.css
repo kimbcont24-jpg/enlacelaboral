@@ -32,6 +32,7 @@
 @source not "../components/admin/Jornada.tsx";
 @source not "../components/admin/Mando.tsx";
 @source not "../components/admin/MarcaEmpleadora.tsx";
+@source not "../components/admin/Mensaje.tsx";
 @source not "../components/admin/MenuAdmin.tsx";
 @source not "../components/admin/MotorEmpresas.tsx";
 @source not "../components/admin/Opiniones.tsx";
@@ -104,6 +105,7 @@
 @source not "../lib/entrevista-guias.ts";
 @source not "../lib/evaluacion.ts";
 @source not "../lib/exportar.ts";
+@source not "../lib/frases-compartir.ts";
 @source not "../lib/grupos-panel.ts";
 @source not "../lib/hojas-imprimir.ts";
 @source not "../lib/insignias-panel.ts";

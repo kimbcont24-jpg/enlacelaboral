@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, CircleCheckBig, Copy, Download, ExternalLink, Images, Loader2, Search } from "lucide-react";
+import { CircleCheckBig, Download, ExternalLink, Images, Loader2, Search } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { campo, Kpi, rotulo, Tarjeta } from "@/components/admin/comun";
+import { Mensaje } from "@/components/admin/Mensaje";
 import { sinTildes } from "@/lib/buscar";
 import { nombreCorto } from "@/lib/empleos";
 import { leerMetricas, type FilaMetrica } from "@/lib/espacios-marcas";
+import { frasesGrupo } from "@/lib/frases-compartir";
 import { TIPOS_GRUPO, type TipoGrupo } from "@/lib/grupos";
 import { CANALES, claveGrupo, disenosDe, esAnterior, marcaEnlace, type Canal, type Diseno } from "@/lib/grupos-enlace";
 import { combinar, haceCuanto, historiaDe, hoyRD, marcarCompartido, MINIMO, sugerencias, todasLasCombinaciones, todasLasFichas, type Ficha } from "@/lib/grupos-panel";
@@ -23,7 +25,6 @@ const OTRAS: Record<string, string> = { empresa: "Perfiles de empresas", vacante
 const imagenDe = (f: Ficha, d: Diseno) => imagenLanding(f.slug, undefined, f.tipo === "provincia" && d === 1 ? undefined : d, f.total).replace(SITIO, "");
 export const miniDe = (f: Ficha, d: Diseno = 1) => miniaturaLanding(f.slug, f.tipo === "provincia" && d === 1 ? undefined : d);
 export const enlaceDe = (f: Ficha, c: Canal, d: Diseno) => `${SITIO}/empleos/${f.slug}?c=${marcaEnlace(c, d === 1 && f.tipo !== "combinacion" ? undefined : d)}`;
-const mensajeDe = (f: Ficha) => `📢 *${f.titulo}*\n${n(f.total)} vacantes publicadas en los últimos 30 días. Aplica gratis, sin crear cuenta.`;
 
 type Vista = "hoy" | "todos" | "combinar" | "resultados";
 const VISTAS: [Vista, string][] = [["hoy", "Para hoy"], ["todos", "Todos los grupos"], ["combinar", "Combinaciones"], ["resultados", "Resultados"]];
@@ -164,13 +165,9 @@ function Combinar({ fichas, combos, ...p }: PropsLista & { fichas: Ficha[]; comb
 export function Editor({ f, inicial = 1, canalInicial = "wa", ultimo, alMarcar }: { f: Ficha; inicial?: Diseno; canalInicial?: Canal; ultimo?: string; alMarcar?: () => void }) {
   const [diseno, setDiseno] = useState<Diseno>(inicial);
   const [canal, setCanal] = useState<Canal>(canalInicial);
-  const [texto, setTexto] = useState(() => mensajeDe(f));
-  const [copiado, setCopiado] = useState<"" | "todo" | "enlace">("");
+  const frases = useMemo(() => frasesGrupo(f), [f]);
   const [marca, setMarca] = useState<"" | "guardando" | Canal>("");
   const enlace = enlaceDe(f, canal, diseno);
-  const copiar = async (que: "todo" | "enlace") => {
-    try { await navigator.clipboard.writeText(que === "todo" ? `${texto}\n\n${enlace}` : enlace); setCopiado(que); setTimeout(() => setCopiado(""), 2500); } catch { toast.error("No se pudo copiar. Selecciona el enlace y cópialo a mano."); }
-  };
   const marcar = async () => {
     setMarca("guardando");
     try { await marcarCompartido(f.slug, canal); setMarca(canal); alMarcar?.(); toast.success(`Anotado: ${f.nombre}, ${CANALES[canal]}.`); } catch { setMarca(""); toast.error("No se pudo anotar. Prueba otra vez."); }
@@ -191,14 +188,10 @@ export function Editor({ f, inicial = 1, canalInicial = "wa", ultimo, alMarcar }
       <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Dónde lo vas a poner">
         {canales.map((c) => <button key={c} type="button" aria-pressed={canal === c} onClick={() => setCanal(c)} className={pastilla(canal === c)}>{CANALES[c]}</button>)}
       </div>
-      <label className="mt-5 block"><span className={rotulo}>Mensaje</span><textarea rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} className={campo} /></label>
-      <p className="mt-2 break-all text-sm font-semibold text-primary">{enlace}</p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" onClick={() => void copiar("todo")} className={`${boton} bg-primary text-white`}>{copiado === "todo" ? <Check className="size-4" /> : <Copy className="size-4" />}{copiado === "todo" ? "Copiado" : "Copiar mensaje y enlace"}</button>
-        <button type="button" onClick={() => void copiar("enlace")} className={`${boton} border border-border hover:border-primary`}>{copiado === "enlace" ? "Copiado" : "Solo el enlace"}</button>
+      <Mensaje id={f.slug} frases={frases} canal={canal} enlace={enlace}>
         {canal === "wa" && <a href={CANAL_WHATSAPP} target="_blank" rel="noopener noreferrer" className={`${boton} border border-border hover:border-primary`}>Abrir mi canal</a>}
         <a href={imagenDe(f, diseno)} download={`enlace-${f.slug}.png`} className={`${boton} border border-border hover:border-primary`}><Download className="size-4" /> Imagen</a>
-      </div>
+      </Mensaje>
       <p className="mt-2 text-sm text-muted-foreground">Al pegarlo en WhatsApp, espera a que salga la imagen antes de enviar.</p>
       <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-border pt-4">
         <button type="button" disabled={marca === "guardando" || marca === canal} onClick={() => void marcar()} className={`${boton} bg-[#ffc83d] text-[#0a2f5c] disabled:opacity-60`}><CircleCheckBig className="size-4" /> {marca === canal ? "Anotado" : "Ya lo compartí"}</button>
