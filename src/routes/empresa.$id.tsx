@@ -41,7 +41,8 @@ import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { VacanteTarjeta } from "@/components/site/VacanteTarjeta";
 import { supabase } from "@/integrations/supabase/client";
-import { empleosEsPrincipal, esEmpresaGenerica, slug as slugDe } from "@/lib/empleos";
+import { esEmpresaGenerica, slug as slugDe } from "@/lib/empleos";
+import { empleosEsPrincipal, empresasHistoricas } from "@/lib/empresas-historicas";
 import { senalesEmpresa, sitioSeguro, type EmpresaPublica } from "@/lib/empresa-publica";
 import { cargarOpiniones, general, useOpiniones, type OpinionesEmpresa, type TipoOpinion } from "@/lib/opiniones";
 import { colorEmpresa, haceDias, radiografia, useSeguirEmpresa, type Radiografia } from "@/lib/perfil-empresa";
@@ -133,7 +134,7 @@ export const Route = createFileRoute("/empresa/$id")({
     const slug = slugDe(nombre);
     const opiniones = await cargarOpiniones(slug).catch(() => null);
     const consultora = todas.some((j) => !!j.recluta && slugDe(j.recluta) === slug) || (vacantes.length === 0 && (await esConsultora(slug)));
-    return { slug, nombre, consultora, cuenta, vacantes, opiniones, rx: radiografia(nombre, vacantes, todas), pulso: slug === PERFIL_PROPIO ? pulsoCasa(todas) : null, fija, portal, principalEmpleos: slug !== PERFIL_PROPIO && empleosEsPrincipal(slug, todas) };
+    return { slug, nombre, consultora, cuenta, vacantes, opiniones, rx: radiografia(nombre, vacantes, todas), pulso: slug === PERFIL_PROPIO ? pulsoCasa(todas) : null, fija, portal, principalEmpleos: slug !== PERFIL_PROPIO && empleosEsPrincipal(slug, todas, await empresasHistoricas()) };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Empresa | Enlace Laboral" }, { name: "robots", content: "noindex" }] };

@@ -20,7 +20,9 @@ import { Header } from "@/components/site/Header";
 import { JobCard } from "@/components/site/JobCard";
 import { CONCURSA_GUIA, CONCURSA_URL, colecciones } from "@/lib/colecciones";
 import { DatosLanding } from "@/components/site/DatosLanding";
-import { combosActivos, descripcionLanding, empresaIndexable, empresasActivas, filtrarLanding, landingsArea, landingsNivel, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, tituloLanding, type Landing } from "@/lib/empleos";
+import { combosActivos, descripcionLanding, empresasActivas, filtrarLanding, landingsArea, landingsNivel, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, slug as slugDe, tituloLanding, type Landing } from "@/lib/empleos";
+import { EmpresaSinVacantes } from "@/components/site/EmpresaSinVacantes";
+import { empresasHistoricas, empresaVaAGoogle, historiaEmpresa, parecidasA, resolverConHistoria } from "@/lib/empresas-historicas";
 import { leerMarca } from "@/lib/grupos-enlace";
 import { publicadasCompartidas, SITIO } from "@/lib/vacantes";
 
@@ -29,7 +31,10 @@ export const Route = createFileRoute("/empleos/$slug")({
     // La página de empleos remotos ahora es la sección Enlace Remoto (20 dic 2026).
     if (params.slug === "remoto") throw redirect({ to: "/remoto", statusCode: 301 });
     const jobs = await publicadasCompartidas(context.queryClient).catch(() => []);
-    const landing = resolverLanding(params.slug, jobs);
+    // Provincias, áreas y puestos no necesitan el historial; las empresas sí: su página no se borra al quedarse sin vacantes.
+    const fija = resolverLanding(params.slug, []);
+    const historicas = fija ? new Map() : await empresasHistoricas();
+    const landing = fija ?? resolverConHistoria(params.slug, jobs, historicas);
     if (!landing) throw notFound();
     const lista = filtrarLanding(landing, jobs);
     // Combinaciones con vacantes suficientes ligadas a esta página: puesto → provincias, provincia → puestos.
@@ -38,7 +43,14 @@ export const Route = createFileRoute("/empleos/$slug")({
     const instituciones = landing.slug === "sector-publico"
       ? institucionesEstado(jobs, await directorioFijo())
       : [];
-    return { landing, lista, instituciones, relacionados, empresas: empresasActivas(jobs).slice(0, 12) };
+    // Si la base no respondió (jobs vacío) no se afirma que la empresa está sin vacantes.
+    const vacia = landing.tipo === "empresa" && lista.length === 0 && jobs.length > 0;
+    const historia = vacia ? await historiaEmpresa(landing.slug) : null;
+    const parecidas = vacia ? parecidasA(historia, jobs) : [];
+    const portalFijo = vacia ? (await directorioFijo()).find((f) => slugDe(f.empresa ?? "") === landing.slug)?.portal ?? "" : "";
+    const portal = /^https:\/\//i.test(portalFijo) ? portalFijo : null;
+    const aGoogle = landing.tipo === "empresa" ? empresaVaAGoogle(landing, lista.length, historicas) : true;
+    return { landing, lista, vacia, historia, parecidas, portal, aGoogle, instituciones, relacionados, empresas: empresasActivas(jobs).slice(0, 12) };
   },
   head: ({ loaderData, match }) => {
     // Enlace del panel «Compartir por grupos»: ?c=wa2 trae el canal y el diseño de la imagen.
@@ -51,7 +63,7 @@ export const Route = createFileRoute("/empleos/$slug")({
     const title = landing.tipo === "empresa" ? `Empleos y vacantes en ${landing.nombre} ${anio}${n} | Enlace Laboral` : `${tituloLanding(landing)} ${anio}${n} | Enlace Laboral`;
     const desc = landing.tipo === "empresa" ? descripcionEmpresa(landing.nombre, lista) : descripcionLanding(landing, lista.length);
     return {
-      meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...metaImagen(imagenLanding(landing.slug, landing.tipo === "empresa" ? landing.nombre : undefined, diseno, lista.length), tituloLanding(landing)), ...(lista.length === 0 || (landing.tipo === "empresa" && !empresaIndexable(landing.nombre, lista.length)) || ((landing.tipo === "combo" || landing.tipo === "puesto") && lista.length < MIN_VACANTES_COMBO) ? [{ name: "robots", content: "noindex, follow" }] : [])],
+      meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...metaImagen(imagenLanding(landing.slug, landing.tipo === "empresa" ? landing.nombre : undefined, diseno, lista.length), tituloLanding(landing)), ...((landing.tipo === "empresa" ? !loaderData.aGoogle : lista.length === 0) || ((landing.tipo === "combo" || landing.tipo === "puesto") && lista.length < MIN_VACANTES_COMBO) ? [{ name: "robots", content: "noindex, follow" }] : [])],
       links: [{ rel: "canonical", href: `${SITIO}/empleos/${landing.slug}` }],
       scripts: [{ type: "application/ld+json", children: ldLanding(landing, lista) }],
     };
@@ -61,6 +73,7 @@ export const Route = createFileRoute("/empleos/$slug")({
 
 /** Descripción de la página de una empresa con puestos reales (nunca inventados) para que el resultado en Google diga qué hay adentro. */
 function descripcionEmpresa(nombre: string, lista: { titulo: string }[]): string {
+  if (!lista.length) return `${nombre} no tiene vacantes abiertas ahora. Mira los puestos que ha tenido antes, empleos parecidos abiertos hoy y activa una alerta gratis.`;
   const cuantas = lista.length === 1 ? "1 vacante abierta" : `${lista.length} vacantes abiertas`;
   const corto = (t: string) => (t.length > 38 ? `${t.slice(0, 36).trimEnd()}…` : t);
   const puestos = [...new Set(lista.map((j) => j.titulo.trim()).filter(Boolean))].slice(0, 2).map(corto);
@@ -103,9 +116,9 @@ function promosDe(lista: { area: string }[], areaFija: string): { entre: Map<num
 }
 
 function Empleos() {
-  const { landing, lista, instituciones, empresas, relacionados } = Route.useLoaderData();
+  const { landing, lista, vacia: sinVacantes, historia, parecidas, portal, instituciones, empresas, relacionados } = Route.useLoaderData();
   const titulo = tituloLanding(landing);
-  const area = landing.tipo === "area" ? landing.nombre : landing.tipo === "combo" && landing.base.tipo === "area" ? landing.base.nombre : "";
+  const area = sinVacantes ? historia?.areas.find((a) => a !== "Otros") ?? "" : landing.tipo === "area" ? landing.nombre : landing.tipo === "combo" && landing.base.tipo === "area" ? landing.base.nombre : "";
   const provincia = landing.tipo === "provincia" && landing.nombre !== "Remoto desde RD" ? landing.nombre : landing.tipo === "combo" ? landing.provincia.nombre : "";
   // La página de una empresa es de ella: ahí no van promociones entre sus vacantes.
   const conPromos = landing.tipo !== "empresa" && lista.length > 0;
@@ -118,7 +131,7 @@ function Empleos() {
       <div className="mx-auto max-w-7xl px-6 pb-20 pt-10">
         <nav aria-label="Ruta" className="text-sm text-muted-foreground"><Link to="/" className="hover:text-primary">Inicio</Link> › <Link to="/vacantes" className="hover:text-primary">Vacantes</Link> › {landing.tipo === "combo" && <><Link to="/empleos/$slug" params={{ slug: landing.base.slug }} className="hover:text-primary">{tituloLanding(landing.base)}</Link> › </>}<span className="text-foreground">{titulo}</span></nav>
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight md:text-4xl">{titulo}</h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">{descripcionLanding(landing, lista.length)}</p>
+        <p className="mt-2 max-w-2xl text-muted-foreground">{sinVacantes ? "Qué ha buscado antes, empleos parecidos abiertos hoy y cómo enterarte de los nuevos." : descripcionLanding(landing, lista.length)}</p>
         {landing.tipo === "empresa" && (
           <Link to="/empresa/$id" params={{ id: landing.slug }} className="mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-sm font-bold text-[#1557c4] hover:border-[#1d6ff2]">Ver perfil de {landing.nombre}: opiniones y calificaciones →</Link>
         )}
@@ -142,13 +155,15 @@ function Empleos() {
                 <div className="space-y-4">{lista.slice(0, 40).map((job, i) => <Fragment key={job.id}><JobCard job={job} />{promos?.entre.get(i)}</Fragment>)}{promos?.alFinal}</div>
                 {lista.length > 40 && <p className="mt-6 text-center text-sm text-muted-foreground">Mostrando 40 de {lista.length}. <Link to="/vacantes" className="font-semibold text-primary underline">Ver todas las vacantes</Link> y filtrar.</p>}
               </>
+            ) : sinVacantes ? (
+              <EmpresaSinVacantes nombre={landing.nombre} slug={landing.slug} historia={historia} parecidas={parecidas} portal={portal} />
             ) : (
               <div className="rounded-2xl border border-dashed border-border p-10 text-center">
                 <p className="font-bold">Ahora mismo no hay vacantes aquí</p>
                 <p className="mt-2 text-sm text-muted-foreground">{landing.slug === "sector-publico" ? <><a href="#alerta-estado" className="font-semibold text-primary underline">Activa la alerta del Estado</a> y te escribimos el mismo día que salga una plaza.</> : "Crea una alerta y te escribimos cuando salga una."} Mientras, mira <Link to="/vacantes" className="font-semibold text-primary underline">todas las vacantes</Link>.</p>
               </div>
             )}
-            {landing.slug !== "sector-publico" && <div className="mt-8"><AlertaForm areaInicial={area} provinciaInicial={provincia} /></div>}
+            {landing.slug !== "sector-publico" && <div id="alerta" className="mt-8 scroll-mt-24"><AlertaForm areaInicial={area} provinciaInicial={provincia} /></div>}
           </section>
 
           <aside className="space-y-6 lg:col-span-4">
