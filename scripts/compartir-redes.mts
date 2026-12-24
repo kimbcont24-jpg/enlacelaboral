@@ -52,7 +52,7 @@ if (TIPO === "grupo") {
   const r = await real(`${SB}/rest/v1/rpc/empresas_aliadas_slugs`, { method: "POST", headers: { ...cab, "content-type": "application/json" }, body: "{}" });
   if (!r.ok) throw new Error("aliadas " + r.status);
   const cuentas = new Set(((await r.json()) as unknown[]).map((x) => (typeof x === "string" ? x : String(Object.values(x as object)[0] ?? ""))));
-  const FUERA = /^(neuro-stem-talent|verox|sisalril|enlace)/; // NST tiene su propio espacio; las otras, por regla de Kim
+  const FUERA = /^(neuro-stem-talent|verox|sisalril|recludr|enlace)/; // NST tiene su propio espacio; las otras, por regla de Kim
   // Aliada = cuenta verificada o publicó directo. Sin las que marcaron que no quieren salir en redes.
   const noRedes = new Set(filas.filter((f) => ((f as { etiquetas?: string[] }).etiquetas ?? []).includes("m:redes:no")).map((f) => (f as { id: string }).id));
   const m = new Map<string, V[]>();

@@ -489,6 +489,11 @@ const SISALRIL = /sisalril|superintendencia\s+de\s+salud\s+y\s+riesgos\s+laboral
 const antesSis = conContacto.length;
 for (let i = conContacto.length - 1; i >= 0; i--) { const f = conContacto[i]; if (SISALRIL.test(`${f.empresa ?? ""} ${f.aplicar ?? ""} ${f.fuente_url ?? ""} ${f.titulo ?? ""}`)) conContacto.splice(i, 1); }
 log("descartadas por ser de la SISALRIL", antesSis - conContacto.length);
+// 24 dic 2026 (Kim): Recludr es otra página de empleo (competencia). Nunca se publica nada de ellos.
+const COMPETENCIA = /recludr/i;
+const antesComp = conContacto.length;
+for (let i = conContacto.length - 1; i >= 0; i--) if (COMPETENCIA.test(JSON.stringify(conContacto[i]))) conContacto.splice(i, 1);
+log("descartadas por ser de la competencia", antesComp - conContacto.length);
 log("cargadas", conContacto.length, "sin correo ni WhatsApp", sinContacto, SOLO_CONTACTO ? "(no se cargan)" : "(se cargan con enlace al portal)");
 mkdirSync("carga", { recursive: true });
 // 14 nov 2026: privado.importar rechaza TODO el archivo si trae más de 300 filas («máximo 300 filas por carga»);
