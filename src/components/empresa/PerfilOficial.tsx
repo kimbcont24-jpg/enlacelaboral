@@ -163,7 +163,7 @@ export function PerfilOficial({ nombre, marca, pulso, casa, vacantes, opiniones,
                 <h2 id="po-persona" className="font-display text-[2.1rem] font-extrabold leading-[1.05] tracking-tight sm:text-[2.8rem] lg:text-[4rem]">Detrás de cada CV hay una <span className="po-luz text-[#ffd84d]">persona</span></h2>
                 <p className="mt-4 max-w-lg text-base leading-relaxed text-white/85 sm:text-lg">Somos reclutadores. Sabemos lo que cabe en una hoja y lo que se queda fuera. Enlace existe para que se vea lo segundo.</p>
               </div>
-              <div className="relative mx-auto h-[21rem] w-full max-w-[25rem] sm:h-[27rem] lg:h-[31rem] lg:max-w-[29rem]" aria-hidden="true">
+              <div className="relative mx-auto mb-6 h-[min(21rem,44svh)] w-full max-w-[25rem] sm:h-[27rem] lg:h-[31rem] lg:max-w-[29rem]" aria-hidden="true">
                 <img src={U(FOTO, 720, 860)} alt="" width={720} height={860} loading="lazy" className="po-foto absolute inset-y-0 left-[16%] h-full w-[74%] rounded-[36px] object-cover" />
                 <div className="po-hoja absolute left-[14%] top-[3%] w-[76%] rounded-2xl bg-white p-5 text-[#071a3d] sm:p-7">
                   <p className="font-display text-lg font-extrabold sm:text-xl">Hoja de vida</p>
@@ -173,7 +173,7 @@ export function PerfilOficial({ nombre, marca, pulso, casa, vacantes, opiniones,
                   </div>
                   <div className="mt-5 hidden space-y-2 sm:block"><span className="block h-2 w-full rounded bg-[#eef2f8]" /><span className="block h-2 w-5/6 rounded bg-[#eef2f8]" /><span className="block h-2 w-3/4 rounded bg-[#eef2f8]" /></div>
                 </div>
-                <ul className="absolute -right-1 bottom-[7%] w-[15.5rem] space-y-2 sm:right-0 sm:w-[17rem] lg:-right-4">
+                <ul className="absolute -right-1 bottom-[-8%] w-[15.5rem] space-y-2 sm:bottom-[-3%] sm:right-0 sm:w-[17rem] lg:-right-4">
                   {VE.map((x, i) => <li key={x} className="po-ve flex items-center gap-2.5 rounded-2xl bg-[#ffd84d] px-3.5 py-2.5 text-[0.92rem] font-extrabold leading-tight text-[#071a3d] shadow-[0_18px_36px_-18px_rgb(0_0_0/.8)] sm:text-base" style={{ "--i": i } as Css}><Check className="size-4 shrink-0 stroke-[3.5]" />{x}</li>)}
                 </ul>
               </div>
