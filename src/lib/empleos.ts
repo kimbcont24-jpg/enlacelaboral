@@ -130,13 +130,20 @@ export const MIN_VACANTES_EMPRESA = 3;
 /** Nombres que no son una empresa real («Confidencial», «Empresa de distribución», «Restaurante bar»…). No llevan página indexable. */
 export function esEmpresaGenerica(nombre: string): boolean {
   const s = slug(nombre);
-  return !s || s.length < 3 || /^(empresa|compania|importante|reconocid[ao]|prestigios[ao]|una-empresa)(-|$)/.test(s) || /confidencial|no-indicad|sin-nombre|anonim/.test(s)
+  return !s || s.length < 3 || /^(empresa|compania|importante|reconocid[ao]|prestigios[ao]|una-empresa)(-|$)/.test(s) || /confidencial|no-indicad|sin-nombre|anonim|^(glassdoor|indeed|computrabajo|linkedin)(-|$)/.test(s)
     || /^(restaurante|restaurante-bar|bar|tienda|colegio|hotel|clinica|consultorio|oficina|negocio|almacen|ferreteria|farmacia|supermercado|call-center|zona-franca)$/.test(s);
 }
 
 /** ¿La página de esta empresa merece indexarse? */
 export function empresaIndexable(nombre: string, total: number): boolean {
   return total >= MIN_VACANTES_EMPRESA && !esEmpresaGenerica(nombre);
+}
+
+/** ¿La página principal de esta empresa para Google es /empleos/<slug>? Si lo es, su perfil (/empresa/<slug>) la señala como canónica;
+ * si no (menos de 3 vacantes), /empleos/<slug> lleva noindex y la principal es el perfil. Nunca compiten las dos. */
+export function empleosEsPrincipal(s: string, jobs: Vacante[]): boolean {
+  const l = resolverLanding(s, jobs);
+  return l?.tipo === "empresa" && empresaIndexable(l.nombre, filtrarLanding(l, jobs).length);
 }
 
 /** Empresas con vacantes activas, con su cantidad, para listados y sitemap. */
