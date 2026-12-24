@@ -3,6 +3,7 @@
  * sin IA, sin servidor y sin guardar nada en la base de datos.
  */
 import type { Compromiso } from "@/lib/inclusion";
+import type { ObjetoId } from "@/lib/flyers-objetos";
 
 export type Datos = {
   cabecera: string;
@@ -44,10 +45,12 @@ export type Diseno = {
   plantilla: PlantillaId;
   formato: FormatoId;
   paleta: string;
-  fuente: string;
-  textura: Textura;
   marcaPri: string;
   marcaAcc: string;
+  /** Objeto 3D: «auto» lo elige según el puesto. */
+  objeto: ObjetoId | "auto" | "ninguno";
+  /** Impacto: lo esencial en grande. Completo: todos los requisitos, funciones y beneficios. */
+  detalle: "impacto" | "completo";
   mostrar: Mostrar;
 };
 
@@ -61,89 +64,40 @@ export const FORMATOS: { id: FormatoId; nombre: string; uso: string; w: number; 
   { id: "carta", nombre: "Hoja carta", uso: "Para imprimir y pegar en mural o vitrina", w: 1080, h: 1398, escala: 2.5 },
 ];
 
-// ---------- Paletas (cuidadas a mano, con buen contraste) ----------
-export type Paleta = { id: string; nombre: string; bg: string; ink: string; pri: string; onPri: string; acc: string; onAcc: string; soft: string; muted: string };
+// ---------- Paletas ----------
+// a = color que llena el flyer · c = color que resalta · papel = claro · tinta = oscuro.
+export type Paleta = { id: string; nombre: string; a: string; c: string; papel: string; tinta: string };
 export const PALETAS: Paleta[] = [
-  { id: "marino", nombre: "Marino", bg: "#ffffff", ink: "#0a2f5c", pri: "#0a2f5c", onPri: "#ffffff", acc: "#1d6ff2", onAcc: "#ffffff", soft: "#eef4fd", muted: "#4a5f7d" },
-  { id: "caribe", nombre: "Caribe", bg: "#fbf8f2", ink: "#0d3b3e", pri: "#0f6b6b", onPri: "#ffffff", acc: "#f2994a", onAcc: "#2b1600", soft: "#e4f0ec", muted: "#47676a" },
-  { id: "bosque", nombre: "Bosque", bg: "#f5f7f2", ink: "#16301e", pri: "#1f4d2f", onPri: "#ffffff", acc: "#d9b44a", onAcc: "#231a00", soft: "#e2eadb", muted: "#4d6353" },
-  { id: "coral", nombre: "Coral", bg: "#fff6f3", ink: "#3b1220", pri: "#d9483f", onPri: "#ffffff", acc: "#3b1220", onAcc: "#ffffff", soft: "#ffe2db", muted: "#7a4a52" },
-  { id: "ciruela", nombre: "Ciruela", bg: "#f8f3f8", ink: "#2a1230", pri: "#5b2a6e", onPri: "#ffffff", acc: "#f0b429", onAcc: "#2a1a00", soft: "#ede1f0", muted: "#6a5370" },
-  { id: "mostaza", nombre: "Mostaza", bg: "#fffaf0", ink: "#1d1d1b", pri: "#f2b705", onPri: "#1d1d1b", acc: "#1d1d1b", onAcc: "#ffffff", soft: "#fbeec4", muted: "#5b5648" },
-  { id: "cielo", nombre: "Cielo", bg: "#f5f9ff", ink: "#0b2545", pri: "#2f6fe4", onPri: "#ffffff", acc: "#0b2545", onAcc: "#ffffff", soft: "#dde8fd", muted: "#48607f" },
-  { id: "salud", nombre: "Salud", bg: "#f3fbfa", ink: "#073b3a", pri: "#0f8f87", onPri: "#ffffff", acc: "#ff8a65", onAcc: "#2b0e00", soft: "#d6f1ee", muted: "#3f6a68" },
-  { id: "terracota", nombre: "Terracota", bg: "#f8f1ea", ink: "#3a1f14", pri: "#a94b2a", onPri: "#ffffff", acc: "#2f5d50", onAcc: "#ffffff", soft: "#efdccc", muted: "#715244" },
-  { id: "grafito", nombre: "Grafito", bg: "#ffffff", ink: "#1b1b1b", pri: "#262626", onPri: "#ffffff", acc: "#ffcf3f", onAcc: "#1b1b1b", soft: "#f0f0ee", muted: "#5e5e5a" },
-  { id: "tinta", nombre: "Blanco y negro", bg: "#ffffff", ink: "#111111", pri: "#111111", onPri: "#ffffff", acc: "#e4002b", onAcc: "#ffffff", soft: "#f2f2f2", muted: "#555555" },
-  { id: "marca", nombre: "Mi marca", bg: "#ffffff", ink: "#1b1b1b", pri: "#0a2f5c", onPri: "#ffffff", acc: "#1d6ff2", onAcc: "#ffffff", soft: "#f2f4f7", muted: "#555555" },
+  { id: "enlace", nombre: "Enlace", a: "#1d6ff2", c: "#ffd84d", papel: "#f3f7fd", tinta: "#071d3d" },
+  { id: "marino", nombre: "Marino", a: "#0a2f5c", c: "#ffd84d", papel: "#f3f7fd", tinta: "#051a36" },
+  { id: "caribe", nombre: "Caribe", a: "#007f86", c: "#ff8a5c", papel: "#fdf8ee", tinta: "#04272b" },
+  { id: "larimar", nombre: "Larimar", a: "#5cc0df", c: "#0b2a6b", papel: "#eefaff", tinta: "#08203f" },
+  { id: "flamboyan", nombre: "Flamboyán", a: "#e0341d", c: "#ffd166", papel: "#fff4e8", tinta: "#2a0903" },
+  { id: "mango", nombre: "Mango", a: "#ffa51f", c: "#c21950", papel: "#fff6e0", tinta: "#3a0d1e" },
+  { id: "chinola", nombre: "Chinola", a: "#ffd02b", c: "#5a1fa8", papel: "#fffbe8", tinta: "#220a45" },
+  { id: "jacaranda", nombre: "Jacaranda", a: "#6236e0", c: "#ffd84d", papel: "#f6f1ff", tinta: "#190a3f" },
+  { id: "lila", nombre: "Lila", a: "#c6acff", c: "#3a12a0", papel: "#faf6ff", tinta: "#1d0a4a" },
+  { id: "palma", nombre: "Palma", a: "#0b6b3a", c: "#ffd23f", papel: "#f4f9ed", tinta: "#06281a" },
+  { id: "cacao", nombre: "Cacao", a: "#6b2f1a", c: "#ffb347", papel: "#fff4e6", tinta: "#2a0f07" },
+  { id: "grafito", nombre: "Grafito", a: "#232830", c: "#ffcf3f", papel: "#f3f3f1", tinta: "#0f1115" },
+  { id: "marca", nombre: "Mi marca", a: "#0a2f5c", c: "#1d6ff2", papel: "#f5f7fa", tinta: "#0b1626" },
 ];
 
-// ---------- Tipografías (Google Fonts, solo en esta página) ----------
-export type Fuente = { id: string; nombre: string; titulo: string; texto: string; peso: number; mayus?: boolean; espacio?: string; ajuste?: number };
-export const FUENTES: Fuente[] = [
-  { id: "moderna", nombre: "Moderna", titulo: "Unbounded", texto: "Figtree", peso: 700, espacio: "-0.02em", ajuste: 0.86 },
-  { id: "corporativa", nombre: "Corporativa", titulo: "Manrope", texto: "Manrope", peso: 800, espacio: "-0.03em" },
-  { id: "fuerte", nombre: "Fuerte", titulo: "Archivo Black", texto: "Archivo", peso: 400, espacio: "-0.025em", ajuste: 0.92 },
-  { id: "condensada", nombre: "Condensada", titulo: "Bebas Neue", texto: "Barlow", peso: 400, mayus: true, espacio: "0.005em", ajuste: 1.28 },
-  { id: "editorial", nombre: "Editorial", titulo: "Fraunces", texto: "DM Sans", peso: 700, espacio: "-0.02em" },
-  { id: "elegante", nombre: "Elegante", titulo: "Playfair Display", texto: "Source Sans 3", peso: 800, espacio: "-0.01em" },
-  { id: "amigable", nombre: "Amigable", titulo: "Baloo 2", texto: "Nunito", peso: 800, espacio: "-0.01em", ajuste: 1.04 },
-  { id: "tecnica", nombre: "Técnica", titulo: "Space Grotesk", texto: "Space Grotesk", peso: 700, espacio: "-0.03em" },
-];
-export { ESPEC_FUENTES, urlFuentes, GOOGLE_FONTS } from "@/lib/flyers-fuentes";
-import { ESPEC_FUENTES, urlFuentes } from "@/lib/flyers-fuentes";
-
-const cacheFuentes = new Map<string, Promise<string>>();
-/**
- * CSS con las fuentes del flyer incrustadas (solo el juego «latin», que trae tildes, ñ, ¿ y ¡).
- * Así el PNG sale con la letra correcta y no hay que bajar todas las fuentes de la página.
- */
-export function cssFuentes(f: Fuente): Promise<string> {
-  const clave = f.id;
-  const hecho = cacheFuentes.get(clave);
-  if (hecho) return hecho;
-  const p = (async () => {
-    const css = await (await fetch(urlFuentes([f.titulo, f.texto]))).text();
-    const bloques = [...css.matchAll(/\/\*\s*([\w-]+)\s*\*\/\s*(@font-face\s*\{[^}]*\})/g)].filter((m) => m[1] === "latin").map((m) => m[2]);
-    const lista = bloques.length ? bloques : [...css.matchAll(/@font-face\s*\{[^}]*\}/g)].map((m) => m[0]);
-    const conDatos = await Promise.all(lista.map(async (b) => {
-      const url = b.match(/url\((['"]?)([^)'"]+)\1\)/)?.[2];
-      if (!url) return b;
-      const blob = await (await fetch(url)).blob();
-      const datos = await new Promise<string>((ok) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result)); fr.readAsDataURL(blob); });
-      return b.replace(url, datos);
-    }));
-    return conDatos.join("\n");
-  })();
-  p.catch(() => cacheFuentes.delete(clave));
-  cacheFuentes.set(clave, p);
-  return p;
-}
-
-export type Textura = "ninguna" | "puntos" | "lineas" | "cuadricula" | "ondas";
-export const TEXTURAS: { id: Textura; nombre: string }[] = [
-  { id: "ninguna", nombre: "Lisa" },
-  { id: "puntos", nombre: "Puntos" },
-  { id: "lineas", nombre: "Líneas" },
-  { id: "cuadricula", nombre: "Cuadrícula" },
-  { id: "ondas", nombre: "Ondas" },
-];
-
-// ---------- Plantillas ----------
-export type PlantillaId = "bloque" | "editorial" | "ticket" | "afiche" | "lateral" | "minimal" | "arco" | "industrial" | "suave" | "lista" | "marco" | "enlace";
-export const PLANTILLAS: { id: PlantillaId; nombre: string; ideal: string; paleta: string; fuente: string; foto?: boolean }[] = [
-  { id: "bloque", nombre: "Bloque", ideal: "Cualquier puesto. Clara y directa.", paleta: "marino", fuente: "corporativa" },
-  { id: "editorial", nombre: "Editorial", ideal: "Oficina, ventas, marketing. Admite foto.", paleta: "tinta", fuente: "editorial", foto: true },
-  { id: "ticket", nombre: "Boleto", ideal: "Restaurantes, tiendas, eventos.", paleta: "coral", fuente: "amigable" },
-  { id: "afiche", nombre: "Afiche", ideal: "Llamar la atención en el mural o en redes.", paleta: "mostaza", fuente: "condensada" },
-  { id: "lateral", nombre: "Franja", ideal: "Administrativos y servicio al cliente.", paleta: "cielo", fuente: "moderna" },
-  { id: "minimal", nombre: "Mínima", ideal: "Banca, finanzas, puestos gerenciales.", paleta: "grafito", fuente: "corporativa" },
-  { id: "arco", nombre: "Arco", ideal: "Hoteles, belleza, educación. Admite foto.", paleta: "terracota", fuente: "elegante", foto: true },
-  { id: "industrial", nombre: "Industrial", ideal: "Manufactura, almacén, logística, construcción.", paleta: "grafito", fuente: "fuerte" },
-  { id: "suave", nombre: "Cercana", ideal: "Salud, educación, atención al público.", paleta: "salud", fuente: "amigable" },
-  { id: "lista", nombre: "Lista", ideal: "Cuando los requisitos son lo importante.", paleta: "bosque", fuente: "tecnica" },
-  { id: "marco", nombre: "Marco", ideal: "Formal: gobierno, colegios, clínicas.", paleta: "ciruela", fuente: "elegante" },
-  { id: "enlace", nombre: "Enlace", ideal: "Con la línea gráfica de Enlace Laboral.", paleta: "marino", fuente: "moderna" },
+// ---------- Plantillas: cada una es una idea, no solo un color ----------
+export type PlantillaId = "protagonista" | "carnet" | "silla" | "portada" | "cartel" | "rotulo" | "baldosa" | "tablero" | "chat" | "volante" | "neon" | "pieza";
+export const PLANTILLAS: { id: PlantillaId; nombre: string; idea: string; paleta: string; foto?: boolean }[] = [
+  { id: "protagonista", nombre: "Protagonista", idea: "El oficio sale del papel", paleta: "enlace" },
+  { id: "carnet", nombre: "Carnet", idea: "Tu nombre ya tiene espacio", paleta: "flamboyan" },
+  { id: "tablero", nombre: "Tablero", idea: "Próxima salida: tu nuevo empleo", paleta: "grafito" },
+  { id: "silla", nombre: "Falta alguien", idea: "Un puesto vacío bajo la luz", paleta: "jacaranda" },
+  { id: "rotulo", nombre: "Rótulo", idea: "Letrero pintado, de los de aquí", paleta: "mango" },
+  { id: "chat", nombre: "El grupo", idea: "La vacante que todos reenvían", paleta: "caribe" },
+  { id: "baldosa", nombre: "Baldosa", idea: "Mosaico criollo en tus colores", paleta: "larimar" },
+  { id: "volante", nombre: "Volante", idea: "Tu próximo volante de pago", paleta: "chinola" },
+  { id: "cartel", nombre: "Cartel", idea: "Serigrafía de concierto", paleta: "palma", foto: true },
+  { id: "portada", nombre: "Portada", idea: "Tu empresa en portada de revista", paleta: "cacao", foto: true },
+  { id: "neon", nombre: "Neón", idea: "Encendido desde la esquina", paleta: "lila" },
+  { id: "pieza", nombre: "La pieza", idea: "Lo que le falta a tu equipo", paleta: "marino" },
 ];
 
 export const CABECERAS = ["Estamos contratando", "Únete a nuestro equipo", "Vacante disponible", "Te estamos buscando", "Oportunidad de empleo", "Buscamos talento"];
@@ -179,15 +133,25 @@ export const DATOS_EJEMPLO: Datos = {
 };
 
 export const DISENO_INICIAL: Diseno = {
-  plantilla: "bloque",
+  plantilla: "protagonista",
   formato: "post",
-  paleta: "marino",
-  fuente: "corporativa",
-  textura: "ninguna",
+  paleta: "enlace",
   marcaPri: "#0a2f5c",
   marcaAcc: "#1d6ff2",
+  objeto: "auto",
+  detalle: "impacto",
   mostrar: { logo: true, foto: true, funciones: true, beneficios: true, compromisos: true, qr: true, antiestafa: true, marca: true },
 };
+
+/** Un diseño guardado antes (o a medias) se completa y, si su plantilla ya no existe, pasa a la primera. */
+export function disenoSeguro(g: Partial<Diseno> | null | undefined): Diseno {
+  const x = { ...DISENO_INICIAL, ...(g ?? {}), mostrar: { ...DISENO_INICIAL.mostrar, ...(g?.mostrar ?? {}) } };
+  if (!PLANTILLAS.some((t) => t.id === x.plantilla)) x.plantilla = DISENO_INICIAL.plantilla;
+  if (!PALETAS.some((t) => t.id === x.paleta)) x.paleta = PLANTILLAS.find((t) => t.id === x.plantilla)!.paleta;
+  if (!FORMATOS.some((t) => t.id === x.formato)) x.formato = "post";
+  if (x.detalle !== "completo") x.detalle = "impacto";
+  return x;
+}
 
 // ---------- Ayudas de texto ----------
 const miles = (s: string) => {
@@ -243,19 +207,8 @@ export const limpiar = (l: string[]) => l.map((x) => x.trim()).filter(Boolean);
 export function paletaDe(dis: Pick<Diseno, "paleta" | "marcaPri" | "marcaAcc">): Paleta {
   const p = PALETAS.find((x) => x.id === dis.paleta) ?? PALETAS[0];
   if (p.id !== "marca") return p;
-  const pri = dis.marcaPri;
-  const acc = dis.marcaAcc;
-  const ink = luminancia(pri) < 0.18 ? pri : mezclar(pri, "#000000", 0.72);
-  return {
-    ...p,
-    pri,
-    onPri: textoSobre(pri),
-    acc,
-    onAcc: textoSobre(acc),
-    ink,
-    soft: mezclar(pri, "#ffffff", 0.9),
-    muted: mezclar(ink, "#ffffff", 0.35),
-  };
+  const a = dis.marcaPri;
+  return { ...p, a, c: dis.marcaAcc, papel: mezclar(a, "#ffffff", 0.94), tinta: luminancia(a) < 0.02 ? a : mezclar(a, "#05070c", 0.8) };
 }
 
 // ---------- Color ----------
@@ -297,7 +250,7 @@ export async function coloresDelLogo(src: string): Promise<[string, string] | nu
   if (!x) return null;
   x.drawImage(img, 0, 0, c.width, c.height);
   const px = x.getImageData(0, 0, c.width, c.height).data;
-  const cubos = new Map<string, { n: number; r: number; g: number; b: number }>();
+  const cubos = new Map<string, { n: number; t: number; r: number; g: number; b: number }>();
   for (let i = 0; i < px.length; i += 4) {
     const [r, g, b, a] = [px[i], px[i + 1], px[i + 2], px[i + 3]];
     if (a < 200) continue;
@@ -306,14 +259,14 @@ export async function coloresDelLogo(src: string): Promise<[string, string] | nu
     if (max > 235 && min > 225) continue; // blanco
     if (max < 25) continue; // negro
     const k = `${r >> 5}-${g >> 5}-${b >> 5}`;
-    const e = cubos.get(k) ?? { n: 0, r: 0, g: 0, b: 0 };
-    e.n += 1 + (max - min) / 40; // pesa más lo que tiene color
+    const e = cubos.get(k) ?? { n: 0, t: 0, r: 0, g: 0, b: 0 };
+    e.n += 0.25 + (max - min) / 40; // pesa más lo que tiene color
+    e.t++;
     e.r += r; e.g += g; e.b += b;
     cubos.set(k, e);
   }
   const lista = [...cubos.values()].sort((m, n) => n.n - m.n).map((e) => {
-    const cnt = Math.max(1, Math.round(e.n));
-    return rgbHex(e.r / cnt, e.g / cnt, e.b / cnt);
+    return rgbHex(e.r / e.t, e.g / e.t, e.b / e.t);
   });
   if (!lista.length) return null;
   const pri = lista[0];
@@ -394,7 +347,7 @@ export const slug = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀
 
 // ---------- Desde el panel de empresa: «Crear flyer de esta vacante» ----------
 const CLAVE_DESDE = "enlace:flyer:desde";
-export type DesdeVacante = { datos: Partial<Datos>; logoUrl?: string; fotoUrl?: string; vacante: string };
+export type DesdeVacante = { datos: Partial<Datos>; logoUrl?: string; fotoUrl?: string; vacante: string; formato?: FormatoId };
 
 /** Guarda los datos de la vacante para que el generador los abra ya llenos (solo en esta pestaña). */
 export function prepararDesdeVacante(x: DesdeVacante) {

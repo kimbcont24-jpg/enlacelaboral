@@ -2,17 +2,18 @@ import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "reac
 import { useNavigate } from "@tanstack/react-router";
 import { Check, ClipboardCopy, Download, Loader2, Share2, Wand2, X } from "lucide-react";
 
-import { FlyerCanal, FORMATOS_CANAL, MODELOS_CANAL, type DatosCanal, type FlyerCanalRef, type FormatoCanal, type ModeloCanal } from "@/components/flyers/FlyerCanal";
+import { Flyer, type FlyerRef } from "@/components/flyers/Flyer";
 import { supabase } from "@/integrations/supabase/client";
-import { imagenDeUrl, JORNADAS, MODALIDADES, prepararDesdeVacante, slug, type Datos } from "@/lib/flyers";
-import { cargarFuentesCanal, cssFuentesCanal } from "@/lib/fuentes-canal";
+import { DATOS_EJEMPLO, DISENO_INICIAL, FORMATOS, imagenDeUrl, JORNADAS, MODALIDADES, PALETAS, PLANTILLAS, prepararDesdeVacante, slug, type Datos, type Diseno, type FormatoId, type PlantillaId } from "@/lib/flyers";
+import { cssFuentesDe } from "@/lib/flyers-fuentes";
 import { compromisosDe } from "@/lib/inclusion";
 import { marcaDe } from "@/lib/motivar-empresas";
 import { rowToVacante, SELECT, SITIO, type Vacante, type VacanteRow } from "@/lib/vacantes";
 
 /**
  * Flyer de impacto de una vacante, desde el panel de admin.
- * Siete modelos (ver FlyerCanal), tres tamaños, QR a la vacante en Enlace y texto listo para el canal.
+ * Las mismas doce ideas del generador público (ver Flyer), firmadas por Enlace Laboral, con el QR a la vacante
+ * y el texto listo para el canal.
  * Todo se arma en el navegador: no se guarda nada.
  */
 
@@ -21,36 +22,32 @@ const telDe = (t: string) => /(?:\+?1[\s.-]?)?\(?8[024]9\)?[\s.-]?\d{3}[\s.-]?\d
 const enlaceDe = (id: string) => `${SITIO}/vacantes/${id}?utm_source=whatsapp&utm_medium=canal`;
 const miles = (n: number) => n.toLocaleString("en-US");
 
-/** El modelo que mejor le va según el área de la vacante (se puede cambiar). */
-function modeloPara(v: Vacante): ModeloCanal {
+/** La idea que mejor le va según la vacante (se puede cambiar). */
+function ideaPara(v: Vacante): PlantillaId {
   const t = `${v.area} ${v.titulo}`.toLowerCase();
-  if (/gerent|director|jefe|coordinador|analista|financ|banc|contab/.test(t)) return "noche";
-  if (/manufactur|almac|log[ií]stic|construcc|operari|mec[aá]nic|t[eé]cnic|chofer|mensajer|seguridad/.test(t)) return "cinta";
-  if (/restaurant|cocin|camarer|bar|tienda|cajer|ventas|vendedor|promotor/.test(t)) return "sello";
-  if (/pasant|estudiant|trainee/.test(t)) return "boleto";
-  return "titular";
+  if (/gerent|director|jefe|financ|banc|contab/.test(t)) return "silla";
+  if (/hotel|turis|aeropuerto|zona franca/.test(t)) return "tablero";
+  if (/bar|barista|camarer|restaurant|cocin/.test(t)) return "neon";
+  if (/tienda|cajer|ventas|vendedor|promotor|supermercado/.test(t)) return "rotulo";
+  if (/pasant|estudiant|trainee/.test(t)) return "carnet";
+  return "protagonista";
 }
 
-function datosDe(v: Vacante): DatosCanal {
+function datosDe(v: Vacante): Datos {
   return {
-    cabecera: "Estamos contratando",
+    ...DATOS_EJEMPLO,
+    // Es un flyer de Enlace: no se da a entender que lo hizo o publicó la empresa.
+    cabecera: "Vacante disponible",
     empresa: v.empresa === "Empresa no indicada" ? "" : v.empresa,
-    logo: null,
-    puesto: v.titulo,
-    cantidad: "",
-    lugar: v.provincia,
-    modalidad: v.modalidad,
-    tipo: v.tipo,
-    experiencia: v.experiencia,
-    salario: v.salarioMin > 0 ? `RD$${miles(v.salarioMin)}${v.salarioMax && v.salarioMax > v.salarioMin ? ` – ${miles(v.salarioMax)}` : ""}` : "",
-    requisitos: v.requisitos.map((r) => r.trim()).filter(Boolean).slice(0, 3),
-    qr: null,
-    sitio: "enlacelaboralrd.com",
+    logo: null, foto: null, puesto: v.titulo, cantidad: "", ubicacion: v.provincia, modalidad: v.modalidad, jornada: v.tipo, horario: "",
+    salMin: v.salarioMin > 0 ? String(v.salarioMin) : "", salMax: v.salarioMin > 0 && v.salarioMax && v.salarioMax > v.salarioMin ? String(v.salarioMax) : "", periodo: "al mes",
+    requisitos: v.requisitos.map((r) => r.trim()).filter(Boolean).slice(0, 6), beneficios: [], funciones: [], compromisos: compromisosDe(v.categorias).map((c) => c.id),
+    correo: "", whatsapp: "", enlace: enlaceDe(v.id), extraAplicar: "", fechaLimite: "",
   };
 }
 
 /** Texto para pegar en el canal de WhatsApp junto con la imagen. */
-export function textoCanal(v: Vacante, d?: Pick<DatosCanal, "puesto" | "cantidad">): string {
+export function textoCanal(v: Vacante, d?: Pick<Datos, "puesto" | "cantidad">): string {
   const sal = v.salarioMin > 0 ? `RD$${miles(v.salarioMin)}${v.salarioMax && v.salarioMax > v.salarioMin ? ` – RD$${miles(v.salarioMax)}` : ""}` : null;
   const empresa = v.empresa && v.empresa !== "Empresa no indicada" ? v.empresa : "";
   return [
@@ -86,26 +83,24 @@ function Escala({ ancho, alto, maxAlto, children, className = "" }: { ancho: num
   );
 }
 
-const Miniatura = memo(function Miniatura({ d, modelo, formato, listo }: { d: DatosCanal; modelo: ModeloCanal; formato: FormatoCanal; listo: number }) {
-  return <Escala ancho={formato.w} alto={formato.h} maxAlto={formato.id === "historia" ? 190 : 150} className="rounded-lg"><FlyerCanal d={d} modelo={modelo} formato={formato} listo={listo} /></Escala>;
+const Miniatura = memo(function Miniatura({ d, dis, qr }: { d: Datos; dis: Diseno; qr: string | null }) {
+  const f = FORMATOS.find((x) => x.id === dis.formato) ?? FORMATOS[0];
+  return <Escala ancho={f.w} alto={f.h} maxAlto={250} className="rounded-lg"><Flyer d={d} dis={dis} qr={qr} deEnlace /></Escala>;
 });
 
 export function FlyerVacante({ vacanteId, onCerrar }: { vacanteId: string; onCerrar: () => void }) {
   const navegar = useNavigate();
-  const flyer = useRef<FlyerCanalRef>(null);
+  const flyer = useRef<FlyerRef>(null);
   const [v, setV] = useState<Vacante | null>(null);
-  const [d, setD] = useState<DatosCanal | null>(null);
+  const [d, setD] = useState<Datos | null>(null);
   const [error, setError] = useState("");
-  const [modelo, setModelo] = useState<ModeloCanal>("titular");
-  const [formatoId, setFormatoId] = useState<FormatoCanal["id"]>("historia");
-  const [listo, setListo] = useState(0);
+  const [dis, setDis] = useState<Diseno>({ ...DISENO_INICIAL, formato: "historia" });
+  const [color, setColor] = useState<string | null>(null); // null: el color propio de cada diseño
+  const [qr, setQr] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState("");
   const [copiado, setCopiado] = useState(false);
   const [aviso, setAviso] = useState("");
   const [extra, setExtra] = useState<{ logoUrl?: string; beneficios: string[]; tel: string }>({ beneficios: [], tel: "" });
-
-  // Letras del flyer (vienen con el sitio).
-  useEffect(() => { void cargarFuentesCanal().then(() => setListo((n) => n + 1)); void cssFuentesCanal().catch(() => {}); }, []);
 
   // Cargar la vacante y, si la empresa tiene cuenta, su logo.
   useEffect(() => {
@@ -128,13 +123,16 @@ export function FlyerVacante({ vacanteId, onCerrar }: { vacanteId: string; onCer
       if (!vivo) return;
       setV(vac);
       setD(datosDe(vac));
-      setModelo(modeloPara(vac));
+      const idea = ideaPara(vac);
+      setDis((x) => ({ ...x, plantilla: idea, paleta: PLANTILLAS.find((t) => t.id === idea)!.paleta }));
       setExtra({ logoUrl: marca.logo, beneficios: marca.beneficios ?? [], tel });
-      const [qr, logo] = await Promise.all([
-        import("qrcode").then(({ default: QR }) => QR.toDataURL(enlaceDe(vac.id), { margin: 0, width: 560, errorCorrectionLevel: "M", color: { dark: "#0a2f5c", light: "#ffffff" } })).catch(() => null),
+      const [codigo, logo] = await Promise.all([
+        import("qrcode").then(({ default: QR }) => QR.toDataURL(enlaceDe(vac.id), { margin: 0, width: 560, errorCorrectionLevel: "M", color: { dark: "#111111", light: "#ffffff" } })).catch(() => null),
         marca.logo ? imagenDeUrl(marca.logo, 700) : Promise.resolve(null),
       ]);
-      if (vivo) setD((x) => (x ? { ...x, qr, logo } : x));
+      if (!vivo) return;
+      setQr(codigo);
+      setD((x) => (x ? { ...x, logo, beneficios: (marca.beneficios ?? []).slice(0, 4) } : x));
     })();
     return () => { vivo = false; };
   }, [vacanteId]);
@@ -147,19 +145,20 @@ export function FlyerVacante({ vacanteId, onCerrar }: { vacanteId: string; onCer
     return () => { document.removeEventListener("keydown", tecla); document.body.style.overflow = ""; };
   }, [onCerrar]);
 
-  const formato = FORMATOS_CANAL.find((f) => f.id === formatoId) ?? FORMATOS_CANAL[0]!;
-  const nombre = useMemo(() => `flyer-${slug(`${v?.titulo ?? "vacante"} ${v?.empresa ?? ""}`)}-${modelo}-${formato.id}.png`, [v, modelo, formato.id]);
+  const formato = FORMATOS.find((f) => f.id === dis.formato) ?? FORMATOS[0];
+  const conIdea = (x: Diseno, id: PlantillaId, c: string | null = color): Diseno => ({ ...x, plantilla: id, paleta: c ?? PLANTILLAS.find((t) => t.id === id)!.paleta });
+  const nombre = useMemo(() => `flyer-${slug(`${v?.titulo ?? "vacante"} ${v?.empresa ?? ""}`)}-${dis.plantilla}-${formato.id}.png`, [v, dis.plantilla, formato.id]);
   // Las miniaturas se actualizan con calma para no trabar mientras se escribe.
-  const [dLento, setDLento] = useState<DatosCanal | null>(null);
-  useEffect(() => { const t = setTimeout(() => setDLento(d), 500); return () => clearTimeout(t); }, [d]);
+  const [dLento, setDLento] = useState<Datos | null>(null);
+  useEffect(() => { const t = setTimeout(() => setDLento(d), 400); return () => clearTimeout(t); }, [d]);
 
   const generar = async (): Promise<string | null> => {
     const nodo = flyer.current?.nodo;
     if (!nodo) return null;
     flyer.current?.ajustar();
     const { toPng } = await import("html-to-image");
-    const fontEmbedCSS = await cssFuentesCanal().catch(() => undefined);
-    const opts = { pixelRatio: 1, cacheBust: false, width: formato.w, height: formato.h, fontEmbedCSS, style: { transform: "none" } };
+    const fontEmbedCSS = await cssFuentesDe(nodo).catch(() => undefined);
+    const opts = { pixelRatio: formato.escala, cacheBust: false, width: formato.w, height: formato.h, fontEmbedCSS, style: { transform: "none" } };
     await toPng(nodo, opts).catch(() => null); // Safari necesita una primera pasada para cargar las imágenes
     return toPng(nodo, opts);
   };
@@ -201,14 +200,14 @@ export function FlyerVacante({ vacanteId, onCerrar }: { vacanteId: string; onCer
     catch { setAviso("No se pudo copiar. Selecciona el texto y cópialo a mano."); }
   };
 
-  // Abrir el generador clásico con todo ya lleno (más plantillas, colores, foto, horario…).
+  // Abrir el generador completo con todo ya lleno (firma la empresa; se puede poner foto, horario, contacto…).
   const avanzado = () => {
     if (!v || !d) return;
     const datos: Partial<Datos> = {
       empresa: d.empresa, puesto: d.puesto, cantidad: d.cantidad, cabecera: d.cabecera, ubicacion: v.provincia,
       modalidad: MODALIDADES.includes(v.modalidad) ? v.modalidad : "", jornada: JORNADAS.includes(v.tipo) ? v.tipo : "",
       salMin: v.salarioMin > 0 ? String(v.salarioMin) : "", salMax: v.salarioMax && v.salarioMax > v.salarioMin ? String(v.salarioMax) : "", periodo: "al mes",
-      requisitos: d.requisitos, beneficios: extra.beneficios.slice(0, 4), compromisos: compromisosDe(v.categorias).map((c) => c.id),
+      requisitos: d.requisitos.slice(0, 5), beneficios: extra.beneficios.slice(0, 4), compromisos: compromisosDe(v.categorias).map((c) => c.id),
       correo: correoDe(v.aplicar), whatsapp: telDe(v.aplicar) || extra.tel, enlace: enlaceDe(v.id),
     };
     prepararDesdeVacante({ vacante: v.titulo, logoUrl: extra.logoUrl, datos });
@@ -221,7 +220,7 @@ export function FlyerVacante({ vacanteId, onCerrar }: { vacanteId: string; onCer
 
   const chip = (on: boolean) => `inline-flex min-h-10 items-center rounded-full border px-3.5 text-sm font-semibold transition ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:border-primary"}`;
   const campoCls = "mt-1 w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm font-normal outline-none focus:border-primary";
-  const listos = !!(d && v && listo);
+  const listos = !!(d && v);
 
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 sm:items-center sm:p-4" onClick={onCerrar}>
@@ -239,13 +238,13 @@ export function FlyerVacante({ vacanteId, onCerrar }: { vacanteId: string; onCer
 
         {listos && d && v && (
           <>
-            {/* Galería de modelos con la vacante real */}
-            <div className="-mx-1 mt-5 flex gap-3 overflow-x-auto px-1 pb-2" role="radiogroup" aria-label="Modelo del flyer">
-              {MODELOS_CANAL.map((m) => (
-                <button key={m.id} type="button" role="radio" aria-checked={modelo === m.id} onClick={() => setModelo(m.id)}
-                  className={`group shrink-0 rounded-2xl border-2 p-2 text-left transition ${modelo === m.id ? "border-primary bg-primary/5 shadow-md" : "border-transparent hover:border-border"}`} style={{ width: formato.id === "historia" ? 128 : 160 }}>
-                  {dLento ? <Miniatura d={dLento} modelo={m.id} formato={formato} listo={listo} /> : <div className="aspect-[9/16] rounded-lg bg-muted" />}
-                  <p className="mt-2 flex items-center gap-1.5 text-sm font-bold">{modelo === m.id && <Check className="size-3.5 text-primary" />}{m.nombre}</p>
+            {/* Las doce ideas con la vacante real */}
+            <div className="-mx-1 mt-5 flex gap-3 overflow-x-auto px-1 pb-2" role="radiogroup" aria-label="Diseño del flyer">
+              {PLANTILLAS.map((m) => (
+                <button key={m.id} type="button" role="radio" aria-checked={dis.plantilla === m.id} onClick={() => setDis((x) => conIdea(x, m.id))}
+                  className={`shrink-0 rounded-2xl border-2 p-2 text-left transition ${dis.plantilla === m.id ? "border-primary bg-primary/5 shadow-md" : "border-transparent hover:border-border"}`} style={{ width: formato.id === "historia" ? 156 : 196 }}>
+                  {dLento ? <Miniatura d={dLento} dis={conIdea(dis, m.id)} qr={qr} /> : <div className="aspect-[9/16] rounded-lg bg-muted" />}
+                  <p className="mt-2 flex items-center gap-1.5 text-sm font-bold">{dis.plantilla === m.id && <Check className="size-3.5 text-primary" />}{m.nombre}</p>
                   <p className="text-[11px] leading-tight text-muted-foreground">{m.idea}</p>
                 </button>
               ))}
@@ -254,7 +253,7 @@ export function FlyerVacante({ vacanteId, onCerrar }: { vacanteId: string; onCer
             <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
               <div className="rounded-3xl bg-[repeating-conic-gradient(#eef1f6_0%_25%,#f7f8fb_0%_50%)] bg-[length:28px_28px] p-4">
                 <Escala ancho={formato.w} alto={formato.h} maxAlto={620} className="rounded-2xl shadow-[0_30px_60px_-20px_rgba(10,47,92,.45)]">
-                  <FlyerCanal ref={flyer} d={d} modelo={modelo} formato={formato} listo={listo} />
+                  <Flyer ref={flyer} d={d} dis={dis} qr={qr} deEnlace />
                 </Escala>
                 <p className="mt-3 text-center text-xs text-muted-foreground">El código QR lleva a esta vacante en Enlace Laboral.</p>
               </div>
@@ -263,9 +262,19 @@ export function FlyerVacante({ vacanteId, onCerrar }: { vacanteId: string; onCer
                 <div>
                   <p className="text-sm font-bold">Tamaño</p>
                   <div className="mt-2 flex flex-wrap gap-2">
-                    {FORMATOS_CANAL.map((f) => <button key={f.id} type="button" onClick={() => setFormatoId(f.id)} className={chip(formatoId === f.id)} title={f.uso}>{f.nombre}</button>)}
+                    {FORMATOS.map((f) => <button key={f.id} type="button" onClick={() => setDis((x) => ({ ...x, formato: f.id as FormatoId }))} className={chip(dis.formato === f.id)} title={f.uso}>{f.nombre}</button>)}
                   </div>
                   <p className="mt-1.5 text-xs text-muted-foreground">{formato.uso}</p>
+                </div>
+
+                <div>
+                  <p className="text-sm font-bold">Colores</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button type="button" onClick={() => { setColor(null); setDis((x) => conIdea(x, x.plantilla, null)); }} className={chip(color === null)}>El de cada diseño</button>
+                    {PALETAS.filter((q) => q.id !== "marca").map((q) => (
+                      <button key={q.id} type="button" title={q.nombre} aria-label={q.nombre} aria-pressed={color === q.id} onClick={() => { setColor(q.id); setDis((x) => ({ ...x, paleta: q.id })); }} className={`size-10 rounded-full border-2 transition ${color === q.id ? "border-primary ring-2 ring-primary/40" : "border-border hover:border-primary"}`} style={{ background: `linear-gradient(135deg, ${q.a} 0 60%, ${q.c} 60%)` }} />
+                    ))}
+                  </div>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -274,7 +283,7 @@ export function FlyerVacante({ vacanteId, onCerrar }: { vacanteId: string; onCer
                   </label>
                   <label className="text-sm font-bold">Encabezado
                     <select value={d.cabecera} onChange={(e) => setD({ ...d, cabecera: e.target.value })} className={campoCls}>
-                      {["Estamos contratando", "Vacante disponible", "Oportunidad de empleo", "Te estamos buscando", "Únete al equipo", "Nueva vacante"].map((c) => <option key={c}>{c}</option>)}
+                      {["Vacante disponible", "Nueva vacante", "Oportunidad de empleo", "Buscan talento", "Estamos contratando"].map((c) => <option key={c}>{c}</option>)}
                     </select>
                   </label>
                   <label className="text-sm font-bold">Posiciones (opcional)
@@ -307,7 +316,7 @@ export function FlyerVacante({ vacanteId, onCerrar }: { vacanteId: string; onCer
                   <pre className="mt-2 max-h-40 overflow-y-auto whitespace-pre-wrap font-sans text-sm text-muted-foreground">{textoCanal(v, d)}</pre>
                 </div>
 
-                <button type="button" onClick={avanzado} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"><Wand2 className="size-4" /> Usar el generador clásico (12 plantillas, colores, foto y horario)</button>
+                <button type="button" onClick={avanzado} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"><Wand2 className="size-4" /> Abrir en el generador completo (foto, horario, contacto y firma de la empresa)</button>
               </div>
             </div>
           </>

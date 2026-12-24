@@ -316,6 +316,8 @@ export function RobotNexa() {
   if (!visible || SIN_ROBOT.test(ruta)) return null;
 
   // En celular, la página de una vacante ya tiene una barra fija con "Aplicar": el robot se oculta para no tapar contenido.
+  // El generador de flyers tiene barra fija en el celular: Nexa sube para no taparla.
+  const conBarra = /^\/herramientas\/generador-flyers/.test(ruta);
   const enVacante = /^\/(vacantes|empresa)\/[^/]+/.test(ruta);
   const cerrar = () => { setAbierto(false); setPensando(false); };
   const alTocar = () => {
@@ -339,7 +341,7 @@ export function RobotNexa() {
     <>
       {/* Fondo que enfoca la atención en Nexa; tocarlo cierra el panel. */}
       {abierto && <div aria-hidden="true" onClick={cerrar} className="robot-velo no-print fixed inset-0 z-[65] bg-[#061a36]/45 backdrop-blur-[3px]" />}
-      <div className={`nexa-flota no-print print:hidden fixed right-3 ${abierto ? "z-[70]" : "z-40"} flex flex-col items-end gap-2 transition-[transform,opacity] duration-300 sm:right-5 ${enVacante && !abierto ? "hidden lg:flex lg:bottom-6" : "bottom-4 sm:bottom-6"} ${apartado && !abierto ? "pointer-events-none translate-x-[140%] opacity-0" : ""}`}>
+      <div className={`nexa-flota no-print print:hidden fixed right-3 ${abierto ? "z-[70]" : "z-40"} flex flex-col items-end gap-2 transition-[transform,opacity] duration-300 sm:right-5 ${enVacante && !abierto ? "hidden lg:flex lg:bottom-6" : conBarra ? "bottom-24 lg:bottom-6" : "bottom-4 sm:bottom-6"} ${apartado && !abierto ? "pointer-events-none translate-x-[140%] opacity-0" : ""}`}>
         {abierto && (
           <div role="dialog" aria-label="Nexa, tu guía en Enlace Laboral" className="robot-panel flex max-h-[min(42rem,calc(100dvh-7.5rem))] w-[min(25rem,calc(100vw-1.5rem))] sm:max-h-[min(42rem,calc(100dvh-9rem))] xl:max-h-[min(42rem,calc(100dvh-10.5rem))] flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-[0_24px_60px_-20px_rgb(10_47_92/0.55)]">
             <div className="nexa-cabecera hero-dark relative flex shrink-0 items-center gap-3 overflow-hidden px-4 py-4">

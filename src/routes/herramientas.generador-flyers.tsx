@@ -1,33 +1,31 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
-  AlertOctagon, ArrowUp, Check, ClipboardCopy, Download, Eye, ImagePlus, Lightbulb, Lock, Palette, Plus, RotateCcw, Share2, Sparkles, Trash2, Type, Wand2, X,
+  AlertOctagon, ArrowUp, Check, ClipboardCopy, Dices, Download, Eye, ImagePlus, Lightbulb, Lock, Palette, Plus, RotateCcw, Share2, Sparkles, Trash2, Type, Wand2, X,
 } from "lucide-react";
 
 import { Flyer, type FlyerRef } from "@/components/flyers/Flyer";
-import { GOOGLE_FONTS } from "@/lib/flyers-fuentes";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { COMPROMISOS, type Compromiso } from "@/lib/inclusion";
 import {
-  BENEFICIOS, CABECERAS, coloresDelLogo, contraste, cssFuentes, DATOS_EJEMPLO, destinoQR, DISENO_INICIAL, FORMATOS, FUENTES, JORNADAS, leerImagen,
-  imagenDeUrl, MODALIDADES, paletaDe, tomarDesdeVacante, PALETAS, PERIODOS, PLANTILLAS, slug, TEXTURAS, textoAlternativo, textoPublicacion, UBICACIONES,
+  BENEFICIOS, CABECERAS, coloresDelLogo, DATOS_EJEMPLO, destinoQR, DISENO_INICIAL, disenoSeguro, FORMATOS, JORNADAS, leerImagen, limpiar,
+  imagenDeUrl, MODALIDADES, paletaDe, tomarDesdeVacante, PALETAS, PERIODOS, PLANTILLAS, slug, textoAlternativo, textoPublicacion, UBICACIONES,
   type Datos, type Diseno, type Mostrar, type PlantillaId,
 } from "@/lib/flyers";
+import { cssFuentesDe } from "@/lib/flyers-fuentes";
+import { OBJETOS, objetoPara } from "@/lib/flyers-objetos";
 import { aplicarSugerencia, revisarFlyer, type Sugerencia } from "@/lib/lenguaje-inclusivo";
 
 export const Route = createFileRoute("/herramientas/generador-flyers")({
   head: () => ({
     meta: [
       { title: "Generador de flyers de vacantes gratis | Enlace Laboral" },
-      { name: "description", content: "Crea el flyer de tu vacante en minutos: 12 diseños, tus colores y tu logo, revisión de lenguaje inclusivo y descarga en PNG para Instagram, WhatsApp, LinkedIn o para imprimir. Gratis y sin registro." },
+      { name: "description", content: "Escribe el puesto y mira 12 flyers armados al instante: carnet, tablero, neón, rótulo y más, con objetos 3D y los colores de tu logo. Para Instagram, WhatsApp, LinkedIn o imprimir. Gratis y sin registro." },
       { property: "og:title", content: "Generador de flyers de vacantes · Gratis" },
-      { property: "og:description", content: "Diseños profesionales, lenguaje inclusivo y descarga al instante. Para reclutadores y empresas en RD." },
+      { property: "og:description", content: "Escribe el puesto y mira 12 diseños armados al instante, con los colores de tu empresa." },
     ],
-    links: [
-      { rel: "canonical", href: "https://enlacelaboralrd.com/herramientas/generador-flyers" },
-      { rel: "stylesheet", href: GOOGLE_FONTS },
-    ],
+    links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/herramientas/generador-flyers" }],
   }),
   component: Generador,
 });
@@ -73,35 +71,43 @@ function Escala({ ancho, alto, children, className = "" }: { ancho: number; alto
   );
 }
 
-const Miniatura = memo(function Miniatura({ d, dis, qr, fl }: { d: Datos; dis: Diseno; qr: string | null; fl: number }) {
+/** Miniatura viva: se dibuja solo cuando está por verse, para no pesar en el celular. */
+const Miniatura = memo(function Miniatura({ d, dis, qr }: { d: Datos; dis: Diseno; qr: string | null }) {
   const f = FORMATOS.find((x) => x.id === dis.formato) ?? FORMATOS[0];
-  return <Escala ancho={f.w} alto={f.h}><Flyer d={d} dis={dis} qr={qr} fuentesListas={fl} /></Escala>;
+  const caja = useRef<HTMLDivElement>(null);
+  const [cerca, setCerca] = useState(false);
+  useEffect(() => {
+    const el = caja.current;
+    if (!el) return;
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { setCerca(true); io.disconnect(); } }, { rootMargin: "500px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return <div ref={caja} style={{ aspectRatio: `${f.w} / ${f.h}`, background: paletaDe(dis).a }}>{cerca && <Escala ancho={f.w} alto={f.h}><Flyer d={d} dis={dis} qr={qr} /></Escala>}</div>;
 });
 
-/** Al elegir una plantilla se usan sus colores y su letra recomendados (salvo que la persona esté usando los colores de su marca). */
-const conPlantilla = (dis: Diseno, id: PlantillaId): Diseno => {
-  const t = PLANTILLAS.find((x) => x.id === id)!;
-  return { ...dis, plantilla: id, fuente: t.fuente, paleta: dis.paleta === "marca" ? "marca" : t.paleta };
-};
+/** Al elegir una plantilla se usa su color, salvo que la persona ya haya escogido el suyo. */
+const conPlantilla = (dis: Diseno, id: PlantillaId, colorPropio: boolean): Diseno => ({ ...dis, plantilla: id, paleta: colorPropio ? dis.paleta : PLANTILLAS.find((x) => x.id === id)!.paleta });
+const PUESTOS_EJEMPLO = ["Chofer", "Barista", "Cajero/a", "Enfermero/a", "Auxiliar de almacén", "Técnico/a de mantenimiento", "Recepcionista de hotel", "Gerente de ventas"];
 
 function Generador() {
   const [d, setD] = useState<Datos>(DATOS_EJEMPLO);
   const [dis, setDis] = useState<Diseno>(DISENO_INICIAL);
   const [listo, setListo] = useState(false);
   const [qr, setQr] = useState<string | null>(null);
-  const [fl, setFl] = useState(0);
   const [lento, setLento] = useState<Datos>(DATOS_EJEMPLO);
-  const [ocupado, setOcupado] = useState<"" | "png" | "compartir" | "copiar">("");
+  const [ocupado, setOcupado] = useState<"" | "png" | "pdf" | "compartir" | "copiar">("");
   const [aviso, setAviso] = useState("");
+  const [colorPropio, setColorPropio] = useState(false);
   const [nuevoBen, setNuevoBen] = useState("");
   const [cabOtra, setCabOtra] = useState(false);
   const [copiado, setCopiado] = useState("");
   const flyer = useRef<FlyerRef>(null);
   const vista = useRef<HTMLDivElement>(null);
+  const editor = useRef<HTMLDivElement>(null);
+  const muro = useRef<HTMLDivElement>(null);
 
   const formato = FORMATOS.find((x) => x.id === dis.formato) ?? FORMATOS[0];
-  const fuente = FUENTES.find((x) => x.id === dis.fuente) ?? FUENTES[0];
-  const paleta = paletaDe(dis);
   const sug = useMemo(() => revisarFlyer(d), [d]);
   const excluye = sug.filter((s) => s.tipo === "excluye");
   const lenguaje = sug.filter((s) => s.tipo === "lenguaje");
@@ -114,10 +120,12 @@ function Generador() {
     if (v) {
       setD({ ...VACIO, ...v.datos, requisitos: v.datos.requisitos?.length ? v.datos.requisitos : VACIO.requisitos });
       setDesde(v.vacante);
+      if (v.formato) setDis((x) => ({ ...x, formato: v.formato! }));
       setListo(true);
       void (async () => {
         const [logo, foto] = await Promise.all([v.logoUrl ? imagenDeUrl(v.logoUrl, 900) : null, v.fotoUrl ? imagenDeUrl(v.fotoUrl, 1600) : null]);
         if (logo || foto) setD((x) => ({ ...x, logo: logo ?? x.logo, foto: foto ?? x.foto }));
+        if (logo) await vestir(logo);
       })();
       return;
     }
@@ -125,7 +133,9 @@ function Generador() {
       const g = JSON.parse(localStorage.getItem(CLAVE) ?? "null");
       if (g?.d && g?.dis) {
         setD({ ...VACIO, ...g.d });
-        setDis({ ...DISENO_INICIAL, ...g.dis, mostrar: { ...DISENO_INICIAL.mostrar, ...g.dis.mostrar } });
+        const x = disenoSeguro(g.dis);
+        setDis(x);
+        setColorPropio(!!g.propio || x.paleta === "marca");
         setCabOtra(!CABECERAS.includes(g.d.cabecera));
       }
     } catch { /* sin almacenamiento */ }
@@ -134,28 +144,15 @@ function Generador() {
   useEffect(() => {
     if (!listo) return;
     const t = setTimeout(() => {
-      try { localStorage.setItem(CLAVE, JSON.stringify({ d, dis })); } catch {
-        try { localStorage.setItem(CLAVE, JSON.stringify({ d: { ...d, logo: null, foto: null }, dis })); } catch { /* lleno */ }
+      try { localStorage.setItem(CLAVE, JSON.stringify({ d, dis, propio: colorPropio })); } catch {
+        try { localStorage.setItem(CLAVE, JSON.stringify({ d: { ...d, logo: null, foto: null }, dis, propio: colorPropio })); } catch { /* lleno */ }
       }
     }, 400);
     return () => clearTimeout(t);
-  }, [d, dis, listo]);
+  }, [d, dis, listo, colorPropio]);
 
   // Miniaturas: se actualizan con calma para no trabar mientras se escribe.
-  useEffect(() => { const t = setTimeout(() => setLento(d), 700); return () => clearTimeout(t); }, [d]);
-
-  // Fuentes: cuando terminan de cargar, el texto se vuelve a ajustar.
-  useEffect(() => {
-    const sube = () => setFl((n) => n + 1);
-    void document.fonts?.ready.then(sube);
-    document.fonts?.addEventListener?.("loadingdone", sube);
-    return () => document.fonts?.removeEventListener?.("loadingdone", sube);
-  }, []);
-  useEffect(() => {
-    void Promise.all([document.fonts?.load(`${fuente.peso} 60px "${fuente.titulo}"`), document.fonts?.load(`600 30px "${fuente.texto}"`), document.fonts?.load(`800 30px "${fuente.texto}"`)])
-      .then(() => setFl((n) => n + 1)).catch(() => {});
-    void cssFuentes(fuente).catch(() => {}); // se prepara para la descarga
-  }, [fuente]);
+  useEffect(() => { const t = setTimeout(() => setLento(d), 350); return () => clearTimeout(t); }, [d]);
 
   // Código QR (se genera en el navegador).
   const destino = destinoQR(d);
@@ -181,14 +178,41 @@ function Generador() {
       const src = await leerImagen(file, k === "logo" ? 900 : 1600);
       set(k, src);
       if (k === "foto") setM("foto", true);
-      if (k === "logo") setM("logo", true);
+      if (k === "logo") { setM("logo", true); if (!colorPropio) await vestir(src); }
     } catch { setAviso("No pudimos leer esa imagen. Prueba con otra."); }
   };
-  const coloresLogo = async () => {
-    if (!d.logo) return;
-    const c = await coloresDelLogo(d.logo);
-    if (!c) { setAviso("No encontramos colores claros en el logo. Elígelos a mano abajo."); return; }
+  /** Viste los doce diseños con los colores del logo. */
+  const vestir = async (logo: string): Promise<boolean> => {
+    const c = await coloresDelLogo(logo).catch(() => null);
+    if (!c) return false;
     setDis((x) => ({ ...x, paleta: "marca", marcaPri: c[0], marcaAcc: c[1] }));
+    setColorPropio(true);
+    return true;
+  };
+  const coloresLogo = async () => {
+    if (d.logo && !(await vestir(d.logo))) setAviso("No encontramos colores claros en el logo. Elígelos a mano en «Colores».");
+  };
+  /** Baja al editor. El menú del celular cambia de alto al bajar: al final se corrige la posición. */
+  const irAlEditor = (modo: ScrollBehavior) => {
+    const ir = (b: ScrollBehavior) => editor.current?.scrollIntoView({ behavior: b, block: "start" });
+    ir(modo);
+    let hecho = false;
+    const corregir = () => {
+      if (hecho) return;
+      hecho = true;
+      const y = editor.current?.getBoundingClientRect().top ?? 80;
+      if (Math.abs(y - 80) > 24) ir("auto");
+    };
+    window.addEventListener("scrollend", corregir, { once: true });
+    setTimeout(corregir, 1600);
+  };
+  const elegir = (id: PlantillaId) => {
+    setDis((x) => conPlantilla(x, id, colorPropio));
+    irAlEditor(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+  };
+  const sorprender = () => {
+    const al = <T,>(l: readonly T[]) => l[Math.floor(Math.random() * l.length)];
+    setDis((x) => ({ ...x, plantilla: al(PLANTILLAS.filter((t) => t.id !== x.plantilla)).id, paleta: x.paleta === "marca" ? "marca" : al(PALETAS.filter((q) => q.id !== "marca" && q.id !== x.paleta)).id }));
   };
 
   const irA = (s: Sugerencia) => {
@@ -203,13 +227,41 @@ function Generador() {
     const nodo = flyer.current?.nodo;
     if (!nodo) return null;
     const { toPng } = await import("html-to-image");
-    const fontEmbedCSS = await cssFuentes(fuente).catch(() => undefined);
+    flyer.current?.ajustar();
+    const fontEmbedCSS = await cssFuentesDe(nodo).catch(() => undefined);
     const opts = { pixelRatio: formato.escala, cacheBust: false, width: formato.w, height: formato.h, fontEmbedCSS, style: { transform: "none" } };
     await toPng(nodo, opts).catch(() => null); // Safari necesita una primera pasada para cargar las imágenes
     return toPng(nodo, opts);
   };
   const nombre = `flyer-${slug(d.puesto)}-${formato.id}.png`;
 
+  const bajar = (url: string, archivo: string) => {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = archivo;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+  /** Hoja carta lista para imprimir, a tamaño exacto. */
+  const descargarPdf = async () => {
+    if (excluye.length) return;
+    setOcupado("pdf");
+    setAviso("");
+    try {
+      const url = await generar();
+      if (!url) throw new Error();
+      const { PDFDocument } = await import("pdf-lib");
+      const pdf = await PDFDocument.create();
+      const hoja = pdf.addPage([612, 792]);
+      hoja.drawImage(await pdf.embedPng(await (await fetch(url)).arrayBuffer()), { x: 0, y: 0, width: 612, height: 792 });
+      const blob = URL.createObjectURL(new Blob([(await pdf.save()) as BlobPart], { type: "application/pdf" }));
+      bajar(blob, nombre.replace(/png$/, "pdf"));
+      setTimeout(() => URL.revokeObjectURL(blob), 60000);
+      setAviso("Listo: imprime el PDF en hoja carta, al 100 %.");
+    } catch { setAviso("No se pudo crear el PDF. Descarga la imagen e imprímela."); }
+    setOcupado("");
+  };
   const descargar = async () => {
     if (excluye.length) return;
     setOcupado("png");
@@ -217,12 +269,7 @@ function Generador() {
     try {
       const url = await generar();
       if (!url) throw new Error();
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = nombre;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+      bajar(url, nombre);
       setAviso("Listo: tu flyer se descargó.");
     } catch { setAviso("No se pudo crear la imagen. Intenta de nuevo o prueba otro navegador."); }
     setOcupado("");
@@ -256,7 +303,7 @@ function Generador() {
     try { await navigator.clipboard.writeText(t); setCopiado(k); setTimeout(() => setCopiado(""), 2200); } catch { setAviso("No se pudo copiar. Selecciona el texto y cópialo a mano."); }
   };
 
-  const contrasteMalo = contraste(paleta.ink, paleta.bg) < 4.5 || contraste(paleta.onPri, paleta.pri) < 3;
+  const ocultos = dis.detalle === "impacto" && (limpiar(d.requisitos).length > 3 || limpiar(d.funciones).length > 0 || d.beneficios.length > 3 || d.compromisos.length > 2);
   const [puede, setPuede] = useState({ compartir: false, copiar: false });
   useEffect(() => { setPuede({ compartir: "share" in navigator && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent), copiar: "ClipboardItem" in window }); }, []);
   const puedeCompartir = puede.compartir;
@@ -270,6 +317,7 @@ function Generador() {
       <button type="button" onClick={() => void descargar()} disabled={!!ocupado || excluye.length > 0} className="btn-aplicar inline-flex h-13 min-h-12 items-center justify-center gap-2 rounded-2xl px-6 text-base disabled:opacity-50">
         <Download className="size-5" aria-hidden="true" />{ocupado === "png" ? "Creando imagen…" : `Descargar PNG · ${formato.nombre}`}
       </button>
+      {dis.formato === "carta" && <button type="button" onClick={() => void descargarPdf()} disabled={!!ocupado || excluye.length > 0} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-bold hover:border-primary disabled:opacity-50"><Download className="size-4" aria-hidden="true" />{ocupado === "pdf" ? "Creando PDF…" : "Descargar PDF para imprimir"}</button>}
       <div className="grid grid-cols-2 gap-2">
         {puedeCompartir && <button type="button" onClick={() => void compartir()} disabled={!!ocupado || excluye.length > 0} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#15803d] px-3 text-sm font-bold text-white hover:bg-[#116b33] disabled:opacity-50"><Share2 className="size-4" aria-hidden="true" />{ocupado === "compartir" ? "Preparando…" : "Compartir"}</button>}
         {puedeCopiar && <button type="button" onClick={() => void copiarImagen()} disabled={!!ocupado || excluye.length > 0} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-bold hover:border-primary disabled:opacity-50 ${puedeCompartir ? "" : "col-span-2"}`}><ClipboardCopy className="size-4" aria-hidden="true" />{ocupado === "copiar" ? "Copiando…" : "Copiar imagen"}</button>}
@@ -281,24 +329,57 @@ function Generador() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
-      <header className="mx-auto max-w-7xl px-6 pb-6 pt-10 md:pt-14">
+      <header className="mx-auto max-w-7xl px-6 pt-8 md:pt-12">
         <Link to="/herramientas" className="text-sm font-semibold text-primary hover:underline">← Herramientas gratis</Link>
-        <h1 className="mt-3 max-w-4xl text-balance text-4xl font-extrabold tracking-tight md:text-5xl">El flyer de tu vacante, <span className="text-primary">listo en minutos.</span></h1>
-        <p className="mt-4 max-w-3xl text-lg text-muted-foreground">Llena los datos, elige uno de los 12 diseños y descárgalo para Instagram, WhatsApp, LinkedIn o para imprimir. Revisamos el lenguaje para que ninguna persona se sienta fuera. Gratis, sin registro y sin subir nada: todo se hace en tu navegador.</p>
+        <h1 className="mt-3 max-w-4xl text-balance text-4xl font-extrabold leading-[1.02] tracking-tight md:text-6xl">Escribe el puesto. Mira doce flyers listos.</h1>
+        <p className="mt-4 max-w-2xl text-lg text-muted-foreground">Elige el que más te guste, ponle tu logo y se viste con tus colores. Gratis, sin registro y sin subir nada: todo se hace en tu navegador.</p>
+        <div className="mt-6 flex max-w-3xl flex-col gap-3 sm:flex-row">
+          <label className="block flex-1"><span className="sr-only">¿Qué puesto buscas?</span>
+            <input value={d.puesto} onChange={(e) => set("puesto", e.target.value.slice(0, 70))} onFocus={(e) => e.target.select()} placeholder="¿Qué puesto buscas?" className="h-16 w-full rounded-2xl border-2 border-primary bg-surface px-5 text-xl font-bold outline-none focus:ring-4 focus:ring-primary/20" />
+          </label>
+          <label className="inline-flex h-16 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-border bg-surface px-5 text-base font-bold focus-within:border-primary hover:border-primary">
+            {d.logo ? <img src={d.logo} alt="" className="max-h-9 max-w-24 rounded bg-white object-contain p-0.5" /> : <ImagePlus className="size-5 text-primary" aria-hidden="true" />}{d.logo ? "Cambiar logo" : "Pon tu logo"}
+            <input type="file" accept="image/*" className="sr-only" onChange={(e) => { void subir("logo", e.target.files?.[0]); e.target.value = ""; }} />
+          </label>
+        </div>
+        <div className="-mx-6 mt-3 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none]" aria-label="Puestos de ejemplo">
+          {PUESTOS_EJEMPLO.map((p) => <button key={p} type="button" onClick={() => set("puesto", p)} className={`${chip(d.puesto === p)} shrink-0`}>{p}</button>)}
+        </div>
       </header>
 
-      <main className="mx-auto grid max-w-7xl gap-8 px-6 pb-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:pb-20">
+      <section ref={muro} className="mx-auto max-w-7xl scroll-mt-20 px-4 pb-14 pt-7 sm:px-6" aria-label="Los doce diseños">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 lg:gap-x-7 lg:gap-y-9">
+          {PLANTILLAS.map((t) => {
+            const on = dis.plantilla === t.id;
+            return (
+              <button key={t.id} type="button" onClick={() => elegir(t.id)} aria-pressed={on} aria-label={`${t.nombre}: ${t.idea}`} className="group text-left outline-none">
+                <span className={`pointer-events-none block overflow-hidden rounded-xl shadow-[0_22px_44px_-22px_rgba(10,30,70,.6)] transition duration-300 group-hover:-translate-y-1.5 group-hover:-rotate-1 group-focus-visible:ring-4 group-focus-visible:ring-primary motion-reduce:transition-none motion-reduce:group-hover:transform-none ${on ? "ring-4 ring-primary ring-offset-4 ring-offset-background" : ""}`} aria-hidden="true">
+                  <Miniatura d={lento} dis={{ ...conPlantilla(dis, t.id, colorPropio), formato: "post" }} qr={qr} />
+                </span>
+                <span className="mt-3 flex items-center gap-1.5 text-base font-extrabold">{on && <Check className="size-4 text-primary" aria-hidden="true" />}{t.nombre}</span>
+                <span className="block text-sm leading-snug text-muted-foreground">{t.idea}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <main ref={editor} className="mx-auto grid max-w-7xl scroll-mt-20 gap-8 px-6 pb-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:pb-20">
         {/* Vista previa: arriba en el celular, fija a la derecha en computadora */}
         <aside ref={vista} className="scroll-mt-20 lg:sticky lg:top-20 lg:order-2 lg:self-start" aria-label="Vista previa del flyer">
           <div className="rounded-3xl border border-border bg-[#e9eef5] p-4 dark:bg-[#131c2b]">
             <div className="mx-auto overflow-hidden rounded-xl shadow-[0_18px_50px_-18px_rgba(10,47,92,.45)]" style={{ maxWidth: formato.h > 1500 ? 300 : 430 }}>
               <Escala ancho={formato.w} alto={formato.h}>
-                <Flyer ref={flyer} d={d} dis={dis} qr={qr} fuentesListas={fl} />
+                <Flyer ref={flyer} d={d} dis={dis} qr={qr} />
               </Escala>
             </div>
             <p className="mt-3 text-center text-xs text-muted-foreground">{formato.nombre} · {formato.w * formato.escala} × {Math.round(formato.h * formato.escala)} px · {PLANTILLAS.find((x) => x.id === dis.plantilla)?.nombre}</p>
           </div>
-          <div className="mt-4">{acciones}</div>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button type="button" onClick={sorprender} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#ffd84d] px-3 text-sm font-extrabold text-[#0a2f5c] hover:bg-[#ffe27a]"><Dices className="size-4" aria-hidden="true" />Sorpréndeme</button>
+            <button type="button" onClick={() => muro.current?.scrollIntoView({ behavior: "smooth", block: "start" })} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-bold hover:border-primary"><ArrowUp className="size-4" aria-hidden="true" />Ver los 12</button>
+          </div>
+          <div className="mt-3">{acciones}</div>
 
           {/* Revisión inclusiva */}
           <section className="mt-5 rounded-3xl border border-border bg-surface p-5" aria-labelledby="rev-t">
@@ -324,7 +405,6 @@ function Generador() {
               </ul>
             )}
             {lenguaje.length > 1 && <button type="button" onClick={() => setD((x) => lenguaje.reduce((acc, s) => aplicarSugerencia(acc, s), x))} className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-primary px-4 text-sm font-bold text-primary hover:bg-primary hover:text-primary-foreground"><Sparkles className="size-4" aria-hidden="true" />Aplicar todos los cambios de lenguaje</button>}
-            {contrasteMalo && <p className="mt-3 rounded-2xl bg-[#fff6e3] p-3 text-sm text-[#6b4300]"><b>Contraste bajo:</b> con estos colores el texto cuesta leerlo, sobre todo a personas con baja visión o en pantallas con poco brillo. Prueba un color principal más oscuro.</p>}
             <p className="mt-3 text-xs text-muted-foreground">Revisión automática con reglas fijas, sin inteligencia artificial. Se basa en el Principio VII del Código de Trabajo, que prohíbe discriminar por sexo, edad, raza, religión u otras condiciones.</p>
           </section>
         </aside>
@@ -342,6 +422,72 @@ function Generador() {
               <button type="button" onClick={() => { setD(VACIO); setCabOtra(false); }} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 font-bold text-primary-foreground"><RotateCcw className="size-4" aria-hidden="true" />Empezar en blanco</button>
             </p>
           )}
+
+          <Seccion titulo="Diseño" icono={<Palette className="size-5 text-primary" aria-hidden="true" />}>
+            <div>
+              <span className={rotulo}>Idea</span>
+              <div className="mt-2 flex flex-wrap gap-2">{PLANTILLAS.map((t) => <button key={t.id} type="button" title={t.idea} onClick={() => setDis((x) => conPlantilla(x, t.id, colorPropio))} className={chip(dis.plantilla === t.id)} aria-pressed={dis.plantilla === t.id}>{t.nombre}</button>)}</div>
+            </div>
+            <div>
+              <span className={rotulo}>Colores</span>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {PALETAS.map((p) => {
+                  const on = dis.paleta === p.id;
+                  const pp = p.id === "marca" ? paletaDe({ ...dis, paleta: "marca" }) : p;
+                  return (
+                    <button key={p.id} type="button" onClick={() => { setDis((x) => ({ ...x, paleta: p.id })); setColorPropio(true); }} aria-pressed={on} className={`flex min-h-11 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3.5 text-sm font-semibold transition ${on ? "border-primary ring-2 ring-primary/30" : "border-border hover:border-primary"}`}>
+                      <span className="flex overflow-hidden rounded-full border border-black/10"><span className="size-7" style={{ background: pp.a }} /><span className="h-7 w-4" style={{ background: pp.c }} /></span>{p.nombre}
+                    </button>
+                  );
+                })}
+              </div>
+              {colorPropio && <button type="button" onClick={() => { setColorPropio(false); setDis((x) => conPlantilla(x, x.plantilla, false)); }} className="mt-2 inline-flex min-h-10 items-center text-sm font-bold text-primary hover:underline">Volver al color de cada diseño</button>}
+              {dis.paleta === "marca" && (
+                <div className="mt-3 flex flex-wrap items-center gap-4 rounded-2xl bg-background p-3">
+                  <label className="flex items-center gap-2 text-sm font-semibold"><input type="color" value={dis.marcaPri} onChange={(e) => setDis((x) => ({ ...x, marcaPri: e.target.value }))} className="size-11 cursor-pointer rounded-lg border border-border bg-transparent" />Color principal</label>
+                  <label className="flex items-center gap-2 text-sm font-semibold"><input type="color" value={dis.marcaAcc} onChange={(e) => setDis((x) => ({ ...x, marcaAcc: e.target.value }))} className="size-11 cursor-pointer rounded-lg border border-border bg-transparent" />Color que resalta</label>
+                  {d.logo && <button type="button" onClick={() => void coloresLogo()} className="text-sm font-bold text-primary hover:underline">Tomar del logo</button>}
+                </div>
+              )}
+            </div>
+            <div>
+              <span className={rotulo}>Objeto</span>
+              <p className="text-sm text-muted-foreground">Lo elegimos según el puesto y toma tus colores. Cámbialo si otro lo cuenta mejor.</p>
+              <div className="-mx-1 mt-2 flex gap-2 overflow-x-auto px-1 pb-2">
+                <button type="button" onClick={() => setDis((x) => ({ ...x, objeto: "auto" }))} aria-pressed={dis.objeto === "auto"} className={`${chip(dis.objeto === "auto")} h-20 shrink-0 rounded-2xl`}>Automático</button>
+                {OBJETOS.map((o) => {
+                  const on = dis.objeto === o.id || (dis.objeto === "auto" && (dis.plantilla === "silla" ? "silla" : objetoPara(d.puesto)) === o.id);
+                  return <button key={o.id} type="button" title={o.nombre} aria-label={o.nombre} aria-pressed={dis.objeto === o.id} onClick={() => setDis((x) => ({ ...x, objeto: o.id }))} className={`size-20 shrink-0 rounded-2xl border bg-[#e9eef5] transition ${on ? "border-primary ring-2 ring-primary/40" : "border-border hover:border-primary"}`} style={{ backgroundImage: "url(/img/objetos/minis.webp)", backgroundSize: `${OBJETOS.length * 100}% 100%`, backgroundPosition: `${(OBJETOS.indexOf(o) / (OBJETOS.length - 1)) * 100}% 0` }} />;
+                })}
+                <button type="button" onClick={() => setDis((x) => ({ ...x, objeto: "ninguno" }))} aria-pressed={dis.objeto === "ninguno"} className={`${chip(dis.objeto === "ninguno")} h-20 shrink-0 rounded-2xl`}>Sin objeto</button>
+              </div>
+            </div>
+            <div>
+              <span className={rotulo}>Tamaño</span>
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
+                {FORMATOS.map((f) => (
+                  <button key={f.id} type="button" onClick={() => setDis((x) => ({ ...x, formato: f.id }))} aria-pressed={dis.formato === f.id} className={`flex min-h-11 flex-col items-start rounded-2xl border p-3 text-left transition ${dis.formato === f.id ? "border-primary bg-primary/5 ring-2 ring-primary/30" : "border-border hover:border-primary"}`}>
+                    <span className="flex items-center gap-2 text-sm font-bold"><span className="inline-block rounded-[3px] border-2 border-current" style={{ width: 12, height: (12 * f.h) / f.w }} />{f.nombre}</span>
+                    <span className="mt-1 text-xs text-muted-foreground">{f.uso}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <span className={rotulo}>Cuánto texto</span>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button type="button" onClick={() => setDis((x) => ({ ...x, detalle: "impacto" }))} className={chip(dis.detalle === "impacto")} aria-pressed={dis.detalle === "impacto"}>Lo esencial, en grande</button>
+                <button type="button" onClick={() => setDis((x) => ({ ...x, detalle: "completo" }))} className={chip(dis.detalle === "completo")} aria-pressed={dis.detalle === "completo"}>Todo el detalle</button>
+              </div>
+              <p className="mt-2 text-sm text-muted-foreground">{ocultos ? "Escribiste más de lo que se ve: salen 3 requisitos y 3 beneficios, sin las funciones. Elige «Todo el detalle» para mostrarlo completo. El texto para copiar siempre lo lleva todo, menos las funciones." : "Con lo esencial se lee de un vistazo en el celular."}</p>
+            </div>
+            <div className="flex flex-wrap gap-x-5 gap-y-3">
+              <Interruptor on={dis.mostrar.logo} cambiar={(v) => setM("logo", v)} texto="Logo" />
+              <Interruptor on={dis.mostrar.foto} cambiar={(v) => setM("foto", v)} texto="Foto" />
+              <Interruptor on={dis.mostrar.antiestafa} cambiar={(v) => setM("antiestafa", v)} texto="«Aplicar es gratis»" />
+              <Interruptor on={dis.mostrar.marca} cambiar={(v) => setM("marca", v)} texto="Hecho en Enlace Laboral" />
+            </div>
+          </Seccion>
 
           <Seccion titulo="Tu empresa" icono={<ImagePlus className="size-5 text-primary" aria-hidden="true" />}>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -366,13 +512,13 @@ function Generador() {
             {d.logo && <button type="button" onClick={() => void coloresLogo()} className="inline-flex min-h-11 w-fit items-center gap-2 rounded-xl border border-border bg-background px-4 text-sm font-bold hover:border-primary"><Palette className="size-4 text-primary" aria-hidden="true" />Usar los colores de mi logo</button>}
             <div>
               <span className={rotulo}>Foto del lugar o del equipo (opcional)</span>
-              <p className="text-sm text-muted-foreground">Se ve en los diseños «Editorial» y «Arco». Una foto real genera más confianza que una imagen genérica.</p>
+              <p className="text-sm text-muted-foreground">Se luce en «Portada» y «Cartel». Una foto real genera más confianza que una imagen genérica.</p>
               <div className="mt-2 flex items-center gap-3">
                 {d.foto ? (
                   <>
                     <img src={d.foto} alt="Tu foto" className="h-16 w-24 rounded-xl object-cover" />
                     <button type="button" onClick={() => set("foto", null)} className="inline-flex min-h-11 items-center gap-1 rounded-xl px-3 text-sm font-semibold text-muted-foreground hover:text-foreground"><X className="size-4" aria-hidden="true" />Quitar</button>
-                    {!PLANTILLAS.find((x) => x.id === dis.plantilla)?.foto && <button type="button" onClick={() => setDis((x) => conPlantilla(x, "editorial"))} className="text-sm font-bold text-primary hover:underline">Ver con diseño Editorial</button>}
+                    {!PLANTILLAS.find((x) => x.id === dis.plantilla)?.foto && <button type="button" onClick={() => setDis((x) => conPlantilla(x, "portada", colorPropio))} className="text-sm font-bold text-primary hover:underline">Verla en «Portada»</button>}
                   </>
                 ) : (
                   <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-border px-4 text-sm font-bold hover:border-primary">
@@ -476,89 +622,6 @@ function Generador() {
             </div>
           </Seccion>
 
-          <Seccion titulo="Diseño" icono={<Palette className="size-5 text-primary" aria-hidden="true" />}>
-            <div>
-              <span className={rotulo}>Formato</span>
-              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
-                {FORMATOS.map((f) => (
-                  <button key={f.id} type="button" onClick={() => setDis((x) => ({ ...x, formato: f.id }))} aria-pressed={dis.formato === f.id} className={`flex min-h-11 flex-col items-start rounded-2xl border p-3 text-left transition ${dis.formato === f.id ? "border-primary bg-primary/5 ring-2 ring-primary/30" : "border-border hover:border-primary"}`}>
-                    <span className="flex items-center gap-2 text-sm font-bold"><span className="inline-block rounded-[3px] border-2 border-current" style={{ width: 12, height: (12 * f.h) / f.w }} />{f.nombre}</span>
-                    <span className="mt-1 text-xs text-muted-foreground">{f.uso}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {dis.formato === "cuadrado" && (d.funciones.length > 0 || d.requisitos.length > 4) && dis.mostrar.funciones && <p className="-mt-2 text-sm text-muted-foreground">En el formato cuadrado cabe menos texto. Si la letra se ve pequeña, oculta «Lo que hará la persona» o deja menos requisitos.</p>}
-            <div>
-              <span className={rotulo}>Plantilla</span>
-              <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-                {PLANTILLAS.map((t) => {
-                  const on = dis.plantilla === t.id;
-                  return (
-                    <button key={t.id} type="button" onClick={() => setDis((x) => conPlantilla(x, t.id))} aria-pressed={on} aria-label={`Plantilla ${t.nombre}: ${t.ideal}`} className={`group rounded-2xl border p-2 text-left transition ${on ? "border-primary ring-2 ring-primary/40" : "border-border hover:border-primary"}`}>
-                      <div className="pointer-events-none overflow-hidden rounded-lg" aria-hidden="true">
-                        <Miniatura d={lento} dis={conPlantilla(dis, t.id)} qr={qr} fl={fl} />
-                      </div>
-                      <span className="mt-2 flex items-center gap-1.5 px-1 text-sm font-bold">{on && <Check className="size-4 text-primary" aria-hidden="true" />}{t.nombre}</span>
-                      <span className="block px-1 text-xs leading-snug text-muted-foreground">{t.ideal}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div>
-              <span className={rotulo}>Colores</span>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {PALETAS.map((p) => {
-                  const on = dis.paleta === p.id;
-                  const pp = p.id === "marca" ? paletaDe({ ...dis, paleta: "marca" }) : p;
-                  return (
-                    <button key={p.id} type="button" onClick={() => setDis((x) => ({ ...x, paleta: p.id }))} aria-pressed={on} className={`flex min-h-11 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3.5 text-sm font-semibold transition ${on ? "border-primary ring-2 ring-primary/30" : "border-border hover:border-primary"}`}>
-                      <span className="flex overflow-hidden rounded-full border border-black/10"><span className="size-6" style={{ background: pp.pri }} /><span className="size-6" style={{ background: pp.acc }} /><span className="size-6" style={{ background: pp.bg }} /></span>{p.nombre}
-                    </button>
-                  );
-                })}
-              </div>
-              {dis.paleta === "marca" && (
-                <div className="mt-3 flex flex-wrap items-center gap-4 rounded-2xl bg-background p-3">
-                  <label className="flex items-center gap-2 text-sm font-semibold"><input type="color" value={dis.marcaPri} onChange={(e) => setDis((x) => ({ ...x, marcaPri: e.target.value }))} className="size-11 cursor-pointer rounded-lg border border-border bg-transparent" />Color principal</label>
-                  <label className="flex items-center gap-2 text-sm font-semibold"><input type="color" value={dis.marcaAcc} onChange={(e) => setDis((x) => ({ ...x, marcaAcc: e.target.value }))} className="size-11 cursor-pointer rounded-lg border border-border bg-transparent" />Color de acento</label>
-                  {d.logo && <button type="button" onClick={() => void coloresLogo()} className="text-sm font-bold text-primary hover:underline">Tomar del logo</button>}
-                </div>
-              )}
-            </div>
-
-            <div>
-              <span className={rotulo}>Letra</span>
-              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {FUENTES.map((f) => (
-                  <button key={f.id} type="button" onClick={() => setDis((x) => ({ ...x, fuente: f.id }))} aria-pressed={dis.fuente === f.id} className={`min-h-11 rounded-2xl border p-3 text-left transition ${dis.fuente === f.id ? "border-primary bg-primary/5 ring-2 ring-primary/30" : "border-border hover:border-primary"}`}>
-                    <span className="block truncate text-2xl leading-tight" style={{ fontFamily: `"${f.titulo}", sans-serif`, fontWeight: f.peso, textTransform: f.mayus ? "uppercase" : "none" }}>Vacante</span>
-                    <span className="mt-1 block text-xs text-muted-foreground">{f.nombre}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <span className={rotulo}>Textura del fondo</span>
-              <div className="mt-2 flex flex-wrap gap-2">{TEXTURAS.map((t) => <button key={t.id} type="button" onClick={() => setDis((x) => ({ ...x, textura: t.id }))} className={chip(dis.textura === t.id)} aria-pressed={dis.textura === t.id}>{t.nombre}</button>)}</div>
-            </div>
-
-            <div>
-              <span className={rotulo}>Mostrar en el flyer</span>
-              <div className="mt-2 flex flex-wrap gap-x-5 gap-y-3">
-                <Interruptor on={dis.mostrar.logo} cambiar={(v) => setM("logo", v)} texto="Logo" />
-                <Interruptor on={dis.mostrar.foto} cambiar={(v) => setM("foto", v)} texto="Foto" />
-                <Interruptor on={dis.mostrar.antiestafa} cambiar={(v) => setM("antiestafa", v)} texto="«Aplicar es gratis»" />
-                <Interruptor on={dis.mostrar.marca} cambiar={(v) => setM("marca", v)} texto="Hecho en Enlace Laboral" />
-              </div>
-              <p className="mt-2 text-sm text-muted-foreground">«Aplicar es gratis. Nunca pagues por un empleo.» le da confianza a quien lee y protege a la gente de las estafas.</p>
-            </div>
-          </Seccion>
-
           <Seccion titulo="Texto para acompañar el flyer" icono={<ClipboardCopy className="size-5 text-primary" aria-hidden="true" />}>
             <TextoCopiable titulo="Pie de foto para Instagram, Facebook o LinkedIn" texto={textoPublicacion(d, "redes")} copiado={copiado === "redes"} copiar={() => void copiarTexto("redes", textoPublicacion(d, "redes"))} />
             <TextoCopiable titulo="Mensaje para WhatsApp" texto={textoPublicacion(d, "whatsapp")} copiado={copiado === "wa"} copiar={() => void copiarTexto("wa", textoPublicacion(d, "whatsapp"))} />
@@ -573,7 +636,7 @@ function Generador() {
 
           <div className="flex flex-wrap gap-3 text-sm">
             <button type="button" onClick={() => { setD(VACIO); setCabOtra(false); }} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 font-semibold hover:border-primary"><RotateCcw className="size-4" aria-hidden="true" />Empezar en blanco</button>
-            <button type="button" onClick={() => { setD(DATOS_EJEMPLO); setDis(DISENO_INICIAL); setCabOtra(false); }} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 font-semibold text-muted-foreground hover:text-foreground">Cargar el ejemplo</button>
+            <button type="button" onClick={() => { setD(DATOS_EJEMPLO); setDis(DISENO_INICIAL); setColorPropio(false); setCabOtra(false); }} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 font-semibold text-muted-foreground hover:text-foreground">Cargar el ejemplo</button>
             <span className="self-center text-muted-foreground">Tus datos se guardan solo en este navegador para que no pierdas el trabajo.</span>
           </div>
         </div>
