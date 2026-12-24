@@ -76,15 +76,22 @@ export function Cuenta({ n }: { n: number }) {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setV(n); return; }
     const de = antes.current, t0 = performance.now(); let raf = 0; antes.current = n;
-    const paso = (t: number) => { const k = Math.min(1, (t - t0) / 700); setV(Math.round(de + (n - de) * (1 - (1 - k) ** 3))); if (k < 1) raf = requestAnimationFrame(paso); };
+    const paso = (t: number) => { const k = Math.max(0, Math.min(1, (t - t0) / 700)); setV(Math.round(de + (n - de) * (1 - (1 - k) ** 3))); if (k < 1) raf = requestAnimationFrame(paso); };
     raf = requestAnimationFrame(paso);
     return () => cancelAnimationFrame(raf);
   }, [n]);
   return <span className="tabular-nums">{v}</span>;
 }
 
+/** Llena los espacios de las sugerencias («[número]») con datos inventados; la frase que siga con un espacio no se usa. */
+const conDatos = (t: string) => {
+  let n = 0;
+  const l = t.replace(/\[número\] de \[número\] meses/g, "10 de 12 meses").replace(/\[número\](?= (?:gerentes|máquinas)|\D*años)/g, "3").replace(/\[número\]/g, () => (n++ ? "12" : "20")).replace(/\[tiempo\]/g, "seis meses").replace(/\[X\]/g, "3").replace(/\[nivel\]/g, "intermedio")
+    .replace(/\[porcentaje\]/g, /satisfacción|primera llamada|diaria|promoción/i.test(t) ? "95 %" : /defectos/i.test(t) ? "2 %" : "15 %");
+  return l.split(/(?<=\.)\s+/).filter((f) => !/\[/.test(f)).join(" ");
+};
 /** CV inventado para enseñar cómo queda, según el puesto que la persona escriba. Siempre se dice que es un ejemplo. */
 export function cvDeEjemplo(puesto: string): CV {
-  const rol = rolDe({ puesto, experiencia: [] }) ?? ROLES[0]!, limpio = (t: string) => t.replace(/\s*\[[^\]]*\]\s*/g, " ").replace(/\s+/g, " ").trim();
-  return { ...cvVacio, nombre: "María Pérez", puesto, telefono: "809-555-0142", correo: "maria@ejemplo.com", ciudad: "Santo Domingo", resumen: limpio(rol.resumenes[0] ?? ""), experiencia: [{ puesto, empresa: "Empresa de Ejemplo", desde: "Ene 2023", hasta: "Actual", logros: rol.logros.slice(0, 3).map(limpio).join("\n") }], educacion: [{ titulo: "Bachiller", centro: "", anio: "2019" }], habilidades: rol.habilidades.slice(0, 7).join(", "), idiomas: "Español", cursos: [], referencias: true };
+  const rol = rolDe({ puesto, experiencia: [] }) ?? ROLES[0]!;
+  return { ...cvVacio, nombre: "María Pérez", puesto, telefono: "809-555-0142", correo: "maria@ejemplo.com", ciudad: "Santo Domingo", resumen: rol.resumenes.map(conDatos).find(Boolean) ?? "", experiencia: [{ puesto, empresa: "Empresa de Ejemplo", desde: "Ene 2023", hasta: "Actual", logros: rol.logros.map(conDatos).filter(Boolean).slice(0, 3).join("\n") }], educacion: [{ titulo: "Bachiller", centro: "", anio: "2019" }], habilidades: rol.habilidades.slice(0, 7).join(", "), idiomas: "Español", cursos: [], referencias: true };
 }

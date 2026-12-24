@@ -89,7 +89,7 @@ function enTercera(logro: string): string | null {
   const l = limpiarLogro(logro);
   if (l.length < 8 || l.length > 140 || /[:|]/.test(l)) return null;
   const { w, cola, forma } = formaDe(l);
-  return forma === "nombre" ? null : `${forma === "presente" ? PRESENTE[w] : el3(forma === "infinitivo" ? pasado(w) : w)} ${cola.replace(/\bmis?\b/g, (m) => (m === "mis" ? "sus" : "su")).replace(/(?<=\s[yoe]\s)[a-záéíóúñü]+(?=\s)/g, (v) => (IRREG[v] || (/[éí]$/.test(v) && !/^(café|té|comité|ahí|así|aquí|allí)$/.test(v)) ? el3(v) : v))}`;
+  return forma === "nombre" ? null : `${forma === "presente" ? PRESENTE[w] : el3(forma === "infinitivo" ? pasado(w) : w)} ${cola.replace(/\bmis?\b/g, (m) => (m === "mis" ? "sus" : "su")).replace(/(?<=(?:^|\s)[yoe]\s)[a-záéíóúñü]+(?=\s)/g, (v) => (IRREG[v] || (/[éí]$/.test(v) && !/^(café|té|comité|ahí|así|aquí|allí)$/.test(v)) ? el3(v) : v))}`;
 }
 /**
  * Pasa un logro del CV a una frase que se pueda decir en primera persona. Si no está seguro, devuelve null
