@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/herramientas/generador-flyers")({
   head: () => ({
     meta: [
       { title: "Generador de flyers de vacantes gratis | Enlace Laboral" },
-      { name: "description", content: "Escribe el puesto y mira 12 flyers armados al instante: carnet, tablero, neón, rótulo y más, con objetos 3D y los colores de tu logo. Para Instagram, WhatsApp, LinkedIn o imprimir. Gratis y sin registro." },
+      ...metaImagen(imagenPagina("generador-flyers"), "Tu flyer de vacante, listo"), { name: "description", content: "Escribe el puesto y mira 12 flyers armados al instante: carnet, tablero, neón, rótulo y más, con objetos 3D y los colores de tu logo. Para Instagram, WhatsApp, LinkedIn o imprimir. Gratis y sin registro." },
       { property: "og:title", content: "Generador de flyers de vacantes · Gratis" },
       { property: "og:description", content: "Escribe el puesto y mira 12 diseños armados al instante, con los colores de tu empresa." },
     ],

@@ -146,7 +146,7 @@ export const Route = createFileRoute("/empresa/$id")({
       itemReviewed: { "@type": "Organization", name: nombre }, ratingValue: g.promedio, ratingCount: g.total, bestRating: 5, worstRating: 1,
     } : null;
     return {
-      meta: [{ title }, ...(loaderData.fija ? [{ name: "robots", content: "noindex, follow" }] : []), { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...metaImagen(imagenLanding(slug, nombre), loaderData.fija ? `${nombre} en Enlace Laboral` : `${nombre} tiene vacantes abiertas`)],
+      meta: [{ title }, ...(loaderData.fija ? [{ name: "robots", content: "noindex, follow" }] : []), { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...metaImagen(imagenLanding(slug, nombre, undefined, vacantes.length), loaderData.fija ? `${nombre} en Enlace Laboral` : `${nombre} tiene vacantes abiertas`)],
       links: [{ rel: "canonical", href: `${SITIO}/empresa/${slug}` }],
       scripts: ld ? [{ type: "application/ld+json", children: JSON.stringify(ld) }] : [],
     };

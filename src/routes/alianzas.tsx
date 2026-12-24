@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Consentimiento } from "@/components/site/Consentimiento";
 import { useMemo, useState } from "react";
@@ -12,7 +13,7 @@ import { provincias } from "@/lib/data";
 import { CORREO_INFO, useVacantes } from "@/lib/vacantes";
 
 export const Route = createFileRoute("/alianzas")({
-  head: () => ({ meta: [{ title: "Alianzas para el empleo: universidades, INFOTEP y fundaciones | Enlace Laboral" }, { name: "description", content: "Tu institución forma el talento; nosotros lo conectamos con empresas que contratan. Pasantías, primer empleo, jornadas de empleo e inclusión en toda República Dominicana. Gratis para instituciones." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/alianzas" }] }),
+  head: () => ({ meta: [{ title: "Alianzas para el empleo: universidades, INFOTEP y fundaciones | Enlace Laboral" }, ...metaImagen(imagenPagina("alianzas"), "Unamos talento y empleo"), { name: "description", content: "Tu institución forma el talento; nosotros lo conectamos con empresas que contratan. Pasantías, primer empleo, jornadas de empleo e inclusión en toda República Dominicana. Gratis para instituciones." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/alianzas" }] }),
   component: Alianzas,
 });
 

@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { useAliadas } from "@/lib/aliadas";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -56,7 +57,7 @@ export const Route = createFileRoute("/empresas-contratando")({
     const title = `${n ? `${n} empresas` : "Empresas"} contratando en República Dominicana | Enlace Laboral`;
     const desc = "Directorio de las empresas dominicanas con vacantes abiertas hoy en Enlace Laboral. Búscalas por nombre, letra, área o provincia.";
     return {
-      meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }],
+      meta: [{ title }, ...metaImagen(imagenPagina("empresas-contratando"), "¿Quién está contratando?"), { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }],
       links: [{ rel: "canonical", href: `${SITIO}/empresas-contratando` }],
     };
   },

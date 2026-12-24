@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Consentimiento } from "@/components/site/Consentimiento";
 import { useEffect, useState } from "react";
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/auth")({
     ...(typeof s["correo"] === "string" ? { correo: s["correo"].slice(0, 160) } : {}),
     ...(typeof s["empresa"] === "string" ? { empresa: s["empresa"].slice(0, 120) } : {}),
   }),
-  head: () => ({ meta: [{ title: "Empresas: entrar o crear cuenta | Enlace Laboral" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [...metaImagen(imagenPagina("empresas"), "Publica tus vacantes gratis en Enlace Laboral"), { title: "Empresas: entrar o crear cuenta | Enlace Laboral" }, { name: "robots", content: "noindex" }] }),
   component: Auth,
 });
 

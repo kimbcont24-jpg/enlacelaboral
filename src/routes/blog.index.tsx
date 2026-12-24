@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -8,7 +9,7 @@ import { Footer } from "@/components/site/Footer";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
 import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { Etiqueta, Tapa } from "@/components/blog/Tapa";
-import { BLOG, CATEGORIAS, linkedinDe, fotoDe, articulosPublicados, categoria, fechaLarga, fraseDe, minutosLectura, textoPlano, type Articulo, type Categoria } from "@/lib/blog";
+import { BLOG, CATEGORIAS, linkedinDe, fotoDe, articulosPublicados, categoria, fechaLarga, minutosLectura, textoPlano, type Articulo, type Categoria } from "@/lib/blog";
 import { SITIO } from "@/lib/vacantes";
 import { Anuncio } from "@/components/site/Anuncio";
 
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/blog/")({
   head: () => ({
     meta: [
       { title: `${BLOG.nombre} · Blog de empleabilidad y Gestión Humana en RD | Enlace Laboral` },
-      { name: "description", content: BLOG.descripcion },
+      ...metaImagen(imagenPagina("blog"), "Entre líneas, el blog de Enlace Laboral"), { name: "description", content: BLOG.descripcion },
       { property: "og:title", content: `${BLOG.nombre} · ${BLOG.lema}` },
       { property: "og:description", content: BLOG.descripcion },
       { property: "og:url", content: `${SITIO}/blog` },
@@ -162,7 +163,7 @@ function Tarjeta({ a, n, ancha = false }: { a: Articulo; n: number; ancha?: bool
       onPointerLeave={soltar}
       className={`eb-inclina group relative flex overflow-hidden rounded-[1.75rem] bg-white ring-1 ring-[#1b0b33]/10 ${ancha ? "flex-col md:col-span-2 md:flex-row" : "flex-col"}`}
     >
-      <Tapa titulo={a.titulo} cat={a.categoria} portada={a.portada} frase={fraseDe(a.contenido)} variante={n} grande={ancha} className={ancha ? "aspect-[16/10] md:aspect-auto md:w-[55%]" : "aspect-[16/10]"} />
+      <Tapa titulo={a.titulo} cat={a.categoria} portada={a.portada} etiquetas={a.etiquetas} className={ancha ? "aspect-[16/10] md:aspect-auto md:w-[55%]" : "aspect-[16/10]"} />
       <div className={`relative flex flex-1 flex-col ${ancha ? "p-6 md:p-9" : "p-5 md:p-6"}`}>
         <span aria-hidden="true" className="eb-serif absolute right-5 top-2 text-[3.4rem] italic leading-none text-[#1b0b33]/[0.08] md:right-6">{dosCifras(n)}</span>
         <Etiqueta cat={a.categoria} className="self-start" />
@@ -273,7 +274,7 @@ function BlogInicio() {
             <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
               <div data-scrub className="eb-levanta">
                 <Link to="/blog/$slug" params={{ slug: portada.slug }} className="group relative block overflow-hidden rounded-[2rem] shadow-[0_50px_100px_-45px_rgb(27_11_51/0.8)] ring-1 ring-[#1b0b33]/10">
-                  <Tapa titulo={portada.titulo} cat={portada.categoria} portada={portada.portada} frase={fraseDe(portada.contenido)} grande variante={1} className="aspect-[4/5] transition duration-700 group-hover:scale-[1.02] sm:aspect-[5/4] lg:aspect-[4/5]" />
+                  <Tapa titulo={portada.titulo} cat={portada.categoria} portada={portada.portada} etiquetas={portada.etiquetas} className="aspect-[4/5] transition duration-700 group-hover:scale-[1.02] sm:aspect-[5/4] lg:aspect-[4/5]" />
                   <span className="eb-sticker absolute left-5 top-5 bg-[#e4f35b] text-[#1b0b33]" style={{ "--r": "-4deg" } as React.CSSProperties}>Para leer hoy</span>
                 </Link>
               </div>

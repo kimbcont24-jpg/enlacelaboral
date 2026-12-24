@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, BadgeCheck, Check, HeartHandshake, Loader2, Lock, PartyPopper, Receipt, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -14,7 +15,7 @@ import {
 export const Route = createFileRoute("/emprende/unete")({
   validateSearch: (s: Record<string, unknown>): { vista?: string } => ({ vista: s["vista"] != null ? String(s["vista"]) : undefined }),
   head: () => (VITRINA_ACTIVA
-    ? { meta: [{ title: `Crea tu perfil gratis | ${NOMBRE_VITRINA}` }, { name: "description", content: "Si eres independiente o microempresa, muestra lo que haces a las empresas de República Dominicana. Gratis." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/emprende/unete" }] }
+    ? { meta: [{ title: `Crea tu perfil gratis | ${NOMBRE_VITRINA}` }, ...metaImagen(imagenPagina("emprende"), "Contrata a quien emprende"), { name: "description", content: "Si eres independiente o microempresa, muestra lo que haces a las empresas de República Dominicana. Gratis." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/emprende/unete" }] }
     : { meta: [{ title: "Muy pronto | Enlace Laboral" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: Unete,
 });

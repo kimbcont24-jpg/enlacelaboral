@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, Building2, Crown, Loader2, MessageCircle, ShieldCheck, Sparkles, Trophy, Users } from "lucide-react";
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/empresas-sonadas")({
   head: () => {
     const title = `Empresas donde RD sueña trabajar ${AÑO} · Ranking de candidatos | Enlace Laboral`;
     const desc = "El ranking de las empresas dominicanas donde más candidatos sueñan trabajar, y dónde vivieron la mejor entrevista. Votado por candidatos reales de Enlace Laboral. Anónimo.";
-    return { meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: `¿Dónde sueña trabajar RD? · Ranking ${AÑO}` }, { property: "og:description", content: desc }], links: [{ rel: "canonical", href: `${SITIO}/empresas-sonadas` }] };
+    return { meta: [{ title }, ...metaImagen(imagenPagina("empresas-sonadas"), "¿Dónde sueña trabajar RD?"), { name: "description", content: desc }, { property: "og:title", content: `¿Dónde sueña trabajar RD? · Ranking ${AÑO}` }, { property: "og:description", content: desc }], links: [{ rel: "canonical", href: `${SITIO}/empresas-sonadas` }] };
   },
   component: Pagina,
 });

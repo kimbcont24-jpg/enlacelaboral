@@ -10,7 +10,7 @@ export function busquedaLimpia(q: string | undefined): string {
 
 /* ───────── Diseños y canales del enlace: ?c=wa2 ───────── */
 
-export const DISENOS = [{ n: 1, nombre: "Diagonal" }, { n: 2, nombre: "Ola blanca" }, { n: 3, nombre: "Azul" }, { n: 4, nombre: "Amarillo" }] as const;
+export const DISENOS = [{ n: 1, nombre: "Dibujo" }, { n: 2, nombre: "Vacantes" }, { n: 3, nombre: "Número" }, { n: 4, nombre: "Colores" }] as const;
 export type Diseno = (typeof DISENOS)[number]["n"];
 
 /** De dónde llega la gente. La clave va corta en el enlace para que se vea limpio en el canal. */

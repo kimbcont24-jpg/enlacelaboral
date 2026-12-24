@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Building2, Check, Flag, HeartHandshake, MessageCircle, Plus, ShieldCheck, Users } from "lucide-react";
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/empleo-para-todos")({
   head: () => ({
     meta: [
       { title: "Empleo para todas las personas | Enlace Laboral" },
-      { name: "description", content: "Aquí ninguna vacante puede pedirte edad, sexo ni foto. Primer empleo, estudiantes, horario flexible, discapacidad y neurodivergencia: qué vacantes te sirven, qué decir y quién te ayuda gratis." },
+      ...metaImagen(imagenPagina("empleo-para-todos"), "Empleo para todas las personas"), { name: "description", content: "Aquí ninguna vacante puede pedirte edad, sexo ni foto. Primer empleo, estudiantes, horario flexible, discapacidad y neurodivergencia: qué vacantes te sirven, qué decir y quién te ayuda gratis." },
       { property: "og:title", content: "Empleo para todas las personas · Enlace Laboral" },
       { property: "og:description", content: "Elige tu caso: qué vacantes hay hoy, qué hacer, qué decir y quién te ayuda gratis. Sin pedirte edad, sexo ni foto." },
     ],

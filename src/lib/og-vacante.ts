@@ -11,9 +11,9 @@ import { normalizar } from "./clasificacion";
 export type DatosVacante = { id: string; titulo: string; empresa: string; provincia: string; modalidad: string; salario: string; area?: string };
 
 const ANCHOS: Record<string, number> = {" ":0.126,"!":0.242,"\"":0.372,"#":0.444,"$":0.453,"%":0.677,"&":0.473,"'":0.187,"(":0.218,")":0.218,"*":0.321,"+":0.42,",":0.269,"-":0.343,".":0.247,"/":0.331,"0":0.439,"1":0.383,"2":0.398,"3":0.411,"4":0.455,"5":0.417,"6":0.438,"7":0.409,"8":0.442,"9":0.437,":":0.237,";":0.257,"<":0.42,"=":0.42,">":0.42,"?":0.381,"@":0.664,"A":0.463,"B":0.44,"C":0.468,"D":0.469,"E":0.395,"F":0.389,"G":0.473,"H":0.48,"I":0.216,"J":0.216,"K":0.462,"L":0.361,"M":0.582,"N":0.481,"O":0.472,"P":0.421,"Q":0.472,"R":0.452,"S":0.408,"T":0.404,"U":0.472,"V":0.464,"W":0.645,"X":0.446,"Y":0.446,"Z":0.404,"[":0.21,"\\":0.331,"]":0.21,"^":0.39,"_":0.378,"`":0.252,"a":0.38,"b":0.394,"c":0.383,"d":0.394,"e":0.394,"f":0.295,"g":0.388,"h":0.398,"i":0.199,"j":0.196,"k":0.408,"l":0.199,"m":0.588,"n":0.398,"o":0.394,"p":0.393,"q":0.394,"r":0.3,"s":0.362,"t":0.32,"u":0.395,"v":0.395,"w":0.562,"x":0.409,"y":0.391,"z":0.364,"{":0.243,"|":0.209,"}":0.243,"~":0.42," ":0.126,"¡":0.234,"¢":0.453,"£":0.453,"¤":0.453,"¥":0.453,"¦":0.209,"§":0.366,"¨":0.364,"©":0.476,"ª":0.288,"«":0.444,"¬":0.42,"­":0.343,"®":0.372,"¯":0.254,"°":0.287,"±":0.42,"²":0.366,"³":0.366,"´":0.252,"µ":0.393,"¶":0.43,"·":0.257,"¸":0.22,"¹":0.366,"º":0.278,"»":0.444,"¼":0.911,"½":0.934,"¾":0.899,"¿":0.38,"À":0.463,"Á":0.463,"Â":0.463,"Ã":0.463,"Ä":0.463,"Å":0.463,"Æ":0.62,"Ç":0.468,"È":0.395,"É":0.395,"Ê":0.395,"Ë":0.395,"Ì":0.216,"Í":0.216,"Î":0.216,"Ï":0.216,"Ð":0.478,"Ñ":0.481,"Ò":0.472,"Ó":0.472,"Ô":0.472,"Õ":0.472,"Ö":0.472,"×":0.42,"Ø":0.472,"Ù":0.472,"Ú":0.472,"Û":0.472,"Ü":0.472,"Ý":0.446,"Þ":0.421,"ß":0.442,"à":0.38,"á":0.38,"â":0.38,"ã":0.38,"ä":0.38,"å":0.38,"æ":0.58,"ç":0.383,"è":0.394,"é":0.394,"ê":0.394,"ë":0.394,"ì":0.199,"í":0.199,"î":0.199,"ï":0.199,"ð":0.394,"ñ":0.398,"ò":0.394,"ó":0.394,"ô":0.394,"õ":0.394,"ö":0.394,"÷":0.42,"ø":0.394,"ù":0.395,"ú":0.395,"û":0.395,"ü":0.395,"ý":0.391,"þ":0.393,"ÿ":0.391}
-const S = "Sofia Condensed", F = "Figtree";
-const div = (style: Record<string, unknown>, ...c: unknown[]) => h("div", { style }, ...c);
-const anchoDe = (t: string) => [...t].reduce((s, c) => s + (ANCHOS[c] ?? 0.45), 0);
+export const S = "Sofia Condensed", F = "Figtree";
+export const div = (style: Record<string, unknown>, ...c: unknown[]) => h("div", { style }, ...c);
+export const anchoDe = (t: string) => [...t].reduce((s, c) => s + (ANCHOS[c] ?? 0.45), 0);
 
 const CONECTOR = /^(de|del|y|e|o|en|la|el|los|las|a|al|para|con|por|&|\/)$/i, GUION = /^[–—-]$/;
 /** Parte el texto en líneas que caben en `ancho` con letra `tam`. Null si una palabra no cabe o si queda un «de» solo en su línea. */
@@ -42,22 +42,22 @@ function ajustar(t: string, ancho: number, alto: number, max: number, inter = 0.
   const ls = partir(t, ancho, min, 0) ?? [t], caben = Math.max(1, Math.floor(alto / (min * inter)));
   return { tam: min, ls: ls.length > caben ? [...ls.slice(0, caben - 1), `${ls[caben - 1]!.replace(/[\s,/(–-]+$/, "")}…`] : ls };
 }
-const bloque = (t: string, ancho: number, alto: number, max: number, color: string, inter = 0.86) => {
+export const bloque = (t: string, ancho: number, alto: number, max: number, color: string, inter = 0.86) => {
   const { tam, ls } = ajustar(t, ancho, alto, max, inter);
   return div({ flexDirection: "column", fontFamily: S, fontWeight: 900, fontSize: tam, lineHeight: inter, letterSpacing: -tam * 0.012, color }, ...ls.map((l) => div({ whiteSpace: "nowrap" }, l)));
 };
-const logo = (tam: number, c1: string, c2: string) => div({ alignItems: "center", gap: tam * 0.4 }, marca(Math.round(tam * 1.35), c1, c2),
+export const logo = (tam: number, c1: string, c2: string) => div({ alignItems: "center", gap: tam * 0.4 }, marca(Math.round(tam * 1.35), c1, c2),
   div({ fontFamily: F, fontWeight: 800, fontSize: tam, letterSpacing: -0.6, color: c1 }, h("span", {}, "Enlace"), h("span", { style: { color: c2, marginLeft: tam * 0.24 } }, "Laboral")));
-const svg = (w: number, al: number, dentro: string, vb = `0 0 ${w} ${al}`) => {
+export const svg = (w: number, al: number, dentro: string, vb = `0 0 ${w} ${al}`) => {
   const s = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${al}" viewBox="${vb}">${dentro}</svg>`;
   return h("img", { src: `data:image/svg+xml;base64,${btoa(s)}`, width: w, height: al, style: { width: w, height: al } });
 };
-const lienzo = (bg: string, ...c: unknown[]) => div({ width: 1200, height: 630, position: "relative", overflow: "hidden", background: bg, fontFamily: F }, ...c);
+export const lienzo = (bg: string, ...c: unknown[]) => div({ width: 1200, height: 630, position: "relative", overflow: "hidden", background: bg, fontFamily: F }, ...c);
 const PIN = (c: string, t = 30) => svg(t, t, `<path d="M12 1.5a8.2 8.2 0 0 0-8.2 8.2C3.800 15.600 12 22.800 12 22.800s8.200-7.200 8.200-13.100A8.200 8.200 0 0 0 12 1.500zm0 11.400a3.200 3.200 0 1 1 0-6.400 3.200 3.200 0 0 1 0 6.400z" fill="${c}"/>`, "0 0 24 24");
 
 
 /* ═════════ QUÉ OBJETO LE TOCA ═════════ Gana la primera regla; si trae varios, los reparte el id. Sobre el título sin tildes y en minúscula. */
-const REGLAS: [RegExp, string[]][] = [
+export const REGLAS: [RegExp, string[]][] = [
   [/piloto|\bb737|first officer|equipaje|cabin/, ["maleta"]],
   [/odontolog|dental|dentist|ortodon/, ["muela"]],
   [/farmac|visitador(a|\/a|\(a\))? (a )?medic/, ["capsula"]],
@@ -120,7 +120,7 @@ const POR_AREA: Record<string, string[]> = {
 };
 /** Gerencias y direcciones llevan la silla vacía una de cada dos veces. */
 const JEFATURA = /^(gerente|director|vicepresident|general manager|ceo|presidente|jefe|gte\b)/;
-const semilla = (id: string) => { let n = 2166136261; for (const ch of id) { n ^= ch.charCodeAt(0); n = Math.imul(n, 16777619); } n ^= n >>> 13; n = Math.imul(n, 1540483477); return (n ^ (n >>> 15)) >>> 0; };
+export const semilla = (id: string) => { let n = 2166136261; for (const ch of id) { n ^= ch.charCodeAt(0); n = Math.imul(n, 16777619); } n ^= n >>> 13; n = Math.imul(n, 1540483477); return (n ^ (n >>> 15)) >>> 0; };
 export function objetoDe(titulo: string, area = "", n = 0): string {
   const x = normalizar(tituloCorto(titulo)), todo = normalizar(titulo);
   if (JEFATURA.test(x) && n % 2 === 0) return "silla";
@@ -138,22 +138,22 @@ export function empresaCorta(x: string): string {
   if (y.length > 34 && / \(/.test(y)) return y.replace(/\s*\([^)]*\)?/g, "").trim();
   return /^(una |importante |prestigiosa |reconocida )?(empresa|compañ[ií]a|cliente|familia|hogar|negocio|instituci[oó]n)( (de|del|en|privada|multinacional|importante|l[ií]der|reconocida|agroindustrial|internacional|nacional)\b.*)?$/i.test(y) ? "" : y;
 }
-const lugarCorto = (d: DatosVacante) => (/remoto/i.test(d.modalidad) ? "Remoto" : (d.provincia.match(/\(([^)]+)\)/)?.[1] ?? d.provincia).trim());
-const salarioCorto = (x: string) => x.replace(/\s*[–-]\s*(RD\$)?/, " a ");
+export const lugarCorto = (d: DatosVacante) => (/remoto/i.test(d.modalidad) ? "Remoto" : (d.provincia.match(/\(([^)]+)\)/)?.[1] ?? d.provincia).trim());
+export const salarioCorto = (x: string) => x.replace(/\s*[–-]\s*(RD\$)?/, " a ");
 /** Texto en Figtree que baja de tamaño para caber en una línea; los nombres largos van en dos. */
-const linea = (x: string, ancho: number, max: number, color: string, dos = false) => {
+export const linea = (x: string, ancho: number, max: number, color: string, dos = false) => {
   const cabe = Math.floor(ancho / (x.length * 0.575));
   if (dos && cabe < 27) return div({ fontSize: 28, fontWeight: 800, color, lineHeight: 1.12, display: "block", maxWidth: ancho, lineClamp: 2 }, x);
   const tam = Math.max(22, Math.min(max, cabe));
   const caben = Math.floor(ancho / (tam * 0.575));
   return div({ fontSize: tam, fontWeight: 800, color, whiteSpace: "nowrap" }, x.length > caben ? `${x.slice(0, caben - 1).trim()}…` : x);
 };
-const lugarN = (x: string, tam: number, color: string, pin = color) => div({ alignItems: "center", gap: 8, fontSize: tam, fontWeight: 800, color, whiteSpace: "nowrap" }, PIN(pin, tam + 3), x);
-const placa = (x: string, tam: number, bg: string, color: string) => div({ padding: `${tam * 0.1}px ${tam * 0.36}px ${tam * 0.17}px`, borderRadius: 14, background: bg, color, fontFamily: S, fontWeight: 900, fontSize: tam, lineHeight: 1, whiteSpace: "nowrap" }, x);
-const oscuro = (bg: string) => bg === AZUL || bg === NAVY;
-const tintaDe = (bg: string) => (oscuro(bg) ? BLANCO : bg === HIELO ? NAVY : NOCHE);
-const elegir = <T,>(l: T[], n: number) => l[n % l.length]!;
-const dibujo = (o: Objeto, salario: string, tam = 1) => svg(Math.round(640 * tam), Math.round(630 * tam), o.dibujo.replace("@PANTALLA@", pantalla(salario)), "0 0 640 630");
+export const lugarN = (x: string, tam: number, color: string, pin = color) => div({ alignItems: "center", gap: 8, fontSize: tam, fontWeight: 800, color, whiteSpace: "nowrap" }, PIN(pin, tam + 3), x);
+export const placa = (x: string, tam: number, bg: string, color: string) => div({ padding: `${tam * 0.1}px ${tam * 0.36}px ${tam * 0.17}px`, borderRadius: 14, background: bg, color, fontFamily: S, fontWeight: 900, fontSize: tam, lineHeight: 1, whiteSpace: "nowrap" }, x);
+export const oscuro = (bg: string) => bg === AZUL || bg === NAVY;
+export const tintaDe = (bg: string) => (oscuro(bg) ? BLANCO : bg === HIELO ? NAVY : NOCHE);
+export const elegir = <T,>(l: T[], n: number) => l[n % l.length]!;
+export const dibujo = (o: Objeto, salario: string, tam = 1) => svg(Math.round(640 * tam), Math.round(630 * tam), o.dibujo.replace("@PANTALLA@", pantalla(salario)), "0 0 640 630");
 
 /* ═════════ 1 · ESCENA ═════════ */
 export function escena(d: DatosVacante, n: number): Nodo {

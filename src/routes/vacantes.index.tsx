@@ -48,7 +48,7 @@ function vistaPrevia(s: Search, total: number | undefined) {
   return {
     title: `${titulo}${total ? ` (${total})` : ""} | Enlace Laboral`,
     desc: `${total ? `${total === 1 ? "1 vacante publicada" : `${total} vacantes publicadas`}` : "Vacantes publicadas"} ${donde || "en República Dominicana"}. Aplica gratis, sin cuenta.`,
-    imagen: q ? imagenBusqueda(q, prov?.nombre, diseno) : imagenLanding(area ? (prov && prov.nombre !== "Remoto desde RD" ? `${area.slug}-en-${prov.slug}` : area.slug) : prov!.slug, undefined, diseno),
+    imagen: q ? imagenBusqueda(q, prov?.nombre, diseno, total) : imagenLanding(area ? (prov && prov.nombre !== "Remoto desde RD" ? `${area.slug}-en-${prov.slug}` : area.slug) : prov!.slug, undefined, diseno, total),
     alt: titulo, propia: true,
   };
 }

@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, BarChart3, BellRing, Building2, Crown, MapPin, MessageCircle, Sparkles, Star } from "lucide-react";
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/pulso")({
   head: ({ loaderData }) => {
     const title = "El Pulso del empleo RD: lo que se mueve hoy | Enlace Laboral";
     const desc = `Qué zonas y empresas están contratando, vacantes con sueldo y datos de la semana en República Dominicana.${loaderData?.nuevas7 ? ` ${loaderData.nuevas7.toLocaleString("es-DO")} vacantes nuevas en 7 días.` : ""}`;
-    return { meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }], links: [{ rel: "canonical", href: `${SITIO}/pulso` }] };
+    return { meta: [{ title }, ...metaImagen(imagenPagina("pulso"), "Lo que se mueve hoy en el empleo"), { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }], links: [{ rel: "canonical", href: `${SITIO}/pulso` }] };
   },
   component: PulsoPagina,
 });

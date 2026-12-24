@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { BadgeCheck, BellRing, Briefcase, Building2, CalendarDays, CalendarPlus, ChevronRight, Clock, FileText, Landmark, Loader2, MapPin, MessageCircle, Navigation, Shirt, Sparkles, Users } from "lucide-react";
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/jornadas/")({
   head: () => ({
     meta: [
       { title: "Ferias de empleo en República Dominicana | Enlace Laboral" },
-      { name: "description", content: "Mapa de ferias y jornadas de empleo en todo el país: fecha, lugar, empresas y puestos. Llega con tu CV y sal con una entrevista hecha." },
+      ...metaImagen(imagenPagina("jornadas"), "Ferias de empleo en todo el país"), { name: "description", content: "Mapa de ferias y jornadas de empleo en todo el país: fecha, lugar, empresas y puestos. Llega con tu CV y sal con una entrevista hecha." },
       { property: "og:title", content: "Ferias de empleo en República Dominicana · Enlace Laboral" },
       { property: "og:description", content: "Todas las ferias de empleo en un mapa: dónde, cuándo y qué puestos ofrecen." },
     ],

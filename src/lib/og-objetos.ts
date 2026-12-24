@@ -3,25 +3,25 @@
  * Cada uno trae los fondos con los que se ve bien; la vacante elige uno según su id. «@PANTALLA@» se cambia por el salario.
  */
 export const NAVY = "#0a2f5c", NOCHE = "#06182f", AZUL = "#1d6ff2", AZUL2 = "#1457c8", CLARO = "#4b8dff", CIELO = "#8ec1ff", HIELO = "#dceaff", SOL = "#ffc83d", SOL2 = "#f0a91e", SOL3 = "#d98f0c", BLANCO = "#ffffff", GRIS = "#c9d6ea", GRIS2 = "#8fa3bf", VERDE = "#1f9d61", VERDE2 = "#157a49";
-const r = (x: number, y: number, w: number, a: number, f: string, rx = 0, x2 = "") => `<rect x="${x}" y="${y}" width="${w}" height="${a}" rx="${rx}" fill="${f}" ${x2}/>`;
-const c = (x: number, y: number, ra: number, f: string, x2 = "") => `<circle cx="${x}" cy="${y}" r="${ra}" fill="${f}" ${x2}/>`;
-const e = (x: number, y: number, rx: number, ry: number, f: string, x2 = "") => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${x2}/>`;
-const p = (d: string, f: string, x2 = "") => `<path d="${d}" fill="${f}" ${x2}/>`;
-const t = (d: string, s: string, w: number, x2 = "") => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x2}/>`;
-const g = (tr: string, ...d: string[]) => `<g transform="${tr}">${d.join("")}</g>`;
-const suelo = (cx = 330, rx = 250, y = 594) => e(cx, y, rx, 20, "#000", 'opacity="0.13"');
+export const r = (x: number, y: number, w: number, a: number, f: string, rx = 0, x2 = "") => `<rect x="${x}" y="${y}" width="${w}" height="${a}" rx="${rx}" fill="${f}" ${x2}/>`;
+export const c = (x: number, y: number, ra: number, f: string, x2 = "") => `<circle cx="${x}" cy="${y}" r="${ra}" fill="${f}" ${x2}/>`;
+export const e = (x: number, y: number, rx: number, ry: number, f: string, x2 = "") => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${x2}/>`;
+export const p = (d: string, f: string, x2 = "") => `<path d="${d}" fill="${f}" ${x2}/>`;
+export const t = (d: string, s: string, w: number, x2 = "") => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x2}/>`;
+export const g = (tr: string, ...d: string[]) => `<g transform="${tr}">${d.join("")}</g>`;
+export const suelo = (cx = 330, rx = 250, y = 594) => e(cx, y, rx, 20, "#000", 'opacity="0.13"');
 /** Signo de peso centrado en (x, y). */
-const peso = (x: number, y: number, k: number, f: string) => g(`translate(${x} ${y}) scale(${k})`, t("M22 -22C18 -34 -22 -36 -22 -16C-22 4 22 -4 22 16C22 36 -20 36 -24 20M0 -48V48", f, 12));
+export const peso = (x: number, y: number, k: number, f: string) => g(`translate(${x} ${y}) scale(${k})`, t("M22 -22C18 -34 -22 -36 -22 -16C-22 4 22 -4 22 16C22 36 -20 36 -24 20M0 -48V48", f, 12));
 const SEG: Record<string, string> = { "0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcdfg" };
 const CAJA: Record<string, number[]> = { a: [6, 0, 26, 8], b: [32, 6, 8, 27], c: [32, 39, 8, 27], d: [6, 64, 26, 8], e: [-2, 39, 8, 27], f: [-2, 6, 8, 27], g: [6, 32, 26, 8] };
-const digito = (n: string, x: number, y: number, k: number, f: string) => g(`translate(${x} ${y}) scale(${k})`, ...[...(SEG[n] ?? "")].map((q) => { const [a, b, w, al] = CAJA[q]!; return r(a!, b!, w!, al!, f, 3); }));
+export const digito = (n: string, x: number, y: number, k: number, f: string) => g(`translate(${x} ${y}) scale(${k})`, ...[...(SEG[n] ?? "")].map((q) => { const [a, b, w, al] = CAJA[q]!; return r(a!, b!, w!, al!, f, 3); }));
 /** Número de calculadora alineado a la derecha: el salario de la vacante o un cero. */
 export const pantalla = (salario: string) => {
   const n = salario.match(/[\d,]+/)?.[0] ?? "0"; let x = 0, out = "";
   for (const ch of [...n].reverse()) { if (ch === ",") { x -= 14; out += r(x, 64, 9, 18, "#16351f", 3); x -= 4; } else { x -= 52; out += digito(ch, x, 0, 1, "#16351f"); } }
   return out;
 };
-const engrane = (cx: number, cy: number, r1: number, r2: number, n: number) => {
+export const engrane = (cx: number, cy: number, r1: number, r2: number, n: number) => {
   let d = "";
   for (let i = 0; i < n; i++) {
     const a = (2 * Math.PI * i) / n, s = Math.PI / n;

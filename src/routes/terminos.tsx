@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
 import { Ban, Gift, Scale } from "lucide-react";
@@ -5,7 +6,7 @@ import { Ban, Gift, Scale } from "lucide-react";
 import { Bloque, LEGAL_ACTUALIZADO, PaginaLegal } from "@/components/site/Legal";
 
 export const Route = createFileRoute("/terminos")({
-  head: () => ({ meta: [{ title: "Términos y condiciones | Enlace Laboral" }, { name: "description", content: "Las reglas para usar Enlace Laboral: candidatos, empresas, servicios pagados y responsabilidades. En palabras sencillas." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/terminos" }] }),
+  head: () => ({ meta: [{ title: "Términos y condiciones | Enlace Laboral" }, ...metaImagen(imagenPagina("legal"), "Las reglas, en palabras claras"), { name: "description", content: "Las reglas para usar Enlace Laboral: candidatos, empresas, servicios pagados y responsabilidades. En palabras sencillas." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/terminos" }] }),
   component: Terminos,
 });
 

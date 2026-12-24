@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Loader2, Mail, MailCheck } from "lucide-react";
@@ -8,7 +9,7 @@ import { AyudaAcceso, SelectorTipoCuenta, SelloCuenta } from "@/components/site/
 import { correoTraeCodigo, useNube } from "@/lib/nube";
 
 export const Route = createFileRoute("/cuenta")({
-  head: () => ({ meta: [{ title: "Crea tu cuenta gratis | Enlace Laboral" }, { name: "description", content: "Guarda tu CV, recibe vacantes que encajan contigo y deja que las empresas te encuentren. Sin contraseña." }] }),
+  head: () => ({ meta: [{ title: "Crea tu cuenta gratis | Enlace Laboral" }, ...metaImagen(imagenPagina("cuenta"), "Guarda tu CV y recibe vacantes"), { name: "description", content: "Guarda tu CV, recibe vacantes que encajan contigo y deja que las empresas te encuentren. Sin contraseña." }] }),
   component: Cuenta,
 });
 

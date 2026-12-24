@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Calculator, ChevronDown, Info, MapPin, Radar, Search, Share2, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/salarios")({
   head: () => ({
     meta: [
       { title: "Salarios en República Dominicana por puesto y área | Enlace Laboral" },
-      { name: "description", content: "¿Cuánto gana un auxiliar de contabilidad o un analista de recursos humanos en República Dominicana? Salarios publicados en vacantes reales, por puesto, área y provincia, con la cantidad de vacantes detrás de cada cifra." },
+      ...metaImagen(imagenPagina("salarios"), "¿Cuánto paga ese puesto?"), { name: "description", content: "¿Cuánto gana un auxiliar de contabilidad o un analista de recursos humanos en República Dominicana? Salarios publicados en vacantes reales, por puesto, área y provincia, con la cantidad de vacantes detrás de cada cifra." },
       { property: "og:title", content: "Radar salarial dominicano · Enlace Laboral" },
       { property: "og:description", content: "Lo que ofrecen las vacantes publicadas, por puesto, área y provincia." },
     ],

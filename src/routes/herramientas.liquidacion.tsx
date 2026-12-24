@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/herramientas/liquidacion")({
     return {
       meta: [
         { title },
-        { name: "description", content: desc },
+        ...metaImagen(imagenPagina("liquidacion"), "¿Cuánto te deben de liquidación?"), { name: "description", content: desc },
         { property: "og:title", content: "¿Cuánto te deben de liquidación? Calculadora RD" },
         { property: "og:description", content: "Preaviso, cesantía, vacaciones y regalía según el Código de Trabajo. Gratis." },
       ],

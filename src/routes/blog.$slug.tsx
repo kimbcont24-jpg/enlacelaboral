@@ -1,3 +1,4 @@
+import { imagenArticulo } from "@/lib/og-meta";
 import { EspacioMarca } from "@/components/site/EspacioMarca";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -8,7 +9,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { Contenido } from "@/components/blog/Contenido";
 import { Etiqueta, Tapa } from "@/components/blog/Tapa";
-import { BLOG, analizar, fotoDe, linkedinDe, identidadDe, articuloPorSlug, articulosPublicados, categoria, fechaLarga, fraseDe, minutosLectura, textoPlano, type Articulo } from "@/lib/blog";
+import { BLOG, analizar, fotoDe, linkedinDe, identidadDe, articuloPorSlug, articulosPublicados, categoria, fechaLarga, minutosLectura, textoPlano, type Articulo } from "@/lib/blog";
 import { SITIO } from "@/lib/vacantes";
 import { Anuncio } from "@/components/site/Anuncio";
 
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/blog/$slug")({
     const a = loaderData.articulo;
     const url = `${SITIO}/blog/${a.slug}`;
     const desc = textoPlano(a.bajada || a.contenido).slice(0, 160);
-    const img = `${SITIO}/og/blog/${a.slug}.png`;
+    const img = imagenArticulo(a.slug);
     const ld = JSON.stringify({
       "@context": "https://schema.org", "@type": "BlogPosting", headline: a.titulo, description: desc, image: img,
       datePublished: a.publicado_at, dateModified: a.updated_at, inLanguage: "es-DO", mainEntityOfPage: url,
@@ -123,7 +124,7 @@ function Lector() {
         </header>
 
         <div className="relative z-10 mx-auto -mt-32 max-w-5xl px-4 sm:px-6 md:-mt-40">
-          <Tapa titulo={a.titulo} cat={a.categoria} portada={a.portada} frase={fraseDe(a.contenido)} grande variante={2} className="aspect-[16/9] rounded-[2rem] shadow-[0_50px_100px_-50px_rgb(6_22_46/0.9)] md:aspect-[21/9]" />
+          <Tapa titulo={a.titulo} cat={a.categoria} portada={a.portada} etiquetas={a.etiquetas} className="aspect-[16/9] rounded-[2rem] shadow-[0_50px_100px_-50px_rgb(6_22_46/0.9)] md:aspect-[21/9]" />
         </div>
 
         <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[200px_minmax(0,42rem)_1fr] lg:pt-16">
@@ -193,7 +194,7 @@ function Lector() {
             <div className="mt-6 grid gap-6 md:grid-cols-3">
               {relacionados.map((r, i) => (
                 <Link key={r.id} to="/blog/$slug" params={{ slug: r.slug }} className="group overflow-hidden rounded-[1.75rem] border border-border bg-surface transition hover:-translate-y-1 hover:shadow-[0_30px_60px_-36px_rgb(10_47_92/0.55)]">
-                  <Tapa titulo={r.titulo} cat={r.categoria} portada={r.portada} frase={fraseDe(r.contenido)} variante={i} className="aspect-[16/10]" />
+                  <Tapa titulo={r.titulo} cat={r.categoria} portada={r.portada} etiquetas={r.etiquetas} className="aspect-[16/10]" />
                   <div className="p-5">
                     <Etiqueta cat={r.categoria} />
                     <p className="mt-3 text-lg font-extrabold leading-snug text-[#0a2f5c] group-hover:text-[#1557c4]">{r.titulo}</p>

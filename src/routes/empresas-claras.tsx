@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Award, BadgeCheck, Check, ChevronDown, Crown, Info, Search, Share2, Sparkles, Trophy } from "lucide-react";
@@ -56,7 +57,7 @@ export const Route = createFileRoute("/empresas-claras")({
     const n = loaderData?.filas.filter((f) => f.sello).length ?? 0;
     const title = `Empresas con vacantes claras en RD · ${loaderData?.mes ?? ""} | Enlace Laboral`;
     const desc = `Ranking de las empresas dominicanas con vacantes que dicen sueldo, requisitos, funciones y cómo aplicar. ${n ? `${n} empresas tienen el sello este mes.` : ""}`;
-    return { meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }], links: [{ rel: "canonical", href: `${SITIO}/empresas-claras` }] };
+    return { meta: [{ title }, ...metaImagen(imagenPagina("empresas-claras"), "Empresas que dicen las cosas claras"), { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }], links: [{ rel: "canonical", href: `${SITIO}/empresas-claras` }] };
   },
   component: EmpresasClaras,
 });

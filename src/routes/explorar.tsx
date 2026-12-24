@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/explorar")({
   head: () => ({
     meta: [
       { title: "Mapa del empleo en RD: vacantes por área, sector y provincia | Enlace Laboral" },
-      { name: "description", content: "Mira en vivo dónde está el empleo en República Dominicana: qué áreas contratan más, en qué provincias, cuántas vacantes son sin experiencia, del sector público o con salario visible." },
+      ...metaImagen(imagenPagina("explorar"), "¿Dónde está el empleo en RD?"), { name: "description", content: "Mira en vivo dónde está el empleo en República Dominicana: qué áreas contratan más, en qué provincias, cuántas vacantes son sin experiencia, del sector público o con salario visible." },
       { property: "og:title", content: "Mapa del empleo en República Dominicana · Enlace Laboral" },
       { property: "og:description", content: "Las vacantes activas clasificadas por área, tipo de oportunidad, provincia y nivel." },
     ],

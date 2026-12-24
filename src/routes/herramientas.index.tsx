@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BadgeCheck, Calculator, Compass, Gift, Megaphone, Mic, Radar, Scale, ShieldCheck, Trophy } from "lucide-react";
 
@@ -9,7 +10,7 @@ export const Route = createFileRoute("/herramientas/")({
   head: () => ({
     meta: [
       { title: "Herramientas gratis para trabajadores en RD | Enlace Laboral" },
-      { name: "description", content: "Calculadora de regalía pascual, salario neto, liquidación, prestaciones laborales y comparador de ofertas de trabajo de República Dominicana. Gratis, sin registro." },
+      ...metaImagen(imagenPagina("herramientas"), "Herramientas gratis para tu trabajo"), { name: "description", content: "Calculadora de regalía pascual, salario neto, liquidación, prestaciones laborales y comparador de ofertas de trabajo de República Dominicana. Gratis, sin registro." },
     ],
     links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/herramientas" }],
   }),

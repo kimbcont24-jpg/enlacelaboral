@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FotoAgente } from "@/components/site/FotoAgente";
 import {
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/talento-listo")({
   head: () => ({
     meta: [
       { title: "Talento Listo: 10 candidatos listos en 72 horas, seleccionados por reclutadores | Enlace Laboral" },
-      { name: "description", content: "Un equipo de reclutadores busca, llama y confirma a cada persona. En 72 horas recibes hasta 10 candidatos operativos que ya dijeron que sí a tu oportunidad, con su expectativa salarial, disponibilidad y el porqué encajan. Tu primer pedido viene con 5 candidatos gratis." },
+      ...metaImagen(imagenPagina("talento-listo"), "Candidatos listos en 72 horas"), { name: "description", content: "Un equipo de reclutadores busca, llama y confirma a cada persona. En 72 horas recibes hasta 10 candidatos operativos que ya dijeron que sí a tu oportunidad, con su expectativa salarial, disponibilidad y el porqué encajan. Tu primer pedido viene con 5 candidatos gratis." },
       { property: "og:title", content: "Talento Listo · Enlace Laboral" },
       { property: "og:description", content: "10 candidatos listos en 72 horas, seleccionados por un equipo de reclutadores." },
     ],

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { Contenido } from "@/components/blog/Contenido";
 import { Etiqueta, Tapa } from "@/components/blog/Tapa";
-import { CATEGORIAS, categoria, contarPalabras, fechaLarga, fraseDe, hacerSlug, minutosLectura, todosLosArticulos, type Articulo, type Categoria } from "@/lib/blog";
+import { CATEGORIAS, categoria, contarPalabras, fechaLarga, hacerSlug, minutosLectura, todosLosArticulos, type Articulo, type Categoria } from "@/lib/blog";
 import { campo, rotulo, Tarjeta } from "@/components/admin/comun";
 
 type Form = { id?: string; titulo: string; bajada: string; slug: string; categoria: Categoria; etiquetas: string; portada: string; autor: string; autor_cargo: string; destacado: boolean; contenido: string; estado: "borrador" | "publicado"; publicado_at: string | null };
@@ -52,7 +52,7 @@ export function Blog() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {lista.map((a, i) => (
             <button key={a.id} type="button" onClick={() => setForm(deArticulo(a))} className="group overflow-hidden rounded-2xl border border-border bg-surface text-left transition hover:border-primary">
-              <Tapa titulo={a.titulo} cat={a.categoria} portada={a.portada} frase={fraseDe(a.contenido)} variante={i} className="aspect-[16/8]" />
+              <Tapa titulo={a.titulo} cat={a.categoria} portada={a.portada} etiquetas={a.etiquetas} className="aspect-[16/8]" />
               <div className="p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide ${a.estado === "publicado" ? "bg-[#e7f6ee] text-success" : "bg-muted text-muted-foreground"}`}>{a.estado === "publicado" ? "Publicado" : "Borrador"}</span>
@@ -244,7 +244,7 @@ function Editor({ inicial, onCerrar }: { inicial: Form; onCerrar: () => void }) 
 
         <aside className="space-y-4">
           <Tarjeta titulo="Portada">
-            <Tapa titulo={f.titulo || "Título del artículo"} cat={f.categoria} portada={f.portada || null} frase={fraseDe(f.contenido)} className="aspect-[16/10] rounded-xl" />
+            <Tapa titulo={f.titulo || "Título del artículo"} cat={f.categoria} portada={f.portada || null} etiquetas={f.etiquetas.split(",")} className="aspect-[16/10] rounded-xl" />
             <div className="mt-3 flex gap-2">
               <Button size="sm" variant="outline" className="flex-1" disabled={subiendo} onClick={() => { destino.current = "portada"; archivo.current?.click(); }}><ImageUp /> {f.portada ? "Cambiar foto" : "Subir foto"}</Button>
               {f.portada && <Button size="sm" variant="ghost" onClick={() => set("portada", "")}>Quitar</Button>}

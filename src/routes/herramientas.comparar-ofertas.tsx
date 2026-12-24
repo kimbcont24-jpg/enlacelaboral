@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Bus, Clock, HeartHandshake, Scale, Trophy, Wallet } from "lucide-react";
@@ -9,7 +10,7 @@ export const Route = createFileRoute("/herramientas/comparar-ofertas")({
   head: () => ({
     meta: [
       { title: "Comparador de ofertas de trabajo RD 2026: ¿cuál te conviene? | Enlace Laboral" },
-      { name: "description", content: "Compara dos ofertas de empleo (o tu trabajo actual contra una nueva): salario neto con AFP, SFS e ISR, pasaje, tiempo de traslado, beneficios y bienestar. Gratis y sin registro." },
+      ...metaImagen(imagenPagina("comparar-ofertas"), "¿Cuál oferta te conviene?"), { name: "description", content: "Compara dos ofertas de empleo (o tu trabajo actual contra una nueva): salario neto con AFP, SFS e ISR, pasaje, tiempo de traslado, beneficios y bienestar. Gratis y sin registro." },
       { property: "og:title", content: "¿Qué oferta de trabajo te conviene más? Compáralas en 1 minuto" },
       { property: "og:description", content: "Salario neto, pasaje, tiempo en el tapón, beneficios y bienestar, lado a lado." },
     ],

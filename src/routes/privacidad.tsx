@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { BadgeCheck, EyeOff, Loader2, Trash2 } from "lucide-react";
@@ -9,7 +10,7 @@ import { ADSENSE_CONECTADO } from "@/lib/anuncios";
 import { AnunciosGoogle } from "@/components/site/AnunciosGoogle";
 
 export const Route = createFileRoute("/privacidad")({
-  head: () => ({ meta: [{ title: "Política de privacidad | Enlace Laboral" }, { name: "description", content: "Qué datos guardamos, para qué, quién los ve y cómo pedir que los corrijamos o borremos. Según la Ley 172-13 de República Dominicana." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/privacidad" }] }),
+  head: () => ({ meta: [{ title: "Política de privacidad | Enlace Laboral" }, ...metaImagen(imagenPagina("legal"), "Las reglas, en palabras claras"), { name: "description", content: "Qué datos guardamos, para qué, quién los ve y cómo pedir que los corrijamos o borremos. Según la Ley 172-13 de República Dominicana." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/privacidad" }] }),
   component: Privacidad,
 });
 

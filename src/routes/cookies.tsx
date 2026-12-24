@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { HardDrive, Megaphone, MousePointerClick } from "lucide-react";
 
@@ -10,7 +11,7 @@ const DESCRIPCION = ADSENSE_CONECTADO
   : "Enlace Laboral no usa cookies de publicidad ni de rastreo. Te explicamos qué guarda tu navegador y cómo borrarlo.";
 
 export const Route = createFileRoute("/cookies")({
-  head: () => ({ meta: [{ title: "Política de cookies | Enlace Laboral" }, { name: "description", content: DESCRIPCION }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/cookies" }] }),
+  head: () => ({ meta: [{ title: "Política de cookies | Enlace Laboral" }, ...metaImagen(imagenPagina("legal"), "Las reglas, en palabras claras"), { name: "description", content: DESCRIPCION }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/cookies" }] }),
   component: Cookies,
 });
 

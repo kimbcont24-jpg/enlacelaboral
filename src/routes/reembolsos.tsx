@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
 import { BadgeDollarSign, CalendarX2, Undo2 } from "lucide-react";
@@ -9,7 +10,7 @@ export const Route = createFileRoute("/reembolsos")({
   beforeLoad: () => {
     if (!PAGOS_ACTIVOS) throw redirect({ to: "/" });
   },
-  head: () => ({ meta: [{ title: "Pagos y reembolsos | Enlace Laboral" }, { name: "description", content: "Cuándo pagas por los servicios de Enlace Laboral y cuándo te devolvemos tu dinero. Sin cobros automáticos." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/reembolsos" }] }),
+  head: () => ({ meta: [{ title: "Pagos y reembolsos | Enlace Laboral" }, ...metaImagen(imagenPagina("legal"), "Las reglas, en palabras claras"), { name: "description", content: "Cuándo pagas por los servicios de Enlace Laboral y cuándo te devolvemos tu dinero. Sin cobros automáticos." }], links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/reembolsos" }] }),
   component: Reembolsos,
 });
 

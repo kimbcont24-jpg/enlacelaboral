@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { FormConseguiEmpleo } from "@/components/site/ConseguiEmpleo";
@@ -8,7 +9,7 @@ export const Route = createFileRoute("/consegui-empleo")({
   head: () => ({
     meta: [
       { title: "¿Conseguiste empleo? Cuéntanos | Enlace Laboral" },
-      { name: "description", content: "Si conseguiste empleo por una vacante de Enlace Laboral, cuéntanos en 10 segundos. Nos ayuda a traer más vacantes de empresas que sí contratan." },
+      ...metaImagen(imagenPagina("consegui-empleo"), "¿Conseguiste empleo?"), { name: "description", content: "Si conseguiste empleo por una vacante de Enlace Laboral, cuéntanos en 10 segundos. Nos ayuda a traer más vacantes de empresas que sí contratan." },
     ],
     links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/consegui-empleo" }],
   }),

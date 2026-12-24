@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/herramientas/salario-neto")({
   head: () => ({
     meta: [
       { title: "Calculadora de salario neto en RD 2026 (AFP, SFS e ISR) | Enlace Laboral" },
-      { name: "description", content: "Calcula cuánto te llega de tu salario bruto en República Dominicana: descuentos de AFP, SFS e ISR con las cifras de 2026. Gratis y sin registro." },
+      ...metaImagen(imagenPagina("salario-neto"), "¿Cuánto te llega de verdad?"), { name: "description", content: "Calcula cuánto te llega de tu salario bruto en República Dominicana: descuentos de AFP, SFS e ISR con las cifras de 2026. Gratis y sin registro." },
       { property: "og:title", content: "¿Cuánto te llega de tu salario? Calculadora RD 2026" },
       { property: "og:description", content: "AFP, SFS e ISR al detalle. Gratis, sin registro." },
     ],

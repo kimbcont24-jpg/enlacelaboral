@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BarChart3, BookOpen, Briefcase, Building2, Calculator, Check, FileText, HeartHandshake, Lightbulb, Mail, MessagesSquare, Scale, Search, ShieldCheck, Sprout, Wallet, X, type LucideIcon } from "lucide-react";
 import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/nosotros")({
   // Solo en el servidor: lo que usa un `loader` viaja en el arranque de todas las páginas.
   loader: async () => ({ total: import.meta.env.SSR ? ((await (await import("@/lib/paquete-portada")).resumenParaTodos().catch(() => null))?.total ?? 0) : 0 }),
   head: () => ({
-    meta: [{ title: "Quiénes somos: reclutadores al servicio de la gente | Enlace Laboral" }, { name: "description", content: DESC }, { property: "og:title", content: "Quiénes somos · Enlace Laboral" }, { property: "og:description", content: DESC }],
+    meta: [{ title: "Quiénes somos: reclutadores al servicio de la gente | Enlace Laboral" }, ...metaImagen(imagenPagina("nosotros"), "Reclutadores al servicio de la gente"), { name: "description", content: DESC }, { property: "og:title", content: "Quiénes somos · Enlace Laboral" }, { property: "og:description", content: DESC }],
     links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/nosotros" }, { rel: "preconnect", href: "https://images.unsplash.com" }, { rel: "stylesheet", href: nosotrosCss }],
   }),
   component: Nosotros,

@@ -17,7 +17,7 @@ const canales = Object.keys(CANALES) as Canal[];
 const pastilla = (on: boolean) => `min-h-9 rounded-full border px-3 text-sm font-semibold ${on ? "border-primary bg-primary text-white" : "border-border hover:border-primary"}`;
 const boton = "inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold";
 /** La vista previa se pide a este mismo sitio (en producción es el dominio). Las provincias tienen un solo diseño. */
-const imagenDe = (f: Ficha, d: Diseno) => imagenLanding(f.slug, undefined, f.tipo === "provincia" ? undefined : d).replace(SITIO, "");
+const imagenDe = (f: Ficha, d: Diseno) => imagenLanding(f.slug, undefined, f.tipo === "provincia" ? undefined : d, f.total).replace(SITIO, "");
 const enlaceDe = (f: Ficha, c: Canal, d: Diseno) => `${SITIO}/empleos/${f.slug}?c=${marcaEnlace(c, f.tipo === "provincia" || (d === 1 && f.tipo !== "combinacion") ? undefined : d)}`;
 const mensajeDe = (f: Ficha) => `📢 *${f.titulo}*\n${n(f.total)} vacantes publicadas en los últimos 30 días. Aplica gratis, sin crear cuenta.`;
 

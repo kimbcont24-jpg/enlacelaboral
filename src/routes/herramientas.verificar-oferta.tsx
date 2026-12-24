@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { AlertOctagon, AlertTriangle, CheckCircle2, ClipboardPaste, Lock, MessageCircle, ShieldAlert, ShieldCheck, ShieldQuestion, Sparkles, ThumbsUp, Trash2 } from "lucide-react";
@@ -10,7 +11,7 @@ export const Route = createFileRoute("/herramientas/verificar-oferta")({
   head: () => ({
     meta: [
       { title: "¿Esta oferta de empleo es real o es estafa? Verificador gratis RD | Enlace Laboral" },
-      { name: "description", content: "Pega el texto de una vacante que te llegó por WhatsApp, Instagram o Facebook y te decimos qué señales de estafa tiene. Gratis, sin registro y sin guardar nada." },
+      ...metaImagen(imagenPagina("verificar-oferta"), "¿Empleo real o estafa?"), { name: "description", content: "Pega el texto de una vacante que te llegó por WhatsApp, Instagram o Facebook y te decimos qué señales de estafa tiene. Gratis, sin registro y sin guardar nada." },
       { property: "og:title", content: "¿Esta oferta de empleo es real o es estafa? Verifícala gratis" },
       { property: "og:description", content: "Pega la vacante y mira sus señales de alerta en segundos. No guardamos nada." },
     ],

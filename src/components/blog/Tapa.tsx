@@ -1,50 +1,22 @@
 import { categoria, enlaceSeguro } from "@/lib/blog";
+import { FONDOS_BLOG, ilustracionDe } from "@/lib/blog-temas";
 import { cn } from "@/lib/utils";
 
 /**
- * Portada de un artículo. Si tiene foto, la muestra con un velo de color;
- * si no, arma una portada de marca: el color del tema + los eslabones del logo, grandes y cortados por el borde.
+ * Portada de un artículo. Si tiene foto, la muestra con un velo de color; si no, lleva la ilustración de su tema
+ * (lib/blog-temas decide cuál y el marco toma su mismo color de fondo). `titulo` también es el texto alternativo.
  */
-/** `titulo` queda para el texto alternativo de la portada. */
-export function Tapa({ titulo, cat, portada, className, conTexto = false, variante = 0, frase = "", grande = false }: { titulo: string; cat: string; portada?: string | null; className?: string; conTexto?: boolean; variante?: number; frase?: string; grande?: boolean }) {
-  const c = categoria(cat);
+export function Tapa({ titulo, cat, portada, etiquetas, className }: { titulo: string; cat: string; portada?: string | null; etiquetas?: string[] | null; className?: string }) {
   const src = portada ? enlaceSeguro(portada) : null;
-  const v = Math.abs(variante) % 3;
+  const id = ilustracionDe(titulo, cat, etiquetas ?? []);
   return (
-    <div role="img" aria-label={`Portada: ${titulo}`} className={cn("relative isolate overflow-hidden", className)} style={{ background: `linear-gradient(135deg, #1b0b33 0%, ${c.color} 120%)` }}>
+    <div role="img" aria-label={`Portada: ${titulo}`} className={cn("relative isolate overflow-hidden", className)} style={{ background: src ? "#1b0b33" : FONDOS_BLOG[id] }}>
       {src ? (
         <>
           <img src={src} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover" />
-          <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: `linear-gradient(180deg, transparent 30%, ${conTexto ? "rgb(13 5 32 / .92)" : "rgb(13 5 32 / .25)"} 100%)` }} />
+          <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: "linear-gradient(180deg, transparent 30%, rgb(13 5 32 / .25) 100%)" }} />
         </>
-      ) : (
-        <svg aria-hidden="true" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 -z-10 size-full">
-          <defs>
-            <radialGradient id={`brillo-${c.id}-${v}`} cx="80%" cy="10%" r="80%"><stop offset="0" stopColor="#cc9cff" stopOpacity=".45" /><stop offset="1" stopColor="#cc9cff" stopOpacity="0" /></radialGradient>
-          </defs>
-          <rect width="400" height="300" fill={`url(#brillo-${c.id}-${v})`} />
-          {v === 0 && (<>
-            <rect x="215" y="-40" width="230" height="170" rx="85" fill="none" stroke="#ffffff" strokeOpacity=".13" strokeWidth="34" />
-            <rect x="290" y="70" width="230" height="170" rx="85" fill="none" stroke="#cc9cff" strokeOpacity=".28" strokeWidth="34" />
-          </>)}
-          {v === 1 && (<>
-            <circle cx="330" cy="40" r="46" fill="#ffffff" fillOpacity=".12" />
-            <rect x="250" y="100" width="210" height="230" rx="105" fill="none" stroke="#ffffff" strokeOpacity=".14" strokeWidth="36" />
-            <rect x="-60" y="210" width="200" height="140" rx="70" fill="none" stroke="#cc9cff" strokeOpacity=".22" strokeWidth="28" />
-          </>)}
-          {v === 2 && (<>
-            <rect x="-70" y="-60" width="240" height="170" rx="85" fill="none" stroke="#cc9cff" strokeOpacity=".22" strokeWidth="30" />
-            <rect x="240" y="150" width="240" height="170" rx="85" fill="none" stroke="#ffffff" strokeOpacity=".13" strokeWidth="34" />
-            <path d="M300 40 h60 a18 18 0 0 1 18 18 v40 a18 18 0 0 1 -18 18 h-60 a18 18 0 0 1 -18 -18 v-40 a18 18 0 0 1 18 -18 z M318 40 v-12 a10 10 0 0 1 10 -10 h4 a10 10 0 0 1 10 10 v12" fill="none" stroke="#ffffff" strokeOpacity=".2" strokeWidth="9" />
-          </>)}
-        </svg>
-      )}
-      {!src && frase && !conTexto && (
-        <figure aria-hidden="true" className={cn("absolute inset-0 flex flex-col justify-end", grande ? "p-8 md:p-14" : "p-5")}>
-          <span className={cn("font-display font-extrabold leading-none text-[#cc9cff]", grande ? "text-[5rem] md:text-[7rem]" : "text-[3rem]")}>“</span>
-          <p className={cn("blog-tapa-titulo font-display font-extrabold text-white", grande ? "-mt-6 max-w-3xl text-[1.5rem] leading-[1.2] md:-mt-10 md:text-[2.4rem]" : "-mt-4 line-clamp-3 text-[1.02rem] leading-[1.25]")}>{frase}</p>
-        </figure>
-      )}
+      ) : <img src={`/ilustraciones/${id}.svg`} alt="" loading="lazy" className="absolute inset-0 size-full object-contain p-[3%]" />}
     </div>
   );
 }

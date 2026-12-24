@@ -14,11 +14,17 @@ import { enviarCodigo } from "./lib/enviar-codigo.server";
 import { renderErrorPage } from "./lib/error-page";
 import { combosActivos, empresaIndexable, filtrarLanding, landingsArea, landingsColeccion, landingsNivel, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, slug, tituloLanding } from "./lib/empleos";
 import { imagenLanding } from "./lib/og-meta";
-import { empresa as ogEmpresa, grupo as ogGrupo, imagenPagina, provincia as ogProvincia } from "./lib/og-paginas";
-import { busquedaConocida, iconoBusqueda, piezaGrupo, trazosDe } from "./lib/grupos";
+import { articulo as ogPortadaArticulo } from "./lib/og-blog";
+import { empresa as ogEmpresa } from "./lib/og-empresa";
+import { datosBusqueda, datosGrupo, nodoGrupo, realesDe } from "./lib/og-grupos";
+import { logoListo } from "./lib/og-logo";
+import { ilustracionDe } from "./lib/blog-temas";
+import { marcaDe } from "./lib/motivar-empresas";
+import { busquedaConocida } from "./lib/grupos";
 import { busquedaLimpia, type Diseno } from "./lib/grupos-enlace";
 import { NOMBRE_PUESTO, calcularObservatorio, esMesValido, mesActual, mesesObservatorio, nombreMes, rangoMes, type FilaObs, type Observatorio } from "./lib/observatorio";
-import { imagenArticulo, imagenDuelo, imagenObservatorio, imagenPortadaIG, imagenVacante, imagenVacanteIG } from "./lib/og";
+import { imagenDuelo, imagenObservatorio, imagenVacante, render } from "./lib/og";
+import { portadaIG2, vacanteIG2 } from "./lib/ig";
 import { categoria, minutosLectura } from "./lib/blog";
 import { contarDemanda } from "./lib/insignias-demanda";
 import { aligerar, empresaDe, fetchPublicadas, leerMeta, publicadasServidor, rowToVacante, SELECT as SELECT_VACANTES, SITIO, type VacanteRow } from "./lib/vacantes";
@@ -144,10 +150,10 @@ const pesos = (n: number) => `RD$${n.toLocaleString("es-DO")}`;
 
 /** /og/blog/<slug>.png → imagen de vista previa de un artículo del blog. */
 async function ogArticulo(slugArt: string, origen: string): Promise<Response> {
-  type Nota = { titulo: string; categoria: string; autor: string; contenido: string };
+  type Nota = { titulo: string; categoria: string; autor: string; contenido: string; etiquetas: string[] | null };
   let fila: Nota | null = null;
   try {
-    const r = await fetch(`${SB_URL}/rest/v1/blog_articulos?select=titulo,categoria,autor,contenido&slug=eq.${encodeURIComponent(slugArt)}&estado=eq.publicado&limit=1`, { headers: { apikey: SB_KEY } });
+    const r = await fetch(`${SB_URL}/rest/v1/blog_articulos?select=titulo,categoria,autor,contenido,etiquetas&slug=eq.${encodeURIComponent(slugArt)}&estado=eq.publicado&limit=1`, { headers: { apikey: SB_KEY } });
     if (r.ok) fila = ((await r.json()) as Nota[])[0] ?? null;
   } catch {
     fila = null;
@@ -155,7 +161,7 @@ async function ogArticulo(slugArt: string, origen: string): Promise<Response> {
   if (!fila) return new Response("No encontrado", { status: 404 });
   const c = categoria(fila.categoria);
   try {
-    const png = await imagenArticulo({ titulo: fila.titulo, tema: c.t, color: c.color, autor: fila.autor, minutos: minutosLectura(fila.contenido) }, origen);
+    const png = await render(ogPortadaArticulo({ titulo: fila.titulo, tema: c.t, autor: fila.autor, minutos: minutosLectura(fila.contenido), dibujo: ilustracionDe(fila.titulo, fila.categoria, fila.etiquetas ?? []) }), 1200, 630, origen);
     return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=3600, s-maxage=86400" } });
   } catch (e) {
     console.error(e);
@@ -169,17 +175,18 @@ async function ogPortadaIG(ids: string, origen: string): Promise<Response> {
   if (!lista.length) return new Response("Faltan ids", { status: 400 });
   let filas: VacanteRow[] = [];
   try {
-    const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=id,titulo,provincia,modalidad,tipo,salario_min,salario_max,requisitos,etiquetas,estado&id=in.(${lista.join(",")})`, { headers: { apikey: SB_KEY } });
+    const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=${SELECT_VACANTES}&id=in.(${lista.join(",")})`, { headers: { apikey: SB_KEY } });
     if (r.ok) filas = (await r.json()) as VacanteRow[];
   } catch { filas = []; }
   const orden = lista.map((id) => filas.find((f) => f.id === id)).filter(Boolean) as VacanteRow[];
   if (!orden.length) return new Response("No encontradas", { status: 404 });
   const fecha = new Date(Date.now() - 4 * 3600e3).toLocaleDateString("es-DO", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
   try {
-    const png = await imagenPortadaIG(orden.map((f) => {
-      const { meta } = leerMeta(f.etiquetas); const min = f.salario_min ?? 0;
-      return { titulo: f.titulo, empresa: empresaDe(meta["empresa"]), provincia: f.provincia, salario: min > 0 ? pesos(min) : "" };
-    }), fecha.charAt(0).toUpperCase() + fecha.slice(1), origen);
+    const dia = Math.floor((Date.now() - 4 * 3600e3) / 864e5);
+    const png = await portadaIG2(orden.map((f) => {
+      const v = rowToVacante(f);
+      return { titulo: v.titulo, empresa: v.empresa, provincia: v.provincia, area: v.area, salario: v.salarioMin > 0 ? pesos(v.salarioMin) : "" };
+    }), fecha.charAt(0).toUpperCase() + fecha.slice(1), dia, origen);
     return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=3600, s-maxage=86400" } });
   } catch (e) {
     console.error(e);
@@ -235,29 +242,43 @@ async function ogDuelo(t: string, origen: string, estado = false): Promise<Respo
   }
 }
 
+/** Seis horas en la CDN: la imagen lleva la cantidad de vacantes. Si la página cambió de cantidad, su enlace trae otro `t` y se arma de nuevo. */
+const CON_CANTIDAD = { "content-type": "image/png", "cache-control": "public, max-age=3600", "vercel-cdn-cache-control": "public, s-maxage=21600, stale-while-revalidate=86400" };
+
+/** Logo de una empresa verificada, listo para dibujarse. Null si no tiene. */
+async function logoEmpresa(s: string, origen: string) {
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/empresas_logos`, { method: "POST", headers: { apikey: SB_KEY, authorization: `Bearer ${SB_KEY}`, "content-type": "application/json" }, body: "{}", signal: AbortSignal.timeout(3000) });
+    if (!r.ok) return null;
+    const f = ((await r.json()) as { nombre: string; perfil_slug: string | null; logo: string }[]).find((x) => x.perfil_slug === s || slug(x.nombre) === s);
+    const url = f && marcaDe({ logo: f.logo }).logo;
+    return url ? await logoListo(url, origen) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * /og/empleos/<slug>.png → vista previa de las páginas /empleos/* (provincia, área, puesto, colección, combinación)
- * y de las empresas (?n=<nombre>, solo si el nombre corresponde al slug). Diseños aprobados el 7 dic 2026.
+ * /og/empleos/<slug>.png → vista previa de las páginas /empleos/* (provincia, área, puesto, colección, combinación; lib/og-grupos)
+ * y de las empresas (?n=<nombre>, solo si el nombre corresponde al slug; lib/og-empresa). Estilo del 24 dic 2026.
+ * La cantidad se cuenta aquí: lo que diga el enlace no se dibuja.
  */
 async function ogLanding(s: string, n: string, origen: string, diseno?: Diseno): Promise<Response> {
+  const jobs = await fetchPublicadas().catch(() => []);
   const l = resolverLanding(s, []);
   let nodo;
-  if (l?.tipo === "provincia") {
-    const nc = nombreCorto(l.nombre);
-    nodo = l.nombre === "Remoto desde RD" ? ogProvincia("Empleos", "remotos desde RD", "Vacantes para trabajar desde casa, con información clara.") : ogProvincia("Empleos en", nc, `Vacantes disponibles en ${nc}, con información clara.`);
-  } else if (l?.tipo === "combo" && !diseno) {
-    const nc = nombreCorto(l.provincia.nombre);
-    nodo = ogProvincia(tituloLanding(l.base), `en ${nc}`, `Vacantes disponibles en ${nc}, con información clara.`);
-  } else if (l) {
-    nodo = ogGrupo(piezaGrupo(l), diseno);
+  if (l) {
+    const lista = filtrarLanding(l, jobs);
+    nodo = nodoGrupo(datosGrupo(l, lista.length, diseno === 2 ? realesDe(l, lista) : []), diseno);
   } else {
-    const nombre = n.trim().slice(0, 80);
+    const suyas = jobs.filter((j) => slug(j.empresa) === s || (!!j.recluta && slug(j.recluta) === s)), v = suyas[0];
+    const pedido = n.trim().slice(0, 80);
+    const nombre = v ? (slug(v.empresa) === s ? v.empresa : v.recluta!) : pedido;
     if (!nombre || slug(nombre) !== s) return imagenRespaldo(origen);
-    nodo = ogEmpresa(nombre);
+    nodo = ogEmpresa({ nombre, slug: s, total: suyas.length, logo: await logoEmpresa(s, origen) });
   }
   try {
-    const png = await imagenPagina(nodo, origen);
-    return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=86400", "vercel-cdn-cache-control": "public, s-maxage=2592000, stale-while-revalidate=86400" } });
+    return new Response((await render(nodo, 1200, 630, origen)) as BodyInit, { headers: CON_CANTIDAD });
   } catch (e) {
     console.error("og empleos", e);
     return imagenRespaldo(origen);
@@ -274,11 +295,12 @@ async function ogBusqueda(q: string, p: string, origen: string, diseno?: Diseno)
   const texto = busquedaLimpia(q);
   const prov = landingsProvincia.find((l) => l.nombre === p);
   try {
-    if (!texto || !busquedaConocida(texto, await fetchPublicadas())) return imagenRespaldo(origen);
-    const donde = prov ? nombreCorto(prov.nombre) : "";
-    const nodo = donde ? ogProvincia(`Vacantes: ${texto}`, `en ${donde}`, `Vacantes disponibles en ${donde}, con información clara.`) : ogGrupo({ linea1: "Vacantes de", linea2: texto, trazos: trazosDe(iconoBusqueda(texto)) }, diseno);
-    const png = await imagenPagina(nodo, origen);
-    return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=86400", "vercel-cdn-cache-control": "public, s-maxage=2592000, stale-while-revalidate=86400" } });
+    const jobs = await fetchPublicadas();
+    if (!texto || !busquedaConocida(texto, jobs)) return imagenRespaldo(origen);
+    // Se cuenta igual que en el listado, para que la imagen y la página digan lo mismo.
+    const { filtrosDeBusqueda, resultadosListado } = await import("./lib/listado");
+    const lista = resultadosListado(jobs, filtrosDeBusqueda({ q: texto, provincia: prov?.nombre }), texto, "reciente", new Map());
+    return new Response((await render(nodoGrupo(datosBusqueda(texto, lista.length, prov, diseno === 2 ? realesDe(null, lista) : []), diseno), 1200, 630, origen)) as BodyInit, { headers: CON_CANTIDAD });
   } catch (e) {
     console.error("og busqueda", e);
     return imagenRespaldo(origen);
@@ -300,7 +322,7 @@ async function ogVacante(id: string, origen: string, ig = false): Promise<Respon
     // Título, empresa y salario salen igual que en la página de la vacante.
     const v = rowToVacante(fila);
     const comun = { titulo: v.titulo, empresa: v.empresa, provincia: v.provincia, modalidad: v.modalidad, salario: v.salario };
-    const png = ig ? await imagenVacanteIG({ ...comun, tipo: v.tipo, conSalario: !!v.salario }, origen) : await imagenVacante({ id: v.id, area: v.area, ...comun }, origen);
+    const png = ig ? await vacanteIG2({ id: v.id, area: v.area, ...comun }, 0, Math.floor(Date.now() / 864e5), origen) : await imagenVacante({ id: v.id, area: v.area, ...comun }, origen);
     return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=3600, s-maxage=86400" } });
   } catch (e) {
     console.error(e);

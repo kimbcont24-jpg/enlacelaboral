@@ -1,3 +1,4 @@
+import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type CSSProperties, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Briefcase, Compass, FileText, HandHeart, Hammer, Lightbulb, MapPin, MessageCircle, Palette, Megaphone, RotateCcw, Search, Sparkles, Table2 } from "lucide-react";
@@ -13,7 +14,7 @@ export const Route = createFileRoute("/herramientas/brujula")({
   head: () => ({
     meta: [
       { title: "Brújula del primer empleo: ¿para qué trabajo soy bueno? | Enlace Laboral" },
-      { name: "description", content: "Test gratis de intereses y fortalezas para quienes buscan su primer empleo en República Dominicana. Descubre qué áreas van contigo y mira vacantes sin experiencia." },
+      ...metaImagen(imagenPagina("brujula"), "¿Qué trabajo va contigo?"), { name: "description", content: "Test gratis de intereses y fortalezas para quienes buscan su primer empleo en República Dominicana. Descubre qué áreas van contigo y mira vacantes sin experiencia." },
       { property: "og:title", content: "Brújula del primer empleo · ¿Para qué trabajo eres bueno?" },
       { property: "og:description", content: "12 preguntas, 3 minutos. Te dice qué áreas van contigo y te muestra vacantes sin experiencia." },
     ],
