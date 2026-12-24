@@ -52,7 +52,7 @@ function cartel(d: DatosVacante, n: number, k = 0): Nodo {
 function sueldo(d: DatosVacante, n: number, k = 0): Nodo {
   const o = objDe(d, n), bg = elegir(o.fondos, (n >>> 8) + k), t = tintaDe(bg), empresa = empresaCorta(d.empresa), resalta = oscuro(bg) ? SOL : bg === HIELO ? AZUL : NAVY;
   const [a, b] = salarioCorto(d.salario).split(" a ") as [string, string?];
-  return lienzo(bg, piso(o, 1311), suelto(o, d.salario, 472, 752, 0.95), cabeza(bg, lugarN(lugarCorto(d), 36, t)),
+  return lienzo(bg, piso(o, b ? 1317 : 1311), b ? suelto(o, d.salario, 568, 846, 0.8) : suelto(o, d.salario, 472, 752, 0.95), cabeza(bg, lugarN(lugarCorto(d), 36, t)),
     abs({ left: 58, top: 158, width: 970, flexDirection: "column", gap: 26 }, b ? div({ flexDirection: "column", gap: 22 }, gigante(a, 960, 260, resalta), gigante(`a RD$${b.replace("RD$", "")}`, 960, 260, resalta)) : gigante(a, 964, 380, resalta)),
     abs({ left: 62, top: b ? 610 : 520, width: 960, flexDirection: "column", gap: 16 }, bloque(tituloCorto(d.titulo), 950, 210, 170, t), empresa ? linea(empresa, 940, 42, t) : null), abs({ left: 62, bottom: 70 }, boton(bg, "Aplica gratis", 66)));
 }
