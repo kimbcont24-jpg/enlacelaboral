@@ -1,7 +1,7 @@
 import { imagenPagina, metaImagen } from "@/lib/og-meta";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
-import { PLUS_ACTIVO } from "@/lib/plus-flag";
+import { verPlus } from "@/lib/plus-flag";
 import { Ban, Gift, Scale } from "lucide-react";
 
 import { Bloque, LEGAL_ACTUALIZADO, PaginaLegal } from "@/components/site/Legal";
@@ -12,6 +12,7 @@ export const Route = createFileRoute("/terminos")({
 });
 
 function Terminos() {
+  const conPlus = verPlus(useLocation({ select: (l) => l.searchStr }));
   return (
     <PaginaLegal actual="/terminos" etiqueta="Reglas claras" titulo="Términos y condiciones" intro={<p>Actualizados el {LEGAL_ACTUALIZADO}. Son las reglas para usar Enlace Laboral. Al usar la página, las aceptas.</p>}
       resumen={[
@@ -19,7 +20,7 @@ function Terminos() {
         { I: Ban, t: "Cero discriminación", d: "Ninguna vacante puede pedir edad, sexo, foto ni estado civil." },
         { I: Scale, t: "Empresas reales y revisadas", d: "Con RNC o cédula. Quitamos lo que no cumple." },
       ]}
-      indice={[["que", "Qué es Enlace Laboral"], ["quien", "Quién puede usarlo"], ["candidatos", "Si buscas empleo"], ["empresas", "Si eres empresa"], ["otras", "Vacantes de otras fuentes"], ...(PLUS_ACTIVO ? [["plus", "Enlace Plus"] as [string, string]] : []), ...(PAGOS_ACTIVOS ? [["pagos", "Servicios pagados"] as [string, string]] : []), ["prohibido", "Lo que no está permitido"], ["contenido", "Contenido y marca"], ["responsabilidad", "Hasta dónde respondemos"], ["cambios", "Suspensión y cambios"], ["ley", "Ley aplicable"]]}>
+      indice={[["que", "Qué es Enlace Laboral"], ["quien", "Quién puede usarlo"], ["candidatos", "Si buscas empleo"], ["empresas", "Si eres empresa"], ["otras", "Vacantes de otras fuentes"], ...(conPlus ? [["plus", "Enlace Plus"] as [string, string]] : []), ...(PAGOS_ACTIVOS ? [["pagos", "Servicios pagados"] as [string, string]] : []), ["prohibido", "Lo que no está permitido"], ["contenido", "Contenido y marca"], ["responsabilidad", "Hasta dónde respondemos"], ["cambios", "Suspensión y cambios"], ["ley", "Ley aplicable"]]}>
       <Bloque id="que" titulo="Qué es Enlace Laboral">
         <p>Enlace Laboral es una página que conecta a personas que buscan empleo con empresas que contratan en República Dominicana. Publicamos vacantes, recibimos aplicaciones y damos herramientas como el creador de CV, el panel de empresas y las jornadas de empleo.</p>
         <p><strong>No somos el empleador.</strong> La decisión de contratar y la relación de trabajo son entre la persona y la empresa. No garantizamos que una aplicación termine en entrevista o en empleo.</p>
@@ -54,7 +55,7 @@ function Terminos() {
       <Bloque id="otras" titulo="Vacantes de otras fuentes">
         <p>Algunas vacantes vienen de fuentes públicas, como las páginas de empleo de las mismas empresas u otros portales. En esos casos mostramos de dónde vienen. Revisamos que tengan sentido y quitamos las que parecen estafas, pero no controlamos esas fuentes: confirma siempre los datos con la empresa.</p>
       </Bloque>
-      {PLUS_ACTIVO && (
+      {conPlus && (
       <Bloque id="plus" titulo="Enlace Plus">
         <p>Es un servicio opcional para quien busca empleo. Elige vacantes que ya están publicadas y que encajan con tu CV, y te prepara los mensajes, una guía de entrevista y documentos para pedir recomendaciones. Los precios están en <a href="/plus" className="font-semibold text-primary underline">su página</a>.</p>
         <ul className="list-disc space-y-1.5 pl-5">
@@ -62,7 +63,7 @@ function Terminos() {
           <li><strong>No garantiza una entrevista ni un empleo.</strong> La decisión siempre es de la empresa.</li>
           <li>La selección la hacen sistemas automáticos con reglas. Quienes te atienden en esa sección son asistentes virtuales, no personas.</li>
           <li>Los mensajes salen de lo que escribiste en tu CV. Tú los revisas y tú los envías, así que respondes por lo que digan.</li>
-          <li>Se paga una sola vez, dura los días de tu plan y no se renueva solo. Tienes siete días hábiles desde el pago para pedir tu dinero de vuelta, sin explicar por qué. Está en <Link to="/reembolsos" className="font-semibold text-primary underline">Pagos y reembolsos</Link>.</li>
+          <li>Se paga una sola vez, dura los días de tu plan y no se renueva solo. Tienes siete días hábiles desde el pago para pedir tu dinero de vuelta, sin explicar por qué. Está en <a href="/reembolsos?plus=1#plus" className="font-semibold text-primary underline">Pagos y reembolsos</a>.</li>
           <li>Si pagas por transferencia puedes entrar mientras confirmamos el pago. Si no lo encontramos, el acceso se detiene.</li>
         </ul>
       </Bloque>

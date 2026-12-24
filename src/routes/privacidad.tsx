@@ -1,5 +1,5 @@
 import { imagenPagina, metaImagen } from "@/lib/og-meta";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 import { BadgeCheck, EyeOff, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Bloque, LEGAL_ACTUALIZADO, PaginaLegal } from "@/components/site/Legal";
 import { supabase } from "@/integrations/supabase/client";
 import { ADSENSE_CONECTADO } from "@/lib/anuncios";
-import { PLUS_ACTIVO } from "@/lib/plus-flag";
+import { verPlus } from "@/lib/plus-flag";
 import { AnunciosGoogle } from "@/components/site/AnunciosGoogle";
 
 export const Route = createFileRoute("/privacidad")({
@@ -16,6 +16,7 @@ export const Route = createFileRoute("/privacidad")({
 });
 
 function Privacidad() {
+  const conPlus = verPlus(useLocation({ select: (l) => l.searchStr }));
   return (
     <PaginaLegal actual="/privacidad" etiqueta="Tus datos son tuyos" titulo="Política de privacidad"
       intro={<p>Actualizada el {LEGAL_ACTUALIZADO}. En palabras sencillas y según la Ley 172-13 sobre Protección de Datos de Carácter Personal.</p>}
@@ -24,7 +25,7 @@ function Privacidad() {
         { I: BadgeCheck, t: "Solo los ve la empresa a la que aplicas", d: "Las demás empresas no ven tu aplicación." },
         { I: Trash2, t: "Puedes pedir que los borremos", d: "Cuando quieras, con el formulario al final de esta página." },
       ]}
-      indice={[["que", "Qué datos guardamos"], ["para", "Para qué los usamos"], ["quien", "Quién los ve"], ["donde", "Dónde y por cuánto tiempo"], ["banco", "Banco de Talento"], ["sueldos", "Sueldos aportados"], ...(PLUS_ACTIVO ? [["plus", "Enlace Plus"] as [string, string]] : []), ["ia", "Sistemas automáticos e IA"], ["fuentes", "Vacantes de otras fuentes"], ...(ADSENSE_CONECTADO ? [["anuncios", "Anuncios de Google"] as [string, string]] : []), ["derechos", "Tus derechos"], ["seguridad", "Si algo sale mal"], ["empresas", "Reglas para empresas"], ["pedir", "Ver, corregir o borrar"]]}>
+      indice={[["que", "Qué datos guardamos"], ["para", "Para qué los usamos"], ["quien", "Quién los ve"], ["donde", "Dónde y por cuánto tiempo"], ["banco", "Banco de Talento"], ["sueldos", "Sueldos aportados"], ...(conPlus ? [["plus", "Enlace Plus"] as [string, string]] : []), ["ia", "Sistemas automáticos e IA"], ["fuentes", "Vacantes de otras fuentes"], ...(ADSENSE_CONECTADO ? [["anuncios", "Anuncios de Google"] as [string, string]] : []), ["derechos", "Tus derechos"], ["seguridad", "Si algo sale mal"], ["empresas", "Reglas para empresas"], ["pedir", "Ver, corregir o borrar"]]}>
 
           <Bloque id="que" titulo="Qué datos guardamos">
             <p><strong>Si buscas empleo y aplicas sin cuenta:</strong> tu nombre, tu WhatsApp o correo, el mensaje que escribas, las respuestas a las preguntas de la empresa y, si tú lo eliges, tu CV en texto.</p>
@@ -84,7 +85,7 @@ function Privacidad() {
             <p><strong>Empresas en la lista del informe salarial:</strong> guardamos la empresa, tu nombre, tu correo y el puesto que quieres comparar, solo para avisarte de ese informe. Los borramos a los 24 meses o cuando lo pidas.</p>
           </Bloque>
 
-          {PLUS_ACTIVO && (
+          {conPlus && (
           <Bloque id="plus" titulo="Enlace Plus">
             <p><strong>Qué guardamos:</strong> si haces un pedido, tu nombre, correo, WhatsApp, el CV que nos envías, lo que buscas (puestos, provincias, salario mínimo y empresas que quieres evitar), las vacantes que te elegimos y en qué va cada una.</p>
             <p><strong>Para qué:</strong> solo para elegir tus vacantes, escribir tus mensajes y atender tu pedido. <strong>No le enviamos tu CV a ninguna empresa.</strong> Lo envías tú.</p>
