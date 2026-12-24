@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { almacen } from "@/integrations/supabase/extras";
 import { Contenido } from "@/components/blog/Contenido";
 import { Etiqueta, Tapa } from "@/components/blog/Tapa";
 import { CATEGORIAS, categoria, contarPalabras, fechaLarga, hacerSlug, minutosLectura, todosLosArticulos, type Articulo, type Categoria } from "@/lib/blog";
@@ -136,10 +137,10 @@ function Editor({ inicial, onCerrar }: { inicial: Form; onCerrar: () => void }) 
     setSubiendo(true);
     const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
     const ruta = `${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase.storage.from("blog").upload(ruta, file, { contentType: file.type, cacheControl: "31536000" });
+    const { error } = await (await almacen()).from("blog").upload(ruta, file, { contentType: file.type, cacheControl: "31536000" });
     setSubiendo(false);
     if (error) return toast.error(`No se pudo subir: ${error.message}`);
-    const url = supabase.storage.from("blog").getPublicUrl(ruta).data.publicUrl;
+    const url = (await almacen()).from("blog").getPublicUrl(ruta).data.publicUrl;
     if (destino.current === "portada") set("portada", url);
     else envolver(`\n\n![`, `](${url})\n\n`, "Descripción de la imagen");
     toast.success("Imagen lista");

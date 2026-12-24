@@ -1,0 +1,7 @@
+/* Estilos que solo usan el panel, el admin y el Centro de Talento. Esas páginas cargan esta hoja además de styles.css;
+   lleva todas las utilidades, en el mismo orden, para que se vean igual que siempre. */
+@reference "./sitio.css";
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../../src";
