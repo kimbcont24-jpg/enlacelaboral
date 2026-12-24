@@ -1,0 +1,62 @@
+[
+ {
+  "empresa": "Restaurante (confidencial)",
+  "provincia": "Distrito Nacional",
+  "area": "Hotelería y Turismo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "No indica",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "WhatsApp 849-340-6230",
+  "redes": "si",
+  "sin_imagen": "el flyer nombra los puestos de Comanderas y Camareras solo en femenino",
+  "titulo": "Comandero/a",
+  "descripcion": "Restaurante en la avenida Lope de Vega, Santo Domingo, busca comandero/a con experiencia. Enviar currículum por WhatsApp al 849-340-6230.",
+  "requisitos": "Experiencia en el puesto"
+ },
+ {
+  "empresa": "Restaurante (confidencial)",
+  "provincia": "Distrito Nacional",
+  "area": "Hotelería y Turismo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "No indica",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "WhatsApp 849-340-6230",
+  "redes": "si",
+  "sin_imagen": "el flyer nombra los puestos de Comanderas y Camareras solo en femenino",
+  "titulo": "Camarero/a",
+  "descripcion": "Restaurante en la avenida Lope de Vega, Santo Domingo, busca camarero/a con experiencia. Enviar currículum por WhatsApp al 849-340-6230.",
+  "requisitos": "Experiencia en el puesto"
+ },
+ {
+  "empresa": "Restaurante (confidencial)",
+  "provincia": "Distrito Nacional",
+  "area": "Hotelería y Turismo",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "No indica",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "WhatsApp 849-340-6230",
+  "redes": "si",
+  "sin_imagen": "el flyer nombra los puestos de Comanderas y Camareras solo en femenino",
+  "titulo": "Capitán de Camareros",
+  "descripcion": "Restaurante en la avenida Lope de Vega, Santo Domingo, busca capitán de camareros. Enviar currículum por WhatsApp al 849-340-6230.",
+  "requisitos": "Experiencia en el puesto"
+ },
+ {
+  "titulo": "Técnico/a de Mantenimiento",
+  "empresa": "Empresa (confidencial)",
+  "provincia": "Santiago",
+  "area": "Operaciones",
+  "modalidad": "Presencial",
+  "tipo": "Tiempo completo",
+  "experiencia": "No indica",
+  "descripcion": "Se busca técnico/a de mantenimiento con experiencia comprobable en Santiago de los Caballeros. Mantenimiento general de equipos e instalaciones.",
+  "requisitos": "Experiencia comprobable en mantenimiento | Conocimientos en mantenimiento general de equipos e instalaciones | Responsabilidad y compromiso",
+  "fuente": "Flyer de la empresa",
+  "aplicar": "Tel. 849-266-1118",
+  "redes": "si",
+  "imagen": "https://enlace-rd.vercel.app/flyers/empresa-confidencial-tecnico-mantenimiento-santiago.jpg"
+ }
+]
