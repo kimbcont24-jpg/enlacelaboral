@@ -1,91 +1,87 @@
 {
- "generada": "2026-12-24T13:29:49.457Z",
- "corrida": "p1",
- "clase": "grupo",
- "tipo": "oficio",
- "slug": "supervisor",
- "nombre": "Supervisores y encargados",
- "titulo": "Empleos de supervisores y encargados",
- "total": 269,
- "nuevas_3_dias": 44,
- "con_salario": 21,
- "salario_mas_alto": "RD$80,000",
+ "generada": "2026-12-24T13:30:31.209Z",
+ "corrida": "p2",
+ "clase": "aliada",
+ "tipo": "aliada",
+ "slug": "acurat",
+ "nombre": "Acurat",
+ "titulo": "Vacantes en Acurat",
+ "total": 11,
+ "nuevas_3_dias": 6,
+ "con_salario": 1,
+ "salario_mas_alto": "RD$30,000",
  "provincias": [
-  "Santo Domingo (112)",
-  "Distrito Nacional (53)",
-  "La Altagracia (Punta Cana) (44)",
-  "Santiago (22)",
-  "San Cristóbal (15)"
+  "Distrito Nacional (6)",
+  "Valverde (Mao) (2)",
+  "Puerto Plata (1)",
+  "Santo Domingo (1)",
+  "La Altagracia (Punta Cana) (1)"
  ],
- "empresas": [
-  "Secrets / Dreams Macao Beach Punta Cana (10)",
-  "Next (7)",
-  "Luis Minaya & Co. (5)"
- ],
+ "empresas": [],
  "ejemplos": [
   {
-   "titulo": "Encargado/a de Gestión Humana y Tesorería",
-   "provincia": "La Romana",
-   "salario": ""
-  },
-  {
-   "titulo": "Encargado/a de Limpieza",
+   "titulo": "Técnico(a) Verificador de Calidad",
    "provincia": "Distrito Nacional",
    "salario": ""
   },
   {
-   "titulo": "Encargado/a de Logística y Distribución",
-   "provincia": "Monte Plata",
-   "salario": ""
-  },
-  {
-   "titulo": "Encargado/a de Comercialización",
-   "provincia": "Santo Domingo",
-   "salario": ""
-  },
-  {
-   "titulo": "Supervisor/a de Taller Metalmecánico",
-   "provincia": "Santo Domingo",
-   "salario": ""
-  },
-  {
-   "titulo": "Encargado/a Administrativo/a",
+   "titulo": "Vendedor(a) Externo",
    "provincia": "Distrito Nacional",
-   "salario": "RD$40,000"
-  },
-  {
-   "titulo": "Supervisor/a de Facilidades",
-   "provincia": "Santo Domingo",
    "salario": ""
   },
   {
-   "titulo": "Supervisor/a de Materia Prima",
+   "titulo": "Auxiliar de Almacén",
+   "provincia": "Distrito Nacional",
+   "salario": ""
+  },
+  {
+   "titulo": "Ejecutivo(a) de Ventas Corporativas",
+   "provincia": "Distrito Nacional",
+   "salario": ""
+  },
+  {
+   "titulo": "Asistente Comercial de Tienda de Vehículos Eléctricos",
+   "provincia": "Distrito Nacional",
+   "salario": ""
+  },
+  {
+   "titulo": "Técnico(a) Mecánico de Motocicletas Eléctricas",
+   "provincia": "Distrito Nacional",
+   "salario": ""
+  },
+  {
+   "titulo": "Oficial de Servicio al Cliente Flotante (banca)",
+   "provincia": "Puerto Plata",
+   "salario": "RD$30,000"
+  },
+  {
+   "titulo": "Representante Stand Moviles Sabana",
    "provincia": "Santo Domingo",
    "salario": ""
   }
  ],
  "en_la_imagen": [
   {
-   "titulo": "Encargado/a de Estación",
-   "empresa": "Motor Plan",
-   "lugar": "Santiago",
-   "salario": "RD$70,000 a 90,000"
+   "titulo": "Oficial de Servicio al Cliente Flotante (banca)",
+   "empresa": "Acurat",
+   "lugar": "Puerto Plata",
+   "salario": "RD$30,000 a 36,000"
   },
   {
-   "titulo": "Supervisor/a de Servicios",
-   "empresa": "Nocciola",
-   "lugar": "Santiago",
+   "titulo": "Técnico(a) Verificador de Calidad",
+   "empresa": "Acurat",
+   "lugar": "Distrito Nacional",
    "salario": ""
   },
   {
-   "titulo": "Subencargado/a",
-   "empresa": "Farmacias VIP",
-   "lugar": "Santiago",
+   "titulo": "Vendedor(a) Externo",
+   "empresa": "Acurat",
+   "lugar": "Distrito Nacional",
    "salario": ""
   }
  ],
- "enlace_facebook": "https://enlacelaboralrd.com/empleos/supervisor?c=fb",
- "enlace_linkedin": "https://enlacelaboralrd.com/empleos/supervisor?c=li",
- "historia": "https://raw.githubusercontent.com/kimbcont24-jpg/enlacelaboral/main/carga/compartir/2026-12-24-supervisor-historia.jpg",
- "tarjeta": "https://raw.githubusercontent.com/kimbcont24-jpg/enlacelaboral/main/carga/compartir/2026-12-24-supervisor-tarjeta.jpg"
+ "enlace_facebook": "https://enlacelaboralrd.com/empleos/acurat?c=fb",
+ "enlace_linkedin": "https://enlacelaboralrd.com/empleos/acurat?c=li",
+ "historia": "https://raw.githubusercontent.com/kimbcont24-jpg/enlacelaboral/main/carga/compartir/2026-12-24-acurat-historia.jpg",
+ "tarjeta": "https://raw.githubusercontent.com/kimbcont24-jpg/enlacelaboral/main/carga/compartir/2026-12-24-acurat-tarjeta.jpg"
 }
