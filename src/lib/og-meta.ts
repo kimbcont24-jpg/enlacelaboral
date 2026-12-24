@@ -30,7 +30,7 @@ export const imagenLanding = (slug: string, empresa?: string, diseno?: number, t
   `https://enlacelaboralrd.com/og/empleos/${slug}.png?${empresa ? `n=${encodeURIComponent(empresa)}&` : ""}v=${VERSION_GRUPOS}${diseno ? `&d=${diseno}` : ""}${total ? `&t=${total}` : ""}`;
 
 /** La misma imagen en pequeño (480 px), para verlas todas juntas en el panel. */
-export const miniaturaLanding = (slug: string, diseno?: number) => `/og/empleos/${slug}.png?v=${VERSION_GRUPOS}${diseno ? `&d=${diseno}` : ""}&m=1`;
+export const miniaturaLanding = (slug: string, diseno?: number, empresa?: string) => `/og/empleos/${slug}.png?${empresa ? `n=${encodeURIComponent(empresa)}&` : ""}v=${VERSION_GRUPOS}${diseno ? `&d=${diseno}` : ""}&m=1`;
 
 /** Imagen de una búsqueda del listado: /vacantes?q=Servicio. */
 export const imagenBusqueda = (q: string, provincia = "", diseno?: number, total?: number) =>

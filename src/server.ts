@@ -150,7 +150,7 @@ const imagenRespaldo = (origen: string) =>
 const pesos = (n: number) => `RD$${n.toLocaleString("es-DO")}`;
 
 /** /og/blog/<slug>.png → imagen de vista previa de un artículo del blog. */
-async function ogArticulo(slugArt: string, origen: string): Promise<Response> {
+async function ogArticulo(slugArt: string, origen: string, mini = false): Promise<Response> {
   type Nota = { titulo: string; categoria: string; autor: string; contenido: string; etiquetas: string[] | null };
   let fila: Nota | null = null;
   try {
@@ -162,8 +162,8 @@ async function ogArticulo(slugArt: string, origen: string): Promise<Response> {
   if (!fila) return new Response("No encontrado", { status: 404 });
   const c = categoria(fila.categoria);
   try {
-    const png = await render(ogPortadaArticulo({ titulo: fila.titulo, tema: c.t, autor: fila.autor, minutos: minutosLectura(fila.contenido), dibujo: ilustracionDe(fila.titulo, fila.categoria, fila.etiquetas ?? []) }), 1200, 630, origen);
-    return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=3600, s-maxage=86400" } });
+    const png = await render(ogPortadaArticulo({ titulo: fila.titulo, tema: c.t, autor: fila.autor, minutos: minutosLectura(fila.contenido), dibujo: ilustracionDe(fila.titulo, fila.categoria, fila.etiquetas ?? []) }), 1200, 630, origen, mini ? 480 : undefined);
+    return new Response(png as BodyInit, { headers: mini ? MINIATURA : { "content-type": "image/png", "cache-control": "public, max-age=3600, s-maxage=86400" } });
   } catch (e) {
     console.error(e);
     return imagenRespaldo(origen);
@@ -199,7 +199,7 @@ async function ogPortadaIG(ids: string, origen: string): Promise<Response> {
  * /og/observatorio/AAAA-MM.png (1200×630) y /og/observatorio/AAAA-MM-ig.png (1080×1350) → tarjeta del mes para compartir.
  * Toma los números de /api/observatorio (ya guardados en la CDN), así no vuelve a leer la base.
  */
-async function ogObservatorio(mes: string, vertical: boolean, origen: string): Promise<Response> {
+async function ogObservatorio(mes: string, vertical: boolean, origen: string, mini = false): Promise<Response> {
   if (!esMesValido(mes)) return new Response("No encontrado", { status: 404 });
   try {
     const r = await fetch(`${origen}/api/observatorio?mes=${mes}&v=2`);
@@ -210,7 +210,8 @@ async function ogObservatorio(mes: string, vertical: boolean, origen: string): P
     const png = await imagenObservatorio({
       mes: nombreMes(mes), total: n(d.total), empresas: n(d.empresas), pctSalario: d.pctSalario, sueldo: d.mediana ? `RD$${n(d.mediana)}` : "Pocos datos",
       provincias: (d.mapa ?? []).length, puestos: d.puestos.map((p) => NOMBRE_PUESTO[p.t] ?? p.t), provincia: (d.provincias[0]?.t ?? "").replace(/\s*\(.*?\)/, ""), bajoCanasta: d.alcance?.bajoCanasta ?? null,
-    }, origen, vertical);
+    }, origen, vertical, mini ? (vertical ? 270 : 480) : undefined);
+    if (mini) return new Response(png as BodyInit, { headers: MINIATURA });
     const seg = d.enCurso ? 21_600 : 2_592_000;
     return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=3600", "vercel-cdn-cache-control": `public, s-maxage=${seg}, stale-while-revalidate=86400` } });
   } catch (e) {
@@ -311,7 +312,7 @@ async function ogBusqueda(q: string, p: string, origen: string, diseno?: Diseno)
 }
 
 /** /og/vacantes/<id>.png → imagen de vista previa para redes y WhatsApp. /og/ig/<id>.png → versión vertical 1080×1350 para Instagram. */
-async function ogVacante(id: string, origen: string, ig = false): Promise<Response> {
+async function ogVacante(id: string, origen: string, ig = false, mini = false): Promise<Response> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return new Response("No encontrada", { status: 404 });
   let fila: VacanteRow | null = null;
   try {
@@ -325,8 +326,8 @@ async function ogVacante(id: string, origen: string, ig = false): Promise<Respon
     // Título, empresa y salario salen igual que en la página de la vacante.
     const v = rowToVacante(fila);
     const comun = { titulo: v.titulo, empresa: v.empresa, provincia: v.provincia, modalidad: v.modalidad, salario: v.salario };
-    const png = ig ? await vacanteIG2({ id: v.id, area: v.area, ...comun }, 0, Math.floor(Date.now() / 864e5), origen) : await imagenVacante({ id: v.id, area: v.area, ...comun }, origen);
-    return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=3600, s-maxage=86400" } });
+    const png = ig ? await vacanteIG2({ id: v.id, area: v.area, ...comun }, 0, Math.floor(Date.now() / 864e5), origen, mini ? 270 : undefined) : await imagenVacante({ id: v.id, area: v.area, ...comun }, origen, mini ? 480 : undefined);
+    return new Response(png as BodyInit, { headers: mini ? MINIATURA : { "content-type": "image/png", "cache-control": "public, max-age=3600, s-maxage=86400" } });
   } catch (e) {
     console.error(e);
     return imagenRespaldo(origen);
@@ -1299,18 +1300,18 @@ export default {
     if (url.pathname === "/api/crm-empresas" && request.method === "POST") return crmEmpresas(request);
     if (url.pathname === "/sitemap.xml") return sitemap();
     const og = url.pathname.match(/^\/og\/vacantes\/([0-9a-f-]{36})\.png$/i);
-    if (og) return ogVacante(og[1]!, url.origin);
+    if (og) return ogVacante(og[1]!, url.origin, false, url.searchParams.has("m"));
     const ogIG = url.pathname.match(/^\/og\/ig\/([0-9a-f-]{36})\.png$/i);
-    if (ogIG) return ogVacante(ogIG[1]!, url.origin, true);
+    if (ogIG) return ogVacante(ogIG[1]!, url.origin, true, url.searchParams.has("m"));
     if (url.pathname === "/og/ig/portada.png") return ogPortadaIG(url.searchParams.get("ids") ?? "", url.origin);
     const ogBlog = url.pathname.match(/^\/og\/blog\/([a-z0-9-]{1,90})\.png$/);
-    if (ogBlog) return ogArticulo(ogBlog[1]!, url.origin);
+    if (ogBlog) return ogArticulo(ogBlog[1]!, url.origin, url.searchParams.has("m"));
     const ogEmp = url.pathname.match(/^\/og\/empleos\/([a-z0-9-]{1,120})\.png$/);
     if (ogEmp) return ogLanding(ogEmp[1]!, url.searchParams.get("n") ?? "", url.origin, disenoDe(url.searchParams.get("d")), url.searchParams.has("m"));
     if (url.pathname === "/og/busqueda.png") return ogBusqueda(url.searchParams.get("q") ?? "", url.searchParams.get("p") ?? "", url.origin, disenoDe(url.searchParams.get("d")));
     if (url.pathname === "/og/duelo.png") return ogDuelo(url.searchParams.get("t") ?? "", url.origin, url.searchParams.get("estado") === "1");
     const ogObs = url.pathname.match(/^\/og\/observatorio\/(\d{4}-\d{2})(-ig)?\.png$/);
-    if (ogObs) return ogObservatorio(ogObs[1]!, !!ogObs[2], url.origin);
+    if (ogObs) return ogObservatorio(ogObs[1]!, !!ogObs[2], url.origin, url.searchParams.has("m"));
     // ads.txt de Google AdSense: solo existe cuando hay cuenta conectada (VITE_ADSENSE_CLIENT, ver lib/anuncios).
     if (url.pathname === "/ads.txt") {
       return ADS_TXT

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, CircleCheckBig, Copy, Download, ExternalLink, Loader2, Search } from "lucide-react";
+import { Check, CircleCheckBig, Copy, Download, ExternalLink, Images, Loader2, Search } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { campo, Kpi, rotulo, Tarjeta } from "@/components/admin/comun";
@@ -14,16 +15,18 @@ import { CANAL_WHATSAPP, SITIO, useVacantes, type Vacante } from "@/lib/vacantes
 
 const n = (x: number) => x.toLocaleString("es-DO");
 const canales = Object.keys(CANALES) as Canal[];
-const pastilla = (on: boolean) => `min-h-9 rounded-full border px-3 text-sm font-semibold ${on ? "border-primary bg-primary text-white" : "border-border hover:border-primary"}`;
-const boton = "inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold";
+export const pastilla = (on: boolean) => `min-h-9 rounded-full border px-3 text-sm font-semibold ${on ? "border-primary bg-primary text-white" : "border-border hover:border-primary"}`;
+export const boton = "inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold";
+/** Lo que se comparte desde «Todos los diseños» y no es un grupo: el contador lo guarda por sección. */
+const OTRAS: Record<string, string> = { empresa: "Perfiles de empresas", vacantes: "Vacantes", blog: "Artículos del blog", portada: "Portada" };
 /** La vista previa se pide a este mismo sitio (en producción es el dominio). */
 const imagenDe = (f: Ficha, d: Diseno) => imagenLanding(f.slug, undefined, f.tipo === "provincia" && d === 1 ? undefined : d, f.total).replace(SITIO, "");
-const miniDe = (f: Ficha, d: Diseno = 1) => miniaturaLanding(f.slug, f.tipo === "provincia" && d === 1 ? undefined : d);
-const enlaceDe = (f: Ficha, c: Canal, d: Diseno) => `${SITIO}/empleos/${f.slug}?c=${marcaEnlace(c, d === 1 && f.tipo !== "combinacion" ? undefined : d)}`;
+export const miniDe = (f: Ficha, d: Diseno = 1) => miniaturaLanding(f.slug, f.tipo === "provincia" && d === 1 ? undefined : d);
+export const enlaceDe = (f: Ficha, c: Canal, d: Diseno) => `${SITIO}/empleos/${f.slug}?c=${marcaEnlace(c, d === 1 && f.tipo !== "combinacion" ? undefined : d)}`;
 const mensajeDe = (f: Ficha) => `📢 *${f.titulo}*\n${n(f.total)} vacantes publicadas en los últimos 30 días. Aplica gratis, sin crear cuenta.`;
 
-type Vista = "hoy" | "disenos" | "todos" | "combinar" | "resultados";
-const VISTAS: [Vista, string][] = [["hoy", "Para hoy"], ["todos", "Todos los grupos"], ["disenos", "Ver los diseños"], ["combinar", "Combinaciones"], ["resultados", "Resultados"]];
+type Vista = "hoy" | "todos" | "combinar" | "resultados";
+const VISTAS: [Vista, string][] = [["hoy", "Para hoy"], ["todos", "Todos los grupos"], ["combinar", "Combinaciones"], ["resultados", "Resultados"]];
 
 export function CompartirGrupos() {
   const { jobs, cargando, error } = useVacantes();
@@ -31,13 +34,11 @@ export function CompartirGrupos() {
   const [fallo, setFallo] = useState(false);
   const [vista, setVista] = useState<Vista>("hoy");
   const [elegida, setElegida] = useState<Ficha | null>(null);
-  const [disenoElegido, setDisenoElegido] = useState<Diseno>(1);
   const editor = useRef<HTMLDivElement>(null);
   const leer = () => leerMetricas(90, "canales").then((x) => { setFilas(x); setFallo(false); }, () => setFallo(true));
   useEffect(() => { void leer(); }, []);
 
-  const todas = useMemo(() => todasLasFichas(jobs), [jobs]);
-  const fichas = useMemo(() => todas.filter((f) => f.total >= MINIMO), [todas]);
+  const fichas = useMemo(() => todasLasFichas(jobs).filter((f) => f.total >= MINIMO), [jobs]);
   const combos = useMemo(() => todasLasCombinaciones(fichas), [fichas]);
   const historia = useMemo(() => historiaDe(filas ?? []), [filas]);
   const paraHoy = useMemo(() => (filas || fallo ? sugerencias(fichas, combos, historia) : []), [fichas, combos, historia, filas, fallo]);
@@ -48,17 +49,15 @@ export function CompartirGrupos() {
   const semana = hoyRD(6);
   const deSemana = (filas ?? []).filter((f) => f.dia >= semana);
   const historiaSemana = [...historiaDe(deSemana)].sort((a, b) => b[1].llegaron - a[1].llegaron);
-  const nombreDe = (clave: string) => [...fichas, ...combos].find((f) => claveGrupo(f.slug) === clave)?.nombre ?? clave.replace(/-/g, " ");
+  const nombreDe = (clave: string) => [...fichas, ...combos].find((f) => claveGrupo(f.slug) === clave)?.nombre ?? OTRAS[clave] ?? clave.replace(/-/g, " ");
   const mejor = historiaSemana[0]?.[1].llegaron ? historiaSemana[0] : null;
   const actual = elegida ?? paraHoy[0] ?? fichas[0]!;
   const bajar = () => requestAnimationFrame(() => editor.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
   const elegir = (f: Ficha) => {
     setElegida(f);
-    setDisenoElegido(1);
     // En el celular el editor queda debajo de la lista: se lleva hasta él.
     if (window.matchMedia("(max-width: 1023px)").matches) bajar();
   };
-  const usarDiseno = (f: Ficha, d: Diseno) => { setElegida(f); setDisenoElegido(d); setVista("todos"); bajar(); };
   const lista = { historia, actual: actual.slug, elegir };
 
   return (
@@ -73,15 +72,16 @@ export function CompartirGrupos() {
 
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Qué ver">
         {VISTAS.map(([id, t]) => <button key={id} type="button" aria-pressed={vista === id} onClick={() => setVista(id)} className={pastilla(vista === id)}>{t}</button>)}
+        <Link to="/admin" search={{ s: "disenos" }} className={`${pastilla(false)} inline-flex items-center gap-1.5`}><Images className="size-4" aria-hidden="true" /> Todos los diseños</Link>
       </div>
 
-      {vista === "resultados" ? <Resultados historia={historia} nombreDe={nombreDe} /> : vista === "disenos" ? <Galeria fichas={todas} usar={usarDiseno} /> : (
+      {vista === "resultados" ? <Resultados historia={historia} nombreDe={nombreDe} /> : (
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           {vista === "hoy" && <Tarjeta titulo="Lo que compartiría hoy" ayuda="Tienen vacantes nuevas, no los has compartido en 7 días y no se repiten entre sí."><Lista fichas={paraHoy} {...lista} vacio={filas || fallo ? "Ya compartiste los que tienen vacantes nuevas. Mira Combinaciones." : "Cargando…"} /></Tarjeta>}
           {vista === "todos" && <Todos fichas={fichas} {...lista} />}
           {vista === "combinar" && <Combinar fichas={fichas} combos={combos} {...lista} />}
           <div ref={editor} className="min-w-0 scroll-mt-24 space-y-5">
-            <Editor key={`${actual.slug}${disenoElegido}`} f={actual} inicial={disenoElegido} ultimo={historia.get(claveGrupo(actual.slug))?.ultimo ?? ""} alMarcar={() => void leer()} />
+            <Editor key={actual.slug} f={actual} ultimo={historia.get(claveGrupo(actual.slug))?.ultimo ?? ""} alMarcar={() => void leer()} />
             <Vacantes f={actual} />
           </div>
         </div>
@@ -112,40 +112,6 @@ function Lista({ fichas, historia, actual, elegir, vacio }: PropsLista & { ficha
         );
       })}
     </ul>
-  );
-}
-
-const POR_TANDA = 24;
-
-/** Los diseños juntos, en pequeño. Las imágenes se piden al llegar a ellas. */
-function Galeria({ fichas, usar }: { fichas: Ficha[]; usar: (f: Ficha, d: Diseno) => void }) {
-  const [tipo, setTipo] = useState<TipoGrupo>("provincia");
-  const [diseno, setDiseno] = useState<Diseno>(1);
-  const [ver, setVer] = useState(POR_TANDA);
-  const lista = fichas.filter((f) => f.tipo === tipo);
-  return (
-    <Tarjeta titulo="Todos los diseños" ayuda="Toca uno para verlo en grande y copiar su enlace.">
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Tipo de grupo">
-        {(["provincia", "oficio", "area", "oportunidad"] as const).map((t) => <button key={t} type="button" aria-pressed={tipo === t} onClick={() => { setTipo(t); setDiseno(1); setVer(POR_TANDA); }} className={pastilla(tipo === t)}>{TIPOS_GRUPO[t]} ({fichas.filter((f) => f.tipo === t).length})</button>)}
-      </div>
-      <label className="mt-4 block max-w-xs"><span className={rotulo}>Modelo</span>
-        <select value={diseno} onChange={(e) => setDiseno(Number(e.target.value) as Diseno)} className={campo}>
-          {disenosDe(tipo).map((d) => <option key={d.n} value={d.n}>{d.nombre}{esAnterior(d.n) ? " (anterior)" : ""}</option>)}
-        </select>
-      </label>
-      <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-        {lista.slice(0, ver).map((f) => (
-          <li key={f.slug}>
-            <button type="button" onClick={() => usar(f, diseno)} className="group block w-full text-left">
-              <img key={miniDe(f, diseno)} src={miniDe(f, diseno)} width={480} height={252} alt="" loading="lazy" decoding="async" className="aspect-[480/252] w-full rounded-lg border border-border bg-muted group-hover:border-primary" />
-              <span className="mt-1.5 block text-sm font-bold leading-tight group-hover:text-primary">{f.nombre}</span>
-              <span className="block text-xs text-muted-foreground">{f.total === 1 ? "1 vacante" : `${n(f.total)} vacantes`}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {ver < lista.length && <button type="button" onClick={() => setVer((x) => x + POR_TANDA)} className={`${boton} mt-5 border border-border hover:border-primary`}>Ver más ({lista.length - ver})</button>}
-    </Tarjeta>
   );
 }
 
@@ -194,9 +160,10 @@ function Combinar({ fichas, combos, ...p }: PropsLista & { fichas: Ficha[]; comb
   );
 }
 
-function Editor({ f, inicial, ultimo, alMarcar }: { f: Ficha; inicial: Diseno; ultimo: string; alMarcar: () => void }) {
+/** También lo abre «Todos los diseños» (Disenos.tsx), con el modelo que se tocó. */
+export function Editor({ f, inicial = 1, canalInicial = "wa", ultimo, alMarcar }: { f: Ficha; inicial?: Diseno; canalInicial?: Canal; ultimo?: string; alMarcar?: () => void }) {
   const [diseno, setDiseno] = useState<Diseno>(inicial);
-  const [canal, setCanal] = useState<Canal>("wa");
+  const [canal, setCanal] = useState<Canal>(canalInicial);
   const [texto, setTexto] = useState(() => mensajeDe(f));
   const [copiado, setCopiado] = useState<"" | "todo" | "enlace">("");
   const [marca, setMarca] = useState<"" | "guardando" | Canal>("");
@@ -206,10 +173,10 @@ function Editor({ f, inicial, ultimo, alMarcar }: { f: Ficha; inicial: Diseno; u
   };
   const marcar = async () => {
     setMarca("guardando");
-    try { await marcarCompartido(f.slug, canal); setMarca(canal); alMarcar(); toast.success(`Anotado: ${f.nombre}, ${CANALES[canal]}.`); } catch { setMarca(""); toast.error("No se pudo anotar. Prueba otra vez."); }
+    try { await marcarCompartido(f.slug, canal); setMarca(canal); alMarcar?.(); toast.success(`Anotado: ${f.nombre}, ${CANALES[canal]}.`); } catch { setMarca(""); toast.error("No se pudo anotar. Prueba otra vez."); }
   };
   return (
-    <Tarjeta titulo={f.titulo} ayuda={`${haceCuanto(ultimo)}.`}>
+    <Tarjeta titulo={f.titulo} ayuda={ultimo === undefined ? undefined : `${haceCuanto(ultimo)}.`}>
       {f.total < MINIMO && <p className="mb-3 rounded-xl bg-[#fff6db] p-3 text-sm font-semibold text-[#6b4a00]">Tiene {f.total === 1 ? "1 vacante" : `${f.total} vacantes`}. Mejor súmale otra provincia o comparte el grupo completo.</p>}
       <img key={imagenDe(f, diseno)} src={imagenDe(f, diseno)} width={1200} height={630} alt={`Imagen que saldrá al compartir: ${f.titulo}`} className="aspect-[1200/630] w-full rounded-xl border border-border bg-muted" />
       {([["Nuevos", false], ["Anteriores", true]] as const).map(([t, antes]) => (

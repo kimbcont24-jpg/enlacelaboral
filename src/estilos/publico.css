@@ -16,6 +16,7 @@
 @source not "../components/admin/CrmEmpresas.tsx";
 @source not "../components/admin/DesdeFotos.tsx";
 @source not "../components/admin/Destacadas.tsx";
+@source not "../components/admin/Disenos.tsx";
 @source not "../components/admin/EmprendeNegocio.tsx";
 @source not "../components/admin/EmprendeSistema.tsx";
 @source not "../components/admin/Empresas.tsx";
@@ -99,6 +100,7 @@
 @source not "../lib/crm-empresas.ts";
 @source not "../lib/csv.ts";
 @source not "../lib/cv-texto.ts";
+@source not "../lib/disenos-panel.ts";
 @source not "../lib/entrevista-guias.ts";
 @source not "../lib/evaluacion.ts";
 @source not "../lib/exportar.ts";
