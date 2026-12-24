@@ -1,30 +1,30 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, CircleCheckBig, Copy, Download, ExternalLink, Loader2, Search } from "lucide-react";
+import { CircleCheckBig, Download, ExternalLink, Images, Loader2, Search } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { campo, Kpi, rotulo, Tarjeta } from "@/components/admin/comun";
+import { Mensaje } from "@/components/admin/Mensaje";
 import { sinTildes } from "@/lib/buscar";
 import { nombreCorto } from "@/lib/empleos";
 import { leerMetricas, type FilaMetrica } from "@/lib/espacios-marcas";
+import { frasesGrupo } from "@/lib/frases-compartir";
 import { TIPOS_GRUPO, type TipoGrupo } from "@/lib/grupos";
 import { CANALES, claveGrupo, disenosDe, esAnterior, marcaEnlace, type Canal, type Diseno } from "@/lib/grupos-enlace";
-import { combinar, fichasDe, haceCuanto, historiaDe, hoyRD, iconoDe, marcarCompartido, MINIMO, sugerencias, todasLasCombinaciones, type Ficha } from "@/lib/grupos-panel";
-import { imagenLanding } from "@/lib/og-meta";
+import { combinar, haceCuanto, historiaDe, hoyRD, marcarCompartido, MINIMO, sugerencias, todasLasCombinaciones, todasLasFichas, type Ficha } from "@/lib/grupos-panel";
+import { imagenLanding, miniaturaLanding } from "@/lib/og-meta";
 import { CANAL_WHATSAPP, SITIO, useVacantes, type Vacante } from "@/lib/vacantes";
 
 const n = (x: number) => x.toLocaleString("es-DO");
 const canales = Object.keys(CANALES) as Canal[];
-const pastilla = (on: boolean) => `min-h-9 rounded-full border px-3 text-sm font-semibold ${on ? "border-primary bg-primary text-white" : "border-border hover:border-primary"}`;
-const boton = "inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold";
+export const pastilla = (on: boolean) => `min-h-9 rounded-full border px-3 text-sm font-semibold ${on ? "border-primary bg-primary text-white" : "border-border hover:border-primary"}`;
+export const boton = "inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold";
+/** Lo que se comparte desde «Todos los diseños» y no es un grupo: el contador lo guarda por sección. */
+const OTRAS: Record<string, string> = { empresa: "Perfiles de empresas", vacantes: "Vacantes", blog: "Artículos del blog", portada: "Portada" };
 /** La vista previa se pide a este mismo sitio (en producción es el dominio). */
 const imagenDe = (f: Ficha, d: Diseno) => imagenLanding(f.slug, undefined, f.tipo === "provincia" && d === 1 ? undefined : d, f.total).replace(SITIO, "");
-const enlaceDe = (f: Ficha, c: Canal, d: Diseno) => `${SITIO}/empleos/${f.slug}?c=${marcaEnlace(c, d === 1 && f.tipo !== "combinacion" ? undefined : d)}`;
-const mensajeDe = (f: Ficha) => `📢 *${f.titulo}*\n${n(f.total)} vacantes publicadas en los últimos 30 días. Aplica gratis, sin crear cuenta.`;
-
-function Icono({ f, className = "" }: { f: Ficha; className?: string }) {
-  const t = iconoDe(f);
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>{t ? t.map(([E, a], i) => { const Etiqueta = E as "path"; return <Etiqueta key={i} {...a} />; }) : <><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></>}</svg>;
-}
+export const miniDe = (f: Ficha, d: Diseno = 1) => miniaturaLanding(f.slug, f.tipo === "provincia" && d === 1 ? undefined : d);
+export const enlaceDe = (f: Ficha, c: Canal, d: Diseno) => `${SITIO}/empleos/${f.slug}?c=${marcaEnlace(c, d === 1 && f.tipo !== "combinacion" ? undefined : d)}`;
 
 type Vista = "hoy" | "todos" | "combinar" | "resultados";
 const VISTAS: [Vista, string][] = [["hoy", "Para hoy"], ["todos", "Todos los grupos"], ["combinar", "Combinaciones"], ["resultados", "Resultados"]];
@@ -39,7 +39,7 @@ export function CompartirGrupos() {
   const leer = () => leerMetricas(90, "canales").then((x) => { setFilas(x); setFallo(false); }, () => setFallo(true));
   useEffect(() => { void leer(); }, []);
 
-  const fichas = useMemo(() => fichasDe(jobs), [jobs]);
+  const fichas = useMemo(() => todasLasFichas(jobs).filter((f) => f.total >= MINIMO), [jobs]);
   const combos = useMemo(() => todasLasCombinaciones(fichas), [fichas]);
   const historia = useMemo(() => historiaDe(filas ?? []), [filas]);
   const paraHoy = useMemo(() => (filas || fallo ? sugerencias(fichas, combos, historia) : []), [fichas, combos, historia, filas, fallo]);
@@ -50,13 +50,14 @@ export function CompartirGrupos() {
   const semana = hoyRD(6);
   const deSemana = (filas ?? []).filter((f) => f.dia >= semana);
   const historiaSemana = [...historiaDe(deSemana)].sort((a, b) => b[1].llegaron - a[1].llegaron);
-  const nombreDe = (clave: string) => [...fichas, ...combos].find((f) => claveGrupo(f.slug) === clave)?.nombre ?? clave.replace(/-/g, " ");
+  const nombreDe = (clave: string) => [...fichas, ...combos].find((f) => claveGrupo(f.slug) === clave)?.nombre ?? OTRAS[clave] ?? clave.replace(/-/g, " ");
   const mejor = historiaSemana[0]?.[1].llegaron ? historiaSemana[0] : null;
   const actual = elegida ?? paraHoy[0] ?? fichas[0]!;
+  const bajar = () => requestAnimationFrame(() => editor.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
   const elegir = (f: Ficha) => {
     setElegida(f);
     // En el celular el editor queda debajo de la lista: se lleva hasta él.
-    if (window.matchMedia("(max-width: 1023px)").matches) requestAnimationFrame(() => editor.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
+    if (window.matchMedia("(max-width: 1023px)").matches) bajar();
   };
   const lista = { historia, actual: actual.slug, elegir };
 
@@ -72,6 +73,7 @@ export function CompartirGrupos() {
 
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Qué ver">
         {VISTAS.map(([id, t]) => <button key={id} type="button" aria-pressed={vista === id} onClick={() => setVista(id)} className={pastilla(vista === id)}>{t}</button>)}
+        <Link to="/admin" search={{ s: "disenos" }} className={`${pastilla(false)} inline-flex items-center gap-1.5`}><Images className="size-4" aria-hidden="true" /> Todos los diseños</Link>
       </div>
 
       {vista === "resultados" ? <Resultados historia={historia} nombreDe={nombreDe} /> : (
@@ -100,7 +102,7 @@ function Lista({ fichas, historia, actual, elegir, vacio }: PropsLista & { ficha
         return (
           <li key={f.slug}>
             <button type="button" aria-pressed={activo} onClick={() => elegir(f)} className={`flex w-full items-center gap-3 rounded-xl p-2.5 text-left ${activo ? "bg-secondary" : "hover:bg-muted"}`}>
-              <span className={`grid size-10 shrink-0 place-items-center rounded-lg ${activo ? "bg-[#1d6ff2] text-white" : "bg-[#0a2f5c] text-white"}`}><Icono f={f} className="size-5" /></span>
+              <img src={miniDe(f)} width={480} height={252} alt="" loading="lazy" decoding="async" className={`aspect-[480/252] w-24 shrink-0 rounded-md bg-muted ${activo ? "ring-2 ring-primary" : ""}`} />
               <span className="min-w-0 flex-1">
                 <span className="block font-bold leading-tight">{f.nombre}</span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">{f.nuevas > 0 && <><b className="text-success">{n(f.nuevas)} {f.nuevas === 1 ? "nueva" : "nuevas"} en 3 días</b> · </>}{haceCuanto(h?.ultimo ?? "")}{h?.llegaron ? ` · trajo ${n(h.llegaron)}` : ""}</span>
@@ -159,29 +161,26 @@ function Combinar({ fichas, combos, ...p }: PropsLista & { fichas: Ficha[]; comb
   );
 }
 
-function Editor({ f, ultimo, alMarcar }: { f: Ficha; ultimo: string; alMarcar: () => void }) {
-  const [diseno, setDiseno] = useState<Diseno>(1);
-  const [canal, setCanal] = useState<Canal>("wa");
-  const [texto, setTexto] = useState(() => mensajeDe(f));
-  const [copiado, setCopiado] = useState<"" | "todo" | "enlace">("");
+/** También lo abre «Todos los diseños» (Disenos.tsx), con el modelo que se tocó. */
+export function Editor({ f, inicial = 1, canalInicial = "wa", ultimo, alMarcar }: { f: Ficha; inicial?: Diseno; canalInicial?: Canal; ultimo?: string; alMarcar?: () => void }) {
+  const [diseno, setDiseno] = useState<Diseno>(inicial);
+  const [canal, setCanal] = useState<Canal>(canalInicial);
+  const frases = useMemo(() => frasesGrupo(f), [f]);
   const [marca, setMarca] = useState<"" | "guardando" | Canal>("");
   const enlace = enlaceDe(f, canal, diseno);
-  const copiar = async (que: "todo" | "enlace") => {
-    try { await navigator.clipboard.writeText(que === "todo" ? `${texto}\n\n${enlace}` : enlace); setCopiado(que); setTimeout(() => setCopiado(""), 2500); } catch { toast.error("No se pudo copiar. Selecciona el enlace y cópialo a mano."); }
-  };
   const marcar = async () => {
     setMarca("guardando");
-    try { await marcarCompartido(f.slug, canal); setMarca(canal); alMarcar(); toast.success(`Anotado: ${f.nombre}, ${CANALES[canal]}.`); } catch { setMarca(""); toast.error("No se pudo anotar. Prueba otra vez."); }
+    try { await marcarCompartido(f.slug, canal); setMarca(canal); alMarcar?.(); toast.success(`Anotado: ${f.nombre}, ${CANALES[canal]}.`); } catch { setMarca(""); toast.error("No se pudo anotar. Prueba otra vez."); }
   };
   return (
-    <Tarjeta titulo={f.titulo} ayuda={`${haceCuanto(ultimo)}.`}>
+    <Tarjeta titulo={f.titulo} ayuda={ultimo === undefined ? undefined : `${haceCuanto(ultimo)}.`}>
       {f.total < MINIMO && <p className="mb-3 rounded-xl bg-[#fff6db] p-3 text-sm font-semibold text-[#6b4a00]">Tiene {f.total === 1 ? "1 vacante" : `${f.total} vacantes`}. Mejor súmale otra provincia o comparte el grupo completo.</p>}
       <img key={imagenDe(f, diseno)} src={imagenDe(f, diseno)} width={1200} height={630} alt={`Imagen que saldrá al compartir: ${f.titulo}`} className="aspect-[1200/630] w-full rounded-xl border border-border bg-muted" />
       {([["Nuevos", false], ["Anteriores", true]] as const).map(([t, antes]) => (
         <div key={t} role="group" aria-label={`Diseños: ${t.toLowerCase()}`}>
           <p className={`${rotulo} mt-3`}>{t}</p>
           <div className="mt-1 grid grid-cols-4 gap-2">
-            {disenosDe(f.tipo).filter((d) => esAnterior(d.n) === antes).map((d) => <button key={d.n} type="button" aria-pressed={diseno === d.n} onClick={() => setDiseno(d.n)} className={`rounded-lg border-2 p-0.5 text-xs font-semibold ${diseno === d.n ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:border-border"}`}><img src={imagenDe(f, d.n)} width={1200} height={630} alt="" loading="lazy" className="aspect-[1200/630] w-full rounded-md bg-muted" /><span className="mt-1 block">{d.nombre}</span></button>)}
+            {disenosDe(f.tipo).filter((d) => esAnterior(d.n) === antes).map((d) => <button key={d.n} type="button" aria-pressed={diseno === d.n} onClick={() => setDiseno(d.n)} className={`rounded-lg border-2 p-0.5 text-xs font-semibold ${diseno === d.n ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:border-border"}`}><img src={miniDe(f, d.n)} width={1200} height={630} alt="" loading="lazy" className="aspect-[1200/630] w-full rounded-md bg-muted" /><span className="mt-1 block">{d.nombre}</span></button>)}
           </div>
         </div>
       ))}
@@ -189,14 +188,10 @@ function Editor({ f, ultimo, alMarcar }: { f: Ficha; ultimo: string; alMarcar: (
       <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Dónde lo vas a poner">
         {canales.map((c) => <button key={c} type="button" aria-pressed={canal === c} onClick={() => setCanal(c)} className={pastilla(canal === c)}>{CANALES[c]}</button>)}
       </div>
-      <label className="mt-5 block"><span className={rotulo}>Mensaje</span><textarea rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} className={campo} /></label>
-      <p className="mt-2 break-all text-sm font-semibold text-primary">{enlace}</p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" onClick={() => void copiar("todo")} className={`${boton} bg-primary text-white`}>{copiado === "todo" ? <Check className="size-4" /> : <Copy className="size-4" />}{copiado === "todo" ? "Copiado" : "Copiar mensaje y enlace"}</button>
-        <button type="button" onClick={() => void copiar("enlace")} className={`${boton} border border-border hover:border-primary`}>{copiado === "enlace" ? "Copiado" : "Solo el enlace"}</button>
+      <Mensaje id={f.slug} frases={frases} canal={canal} enlace={enlace}>
         {canal === "wa" && <a href={CANAL_WHATSAPP} target="_blank" rel="noopener noreferrer" className={`${boton} border border-border hover:border-primary`}>Abrir mi canal</a>}
         <a href={imagenDe(f, diseno)} download={`enlace-${f.slug}.png`} className={`${boton} border border-border hover:border-primary`}><Download className="size-4" /> Imagen</a>
-      </div>
+      </Mensaje>
       <p className="mt-2 text-sm text-muted-foreground">Al pegarlo en WhatsApp, espera a que salga la imagen antes de enviar.</p>
       <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-border pt-4">
         <button type="button" disabled={marca === "guardando" || marca === canal} onClick={() => void marcar()} className={`${boton} bg-[#ffc83d] text-[#0a2f5c] disabled:opacity-60`}><CircleCheckBig className="size-4" /> {marca === canal ? "Anotado" : "Ya lo compartí"}</button>

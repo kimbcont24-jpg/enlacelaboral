@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build && node scripts/vercel-salida.mjs",
+    "build": "node scripts/estilos-internos.mjs && vite build && node scripts/vercel-salida.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

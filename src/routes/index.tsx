@@ -6,6 +6,7 @@ import { CierreInicio } from "@/components/inicio/CierreInicio";
 import inicioCss from "@/components/inicio/inicio.css?url";
 import { ConsejosTramo, DueloTramo, EmpresasTramo, ExploraTramo, FeriasTramo, ObservatorioTramo, SeccionesTramo, TodasTramo, Tramo } from "@/components/inicio/Tramos";
 import { VacantesRecientes } from "@/components/inicio/VacantesRecientes";
+import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { Hero } from "@/components/site/Hero";
@@ -120,7 +121,7 @@ function Home() {
     <div className="min-h-screen bg-background text-foreground">
       <Header />
       <main ref={raiz} className="ini relative">
-        <Hero puesto={puesto} provincia={provincia} onPuesto={setPuesto} onProvincia={setProvincia} onBuscar={buscar} onEmpezar={pedir} total={total} provincias={p?.provincias ?? 0} tarjetas={p?.tarjetas ?? NINGUNA} buscado={p?.buscado ?? []} />
+        <Hero puesto={puesto} provincia={provincia} onPuesto={setPuesto} onProvincia={setProvincia} onBuscar={buscar} onEmpezar={pedir} tarjetas={p?.tarjetas ?? NINGUNA} />
 
         {/* Lo recién publicado, antes que todo: la gente vuelve por lo nuevo */}
         <Tramo h="vac" className="ini-vac">
@@ -135,7 +136,7 @@ function Home() {
 
         {/* Solo del 1 de noviembre al 20 de diciembre */}
         <RegaliaBanda />
-        <Tramo h="ig" className="ini-ig"><div className="ini-c"><SigueInstagram /></div></Tramo>
+        <Tramo h="ig" className="ini-ig"><div className="ini-c"><SigueInstagram /><div className="mt-4"><CanalWhatsApp /></div></div></Tramo>
         <FeriasTramo ferias={p?.ferias ?? null} />
 
         {/* Explorar: por sector, por área y los números del mes */}

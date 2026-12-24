@@ -68,7 +68,6 @@ with semilla(nombre, patron) as (values
   ('People Working Corp', '^people-working'),
   ('Quantium PSA', '^quantium'),
   ('Radar de Talentos RD', '^radar-de-talentos'),
-  ('Recludr', '^recludr'),
   ('RH Solution 360', 'rh-solution-360'),
   ('ROVAC Consulting Group', '^rovac'),
   ('Search Talent', '^search-talent'),

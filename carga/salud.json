@@ -1,18 +1,16 @@
 {
-  "fecha": "2026-12-24T00:05:35.574Z",
-  "publicadas": 4133,
-  "nuevas_24h": 87,
-  "nuevas_72h": 382,
-  "problemas": [
-    "Fuente «baxter» del robot falló: error: Error: 403 https://jobs.baxter.com/en/location/provincia-de-san-cristobal-dominican-republic-jobs/152-33592/35087"
-  ],
+  "fecha": "2026-12-24T16:47:15.917Z",
+  "publicadas": 4203,
+  "nuevas_24h": 122,
+  "nuevas_72h": 418,
+  "problemas": [],
   "ok": [
     "https://enlacelaboralrd.com/ → 200",
     "https://enlacelaboralrd.com/vacantes → 200",
     "https://enlacelaboralrd.com/sitemap.xml → 200",
     "https://enlacelaboralrd.com/empleos/sector-publico → 200",
-    "4133 vacantes publicadas",
-    "87 vacantes nuevas en 24 h",
-    "Robot corrió hace 0 h"
+    "4203 vacantes publicadas",
+    "122 vacantes nuevas en 24 h",
+    "Robot corrió hace 3 h"
   ]
 }

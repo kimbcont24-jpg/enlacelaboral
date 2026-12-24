@@ -45,10 +45,18 @@ function partir(texto: string, sep: RegExp): string[] {
   return out.map(limpiar).filter((x) => x.length > 1);
 }
 
+const RE_GERUNDIO = /^[a-záéíóúñ]+(?:ando|iendo|yendo)(?:l[aeo]s?)?\s/i;
 /** Lista con «;» o, si no hay, con comas y la última «y». */
 function items(texto: string): string[] {
   if (texto.includes(";")) return partir(texto, /^;\s*/);
   const partes = partir(texto, /^,(?!\d)\s*/);
+  // «…, salud ocupacional y formación, cumpliendo la ley y las políticas»: el cierre acompaña a la última tarea, no es otra.
+  const cierre = partes[partes.length - 1] ?? "";
+  if (partes.length >= 4 && RE_GERUNDIO.test(cierre) && !partes.slice(0, -1).some((x) => RE_GERUNDIO.test(x))) {
+    partes.pop();
+    const ultima = partes.pop()!;
+    return [...partes, `${ultima}, ${cierre.charAt(0).toLowerCase()}${cierre.slice(1)}`].filter((x) => x.length > 1);
+  }
   // «a, b y c»: solo se separa la última «y», y solo si ambos lados son frases (no «elaborar y actualizar»).
   const ult = partes.pop() ?? "";
   const y = partir(ult, /^\s+y\s+(?=[a-záéíóúñ])/i);
@@ -56,8 +64,28 @@ function items(texto: string): string[] {
   return [...partes, ...(ok ? y : [limpiar(ult)])].filter((x) => x.length > 1);
 }
 
+/** Abreviaturas cuyo punto NO termina la oración: «Av. Luperón esq. Clara Pardo», «Ing. Mena», «EE. UU.», «RR. HH.». */
+const RE_ABREVIATURA = /(?:^|[\s(«"¿¡/,:])(?:av|avda?|ave|esq|ens|urb|res|resid|edif|apto|apt|ctra|carr|aut|prol|km|kms|núm|nro|tel|tels|ext|cel|col|sect|prov|sto|sta|st|dr|dra|dres|lic|licd[oa]|ing|arq|sr|sra|srta|prof|mons|gral|cnel|ee|rr|aprox)\.$/i;
+/** Inicial de un nombre: «Juan A. Pérez», «C. Horacio Blanco». No cuenta «Alma Rosa I.» ni «Categoría B.» */
+const RE_INICIAL = /(?:^|[,:(]\s*|(?:^|\s)(?!(?:categor[ií]a|tipo|clase|licencia|nivel|grupo|plan|vitamina)\s)[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\s+)(?![IVX]\.)[A-ZÑ]\.$/;
+const RE_INICIAL_EXCEPTO = /(?:categor[ií]a|tipo|clase|licencia|nivel|grupo|plan|vitamina)\s+[A-Z]\.$/i;
+/** Si lo que sigue abre otro tema («Salario…», «Enviar…», «Ubicación:»), sí es una oración nueva. */
+const RE_TEMA_NUEVO = /^(?:(?:ubicaci[oó]n|direcci[oó]n|fecha|contacto|perfil|puesto|salario|sueldo|horario|requisitos?|funciones|beneficios|ofrecen?|ofrecemos|se ofrece|env[ií]a(?:r)?|vacante|jornada|contrato|modalidad|experiencia|postular|aplicar?|disponibilidad|debe|piden?|incluye|entrevistas?)(?![a-záéíóúñ]))/i;
+
+/** Vuelve a pegar los pedazos que quedaron cortados en el punto de una abreviatura. */
+export function unirAbreviaturas(partes: string[]): string[] {
+  const out: string[] = [];
+  for (const x of partes) {
+    const prev = out[out.length - 1];
+    const abierta = prev !== undefined && (RE_ABREVIATURA.test(prev) || (RE_INICIAL.test(prev) && !RE_INICIAL_EXCEPTO.test(prev)));
+    if (abierta && !RE_TEMA_NUEVO.test(x)) out[out.length - 1] = `${prev} ${x}`;
+    else out.push(x);
+  }
+  return out;
+}
+
 function oraciones(texto: string): string[] {
-  return texto.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡"«(])/).map((s) => s.trim()).filter(Boolean);
+  return unirAbreviaturas(texto.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡"«(])/).map((s) => s.trim()).filter(Boolean));
 }
 
 const RE_GESTOR = /^vacante gestionada por\s+([^.]+?)(?:\s+para\s+(.+?))?\.?$/i;
@@ -69,10 +97,12 @@ const RE_SALARIO = /^salario(\s+publicado[^:]*)?\s*:\s*(.*)$/i;
 /** Oraciones de lugar: dónde es el trabajo o dónde hay que vivir (no son funciones ni requisitos sueltos). */
 const RE_LUGAR_INICIO = /^(ubicaci[oó]n(es)?|lugar(es)?( de trabajo)?|zonas?|[aá]reas? de trabajo|provincias?|sucursal(es)?|localidad(es)?|sede)\b/i;
 const RE_RESIDIR = /\b(resid(ir|a|an|encia|entes?)|vivir|viva[ns]?)\s+(en|cerca|por|de|próximo|en las|en los|en zonas?)\b|\bresidir\b/i;
+/** «Dirección: Av. …», «Dirección según el flyer: …» o una dirección suelta («Av. Luperón esq. Clara Pardo, San Gerónimo.»). */
+const RE_DIRECCION = /^(?:direcci[oó]n(?:\s+(?:seg[uú]n|del?|exacta|f[ií]sica)[^:]{0,25})?\s*:|local\s*:\s*(?:av|c|calle|ctra)\b|(?:av|ave|avda|avenida|calle|ctra|carretera|c\/)[.\s][^:;]{4,110}$)/i;
 export function esLugar(s: string): boolean {
   const t = s.trim();
   if (!t || t.length > 260) return false;
-  if (RE_LUGAR_INICIO.test(t)) return true;
+  if (RE_LUGAR_INICIO.test(t) || RE_DIRECCION.test(t)) return true;
   return RE_RESIDIR.test(t) && !/\b(busca|contrata|solicita|necesita un|requiere un)\b/i.test(t);
 }
 const RE_NOTA = /^(horario|ubicaci[oó]n|lugar|jornada|disponibilidad|nota|importante)\b/i;
@@ -110,7 +140,7 @@ function normalizar(texto: string): string {
   for (const raw of lineas) {
     const l = sinVinetaFalsa(raw.trim());
     const prev = out[out.length - 1];
-    if (prev !== undefined && l && prev.trim() && !/[.:;!?]$/.test(prev.trim()) && !/^(?:[-•*▪●✓✔·]|\d+[.)])\s/.test(l) && (/^[a-záéíóúñ(]/.test(l) || PREPOSICION_FINAL.test(prev.trim()))) {
+    if (prev !== undefined && l && prev.trim() && (!/[.:;!?]$/.test(prev.trim()) || RE_ABREVIATURA.test(prev.trim())) && !/^(?:[-•*▪●✓✔·]|\d+[.)])\s/.test(l) && (/^[a-záéíóúñ(]/.test(l) || PREPOSICION_FINAL.test(prev.trim()) || (RE_ABREVIATURA.test(prev.trim()) && !RE_TEMA_NUEVO.test(l)))) {
       out[out.length - 1] = `${prev.trim()} ${l}`;
     } else out.push(l);
   }
@@ -209,6 +239,8 @@ export function presentar(job: Pick<Vacante, "descripcion" | "requisitos" | "sal
     for (let i = 0; i < p.resumen.length; i++) {
       const m = p.resumen[i]!.match(/^([^:]{15,}?):\s+(.+)$/);
       if (!m || esLugar(p.resumen[i]!)) continue;
+      // Una fecha, una hora o una dirección con comas no es una lista de tareas («Feria…: jueves 12, de 10:00 a. m., en Av. Barceló»).
+      if (/\d\s*[ap]\.?\s?m\b|\b20\d\d\b|\bave?\.\s|\bkm\.?\s?\d/i.test(m[2]!)) continue;
       const lista = items(m[2]!.replace(/\.$/, ""));
       if (lista.length < 3) continue;
       p.resumen[i] = `${m[1]!.trim()}.`;
@@ -269,7 +301,7 @@ export function parrafos(textos: string[]): string[] {
   const out: string[] = [];
   for (const t of textos) {
     if (t.length < 320) { out.push(t); continue; }
-    const os = t.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/);
+    const os = oraciones(t);
     let actual = "";
     for (const o of os) { if ((actual + " " + o).length > 260 && actual) { out.push(actual.trim()); actual = o; } else actual += " " + o; }
     if (actual.trim()) out.push(actual.trim());

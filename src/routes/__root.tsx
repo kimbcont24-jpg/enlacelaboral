@@ -11,6 +11,7 @@ import { iniciarInstalable } from "@/components/site/InstalarApp";
 import { Accesibilidad } from "@/components/site/Accesibilidad";
 import { Analitica, scriptAnalitica } from "@/components/site/Analitica";
 import { Header } from "@/components/site/Header";
+import { avisoVivoParaPagina, sembrarAvisoVivo } from "@/lib/aviso-vivo";
 import { scriptAviso } from "@/components/site/AvisoGlobal";
 import { temaDe } from "@/lib/temas-seccion";
 import { Footer } from "@/components/site/Footer";
@@ -95,6 +96,9 @@ function NotFoundComponent() {
   );
 }
 
+// De dónde toma el servidor los mensajes vivos: la copia de la CDN del sitio (en pruebas locales, AVISOS_ORIGEN).
+const SITIO_AVISOS = (import.meta.env.SSR && typeof process !== "undefined" && process.env["AVISOS_ORIGEN"]) || "https://enlacelaboralrd.com";
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   // Lo que toda página necesita para pintarse completa desde el primer momento (aviso de arriba, textos y
   // el número de vacantes del menú) viaja dentro de la página. Solo lo arma el servidor, de su copia en memoria;
@@ -102,8 +106,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   // `hora`: el momento en que se escribió la página (ver lib/reloj: evita que React la reconstruya al abrir una copia guardada).
   loader: async () => {
     const hora = Date.now();
-    const [contenido, total] = await Promise.all([contenidoParaPagina(), totalParaPagina()]);
-    return { contenido, total, hora };
+    const [contenido, total, avisoVivo] = await Promise.all([contenidoParaPagina(), totalParaPagina(), avisoVivoParaPagina(SITIO_AVISOS)]);
+    return { contenido, total, hora, avisoVivo };
   },
   staleTime: Infinity,
   head: ({ loaderData }) => ({
@@ -177,6 +181,7 @@ function RootComponent() {
   const inicio = Route.useLoaderData();
   sembrarContenido(inicio?.contenido);
   sembrarTotal(inicio?.total);
+  sembrarAvisoVivo(inicio?.avisoVivo);
   // Mientras la página se arma (servidor) o se conecta (navegador), los tiempos se calculan con la hora en que se escribió
   // (ver lib/reloj). La sueltan los propios componentes al quedar conectados; por si en la página no hay ninguno, a los 10 s.
   if (typeof window === "undefined" || !conectada) fijarHoraDePagina(inicio?.hora);

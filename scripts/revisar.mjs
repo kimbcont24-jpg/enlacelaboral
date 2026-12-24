@@ -53,7 +53,8 @@ async function paraRedes() {
   const r = await fetch(`${SB}/rest/v1/vacantes?select=id,titulo,provincia,modalidad,tipo,salario_min,salario_max,etiquetas,created_at&estado=eq.publicada&created_at=gte.${desde}&etiquetas=cs.%7Bm:redes:si%7D&order=created_at.desc&limit=300`, { headers: { apikey: KEY, authorization: `Bearer ${KEY}` } });
   if (!r.ok) return [];
   const m = (v, k) => (v.etiquetas ?? []).find((e) => e.startsWith(`m:${k}:`))?.slice(k.length + 3) ?? "";
-  const lista = (await r.json()).map((v) => ({ id: v.id, titulo: v.titulo, empresa: m(v, "empresa"), provincia: v.provincia, modalidad: v.modalidad, tipo: v.tipo, salario_min: v.salario_min, salario_max: v.salario_max, creada: v.created_at, enlace: `https://enlacelaboralrd.com/vacantes/${v.id}?utm_source=facebook&utm_medium=pagina`, imagen: `https://enlacelaboralrd.com/og/vacantes/${v.id}.png` }));
+  // 24 dic 2026 (Kim): nada de Recludr (competencia) en redes.
+  const lista = (await r.json()).filter((v) => !/recludr/i.test(JSON.stringify(v))).map((v) => ({ id: v.id, titulo: v.titulo, empresa: m(v, "empresa"), provincia: v.provincia, modalidad: v.modalidad, tipo: v.tipo, salario_min: v.salario_min, salario_max: v.salario_max, creada: v.created_at, enlace: `https://enlacelaboralrd.com/vacantes/${v.id}?utm_source=facebook&utm_medium=pagina`, imagen: `https://enlacelaboralrd.com/og/vacantes/${v.id}.png` }));
   return [...lista.filter((v) => v.salario_min > 0), ...lista.filter((v) => !(v.salario_min > 0))].slice(0, 120);
 }
 

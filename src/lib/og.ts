@@ -70,14 +70,14 @@ const tamTitulo = (t: string, l1: number, l2: number, g: number, m: number, p: n
 
 
 /** Vista previa de una vacante (1200×630). Los diseños viven en og-vacante.ts y los dibujos en og-objetos.ts. */
-export async function imagenVacante(d: DatosVacante, origen: string): Promise<Uint8Array> {
-  return render(nodoVacante(d), 1200, 630, origen);
+export async function imagenVacante(d: DatosVacante, origen: string, salida?: number): Promise<Uint8Array> {
+  return render(nodoVacante(d), 1200, 630, origen, salida);
 }
 
-export async function render(nodo: Nodo, w: number, alto: number, origen: string): Promise<Uint8Array> {
+export async function render(nodo: Nodo, w: number, alto: number, origen: string, salida = w): Promise<Uint8Array> {
   await preparar(origen);
   const svg = await satori(nodo as never, { width: w, height: alto, fonts: fuentes!, loadAdditionalAsset: async (code: string, seg: string) => (code === "emoji" ? `data:image/svg+xml;base64,${btoa(await emoji(seg))}` : seg) });
-  return aPng(svg, w);
+  return aPng(svg, salida);
 }
 const emojiCache = new Map<string, string>();
 async function emoji(seg: string): Promise<string> {
@@ -156,8 +156,8 @@ function modeloObservatorioIG(d: DatosObservatorio): Nodo {
   );
 }
 
-export const imagenObservatorio = (d: DatosObservatorio, origen: string, vertical = false) =>
-  vertical ? render(modeloObservatorioIG(d), 1080, 1350, origen) : render(modeloObservatorio(d), 1200, 630, origen);
+export const imagenObservatorio = (d: DatosObservatorio, origen: string, vertical = false, salida?: number) =>
+  vertical ? render(modeloObservatorioIG(d), 1080, 1350, origen, salida) : render(modeloObservatorio(d), 1200, 630, origen, salida);
 
 /* ───────── Duelo de empresas (16 dic 2026; rediseño del 22 dic): los mismos dos colores y la misma diagonal de /duelo ───────── */
 const NOCHE_DUELO = "#061a36", FRANJAS = [[AMARILLO, NOCHE_DUELO], [AZUL, "#fff"], [CIELO, NOCHE_DUELO]] as const;

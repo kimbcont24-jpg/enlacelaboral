@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 export const BLOG = {
   nombre: "Entre líneas",
   lema: "El blog de Enlace Laboral",
-  descripcion: "Artículos para buscar empleo en República Dominicana: reclutamiento, entrevistas, salario, derechos laborales e IA en el trabajo. Escribe Kimberly Contreras, psicóloga organizacional.",
+  descripcion: "Artículos para buscar empleo en República Dominicana: reclutamiento, entrevistas, salario, derechos laborales e IA en el trabajo. Escriben Kimberly Contreras, psicóloga organizacional, y el equipo de Enlace Laboral.",
 };
 
 /** Perfiles de autoras/es del blog. El botón de LinkedIn solo sale en artículos firmados por estas personas. */
@@ -95,6 +95,12 @@ export function hacerSlug(t: string): string {
 export function minutosLectura(texto: string): number {
   const palabras = texto.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(palabras / 220));
+}
+
+/** Lo que necesita la lista del blog. El texto completo se queda fuera para que la página pese poco. */
+export type Resumen = Omit<Articulo, "contenido"> & { minutos: number; conFuentes: boolean };
+export function resumir({ contenido, ...a }: Articulo): Resumen {
+  return { ...a, minutos: minutosLectura(contenido), conFuentes: /### Fuentes/i.test(contenido) };
 }
 
 export function contarPalabras(texto: string): number {

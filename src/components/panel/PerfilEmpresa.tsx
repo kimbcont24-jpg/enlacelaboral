@@ -8,6 +8,7 @@ import { VistaPagina } from "@/components/panel/VistaPagina";
 import { descargarInsignia, htmlSello, SelloEmpresa } from "@/components/empresa/Sello";
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { supabase } from "@/integrations/supabase/client";
+import { almacen } from "@/integrations/supabase/extras";
 import { provincias } from "@/lib/data";
 import { slug as slugDe } from "@/lib/empleos";
 import { senalesEmpresa, useEmpresaPublica } from "@/lib/empresa-publica";
@@ -67,9 +68,9 @@ export function PerfilEmpresa() {
       const blob = que === "logo" ? await achicar(file, 320, "image/webp") : await achicar(file, que === "portada" ? 2000 : 1600);
       const ext = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpg";
       const ruta = `${e.id}/${que}-${Date.now()}.${ext}`;
-      const { error } = await supabase.storage.from("empresas").upload(ruta, blob, { contentType: blob.type, cacheControl: "31536000" });
+      const { error } = await (await almacen()).from("empresas").upload(ruta, blob, { contentType: blob.type, cacheControl: "31536000" });
       if (error) throw error;
-      const url = supabase.storage.from("empresas").getPublicUrl(ruta).data.publicUrl;
+      const url = (await almacen()).from("empresas").getPublicUrl(ruta).data.publicUrl;
       setM((x) => (que === "foto" ? { ...x, fotos: [...(x.fotos ?? []), url] } : { ...x, [que]: url }));
     } catch { toast.error("No se pudo subir la foto. Prueba con otra o revisa tu internet."); } finally { setSubiendo(null); }
   };

@@ -10,6 +10,7 @@ import { DesdeFlyer, type Leido } from "@/components/panel/DesdeFlyer";
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { FormFichaConfidencial } from "@/components/site/FichaConfidencial";
 import { supabase } from "@/integrations/supabase/client";
+import { almacen } from "@/integrations/supabase/extras";
 import { borrarAMedias, guardarAMedias, leerAMedias } from "@/lib/borrador-vacante";
 import { claridad } from "@/lib/claridad";
 import { areaPorTitulo } from "@/lib/clasificacion";
@@ -156,8 +157,8 @@ export function PublicarEmpresa({ base, duplicar, campo }: { base: Vacante | nul
     let imagen = "";
     if (flyer && conFoto && !editar && !conf && !p.demo) {
       const ruta = `${empresa.id}/flyer-${Date.now()}.jpg`;
-      const { error } = await supabase.storage.from("empresas").upload(ruta, flyer.blob, { contentType: "image/jpeg", cacheControl: "31536000" });
-      if (!error) imagen = supabase.storage.from("empresas").getPublicUrl(ruta).data.publicUrl;
+      const { error } = await (await almacen()).from("empresas").upload(ruta, flyer.blob, { contentType: "image/jpeg", cacheControl: "31536000" });
+      if (!error) imagen = (await almacen()).from("empresas").getPublicUrl(ruta).data.publicUrl;
     }
     const confidencial = conf ? { sector: ficha.sector, tamano: ficha.tamano, verificada: !!editar?.confidencial?.verificada } : undefined;
     const basica = filaDesde({ ...b, empresa: empresa.nombre, fuente: FUENTE, fuenteUrl: "", aplicar: "", redes: false, imagen, confidencial });

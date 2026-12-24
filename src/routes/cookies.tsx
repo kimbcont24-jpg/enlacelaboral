@@ -21,7 +21,7 @@ const USOS: [string, string][] = [
   ["Tu última búsqueda con Nexa y tu provincia", "Para que sigas donde te quedaste y veas qué te queda cerca. Para mejorar a Nexa contamos cuántas veces se usa y las preguntas que no supo responder, sin guardar quién las hizo."],
   ["Tu sesión", "Si entras con tu cuenta (candidato o empresa), para que no tengas que entrar cada vez."],
   ["Accesibilidad", "Si cambiaste el tamaño de letra, el contraste u otra opción, para recordarlo."],
-  ["Jornadas y avisos", "Para recordar a qué jornadas te apuntaste y no repetir avisos."],
+  ["Jornadas y avisos", "Para recordar a qué jornadas te apuntaste, no repetir avisos y decirte cuántas vacantes entraron desde tu última visita (solo se guarda el día)."],
   ["Marcas de conteo", "Para no contar dos veces la misma visita. No dicen quién eres y se borran al cerrar la página."],
 ];
 

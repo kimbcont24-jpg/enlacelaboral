@@ -1,3 +1,4 @@
+import { provinciaBien } from "@/lib/data";
 import { fechaLimite } from "@/lib/claridad";
 import { leerPreguntas, type Pregunta } from "@/lib/preguntas";
 import { useQuery, type QueryClient } from "@tanstack/react-query";
@@ -227,7 +228,7 @@ export function rowToVacante(r: VacanteRow): Vacante {
     id: r.id,
     titulo: tituloInclusivo(r.titulo.replace(SEXO_EN_TITULO, "").replace(COLA_ROTA, "").trim() || r.titulo),
     empresa: empresaConRecluta(meta["empresa"], meta["recluta"]),
-    provincia: r.provincia,
+    provincia: provinciaBien(r.provincia),
     modalidad: r.modalidad,
     tipo: r.tipo,
     experiencia: r.experiencia,
