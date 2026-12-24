@@ -35,6 +35,7 @@
 @source not "../components/admin/Mensaje.tsx";
 @source not "../components/admin/MenuAdmin.tsx";
 @source not "../components/admin/MotorEmpresas.tsx";
+@source not "../components/admin/MotorPromocion.tsx";
 @source not "../components/admin/Opiniones.tsx";
 @source not "../components/admin/OrigenVacantes.tsx";
 @source not "../components/admin/PostMarca.tsx";

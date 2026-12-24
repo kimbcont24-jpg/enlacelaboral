@@ -13,6 +13,7 @@ import { EMPRESA_NO_SALUD, EMPRESA_SALUD, esSalud } from "@/lib/salud";
 import { SimboloPrimerEmpleo } from "@/components/site/EscenaPrimerEmpleo";
 import { esPrimerEmpleo } from "@/lib/primer-empleo";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
+import { leerMarca } from "@/lib/grupos-enlace";
 import { imagenLanding, metaImagen } from "@/lib/og-meta";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Award, BadgeCheck, Bell, BellRing, Briefcase, CheckCircle2, ChevronDown, Eye, Globe, Handshake, TrendingUp, MapPin, PenLine, Share2, ShieldCheck, Sparkles, Star, Users } from "lucide-react";
@@ -135,7 +136,9 @@ export const Route = createFileRoute("/empresa/$id")({
     const consultora = todas.some((j) => !!j.recluta && slugDe(j.recluta) === slug) || (vacantes.length === 0 && (await esConsultora(slug)));
     return { slug, nombre, consultora, cuenta, vacantes, opiniones, rx: radiografia(nombre, vacantes, todas), pulso: slug === PERFIL_PROPIO ? pulsoCasa(todas) : null, fija, portal, principalEmpleos: slug !== PERFIL_PROPIO && empleosEsPrincipal(slug, todas) };
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, match }) => {
+    // Enlace del panel «Todos los diseños»: ?c=wa3 trae el canal y el diseño de la imagen.
+    const diseno = leerMarca((match.search as { c?: unknown }).c)?.diseno;
     if (!loaderData) return { meta: [{ title: "Empresa | Enlace Laboral" }, { name: "robots", content: "noindex" }] };
     const { nombre, vacantes, opiniones, slug } = loaderData;
     const g = general(opiniones ?? undefined);
@@ -147,7 +150,7 @@ export const Route = createFileRoute("/empresa/$id")({
       itemReviewed: { "@type": "Organization", name: nombre }, ratingValue: g.promedio, ratingCount: g.total, bestRating: 5, worstRating: 1,
     } : null;
     return {
-      meta: [{ title }, ...(loaderData.fija || esEmpresaGenerica(nombre) ? [{ name: "robots", content: "noindex, follow" }] : []), { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...metaImagen(imagenLanding(slug, nombre, undefined, vacantes.length), loaderData.fija ? `${nombre} en Enlace Laboral` : `${nombre} tiene vacantes abiertas`)],
+      meta: [{ title }, ...(loaderData.fija || esEmpresaGenerica(nombre) ? [{ name: "robots", content: "noindex, follow" }] : []), { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...metaImagen(imagenLanding(slug, nombre, diseno, vacantes.length), loaderData.fija ? `${nombre} en Enlace Laboral` : `${nombre} tiene vacantes abiertas`)],
       links: [{ rel: "canonical", href: `${SITIO}/${loaderData.principalEmpleos ? "empleos" : "empresa"}/${slug}` }],
       scripts: ld ? [{ type: "application/ld+json", children: JSON.stringify(ld) }] : [],
     };

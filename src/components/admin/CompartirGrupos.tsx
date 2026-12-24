@@ -50,7 +50,7 @@ export function CompartirGrupos() {
   const semana = hoyRD(6);
   const deSemana = (filas ?? []).filter((f) => f.dia >= semana);
   const historiaSemana = [...historiaDe(deSemana)].sort((a, b) => b[1].llegaron - a[1].llegaron);
-  const nombreDe = (clave: string) => [...fichas, ...combos].find((f) => claveGrupo(f.slug) === clave)?.nombre ?? OTRAS[clave] ?? clave.replace(/-/g, " ");
+  const nombreDe = (clave: string) => [...fichas, ...combos].find((f) => claveGrupo(f.slug) === clave)?.nombre ?? OTRAS[clave] ?? (clave.startsWith("e-") ? `Empresa: ${clave.slice(2).replace(/-/g, " ")}` : clave.replace(/-/g, " "));
   const mejor = historiaSemana[0]?.[1].llegaron ? historiaSemana[0] : null;
   const actual = elegida ?? paraHoy[0] ?? fichas[0]!;
   const bajar = () => requestAnimationFrame(() => editor.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
