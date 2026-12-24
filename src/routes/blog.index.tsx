@@ -2,14 +2,13 @@ import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type React from "react";
 import { useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Brain, Clock, Feather, FileText, Linkedin, Mail, Search, X } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Bot, Brain, Clock, Feather, FileText, Linkedin, Mail, Search, X } from "lucide-react";
 
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
 import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { Etiqueta, Tapa } from "@/components/blog/Tapa";
-import { RobotClaude } from "@/components/blog/RobotClaude";
 import { LOGO_BROCHE, LOGO_CABEZA, LOGO_CUERPO, LOGO_MALETIN, LOGO_VIEWBOX } from "@/components/site/logo-paths";
 import { BLOG, CATEGORIAS, linkedinDe, fotoDe, articulosPublicados, categoria, fechaLarga, resumir, textoPlano, type Categoria, type Resumen } from "@/lib/blog";
 import { SITIO } from "@/lib/vacantes";
@@ -248,11 +247,11 @@ function BlogInicio() {
       </main>
       </div>
 
-      {/* 6 · QUIÉNES ESCRIBEN: el equipo, con su robot */}
+      {/* 6 · QUIÉNES ESCRIBEN: el equipo y su asistente virtual (retrato hecho con IA; siempre se dice que es virtual) */}
       <section aria-labelledby="quienes" className="eb-papel px-4 py-16 sm:px-6 md:py-20">
         <div className="mx-auto max-w-6xl">
           <h2 id="quienes" className="font-display text-[2rem] font-extrabold tracking-tight text-[#1b0b33] md:text-[2.8rem]">Quiénes escriben</h2>
-          <p className="mt-3 max-w-2xl text-lg text-muted-foreground">Detrás de cada artículo hay un equipo de personas y un robot. Los datos se buscan, se revisan y se aprueban antes de publicar.</p>
+          <p className="mt-3 max-w-2xl text-lg text-muted-foreground">Detrás de cada artículo hay un equipo de personas y una asistente virtual. Los datos se buscan, se revisan y se aprueban antes de publicar.</p>
           <ul className="mt-9 grid gap-5 md:grid-cols-3">
             <li className={FICHA}>
               {foto
@@ -277,10 +276,13 @@ function BlogInicio() {
               <Link to="/nosotros" className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-bold text-[#6d1fc4] hover:underline">Quiénes somos <ArrowRight className="size-4" aria-hidden="true" /></Link>
             </li>
             <li className={FICHA}>
-              <RobotClaude className="h-24 w-auto" />
-              <h3 className={NOMBRE}>Claude</h3>
-              <p className={PAPEL}>El robot del equipo (inteligencia artificial)</p>
-              <p className="mt-3 text-muted-foreground">Busca investigaciones, ordena las fuentes y ayuda con los borradores. No toma café ni pide vacaciones, pero tampoco publica solo: el equipo revisa.</p>
+              <span className="relative">
+                <img src="/agentes/lia.webp" alt="" width={96} height={96} loading="lazy" className="size-24 rounded-full object-cover ring-4 ring-[#e9deff]" />
+                <span className="absolute -bottom-1 -right-1 grid size-9 place-items-center rounded-full bg-[#1b0b33] ring-4 ring-white" aria-hidden="true"><Bot className="size-5 text-[#cc9cff]" /></span>
+              </span>
+              <h3 className={NOMBRE}>Lía</h3>
+              <p className={PAPEL}>Asistente virtual con inteligencia artificial</p>
+              <p className="mt-3 text-muted-foreground">Busca investigaciones, ordena las fuentes y ayuda con los borradores. No toma café ni pide vacaciones, pero tampoco publica sola: el equipo revisa.</p>
             </li>
           </ul>
           <p className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3 text-[#1b0b33]">
