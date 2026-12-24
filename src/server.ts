@@ -124,7 +124,7 @@ async function sitemap(): Promise<Response> {
   // La página de una empresa sigue en Google aunque hoy no tenga vacantes: cuenta todo su historial (ver lib/empresas-historicas).
   const historicas = await empresasHistoricas();
   for (const h of historicas.values()) if (!porEmpresa.has(h.slug)) porEmpresa.set(h.slug, { nombre: h.nombre, n: 0 });
-  const empresas = [...porEmpresa].filter(([k, e]) => { const l = resolverLanding(k, []) ?? landingEmpresa(e.nombre); return l.tipo === "empresa" && empresaVaAGoogle(l, e.n, historicas); }).map(([k]) => k);
+  const empresas = [...porEmpresa].filter(([k, e]) => { if (historicas.size && !historicas.has(k)) return false; const l = resolverLanding(k, []) ?? landingEmpresa(e.nombre); return l.tipo === "empresa" && empresaVaAGoogle(l, e.n, historicas); }).map(([k]) => k);
   // Provincias y áreas sin vacantes llevan noindex: no se mandan en el sitemap.
   const provConVacantes = new Set(filas.map((f) => f.provincia)); const areaConVacantes = new Set(filas.map((f) => f.area));
   const conVacantes = (l: { tipo: string; nombre: string }) => filas.length === 0 || (l.tipo === "provincia" ? l.nombre === "Remoto desde RD" || provConVacantes.has(l.nombre) : areaConVacantes.has(l.nombre));
