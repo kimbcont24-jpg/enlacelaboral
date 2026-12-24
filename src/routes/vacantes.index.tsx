@@ -4,14 +4,18 @@ import { busquedaLimpia, leerMarca } from "@/lib/grupos-enlace";
 import { landingsArea, landingsProvincia, nombreCorto, tituloLanding } from "@/lib/empleos";
 import { abrirNexa } from "@/lib/nexa-contexto";
 import { contarBusqueda } from "@/lib/busquedas";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { Fragment, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { JobCard } from "@/components/site/JobCard";
 import { FilaVacante, VistaPrevia } from "@/components/site/VistaPrevia";
+import { VacanteTarjeta } from "@/components/site/VacanteTarjeta";
+import { CabezaCompacta, FilaCompacta } from "@/components/site/FilaCompacta";
+import { SelectorVista } from "@/components/site/SelectorVista";
+import { contarVistaListado, listadoRecordado, recordarListado, useVistaListado } from "@/lib/vista-listado";
 import { SearchBar } from "@/components/site/SearchBar";
 import { FiltrosRapidos, filtrosVacios, type Filtros } from "@/components/site/Filtros";
 import { useVacantes } from "@/lib/vacantes";
@@ -73,12 +77,18 @@ function Vacantes() {
   const navigate = useNavigate();
   const { jobs, cargando: cargandoLista, error, reintentar } = useVacantes();
   const { primeras } = Route.useLoaderData();
-  const [puesto, setPuesto] = useState(search.q ?? "");
-  const [provinciaBuscador, setProvinciaBuscador] = useState(search.provincia ?? TODAS);
-  const [filtros, setFiltros] = useState<Filtros>(() => filtrosDeBusqueda(search));
-  const [orden, setOrden] = useState<Orden>("reciente");
-  const [query, setQuery] = useState(search.q ?? "");
-  const [visibles, setVisibles] = useState(TANDA_LISTADO);
+  // Al volver atrás desde una vacante, el listado se arma como se dejó (ver lib/vista-listado).
+  const router = useRouter();
+  const [previo] = useState(() => listadoRecordado(router.state.location.state.__TSR_key));
+  const [puesto, setPuesto] = useState(previo?.puesto ?? search.q ?? "");
+  const [provinciaBuscador, setProvinciaBuscador] = useState(previo?.provincia ?? search.provincia ?? TODAS);
+  const [filtros, setFiltros] = useState<Filtros>(() => previo?.filtros ?? filtrosDeBusqueda(search));
+  const [orden, setOrden] = useState<Orden>(previo?.orden ?? "reciente");
+  const [query, setQuery] = useState(previo?.query ?? search.q ?? "");
+  const [visibles, setVisibles] = useState(previo?.visibles ?? TANDA_LISTADO);
+  const [modo, elegirModo] = useVistaListado();
+  const alAbrir = useRef(search);
+  const ultimo = useRef({ filtros, query, orden });
   // Mientras baja la lista completa se muestra la primera tanda que vino dentro de la página, siempre que la persona
   // no haya cambiado nada todavía (misma búsqueda, mismos filtros y mismo orden con que el servidor la armó).
   const adelanto = cargandoLista && primeras && orden === "reciente" && query === (search.q ?? "") && JSON.stringify(filtros) === JSON.stringify(filtrosDeBusqueda(search)) ? primeras : null;
@@ -87,6 +97,7 @@ function Vacantes() {
   const [elegida, setElegida] = useState<string | null>(null);
 
   useEffect(() => {
+    if (previo && search === alAbrir.current) return;
     setFiltros((f) => ({ ...f, area: search.area ?? f.area, provincia: search.provincia ?? f.provincia, modalidad: search.modalidad ?? f.modalidad, experiencia: search.experiencia ?? f.experiencia, fecha: fechaFiltro(search.fecha) ?? f.fecha }));
   }, [search.area, search.provincia, search.modalidad, search.experiencia, search.fecha]);
   // Nexa manda una búsqueda completa: se ponen exactamente esos filtros y se quitan los de antes (si no, al pedirle otra cosa
@@ -97,7 +108,7 @@ function Vacantes() {
     return () => window.removeEventListener("nexa:filtros", aplicar);
   }, []);
   // Si la búsqueda cambia en la dirección (atrás/adelante, enlace de otra parte), la caja y los resultados la siguen.
-  useEffect(() => { setQuery(search.q ?? ""); setPuesto(search.q ?? ""); }, [search.q]);
+  useEffect(() => { if (previo && search === alAbrir.current) return; setQuery(search.q ?? ""); setPuesto(search.q ?? ""); }, [search.q]);
   // «Lo más buscado esta semana» (portada): cuenta la búsqueda, sin guardar quién buscó.
   useEffect(() => contarBusqueda(search.q), [search.q]);
 
@@ -110,7 +121,7 @@ function Vacantes() {
   const totalVacantes = adelanto ? adelanto.todas : jobs.length;
 
   // Al cambiar filtros, búsqueda u orden se vuelve a las primeras 30.
-  useEffect(() => { setVisibles(TANDA_LISTADO); setElegida(null); }, [filtros, query, orden]);
+  useEffect(() => { if (ultimo.current.filtros === filtros && ultimo.current.query === query && ultimo.current.orden === orden) return; ultimo.current = { filtros, query, orden }; setVisibles(TANDA_LISTADO); setElegida(null); }, [filtros, query, orden]);
   const vista = resultados.find((j) => j.id === elegida) ?? resultados[0];
   const paraMi = resultados.filter((j) => afin.has(j.id)).length;
   const hayFiltros = !!query || Object.values(filtros).some(Boolean);
@@ -122,6 +133,21 @@ function Vacantes() {
     const prov = provinciaBuscador === TODAS ? "" : provinciaBuscador;
     setFiltros((f) => ({ ...f, provincia: prov }));
     void navigate({ to: "/vacantes", search: { q: puesto || undefined, provincia: prov || undefined } });
+  };
+
+  /** Abrir una vacante (o aplicar) desde el listado: se recuerda cómo estaba y se cuenta desde qué vista fue. */
+  const alTocar = (e: MouseEvent) => {
+    const t = e.target as Element;
+    if (t.closest('a[href^="/vacantes/"]')) recordarListado(router.state.location.state.__TSR_key, { puesto, provincia: provinciaBuscador, filtros, orden, query, visibles });
+    else if (!t.closest(".btn-aplicar, [data-aplicar]") && t.closest("button")?.textContent !== "Aplicar") return;
+    contarVistaListado(modo, "clic");
+  };
+  const lista = resultados.slice(0, visibles);
+  /** Lo que va entre las vacantes cuando es una lista de arriba abajo. */
+  const intercalado = (job: (typeof lista)[number], i: number, clase = "") => {
+    const algo = <>{(i === 7 || i === 27) && <InvitaBanco origen="listado" area={filtros.area || job.area} turno={i === 7 ? 0 : 1} />}{i % 10 === 9 && <Anuncio className="py-2" />}{i % 10 === 4 && <EspacioMarca espacio="listado" area={filtros.area || job.area} indice={i} turno={Math.floor(i / 10) + (filtros.area ? 1 : 0)} />}</>;
+    if (!clase) return algo;
+    return i === 7 || i === 27 || i % 10 === 9 || i % 10 === 4 ? <div className={clase}>{algo}</div> : null;
   };
 
   return (
@@ -148,6 +174,7 @@ function Vacantes() {
         )}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b md:mt-8 border-border pb-4">
           <p className="text-sm text-muted-foreground"><span className="font-bold text-foreground">{totalResultados}</span> {totalResultados === 1 ? "vacante" : "vacantes"}</p>
+          <div className="order-last w-full sm:order-none sm:ml-auto sm:w-auto"><SelectorVista vista={modo} onElegir={elegirModo} /></div>
           <select value={orden} onChange={(e) => setOrden(e.target.value as Orden)} aria-label="Ordenar" className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-medium">
             {conPerfil && <option value="parati">Más parecidas a mí</option>}
             <option value="reciente">Más recientes</option>
@@ -166,17 +193,39 @@ function Vacantes() {
         )}
         {cargando && (<div className="mt-6 flex items-center justify-center gap-2 p-10 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Cargando vacantes…</div>)}
         {!cargando && resultados.length > 0 && (
-          <div className="mt-6 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
-            {/* Celular y tableta: tarjetas completas */}
-            <div className="space-y-4 lg:hidden">{resultados.slice(0, visibles).map((job, i) => (<Fragment key={job.id}><JobCard job={job} />{(i === 7 || i === 27) && <InvitaBanco origen="listado" area={filtros.area || job.area} turno={i === 7 ? 0 : 1} />}{i % 10 === 9 && <Anuncio className="py-2" />}{i % 10 === 4 && <EspacioMarca espacio="listado" area={filtros.area || job.area} indice={i} turno={Math.floor(i / 10) + (filtros.area ? 1 : 0)} />}</Fragment>))}</div>
-            {/* Computadora: lista a la izquierda y la vacante al lado */}
-            <div className="hidden space-y-2.5 lg:block">{resultados.slice(0, visibles).map((job, i) => (<Fragment key={job.id}><FilaVacante job={job} activa={vista?.id === job.id} onElegir={() => setElegida(job.id)} />{(i === 7 || i === 27) && <InvitaBanco origen="listado" area={filtros.area || job.area} turno={i === 7 ? 0 : 1} />}{i % 10 === 9 && <Anuncio className="py-2" />}{i % 10 === 4 && <EspacioMarca espacio="listado" area={filtros.area || job.area} indice={i} turno={Math.floor(i / 10) + (filtros.area ? 1 : 0)} />}</Fragment>))}</div>
-            <div className="sticky top-24 hidden lg:block">{vista && <VistaPrevia job={vista} />}</div>
+          <div onClickCapture={alTocar}>
+            {/* Celular y tableta: tarjetas completas, en todas las vistas menos la compacta */}
+            {modo !== "compacta" && <div className="mt-6 space-y-4 lg:hidden">{lista.map((job, i) => (<Fragment key={job.id}><JobCard job={job} />{intercalado(job, i)}</Fragment>))}</div>}
+            {/* Computadora, «Con detalle»: lista a la izquierda y la vacante al lado */}
+            {modo === "detalle" && (
+              <div className="mt-6 hidden lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
+                <div className="space-y-2.5">{lista.map((job, i) => (<Fragment key={job.id}><FilaVacante job={job} activa={vista?.id === job.id} onElegir={() => setElegida(job.id)} />{intercalado(job, i)}</Fragment>))}</div>
+                <div className="sticky top-24">{vista && <VistaPrevia job={vista} />}</div>
+              </div>
+            )}
+            {/* Computadora, «Tarjetas»: de tres en tres. Lo intercalado ocupa la línea completa y solo sale al cerrar una fila, para no dejar huecos. */}
+            {modo === "tarjetas" && (
+              <div className="mt-6 hidden gap-4 lg:grid lg:grid-cols-3">{lista.map((job, i) => (
+                <Fragment key={job.id}>
+                  <VacanteTarjeta job={job} conFecha />
+                  {(i === 8 || i === 26) && <div className="col-span-full"><InvitaBanco origen="listado" area={filtros.area || job.area} turno={i === 8 ? 0 : 1} /></div>}
+                  {i % 12 === 11 && <div className="col-span-full empty:hidden"><Anuncio className="py-2" /></div>}
+                  {i % 12 === 5 && <div className="col-span-full empty:hidden"><EspacioMarca espacio="listado" area={filtros.area || job.area} indice={i} turno={Math.floor(i / 12) + (filtros.area ? 1 : 0)} /></div>}
+                </Fragment>
+              ))}</div>
+            )}
+            {/* «Compacta»: una por línea, en computadora y en celular */}
+            {modo === "compacta" && (
+              <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-surface">
+                <CabezaCompacta />
+                <div className="divide-y divide-border">{lista.map((job, i) => (<Fragment key={job.id}><FilaCompacta job={job} />{intercalado(job, i, "p-3 empty:hidden")}</Fragment>))}</div>
+              </div>
+            )}
           </div>
         )}
         <div className="mt-6 space-y-4">
           {!cargando && totalResultados > visibles && (
-            <button type="button" onClick={() => setVisibles((v) => v + TANDA_LISTADO)} className="mx-auto flex h-12 items-center justify-center rounded-xl border border-border bg-surface px-6 text-sm font-bold text-primary hover:border-primary lg:mx-0 lg:w-[26rem] xl:w-[28rem]">Ver {Math.min(TANDA_LISTADO, totalResultados - visibles)} más ({totalResultados - visibles} sin mostrar)</button>
+            <button type="button" onClick={() => setVisibles((v) => v + TANDA_LISTADO)} className={`mx-auto flex h-12 items-center justify-center rounded-xl border border-border bg-surface px-6 text-sm font-bold text-primary hover:border-primary ${modo === "detalle" ? "lg:mx-0 lg:w-[26rem] xl:w-[28rem]" : ""}`}>Ver {Math.min(TANDA_LISTADO, totalResultados - visibles)} más ({totalResultados - visibles} sin mostrar)</button>
           )}
           {!cargando && !error && resultados.length === 0 && (
             <div className="rounded-2xl border border-dashed border-border p-8 text-center sm:p-12">

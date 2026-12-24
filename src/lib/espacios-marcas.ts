@@ -462,7 +462,7 @@ export async function leerMetricas(dias: number, que: "marcas" | "redes" | "cana
   const filas: FilaMetrica[] = [];
   for (let i = 0; ; i += 1000) {
     const q = supabase.rpc("anuncios_resumen" as never, { p_dias: dias } as never);
-    const { data, error } = await (que === "canales" ? q.like("marca", "canal-%") : que === "redes" ? q.in("marca", MARCAS_REDES) : q.not("marca", "in", `(${MARCAS_REDES.join(",")})`).not("marca", "like", "canal-%")).order("dia", { ascending: false }).order("marca").order("espacio").range(i, i + 999);
+    const { data, error } = await (que === "canales" ? q.like("marca", "canal-%") : que === "redes" ? q.in("marca", MARCAS_REDES) : q.not("marca", "in", `(${MARCAS_REDES.join(",")})`).not("marca", "like", "canal-%").not("marca", "like", "listado-%")).order("dia", { ascending: false }).order("marca").order("espacio").range(i, i + 999);
     if (error) throw error;
     const pagina = (data ?? []) as unknown as FilaMetrica[];
     filas.push(...pagina);
