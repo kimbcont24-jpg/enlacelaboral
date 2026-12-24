@@ -245,6 +245,8 @@ async function ogDuelo(t: string, origen: string, estado = false): Promise<Respo
 
 /** Seis horas en la CDN: la imagen lleva la cantidad de vacantes. Si la página cambió de cantidad, su enlace trae otro `t` y se arma de nuevo. */
 const CON_CANTIDAD = { "content-type": "image/png", "cache-control": "public, max-age=3600", "vercel-cdn-cache-control": "public, s-maxage=21600, stale-while-revalidate=86400" };
+/** Las miniaturas del panel: solo las ve el equipo, así que se guardan un día entero. */
+const MINIATURA = { "content-type": "image/png", "cache-control": "public, max-age=21600", "vercel-cdn-cache-control": "public, s-maxage=86400, stale-while-revalidate=604800" };
 
 /** Logo de una empresa verificada, listo para dibujarse. Null si no tiene. */
 async function logoEmpresa(s: string, origen: string) {
@@ -264,7 +266,7 @@ async function logoEmpresa(s: string, origen: string) {
  * y de las empresas (?n=<nombre>, solo si el nombre corresponde al slug; lib/og-empresa). Estilo del 24 dic 2026.
  * La cantidad se cuenta aquí: lo que diga el enlace no se dibuja.
  */
-async function ogLanding(s: string, n: string, origen: string, diseno?: Diseno): Promise<Response> {
+async function ogLanding(s: string, n: string, origen: string, diseno?: Diseno, mini = false): Promise<Response> {
   const jobs = await fetchPublicadas().catch(() => []);
   const l = resolverLanding(s, []);
   let nodo;
@@ -279,7 +281,7 @@ async function ogLanding(s: string, n: string, origen: string, diseno?: Diseno):
     nodo = ogEmpresa({ nombre, slug: s, total: suyas.length, logo: await logoEmpresa(s, origen) });
   }
   try {
-    return new Response((await render(nodo, 1200, 630, origen)) as BodyInit, { headers: CON_CANTIDAD });
+    return new Response((await render(nodo, 1200, 630, origen, mini ? 480 : undefined)) as BodyInit, { headers: mini ? MINIATURA : CON_CANTIDAD });
   } catch (e) {
     console.error("og empleos", e);
     return imagenRespaldo(origen);
@@ -1281,7 +1283,7 @@ export default {
     const ogBlog = url.pathname.match(/^\/og\/blog\/([a-z0-9-]{1,90})\.png$/);
     if (ogBlog) return ogArticulo(ogBlog[1]!, url.origin);
     const ogEmp = url.pathname.match(/^\/og\/empleos\/([a-z0-9-]{1,120})\.png$/);
-    if (ogEmp) return ogLanding(ogEmp[1]!, url.searchParams.get("n") ?? "", url.origin, disenoDe(url.searchParams.get("d")));
+    if (ogEmp) return ogLanding(ogEmp[1]!, url.searchParams.get("n") ?? "", url.origin, disenoDe(url.searchParams.get("d")), url.searchParams.has("m"));
     if (url.pathname === "/og/busqueda.png") return ogBusqueda(url.searchParams.get("q") ?? "", url.searchParams.get("p") ?? "", url.origin, disenoDe(url.searchParams.get("d")));
     if (url.pathname === "/og/duelo.png") return ogDuelo(url.searchParams.get("t") ?? "", url.origin, url.searchParams.get("estado") === "1");
     const ogObs = url.pathname.match(/^\/og\/observatorio\/(\d{4}-\d{2})(-ig)?\.png$/);

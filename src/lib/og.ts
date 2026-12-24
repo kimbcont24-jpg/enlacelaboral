@@ -74,10 +74,10 @@ export async function imagenVacante(d: DatosVacante, origen: string): Promise<Ui
   return render(nodoVacante(d), 1200, 630, origen);
 }
 
-export async function render(nodo: Nodo, w: number, alto: number, origen: string): Promise<Uint8Array> {
+export async function render(nodo: Nodo, w: number, alto: number, origen: string, salida = w): Promise<Uint8Array> {
   await preparar(origen);
   const svg = await satori(nodo as never, { width: w, height: alto, fonts: fuentes!, loadAdditionalAsset: async (code: string, seg: string) => (code === "emoji" ? `data:image/svg+xml;base64,${btoa(await emoji(seg))}` : seg) });
-  return aPng(svg, w);
+  return aPng(svg, salida);
 }
 const emojiCache = new Map<string, string>();
 async function emoji(seg: string): Promise<string> {

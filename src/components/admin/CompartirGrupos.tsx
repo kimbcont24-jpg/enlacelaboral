@@ -8,8 +8,8 @@ import { nombreCorto } from "@/lib/empleos";
 import { leerMetricas, type FilaMetrica } from "@/lib/espacios-marcas";
 import { TIPOS_GRUPO, type TipoGrupo } from "@/lib/grupos";
 import { CANALES, claveGrupo, disenosDe, esAnterior, marcaEnlace, type Canal, type Diseno } from "@/lib/grupos-enlace";
-import { combinar, fichasDe, haceCuanto, historiaDe, hoyRD, iconoDe, marcarCompartido, MINIMO, sugerencias, todasLasCombinaciones, type Ficha } from "@/lib/grupos-panel";
-import { imagenLanding } from "@/lib/og-meta";
+import { combinar, haceCuanto, historiaDe, hoyRD, marcarCompartido, MINIMO, sugerencias, todasLasCombinaciones, todasLasFichas, type Ficha } from "@/lib/grupos-panel";
+import { imagenLanding, miniaturaLanding } from "@/lib/og-meta";
 import { CANAL_WHATSAPP, SITIO, useVacantes, type Vacante } from "@/lib/vacantes";
 
 const n = (x: number) => x.toLocaleString("es-DO");
@@ -18,16 +18,12 @@ const pastilla = (on: boolean) => `min-h-9 rounded-full border px-3 text-sm font
 const boton = "inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold";
 /** La vista previa se pide a este mismo sitio (en producción es el dominio). */
 const imagenDe = (f: Ficha, d: Diseno) => imagenLanding(f.slug, undefined, f.tipo === "provincia" && d === 1 ? undefined : d, f.total).replace(SITIO, "");
+const miniDe = (f: Ficha, d: Diseno = 1) => miniaturaLanding(f.slug, f.tipo === "provincia" && d === 1 ? undefined : d);
 const enlaceDe = (f: Ficha, c: Canal, d: Diseno) => `${SITIO}/empleos/${f.slug}?c=${marcaEnlace(c, d === 1 && f.tipo !== "combinacion" ? undefined : d)}`;
 const mensajeDe = (f: Ficha) => `📢 *${f.titulo}*\n${n(f.total)} vacantes publicadas en los últimos 30 días. Aplica gratis, sin crear cuenta.`;
 
-function Icono({ f, className = "" }: { f: Ficha; className?: string }) {
-  const t = iconoDe(f);
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>{t ? t.map(([E, a], i) => { const Etiqueta = E as "path"; return <Etiqueta key={i} {...a} />; }) : <><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></>}</svg>;
-}
-
-type Vista = "hoy" | "todos" | "combinar" | "resultados";
-const VISTAS: [Vista, string][] = [["hoy", "Para hoy"], ["todos", "Todos los grupos"], ["combinar", "Combinaciones"], ["resultados", "Resultados"]];
+type Vista = "hoy" | "disenos" | "todos" | "combinar" | "resultados";
+const VISTAS: [Vista, string][] = [["hoy", "Para hoy"], ["todos", "Todos los grupos"], ["disenos", "Ver los diseños"], ["combinar", "Combinaciones"], ["resultados", "Resultados"]];
 
 export function CompartirGrupos() {
   const { jobs, cargando, error } = useVacantes();
@@ -35,11 +31,13 @@ export function CompartirGrupos() {
   const [fallo, setFallo] = useState(false);
   const [vista, setVista] = useState<Vista>("hoy");
   const [elegida, setElegida] = useState<Ficha | null>(null);
+  const [disenoElegido, setDisenoElegido] = useState<Diseno>(1);
   const editor = useRef<HTMLDivElement>(null);
   const leer = () => leerMetricas(90, "canales").then((x) => { setFilas(x); setFallo(false); }, () => setFallo(true));
   useEffect(() => { void leer(); }, []);
 
-  const fichas = useMemo(() => fichasDe(jobs), [jobs]);
+  const todas = useMemo(() => todasLasFichas(jobs), [jobs]);
+  const fichas = useMemo(() => todas.filter((f) => f.total >= MINIMO), [todas]);
   const combos = useMemo(() => todasLasCombinaciones(fichas), [fichas]);
   const historia = useMemo(() => historiaDe(filas ?? []), [filas]);
   const paraHoy = useMemo(() => (filas || fallo ? sugerencias(fichas, combos, historia) : []), [fichas, combos, historia, filas, fallo]);
@@ -53,11 +51,14 @@ export function CompartirGrupos() {
   const nombreDe = (clave: string) => [...fichas, ...combos].find((f) => claveGrupo(f.slug) === clave)?.nombre ?? clave.replace(/-/g, " ");
   const mejor = historiaSemana[0]?.[1].llegaron ? historiaSemana[0] : null;
   const actual = elegida ?? paraHoy[0] ?? fichas[0]!;
+  const bajar = () => requestAnimationFrame(() => editor.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
   const elegir = (f: Ficha) => {
     setElegida(f);
+    setDisenoElegido(1);
     // En el celular el editor queda debajo de la lista: se lleva hasta él.
-    if (window.matchMedia("(max-width: 1023px)").matches) requestAnimationFrame(() => editor.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
+    if (window.matchMedia("(max-width: 1023px)").matches) bajar();
   };
+  const usarDiseno = (f: Ficha, d: Diseno) => { setElegida(f); setDisenoElegido(d); setVista("todos"); bajar(); };
   const lista = { historia, actual: actual.slug, elegir };
 
   return (
@@ -74,13 +75,13 @@ export function CompartirGrupos() {
         {VISTAS.map(([id, t]) => <button key={id} type="button" aria-pressed={vista === id} onClick={() => setVista(id)} className={pastilla(vista === id)}>{t}</button>)}
       </div>
 
-      {vista === "resultados" ? <Resultados historia={historia} nombreDe={nombreDe} /> : (
+      {vista === "resultados" ? <Resultados historia={historia} nombreDe={nombreDe} /> : vista === "disenos" ? <Galeria fichas={todas} usar={usarDiseno} /> : (
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           {vista === "hoy" && <Tarjeta titulo="Lo que compartiría hoy" ayuda="Tienen vacantes nuevas, no los has compartido en 7 días y no se repiten entre sí."><Lista fichas={paraHoy} {...lista} vacio={filas || fallo ? "Ya compartiste los que tienen vacantes nuevas. Mira Combinaciones." : "Cargando…"} /></Tarjeta>}
           {vista === "todos" && <Todos fichas={fichas} {...lista} />}
           {vista === "combinar" && <Combinar fichas={fichas} combos={combos} {...lista} />}
           <div ref={editor} className="min-w-0 scroll-mt-24 space-y-5">
-            <Editor key={actual.slug} f={actual} ultimo={historia.get(claveGrupo(actual.slug))?.ultimo ?? ""} alMarcar={() => void leer()} />
+            <Editor key={`${actual.slug}${disenoElegido}`} f={actual} inicial={disenoElegido} ultimo={historia.get(claveGrupo(actual.slug))?.ultimo ?? ""} alMarcar={() => void leer()} />
             <Vacantes f={actual} />
           </div>
         </div>
@@ -100,7 +101,7 @@ function Lista({ fichas, historia, actual, elegir, vacio }: PropsLista & { ficha
         return (
           <li key={f.slug}>
             <button type="button" aria-pressed={activo} onClick={() => elegir(f)} className={`flex w-full items-center gap-3 rounded-xl p-2.5 text-left ${activo ? "bg-secondary" : "hover:bg-muted"}`}>
-              <span className={`grid size-10 shrink-0 place-items-center rounded-lg ${activo ? "bg-[#1d6ff2] text-white" : "bg-[#0a2f5c] text-white"}`}><Icono f={f} className="size-5" /></span>
+              <img src={miniDe(f)} width={480} height={252} alt="" loading="lazy" decoding="async" className={`aspect-[480/252] w-24 shrink-0 rounded-md bg-muted ${activo ? "ring-2 ring-primary" : ""}`} />
               <span className="min-w-0 flex-1">
                 <span className="block font-bold leading-tight">{f.nombre}</span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">{f.nuevas > 0 && <><b className="text-success">{n(f.nuevas)} {f.nuevas === 1 ? "nueva" : "nuevas"} en 3 días</b> · </>}{haceCuanto(h?.ultimo ?? "")}{h?.llegaron ? ` · trajo ${n(h.llegaron)}` : ""}</span>
@@ -111,6 +112,40 @@ function Lista({ fichas, historia, actual, elegir, vacio }: PropsLista & { ficha
         );
       })}
     </ul>
+  );
+}
+
+const POR_TANDA = 24;
+
+/** Los diseños juntos, en pequeño. Las imágenes se piden al llegar a ellas. */
+function Galeria({ fichas, usar }: { fichas: Ficha[]; usar: (f: Ficha, d: Diseno) => void }) {
+  const [tipo, setTipo] = useState<TipoGrupo>("provincia");
+  const [diseno, setDiseno] = useState<Diseno>(1);
+  const [ver, setVer] = useState(POR_TANDA);
+  const lista = fichas.filter((f) => f.tipo === tipo);
+  return (
+    <Tarjeta titulo="Todos los diseños" ayuda="Toca uno para verlo en grande y copiar su enlace.">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Tipo de grupo">
+        {(["provincia", "oficio", "area", "oportunidad"] as const).map((t) => <button key={t} type="button" aria-pressed={tipo === t} onClick={() => { setTipo(t); setDiseno(1); setVer(POR_TANDA); }} className={pastilla(tipo === t)}>{TIPOS_GRUPO[t]} ({fichas.filter((f) => f.tipo === t).length})</button>)}
+      </div>
+      <label className="mt-4 block max-w-xs"><span className={rotulo}>Modelo</span>
+        <select value={diseno} onChange={(e) => setDiseno(Number(e.target.value) as Diseno)} className={campo}>
+          {disenosDe(tipo).map((d) => <option key={d.n} value={d.n}>{d.nombre}{esAnterior(d.n) ? " (anterior)" : ""}</option>)}
+        </select>
+      </label>
+      <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+        {lista.slice(0, ver).map((f) => (
+          <li key={f.slug}>
+            <button type="button" onClick={() => usar(f, diseno)} className="group block w-full text-left">
+              <img key={miniDe(f, diseno)} src={miniDe(f, diseno)} width={480} height={252} alt="" loading="lazy" decoding="async" className="aspect-[480/252] w-full rounded-lg border border-border bg-muted group-hover:border-primary" />
+              <span className="mt-1.5 block text-sm font-bold leading-tight group-hover:text-primary">{f.nombre}</span>
+              <span className="block text-xs text-muted-foreground">{f.total === 1 ? "1 vacante" : `${n(f.total)} vacantes`}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {ver < lista.length && <button type="button" onClick={() => setVer((x) => x + POR_TANDA)} className={`${boton} mt-5 border border-border hover:border-primary`}>Ver más ({lista.length - ver})</button>}
+    </Tarjeta>
   );
 }
 
@@ -159,8 +194,8 @@ function Combinar({ fichas, combos, ...p }: PropsLista & { fichas: Ficha[]; comb
   );
 }
 
-function Editor({ f, ultimo, alMarcar }: { f: Ficha; ultimo: string; alMarcar: () => void }) {
-  const [diseno, setDiseno] = useState<Diseno>(1);
+function Editor({ f, inicial, ultimo, alMarcar }: { f: Ficha; inicial: Diseno; ultimo: string; alMarcar: () => void }) {
+  const [diseno, setDiseno] = useState<Diseno>(inicial);
   const [canal, setCanal] = useState<Canal>("wa");
   const [texto, setTexto] = useState(() => mensajeDe(f));
   const [copiado, setCopiado] = useState<"" | "todo" | "enlace">("");
@@ -181,7 +216,7 @@ function Editor({ f, ultimo, alMarcar }: { f: Ficha; ultimo: string; alMarcar: (
         <div key={t} role="group" aria-label={`Diseños: ${t.toLowerCase()}`}>
           <p className={`${rotulo} mt-3`}>{t}</p>
           <div className="mt-1 grid grid-cols-4 gap-2">
-            {disenosDe(f.tipo).filter((d) => esAnterior(d.n) === antes).map((d) => <button key={d.n} type="button" aria-pressed={diseno === d.n} onClick={() => setDiseno(d.n)} className={`rounded-lg border-2 p-0.5 text-xs font-semibold ${diseno === d.n ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:border-border"}`}><img src={imagenDe(f, d.n)} width={1200} height={630} alt="" loading="lazy" className="aspect-[1200/630] w-full rounded-md bg-muted" /><span className="mt-1 block">{d.nombre}</span></button>)}
+            {disenosDe(f.tipo).filter((d) => esAnterior(d.n) === antes).map((d) => <button key={d.n} type="button" aria-pressed={diseno === d.n} onClick={() => setDiseno(d.n)} className={`rounded-lg border-2 p-0.5 text-xs font-semibold ${diseno === d.n ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:border-border"}`}><img src={miniDe(f, d.n)} width={1200} height={630} alt="" loading="lazy" className="aspect-[1200/630] w-full rounded-md bg-muted" /><span className="mt-1 block">{d.nombre}</span></button>)}
           </div>
         </div>
       ))}
