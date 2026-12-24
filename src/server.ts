@@ -909,6 +909,23 @@ async function paraTodos(): Promise<Response> {
 }
 
 /**
+ * /api/aviso-vivo (24 dic 2026) → los mensajes de la barra de arriba con números reales (≈5 KB). Sale de la misma lista en
+ * memoria (no toca la base) y la CDN lo guarda 10 minutos: se calcula pocas veces por hora.
+ */
+async function avisoVivo(): Promise<Response> {
+  try {
+    // Si la base falló, el sitio usa una lista de respaldo que trae todo con la fecha de hoy: diría «hoy entraron 300». Mejor sin números.
+    const { vacantes: lista, filas } = await publicadasServidor();
+    if (!lista.length || !filas.has(lista[0]!.id)) throw new Error("sin la lista real");
+    const datos = (await import("@/lib/aviso-vivo-datos")).escribirAvisos(lista);
+    return new Response(JSON.stringify(datos), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300", "vercel-cdn-cache-control": "public, s-maxage=600, stale-while-revalidate=1800" } });
+  } catch (e) {
+    console.error("aviso-vivo", e);
+    return new Response(JSON.stringify({ error: "lista" }), { status: 503, headers: SIN_GUARDAR });
+  }
+}
+
+/**
  * /api/insignias-demanda (22 dic 2026) → en cuántas vacantes abiertas se menciona cada habilidad de las insignias. Sale de
  * la misma lista en memoria (no toca la base) y se guarda una hora en la CDN.
  */
@@ -1256,6 +1273,7 @@ export default {
     if (url.pathname === "/api/vacantes-total") return vacantesTotal();
     if (url.pathname === "/api/portada") return portada();
     if (url.pathname === "/api/para-todos") return paraTodos();
+    if (url.pathname === "/api/aviso-vivo") return avisoVivo();
     if (url.pathname === "/api/insignias-demanda") return insigniasDemanda();
     if (url.pathname === "/api/observatorio") return observatorioApi(url);
     if (url.pathname === "/api/telegram") return telegram();

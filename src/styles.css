@@ -669,6 +669,17 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 .aviso-flecha { animation: aviso-flecha 1.4s ease-in-out infinite; }
 @keyframes aviso-flecha { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
 
+/* Mensajes vivos (24 dic): cada tema trae su color en la etiqueta y el ícono; la barra sigue amarilla. */
+.aviso-etiqueta { transform-origin: left center; }
+.aviso-fuerte { font-weight: 900; color: var(--av-oscuro); box-shadow: inset 0 -.42em 0 rgba(255,255,255,.72); padding: 0 .12em; border-radius: 2px; white-space: nowrap; }
+.aviso-azul .aviso-fuerte { box-shadow: none; }
+.aviso-icono { transition: background .35s ease; }
+.aviso-icono svg.lucide:not(.lucide-megaphone) { animation: aviso-icono-entra .5s cubic-bezier(.2,1.4,.4,1) both; transform-origin: center; }
+@keyframes aviso-icono-entra { from { transform: scale(.3) rotate(-35deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.aviso-amarillo [data-tono="verde"] .aviso-etiqueta, .aviso-amarillo .aviso-icono[data-tono="verde"] { background: #0b6b3a; color: #fff; }
+.aviso-amarillo [data-tono="rojo"] .aviso-etiqueta, .aviso-amarillo .aviso-icono[data-tono="rojo"] { background: #b3261e; color: #fff; }
+.aviso-amarillo [data-tono="morado"] .aviso-etiqueta, .aviso-amarillo .aviso-icono[data-tono="morado"] { background: #6d28d9; color: #fff; }
+
 /* Puntos con barra de tiempo */
 .aviso-punto { position: relative; overflow: hidden; width: 6px; height: 6px; border-radius: 9999px; background: color-mix(in srgb, var(--av-texto) 30%, transparent); transition: width .3s ease, background .3s ease; }
 .aviso-punto-activo { width: 22px; background: color-mix(in srgb, var(--av-texto) 25%, transparent); }
@@ -1472,6 +1483,8 @@ details[open] > .menu-mas { animation: menu-mas-entra .18s ease-out; }
 [data-tema] .aviso-barra { --av-texto: #fff; --av-oscuro: var(--t-acento); --av-claro: var(--t-sobre); --av-luz: color-mix(in srgb, var(--t-acento) 60%, transparent);
   color: #fff; background: linear-gradient(100deg, var(--t-fondo) 0%, var(--t-panel) 35%, var(--t-fondo) 60%, var(--t-panel) 85%, var(--t-fondo) 100%); background-size: 260% 100%;
   box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--t-acento) 30%, transparent); }
+[data-tema] .aviso-barra .aviso-fuerte { box-shadow: none; }
+[data-tema] .aviso-barra [data-tono] .aviso-etiqueta, [data-tema] .aviso-barra .aviso-icono[data-tono] { background: var(--av-oscuro); color: var(--av-claro); }
 [data-tema] .aviso-barra .aviso-punto-carga { background: var(--t-acento); }
 /* Robot Nexa */
 [data-tema] .robot-dibujo stop { stop-color: var(--t-acento); }
