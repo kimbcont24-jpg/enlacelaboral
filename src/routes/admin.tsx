@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import internoCss from "@/estilos/interno.css?url";
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { ShieldCheck, ImageUp, Inbox, Instagram, Star, Loader2, Send, Settings, ToggleRight, Type, Palette, UserCog, History, Download, LayoutDashboard, Briefcase, SquarePen, ListChecks, FileSpreadsheet, ShieldAlert, Users, FileText, MessageSquareQuote, Building2, BadgeCheck, Sparkles, Mail, Megaphone, Rocket, Clapperboard, Newspaper, PartyPopper, Radar, Vote, LayoutGrid, MousePointerClick, Store, Share2 } from "lucide-react";
 import { toast } from "sonner";
@@ -75,7 +76,7 @@ export const Route = createFileRoute("/admin")({
     s: s["s"] !== "inicio" && (TABS as readonly unknown[]).includes(s["s"]) ? (s["s"] as TabId) : undefined,
     editar: typeof s["editar"] === "string" ? (s["editar"] as string) : undefined,
   }),
-  head: () => ({ meta: [{ title: "Administración | Enlace Laboral" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ links: [{ rel: "stylesheet", href: internoCss }], meta: [{ title: "Administración | Enlace Laboral" }, { name: "robots", content: "noindex" }] }),
   component: Admin,
 });
 

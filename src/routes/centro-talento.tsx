@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import internoCss from "@/estilos/interno.css?url";
 import { FotoAgente } from "@/components/site/FotoAgente";
 import {
   AlarmClock, ArrowLeft, Bell, BellOff, Bot, Building2, CheckCircle2, Circle, ClipboardList, Clock3, Coins, ExternalLink, Eye, Flame,
@@ -20,7 +21,7 @@ import { HORAS_PROMESA, TALENTO_LISTO_ACTIVO, nombreExtra, plazoDe, rd, enlaceLl
  * el seguimiento de 15 días con cada empresa y el banco vivo. Solo para administradoras.
  */
 export const Route = createFileRoute("/centro-talento")({
-  head: () => ({ meta: [{ title: "Centro de Talento Listo | Enlace Laboral" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ links: [{ rel: "stylesheet", href: internoCss }], meta: [{ title: "Centro de Talento Listo | Enlace Laboral" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: Centro,
 });
 

@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import internoCss from "@/estilos/interno.css?url";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -51,7 +52,7 @@ export const Route = createFileRoute("/panel")({
     e: s["e"] === "todas" || ETAPAS.some((x) => x.id === s["e"]) ? (s["e"] as Search["e"]) : undefined,
     demo: String(s["demo"]) === "1" ? 1 : undefined,
   }),
-  head: () => ({ meta: [{ title: "Panel de empresa | Enlace Laboral" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ links: [{ rel: "stylesheet", href: internoCss }], meta: [{ title: "Panel de empresa | Enlace Laboral" }, { name: "robots", content: "noindex" }] }),
   component: Panel,
 });
 
