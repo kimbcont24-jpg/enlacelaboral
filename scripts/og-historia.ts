@@ -32,7 +32,7 @@ export function historiaGrupo(d: DatosGrupo, gancho: string): Nodo {
   return marco(bg, d.clave, "Encuentra la tuya aquí",
     prov ? abs({ left: 690, top: 530, transform: "rotate(5deg)" }, sello(d.provincia!, elegir(prov.fondos, n), 0.6)) : abs({ left: 560, top: 450 }, dibujo(o, "", 0.78)),
     abs({ left: X, top: 350, width: ANCHO }, bloque(gancho, ANCHO, 130, 104, t, 0.92)),
-    abs({ left: X, top: 510, width: 540, flexDirection: "column", gap: 20 }, gigante(d.total.toLocaleString("en-US"), 500, 280, resalta), div({ fontSize: 42, fontWeight: 800, color: t }, d.antes ? `vacantes ${d.antes}` : "vacantes"), bloque(d.nombre, 510, 180, 130, t)),
+    abs({ left: X, top: 510, width: 540, flexDirection: "column", gap: 20 }, gigante(d.total.toLocaleString("en-US"), 500, 280, resalta), div({ fontSize: 42, fontWeight: 800, color: t }, d.antes ? `vacantes ${d.antes}` : "vacantes"), bloque(d.nombre, 530, 112, 130, t)),
     abs({ left: X, top: 944, width: ANCHO, flexDirection: "column", gap: 14 }, ...l.map(tarjeta)));
 }
 
@@ -40,7 +40,7 @@ export function historiaEmpresa(d: DatosEmpresa, reales: VacanteReal[]): Nodo {
   const bg = elegir([SOL, AZUL, NAVY, CIELO], semilla(d.slug) >>> 6), t = tintaDe(bg), siglas = monograma(d.nombre), l = reales.slice(0, 3), alto = l.length * 160;
   const uno = d.total === 1;
   return marco(bg, d.slug, uno ? "Mira la vacante aquí" : "Mira sus vacantes aquí",
-    abs({ left: X, top: 350, width: 540, height: 400, flexDirection: "column", justifyContent: "center", gap: 22 }, div({ fontSize: 40, fontWeight: 800, color: t }, "Empresa aliada"), bloque(d.nombre, 530, 230, 130, t), placa(`${d.total} ${uno ? "vacante" : "vacantes"}`, 64, "#1f9d61", BLANCO)),
+    abs({ left: X, top: 350, width: 540, height: 400, flexDirection: "column", alignItems: "flex-start", justifyContent: "center", gap: 22 }, div({ fontSize: 40, fontWeight: 800, color: t }, "Empresa aliada"), bloque(d.nombre, 530, 230, 130, t), placa(`${d.total} ${uno ? "vacante" : "vacantes"}`, 64, "#1f9d61", BLANCO)),
     abs({ left: 660, top: 380, width: 350, height: 350, borderRadius: 48, background: d.logo ? d.logo.fondo : oscuro(bg) ? SOL : NAVY, border: `10px solid ${bg === NAVY ? BLANCO : NOCHE}`, alignItems: "center", justifyContent: "center", overflow: "hidden" },
       d.logo ? h("img", { src: d.logo.src, width: 290, height: 290, style: { width: 290, height: 290, objectFit: "contain" } }) : div({ fontFamily: S, fontWeight: 900, fontSize: Math.min(240, Math.floor(260 / anchoDe(siglas))), lineHeight: 0.8, color: oscuro(bg) ? NOCHE : BLANCO }, siglas)),
     abs({ left: X, top: 800, height: 600, width: ANCHO, flexDirection: "column", justifyContent: "center", gap: 26 }, gigante(uno ? "¿Te ves aquí?" : "¿Cuál va contigo?", ANCHO, l.length > 2 ? 120 : 150, t), div({ flexDirection: "column", gap: 14, height: alto }, ...l.map((v, i) => tarjeta({ ...v, empresa: "" }, i)))));
