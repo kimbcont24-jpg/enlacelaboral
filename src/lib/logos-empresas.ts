@@ -22,7 +22,7 @@ const copia = (nombre: string) => `/logos/${nombre}.webp`;
 const liviano = (url: string) => { const n = LIVIANOS[url.split("/").slice(-2).join("/")]; return n ? copia(n) : url; };
 
 /** Mientras contesta la base, las que ya tienen copia salen con su logo desde el primer momento (antes se veía primero la letra). */
-const DE_ENTRADA = Object.fromEntries([...Object.values(LIVIANOS), "acurat"].map((n) => [n, copia(n)]));
+const DE_ENTRADA = Object.fromEntries([...Object.values(LIVIANOS), "acurat", "motor-plan", "minibares-s-a-s", "omegatech", "codalta-solutions"].map((n) => [n, copia(n)]));
 
 /** Logos de las empresas verificadas, por slug. Una sola consulta para toda la página. */
 export function useLogos() {
