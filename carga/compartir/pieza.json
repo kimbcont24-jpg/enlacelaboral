@@ -1,79 +1,91 @@
 {
- "generada": "2026-12-24T13:31:59.947Z",
+ "generada": "2026-12-24T13:32:54.016Z",
  "corrida": "",
- "clase": "aliada",
- "tipo": "aliada",
- "slug": "motor-plan",
- "nombre": "Motor Plan",
- "titulo": "Vacantes en Motor Plan",
- "total": 7,
- "nuevas_3_dias": 0,
- "con_salario": 6,
- "salario_mas_alto": "RD$70,000",
+ "clase": "grupo",
+ "tipo": "oficio",
+ "slug": "supervisor",
+ "nombre": "Supervisores y encargados",
+ "titulo": "Empleos de supervisores y encargados",
+ "total": 269,
+ "nuevas_3_dias": 44,
+ "con_salario": 21,
+ "salario_mas_alto": "RD$80,000",
  "provincias": [
-  "Santo Domingo (6)",
-  "Santiago (1)"
+  "Santo Domingo (112)",
+  "Distrito Nacional (53)",
+  "La Altagracia (Punta Cana) (44)",
+  "Santiago (22)",
+  "San Cristóbal (15)"
  ],
- "empresas": [],
+ "empresas": [
+  "Secrets / Dreams Macao Beach Punta Cana (10)",
+  "Next (7)",
+  "Luis Minaya & Co. (5)"
+ ],
  "ejemplos": [
   {
-   "titulo": "Analista de Adquisición de Talento",
-   "provincia": "Santo Domingo",
-   "salario": "RD$48,000"
+   "titulo": "Encargado/a de Gestión Humana y Tesorería",
+   "provincia": "La Romana",
+   "salario": ""
   },
   {
-   "titulo": "Analista de Soporte y Gestión de Sistemas",
+   "titulo": "Encargado/a de Limpieza",
+   "provincia": "Distrito Nacional",
+   "salario": ""
+  },
+  {
+   "titulo": "Encargado/a de Logística y Distribución",
+   "provincia": "Monte Plata",
+   "salario": ""
+  },
+  {
+   "titulo": "Encargado/a de Comercialización",
    "provincia": "Santo Domingo",
    "salario": ""
   },
   {
-   "titulo": "Auxiliar de Servicios",
+   "titulo": "Supervisor/a de Taller Metalmecánico",
    "provincia": "Santo Domingo",
-   "salario": "RD$37,600"
+   "salario": ""
   },
   {
-   "titulo": "Encargado/a de Estación",
-   "provincia": "Santiago",
-   "salario": "RD$70,000"
+   "titulo": "Encargado/a Administrativo/a",
+   "provincia": "Distrito Nacional",
+   "salario": "RD$40,000"
   },
   {
-   "titulo": "Agente de Renta",
+   "titulo": "Supervisor/a de Facilidades",
    "provincia": "Santo Domingo",
-   "salario": "RD$50,000"
+   "salario": ""
   },
   {
-   "titulo": "Mecanico",
+   "titulo": "Supervisor/a de Materia Prima",
    "provincia": "Santo Domingo",
-   "salario": "RD$55,000"
-  },
-  {
-   "titulo": "Lavador de Vehículos",
-   "provincia": "Santo Domingo",
-   "salario": "RD$35,000"
+   "salario": ""
   }
  ],
  "en_la_imagen": [
-  {
-   "titulo": "Analista de Adquisición de Talento",
-   "empresa": "Motor Plan",
-   "lugar": "Santo Domingo",
-   "salario": "RD$48,000"
-  },
-  {
-   "titulo": "Auxiliar de Servicios",
-   "empresa": "Motor Plan",
-   "lugar": "Santo Domingo",
-   "salario": "RD$37,600"
-  },
   {
    "titulo": "Encargado/a de Estación",
    "empresa": "Motor Plan",
    "lugar": "Santiago",
    "salario": "RD$70,000 a 90,000"
+  },
+  {
+   "titulo": "Supervisor/a de Servicios",
+   "empresa": "Nocciola",
+   "lugar": "Santiago",
+   "salario": ""
+  },
+  {
+   "titulo": "Subencargado/a",
+   "empresa": "Farmacias VIP",
+   "lugar": "Santiago",
+   "salario": ""
   }
  ],
- "enlace_facebook": "https://enlacelaboralrd.com/empleos/motor-plan?c=fb",
- "enlace_linkedin": "https://enlacelaboralrd.com/empleos/motor-plan?c=li",
- "historia": "https://raw.githubusercontent.com/kimbcont24-jpg/enlacelaboral/main/carga/compartir/2026-12-24-motor-plan-historia.jpg",
- "tarjeta": "https://raw.githubusercontent.com/kimbcont24-jpg/enlacelaboral/main/carga/compartir/2026-12-24-motor-plan-tarjeta.jpg"
+ "enlace_facebook": "https://enlacelaboralrd.com/empleos/supervisor?c=fb",
+ "enlace_linkedin": "https://enlacelaboralrd.com/empleos/supervisor?c=li",
+ "historia": "https://raw.githubusercontent.com/kimbcont24-jpg/enlacelaboral/main/carga/compartir/2026-12-24-supervisor-historia.jpg",
+ "tarjeta": "https://raw.githubusercontent.com/kimbcont24-jpg/enlacelaboral/main/carga/compartir/2026-12-24-supervisor-tarjeta.jpg"
 }
