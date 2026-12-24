@@ -26,7 +26,7 @@ export const provincias = [
   "Azua",
   "San Juan",
   "Barahona",
-  "Baoruco (Neiba)",
+  "Bahoruco (Neiba)",
   "Independencia (Jimaní)",
   "Pedernales",
   "Elías Piña",
@@ -36,6 +36,9 @@ export const provincias = [
   "El Seibo",
   "Remoto desde RD",
 ];
+
+/** Se escribe «Bahoruco» (Kim, 24 dic 2026). Lo que llegue con la forma vieja se corrige al leerlo. */
+export const provinciaBien = (p: string) => (p ? p.replace(/^Baoruco\b/i, "Bahoruco") : p);
 
 /** 21 áreas (12 dic 2026). Las reglas y la descripción de cada una están en lib/clasificacion. */
 export const areas: readonly string[] = NOMBRES_AREA;

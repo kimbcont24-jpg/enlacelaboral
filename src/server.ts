@@ -1262,6 +1262,11 @@ export default {
     if (HOSTS_VIEJOS.has(url.hostname) && !url.pathname.startsWith("/api/") && (request.method === "GET" || request.method === "HEAD")) {
       return new Response(null, { status: 301, headers: { location: `${SITIO}${url.pathname}${url.search}`, "cache-control": "public, max-age=86400" } });
     }
+    // «Baoruco» pasó a «Bahoruco» (24 dic 2026): los enlaces ya compartidos siguen llegando.
+    if (/baoruco/i.test(url.pathname + url.search) && /^\/(empleos|og\/empleos|vacantes)\b/.test(url.pathname) && (request.method === "GET" || request.method === "HEAD")) {
+      const bien = (x: string) => x.replace(/baoruco/g, "bahoruco").replace(/Baoruco/g, "Bahoruco");
+      return new Response(null, { status: 301, headers: { location: `${SITIO}${bien(url.pathname)}${bien(url.search)}`, "cache-control": "public, max-age=86400" } });
+    }
     // Un archivo de /assets que llega aquí no existe (los que existen los sirve Vercel directo).
     // Se responde 404 sin guardar en memoria: así un archivo que faltó un segundo durante una publicación
     // no queda «roto» en el navegador de la gente.

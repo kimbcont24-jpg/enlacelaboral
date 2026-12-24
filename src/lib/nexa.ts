@@ -52,7 +52,7 @@ const LUGARES: [RegExp, string][] = [
   [/\bazua\b/, "Azua"],
   [/\bsan juan( de la maguana)?\b/, "San Juan"],
   [/\bbarahona\b/, "Barahona"],
-  [/\b(neiba|bahoruco|baoruco)\b/, "Baoruco (Neiba)"],
+  [/\b(neiba|bahoruco|baoruco)\b/, "Bahoruco (Neiba)"],
   [/\bjimani\b/, "Independencia (Jimaní)"],
   [/\bpedernales\b/, "Pedernales"],
   [/\b(elias pina|comendador)\b/, "Elías Piña"],
