@@ -6,21 +6,15 @@ import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
 import { SearchBar } from "@/components/site/SearchBar";
 import { esNueva } from "@/lib/claridad";
 import { textosPorDefecto, useContenido } from "@/lib/contenido";
-import { CANAL_WHATSAPP, type Vacante } from "@/lib/vacantes";
-import { BadgeCheck, Banknote, UserRoundCheck } from "lucide-react";
+import type { Vacante } from "@/lib/vacantes";
 import { useAhora } from "@/lib/reloj";
-
-const populares = ["Recepcionista", "Cajero", "Call center", "Asistente administrativo", "Ventas", "Chofer"];
 
 type Props = {
   puesto: string; provincia: string; onPuesto: (v: string) => void; onProvincia: (v: string) => void; onBuscar: () => void;
   /** La persona tocó el buscador: buen momento para ir trayendo la lista de vacantes. */
   onEmpezar: () => void;
-  total: number; provincias: number;
   /** Las calcula el servidor (lib/paquete-portada): primero las fijadas en Admin → Control, luego aliadas con buen salario, luego las de siempre. */
   tarjetas: Vacante[];
-  /** Búsquedas reales de la semana, si hay suficientes; si no, las de siempre. */
-  buscado: string[];
 };
 
 function TarjetaPortada({ job }: { job: Vacante }) {
@@ -49,14 +43,12 @@ function TarjetaPortada({ job }: { job: Vacante }) {
   );
 }
 
-export function Hero({ puesto, provincia, onPuesto, onProvincia, onBuscar, onEmpezar, total, provincias, tarjetas, buscado }: Props) {
+export function Hero({ puesto, provincia, onPuesto, onProvincia, onBuscar, onEmpezar, tarjetas }: Props) {
   const t = useContenido();
   // Textos de versiones anteriores guardados en el panel: se reemplazan por los nuevos.
   const viejo = (v: string) => v.startsWith("Encuentra tu próximo empleo") || v.startsWith("Conectamos talento con oportunidades reales") || v.startsWith("Tu enlace con el empleo");
   const titulo = viejo(t.hero_titulo) ? textosPorDefecto.hero_titulo : t.hero_titulo;
-  const chips = buscado.length ? buscado : populares;
-  const etiquetaChips = buscado.length ? "Lo más buscado esta semana:" : "Búsquedas populares:";
-  const deSiempre = viejo(t.hero_subtitulo) || t.hero_subtitulo.startsWith("Reunimos vacantes") || t.hero_subtitulo === textosPorDefecto.hero_subtitulo;
+  const deSiempre = viejo(t.hero_subtitulo) || t.hero_subtitulo.startsWith("Reunimos vacantes") || t.hero_subtitulo.startsWith("Vacantes reales de empresas e instituciones") || t.hero_subtitulo === textosPorDefecto.hero_subtitulo;
   const chip = "rounded-full bg-white/12 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-white/25";
 
   return (
@@ -66,9 +58,9 @@ export function Hero({ puesto, provincia, onPuesto, onProvincia, onBuscar, onEmp
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0">
         <h1 className="ini-titular entra">{titulo}</h1>
-        {/* En el celular el subtítulo de siempre va más corto: lo que falta (sin cuenta ni contraseña) se dice en la misma línea. */}
+        {/* En el celular el subtítulo de siempre va más corto: dice lo mismo en menos palabras. */}
         <p className="entra mt-2.5 max-w-xl text-white/85 [animation-delay:80ms] sm:mt-4 sm:text-lg">
-          {deSiempre ? <><span className="sm:hidden">Vacantes reales de todo el país. Aplicar es gratis, sin cuenta ni contraseña.</span><span className="hidden sm:inline">{textosPorDefecto.hero_subtitulo}</span></> : t.hero_subtitulo}
+          {deSiempre ? <><span className="sm:hidden">Vacantes reales de todo el país. Aplicar es gratis y sin crear cuenta.</span><span className="hidden sm:inline">{textosPorDefecto.hero_subtitulo}</span></> : t.hero_subtitulo}
         </p>
 
         <div onFocus={onEmpezar} className="ini-busca entra mt-5 [animation-delay:160ms] sm:mt-7 [&_button]:rounded-full md:[&_form]:rounded-full md:[&_form]:pl-5 [&_form]:rounded-[1.75rem] [&_form]:border-transparent [&_form]:text-foreground [&_form]:shadow-[0_20px_50px_-20px_rgba(0,0,0,.6)]">
@@ -76,14 +68,11 @@ export function Hero({ puesto, provincia, onPuesto, onProvincia, onBuscar, onEmp
         </div>
 
         <div className="-mx-4 mt-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:mt-5 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden [&>a]:shrink-0 [&>a]:whitespace-nowrap">
-          <span className="mr-1 hidden text-sm text-white/75 md:inline">{etiquetaChips}</span>
-          {chips.map((p) => (
-            <Link key={p} to="/vacantes" search={{ q: p }} className={chip}>{p}</Link>
-          ))}
+          <span className="mr-1 hidden text-sm text-white/75 xl:inline">Búsquedas rápidas:</span>
+          <Link to="/vacantes" search={{ q: "Servicio al cliente" }} className={chip}>Servicio al cliente</Link>
           <Link to="/remoto" className={chip}>Desde casa</Link>
           <Link to="/vacantes" search={{ experiencia: "Sin experiencia" }} className={chip}>Primer empleo</Link>
           <Link to="/descubrir" className="-order-2 rounded-full bg-[#ffd84d] px-3.5 py-1.5 md:order-none text-sm font-extrabold text-[#3d2f00] hover:bg-[#ffe27a]">Descubrir deslizando</Link>
-          <a href={CANAL_WHATSAPP} target="_blank" rel="noopener noreferrer" className="-order-1 rounded-full bg-[#15803d] px-3.5 py-1.5 text-sm font-bold text-white hover:bg-[#116b33] sm:hidden">Canal de WhatsApp</a>
         </div>
 
         </div>
@@ -100,16 +89,6 @@ export function Hero({ puesto, provincia, onPuesto, onProvincia, onBuscar, onEmp
             <div className="absolute inset-x-0 top-8 rotate-[1.5deg]"><div className="entra [animation-delay:300ms]"><TarjetaPortada job={tarjetas[0]!} /></div></div>
           </div>
         )}
-        </div>
-
-        <div className="mt-8 hidden flex-wrap items-center justify-between gap-x-4 gap-y-4 border-t border-white/15 pt-5 sm:flex">
-          <ul className="flex flex-wrap gap-x-5 gap-y-3 text-sm font-semibold text-white/90">
-            <li className="flex items-center gap-2"><Banknote className="size-4 text-[#8ec1ff]" aria-hidden="true" /> Salario visible cuando la empresa lo indica</li>
-            <li className="flex items-center gap-2"><BadgeCheck className="size-4 text-[#8ec1ff]" aria-hidden="true" /> Aplicar es gratis</li>
-            <li className="flex items-center gap-2"><UserRoundCheck className="size-4 text-[#8ec1ff]" aria-hidden="true" /> Sin cuenta ni contraseña</li>
-            {total > 0 && <li className="flex items-center gap-2 text-white/75">{total.toLocaleString("es-DO")} {total === 1 ? "vacante activa" : "vacantes activas"}{provincias > 0 ? ` · ${provincias} ${provincias === 1 ? "provincia" : "provincias"}` : ""}</li>}
-          </ul>
-          <a href={CANAL_WHATSAPP} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#15803d] px-4 py-2 text-sm font-bold text-white shadow-[0_8px_18px_-8px_rgba(31,168,85,.9)] hover:bg-[#116b33]">Únete al canal de WhatsApp</a>
         </div>
       </div>
     </header>

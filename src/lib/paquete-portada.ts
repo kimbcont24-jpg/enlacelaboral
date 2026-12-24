@@ -11,7 +11,6 @@ import { fechaPulso, calcularPulso, type CifrasPulso } from "@/components/site/P
 import { fechaLargaRD, NUEVAS_EN_PORTADA, type ResumenDia } from "@/components/site/NuevasHoy";
 import { articulosPublicados, categoria, minutosLectura } from "@/lib/blog";
 import { esBilingue } from "@/lib/bilingue";
-import { terminosSemana, terminosValidos } from "@/lib/busquedas";
 import { NIVELES_INFO, nivelDe } from "@/lib/clasificacion";
 import { esSectorPublico } from "@/lib/colecciones";
 import { contenidoSitio } from "@/lib/contenido-sitio";
@@ -68,8 +67,6 @@ export type PaquetePortada = {
   recientes: Vacante[];
   /** Las tarjetas grandes junto al buscador (computadora). */
   tarjetas: Vacante[];
-  /** «Lo más buscado esta semana», ya comprobado contra las vacantes abiertas. Vacío = se muestran las de siempre. */
-  buscado: string[];
   conteos: ConteosInicio;
   /** Lo que no sale de la lista. null = no llegó a tiempo: esa parte se muestra sin el dato. */
   ferias: FeriaInicio[] | null;
@@ -98,9 +95,6 @@ function guardado<T>(minutos: number, traer: () => Promise<T>, vacio: T): () => 
     return memo.p;
   };
 }
-
-/** Los términos de la semana se guardan 15 minutos (igual que en el navegador). Si la base falla, sin términos. */
-const terminos = guardado(15, terminosSemana, [] as string[]);
 
 /** Las dos ferias más próximas, con su lugar en el mapa de la portada (el dibujo mide 810 × 566 y empieza en 160, 25). */
 const ferias = guardado(10, async (): Promise<FeriaInicio[] | null> => {
@@ -173,10 +167,10 @@ function conteos(jobs: Vacante[]): ConteosInicio {
 
 async function armar(): Promise<PaquetePortada | null> {
   // Lo que no es la lista tiene su propia espera corta y va en paralelo: si tarda, la portada sale con lo de siempre en ese punto.
-  const resto = Promise.all([limite(contenidoSitio().catch(() => null), 1000, null), limite(terminos(), 1000, []), limite(ferias(), 1000, null), limite(observatorio(), 1100, null), limite(duelos(), 1000, []), limite(blog(), 1000, [])]);
+  const resto = Promise.all([limite(contenidoSitio().catch(() => null), 1000, null), limite(ferias(), 1000, null), limite(observatorio(), 1100, null), limite(duelos(), 1000, []), limite(blog(), 1000, [])]);
   const jobs = await fetchPublicadas();
   if (!jobs.length) return null;
-  const [contenido, semana, lasFerias, elMes, losDuelos, articulos] = await resto;
+  const [contenido, lasFerias, elMes, losDuelos, articulos] = await resto;
   const ahora = Date.now();
   const delDia = nuevasPorDia(jobs);
   // Mismo criterio que la portada: «Más empleos recientes» no repite las que ya salen en la fila del día ni trae las de LinkedIn.
@@ -197,7 +191,6 @@ async function armar(): Promise<PaquetePortada | null> {
     resumenDia: { nHoy: delDia.hoy.length, nAyer: delDia.ayer.length, fechaHoy: fechaLargaRD(ahora), fechaAyer: fechaLargaRD(ahora - 864e5) },
     recientes,
     tarjetas: elegirPortada(jobs, portada.config, portada.aliadasAMano).map((x) => x.job),
-    buscado: terminosValidos(semana, jobs),
     conteos: conteos(jobs),
     ferias: lasFerias, observatorio: elMes, duelos: losDuelos, blog: articulos,
   };

@@ -12,18 +12,15 @@ import { useTotalVacantes } from "@/lib/vacantes";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 
-// Orden del menú principal (pedido de Kim, 21 nov 2026): Empleos · Publica tu vacante · Mi CV · Empresas · Alianzas · Ferias de empleo.
-// «Empresas» es el directorio de empresas contratando; «Publica tu vacante» es la página para reclutadores (/empresas).
-const PRINCIPALES: string[] = ["/vacantes", "/empresas", "/cv", "/empresas-contratando", "/alianzas", "/jornadas"];
+// Menú principal (Kim, 24 dic 2026): Empleos · Publica tu vacante · Mi CV. Empresas, Ferias de empleo y Alianzas pasaron a «Más».
+// «Publica tu vacante» es la página para reclutadores (/empresas).
+const PRINCIPALES: string[] = ["/vacantes", "/empresas", "/cv"];
 const nav = [
   { to: "/vacantes", label: "Empleos" },
   { to: "/empresas", label: "Publica tu vacante" },
   { to: "/cv", label: "Mi CV" },
-  { to: "/empresas-contratando", label: "Empresas" },
-  { to: "/alianzas", label: "Alianzas" },
-  { to: "/jornadas", label: "Ferias de empleo", corto: "Ferias" },
   // { to: "/impulso", label: "Impulso" }, // oculto temporalmente — no cobrar por ahora
-] as { to: NonNullable<LinkProps["to"]>; label: string; corto?: string }[];
+] as { to: NonNullable<LinkProps["to"]>; label: string }[];
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -96,8 +93,7 @@ export function Header() {
               {total !== null && total > 0 && <span className="hdr-total ml-0.5 rounded-full bg-[#1d6ff2] px-2 py-0.5 text-[11px] font-bold tabular-nums leading-none text-white in-data-[status=active]:bg-white in-data-[status=active]:text-[#1557c4]">{total.toLocaleString("es-DO")}</span>}
             </Link>
           ) : (
-          // En pantallas medianas (1024–1279 px) «Publica tu vacante» se esconde porque el botón azul de la derecha lleva al mismo lugar.
-          <Link key={item.to} to={item.to} className={cn("rounded-full px-2.5 py-2 transition-colors hover:bg-secondary hover:text-primary 2xl:px-3", item.to === "/empresas" && "hidden xl:inline-block")} activeProps={{ className: "bg-secondary text-primary" }}>{"corto" in item && item.corto ? <><span className="xl:hidden">{item.corto}</span><span className="hidden xl:inline">{item.label}</span></> : item.label}</Link>
+          <Link key={item.to} to={item.to} className="rounded-full px-2.5 py-2 transition-colors hover:bg-secondary hover:text-primary 2xl:px-3" activeProps={{ className: "bg-secondary text-primary" }}>{item.label}</Link>
           )
         ))}
         <MenuMas />
