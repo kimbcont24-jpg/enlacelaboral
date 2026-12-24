@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { ArrowRight, ChevronDown, Sparkles } from "lucide-react";
 
-import { GRUPOS_MAS, RUTAS_MAS, SECCIONES_ENLACE } from "@/lib/menu-sitio";
+import { DEL_MENU, GRUPOS_MAS, RUTAS_MAS, SECCIONES_ENLACE } from "@/lib/menu-sitio";
 import { cn } from "@/lib/utils";
 
 /**
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
  *  1. Secciones Enlace (sector y nivel) como tarjetas con su color e ícono, arriba porque son lo nuevo.
  *  2. Busca · Calcula · Aprende en tres columnas con íconos.
  *  3. Franja amarilla del Banco de Talento.
+ * Arriba del todo, Empresas · Ferias · Alianzas, que antes iban sueltas en el menú (24 dic 2026).
  * Se cierra al elegir, al hacer clic fuera, con Escape o al cambiar de página.
  */
 export function MenuMas() {
@@ -37,7 +38,18 @@ export function MenuMas() {
         Más <span aria-hidden="true" className="size-1.5 rounded-full bg-[#ff5c8a]" /><ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
       </summary>
 
-      <div className="menu-mas absolute right-0 top-full z-50 mt-2 w-[min(44rem,calc(100vw-2rem))] origin-top-right overflow-hidden rounded-3xl border border-border bg-surface shadow-[0_24px_60px_-20px_rgb(7_26_61/.35)]">
+      <div className="menu-mas absolute right-0 top-full z-50 mt-2 w-[min(44rem,calc(100vw-2rem))] max-h-[calc(100dvh-7.5rem)] origin-top-right overflow-y-auto overflow-x-hidden overscroll-contain rounded-3xl border border-border bg-surface shadow-[0_24px_60px_-20px_rgb(7_26_61/.35)]">
+        {/* Lo que antes iba suelto en el menú */}
+        <ul className="grid grid-cols-3 gap-1 border-b border-border px-3 py-2.5">
+          {DEL_MENU.map((o) => (
+            <li key={o.to}>
+              <Link to={o.to} onClick={cerrar} className="flex items-center gap-2.5 rounded-xl px-2 py-2 text-[14px] font-bold text-foreground transition-colors hover:bg-secondary hover:text-primary" activeProps={{ className: "bg-secondary text-primary" }}>
+                <o.icono className="size-[18px] shrink-0 text-primary" aria-hidden="true" /> {o.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+
         {/* 1. Secciones Enlace */}
         <div className="bg-gradient-to-b from-[#f3f7ff] to-surface px-5 pb-4 pt-4">
           <div className="mb-2.5 flex items-baseline justify-between">
