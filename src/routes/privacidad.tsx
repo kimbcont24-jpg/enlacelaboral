@@ -22,7 +22,7 @@ function Privacidad() {
         { I: BadgeCheck, t: "Solo los ve la empresa a la que aplicas", d: "Las demás empresas no ven tu aplicación." },
         { I: Trash2, t: "Puedes pedir que los borremos", d: "Cuando quieras, con el formulario al final de esta página." },
       ]}
-      indice={[["que", "Qué datos guardamos"], ["para", "Para qué los usamos"], ["quien", "Quién los ve"], ["donde", "Dónde y por cuánto tiempo"], ["banco", "Banco de Talento"], ["ia", "Sistemas automáticos e IA"], ["fuentes", "Vacantes de otras fuentes"], ...(ADSENSE_CONECTADO ? [["anuncios", "Anuncios de Google"] as [string, string]] : []), ["derechos", "Tus derechos"], ["seguridad", "Si algo sale mal"], ["empresas", "Reglas para empresas"], ["pedir", "Ver, corregir o borrar"]]}>
+      indice={[["que", "Qué datos guardamos"], ["para", "Para qué los usamos"], ["quien", "Quién los ve"], ["donde", "Dónde y por cuánto tiempo"], ["banco", "Banco de Talento"], ["sueldos", "Sueldos aportados"], ["ia", "Sistemas automáticos e IA"], ["fuentes", "Vacantes de otras fuentes"], ...(ADSENSE_CONECTADO ? [["anuncios", "Anuncios de Google"] as [string, string]] : []), ["derechos", "Tus derechos"], ["seguridad", "Si algo sale mal"], ["empresas", "Reglas para empresas"], ["pedir", "Ver, corregir o borrar"]]}>
 
           <Bloque id="que" titulo="Qué datos guardamos">
             <p><strong>Si buscas empleo y aplicas sin cuenta:</strong> tu nombre, tu WhatsApp o correo, el mensaje que escribas, las respuestas a las preguntas de la empresa y, si tú lo eliges, tu CV en texto.</p>
@@ -73,6 +73,13 @@ function Privacidad() {
             <p><strong>Talento Listo:</strong> cuando una empresa verificada nos pide candidatos para un puesto, te escribimos por WhatsApp (o correo) con un enlace privado para que respondas «Me interesa» o «Ahora no». Si dices que sí, esa empresa recibe tu nombre, tu perfil y tu contacto, solo para ese proceso de selección. Cada 30 días te preguntamos si sigues buscando, para no recomendarte si ya no buscas. Las empresas que piden una terna nos dan su nombre, RNC y contacto, que usamos solo para verificarlas y entregarles la terna.</p>
             <p><strong>Cuánto tiempo:</strong> mientras sigas inscrito. Si pasan 12 meses sin que renueves tu interés, pausamos tu inscripción para no recomendarte si ya no buscas.</p>
             <p><strong>Cómo salir:</strong> con el enlace privado que te damos al inscribirte (o en <Link to="/banco-de-talento" className="font-semibold text-primary underline">la página del Banco de Talento</Link> desde el mismo teléfono o con tu cuenta) puedes pausar o borrar tus datos al instante. También puedes pedirlo con el formulario de abajo.</p>
+          </Bloque>
+
+          <Bloque id="sueldos" titulo="Sueldos aportados y lista de empresas">
+            <p><strong>«¿Cómo está mi sueldo?»</strong> se calcula en tu equipo. No recibimos ni guardamos el monto que escribes ahí.</p>
+            <p><strong>«Aporta tu sueldo»</strong> es voluntario. Guardamos el sueldo redondeado, el área, el mes y, si quieres, tu puesto, provincia y experiencia. No pedimos tu nombre, tu contacto ni tu empresa. Para contar un solo aporte por navegador usamos un código cifrado que no dice quién eres.</p>
+            <p>Usamos los aportes para calcular cifras por área, en la página y en informes para empresas. Un área muestra su cifra solo con 10 aportes o más, y nunca mostramos aportes uno por uno. Los borramos a los 18 meses. Puedes borrar el tuyo antes en <Link to="/salarios" hash="aporta" className="font-semibold text-primary underline">la página de salarios</Link>, desde el mismo navegador.</p>
+            <p><strong>Empresas en la lista del informe salarial:</strong> guardamos la empresa, tu nombre, tu correo y el puesto que quieres comparar, solo para avisarte de ese informe. Los borramos a los 24 meses o cuando lo pidas.</p>
           </Bloque>
 
           <Bloque id="ia" titulo="Sistemas automáticos e inteligencia artificial">

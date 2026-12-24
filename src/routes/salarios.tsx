@@ -2,7 +2,11 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Calculator, ChevronDown, Info, MapPin, Radar, Search, Share2, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-import { BarraRango, Comparador, Contador } from "@/components/salarios/Piezas";
+import { AportaSueldo } from "@/components/salarios/AportaSueldo";
+import { JuegoAreas } from "@/components/salarios/JuegoAreas";
+import { ListaEmpresas } from "@/components/salarios/ListaEmpresas";
+import { MiSueldo } from "@/components/salarios/MiSueldo";
+import { BarraRango, Contador } from "@/components/salarios/Piezas";
 import { EsperanCandidatos } from "@/components/salarios/EsperanCandidatos";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
@@ -40,6 +44,8 @@ function RadarSalarial() {
   const navigate = useNavigate({ from: "/salarios" });
   const { obs, total, conSalario, cargando, error } = useObservaciones();
   const [miSalario, setMiSalario] = useState(0);
+  const [miArea, setMiArea] = useState("");
+  const [aporte, setAporte] = useState({ area: "", puesto: "", monto: 0 });
   const [texto, setTexto] = useState(s.q ?? "");
 
   // La búsqueda queda en el enlace (para compartirla), sin llenar el historial.
@@ -63,8 +69,6 @@ function RadarSalarial() {
   const filasProv = useMemo(() => por("provincia", base).filter((f) => f.confiable).sort((a, b) => b.resumen.mediana - a.resumen.mediana), [base]);
   const abiertas = useMemo(() => base.filter((o) => o.abierta).sort((a, b) => b.valor - a.valor).slice(0, 6), [base]);
 
-  const porBusqueda = !!q && encontradas.length >= MIN_RANGO;
-  const etiquetaComp = porBusqueda ? `vacantes de “${q}”` : hayFiltros ? "vacantes con tus filtros" : "vacantes publicadas";
   const primera = obs.reduce((m, o) => (!m || o.fecha < m ? o.fecha : m), "");
   const desde = primera ? new Date(primera).toLocaleDateString("es-DO", { month: "long", year: "numeric" }) : "";
   const verResultado = !!q && !cargando && !error;
@@ -95,8 +99,12 @@ function RadarSalarial() {
       <main className="mx-auto max-w-5xl space-y-14 px-6 pb-14 md:space-y-20">
         {verResultado && <div className="relative z-10 -mt-14"><Resultado consulta={q} obs={encontradas} hayFiltros={hayFiltros} /></div>}
 
-        <section aria-label="Resumen y filtros" className={`relative z-10 ${verResultado ? "" : "-mt-14"} rounded-3xl border border-border bg-surface p-5 shadow-[var(--shadow-soft)] md:p-7`}>
-          {verResultado && <h2 className="mb-5 text-xl font-extrabold md:text-2xl">Todos los puestos{hayFiltros ? " con tus filtros" : ""}</h2>}
+        <div className={`relative z-10 ${verResultado ? "" : "-mt-14"}`}>
+          <MiSueldo obs={obs} salario={miSalario} onSalario={setMiSalario} area={miArea} onArea={setMiArea} onAportar={(puesto) => { setAporte({ area: miArea, puesto, monto: miSalario }); document.getElementById("aporta")?.scrollIntoView({ behavior: "smooth" }); }} />
+        </div>
+
+        <section aria-label="Resumen y filtros" className="rounded-3xl border border-border bg-surface p-5 md:p-7">
+          <h2 className="mb-5 text-2xl font-extrabold md:text-3xl">El mercado hoy{hayFiltros ? ", con tus filtros" : ""}</h2>
           <dl className="grid gap-5 sm:grid-cols-3 sm:divide-x sm:divide-border">
             <Cifra t="Sueldo típico" nota="La mitad ofrece menos y la mitad más">{cargando ? "…" : general ? <Contador valor={general.mediana} formato={pesos} /> : "Sin datos"}</Cifra>
             <Cifra t="La mitad ofrece entre" nota="Una cuarta parte paga menos y otra cuarta parte paga más">{cargando ? "…" : general && general.n >= MIN_RANGO ? `${miles(general.p25)} a ${miles(general.p75)}` : "Pocos datos"}</Cifra>
@@ -172,9 +180,7 @@ function RadarSalarial() {
               </div>
             )}
 
-            <section aria-labelledby="compara">
-              <Comparador salario={miSalario} onSalario={setMiSalario} comparables={porBusqueda ? encontradas : base} etiqueta={etiquetaComp} />
-            </section>
+            <JuegoAreas obs={obs} />
 
             {abiertas.length >= 3 && !q && (
               <section aria-labelledby="abiertas">
@@ -185,17 +191,13 @@ function RadarSalarial() {
           </>
         )}
 
+        <AportaSueldo {...aporte} />
+
         <EsperanCandidatos />
 
-        <Referencias total={total} conSalario={conSalario} desde={desde} />
+        <ListaEmpresas />
 
-        <section className="rounded-3xl bg-[#ffd84d] p-7 text-[#0a2f5c] md:flex md:items-center md:justify-between md:gap-8 md:p-10">
-          <div>
-            <h2 className="text-2xl font-extrabold md:text-3xl">¿Tu empresa está contratando?</h2>
-            <p className="mt-2 max-w-xl">Publicar es gratis. Si incluyes el sueldo, la persona sabe desde el principio si la oferta le conviene.</p>
-          </div>
-          <Link to="/empresas" className="mt-5 inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#0a2f5c] px-5 py-3.5 font-extrabold text-white transition-colors hover:bg-[#123f78] md:mt-0">Publicar una vacante <ArrowRight className="size-4" aria-hidden="true" /></Link>
-        </section>
+        <Referencias total={total} conSalario={conSalario} desde={desde} />
       </main>
       <Anuncio className="px-4 pb-10" />
       <Footer />
@@ -413,6 +415,7 @@ function Referencias({ total, conSalario, desde }: { total: number; conSalario: 
           <Pregunta t="¿Qué es el sueldo típico?">Es el del medio: la mitad de las vacantes ofrece menos y la otra mitad más. Se usa en lugar del promedio porque un solo sueldo muy alto no lo mueve.</Pregunta>
           <Pregunta t="¿Es antes o después de descuentos?">Antes. Es el sueldo mensual que publica la vacante, sin AFP, SFS ni impuestos, y sin comisiones o bonos aparte.</Pregunta>
           <Pregunta t="¿Cuándo muestran una cifra?">Por área y provincia, con {MIN_RANGO} vacantes o más de al menos 5 empresas. En la búsqueda por puesto damos una cifra desde {MIN_CALCULO} vacantes y te avisamos si son pocas.</Pregunta>
+          <Pregunta t="¿Por qué no salen nombres de empresas?">Porque de la mayoría tenemos un solo sueldo, y con eso no sería justo decir cuánto paga una empresa. Si quieres ver una oferta en particular, abre la vacante.</Pregunta>
           <Pregunta t="¿Y si la vacante da un rango?">Usamos el punto medio. Una misma vacante publicada dos veces cuenta una sola vez.</Pregunta>
         </div>
       </section>

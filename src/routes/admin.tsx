@@ -60,6 +60,7 @@ const CompartirEnCanal = lazy(() => secciones().then((m) => ({ default: m.Compar
 const Publicar = lazy(() => secciones().then((m) => ({ default: m.Publicar })));
 const Borradores = lazy(() => seguro(() => import("@/components/admin/Borradores")).then((m) => ({ default: m.Borradores })));
 const UsoNexa = lazy(() => seguro(() => import("@/components/admin/UsoNexa")).then((m) => ({ default: m.UsoNexa })));
+const SalariosPanel = lazy(() => seguro(() => import("@/components/admin/SalariosPanel")).then((m) => ({ default: m.SalariosPanel })));
 const UsoCV = lazy(() => seguro(() => import("@/components/admin/UsoCV")).then((m) => ({ default: m.UsoCV })));
 const UsoRedes = lazy(() => seguro(() => import("@/components/admin/UsoRedes")).then((m) => ({ default: m.UsoRedes })));
 const CompartirGrupos = lazy(() => seguro(() => import("@/components/admin/CompartirGrupos")).then((m) => ({ default: m.CompartirGrupos })));
@@ -226,6 +227,7 @@ function Admin() {
         { id: "aplicaciones", label: "Aplicaciones", desc: "Quién aplicó y el reenvío a empresas", icono: Send, pistas: "candidatos postulaciones reenvio" },
         { id: "contrataciones", label: "Contrataciones", desc: "Quién consiguió empleo por Enlace", icono: PartyPopper, aviso: contratNuevas, pistas: "contratados consiguio empleo trabajo exito historias testimonios colocaciones resultados impacto" },
         { id: "encuestas", label: "Encuestas", desc: "Pregunta de la semana: resultados y nombres por revisar", icono: Vote, aviso: encuestasPend, pistas: "encuestas pregunta semana votacion sondeo empresa sueño soñada entrevista opinion candidatos resultados" },
+        { id: "salarios", label: "Salarios", desc: "Sueldos aportados y empresas que quieren el informe", icono: Radar, pistas: "salario sueldo aportes radar informe lista espera empresas pro" },
         { id: "insignias", label: "Insignias", desc: "Resultados y las situaciones con su respuesta", icono: BadgeCheck, pistas: "pruebas habilidades competencias resultados banco preguntas perfila verificadas nivel" },
         { id: "usonexa", label: "Nexa", desc: "Cuánto la usan, para qué y qué no supo responder", icono: FileText, pistas: "nexa robot asistente chat preguntas uso numeros metricas" },
         { id: "usocv", label: "Creador de CV", desc: "Cuántos entran, cuántos lo descargan y qué diseños usan", icono: FileText, pistas: "cv curriculum descargas diseños plantillas uso numeros metricas pdf" },
@@ -323,6 +325,7 @@ function Admin() {
             {tab === "encuestas" && <Encuestas onCambio={() => void contar()} />}
             {tab === "insignias" && <Insignias />}
             {tab === "usonexa" && <UsoNexa />}
+            {tab === "salarios" && <SalariosPanel />}
             {tab === "usocv" && <UsoCV />}
             {tab === "usoredes" && <UsoRedes />}
             {tab === "grupos" && <CompartirGrupos />}
