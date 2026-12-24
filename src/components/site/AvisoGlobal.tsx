@@ -148,7 +148,7 @@ export function BarraAviso({ mensajes, tipo, onCerrar, vistaPrevia = false, marc
                 <p className="flex w-full min-w-0 items-center gap-2 text-left text-[12px] font-semibold leading-[1.35] sm:w-auto sm:justify-center sm:text-center sm:text-sm sm:leading-snug">
                   {/* Celular: barra compacta; el texto sale completo y el enlace va pegado al final del texto. Computadora: botón aparte. */}
                   <span className="aviso-texto min-w-0 flex-1 sm:flex-initial">
-                    {m.etiqueta && <span className="aviso-etiqueta mr-1.5 hidden align-[1px] sm:inline-flex">{m.etiqueta}</span>}
+                    {m.etiqueta && <span className="aviso-etiqueta mr-3 hidden align-[1px] sm:inline-flex">{m.etiqueta}</span>}
                     {partesAviso(m.texto).map((p, k) => (p.fuerte ? <strong key={k} className="aviso-fuerte">{p.t}</strong> : p.t))}
                     {m.enlace && (
                       <a
