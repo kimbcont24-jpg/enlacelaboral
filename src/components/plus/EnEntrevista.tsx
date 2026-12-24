@@ -16,14 +16,14 @@ export default function EnEntrevista({ rol, vista }: { rol: string; vista: boole
   const conKit = (PLUS_ACTIVO || vista) && kit, conSesion = (PAGOS_ACTIVOS || vista) && sesion;
   if (!conKit && !conSesion) return null;
   const opciones = [
-    ...(conKit ? [{ id: "kit", t: "Vacantes con la entrevista ya preparada", precio: rd(kit.precio), d: "Un solo pago. No se renueva.", incluye: [`${info.por_entrega} vacantes que encajan con tu CV`, "Para cada una, las preguntas que pueden hacerte y qué contar de tu experiencia", "Los mensajes para aplicar, dar seguimiento y agradecer"], ir: irAPlus("plan=kit"), boton: "Ver el kit", listo: true }] : []),
-    ...(conSesion ? [{ id: "sesion", t: "Simulacro en vivo", precio: pesosRD(precioActual(sesion)), d: "Por videollamada, de 45 a 60 minutos.", incluye: ["Entrevista de práctica para tu puesto", "Qué hiciste bien y qué cambiar, en el momento", "Un resumen escrito con tus próximos pasos"], ir: "/impulso", boton: "Agendar", listo: PAGOS_ACTIVOS }] : []),
+    ...(conKit ? [{ id: "kit", t: "Vacantes con la entrevista ya preparada", precio: rd(kit.precio), d: "Un solo pago. No se renueva.", incluye: [`${info.por_entrega} vacantes que encajan con tu CV`, "Las preguntas de cada una", "Los mensajes ya escritos"], ir: irAPlus("plan=kit"), boton: "Ver el kit", listo: true }] : []),
+    ...(conSesion ? [{ id: "sesion", t: "Simulacro en vivo", precio: pesosRD(precioActual(sesion)), d: "Por videollamada, de 45 a 60 minutos.", incluye: ["Práctica para tu puesto", "Qué mejorar, en el momento", "Resumen escrito"], ir: "/impulso", boton: "Agendar", listo: PAGOS_ACTIVOS }] : []),
   ];
   return (
     <section aria-labelledby="ayuda-t" className="rounded-[2rem] bg-[#0a2f5c] p-6 text-white md:p-10">
       {!PLUS_ACTIVO && !PAGOS_ACTIVOS && <p className="mb-4 inline-block rounded-full bg-[#ffd84d] px-3 py-1 text-xs font-extrabold text-[#0a2f5c]">Vista previa: el público no ve esta parte</p>}
       <h2 id="ayuda-t" className="max-w-2xl text-balance text-3xl font-extrabold tracking-tight">¿Quieres más ayuda?</h2>
-      <p className="mt-2 max-w-2xl text-white/80">Es opcional. Todo lo que viste arriba sigue siendo gratis, y pagar no cambia lo que ve la empresa.</p>
+      <p className="mt-2 max-w-2xl text-white/80">Es opcional. La guía sigue siendo gratis.</p>
       <div className={`mt-7 grid gap-4 ${opciones.length > 1 ? "md:grid-cols-2" : "max-w-xl"}`}>
         {opciones.map((o) => (
           <article key={o.id} className="flex flex-col rounded-3xl bg-white p-6 text-[#0a2f5c]">
@@ -37,7 +37,7 @@ export default function EnEntrevista({ rol, vista }: { rol: string; vista: boole
           </article>
         ))}
       </div>
-      <p className="mt-5 text-sm text-white/70">Nadie serio puede prometerte un empleo. Te ayudamos a llegar mejor preparado.</p>
+      <p className="mt-5 text-sm text-white/70">No prometemos empleo. Te ayudamos a prepararte.</p>
     </section>
   );
 }
