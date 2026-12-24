@@ -4,7 +4,7 @@ import { ArrowUpRight, type LucideIcon } from "lucide-react";
 
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
-import { PAGINAS_LEGALES, type RutaLegal } from "@/lib/legal";
+import { PAGINAS_LEGALES, REEMBOLSOS, type RutaLegal } from "@/lib/legal";
 
 export { PAGINAS_LEGALES };
 
@@ -13,7 +13,7 @@ export const LEGAL_ACTUALIZADO = "22 de diciembre de 2026";
 type Punto = { I: LucideIcon; t: string; d: string };
 
 export function PaginaLegal({ actual, etiqueta, titulo, intro, resumen, indice, children }: { actual: RutaLegal; etiqueta: string; titulo: string; intro: React.ReactNode; resumen?: Punto[]; indice: [string, string][]; children: React.ReactNode }) {
-  const pagina = PAGINAS_LEGALES.find((p) => p.to === actual)!;
+  const pagina = (PAGINAS_LEGALES.find((p) => p.to === actual) ?? REEMBOLSOS);
   const [activo, setActivo] = useState(indice[0]?.[0] ?? "");
   useEffect(() => {
     const vistos = new Map<string, number>();
