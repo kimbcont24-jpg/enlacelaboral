@@ -29,5 +29,5 @@ export const imagenBusqueda = (q: string, provincia = "", diseno?: number) =>
   `https://enlacelaboralrd.com/og/busqueda.png?q=${encodeURIComponent(q)}${provincia ? `&p=${encodeURIComponent(provincia)}` : ""}&v=${VERSION_GRUPOS}${diseno ? `&d=${diseno}` : ""}`;
 
 /** Sube este número cuando cambie el diseño de las vacantes (og-vacante.ts), para que WhatsApp y Facebook vuelvan a buscar la imagen. */
-const VERSION_VACANTE = "2";
+const VERSION_VACANTE = "3";
 export const imagenDeVacante = (id: string) => `https://enlacelaboralrd.com/og/vacantes/${id}.png?v=${VERSION_VACANTE}`;
