@@ -37,6 +37,7 @@ import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
 import { InvitaBanco } from "@/components/site/InvitaBanco";
 import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { BotonReportar, ReportarVacante } from "@/components/site/ReportarVacante";
+import { imagenDeVacante } from "@/lib/og-meta";
 import { registrarVista } from "@/lib/vistas";
 import { ContactoDirecto, tieneContactoDirecto } from "@/components/site/ContactoDirecto";
 import { revisarVacante } from "@/lib/inclusion";
@@ -63,8 +64,8 @@ export const Route = createFileRoute("/vacantes/$id")({
         { title }, { name: "description", content: desc },
         { property: "og:title", content: title }, { property: "og:description", content: desc }, { property: "og:type", content: "website" },
         { property: "og:url", content: `${SITIO}/vacantes/${job.id}` },
-        { property: "og:image", content: `${SITIO}/og/vacantes/${job.id}.png` }, { property: "og:image:width", content: "1200" }, { property: "og:image:height", content: "630" }, { property: "og:image:alt", content: `Vacante: ${job.titulo} · ${job.empresa} · ${job.provincia}` },
-        { name: "twitter:card", content: "summary_large_image" }, { name: "twitter:image", content: `${SITIO}/og/vacantes/${job.id}.png` },
+        { property: "og:image", content: imagenDeVacante(job.id) }, { property: "og:image:width", content: "1200" }, { property: "og:image:height", content: "630" }, { property: "og:image:alt", content: `Vacante: ${job.titulo} · ${job.empresa} · ${job.provincia}` },
+        { name: "twitter:card", content: "summary_large_image" }, { name: "twitter:image", content: imagenDeVacante(job.id) },
         ...(vencida ? [{ name: "robots", content: "noindex" }] : []),
       ],
       links: [{ rel: "canonical", href: `${SITIO}/vacantes/${job.id}` }],

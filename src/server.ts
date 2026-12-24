@@ -290,19 +290,17 @@ async function ogVacante(id: string, origen: string, ig = false): Promise<Respon
   if (!/^[0-9a-f-]{36}$/i.test(id)) return new Response("No encontrada", { status: 404 });
   let fila: VacanteRow | null = null;
   try {
-    const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=id,titulo,provincia,modalidad,tipo,salario_min,salario_max,requisitos,etiquetas,estado&id=eq.${id}&limit=1`, { headers: { apikey: SB_KEY } });
+    const r = await fetch(`${SB_URL}/rest/v1/vacantes?select=${SELECT_VACANTES}&id=eq.${id}&limit=1`, { headers: { apikey: SB_KEY } });
     if (r.ok) fila = ((await r.json()) as VacanteRow[])[0] ?? null;
   } catch {
     fila = null;
   }
   if (!fila) return new Response("No encontrada", { status: 404 });
-  const { meta } = leerMeta(fila.etiquetas);
-  const min = fila.salario_min ?? 0, max = fila.salario_max ?? 0;
   try {
-    const png = await (ig ? imagenVacanteIG : imagenVacante)({
-      titulo: fila.titulo, empresa: empresaDe(meta["empresa"]), provincia: fila.provincia, modalidad: fila.modalidad, tipo: fila.tipo,
-      conSalario: min > 0, salario: max > min ? `${pesos(min)} – ${pesos(max)}` : min > 0 ? pesos(min) : "",
-    }, origen);
+    // Título, empresa y salario salen igual que en la página de la vacante.
+    const v = rowToVacante(fila);
+    const comun = { titulo: v.titulo, empresa: v.empresa, provincia: v.provincia, modalidad: v.modalidad, salario: v.salario };
+    const png = ig ? await imagenVacanteIG({ ...comun, tipo: v.tipo, conSalario: !!v.salario }, origen) : await imagenVacante({ id: v.id, area: v.area, ...comun }, origen);
     return new Response(png as BodyInit, { headers: { "content-type": "image/png", "cache-control": "public, max-age=3600, s-maxage=86400" } });
   } catch (e) {
     console.error(e);

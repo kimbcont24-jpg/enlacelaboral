@@ -1,6 +1,7 @@
 import satori from "satori";
 import { initWasm, Resvg } from "@resvg/resvg-wasm";
 import { componerNombre } from "./monograma";
+import { nodoVacante, type DatosVacante } from "./og-vacante";
 
 /**
  * Imagen de vista previa (1200×630) de una vacante, para WhatsApp, Facebook, Instagram y Google.
@@ -16,19 +17,37 @@ let wasmListo: Promise<void> | null = null;
 
 async function preparar(origen: string) {
   if (!fuentes) {
-    const [f600, f800, u900] = await Promise.all([fetch(`${origen}/og/figtree-600.woff`), fetch(`${origen}/og/figtree-800.woff`), fetch(`${origen}/og/unbounded-900.woff`)]);
-    if (!f600.ok || !f800.ok || !u900.ok) throw new Error("No se pudieron cargar las fuentes");
+    const [f600, f800, u900, s900] = await Promise.all([fetch(`${origen}/og/figtree-600.woff`), fetch(`${origen}/og/figtree-800.woff`), fetch(`${origen}/og/unbounded-900.woff`), fetch(`${origen}/og/sofia-condensed-900.woff`)]);
+    if (!f600.ok || !f800.ok || !u900.ok || !s900.ok) throw new Error("No se pudieron cargar las fuentes");
     fuentes = [
       { name: "Figtree", data: await f600.arrayBuffer(), weight: 600, style: "normal" },
       { name: "Figtree", data: await f800.arrayBuffer(), weight: 800, style: "normal" },
       // Unbounded: titulares de las imágenes de páginas (og-paginas.ts).
       { name: "Unbounded", data: await u900.arrayBuffer(), weight: 900, style: "normal" },
+      // Sofia Sans Extra Condensed: títulos de las vacantes (og-vacante.ts).
+      { name: "Sofia Condensed", data: await s900.arrayBuffer(), weight: 900, style: "normal" },
     ];
   }
   if (!wasmListo) {
     wasmListo = fetch(`${origen}/og/resvg.wasm`).then((r) => { if (!r.ok) throw new Error("No se pudo cargar resvg"); return r.arrayBuffer(); }).then((b) => initWasm(b)).catch((e) => { wasmListo = null; throw e; });
   }
   await wasmListo;
+}
+
+/** SVG → PNG liberando la memoria del wasm: sin esto se iba llenando y, de vez en cuando, resvg se caía («unreachable»). Reintenta una vez. */
+export function aPng(svg: string, ancho: number, intento = 0): Uint8Array {
+  let r: InstanceType<typeof Resvg> | null = null;
+  try {
+    r = new Resvg(svg, { fitTo: { mode: "width", value: ancho } });
+    const img = r.render(), png = img.asPng();
+    img.free();
+    return png;
+  } catch (e) {
+    if (intento) throw e;
+    return aPng(svg, ancho, 1);
+  } finally {
+    try { r?.free(); } catch { /* ya liberado */ }
+  }
 }
 
 export type Nodo = { type: string; props: Record<string, unknown> };
@@ -50,119 +69,11 @@ const nombre = (tam: number, c1: string, c2: string) =>
 const SIN = "Empresa no indicada";
 const tamTitulo = (t: string, l1: number, l2: number, g: number, m: number, p: number) => (t.length > l2 ? p : t.length > l1 ? m : g);
 
-/* ───────── Modelo A · Noche ───────── */
-function modeloA(d: Datos): Nodo {
-  const tt = tamTitulo(d.titulo, 28, 50, 78, 62, 50);
-  const pill = (t: string) => h("div", { style: { padding: "10px 22px", borderRadius: 999, border: "2px solid rgba(255,255,255,0.35)", color: "#fff", fontSize: 25, fontWeight: 600 } }, t);
-  return h("div", { style: { width: 1200, height: 630, flexDirection: "column", background: "linear-gradient(135deg, #0d3a70 0%, #071f3d 100%)", fontFamily: "Figtree", color: "#fff", position: "relative", overflow: "hidden" } },
-    h("div", { style: { position: "absolute", right: -250, top: -330, width: 560, height: 560, borderRadius: 999, background: "rgba(29,111,242,0.30)" } }),
-    h("div", { style: { position: "absolute", right: -90, top: 170, width: 300, height: 300, borderRadius: 999, border: "3px solid rgba(142,193,255,0.25)" } }),
-    h("div", { style: { position: "absolute", left: 0, top: 0, width: 14, height: 630, background: AZUL } }),
-    h("div", { style: { alignItems: "center", justifyContent: "space-between", padding: "44px 64px 0 72px" } },
-      h("div", { style: { alignItems: "center", gap: 12 } }, marca(54, "#ffffff", CIELO), nombre(34, "#fff", CIELO)),
-      h("div", { style: { padding: "9px 20px", borderRadius: 999, background: AZUL, fontSize: 20, fontWeight: 800, letterSpacing: 3 } }, "NUEVA VACANTE"),
-    ),
-    h("div", { style: { flexDirection: "column", flex: 1, padding: "34px 64px 0 72px" } },
-      d.empresa !== SIN ? h("div", { style: { fontSize: 28, fontWeight: 600, color: CIELO } }, d.empresa) : null,
-      h("div", { style: { marginTop: 10, fontSize: tt, fontWeight: 800, lineHeight: 1.06, letterSpacing: -1.5, display: "block", lineClamp: 2, maxWidth: 1000 } }, d.titulo),
-      h("div", { style: { gap: 12, marginTop: 24, flexWrap: "wrap" } }, pill(d.provincia), pill(d.modalidad), pill(d.tipo)),
-    ),
-    h("div", { style: { alignItems: "flex-end", justifyContent: "space-between", padding: "0 64px 44px 72px" } },
-      d.conSalario
-        ? h("div", { style: { flexDirection: "column" } },
-            h("div", { style: { fontSize: 19, fontWeight: 800, color: CIELO, letterSpacing: 3 } }, "SALARIO"),
-            h("div", { style: { fontSize: 46, fontWeight: 800, color: "#6ee7a0", marginTop: 2 } }, d.salario))
-        : h("div", { style: { flexDirection: "column" } },
-            h("div", { style: { fontSize: 28, fontWeight: 800 } }, "Aplica gratis, sin crear cuenta"),
-            h("div", { style: { fontSize: 23, fontWeight: 600, color: CIELO, marginTop: 4 } }, "enlacelaboralrd.com")),
-      h("div", { style: { flexDirection: "column", alignItems: "flex-end", gap: 10 } },
-        h("div", { style: { padding: "16px 30px", borderRadius: 16, background: "#fff", color: NAVY, fontSize: 27, fontWeight: 800 } }, "Ver y aplicar »"),
-        d.conSalario ? h("div", { style: { fontSize: 22, fontWeight: 600, color: CIELO } }, "enlacelaboralrd.com") : null),
-    ),
-  );
-}
 
-/* ───────── Modelo B · Dividida ───────── */
-function modeloB(d: Datos): Nodo {
-  const tt = tamTitulo(d.titulo, 30, 60, 68, 56, 46);
-  const pill = (t: string) => h("div", { style: { padding: "10px 20px", borderRadius: 999, background: "#e8eef6", color: NAVY, fontSize: 24, fontWeight: 600 } }, t);
-  const punto = (t: string) => h("div", { style: { alignItems: "center", gap: 12, fontSize: 24, fontWeight: 600, color: "#fff" } },
-    h("div", { style: { width: 10, height: 10, borderRadius: 99, background: CIELO } }), t);
-  return h("div", { style: { width: 1200, height: 630, fontFamily: "Figtree", color: TINTA, background: "#fff" } },
-    h("div", { style: { width: 800, flexDirection: "column", padding: "52px 48px 48px 60px" } },
-      h("div", { style: { alignItems: "center", gap: 12 } },
-        h("div", { style: { width: 8, height: 30, background: AZUL, borderRadius: 4 } }),
-        h("div", { style: { fontSize: 21, fontWeight: 800, color: AZUL, letterSpacing: 4 } }, "VACANTE")),
-      h("div", { style: { marginTop: 26, fontSize: tt, fontWeight: 800, color: NAVY, lineHeight: 1.06, letterSpacing: -1.5, display: "block", lineClamp: 3 } }, d.titulo),
-      d.empresa !== SIN ? h("div", { style: { marginTop: 14, fontSize: 28, fontWeight: 600, color: GRIS } }, d.empresa) : null,
-      h("div", { style: { gap: 10, marginTop: 24, flexWrap: "wrap" } }, pill(d.provincia), pill(d.modalidad), pill(d.tipo)),
-      d.conSalario
-        ? h("div", { style: { marginTop: "auto", alignItems: "center", gap: 16, padding: "14px 22px", borderRadius: 18, background: "#e7f6ee", alignSelf: "flex-start" } },
-            h("div", { style: { fontSize: 19, fontWeight: 800, color: VERDE, letterSpacing: 2 } }, "SALARIO"),
-            h("div", { style: { fontSize: 36, fontWeight: 800, color: VERDE } }, d.salario))
-        : h("div", { style: { marginTop: "auto", fontSize: 24, fontWeight: 600, color: GRIS } }, "Requisitos y cómo aplicar, claros y en un solo lugar."),
-    ),
-    h("div", { style: { width: 400, flexDirection: "column", alignItems: "center", background: "linear-gradient(160deg, #0d3a70 0%, #071f3d 100%)", padding: "50px 36px 40px", position: "relative", overflow: "hidden" } },
-      h("div", { style: { position: "absolute", right: -130, top: -130, width: 240, height: 240, borderRadius: 999, background: "rgba(29,111,242,0.35)" } }),
-      marca(104, "#ffffff", CIELO),
-      h("div", { style: { marginTop: 12 } }, nombre(36, "#fff", CIELO)),
-      h("div", { style: { flexDirection: "column", gap: 12, marginTop: 36, alignSelf: "flex-start", paddingLeft: 14 } }, punto("Aplica en 1 minuto"), punto("Sin crear cuenta"), punto("Gratis")),
-      h("div", { style: { marginTop: "auto", padding: "15px 30px", borderRadius: 16, background: AZUL, color: "#fff", fontSize: 26, fontWeight: 800 } }, "Ver vacante »"),
-      h("div", { style: { marginTop: 14, fontSize: 22, fontWeight: 600, color: CIELO } }, "enlacelaboralrd.com"),
-    ),
-  );
+/** Vista previa de una vacante (1200×630). Los diseños viven en og-vacante.ts y los dibujos en og-objetos.ts. */
+export async function imagenVacante(d: DatosVacante, origen: string): Promise<Uint8Array> {
+  return render(nodoVacante(d), 1200, 630, origen);
 }
-
-/* ───────── Modelo C · Ficha ───────── */
-function modeloC(d: Datos): Nodo {
-  const tt = tamTitulo(d.titulo, 30, 48, 74, 60, 48);
-  const fv = d.conSalario ? 23 : 27;
-  const dato = (rot: string, val: string, color = NAVY, flex = 1) => h("div", { style: { flex, gap: 18 } },
-    h("div", { style: { width: 2, background: "#e3e9f2", borderRadius: 2 } }),
-    h("div", { style: { flexDirection: "column" } },
-      h("div", { style: { fontSize: 17, fontWeight: 800, color: GRIS, letterSpacing: 2.5 } }, rot),
-      h("div", { style: { fontSize: fv, fontWeight: 800, color, marginTop: 4, whiteSpace: "nowrap" } }, val)));
-  return h("div", { style: { width: 1200, height: 630, flexDirection: "column", fontFamily: "Figtree", color: TINTA, background: "linear-gradient(135deg, #dfeafc 0%, #f4f7fb 60%)", position: "relative", overflow: "hidden" } },
-    h("div", { style: { position: "absolute", right: -150, top: -200, width: 300, height: 300, borderRadius: 999, background: "rgba(29,111,242,0.16)" } }),
-    h("div", { style: { alignItems: "center", justifyContent: "space-between", padding: "34px 56px 0" } },
-      h("div", { style: { alignItems: "center", gap: 10 } }, marca(48), nombre(31, NAVY, AZUL)),
-      h("div", { style: { fontSize: 24, fontWeight: 800, color: NAVY } }, "enlacelaboralrd.com"),
-    ),
-    h("div", { style: { flexDirection: "column", flex: 1, margin: "24px 56px 0", padding: "34px 40px 30px", borderRadius: 32, background: "#fff", boxShadow: "0 18px 40px rgba(10,47,92,0.14)" } },
-      h("div", { style: { alignItems: "center", gap: 16 } },
-        h("div", { style: { width: 58, height: 58, borderRadius: 16, background: NAVY, color: "#fff", fontSize: 30, fontWeight: 800, alignItems: "center", justifyContent: "center" } }, d.empresa.trim().charAt(0).toUpperCase()),
-        h("div", { style: { flexDirection: "column" } },
-          h("div", { style: { fontSize: 17, fontWeight: 800, color: AZUL, letterSpacing: 3 } }, "ESTÁ CONTRATANDO"),
-          h("div", { style: { fontSize: 27, fontWeight: 800, color: TINTA } }, d.empresa)),
-      ),
-      h("div", { style: { marginTop: 20, fontSize: tt, fontWeight: 800, color: NAVY, lineHeight: 1.06, letterSpacing: -1.5, display: "block", lineClamp: 2 } }, d.titulo),
-      h("div", { style: { marginTop: "auto", gap: 18 } },
-        dato("UBICACIÓN", d.provincia), dato("MODALIDAD", d.modalidad), dato("JORNADA", d.tipo),
-        d.conSalario ? dato("SALARIO", d.salario, VERDE, 1.5) : null),
-    ),
-    h("div", { style: { alignItems: "center", justifyContent: "center", gap: 14, height: 76, marginTop: 26, background: AZUL, color: "#fff", fontSize: 27, fontWeight: 800 } },
-      "Toca para ver los requisitos y aplicar gratis »"),
-  );
-}
-
-/**
- * Cada vacante usa un modelo según lo que trae:
- *  · con salario publicado → Noche (el salario resalta en verde);
- *  · sin salario y con empresa → Ficha («Está contratando»);
- *  · sin salario y sin empresa → Dividida (la marca llena el espacio).
- */
-function plantilla(d: Datos): Nodo {
-  if (d.conSalario) return modeloA(d);
-  return d.empresa === SIN ? modeloB(d) : modeloC(d);
-}
-
-export async function imagenVacante(d: Datos, origen: string): Promise<Uint8Array> {
-  await preparar(origen);
-  const svg = await satori(plantilla(d) as never, { width: 1200, height: 630, fonts: fuentes! });
-  const png = new Resvg(svg, { fitTo: { mode: "width", value: 1200 } }).render().asPng();
-  return png;
-}
-
 
 /* ───────── Instagram (1080×1350, vertical 4:5) ─────────
  * Instagram recorta las imágenes horizontales en su cuadrícula; estas van al tamaño exacto del feed.
@@ -239,7 +150,7 @@ function portadaIG(lista: Resumen[], fecha: string): Nodo {
 export async function render(nodo: Nodo, w: number, alto: number, origen: string): Promise<Uint8Array> {
   await preparar(origen);
   const svg = await satori(nodo as never, { width: w, height: alto, fonts: fuentes!, loadAdditionalAsset: async (code: string, seg: string) => (code === "emoji" ? `data:image/svg+xml;base64,${btoa(await emoji(seg))}` : seg) });
-  return new Resvg(svg, { fitTo: { mode: "width", value: w } }).render().asPng();
+  return aPng(svg, w);
 }
 const emojiCache = new Map<string, string>();
 async function emoji(seg: string): Promise<string> {
@@ -283,7 +194,7 @@ function modeloArticulo(d: DatosArticulo): Nodo {
 export async function imagenArticulo(d: DatosArticulo, origen: string): Promise<Uint8Array> {
   await preparar(origen);
   const svg = await satori(modeloArticulo(d) as never, { width: 1200, height: 630, fonts: fuentes! });
-  return new Resvg(svg, { fitTo: { mode: "width", value: 1200 } }).render().asPng();
+  return aPng(svg, 1200);
 }
 
 /* ───────── Observatorio Laboral: tarjeta del mes ───────── */
