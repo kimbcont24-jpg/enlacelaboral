@@ -38,6 +38,8 @@ const GUSTAN = [
   /^helados-bon$/, /^caribbean-cinemas$/, /^starbucks/, /^scotiabank/, /^plaza-lama$/, /^eaton$/, /^mcdonald/, /^four-seasons/, /^costasur-casa-de-campo$/, /^(afp-)?crecer$/,
 ];
 
+export const esMuyBuscada = (slug: string) => GUSTAN.some((r) => r.test(slug));
+
 const clave = (n: string) => n.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "").replace(/(srl|sas|sa|inc)$/, "");
 /** «Poder Judicial de la República Dominicana» → «Poder Judicial»; «Claro RD» → «Claro»; sin lo que va entre paréntesis. */
 const corto = (n: string) => n.replace(/\s*\([^)]*\)/g, "").replace(/\s+(de la República Dominicana|RD)$/i, "").trim() || n;

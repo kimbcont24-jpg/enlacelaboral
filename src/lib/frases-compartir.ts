@@ -86,7 +86,7 @@ function ordenar(p: Parameters<typeof armar>[2], c: Canal) { return c === "li" ?
 
 /* ───────── Empresas ───────── */
 
-export const frasesEmpresa = (nombre: string, vs: Vacante[], consultora: boolean): Hacer => (c, enlace) => {
+export const frasesEmpresa = (nombre: string, vs: Vacante[], consultora: boolean, aliada = false, directo = false): Hacer => (c, enlace) => {
   const { total, nuevas, salario, sinExp } = contar(vs), e = sano(nombre), hay = total === 1 ? "*1 vacante abierta*" : `*${n(total)} vacantes abiertas*`;
   if (!total) return armar(c, enlace, [
     ["perfil", "Conócela", consultora ? `¿Conoces a *${e}*?\nEs una de las firmas que reclutan en RD. En su perfil salen sus vacantes cuando hay alguna abierta` : `¿Te gustaría trabajar en *${e}*?\nHoy no tiene vacantes en Enlace Laboral, pero en su perfil salen cuando se abren. Guarda el enlace`],
@@ -96,6 +96,8 @@ export const frasesEmpresa = (nombre: string, vs: Vacante[], consultora: boolean
     ["pregunta", "Pregunta", consultora ? `¿Buscas trabajo?\nCon *${e}* hay ${hay} ahora mismo. Mira los puestos y aplica` : `¿Te gustaría trabajar en *${e}*?\nAhora mismo hay ${hay}. Mira los puestos y aplica`],
     ["favor", "Para reenviar", `Alguien que conoces puede encajar aquí.\n*${e}* tiene ${hay}. Mándale el enlace`],
   ];
+  if (aliada) p.push(["aliada", "Empresa aliada", `🤝 *${e}* es ${consultora ? "una firma" : "una empresa"} aliada de Enlace Laboral.\n${directo ? "Publica con nosotros" : "Tiene su perfil verificado"} y hoy tiene ${hay}. Conócela y aplica`]);
+  else if (directo) p.push(["directo", "Trato directo", `✅ *${e}* publica con Enlace Laboral.\nTiene ${hay} ahora mismo. Mira los requisitos y aplica`]);
   if (total > 1) p.push(["lista", "Con lista", `📋 Vacantes abiertas ${consultora ? "con" : "en"} *${e}*:\n\n${listaDe(vs, false)}\n\n${total > 5 ? `Y hay más: *${n(total)}* en total. ` : ""}Mira los requisitos aquí`]);
   if (nuevas >= 2) p.push(["nuevas", "Recién publicadas", `🆕 *${n(nuevas)} vacantes nuevas* ${consultora ? "con" : "en"} *${e}* en los últimos 3 días.\nMíralas hoy y aplica temprano`]);
   if (salario >= 2) p.push(["salario", "Con salario", `💰 *${e}* tiene *${n(salario)} vacantes con el salario a la vista*.\nMira cuánto pagan antes de aplicar`]);
@@ -104,6 +106,21 @@ export const frasesEmpresa = (nombre: string, vs: Vacante[], consultora: boolean
   p.push(["profesional", "Profesional", `*${e}* tiene ${hay} en República Dominicana.\nEn el enlace están los puestos, los requisitos y cómo aplicar`, "Si alguien de tu red encaja, compártelo."]);
   return armar(c, enlace, ordenar(p, c));
 };
+
+/** Varias empresas en un solo mensaje. Cambian cada día para que todas tengan su turno. */
+export function rondaEmpresas(titulo: string, lista: { nombre: string; total: number; enlace: string }[], c: Canal, cuantas = 5): string {
+  const dia = Math.floor((Date.now() - 4 * 3600e3) / 864e5), desde = lista.length > cuantas ? (dia * cuantas) % lista.length : 0;
+  const hoy = [...lista.slice(desde), ...lista.slice(0, desde)].slice(0, cuantas);
+  return limpiar(`${titulo}\n\n${hoy.map((x) => `▪️ *${sano(x.nombre)}*: ${x.total === 1 ? "1 vacante" : `${n(x.total)} vacantes`}\n${x.enlace}`).join("\n\n")}\n\nAplicar es gratis. ${cierre(c, dia)}`, c);
+}
+
+/** Para mandárselo a la propia empresa: si ella lo comparte, llega a gente a la que Enlace no llega. */
+export function mensajeParaEmpresa(nombre: string, total: number, url: string, relacion: "aliada" | "directo" | "ninguna", persona = ""): string {
+  const e = sano(nombre), hola = `Hola${persona ? `, ${sano(persona).split(" ")[0]}` : `, equipo de ${e}`}. Les escribe Enlace Laboral RD.`, vac = total === 1 ? "su vacante abierta" : `sus ${n(total)} vacantes abiertas`;
+  if (relacion !== "ninguna" && total) return `${hola}\n\nGracias por publicar con nosotros. Esta es la página con ${vac}:\n${url}\n\nSi la comparten en sus redes y con su equipo, va a llegar a más candidatos. Su propia gente suele conocer a quien encaja.`;
+  if (relacion !== "ninguna") return `${hola}\n\nSu perfil sigue activo, pero ahora mismo no tiene vacantes abiertas:\n${url}\n\n¿Están buscando a alguien? Publicar es gratis y desde su cuenta toma pocos minutos. Si prefieren, nos mandan el flyer y lo subimos.`;
+  return `${hola}\n\nReunimos en una página ${total ? vac : "la información de su empresa"} para que más personas ${total ? "las" : "la"} encuentren:\n${url}\n\nDesde ahí pueden reclamar su perfil gratis, ponerle su logo y publicar ustedes mismos. Si algo no está correcto, avísennos y lo corregimos.`;
+}
 
 /* ───────── Una vacante ───────── */
 

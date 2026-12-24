@@ -15,7 +15,7 @@ import { renderErrorPage } from "./lib/error-page";
 import { combosActivos, empresaIndexable, filtrarLanding, landingsArea, landingsColeccion, landingsNivel, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, slug, tituloLanding } from "./lib/empleos";
 import { imagenLanding } from "./lib/og-meta";
 import { articulo as ogPortadaArticulo } from "./lib/og-blog";
-import { empresa as ogEmpresa } from "./lib/og-empresa";
+import { nodoEmpresa, puestosDe } from "./lib/og-empresa";
 import { datosBusqueda, datosGrupo, nodoGrupo, realesDe } from "./lib/og-grupos";
 import { clasico, clasicoBusqueda } from "./lib/og-grupos-clasicos";
 import { logoListo } from "./lib/og-logo";
@@ -262,6 +262,16 @@ async function logoEmpresa(s: string, origen: string) {
   }
 }
 
+/** ¿Tiene su cuenta verificada? Solo esas llevan el diseño «Empresa aliada», diga lo que diga el enlace. */
+async function esAliadaServidor(s: string): Promise<boolean> {
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/empresas_aliadas_slugs`, { method: "POST", headers: { apikey: SB_KEY, authorization: `Bearer ${SB_KEY}`, "content-type": "application/json" }, body: "{}", signal: AbortSignal.timeout(3000) });
+    return r.ok && ((await r.json()) as unknown[]).some((x) => (typeof x === "string" ? x : String(Object.values(x as object)[0] ?? "")) === s);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * /og/empleos/<slug>.png → vista previa de las páginas /empleos/* (provincia, área, puesto, colección, combinación; lib/og-grupos)
  * y de las empresas (?n=<nombre>, solo si el nombre corresponde al slug; lib/og-empresa). Estilo del 24 dic 2026.
@@ -279,7 +289,8 @@ async function ogLanding(s: string, n: string, origen: string, diseno?: Diseno, 
     const pedido = n.trim().slice(0, 80);
     const nombre = v ? (slug(v.empresa) === s ? v.empresa : v.recluta!) : pedido;
     if (!nombre || slug(nombre) !== s) return imagenRespaldo(origen);
-    nodo = ogEmpresa({ nombre, slug: s, total: suyas.length, logo: await logoEmpresa(s, origen) });
+    const [logo, aliada] = await Promise.all([logoEmpresa(s, origen), diseno === 3 ? esAliadaServidor(s) : false]);
+    nodo = nodoEmpresa({ nombre, slug: s, total: suyas.length, logo, aliada, puestos: diseno === 2 ? puestosDe(suyas) : [] }, diseno);
   }
   try {
     return new Response((await render(nodo, 1200, 630, origen, mini ? 480 : undefined)) as BodyInit, { headers: mini ? MINIATURA : CON_CANTIDAD });
