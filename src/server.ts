@@ -17,11 +17,12 @@ import { imagenLanding } from "./lib/og-meta";
 import { articulo as ogPortadaArticulo } from "./lib/og-blog";
 import { empresa as ogEmpresa } from "./lib/og-empresa";
 import { datosBusqueda, datosGrupo, nodoGrupo, realesDe } from "./lib/og-grupos";
+import { clasico, clasicoBusqueda } from "./lib/og-grupos-clasicos";
 import { logoListo } from "./lib/og-logo";
 import { ilustracionDe } from "./lib/blog-temas";
 import { marcaDe } from "./lib/motivar-empresas";
 import { busquedaConocida } from "./lib/grupos";
-import { busquedaLimpia, type Diseno } from "./lib/grupos-enlace";
+import { busquedaLimpia, esAnterior, type Diseno } from "./lib/grupos-enlace";
 import { NOMBRE_PUESTO, calcularObservatorio, esMesValido, mesActual, mesesObservatorio, nombreMes, rangoMes, type FilaObs, type Observatorio } from "./lib/observatorio";
 import { imagenDuelo, imagenObservatorio, imagenVacante, render } from "./lib/og";
 import { portadaIG2, vacanteIG2 } from "./lib/ig";
@@ -269,7 +270,7 @@ async function ogLanding(s: string, n: string, origen: string, diseno?: Diseno):
   let nodo;
   if (l) {
     const lista = filtrarLanding(l, jobs);
-    nodo = nodoGrupo(datosGrupo(l, lista.length, diseno === 2 ? realesDe(l, lista) : []), diseno);
+    nodo = esAnterior(diseno) ? clasico(l, diseno!) : nodoGrupo(datosGrupo(l, lista.length, diseno === 2 ? realesDe(l, lista) : []), diseno);
   } else {
     const suyas = jobs.filter((j) => slug(j.empresa) === s || (!!j.recluta && slug(j.recluta) === s)), v = suyas[0];
     const pedido = n.trim().slice(0, 80);
@@ -285,7 +286,7 @@ async function ogLanding(s: string, n: string, origen: string, diseno?: Diseno):
   }
 }
 
-const disenoDe = (d: string | null) => (/^[1-4]$/.test(d ?? "") ? (Number(d) as Diseno) : undefined);
+const disenoDe = (d: string | null) => (/^[1-9]$/.test(d ?? "") ? (Number(d) as Diseno) : undefined);
 
 /**
  * /og/busqueda.png?q=Servicio → vista previa de una búsqueda del listado (/vacantes?q=…). Con &p=Santiago, la de provincia.
@@ -300,7 +301,7 @@ async function ogBusqueda(q: string, p: string, origen: string, diseno?: Diseno)
     // Se cuenta igual que en el listado, para que la imagen y la página digan lo mismo.
     const { filtrosDeBusqueda, resultadosListado } = await import("./lib/listado");
     const lista = resultadosListado(jobs, filtrosDeBusqueda({ q: texto, provincia: prov?.nombre }), texto, "reciente", new Map());
-    return new Response((await render(nodoGrupo(datosBusqueda(texto, lista.length, prov, diseno === 2 ? realesDe(null, lista) : []), diseno), 1200, 630, origen)) as BodyInit, { headers: CON_CANTIDAD });
+    return new Response((await render(esAnterior(diseno) ? clasicoBusqueda(texto, prov, diseno!) : nodoGrupo(datosBusqueda(texto, lista.length, prov, diseno === 2 ? realesDe(null, lista) : []), diseno), 1200, 630, origen)) as BodyInit, { headers: CON_CANTIDAD });
   } catch (e) {
     console.error("og busqueda", e);
     return imagenRespaldo(origen);

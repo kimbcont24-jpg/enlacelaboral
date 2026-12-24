@@ -7,7 +7,7 @@ import { sinTildes } from "@/lib/buscar";
 import { nombreCorto } from "@/lib/empleos";
 import { leerMetricas, type FilaMetrica } from "@/lib/espacios-marcas";
 import { TIPOS_GRUPO, type TipoGrupo } from "@/lib/grupos";
-import { CANALES, claveGrupo, DISENOS, marcaEnlace, type Canal, type Diseno } from "@/lib/grupos-enlace";
+import { CANALES, claveGrupo, disenosDe, esAnterior, marcaEnlace, type Canal, type Diseno } from "@/lib/grupos-enlace";
 import { combinar, fichasDe, haceCuanto, historiaDe, hoyRD, iconoDe, marcarCompartido, MINIMO, sugerencias, todasLasCombinaciones, type Ficha } from "@/lib/grupos-panel";
 import { imagenLanding } from "@/lib/og-meta";
 import { CANAL_WHATSAPP, SITIO, useVacantes, type Vacante } from "@/lib/vacantes";
@@ -16,9 +16,9 @@ const n = (x: number) => x.toLocaleString("es-DO");
 const canales = Object.keys(CANALES) as Canal[];
 const pastilla = (on: boolean) => `min-h-9 rounded-full border px-3 text-sm font-semibold ${on ? "border-primary bg-primary text-white" : "border-border hover:border-primary"}`;
 const boton = "inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold";
-/** La vista previa se pide a este mismo sitio (en producción es el dominio). Las provincias tienen un solo diseño. */
-const imagenDe = (f: Ficha, d: Diseno) => imagenLanding(f.slug, undefined, f.tipo === "provincia" ? undefined : d, f.total).replace(SITIO, "");
-const enlaceDe = (f: Ficha, c: Canal, d: Diseno) => `${SITIO}/empleos/${f.slug}?c=${marcaEnlace(c, f.tipo === "provincia" || (d === 1 && f.tipo !== "combinacion") ? undefined : d)}`;
+/** La vista previa se pide a este mismo sitio (en producción es el dominio). */
+const imagenDe = (f: Ficha, d: Diseno) => imagenLanding(f.slug, undefined, f.tipo === "provincia" && d === 1 ? undefined : d, f.total).replace(SITIO, "");
+const enlaceDe = (f: Ficha, c: Canal, d: Diseno) => `${SITIO}/empleos/${f.slug}?c=${marcaEnlace(c, d === 1 && f.tipo !== "combinacion" ? undefined : d)}`;
 const mensajeDe = (f: Ficha) => `📢 *${f.titulo}*\n${n(f.total)} vacantes publicadas en los últimos 30 días. Aplica gratis, sin crear cuenta.`;
 
 function Icono({ f, className = "" }: { f: Ficha; className?: string }) {
@@ -177,11 +177,14 @@ function Editor({ f, ultimo, alMarcar }: { f: Ficha; ultimo: string; alMarcar: (
     <Tarjeta titulo={f.titulo} ayuda={`${haceCuanto(ultimo)}.`}>
       {f.total < MINIMO && <p className="mb-3 rounded-xl bg-[#fff6db] p-3 text-sm font-semibold text-[#6b4a00]">Tiene {f.total === 1 ? "1 vacante" : `${f.total} vacantes`}. Mejor súmale otra provincia o comparte el grupo completo.</p>}
       <img key={imagenDe(f, diseno)} src={imagenDe(f, diseno)} width={1200} height={630} alt={`Imagen que saldrá al compartir: ${f.titulo}`} className="aspect-[1200/630] w-full rounded-xl border border-border bg-muted" />
-      {f.tipo !== "provincia" && (
-        <div className="mt-3 grid grid-cols-4 gap-2" role="group" aria-label="Diseño de la imagen">
-          {DISENOS.map((d) => <button key={d.n} type="button" aria-pressed={diseno === d.n} onClick={() => setDiseno(d.n)} className={`rounded-lg border-2 p-0.5 text-xs font-semibold ${diseno === d.n ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:border-border"}`}><img src={imagenDe(f, d.n)} width={1200} height={630} alt="" loading="lazy" className="aspect-[1200/630] w-full rounded-md bg-muted" /><span className="mt-1 block">{d.nombre}</span></button>)}
+      {([["Nuevos", false], ["Anteriores", true]] as const).map(([t, antes]) => (
+        <div key={t} role="group" aria-label={`Diseños: ${t.toLowerCase()}`}>
+          <p className={`${rotulo} mt-3`}>{t}</p>
+          <div className="mt-1 grid grid-cols-4 gap-2">
+            {disenosDe(f.tipo).filter((d) => esAnterior(d.n) === antes).map((d) => <button key={d.n} type="button" aria-pressed={diseno === d.n} onClick={() => setDiseno(d.n)} className={`rounded-lg border-2 p-0.5 text-xs font-semibold ${diseno === d.n ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:border-border"}`}><img src={imagenDe(f, d.n)} width={1200} height={630} alt="" loading="lazy" className="aspect-[1200/630] w-full rounded-md bg-muted" /><span className="mt-1 block">{d.nombre}</span></button>)}
+          </div>
         </div>
-      )}
+      ))}
       <p className={`${rotulo} mt-5`}>¿Dónde lo vas a poner?</p>
       <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Dónde lo vas a poner">
         {canales.map((c) => <button key={c} type="button" aria-pressed={canal === c} onClick={() => setCanal(c)} className={pastilla(canal === c)}>{CANALES[c]}</button>)}

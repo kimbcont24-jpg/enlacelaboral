@@ -11,30 +11,30 @@ import { h, marca, type Nodo } from "./og";
  * Las demás páginas están en og-fijas.ts y las de grupos, provincias y empresas en og-grupos.ts y og-empresa.ts.
  */
 
-const NOCHE = "#06172E", NOCHE2 = "#040F20", NAVY = "#0B2E5C", AZUL = "#1E6FF0", AZUL_E = "#1A5FD6", CIELO = "#8EC1FF", ORO = "#FFC93C";
-const U = "Unbounded", F = "Figtree";
+export const NOCHE = "#06172E", NOCHE2 = "#040F20", NAVY = "#0B2E5C", AZUL = "#1E6FF0", AZUL_E = "#1A5FD6", CIELO = "#8EC1FF", ORO = "#FFC93C";
+export const U = "Unbounded", F = "Figtree";
 
-const div = (style: Record<string, unknown>, ...hijos: unknown[]) => h("div", { style }, ...hijos);
+export const div = (style: Record<string, unknown>, ...hijos: unknown[]) => h("div", { style }, ...hijos);
 const span = (style: Record<string, unknown>, texto: string) => h("span", { style }, texto);
 
 /** «Enlace Laboral» con el ícono. */
-const logo = (tam: number, c1 = "#fff", c2 = CIELO, conMarca = true) =>
+export const logo = (tam: number, c1 = "#fff", c2 = CIELO, conMarca = true) =>
   div({ alignItems: "center", gap: 12 },
     conMarca ? marca(Math.round(tam * 1.3), c1 === "#fff" ? "#ffffff" : c1, c2) : null,
     div({ fontFamily: F, fontSize: tam, fontWeight: 800, letterSpacing: -0.5, color: c1 }, span({}, "Enlace"), span({ color: c2, marginLeft: tam * 0.26 }, "Laboral")));
 
-const pildora = (texto: string, fondo: string, color: string, borde = false) =>
+export const pildora = (texto: string, fondo: string, color: string, borde = false) =>
   div({ padding: "10px 20px", borderRadius: 999, fontSize: 21, fontWeight: 800, fontFamily: F, ...(borde ? { border: "2px solid rgba(255,255,255,0.4)", color: "#fff" } : { background: fondo, color }) }, texto);
 
 /** Tamaño de letra para que el texto quepa en `ancho` en hasta `lineas` líneas (Unbounded Black ≈ 0,8 em por letra). */
-function encajar(texto: string, ancho: number, max: number, min: number, lineas = 1, factor = 0.8): number {
+export function encajar(texto: string, ancho: number, max: number, min: number, lineas = 1, factor = 0.8): number {
   const palabraLarga = Math.max(...texto.split(/\s+/).map((p) => p.length), 1);
   const porPalabra = ancho / (palabraLarga * factor);
   const porTotal = (ancho * lineas) / (texto.length * factor * 1.08);
   return Math.round(Math.max(min, Math.min(max, porPalabra, porTotal)));
 }
 
-const titular = (tam: number, color: string, texto: string, extra: Record<string, unknown> = {}) =>
+export const titular = (tam: number, color: string, texto: string, extra: Record<string, unknown> = {}) =>
   div({ fontFamily: U, fontWeight: 900, fontSize: tam, lineHeight: 1.02, letterSpacing: -Math.round(tam * 0.035), color, ...extra }, texto);
 
 /* ───────── L · Portada ───────── */
