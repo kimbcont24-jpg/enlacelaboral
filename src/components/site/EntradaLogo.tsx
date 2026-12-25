@@ -16,8 +16,11 @@ import { LogoHorizontal } from "@/components/site/Logo";
  *   lo quitaba de golpe a los 6 s.
  * - Si ese guion no corre, este componente hace lo mismo al cargar (como antes) y el CSS de seguridad sigue ahí.
  * - Tocar la pantalla la salta.
+ * - Solo al abrir el sitio por la portada, nunca al llegar a ella desde otra página (24 dic 2026). Al navegar, el router
+ *   vuelve a ejecutar `scriptEntrada`, pero `scriptViaje` ya no corre: la marca `data-entrada` se quedaba puesta y
+ *   escondía el logo del encabezado 6 s en cada página. Por eso solo actúa con la página cargando y, por si acaso, se quita sola.
  */
-export const scriptEntrada = `(function(){try{var d=document.documentElement;var forzar=/[?&]intro(=|&|$)/.test(location.search);if(location.pathname==="/"&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&(forzar||!sessionStorage.getItem("el_entrada"))){d.setAttribute("data-entrada","1")}}catch(e){}})();`;
+export const scriptEntrada = `(function(){try{if(document.readyState!=="loading")return;var d=document.documentElement;var forzar=/[?&]intro(=|&|$)/.test(location.search);if(location.pathname==="/"&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&(forzar||!sessionStorage.getItem("el_entrada"))){d.setAttribute("data-entrada","1");setTimeout(function(){d.removeAttribute("data-entrada")},9000)}}catch(e){}})();`;
 
 /**
  * El viaje del logo, en JavaScript suelto (sin React) para que corra en cuanto la entrada está en la página.
