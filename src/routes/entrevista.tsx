@@ -3,7 +3,7 @@ import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import {
-  ArrowRight, Check, ChevronDown, Copy, ExternalLink, HandCoins, ListChecks, MessageCircleQuestion, Mic, Radar, Scale, Search, ShieldCheck, Sparkles, TriangleAlert, Users, Wind, X, XCircle,
+  ArrowLeft, ArrowRight, CalendarCheck, Check, CheckCircle2, Layers, Lightbulb, List, Quote, ChevronDown, Copy, ExternalLink, HandCoins, ListChecks, MessageCircleQuestion, Mic, Radar, Scale, Search, ShieldCheck, Sparkles, TriangleAlert, Users, Wind, X, XCircle,
 } from "lucide-react";
 
 import { Entrevista } from "@/components/cv/Entrevista";
@@ -13,9 +13,9 @@ import { brutoParaNeto } from "@/lib/calculos";
 import { iniciarFx } from "@/lib/fx-pagina";
 import { ROLES, rolDe, type Rol } from "@/lib/cv-ayuda";
 import { CONSEJOS_DIA, GENERALES, POR_ROL, type Pregunta } from "@/lib/entrevista";
-import { DERECHOS, FORMATOS, HISTORIA, PARA_ELLOS, PLANES, REVISADO } from "@/lib/entrevista-preparar";
+import { DERECHOS, FORMATOS, HISTORIA, PARA_ELLOS, PENSAMIENTOS, PLANES, REVISADO } from "@/lib/entrevista-preparar";
 import { contarEntrevista } from "@/lib/entrevista-uso";
-import { ANTES_DE_ACEPTAR, SITUACIONES, rangoSugerido } from "@/lib/negociar";
+import { ANTES_DE_ACEPTAR, ERRORES_SALARIO, SITUACIONES, rangoSugerido } from "@/lib/negociar";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
 import { PLUS_ACTIVO } from "@/lib/plus-flag";
 import { MIN_CALCULO, MIN_RANGO, fetchObservaciones, filtrar, pesos, resumir } from "@/lib/radar-salarial";
@@ -204,6 +204,36 @@ function Fichas({ id, etiqueta, items, valor, onCambio, principal }: { id: strin
 
 const Titulo = ({ children }: { children: ReactNode }) => <h2 className="text-balance text-2xl font-extrabold tracking-tight md:text-3xl">{children}</h2>;
 
+/* ---------- Nube de ideas: se ven las ideas cortas; al tocar una sale su explicación ---------- */
+const TINTES = ["bg-[#e8f0fe]", "bg-[#fff0b8]", "bg-[#dff5e8]", "bg-[#ece6ff]"], FORMAS = ["58% 42% 48% 52% / 55% 50% 50% 45%", "45% 55% 55% 45% / 50% 58% 42% 50%", "52% 48% 42% 58% / 45% 52% 48% 55%"];
+function Nube({ id, items, centro }: { id: string; items: { k: string; panel: ReactNode }[]; centro?: string }) {
+  const [k, setK] = useState(0);
+  const [vistas, setVistas] = useState<Set<number>>(() => new Set([0]));
+  const abrir = (i: number) => { setK(i); setVistas((v) => new Set(v).add(i)); mostrar(`${id}-idea`); };
+  return (
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center">
+      <div>
+        <ul className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
+          {items.map((x, i) => (
+            <li key={x.k} className="ent-flota" style={{ animationDelay: `${i * -1.3}s` }}>
+              <button type="button" aria-pressed={i === k} aria-controls={`${id}-idea`} onClick={() => abrir(i)} style={{ borderRadius: FORMAS[i % FORMAS.length] }}
+                className={`relative min-h-16 px-6 font-extrabold leading-tight transition sm:min-h-20 sm:px-8 sm:text-lg ${i === k ? "scale-105 bg-[#0a2f5c] text-white shadow-[0_16px_30px_-16px_rgba(10,47,92,.8)]" : `${TINTES[i % TINTES.length]} text-[#0a2f5c] hover:scale-105`}`}>
+                {x.k}
+                {vistas.has(i) && i !== k && <span className="absolute -right-0.5 -top-0.5 grid size-5 place-items-center rounded-full bg-[#0f7a43] text-white"><Check className="size-3" aria-hidden="true" /><span className="sr-only">vista</span></span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-center text-sm font-semibold text-muted-foreground">{vistas.size === items.length ? "Las viste todas" : centro ?? "Toca una idea"}</p>
+      </div>
+      <div id={`${id}-idea`} aria-live="polite" className="scroll-my-24">{items.map((x, i) => <div key={x.k} hidden={i !== k} className="ent-sale rounded-3xl border border-border bg-background p-6 text-lg leading-relaxed sm:p-7">{x.panel}</div>)}</div>
+    </div>
+  );
+}
+/** En el celular la explicación sale debajo: se acerca a la vista solo si quedó fuera de la pantalla. */
+const mostrar = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+const Globo = ({ children }: { children: ReactNode }) => <p className="ent-globo relative rounded-3xl bg-[#0a2f5c] px-5 py-4 text-lg font-semibold leading-relaxed text-white">{children}</p>;
+
 /* ---------- Tarjetas que flotan en la portada (solo pantalla grande) ---------- */
 function Escenario({ pregunta }: { pregunta: string }) {
   const C = 2 * Math.PI * 22;
@@ -239,16 +269,20 @@ function Plan({ ir }: { ir: Ir }) {
         <Fichas id="plan" etiqueta="Cuándo es la entrevista" valor={k} onCambio={setK} items={PLANES} />
       </div>
       {PLANES.map((p) => (
-        <ol key={p.id} role="tabpanel" id={`plan-p-${p.id}`} aria-labelledby={`plan-t-${p.id}`} hidden={p.id !== k} className="mt-6 grid gap-3 [&[hidden]]:hidden sm:grid-cols-2 lg:grid-cols-4">
+        <div key={p.id} role="tabpanel" id={`plan-p-${p.id}`} aria-labelledby={`plan-t-${p.id}`} hidden={p.id !== k} className="ent-sale mt-2"><p className="text-lg text-muted-foreground">{p.nota}</p><ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {p.pasos.map((x, i) => {
-            const dentro = <><span className="text-3xl font-extrabold tabular-nums text-[#1d6ff2]">{i + 1}</span><span className="font-bold leading-snug sm:mt-auto">{x.t}</span>{x.a && <ArrowRight className="ml-auto size-5 shrink-0 text-[#1d6ff2] sm:absolute sm:right-4 sm:top-5" aria-hidden="true" />}</>;
-            const caja = "relative flex w-full items-center gap-4 rounded-2xl p-4 text-left sm:h-32 sm:flex-col sm:items-start sm:gap-2 sm:p-5";
-            return <li key={x.t}>{x.a ? <button type="button" onClick={() => ir(x.a!)} className={`${caja} bg-[#e8f0fe] transition hover:bg-[#d6e5fd]`}>{dentro}</button> : <div className={`${caja} bg-background`}>{dentro}</div>}</li>;
+            const dentro = <><span className="text-3xl font-extrabold tabular-nums text-[#1d6ff2]">{i + 1}</span><span className="min-w-0 flex-1"><span className="block text-lg font-extrabold leading-snug">{x.t}</span><span className="mt-1 block text-[15px] leading-snug text-[#3b4a63]">{x.d}</span>{x.a && <span className="mt-2 inline-flex items-center gap-1 text-[15px] font-bold text-[#1557c4]">Hacerlo ahora <ArrowRight className="size-4" aria-hidden="true" /></span>}</span></>;
+            const caja = "flex h-full w-full items-start gap-4 rounded-2xl p-5 text-left sm:flex-col sm:gap-2";
+            return <li key={x.t}>{x.a ? <button type="button" onClick={() => ir(x.a!)} className={`${caja} bg-[#e8f0fe] transition hover:-translate-y-0.5 hover:bg-[#d6e5fd]`}>{dentro}</button> : <div className={`${caja} bg-background`}>{dentro}</div>}</li>;
           })}
-        </ol>
+        </ol></div>
       ))}
       <ListaDelDia />
-      <div className="mt-6"><Copiar texto={GRACIAS} etiqueta="Copiar mensaje de gracias para después" /></div>
+      <div className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl bg-[#dff5e8] p-5 text-[#0a2f5c]">
+        <CalendarCheck className="size-7 shrink-0 text-[#0f7a43]" aria-hidden="true" />
+        <p className="min-w-[14rem] flex-1 leading-snug"><b className="block text-lg">Cuando salgas</b>Da las gracias ese mismo día. Si en 5 días no responden, en <Link to="/guardadas" search={{ ver: "postulaciones" } as never} className="font-bold underline">Mis aplicaciones</Link> tienes el mensaje de seguimiento.</p>
+        <Copiar texto={GRACIAS} etiqueta="Copiar mensaje de gracias" />
+      </div>
     </>
   );
 }
@@ -283,31 +317,92 @@ function ListaDelDia() {
 }
 
 /* ---------- Preguntas ---------- */
-const STAR = ["Qué pasó", "Qué te tocaba", "Qué hiciste", "Qué lograste"];
+const STAR = [["Qué pasó", "La situación, en una frase."], ["Qué te tocaba", "Tu responsabilidad."], ["Qué hiciste tú", "Lo tuyo, no lo del equipo."], ["Qué lograste", "Con un número si puedes."]] as const;
 function Preguntas({ rol, ir }: { rol: Rol | null; ir: Ir }) {
   const mias = rol ? POR_ROL[rol.id] ?? [] : [];
   const [k, setK] = useState("generales");
+  const [lista, setLista] = useState(false);
   useEffect(() => { setK(rol ? "puesto" : "generales"); }, [rol]);
-  const grupos = [...(rol ? [{ id: "puesto", t: corto(rol), l: mias }] : []), { id: "generales", t: "Las de siempre", l: GENERALES }, { id: "tuyas", t: "Pregunta tú", l: [] as Pregunta[] }];
+  const grupos = [...(rol ? [{ id: "puesto", t: corto(rol), l: mias }] : []), { id: "generales", t: "Las de siempre", l: GENERALES }, { id: "historia", t: "El truco", l: [] as Pregunta[] }, { id: "tuyas", t: "Pregunta tú", l: [] as Pregunta[] }];
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Titulo>Lo que te van a preguntar</Titulo>
         <Fichas id="preg" etiqueta="Grupo de preguntas" valor={k} onCambio={setK} items={grupos} />
       </div>
-      <details className="group mt-6 rounded-2xl bg-[#ffd84d] text-[#0a2f5c]">
-        <summary className="flex min-h-14 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 font-extrabold [&::-webkit-details-marker]:hidden">
-          <Sparkles className="size-5 shrink-0" aria-hidden="true" /> Responde con una historia <span className="ml-auto inline-flex items-center gap-1 text-sm">Ver cómo <ChevronDown className="size-4 transition group-open:rotate-180" aria-hidden="true" /></span>
-        </summary>
-        <ol className="grid gap-2 px-5 pb-5 sm:grid-cols-2 lg:grid-cols-4">{STAR.map((t, i) => <li key={t} className="rounded-xl bg-white p-4"><p className="font-extrabold">{i + 1}. {t}</p><p className="mt-1 text-[15px] leading-snug text-[#3b4a63]">«{HISTORIA[i]}»</p></li>)}</ol>
-      </details>
       {grupos.map((g) => (
-        <div key={g.id} role="tabpanel" id={`preg-p-${g.id}`} aria-labelledby={`preg-t-${g.id}`} hidden={g.id !== k} className="mt-4">
-          {g.id === "tuyas"
-            ? <ul className="grid gap-3 lg:grid-cols-3">{PARA_ELLOS.map((x) => <li key={x} className="rounded-2xl bg-[#e8f0fe] p-5 text-lg font-bold leading-snug text-[#0a2f5c]">{x}</li>)}</ul>
-            : <div className="grid items-start gap-x-8 lg:grid-cols-2">{enDos(g.l).map((l, c) => <ul key={c}>{l.map((q) => <PreguntaItem key={q.id} q={q} ir={ir} />)}</ul>)}</div>}
+        <div key={g.id} role="tabpanel" id={`preg-p-${g.id}`} aria-labelledby={`preg-t-${g.id}`} hidden={g.id !== k} className="mt-6">
+          {g.id === "tuyas" ? <>
+              <p className="mb-6 text-lg text-muted-foreground">Al final te dirán «¿tienes alguna pregunta?». Escoge dos de estas.</p>
+              <Nube id="tuyas" centro="Toca un tema y sale la pregunta" items={PARA_ELLOS.map((x) => ({ k: x.k, panel: <><Globo>{x.p}</Globo><p className="mt-5">{x.d}</p></> }))} />
+            </>
+            : g.id === "historia" ? <Historia />
+            : <>
+              <div hidden={lista}><Mazo key={`${g.id}-${rol?.id ?? ""}`} preguntas={g.l} ir={ir} /></div>
+              <div hidden={!lista}><div className="grid items-start gap-x-8 lg:grid-cols-2">{enDos(g.l).map((l, c) => <ul key={c}>{l.map((q) => <PreguntaItem key={q.id} q={q} ir={ir} />)}</ul>)}</div></div>
+              <button type="button" onClick={() => setLista((v) => !v)} className="mx-auto mt-5 flex min-h-11 items-center gap-2 px-3 text-[15px] font-bold text-primary hover:underline">{lista ? <Layers className="size-4" aria-hidden="true" /> : <List className="size-4" aria-hidden="true" />}{lista ? "Verlas una por una" : "Ver todas en lista"}</button>
+            </>}
         </div>
       ))}
+    </>
+  );
+}
+
+/** Una pregunta a la vez. Primero se piensa, después salen las pistas y al final un ejemplo. */
+function Mazo({ preguntas, ir }: { preguntas: Pregunta[]; ir: Ir }) {
+  const [i, setI] = useState(0);
+  const [capa, setCapa] = useState(0);
+  const q = preguntas[i];
+  if (!q) return null;
+  const mover = (n: number) => { setI(n); setCapa(0); };
+  const conMas = !!(q.ejemplo || q.evita), ultima = i === preguntas.length - 1;
+  const b = "inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 font-extrabold sm:px-5";
+  return (
+    <div className="relative mx-auto max-w-3xl pt-4">
+      <span aria-hidden="true" className="absolute inset-x-8 top-0 h-16 rounded-3xl bg-[#d6e5fd]" /><span aria-hidden="true" className="absolute inset-x-4 top-2 h-16 rounded-3xl bg-[#e8f0fe]" />
+      <article key={q.id} className="ent-sale relative rounded-3xl border border-border bg-surface p-5 shadow-[0_30px_60px_-40px_rgba(10,47,92,.6)] sm:p-8">
+        <div className="flex items-center justify-between gap-4 text-sm font-bold text-muted-foreground"><span className="tabular-nums">{i + 1} de {preguntas.length}</span><span className="flex gap-1.5" aria-hidden="true">{preguntas.map((x, n) => <span key={x.id} className={`h-1.5 rounded-full transition-all ${n === i ? "w-6 bg-[#1d6ff2]" : n < i ? "w-1.5 bg-[#0f7a43]" : "w-1.5 bg-[#cfd9e6]"}`} />)}</span></div>
+        <h3 className="mt-4 text-balance text-2xl font-extrabold leading-tight sm:text-3xl">{q.p}</h3>
+        <div aria-live="polite">
+          {capa === 0 && <p className="mt-3 text-lg text-muted-foreground">Piénsalo un momento. ¿Qué dirías tú?</p>}
+          {capa > 0 && <div className="ent-sale mt-5 grid gap-3 sm:grid-cols-[1fr_1.5fr]">
+            <div className="rounded-2xl bg-[#e8f0fe] p-4 text-[#0a2f5c]"><p className="flex items-center gap-2 text-sm font-extrabold"><Search className="size-4" aria-hidden="true" /> Qué buscan</p><p className="mt-1.5 leading-relaxed">{q.buscan}</p></div>
+            <div className="rounded-2xl bg-[#fff0b8] p-4 text-[#0a2f5c]"><p className="flex items-center gap-2 text-sm font-extrabold"><Lightbulb className="size-4" aria-hidden="true" /> Cómo responder</p><p className="mt-1.5 leading-relaxed">{q.como}</p>{q.tipo === "salario" && <button type="button" onClick={() => ir("salario")} className="mt-1 min-h-11 font-bold underline">Calcular mi rango</button>}</div>
+          </div>}
+          {capa > 1 && <div className="ent-sale mt-3 space-y-3">
+            {q.ejemplo && <div className="rounded-2xl bg-[#dff5e8] p-4 text-[#0a2f5c]"><p className="flex items-center gap-2 text-sm font-extrabold"><Quote className="size-4" aria-hidden="true" /> Así puede sonar</p><p className="mt-1.5 leading-relaxed">«{q.ejemplo}»</p><p className="mt-2 text-sm text-[#3b4a63]">Persona inventada. Cuenta tus propios datos.</p></div>}
+            {q.evita && <p className="flex gap-2.5 rounded-2xl bg-background p-4 leading-relaxed"><XCircle className="mt-1 size-5 shrink-0 text-[#c27803]" aria-hidden="true" /><span><b>Evita:</b> {q.evita}</span></p>}
+          </div>}
+        </div>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <button type="button" onClick={() => mover(i - 1)} disabled={i === 0} aria-label="Pregunta anterior" className="grid size-12 shrink-0 place-items-center rounded-xl border border-border disabled:hidden"><ArrowLeft className="size-5" /></button>
+          {capa === 0 && <button type="button" onClick={() => setCapa(1)} className={`${b} fx-btn flex-1 bg-[#0a2f5c] text-white sm:flex-none`}>Ver pistas</button>}
+          {capa === 1 && conMas && <button type="button" onClick={() => setCapa(2)} className={`${b} fx-btn flex-1 bg-[#0a2f5c] text-white sm:flex-none`}>Ver un ejemplo</button>}
+          <button type="button" onClick={() => mover(ultima ? 0 : i + 1)} className={`${b} ml-auto ${capa === 2 || (capa === 1 && !conMas) ? "bg-[#ffd84d] text-[#0a2f5c]" : "text-[#1557c4]"}`}>{ultima ? "Volver a la primera" : "Siguiente"} <ArrowRight className="size-4" aria-hidden="true" /></button>
+        </div>
+      </article>
+    </div>
+  );
+}
+
+/** El método STAR: la historia se arma parte por parte. */
+function Historia() {
+  const [n, setN] = useState(1);
+  return (
+    <>
+      <p className="text-lg text-muted-foreground">Casi todas las preguntas se responden contando una historia en 4 partes. En Gestión Humana se conoce como método STAR.</p>
+      <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {STAR.map(([t, d], i) => { const ya = i < n; return (
+          <li key={t} className={`rounded-3xl p-5 transition ${ya ? "bg-[#ffd84d] text-[#0a2f5c]" : "border-2 border-dashed border-[#cfd9e6] text-muted-foreground"}`}>
+            <p className="text-3xl font-extrabold tabular-nums">{i + 1}</p><p className="mt-1 text-lg font-extrabold">{t}</p><p className="text-[15px] leading-snug">{d}</p>
+            {ya && <p className="ent-sale mt-4 rounded-2xl bg-white p-3.5 leading-snug">«{HISTORIA[i]}»</p>}
+          </li>
+        ); })}
+      </ol>
+      <div className="mt-5 flex flex-wrap items-center gap-4">
+        {n < 4 ? <button type="button" onClick={() => setN(n + 1)} className="fx-btn inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#0a2f5c] px-5 font-extrabold text-white">Sigue la historia <ArrowRight className="size-4" aria-hidden="true" /></button>
+          : <p className="ent-sale flex items-center gap-2 text-lg font-bold"><CheckCircle2 className="size-6 text-[#0f7a43]" aria-hidden="true" /> Prepara 2 o 3 historias tuyas así y te sirven para casi todo.</p>}
+      </div>
     </>
   );
 }
@@ -328,7 +423,7 @@ function Abrir({ id, titulo, children }: { id: string; titulo: string; children:
 function PreguntaItem({ q, ir }: { q: Pregunta; ir: Ir }) {
   return (
     <Abrir id={`resp-${q.id}`} titulo={q.p}>
-      <p className="leading-relaxed">{q.como}</p>
+      <p className="mb-1 text-[15px] text-muted-foreground"><b>Buscan:</b> {q.buscan}</p><p className="leading-relaxed">{q.como}</p>
       {q.evita && <p className="mt-3 flex gap-2 text-[15px] leading-relaxed text-muted-foreground"><XCircle className="mt-1 size-4 shrink-0 text-[#c27803]" aria-hidden="true" /><span><b className="text-foreground">Evita:</b> {q.evita}</span></p>}
       {q.ejemplo && <details className="mt-3"><summary className="cursor-pointer py-1 text-[15px] font-bold text-primary">Ver ejemplo</summary><p className="mt-1 rounded-2xl bg-background p-4 leading-relaxed">«{q.ejemplo}»</p></details>}
       {q.tipo === "salario" && <button type="button" onClick={() => ir("salario")} className="mt-2 py-1 text-[15px] font-bold text-primary underline">Calcular mi rango</button>}
@@ -345,8 +440,9 @@ function Formatos() {
       <div className="mt-5"><Fichas id="form" etiqueta="Tipo de entrevista" valor={k} onCambio={setK} items={FORMATOS} /></div>
       {FORMATOS.map((f) => (
         <div key={f.id} role="tabpanel" id={`form-p-${f.id}`} aria-labelledby={`form-t-${f.id}`} hidden={f.id !== k} className="mt-6">
-          <ul className="grid gap-3 sm:grid-cols-3">{f.haz.map((x) => <li key={x} className="flex items-center gap-3 rounded-2xl bg-background p-4 text-lg font-bold leading-snug sm:min-h-32 sm:flex-col sm:items-start sm:justify-between sm:p-5"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#dff5e8] text-[#0f7a43]"><Check className="size-5" aria-hidden="true" /></span>{x}</li>)}</ul>
-          <p className="mt-4 flex items-center gap-2.5 font-semibold text-[#6b5000]"><TriangleAlert className="size-5 shrink-0" aria-hidden="true" />{f.ojo}</p>
+          <p className="max-w-3xl text-lg leading-relaxed">{f.que}</p>
+          <div className="mt-7"><Nube id={`form-${f.id}`} items={f.ideas.map((x) => ({ k: x.k, panel: <><b className="block text-xl font-extrabold">{x.k}</b><span className="mt-1.5 block">{x.d}</span></> }))} /></div>
+          <p className="mt-7 flex items-start gap-3 rounded-2xl bg-[#fff4cc] p-4 font-semibold leading-snug text-[#5a4300]"><TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />{f.ojo}</p>
         </div>
       ))}
     </>
@@ -356,7 +452,19 @@ function Formatos() {
 /* ---------- Nervios ---------- */
 const FASES = [{ t: "Inhala", s: 4 }, { t: "Sostén", s: 4 }, { t: "Bota el aire", s: 6 }] as const;
 const VUELTAS = 4;
-const PENSAMIENTOS = [["Estoy nervioso", "Estoy entusiasmado"], ["Me voy a quedar en blanco", "Ya lo practiqué"], ["Me están examinando", "Es una conversación"]] as const;
+/** Nube de pensamiento: al tocarla, la idea que pesa se cambia por una que ayuda. */
+function Pensamiento({ malo, bueno, d, i }: { malo: string; bueno: string; d: string; i: number }) {
+  const [ya, setYa] = useState(false);
+  return (
+    <li className="ent-flota" style={{ animationDelay: `${i * -1.6}s` }}>
+      <button type="button" aria-pressed={ya} onClick={() => setYa((v) => !v)} style={{ borderRadius: ya ? "1.75rem" : FORMAS[i % FORMAS.length] }} className={`relative w-full px-6 py-5 text-center transition-all duration-300 sm:min-h-36 ${ya ? "bg-[#ffd84d] text-[#0a2f5c]" : "bg-[#e6eaf1] text-[#3b4a63] hover:bg-[#dbe2ec]"}`}>
+        {ya ? <span key="b" className="ent-sale block"><span className="block text-xl font-extrabold">{bueno}</span><span className="mt-1.5 block text-[15px] leading-snug">{d}</span></span>
+          : <span key="m" className="block"><span className="block text-lg font-bold">«{malo}»</span><span className="mt-1.5 block text-sm font-bold text-[#1557c4]">Cambiar</span></span>}
+        {!ya && <><span aria-hidden="true" className="absolute -bottom-2 left-8 size-4 rounded-full bg-[#e6eaf1]" /><span aria-hidden="true" className="absolute -bottom-5 left-5 size-2.5 rounded-full bg-[#e6eaf1]" /></>}
+      </button>
+    </li>
+  );
+}
 
 function Nervios() {
   const [activo, setActivo] = useState(false);
@@ -372,8 +480,9 @@ function Nervios() {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center">
       <div>
         <Titulo>Cambia lo que te dices</Titulo>
-        <ul className="mt-6">{PENSAMIENTOS.map(([a, b]) => <li key={a} className="grid gap-x-6 gap-y-1 border-b border-border py-4 sm:grid-cols-2 sm:items-center"><span className="text-muted-foreground line-through decoration-[#e0a800] decoration-2">{a}</span><span className="text-xl font-extrabold text-[#0a2f5c]">{b}</span></li>)}</ul>
-        <a href="https://pubmed.ncbi.nlm.nih.gov/24364682/" target="_blank" rel="noreferrer" className="mt-5 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary underline">Por qué funciona (estudio de 2014) <ExternalLink className="size-3.5" aria-hidden="true" /></a>
+        <p className="mt-2 text-lg text-muted-foreground">Toca el pensamiento que más te pesa.</p>
+        <ul className="mt-6 grid gap-x-4 gap-y-7 sm:grid-cols-2">{PENSAMIENTOS.map((x, i) => <Pensamiento key={x.malo} {...x} i={i} />)}</ul>
+        <a href="https://pubmed.ncbi.nlm.nih.gov/24364682/" target="_blank" rel="noreferrer" className="mt-6 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary underline">Ver el estudio (2014) <ExternalLink className="size-3.5" aria-hidden="true" /></a>
       </div>
       <div className="rounded-3xl bg-[#0a2f5c] p-6 text-center text-white">
         <div className="relative mx-auto grid size-44 place-items-center" aria-hidden="true">
@@ -403,11 +512,14 @@ function Salario({ puesto }: { puesto: string }) {
   const neto = num(necesito), piso = neto > 0 ? Math.ceil(brutoParaNeto(neto) / 500) * 500 : 0;
   useEffect(() => { if (piso > 0) contarEntrevista("salario"); }, [piso]);
   const frase = rango ? `Por lo que he visto en vacantes parecidas, aspiro a entre ${pesos(Math.max(rango.desde, piso))} y ${pesos(Math.max(rango.hasta, piso + 2000))} al mes. Podemos conversarlo según los beneficios.` : "";
+  const [k, setK] = useState("calcula");
+  const SUB = [{ id: "calcula", t: "Calcula" }, { id: "decir", t: "Qué decir" }, { id: "aceptar", t: "Antes de aceptar" }];
   const caja = "flex flex-col rounded-2xl bg-background p-5 sm:p-6", rotulo = "flex items-center gap-2 font-extrabold";
   return (
     <>
-      <Titulo>Cuánto pedir</Titulo>
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+      <div className="flex flex-wrap items-center justify-between gap-4"><Titulo>Hablar de dinero sin pena</Titulo><Fichas id="sal" etiqueta="Partes del salario" valor={k} onCambio={setK} items={SUB} /></div>
+      <div role="tabpanel" id="sal-p-calcula" aria-labelledby="sal-t-calcula" hidden={k !== "calcula"} className="mt-6">
+      <div className="grid gap-4 lg:grid-cols-2">
         <div className={caja}>
           <p className={rotulo}><Radar className="size-5 text-[#1d6ff2]" aria-hidden="true" /> Lo que pagan{q ? `: ${q}` : ""}</p>
           {q.length < 3 ? <p className="mt-3 text-muted-foreground">Elige tu puesto arriba.</p>
@@ -422,36 +534,65 @@ function Salario({ puesto }: { puesto: string }) {
           <label className="block"><span className={rotulo}><ShieldCheck className="size-5 text-[#0f7a43]" aria-hidden="true" /> ¿Cuánto necesitas que te llegue?</span>
             <input inputMode="numeric" autoComplete="off" value={necesito} onChange={(e) => setNecesito(miles(e.target.value))} placeholder="RD$ 25,000" className="mt-3 w-full rounded-xl border border-input bg-surface px-4 py-3 text-lg font-bold outline-none focus:border-primary" />
           </label>
-          <p className="mt-3 min-h-9 text-muted-foreground" aria-live="polite">{piso > 0 && <>Pide al menos <b className="text-2xl font-extrabold tabular-nums text-success">{pesos(piso)}</b></>}</p>
+          <p className="mt-3 min-h-9 text-muted-foreground" aria-live="polite">{piso > 0 && <>Pide al menos <b className="text-2xl font-extrabold tabular-nums text-success">{pesos(piso)}</b> en bruto. Los descuentos de ley se llevan el resto.</>}</p>
         </div>
       </div>
       {rango && <div className="mt-4 rounded-2xl bg-[#0a2f5c] p-5 text-white sm:p-6"><p className="text-lg font-semibold leading-relaxed">«{frase}»</p><div className="mt-3"><Copiar texto={frase} claro /></div></div>}
 
-      <h3 className="mt-9 text-lg font-extrabold">Qué decir</h3>
-      <div className="mt-2 grid items-start gap-x-8 lg:grid-cols-2">
-        {enDos(SITUACIONES).map((l, c) => <ul key={c}>{l.map((x) => <Abrir key={x.id} id={`sit-${x.id}`} titulo={x.titulo}><p className="mb-3 rounded-2xl bg-background p-4 leading-relaxed">«{x.frase}»</p><Copiar texto={x.frase} /></Abrir>)}</ul>)}
+      <h3 className="mt-8 text-lg font-extrabold">Mejor evita</h3>
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{ERRORES_SALARIO.map((x, i) => <li key={x} className={`rounded-sm bg-[#fff0b8] p-4 leading-snug text-[#0a2f5c] shadow-[0_12px_20px_-14px_rgba(10,47,92,.6)] ${i % 2 ? "sm:rotate-1" : "sm:-rotate-1"}`}><X className="mb-2 size-5 text-[#c0392b]" aria-hidden="true" />{x}</li>)}</ul>
       </div>
-
-      <h3 className="mt-9 text-lg font-extrabold">Antes de decir que sí</h3>
-      <ul className="mt-3 grid gap-x-8 gap-y-1 sm:grid-cols-2">{ANTES_DE_ACEPTAR.map((a) => <li key={a.t} className="flex min-h-11 items-center gap-2.5"><Check className="size-5 shrink-0 text-[#0f7a43]" aria-hidden="true" /><span>{a.t} {a.to && <Link to={a.to} className="whitespace-nowrap font-semibold text-primary underline">{a.enlace}</Link>}</span></li>)}</ul>
+      <div role="tabpanel" id="sal-p-decir" aria-labelledby="sal-t-decir" hidden={k !== "decir"} className="mt-6"><Momentos /></div>
+      <div role="tabpanel" id="sal-p-aceptar" aria-labelledby="sal-t-aceptar" hidden={k !== "aceptar"} className="mt-6">
+        <p className="mb-6 text-lg text-muted-foreground">Seis cosas que conviene aclarar antes de decir que sí.</p>
+        <Nube id="aceptar" items={ANTES_DE_ACEPTAR.map((a) => ({ k: a.k, panel: <><p className="text-xl font-extrabold leading-snug">{a.t}</p><p className="mt-2">{a.d}</p>{a.to && <Link to={a.to} className="mt-3 inline-flex min-h-11 items-center gap-1.5 font-bold text-primary underline">{a.enlace} <ArrowRight className="size-4" aria-hidden="true" /></Link>}</> }))} />
+      </div>
     </>
   );
 }
 
-/* ---------- Derechos ---------- */
+/** Escoge el momento y sale la frase, como en una conversación. */
+function Momentos() {
+  const [k, setK] = useState(0);
+  return (
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
+      <div role="group" aria-label="En qué momento estás" className="grid content-start gap-2 sm:grid-cols-2 lg:grid-cols-1">
+        {SITUACIONES.map((x, i) => <button key={x.id} type="button" aria-pressed={i === k} aria-controls="momento" onClick={() => { setK(i); mostrar("momento"); }} className={`flex min-h-12 items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-left font-bold leading-snug transition ${i === k ? "bg-[#ffd84d] text-[#0a2f5c]" : "bg-background hover:bg-[#e8f0fe]"}`}>{x.titulo}<ArrowRight className={`size-4 shrink-0 ${i === k ? "" : "opacity-30"}`} aria-hidden="true" /></button>)}
+      </div>
+      <div id="momento" aria-live="polite" className="scroll-my-24">
+        {SITUACIONES.map((x, i) => <div key={x.id} hidden={i !== k} className="ent-sale">
+          <p className="mb-4 text-lg leading-relaxed">{x.pasa}</p>
+          <Globo>«{x.frase}»</Globo>
+          <div className="mt-5"><Copiar texto={x.frase} /></div>
+          <p className="mt-5 flex gap-3 rounded-2xl bg-[#fff0b8] p-4 leading-relaxed text-[#0a2f5c]"><Lightbulb className="mt-1 size-5 shrink-0" aria-hidden="true" />{x.clave}</p>
+        </div>)}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Derechos: primero responde, después sale la explicación ---------- */
 function Derechos() {
+  const [r, setR] = useState<Record<number, boolean>>({});
+  const n = Object.keys(r).length, bien = DERECHOS.filter((x, i) => r[i] === x.si).length;
   return (
     <>
-      <Titulo>Lo que no deberían pedirte</Titulo>
-      <div className="mt-4 grid items-start gap-x-8 lg:grid-cols-2">
-        {enDos(DERECHOS).map((l, c) => <ul key={c}>{l.map((x) => (
-          <Abrir key={x.t} id={`der-${x.fuente.length}-${x.t.length}`} titulo={x.t}>
-            <p className="leading-relaxed">{x.ley}</p>
-            <p className="my-3 rounded-2xl bg-background p-4 leading-relaxed">«{x.di}»</p>
-            <a href={x.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary underline">{x.fuente} <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" /></a>
-          </Abrir>
-        ))}</ul>)}
-      </div>
+      <div className="flex flex-wrap items-end justify-between gap-3"><Titulo>¿Te lo pueden pedir?</Titulo><p className="font-bold tabular-nums text-muted-foreground" aria-live="polite">{n === DERECHOS.length ? `Acertaste ${bien} de ${n}` : `${n} de ${DERECHOS.length}`}</p></div>
+      <p className="mt-2 text-lg text-muted-foreground">Responde sí o no y mira por qué.</p>
+      <ul className="mt-6 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {DERECHOS.map((x, i) => { const v = r[i], ya = v !== undefined; return (
+          <li key={x.t} className={`rounded-3xl p-5 transition ${!ya ? "bg-background" : x.si ? "bg-[#dff5e8] text-[#0a2f5c]" : "bg-[#ffe9e4] text-[#0a2f5c]"}`}>
+            <h3 className="text-balance text-xl sm:min-h-14 font-extrabold leading-snug">{x.t}</h3>
+            {!ya ? <div className="mt-3 grid grid-cols-2 gap-2">{[true, false].map((o) => <button key={String(o)} type="button" aria-label={`${o ? "Sí" : "No"}, ${x.t}`} onClick={() => setR((p) => ({ ...p, [i]: o }))} className="min-h-12 rounded-xl border border-border bg-surface text-lg font-extrabold hover:border-[#1d6ff2] hover:text-[#1557c4]">{o ? "Sí" : "No"}</button>)}</div>
+              : <div className="ent-sale">
+                <p className="mt-2 flex items-center gap-2 font-extrabold">{x.si ? <CheckCircle2 className="size-5 text-[#0f7a43]" aria-hidden="true" /> : <XCircle className="size-5 text-[#c0392b]" aria-hidden="true" />}{v === x.si ? "Correcto. " : "Ojo. "}{x.si ? "Sí pueden" : "No deberían"}</p>
+                <p className="mt-2 leading-relaxed">{x.ley}</p>
+                <p className="mt-3 rounded-2xl bg-white p-3.5 leading-snug"><b className="block text-sm">Puedes decir</b>«{x.di}»</p>
+                {x.url && <a href={x.url} target="_blank" rel="noreferrer" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline">{x.fuente} <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" /></a>}
+              </div>}
+          </li>
+        ); })}
+      </ul>
       <div className="mt-7 flex flex-wrap gap-3">
         <Link to="/herramientas/verificar-oferta" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#e8f0fe] px-5 font-bold text-[#0a2f5c] hover:bg-[#d6e5fd]"><ShieldCheck className="size-5" aria-hidden="true" /> Verificar una oferta</Link>
         <Link to="/contacto" search={{ tipo: "denuncia" } as never} className="inline-flex min-h-12 items-center rounded-xl border border-border px-5 font-bold hover:border-primary">Reportar una vacante</Link>

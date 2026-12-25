@@ -1657,3 +1657,12 @@ html.a11y-contraste .pie :is(.pie-suave, .pie-enlace:not(.pie-amarillo)) { color
 html.a11y-contraste .ig-tarjeta { background: #97104f; }
 @media (min-width: 48rem) { .pie-boton { height: 2.625rem; padding-inline: 1.5rem; } }
 @media (prefers-reduced-motion: reduce) { .ig-tarjeta::after { display: none; } .pie-red-logo, .ig-logo, .pie-caja, .pie-caja > ul { transition: none; } }
+
+/* /entrevista: ideas que flotan, respuestas que van saliendo y globo de conversación */
+@keyframes ent-sale { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+.ent-sale { animation: ent-sale .38s cubic-bezier(.2,.8,.3,1); }
+@keyframes ent-flota { 50% { transform: translateY(-5px); } }
+.ent-flota { animation: ent-flota 5s ease-in-out infinite; }
+.ent-flota:hover, .ent-flota:focus-within { animation-play-state: paused; }
+.ent-globo::after { content: ""; position: absolute; left: 2rem; bottom: -.7rem; border: .75rem solid transparent; border-top-color: #0a2f5c; border-bottom: 0; }
+@media (prefers-reduced-motion: reduce) { .ent-sale, .ent-flota { animation: none; } }

@@ -50,13 +50,13 @@ export const SITUACIONES: Situacion[] = [
 ];
 
 /** Lo que hay que confirmar antes de aceptar una oferta. */
-export const ANTES_DE_ACEPTAR: { t: string; d: string; to?: "/herramientas/salario-neto" | "/herramientas/comparar-ofertas" | "/herramientas/verificar-oferta"; enlace?: string }[] = [
-  { t: "¿Es salario bruto o neto?", d: "El bruto es antes de descuentos. Calcula lo que te llega de verdad después de AFP, SFS e ISR.", to: "/herramientas/salario-neto", enlace: "Calcular mi neto" },
-  { t: "¿Te inscriben en la TSS desde el primer día?", d: "La pensión (AFP) y el seguro de salud (SFS) son obligatorios. Pregúntalo sin pena." },
-  { t: "¿Cuál es el horario real?", d: "Incluye fines de semana, turnos rotativos y horas extra. ¿Se pagan las horas extra?" },
-  { t: "¿Cuánto te cuesta llegar?", d: "Pasaje, combustible y horas en el tapón. Compara la oferta con lo que tienes hoy.", to: "/herramientas/comparar-ofertas", enlace: "Comparar ofertas" },
-  { t: "¿Hay comisiones o bonos?", d: "Pide que te expliquen cómo se calculan. No los cuentes como sueldo fijo." },
-  { t: "¿Te pidieron dinero para contratarte?", d: "Ninguna empresa seria cobra por entrevistar, por el uniforme o por «procesar» tu contrato.", to: "/herramientas/verificar-oferta", enlace: "Verificar la oferta" },
+export const ANTES_DE_ACEPTAR: { k: string; t: string; d: string; to?: "/herramientas/salario-neto" | "/herramientas/comparar-ofertas" | "/herramientas/verificar-oferta"; enlace?: string }[] = [
+  { k: "Bruto o neto", t: "¿Es salario bruto o neto?", d: "El bruto es antes de descuentos. Calcula lo que te llega de verdad después de AFP, SFS e ISR.", to: "/herramientas/salario-neto", enlace: "Calcular mi neto" },
+  { k: "Seguro y AFP", t: "¿Te inscriben en la TSS desde el primer día?", d: "La pensión (AFP) y el seguro de salud (SFS) son obligatorios. Pregúntalo sin pena." },
+  { k: "Horario real", t: "¿Cuál es el horario real?", d: "Incluye fines de semana, turnos rotativos y horas extra. ¿Se pagan las horas extra?" },
+  { k: "Llegar cuesta", t: "¿Cuánto te cuesta llegar?", d: "Pasaje, combustible y horas en el tapón. Compara la oferta con lo que tienes hoy.", to: "/herramientas/comparar-ofertas", enlace: "Comparar ofertas" },
+  { k: "Bonos", t: "¿Hay comisiones o bonos?", d: "Pide que te expliquen cómo se calculan. No los cuentes como sueldo fijo." },
+  { k: "¿Te cobran?", t: "¿Te pidieron dinero para contratarte?", d: "Ninguna empresa seria cobra por entrevistar, por el uniforme o por «procesar» tu contrato.", to: "/herramientas/verificar-oferta", enlace: "Verificar la oferta" },
 ];
 
 export const ERRORES_SALARIO = [
