@@ -4,11 +4,11 @@
  *
  * De dónde sale: las tareas se contrastaron con la Clasificación Nacional de Ocupaciones (CNO-2019) de la República Dominicana.
  * El último campo de cada guía es su código en la CNO; vacío, no hay un grupo que la describa bien.
- * «Te puede gustar si», «Lo que más pesa» y la pregunta son orientación de Enlace.
+ * «Va contigo si», «Lo que más pesa» y la pregunta son orientación de Enlace.
  *
  * Peso: las guías están en ./dias, por familia. A quien visita le llega solo la de su vacante.
  *
- * Cada línea: id|nombre|frase|paso 1|paso 2|paso 3|paso 4|te puede gustar si|lo que más pesa|pregunta|código CNO.
+ * Cada línea: id|nombre|frase|paso 1|paso 2|paso 3|paso 4|va contigo si|lo que más pesa|pregunta|código CNO.
  * Un paso puede empezar con su momento («Hora fuerte: …»); si no, usa el de MOMENTOS. Tras los dos puntos va mayúscula: así se distingue de una enumeración.
  * Para sumar una guía: su línea en ./dias y su regla en ./dia-quien.ts. Luego: npx tsx scripts/pruebas/dia-a-dia.ts
  * No poner sueldos, horarios fijos ni requisitos: eso lo dice cada vacante.

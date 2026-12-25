@@ -50,7 +50,7 @@ export function UnDia({ dia, detallada }: { dia: Dia; /** La vacante ya trae sus
         </ol>
 
         <ul className="mt-6 space-y-2.5 border-t border-[#0a2f5c]/10 pt-5 text-[1.0625rem] leading-snug">
-          <li className="flex gap-3"><Heart className="mt-0.5 size-5 shrink-0 text-[#7a4fd6]" aria-hidden="true" /><span><b className="font-bold">Te puede gustar si</b> {dia.gusta}</span></li>
+          <li className="flex gap-3"><Heart className="mt-0.5 size-5 shrink-0 text-[#7a4fd6]" aria-hidden="true" /><span><b className="font-bold">Va contigo si</b> {dia.gusta}</span></li>
           <li className="flex gap-3"><Weight className="mt-0.5 size-5 shrink-0 text-[#7a4fd6]" aria-hidden="true" /><span><b className="font-bold">Lo que más pesa:</b> {dia.pesa.charAt(0).toLowerCase() + dia.pesa.slice(1)}</span></li>
           <li className="flex gap-3"><MessageCircleQuestion className="mt-0.5 size-5 shrink-0 text-[#7a4fd6]" aria-hidden="true" /><span><b className="font-bold">Pregunta en la entrevista:</b> {dia.pregunta}</span></li>
         </ul>
