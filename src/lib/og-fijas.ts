@@ -8,7 +8,7 @@ import { anchoDe, dibujo, div, lienzo, logo, oscuro, placa, S, tintaDe } from ".
  * Imagen propia de cada página (1200×630), 24 dic 2026. Se guardan en public/og/paginas/<id>.png con `npx tsx scripts/og-fijas.mts`.
  * Tres formas para que no se vean calcadas: «escena» (dibujo sobre el mismo color), «mitad» (dos colores) y «zurda» (el dibujo a la izquierda).
  */
-type Ficha = { dibujo: string; fondo: string; otro?: string; forma: "escena" | "mitad" | "zurda"; titulo: string; texto: string; boton: string; ruta: string; pantalla?: string };
+export type Ficha = { dibujo: string; fondo: string; otro?: string; forma: "escena" | "mitad" | "zurda"; titulo: string; texto: string; boton: string; ruta: string; pantalla?: string };
 export const FICHAS = {
   salarios: { dibujo: "monedas", fondo: NAVY, forma: "escena", titulo: "¿Cuánto paga|ese puesto?", texto: "Salarios de vacantes reales, por puesto, área y provincia.", boton: "Míralo gratis", ruta: "salarios" },
   "banco-de-talento": { dibujo: "curriculum", fondo: AZUL, otro: SOL, forma: "mitad", titulo: "Que las|empresas te|busquen a ti", texto: "Inscríbete en 1 minuto. Tu contacto se comparte solo si dices que sí.", boton: "Entra gratis", ruta: "banco-de-talento" },
@@ -45,18 +45,20 @@ export const FICHAS = {
 export type IdFicha = keyof typeof FICHAS;
 
 /** El título ya viene partido a mano con «|»: aquí solo se busca el tamaño con el que caben todas las líneas. */
-const renglones = (x: string, ancho: number, alto: number, color: string) => {
-  const ls = x.split("|"), tam = Math.floor(Math.min(172, alto / (ls.length * 0.86), ancho / Math.max(...ls.map((l) => anchoDe(l) - l.length * 0.012))));
+export const renglones = (x: string, ancho: number, alto: number, color: string, max = 172) => {
+  const ls = x.split("|"), tam = Math.floor(Math.min(max, alto / (ls.length * 0.86), ancho / Math.max(...ls.map((l) => anchoDe(l) - l.length * 0.012))));
   return div({ flexDirection: "column", fontFamily: S, fontWeight: 900, fontSize: tam, lineHeight: 0.86, letterSpacing: -tam * 0.012, color }, ...ls.map((l) => div({ whiteSpace: "nowrap" }, l)));
 };
-const obj = (n: string) => OBJETOS[n] ?? EXTRAS[n] ?? PROVINCIAS[n]!;
-export function pagina(id: IdFicha): Nodo {
-  const f: Ficha = FICHAS[id], bg = f.fondo, t = tintaDe(bg), o = obj(f.dibujo), zurda = f.forma === "zurda", mitad = f.forma === "mitad", ancho = mitad ? 540 : 560;
+export const obj = (n: string) => OBJETOS[n] ?? EXTRAS[n] ?? PROVINCIAS[n]!;
+export const pagina = (id: IdFicha): Nodo => deFicha(FICHAS[id]);
+/** La misma composición con cualquier ficha. `arte`: una escena propia (og-escenas) en lugar del dibujo. */
+export function deFicha(f: Ficha, arte?: (k: number) => Nodo): Nodo {
+  const bg = f.fondo, t = tintaDe(bg), o = obj(f.dibujo), art = arte ? arte(1) : dibujo(o, ""), zurda = f.forma === "zurda", mitad = f.forma === "mitad", ancho = mitad ? 540 : 560;
   const col = div({ position: "absolute", ...(zurda ? { left: 632 } : { left: 52 }), top: 42, bottom: 48, width: ancho, flexDirection: "column", justifyContent: "space-between" },
     logo(30, t, oscuro(bg) ? CIELO : bg === HIELO ? AZUL : NAVY),
     div({ flexDirection: "column", gap: 22 }, renglones(f.titulo, ancho - 20, 296, t), div({ fontSize: 30, fontWeight: 600, lineHeight: 1.24, color: t, maxWidth: ancho - 24 }, f.texto)),
     div({ alignItems: "center", gap: 20 }, placa(f.boton, 46, oscuro(bg) ? SOL : NOCHE, oscuro(bg) ? NOCHE : BLANCO), div({ fontSize: 25, fontWeight: 800, color: t, whiteSpace: "nowrap" }, "enlacelaboralrd.com")));
-  const piso = o.piso ? div({ position: "absolute", left: mitad ? 616 : 0, top: 588, width: mitad ? 584 : 1200, height: 42, background: "rgba(0,0,0,0.13)" }) : null;
-  if (mitad) return lienzo(bg, div({ position: "absolute", left: 616, top: 0, width: 584, height: 630, background: f.otro! }), piso, div({ position: "absolute", left: 616, top: 0, width: 584, height: 630, overflow: "hidden" }, div({ position: "absolute", left: -14, top: 0 }, dibujo(o, ""))), col);
-  return lienzo(bg, piso, div({ position: "absolute", left: zurda ? -24 : 580, top: 0 }, dibujo(o, "")), col);
+  const piso = !arte && o.piso ? div({ position: "absolute", left: mitad ? 616 : 0, top: 588, width: mitad ? 584 : 1200, height: 42, background: "rgba(0,0,0,0.13)" }) : null;
+  if (mitad) return lienzo(bg, div({ position: "absolute", left: 616, top: 0, width: 584, height: 630, background: f.otro! }), piso, div({ position: "absolute", left: 616, top: 0, width: 584, height: 630, overflow: "hidden" }, div({ position: "absolute", left: -14, top: 0 }, art)), col);
+  return lienzo(bg, piso, div({ position: "absolute", left: zurda ? -24 : 580, top: 0 }, art), col);
 }

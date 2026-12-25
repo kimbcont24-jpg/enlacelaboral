@@ -19,7 +19,9 @@ import { empresasHistoricas, empresaVaAGoogle } from "./lib/empresas-historicas"
 import { imagenLanding } from "./lib/og-meta";
 import { articulo as ogPortadaArticulo } from "./lib/og-blog";
 import { nodoEmpresa, puestosDe } from "./lib/og-empresa";
-import { datosBusqueda, datosGrupo, nodoGrupo, realesDe } from "./lib/og-grupos";
+import { datosBusqueda, datosGrupo, nodoGrupo, realesDe, tableroDe } from "./lib/og-grupos";
+import { estadoGrupo, nodoEstado, nodoVariante } from "./lib/og-variantes";
+import { esPagina, imagenModelo, modeloDeEnlace, modelosDe, paginaDeRuta } from "./lib/variantes";
 import { clasico, clasicoBusqueda } from "./lib/og-grupos-clasicos";
 import { logoListo } from "./lib/og-logo";
 import { ilustracionDe } from "./lib/blog-temas";
@@ -283,9 +285,19 @@ async function esAliadaServidor(s: string): Promise<boolean> {
  * y de las empresas (?n=<nombre>, solo si el nombre corresponde al slug; lib/og-empresa). Estilo del 24 dic 2026.
  * La cantidad se cuenta aquí: lo que diga el enlace no se dibuja.
  */
-async function ogLanding(s: string, n: string, origen: string, diseno?: Diseno, mini = false): Promise<Response> {
+async function ogLanding(s: string, n: string, origen: string, diseno?: Diseno, mini = false, estado = false): Promise<Response> {
   const jobs = await fetchPublicadas().catch(() => []);
   const l = resolverLanding(s, []);
+  // Vertical (1080×1920) para los estados de WhatsApp. Las empresas no lo tienen.
+  if (estado) {
+    if (!l || l.tipo === "empresa") return new Response("No encontrado", { status: 404 });
+    try {
+      return new Response((await render(estadoGrupo(datosGrupo(l, filtrarLanding(l, jobs).length)), 1080, 1920, origen, mini ? 270 : undefined)) as BodyInit, { headers: mini ? MINIATURA : CON_CANTIDAD });
+    } catch (e) {
+      console.error("og estado grupo", e);
+      return imagenRespaldo(origen);
+    }
+  }
   let nodo;
   if (l) {
     const lista = filtrarLanding(l, jobs);
@@ -304,6 +316,34 @@ async function ogLanding(s: string, n: string, origen: string, diseno?: Diseno, 
     console.error("og empleos", e);
     return imagenRespaldo(origen);
   }
+}
+
+/** Los modelos de las páginas no cambian solos: un mes en la CDN. Los que llevan vacantes del día, seis horas. */
+const FIJA = { "content-type": "image/png", "cache-control": "public, max-age=86400", "vercel-cdn-cache-control": "public, s-maxage=2592000, stale-while-revalidate=86400" };
+/** /og/p/<página>-<n>.png (horizontal) y /og/estado/<página>-<n>.png (vertical) → los modelos de cada página para compartir (lib/og-variantes). */
+async function ogModelo(id: string, n: number, alto: boolean, origen: string, mini: boolean): Promise<Response> {
+  const m = esPagina(id) ? modelosDe(id).find((x) => x.n === n) : undefined;
+  if (!m || !esPagina(id) || (alto ? !m.alta : n === 1 || m.nombre === "Anterior")) return new Response("No encontrado", { status: 404 });
+  try {
+    const delDia = !alto && /de hoy$/.test(m.nombre), jobs = delDia ? await fetchPublicadas().catch(() => []) : [];
+    const nodo = alto ? nodoEstado(id, n) : nodoVariante(id, n, { total: jobs.length, reales: delDia ? tableroDe(jobs) : [] });
+    if (!nodo) return imagenRespaldo(origen);
+    const png = alto ? await render(nodo, 1080, 1920, origen, mini ? 270 : undefined) : await render(nodo, 1200, 630, origen, mini ? 480 : undefined);
+    return new Response(png as BodyInit, { headers: mini ? MINIATURA : delDia ? CON_CANTIDAD : FIJA });
+  } catch (e) {
+    console.error("og modelo", e);
+    return imagenRespaldo(origen);
+  }
+}
+/** Un enlace con modelo (/cv?c=wa3) lleva la imagen de ese modelo. Se cambia aquí, al entregar la página, para no tocar cada ruta. */
+async function conModelo(url: URL, r: Response): Promise<Response> {
+  const n = modeloDeEnlace(url.searchParams.get("c")), id = n > 1 ? paginaDeRuta(url.pathname) : null;
+  if (!id || r.status !== 200 || !(r.headers.get("content-type") ?? "").includes("text/html") || !modelosDe(id).some((m) => m.n === n)) return r;
+  // En /vacantes con una búsqueda, la imagen es la de la búsqueda.
+  if (id === "vacantes" && ["q", "area", "provincia"].some((k) => url.searchParams.has(k))) return r;
+  const html = await r.text(), img = `${SITIO}${imagenModelo(id, n)}`, h = new Headers(r.headers);
+  h.delete("content-length"); h.delete("etag");
+  return new Response(html.replace(/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*"/g, `$1${img}"`), { status: 200, headers: h });
 }
 
 const disenoDe = (d: string | null) => (/^[1-9]$/.test(d ?? "") ? (Number(d) as Diseno) : undefined);
@@ -1330,7 +1370,9 @@ export default {
     const ogBlog = url.pathname.match(/^\/og\/blog\/([a-z0-9-]{1,90})\.png$/);
     if (ogBlog) return ogArticulo(ogBlog[1]!, url.origin, url.searchParams.has("m"));
     const ogEmp = url.pathname.match(/^\/og\/empleos\/([a-z0-9-]{1,120})\.png$/);
-    if (ogEmp) return ogLanding(ogEmp[1]!, url.searchParams.get("n") ?? "", url.origin, disenoDe(url.searchParams.get("d")), url.searchParams.has("m"));
+    if (ogEmp) return ogLanding(ogEmp[1]!, url.searchParams.get("n") ?? "", url.origin, disenoDe(url.searchParams.get("d")), url.searchParams.has("m"), url.searchParams.get("e") === "1");
+    const ogMod = url.pathname.match(/^\/og\/(p|estado)\/([a-z-]{2,40})-(\d{1,2})\.png$/);
+    if (ogMod) return ogModelo(ogMod[2]!, Number(ogMod[3]), ogMod[1] === "estado", url.origin, url.searchParams.has("m"));
     if (url.pathname === "/og/busqueda.png") return ogBusqueda(url.searchParams.get("q") ?? "", url.searchParams.get("p") ?? "", url.origin, disenoDe(url.searchParams.get("d")));
     if (url.pathname === "/og/duelo.png") return ogDuelo(url.searchParams.get("t") ?? "", url.origin, url.searchParams.get("estado") === "1");
     const ogObs = url.pathname.match(/^\/og\/observatorio\/(\d{4}-\d{2})(-ig)?\.png$/);
@@ -1347,7 +1389,7 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return conSeguridad(conCacheCDN(request, url, await normalizeCatastrophicSsrResponse(response)));
+      return conSeguridad(conCacheCDN(request, url, await conModelo(url, await normalizeCatastrophicSsrResponse(response))));
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

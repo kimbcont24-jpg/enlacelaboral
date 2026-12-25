@@ -15,7 +15,6 @@ const guardar = async (id: string, svg: string) => {
 };
 const deArchivo = (id: string, f: string) => guardar(id, `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><image width="1200" height="630" href="data:image/png;base64,${readFileSync(f).toString("base64")}"/></svg>`);
 for (const f of readdirSync("public/og/paginas")) await deArchivo(f.replace(".png", ""), `public/og/paginas/${f}`);
-await deArchivo("regalia-pascual", `public/og/${readdirSync("public/og").filter((f) => f.startsWith("regalia-pascual-")).sort().at(-1)}`);
 const fonts = ([["Figtree", "figtree-600.woff", 600], ["Figtree", "figtree-800.woff", 800], ["Unbounded", "unbounded-900.woff", 900]] as const).map(([name, f, weight]) => ({ name, data: leer(`public/og/${f}`), weight, style: "normal" as const }));
 await guardar("duelo", await satori(modeloDuelo([]) as never, { width: 1200, height: 630, fonts }));
 console.log(readdirSync("public/og/mini").length, "miniaturas");

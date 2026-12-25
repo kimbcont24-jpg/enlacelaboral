@@ -12,7 +12,7 @@ const LIMITE = new Date(ANIO, 11, 20); // 20 de diciembre
 const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 const RUTA = "/herramientas/regalia-pascual";
 const URL_PAGINA = `${SITIO}${RUTA}`;
-const IMAGEN = `${SITIO}/og/regalia-pascual-${ANIO}.png`;
+const IMAGEN = `${SITIO}/og/paginas/regalia-pascual.png?v=1`;
 
 const PREGUNTAS: [string, string][] = [
   ["¿Cuándo se paga la regalía pascual?", `A más tardar el 20 de diciembre de ${ANIO}. La empresa puede pagarla antes, nunca después.`],

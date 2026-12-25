@@ -34,7 +34,7 @@ function partir(t: string, ancho: number, tam: number, esp: number): string[] | 
   return out.length > 1 && out.some((l) => l.every((x) => CONECTOR.test(x))) ? null : out.map((l) => l.join(" "));
 }
 /** El tamaño más grande con el que el título entra completo en la caja. */
-function ajustar(t: string, ancho: number, alto: number, max: number, inter = 0.86, min = 44) {
+export function ajustar(t: string, ancho: number, alto: number, max: number, inter = 0.86, min = 44) {
   for (let tam = max; tam >= min; tam -= 2) {
     const ls = partir(t, ancho, tam, -tam * 0.012);
     if (ls && ls.length * tam * inter <= alto) return { tam, ls };

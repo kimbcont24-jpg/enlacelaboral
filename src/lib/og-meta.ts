@@ -16,7 +16,7 @@ export function metaImagen(url: string, alt: string) {
 }
 
 /** Las que cambiaron después: con otro número, WhatsApp y Facebook vuelven a buscar la imagen. */
-const VERSION_PROPIA: Record<string, string> = { insignias: "2", "gestion-humana": "2" };
+const VERSION_PROPIA: Record<string, string> = { insignias: "2", "gestion-humana": "2", portada: "2", vacantes: "2", cv: "2", empresas: "2", entrevista: "2" };
 export const imagenPagina = (nombre: "portada" | "vacantes" | "empresas" | "cv" | "entrevista" | "insignias" | "gestion-humana" | "blog" | IdFicha) =>
   `https://enlacelaboralrd.com/og/paginas/${nombre}.png?v=${VERSION_PROPIA[nombre] ?? IMG_VERSION}`;
 

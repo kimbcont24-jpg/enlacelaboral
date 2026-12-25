@@ -59,6 +59,19 @@ export function realesDe(g: Landing | null, l: { titulo: string; empresa: string
   return out;
 }
 
+/** Cinco vacantes de hoy para el tablero: una por empresa, títulos cortos, primero las que dicen el salario y de lugares distintos. */
+export function tableroDe(l: { titulo: string; empresa: string; provincia: string; salario: string }[]): VacanteReal[] {
+  const buenas = l.slice(0, 400).filter((v) => tituloCorto(v.titulo).length <= 34 && !/ [–-] /.test(v.titulo)), out: VacanteReal[] = [], ve = new Set<string>(), vl = new Map<string, number>();
+  for (const v of [...buenas.filter((x) => x.salario), ...buenas.filter((x) => !x.salario)]) {
+    const lugar = (v.provincia.match(/\(([^)]+)\)/)?.[1] ?? v.provincia).replace("Remoto desde RD", "Remoto"), e = normalizar(v.empresa), t = normalizar(v.titulo);
+    if (ve.has(e) || ve.has(t) || (vl.get(lugar) ?? 0) >= 2) continue;
+    ve.add(e); ve.add(t); vl.set(lugar, (vl.get(lugar) ?? 0) + 1);
+    out.push({ titulo: tituloCorto(v.titulo), empresa: v.empresa, lugar, salario: salarioCorto(v.salario) });
+    if (out.length === 5) break;
+  }
+  return out;
+}
+
 const objetosDe = (l: Landing) => new Set([DIBUJO[l.slug] ?? "", ...[0, 2, 4].map((n) => objetoDe(piezaGrupo(l).linea2, l.nombre, n + 1))]);
 
 const cifra = (n: number) => n.toLocaleString("en-US");
@@ -95,7 +108,7 @@ export const sello = (slug: string, fondo: string, k = 1): Nodo => {
   const arte = `<svg x="30" y="30" width="440" height="433" viewBox="0 0 640 630"><rect width="640" height="630" fill="${fondo}"/>${o.piso ? '<rect y="588" width="640" height="42" fill="#000" opacity="0.13"/>' : ""}${o.dibujo}</svg>`;
   return div({ position: "relative", width: (SELLO_W + 20) * k, height: (SELLO_H + 24) * k },
     svg(Math.round((SELLO_W + 20) * k), Math.round((SELLO_H + 24) * k), marcoSello + arte, `0 0 ${SELLO_W + 20} ${SELLO_H + 24}`),
-    k > 0.6 ? div({ position: "absolute", left: 32, top: 476, width: 436, justifyContent: "space-between", alignItems: "center", color: NAVY }, div({ fontSize: 25, fontWeight: 800 }, "República Dominicana"), div({ fontFamily: S, fontWeight: 900, fontSize: 56, lineHeight: 1 }, "RD")) : null);
+    k > 0.6 ? div({ position: "absolute", left: 32 * k, top: 476 * k, width: 436 * k, justifyContent: "space-between", alignItems: "center", color: NAVY }, div({ fontSize: 25 * k, fontWeight: 800 }, "República Dominicana"), div({ fontFamily: S, fontWeight: 900, fontSize: 56 * k, lineHeight: 1 }, "RD")) : null);
 };
 /** Fondo de la imagen distinto al del sello, para que resalte. */
 const CAMPO: Record<string, string[]> = { [AZUL]: [SOL, CIELO, NAVY], [CIELO]: [NAVY, SOL, AZUL], [SOL]: [AZUL, NAVY, CIELO], [HIELO]: [AZUL, SOL], [NAVY]: [SOL, CIELO] };

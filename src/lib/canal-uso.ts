@@ -9,7 +9,7 @@ const NO_CONTAR = "enlace-no-contar"; // el equipo donde se abre el panel de adm
 export function contarLlegada() {
   if (!/(^|\.)enlacelaboralrd\.com$/.test(location.hostname)) return; // ni pruebas ni copias
   const p = new URLSearchParams(location.search);
-  const canal = p.get("c")?.match(/^(wa|es|gr|fb|li|tg)[1-9]?$/)?.[1];
+  const canal = p.get("c")?.match(/^(wa|es|gr|fb|li|tg)(?:[1-9]\d?)?$/)?.[1];
   if (!canal) return;
   const [uno, dos] = location.pathname.split("/").filter(Boolean);
   const espacio = (uno === "empleos" && dos ? dos : uno === "empresa" && dos ? `e-${dos}` : uno ?? "portada").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40);

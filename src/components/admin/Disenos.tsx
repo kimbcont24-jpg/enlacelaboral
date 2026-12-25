@@ -128,11 +128,11 @@ function Seccion({ historia, titulo, piezas, inicio, canal, conTodos, abrir }: {
 
 function Mini({ p, trajo, canal, abrir }: { p: Pieza; trajo: number; canal: Canal; abrir: (p: Pieza) => void }) {
   const [copiado, setCopiado] = useState(false);
-  const alta = p.familia === "instagram", enlace = p.enlace(canal);
+  const alta = p.familia === "instagram", estado = p.familia === "estados", enlace = p.enlace(canal);
   return (
     <li className="flex min-w-0 flex-col rounded-xl border border-border bg-surface p-2">
       <button type="button" onClick={() => abrir(p)} className="group block w-full flex-1 text-left">
-        <img src={p.mini} width={alta ? 270 : 480} height={alta ? 338 : 252} alt="" loading="lazy" decoding="async" className={`${alta ? "aspect-[4/5]" : "aspect-[480/252]"} w-full rounded-lg bg-muted object-cover`} />
+        <img src={p.mini} width={alta || estado ? 270 : 480} height={estado ? 480 : alta ? 338 : 252} alt="" loading="lazy" decoding="async" className={`${estado ? "aspect-[9/16]" : alta ? "aspect-[4/5]" : "aspect-[480/252]"} w-full rounded-lg bg-muted object-cover`} />
         <span className="mt-2 line-clamp-2 text-sm font-bold leading-tight group-hover:text-primary">{p.nombre}</span>
         <span className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{p.detalle}</span>
         {p.emp && <EtiquetasEmpresa e={p.emp} trajo={trajo} />}
@@ -151,16 +151,17 @@ function Mini({ p, trajo, canal, abrir }: { p: Pieza; trajo: number; canal: Cana
 function EnGrande({ p, canal, otras, cambiar, historia, alMarcar, cerrar }: { p: Pieza; otras: Pieza[]; cambiar: (p: Pieza) => void; historia: Map<string, Historia>; alMarcar: () => void; canal: Canal; cerrar: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current?.showModal(); }, []);
-  const enlace = p.enlace(canal), alta = p.familia === "instagram";
+  const enlace = p.enlace(canal), alta = p.familia === "instagram", estado = p.familia === "estados";
   return (
     <dialog ref={ref} onClose={cerrar} onClick={(e) => { if (e.target === e.currentTarget) ref.current?.close(); }} aria-label={p.nombre} className="m-auto max-h-[calc(100dvh-2rem)] w-[min(46rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl bg-surface p-0 text-foreground backdrop:bg-black/60">
       <div className="sticky top-0 z-10 flex justify-end bg-surface px-3 pt-3"><button type="button" onClick={() => ref.current?.close()} className={`${boton} border border-border hover:border-primary`}><X className="size-4" aria-hidden="true" /> Cerrar</button></div>
       <div className="p-3">
         {p.grupo ? <Editor f={p.grupo.f} inicial={p.grupo.d} canalInicial={canal} /> : (
           <Tarjeta titulo={p.nombre} ayuda={p.detalle}>
-            <img src={p.grande} width={alta ? 1080 : 1200} height={alta ? 1350 : 630} alt={`Diseño de ${p.nombre}`} className={`${alta ? "mx-auto aspect-[4/5] max-w-sm" : "aspect-[1200/630]"} w-full rounded-xl border border-border bg-muted`} />
+            <img src={p.grande} width={alta || estado ? 1080 : 1200} height={estado ? 1920 : alta ? 1350 : 630} alt={`Diseño de ${p.nombre}`} className={`${estado ? "mx-auto aspect-[9/16] max-w-xs" : alta ? "mx-auto aspect-[4/5] max-w-sm" : "aspect-[1200/630]"} w-full rounded-xl border border-border bg-muted`} />
             {otras.length > 1 && <div className="mt-3 grid max-w-md grid-cols-3 gap-2" role="group" aria-label="Diseños de la empresa">{otras.map((x) => <button key={x.id} type="button" aria-pressed={x.id === p.id} onClick={() => cambiar(x)} className={`rounded-lg border-2 p-0.5 text-xs font-semibold ${x.id === p.id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:border-border"}`}><img src={x.mini} width={480} height={252} alt="" className="aspect-[480/252] w-full rounded-md bg-muted" /><span className="mt-1 block">{MODELOS_EMPRESA.find((d) => d.n === x.modelo)?.nombre}</span></button>)}</div>}
             {p.oculta ? <p className="mt-4 rounded-xl bg-[#fff6db] p-3 text-sm font-semibold text-[#6b4a00]">Esta página todavía no está publicada. No compartas su enlace.</p> : null}
+            {estado && <p className="mt-3 rounded-xl bg-muted p-3 text-sm">Descarga la imagen y súbela a tu estado. El enlace no se puede tocar dentro de una foto: pégalo en el texto del estado.</p>}
             <Mensaje id={p.id} frases={p.oculta ? null : p.frases} canal={canal} enlace={enlace}>
               <a href={p.grande} download={`enlace-${p.id}.png`} className={`${boton} border border-border hover:border-primary`}><Download className="size-4" aria-hidden="true" /> Imagen</a>
               {!p.oculta && <a href={enlace.split("?")[0]} target="_blank" rel="noopener" className={`${boton} border border-border hover:border-primary`}>Abrir la página <ExternalLink className="size-4" aria-hidden="true" /></a>}
