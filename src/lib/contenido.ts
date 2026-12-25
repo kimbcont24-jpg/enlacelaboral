@@ -4,7 +4,7 @@ import { contenidoInicial, contenidoSitio, type CLAVES_TEXTOS, type ContenidoSit
 export const textosEditables = {
   hero_badge: { etiqueta: "Portada · etiqueta superior", valor: "Tu próximo paso comienza aquí" },
   hero_titulo: { etiqueta: "Portada · título", valor: "Encuentra empleo en República Dominicana" },
-  hero_subtitulo: { etiqueta: "Portada · subtítulo", valor: "Vacantes reales de empresas e instituciones de todo el país, en un solo lugar. Aplicar es gratis y sin crear cuenta." },
+  hero_subtitulo: { etiqueta: "Portada · subtítulo", valor: "Todas las personas merecen una oportunidad. Aplicar es gratis y sin crear cuenta." },
   especialista_cita: { etiqueta: "Consejo del especialista · cita", valor: "Lee bien los requisitos indispensables y aplica si cumples la mayoría. Muchas empresas valoran la actitud y las ganas de aprender." },
   especialista_firma: { etiqueta: "Consejo del especialista · firma", valor: "Equipo Enlace Laboral" },
   reclutadores_titulo: { etiqueta: "Bloque reclutadores · título", valor: "¿Buscas talento?" },

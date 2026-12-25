@@ -19,6 +19,9 @@ export function Hero({ puesto, provincia, onPuesto, onProvincia, onBuscar, onEmp
   const viejo = (v: string) => v.startsWith("Encuentra tu próximo empleo") || v.startsWith("Conectamos talento con oportunidades reales") || v.startsWith("Tu enlace con el empleo");
   const titulo = viejo(t.hero_titulo) ? textosPorDefecto.hero_titulo : t.hero_titulo;
   const deSiempre = viejo(t.hero_subtitulo) || t.hero_subtitulo.startsWith("Reunimos vacantes") || t.hero_subtitulo.startsWith("Vacantes reales de empresas e instituciones") || t.hero_subtitulo === textosPorDefecto.hero_subtitulo;
+  const subtitulo = deSiempre ? textosPorDefecto.hero_subtitulo : t.hero_subtitulo;
+  const corte = subtitulo.indexOf(". ") + 1;
+  const [frase, resto] = corte ? [subtitulo.slice(0, corte), subtitulo.slice(corte + 1)] : [subtitulo, ""];
   const chip = "rounded-full bg-white/12 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-white/25";
 
   return (
@@ -28,9 +31,9 @@ export function Hero({ puesto, provincia, onPuesto, onProvincia, onBuscar, onEmp
       <div className="pointer-events-none relative mx-auto max-w-6xl">
         <div className="pointer-events-auto min-w-0 lg:max-w-[40rem]">
         <h1 className="ini-titular entra">{titulo}</h1>
-        {/* En el celular el subtítulo de siempre va más corto: dice lo mismo en menos palabras. */}
         <p className="entra mt-2.5 max-w-xl text-white/85 [animation-delay:80ms] sm:mt-4 sm:text-lg">
-          {deSiempre ? <><span className="sm:hidden">Vacantes reales de todo el país. Aplicar es gratis y sin crear cuenta.</span><span className="hidden sm:inline">{textosPorDefecto.hero_subtitulo}</span></> : t.hero_subtitulo}
+          {/* La primera frase va en su propia línea y destacada. */}
+          <strong className="block font-bold text-white">{frase}</strong>{resto}
         </p>
 
         <div onFocus={onEmpezar} className="ini-busca entra mt-5 [animation-delay:160ms] sm:mt-7 [&_button]:rounded-full md:[&_form]:rounded-full md:[&_form]:pl-5 [&_form]:rounded-[1.75rem] [&_form]:border-transparent [&_form]:text-foreground [&_form]:shadow-[0_20px_50px_-20px_rgba(0,0,0,.6)]">
