@@ -417,6 +417,15 @@ export function puestoDe(titulo: string, texto = ""): [Familia, string] | null {
   if (/^(revenue manager|(sub)?gerente de (reservas \/ )?revenue)/.test(t)) return ["hotel", "revenue"];
   const nivel = COORDINACION.test(t) ? 3 : GERENCIA.test(t) ? 1 : SUPERVISION.test(t) ? 2 : 0;
   // «Asistente de gerencia», «Analista … para el director»: no mandan.
+  if (nivel === 2) {
+    // «Supervisor de Producción» de un supermercado dirige cocina y panadería, no una línea de fábrica: lo dice la vacante.
+    if (/\bproduccion\b/.test(t)) {
+      const x = limpio(texto);
+      if (/\b(cocina|panaderia|reposteria|cafeteria|pasteleria)\b/.test(x) && !/\bplanta|linea de produccion|manufactur|industrial|fabrica/.test(`${t} ${x}`)) return ["mandos", "sup-cocina"];
+    }
+    // La guía de mercadeo habla de puntos de venta: quien lleva lo digital trabaja con anuncios, páginas y redes.
+    if (/(marketing|mercadeo) digital|digital marketing/.test(t)) return ["tecnologia", "seo"];
+  }
   if (nivel) {
     const a = AREAS.find(([re]) => re.test(t));
     return ["mandos", a ? (a[nivel] as string) : ["", "ger-general", "sup-general", "coo-general"][nivel]!];
