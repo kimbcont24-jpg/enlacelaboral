@@ -47,6 +47,8 @@ const conAula = sinCabecera.toSpliced(Math.max(antesDeArchivos, 0), 0, { src: "^
 
 config.routes = [
   { src: "^/aula(/.*)?$", headers: aula, continue: true },
+  // Sin copia en el navegador: con un «304, no cambió» no llega la galleta y el que repite sigue en la versión de ayer.
+  { src: "^/aula/?(index\\.html)?$", headers: { "cache-control": "no-store" }, continue: true },
   ...conAula,
   { handle: "hit" },
   { src: "^/assets/(.*)$", headers: cabecera, continue: true },
