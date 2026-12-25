@@ -20,7 +20,7 @@ const AUTOMATIZACIONES: Auto[] = [
   { clave: "ctl_avisos_pedidos", nombre: "Aviso de pedidos de CV", cuando: "Cada 15 min, de 7 a. m. a 11 p. m.", que: "Te envía un correo por cada pedido nuevo.", ultima: "avisos_pedidos", n8n: "fA5yCn0pb3ryygjE" },
   { clave: "ctl_renovar", nombre: "Renovar vacantes con un clic", cuando: "Todos los días, 9 a. m.", que: "Avisa a la empresa 5 días antes de que venza su vacante.", ultima: "renovaciones", n8n: "T9Tgx74kr8V0AvxY" },
   { clave: "ctl_hojas", nombre: "Hojas de Google", cuando: "Todos los días, 6:30 a. m.", que: "Actualiza, agrega y cierra vacantes según las hojas conectadas.", ultima: "hojas", n8n: "8hpXDNFr979z33es" },
-  { clave: "ctl_redes", nombre: "Compartir en Telegram", cuando: "Cada 15 min", que: "Publica solo las vacantes cuya empresa autorizó compartirlas. Falta conectar el canal.", ultima: "redes", n8n: "leER6yTad6KZqdFG" },
+  { clave: "ctl_redes", nombre: "Compartir en Telegram", cuando: "Cada 30 min", que: "Publica en @enlacelaboral solo las vacantes cuya empresa autorizó compartirlas.", ultima: "redes" },
   { nombre: "Correo → borradores", cuando: "Cada hora", que: "Convierte los correos recibidos en borradores para revisar.", ultima: "correo" },
   { nombre: "Alertas a suscriptores", cuando: "Todos los días: 8:52 a. m. (el sitio, por Resend/Brevo) y 3:47 p. m. (Zoho)", que: "Envía las vacantes nuevas a quienes crearon una alerta: Estado el mismo día; los demás, un resumen cada 2 o 3 días.", ultima: "alertas" },
   { nombre: "Piezas diarias (Instagram y WhatsApp)", cuando: "Todos los días, 7:30 a. m.", que: "Te manda las imágenes y textos de las vacantes nuevas. Solo llega si hubo nuevas.", ultima: null, n8n: "QhRsBPKHTFPyz5sx" },
@@ -267,7 +267,7 @@ export function Control() {
 
       <PortadaVacantes />
 
-      <Tarjeta titulo="Automatizaciones" ayuda="Pausar una no la borra: sigue corriendo, pero el sitio no le entrega trabajo hasta que la vuelvas a encender.">
+      <Tarjeta titulo="Automatizaciones" ayuda="Pausar una no la borra: sigue corriendo, pero el sitio no le entrega trabajo hasta que la vuelvas a encender. Todos los demás robots están en Hoy → Centro de robots.">
         <div className="space-y-5 divide-y divide-border">
           {AUTOMATIZACIONES.map((a, i) => (
             <div key={a.nombre} className={i ? "pt-5" : ""}>

@@ -161,7 +161,7 @@ export function MenuAdmin({ areas, ajustes, tab, onIr, onBuscar, onPublicar, pen
 
           <div className="ml-auto flex items-center gap-1">
             <button type="button" onClick={onBuscar} className="hidden h-10 items-center gap-2 rounded-xl border border-border px-3 text-sm text-muted-foreground hover:border-primary xl:flex" aria-label="Buscar en el panel">
-              <Search className="size-4" aria-hidden="true" />Buscar<kbd className="rounded border border-border px-1 font-mono text-[10px]">Ctrl K</kbd>
+              <Search className="size-4" aria-hidden="true" /><span className="hidden items-center gap-2 min-[1400px]:flex">Buscar<kbd className="whitespace-nowrap rounded border border-border px-1 font-mono text-[10px]">Ctrl K</kbd></span>
             </button>
             <button type="button" onClick={onBuscar} className="grid size-10 place-items-center rounded-xl hover:bg-muted xl:hidden" aria-label="Buscar en el panel"><Search className="size-5" aria-hidden="true" /></button>
             {Campana}

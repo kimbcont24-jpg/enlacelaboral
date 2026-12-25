@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import internoCss from "@/estilos/interno.css?url";
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
-import { ShieldCheck, ImageUp, Inbox, Instagram, Star, Loader2, Send, Settings, ToggleRight, Type, Palette, UserCog, History, Download, LayoutDashboard, Briefcase, SquarePen, ListChecks, FileSpreadsheet, ShieldAlert, Users, FileText, MessageSquareQuote, Building2, BadgeCheck, Sparkles, Mail, Megaphone, Rocket, Clapperboard, Newspaper, PartyPopper, Radar, Vote, LayoutGrid, MousePointerClick, Store, Share2, Images } from "lucide-react";
+import { ShieldCheck, ImageUp, Inbox, Instagram, Star, Loader2, Send, Settings, ToggleRight, Type, Palette, UserCog, History, Download, LayoutDashboard, Briefcase, SquarePen, ListChecks, FileSpreadsheet, ShieldAlert, Users, FileText, MessageSquareQuote, Building2, BadgeCheck, Sparkles, Mail, Megaphone, Rocket, Clapperboard, Newspaper, PartyPopper, Radar, Vote, LayoutGrid, MousePointerClick, Store, Share2, Images, Bot, MailSearch, Ban, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 
 import { Header } from "@/components/site/Header";
@@ -67,6 +67,10 @@ const SalariosPanel = lazy(() => seguro(() => import("@/components/admin/Salario
 const UsoCV = lazy(() => seguro(() => import("@/components/admin/UsoCV")).then((m) => ({ default: m.UsoCV })));
 const UsoRedes = lazy(() => seguro(() => import("@/components/admin/UsoRedes")).then((m) => ({ default: m.UsoRedes })));
 const CompartirGrupos = lazy(() => seguro(() => import("@/components/admin/CompartirGrupos")).then((m) => ({ default: m.CompartirGrupos })));
+const CentroRobots = lazy(() => seguro(() => import("@/components/admin/CentroRobots")).then((m) => ({ default: m.CentroRobots })));
+const CorreosPorConseguir = lazy(() => seguro(() => import("@/components/admin/CorreosPorConseguir")).then((m) => ({ default: m.CorreosPorConseguir })));
+const ListaNegra = lazy(() => seguro(() => import("@/components/admin/ListaNegra")).then((m) => ({ default: m.ListaNegra })));
+const ColaWhatsApp = lazy(() => seguro(() => import("@/components/admin/ColaWhatsApp")).then((m) => ({ default: m.ColaWhatsApp })));
 const Disenos = lazy(() => seguro(() => import("@/components/admin/Disenos")).then((m) => ({ default: m.Disenos })));
 const MisVacantes = lazy(() => secciones().then((m) => ({ default: m.MisVacantes })));
 const Aplicaciones = lazy(() => secciones().then((m) => ({ default: m.Aplicaciones })));
@@ -210,7 +214,7 @@ function Admin() {
     ],
   };
   const areasMenu: AreaMenu[] = [
-    { id: "inicio", label: "Hoy", icono: LayoutDashboard, items: [{ id: "inicio", label: "Resumen de hoy", icono: LayoutDashboard, pistas: "inicio centro de mando indicadores metas salud tablero dashboard" }, { id: "correos", label: "Correos enviados", desc: "Lo que sale por Brevo, Resend y Zoho", icono: Mail, pistas: "correos emails alertas enviados brevo resend zoho envios" }] },
+    { id: "inicio", label: "Hoy", icono: LayoutDashboard, items: [{ id: "inicio", label: "Resumen de hoy", icono: LayoutDashboard, pistas: "inicio centro de mando indicadores metas salud tablero dashboard" }, { id: "robots", label: "Centro de robots", desc: "Qué trabaja solo, si algo falló y su interruptor", icono: Bot, pistas: "robots automatizaciones tareas programadas claude fallas pausar redes navidad avisos celular encender apagar" }, { id: "colawa", label: "Cola de WhatsApp", desc: "Mensajes ya escritos, uno tras otro. Tú tocas enviar", icono: MessageCircle, pistas: "whatsapp recordar empresas candidatos sin responder mensajes cola confirmar" }, { id: "correos", label: "Correos enviados", desc: "Lo que sale por Brevo, Resend y Zoho", icono: Mail, pistas: "correos emails alertas enviados brevo resend zoho envios" }] },
     {
       id: "vacantes", label: "Vacantes", icono: Briefcase, aviso: pendientes + reportesNuevos + porAprobar,
       items: [
@@ -221,6 +225,8 @@ function Admin() {
         { id: "vacantes", label: "Publicadas", desc: "Pausar, renovar, destacar o editar", icono: ListChecks, pistas: "pausar renovar destacar borrar editar" },
         { id: "destacadas", label: "Destacadas", desc: "Cuáles salen primero y hasta cuándo", icono: Star, pistas: "destacar destacadas estrella arriba primero inicio portada fijar vencer dias" },
         { id: "masiva", label: "Carga masiva", desc: "Desde hojas de Google o Excel", icono: FileSpreadsheet, pistas: "hoja google csv excel" },
+        { id: "sincorreo", label: "Consígueme el correo", desc: "Vacantes que esperan por el correo de la empresa", icono: MailSearch, pistas: "sin correo email empresa falta conseguir reclutamiento linkedin aldaba" },
+        { id: "listanegra", label: "Lista negra", desc: "De quién nunca se publica nada, en todos los robots", icono: Ban, pistas: "bloquear prohibido recludr rey duran competencia fuente vetar" },
         { id: "reportes", label: "Reportes", desc: "Avisos de posibles estafas", icono: ShieldAlert, aviso: reportesNuevos, pistas: "estafa denuncia" },
       ],
     },
@@ -338,6 +344,10 @@ function Admin() {
             {tab === "usoredes" && <UsoRedes />}
             {tab === "grupos" && <CompartirGrupos />}
             {tab === "disenos" && <Disenos />}
+            {tab === "robots" && <CentroRobots />}
+            {tab === "colawa" && <ColaWhatsApp onIr={ir} />}
+            {tab === "sincorreo" && <CorreosPorConseguir />}
+            {tab === "listanegra" && <ListaNegra />}
             {tab === "banco" && <BancoTalento />}
             {tab === "talento" && <TalentoListo onCambio={() => void contar()} />}
             {tab === "vitrina" && <Vitrina />}
