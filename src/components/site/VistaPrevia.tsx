@@ -23,26 +23,25 @@ export function FilaVacante({ job, activa, onElegir }: { job: Vacante; activa: b
   const { yaAplico } = usePostulaciones();
   const afin = useAfinidad(job);
   return (
-    <button type="button" onClick={() => { registrarVista(job.id, job.estado); onElegir(); }} aria-pressed={activa} className={`group relative w-full rounded-2xl border bg-surface p-4 text-left transition-[border-color,box-shadow] ${activa ? "border-[#1d6ff2] shadow-[0_0_0_3px_rgb(29_111_242/0.15)]" : "border-border hover:border-[#1d6ff2]/50"}`}>
+    <button type="button" onClick={() => { registrarVista(job.id, job.estado); onElegir(); }} aria-pressed={activa} className={`group relative w-full rounded-2xl border bg-surface px-4 py-3 text-left transition-[border-color,box-shadow] ${activa ? "border-[#1d6ff2] shadow-[0_0_0_3px_rgb(29_111_242/0.15)]" : "border-border hover:border-[#1d6ff2]/50"}`}>
       {job.destacada && <span aria-hidden="true" className="absolute inset-y-3 left-0 w-1 rounded-r-full bg-[#ffd84d]" />}
       <span className="flex items-start gap-3">
         <EmpresaAvatar nombre={job.empresa} className="size-11 text-lg" />
         <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-center gap-1.5">
+          <span className={`block text-[15px] font-extrabold leading-snug ${activa ? "text-[#1557c4]" : "group-hover:text-[#1557c4]"}`}>{job.titulo}</span>
+          <span className="block truncate text-sm text-muted-foreground">{nombreEmpresa(job.empresa)}</span>
+          <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-muted-foreground">
+            {job.salarioMin > 0 && <b className="text-sm font-extrabold tabular-nums text-success">{job.salario}</b>}
+            <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" /> {job.provincia}<ChipCercania job={job} className="ml-1" /></span>
+            <span>{job.modalidad === "Remoto" ? "Desde casa" : job.modalidad}</span>
+            <span className={esNueva(job, ahora) ? "font-bold text-[#1557c4]" : ""}>{job.publicado}</span>
+          </span>
+          <span className="mt-1.5 flex flex-wrap items-center gap-1.5 empty:hidden">
             <ChipLinkedIn job={job} className="!text-[10px]" />
             {job.destacada && <span className="rounded-full bg-[#ffd84d] px-2 py-0.5 text-[10px] font-extrabold text-[#3d2f00]">Destacada</span>}
-            {esNueva(job, ahora) && <span className="rounded-full bg-cta px-2 py-0.5 text-[10px] font-bold text-cta-foreground">Nueva</span>}
             {esClara(job) && <span className="inline-flex items-center gap-1 rounded-full bg-[#0a7a4b] px-2 py-0.5 text-[10px] font-extrabold text-white"><BadgeCheck className="size-3" aria-hidden="true" /> Clara 6/6</span>}
             {yaAplico(job.id) && <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-bold text-success">Ya aplicaste</span>}
             <ParaTiChip r={afin} />
-          </span>
-          <span className={`mt-0.5 block text-[15px] font-extrabold leading-snug ${activa ? "text-[#1557c4]" : "group-hover:text-[#1557c4]"}`}>{job.titulo}</span>
-          <span className="block truncate text-sm text-muted-foreground">{nombreEmpresa(job.empresa)}</span>
-          {job.salarioMin > 0 && <span className="mt-1.5 block text-base font-extrabold tabular-nums text-success">{job.salario} <span className="text-xs font-semibold text-muted-foreground">al mes</span></span>}
-          <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" /> {job.provincia}<ChipCercania job={job} className="ml-1" /></span>
-            <span>{job.modalidad === "Remoto" ? "Desde casa" : job.modalidad}</span>
-            <span>{job.publicado}</span>
           </span>
         </span>
       </span>

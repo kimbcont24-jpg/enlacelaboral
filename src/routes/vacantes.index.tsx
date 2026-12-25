@@ -10,7 +10,7 @@ import { Loader2, Sparkles } from "lucide-react";
 
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { JobCard } from "@/components/site/JobCard";
+import { JobCard, JobCardFina } from "@/components/site/JobCard";
 import { FilaVacante, VistaPrevia } from "@/components/site/VistaPrevia";
 import { VacanteTarjeta } from "@/components/site/VacanteTarjeta";
 import { CabezaCompacta, FilaCompacta } from "@/components/site/FilaCompacta";
@@ -209,8 +209,8 @@ function Vacantes() {
         {cargando && (<div className="mt-6 flex items-center justify-center gap-2 p-10 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Cargando vacantes…</div>)}
         {!cargando && resultados.length > 0 && (
           <div onClickCapture={alTocar}>
-            {/* Celular y tableta: tarjetas completas, en todas las vistas menos la compacta */}
-            {modo !== "compacta" && <div className="mt-3 space-y-4 md:mt-6 lg:hidden">{lista.map((job, i) => (<Fragment key={job.id}>{rotulo(i)}<JobCard job={job} />{movil(i)}{intercalado(job, i)}</Fragment>))}</div>}
+            {/* Celular y tableta: tarjetas finas, en todas las vistas menos la compacta */}
+            {modo !== "compacta" && <div className="mt-3 space-y-2.5 md:mt-6 lg:hidden">{lista.map((job, i) => (<Fragment key={job.id}>{rotulo(i)}<JobCardFina job={job} />{movil(i)}{intercalado(job, i)}</Fragment>))}</div>}
             {/* Computadora, «Con detalle»: lista a la izquierda y la vacante al lado */}
             {modo === "detalle" && (
               <div className="mt-6 hidden lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">

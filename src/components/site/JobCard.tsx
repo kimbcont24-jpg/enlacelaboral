@@ -165,13 +165,14 @@ export function JobCard({ job }: { job: Vacante }) {
   );
 }
 
-/** La misma vacante en una tarjeta fina, para las listas largas de /empleos/…: lo que decide si se abre, y nada más. */
+/** La misma vacante en una tarjeta fina, para las listas largas (/empleos/… y /vacantes en el celular): lo que decide si se abre, y nada más. */
 export function JobCardFina({ job, sinLugar = false }: { job: Vacante; sinLugar?: boolean }) {
   const ahora = useAhora();
   const aplicar = useApply();
   const { yaAplico } = usePostulaciones();
+  const afin = useAfinidad(job);
   const c = claridad(job);
-  const punto = <span aria-hidden="true" className="text-border">•</span>;
+  const punto = <span aria-hidden="true" className="text-border max-sm:hidden">•</span>;
   return (
     <article className={`group relative rounded-2xl border bg-surface px-4 py-3.5 transition-[border-color,box-shadow] duration-200 hover:border-[#1d6ff2]/50 hover:shadow-[var(--shadow-lift)] ${job.destacada ? "border-[#e8c22e]/70" : "border-border"}`}>
       <div className="flex items-start gap-3.5 sm:items-center">
@@ -181,10 +182,11 @@ export function JobCardFina({ job, sinLugar = false }: { job: Vacante; sinLugar?
             <Link to="/vacantes/$id" params={{ id: job.id }} className="after:absolute after:inset-0 after:rounded-2xl group-hover:text-[#1557c4]">{job.titulo}</Link>
           </h3>
           <p className="truncate text-sm font-medium text-muted-foreground">{job.particular ? "Hogar particular" : nombreEmpresa(job.empresa)}</p>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-foreground/75">
+          <p className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-sm text-foreground/75 sm:gap-x-2">
             {job.salarioMin > 0 && <><b className="font-extrabold tabular-nums text-success">{job.salario}</b>{punto}</>}
             {!sinLugar && <><span>{job.provincia.replace(/\s*\(.*?\)/, "")}</span><ChipCercania job={job} />{punto}</>}
-            <span>{job.modalidad === "Remoto" ? "Desde casa" : job.modalidad}</span>{punto}
+            {/* En el celular «Presencial» se sobreentiende: solo se dice lo distinto. */}
+            <span className={job.modalidad === "Presencial" ? "max-sm:hidden" : ""}>{job.modalidad === "Remoto" ? "Desde casa" : job.modalidad}</span>{punto}
             <span className={esNueva(job, ahora) ? "font-bold text-[#1557c4]" : "text-muted-foreground"}>{job.publicado}</span>
             {diasRestantes(job, ahora) <= 5 && <span className="font-bold text-destructive">{venceTexto(job, ahora)}</span>}
           </p>
@@ -197,6 +199,7 @@ export function JobCardFina({ job, sinLugar = false }: { job: Vacante; sinLugar?
             {c.puntos === c.total && <SelloClara />}
             <InclusionPills categorias={job.categorias} />
             {yaAplico(job.id) && <span className="rounded-full bg-success/15 px-2 py-0.5 text-[11px] font-bold text-success">Ya aplicaste</span>}
+            <ParaTiChip r={afin} className="text-[11px]" />
           </div>
         </div>
         <div className="relative z-10 flex shrink-0 flex-col-reverse items-end gap-2 sm:flex-row sm:items-center">
