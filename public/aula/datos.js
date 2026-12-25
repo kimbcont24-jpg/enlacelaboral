@@ -25,6 +25,8 @@ export const VOCES = [
   { id: "loc", papel: "La voz", nombre: "", que: "Locutora y especialista en marca personal. Hace que lo tuyo se oiga como fue.", c: "amarillo" },
   { id: "psi", papel: "La calma", nombre: "", que: "Psicólogo clínico y locutor. Trabaja los nervios, el bloqueo y el rechazo.", c: "celeste" },
 ];
+/** Sus bienvenidas grabadas. Las pone «node scripts/aula-equipo.mjs voz kim ruta/audio». Vacío, el aula no las menciona. */
+export const BIENVENIDA = {};
 export const VOCES_NOTA = "Los tres son locutores, facilitadores certificados por INFOTEP y han trabajado en Recursos Humanos.";
 
 export const ESTACIONES = [

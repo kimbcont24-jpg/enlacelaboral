@@ -101,6 +101,12 @@ body[data-est="2"] .antena::before { background: var(--coral); }
 .bocina .onda { flex: 1; height: auto; min-height: 0; margin-top: 1cqw; }
 .bocina .onda i { max-width: none; }
 .plana { display: none; } .bocina.vacia .plana { display: block; color: #a9bedd; font-weight: 600; font-size: max(14px, 1.36cqw); line-height: 1.32; } .bocina.vacia .onda i { background: #5f82b4; }
+/* La bienvenida: los tres suenan por la bocina del radio. */
+.oye { position: absolute; right: 1.2cqw; top: .9cqw; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 0 15px 0 10px; border-radius: 99px; background: #26497c; color: #fff; font-weight: 800; font-size: max(14px, 1.36cqw); transition: background-color .2s; }
+.oye:hover { background: #33598f; } .oye svg { width: 20px; height: 20px; color: var(--amarillo); } .radio[data-on="0"] .oye { display: none; } .oye[data-nueva] { animation: llama 1.3s ease-in-out 1.6s 3; }
+@keyframes llama { 50% { background: #5f7fb4; scale: 1.06; } }
+.bocina:has(.oye) .rotulo { padding-right: max(108px, 10.4cqw); } .radio[data-habla] .plana { display: none; }
+.radio[data-habla] .bocina .onda i { background: #46699b; } .radio[data-habla] .bocina .onda i.ya { background: var(--voz); }
 .cristal { position: relative; height: 12.4cqw; border-radius: 2cqw; background: var(--cristal); box-shadow: 0 0 0 .62cqw var(--tinta), 0 0 0 .95cqw rgb(255 255 255 / .22); overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; transition: background-color .5s; }
 .radio[data-mano] .cristal { cursor: grabbing; }
 .radio[data-on="0"] { --cristal: #4b3a7e; }
@@ -134,7 +140,7 @@ body[data-est="3"] .patas i { background: #051a35; }
 @container (max-width: 620px) {
   .cuerpo { height: auto; grid-template-columns: minmax(0, 1fr); gap: 15px; border-radius: 34px; padding: 15px 14px 27px; box-shadow: inset 0 5px 0 var(--cuerpo-luz), inset 0 -10px 0 var(--cuerpo-som); }
   .bocina { height: 118px; border-radius: 22px; padding: 11px 15px 9px; box-shadow: inset 0 4px 0 var(--hondo), 0 0 0 2px rgb(255 255 255 / .2); }
-  .rotulo { font-size: 14.5px; gap: 8px; }
+  .rotulo { font-size: 14.5px; gap: 8px; } .oye { right: 8px; top: 7px; min-height: 36px; padding: 0 13px 0 8px; } .bocina:has(.oye) .rotulo { padding-right: 98px; min-height: 22px; }
   .bocina .onda { margin-top: 5px; }
   .cristal { height: 84px; border-radius: 17px; box-shadow: 0 0 0 5px var(--tinta), 0 0 0 7px rgb(255 255 255 / .2); }
   .escala { left: 14px; right: 14px; width: calc(100% - 28px); top: 9px; height: 19px; }
@@ -233,6 +239,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--violeta); backgr
 /* Las tres voces */
 .voces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 34px; margin-top: 30px; }
 .vozr { padding-top: 6px; } .vozr .onda { height: 76px; } .vozr .onda i.v { background: var(--c); }
+.vozr .tocador { min-height: 76px; } .vozr .tocador .onda { height: 62px; } .vozr .tocador .onda i { background: color-mix(in srgb, var(--c) 42%, #fff); } .vozr .tocador .onda i.ya { background: var(--c); }
 .vozr h3 { margin-top: 18px; font-size: 26px; } .vozr p { margin-top: 7px; color: var(--tinta-2); }
 
 .piso { background: var(--tinta); color: #dbe7f8; padding: 34px var(--lado) calc(34px + env(safe-area-inset-bottom)); font-size: 16px; line-height: 1.5; }

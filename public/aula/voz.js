@@ -97,7 +97,7 @@ export function subir() {
   return new Promise((listo) => {
     const i = nodo('<input type="file" accept="audio/*,video/mp4,.m4a,.ogg,.opus,.amr" hidden>'); document.body.append(i);
     i.addEventListener("cancel", () => { i.remove(); listo(null); });
-    i.addEventListener("change", async () => { const f = i.files?.[0]; i.remove(); if (!f) { listo(null); return; } avisa("Estoy oyendo tu nota de voz."); try { const r = await procesa(f); if (r.medida.mal) { avisa(MAL[r.medida.mal]); listo(null); } else listo(r); } catch { avisa("Ese archivo no se pudo abrir. Prueba con una nota de voz en m4a, mp3 u ogg."); listo(null); } });
+    i.addEventListener("change", async () => { const f = i.files?.[0]; i.remove(); if (!f) { listo(null); return; } avisa("Estoy oyendo tu nota de voz."); try { const r = await procesa(f); if (r.medida.mal) { avisa(MAL[r.medida.mal]); listo(null); } else listo({ ...r, original: f }); } catch { avisa("Ese archivo no se pudo abrir. Prueba con una nota de voz en m4a, mp3 u ogg."); listo(null); } });
     i.click();
   });
 }
@@ -106,15 +106,24 @@ export function subir() {
 let sonando = null;
 export const callar = () => { sonando?.pause(); sonando = null; };
 /** Reproductor: la onda es la barra de avance. alTocar(segundo) se usa para contar muletillas. */
-export function tocador(el, { clave, onda, dur }) {
+export function tocador(el, { clave, url, onda, dur }) {
   el.innerHTML = `<button type="button" class="toca" aria-label="Oír">${ICO.toca}</button><button type="button" class="pista-onda" aria-label="Adelantar o atrasar">${ondaHTML(onda.map((h) => ({ h })))}</button><span class="dura">${mmss(Math.round(dur))}</span>`;
   const b = $(".toca", el), w = $(".pista-onda", el), bar = $$(".onda i", el), d = $(".dura", el); let a = null, id = 0;
   const pinta = () => { const p = a ? a.currentTime / (a.duration || dur) : 0; bar.forEach((x, i) => x.classList.toggle("ya", i / bar.length < p)); if (a && !a.paused) { d.textContent = mmss(a.currentTime); id = requestAnimationFrame(pinta); } };
   const modo = (on) => { el.dataset.suena = on ? "1" : ""; b.innerHTML = on ? ICO.pausa : ICO.toca; b.setAttribute("aria-label", on ? "Pausar" : "Oír"); };
-  const prepara = async () => { if (a) return a; const x = await audio.lee(clave); if (!x) { avisa("Esa grabación ya no está en este equipo."); return null; } a = new Audio(URL.createObjectURL(x)); a.addEventListener("pause", () => modo(false)); a.addEventListener("ended", () => { modo(false); cancelAnimationFrame(id); bar.forEach((y) => y.classList.remove("ya")); d.textContent = mmss(Math.round(dur)); }); a.addEventListener("play", () => { modo(true); pinta(); }); return a; };
+  const prepara = async () => { if (a) return a; const x = url ?? (await audio.lee(clave)); if (!x) { avisa("Esa grabación ya no está en este equipo."); return null; } a = new Audio(typeof x === "string" ? x : URL.createObjectURL(x)); a.addEventListener("pause", () => modo(false)); a.addEventListener("ended", () => { modo(false); cancelAnimationFrame(id); bar.forEach((y) => y.classList.remove("ya")); d.textContent = mmss(Math.round(dur)); }); a.addEventListener("play", () => { modo(true); pinta(); }); return a; };
   b.addEventListener("click", async () => { const x = await prepara(); if (!x) return; if (!x.paused) { x.pause(); return; } callar(); sonando = x; try { await x.play(); } catch { modo(false); } });
   w.addEventListener("click", async (e) => { const x = await prepara(); if (!x) return; const r = w.getBoundingClientRect(), p = e.detail === 0 ? 0 : entre(0, (e.clientX - r.left) / r.width, 0.99); x.currentTime = p * (Number.isFinite(x.duration) ? x.duration : dur); pinta(); if (x.paused) b.click(); });
   return { suena: () => !!a && !a.paused, segundo: () => a?.currentTime ?? 0 };
+}
+
+/** Pone al aire varias voces, una detrás de otra, en un solo reproductor (el iPhone solo deja sonar el que la persona tocó). */
+export function alAire(voces, { entra, avanza, termina }) {
+  callar(); const a = new Audio(); let i = -1, id = 0, vivo = true; sonando = a;
+  const fin = (bien) => { if (!vivo) return; vivo = false; cancelAnimationFrame(id); if (sonando === a) sonando = null; a.pause(); termina(bien); };
+  const tic = () => { if (!vivo) return; avanza(entre(0, a.currentTime / (Number.isFinite(a.duration) && a.duration ? a.duration : voces[i].dur), 1)); id = requestAnimationFrame(tic); };
+  const sigue = async () => { cancelAnimationFrame(id); if (++i >= voces.length) { fin(true); return; } const u = voces[i].url ?? (await audio.lee(voces[i].clave)); if (!vivo) return; if (!u) { void sigue(); return; } a.src = typeof u === "string" ? u : URL.createObjectURL(u); entra(voces[i]); try { await a.play(); tic(); } catch { if (vivo) { avisa("No se pudo oír. Prueba otra vez."); fin(false); } } };
+  a.addEventListener("ended", () => setTimeout(() => vivo && void sigue(), 420)); a.addEventListener("pause", () => { if (!a.ended) fin(false); }); void sigue();
 }
 
 /* ---------- La consola ---------- */

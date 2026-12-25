@@ -1,14 +1,14 @@
 /** Aula virtual del taller «Háblame de ti» · Enlace Laboral. Punto de entrada: decide qué se ve y une las piezas. */
-import { CIERRE, CORREO, ESTACIONES, NOTA_FIJA, PISTAS, VIVO, VOCES, VOCES_NOTA } from "./datos.js";
+import { BIENVENIDA, CIERRE, CORREO, ESTACIONES, NOTA_FIJA, PISTAS, VIVO, VOCES, VOCES_NOTA } from "./datos.js";
 import { enlaza } from "./comun.js";
 import { DIB, ICO, logoHTML } from "./dibujos.js";
-import { equipoHTML, recuerda, vidaEquipo } from "./equipo.js";
+import { equipoHTML, grabadas, recuerda, vidaEquipo } from "./equipo.js";
 import { $, $$, E, abierta, ahora, avance, avisa, barras, borrarTodo, calendario, bajar, cerrada, codigoBueno, copiar, enGoogle, enVivo, equipo, esc, faltan, fecha, guardaYa, guardar, hecha, hora, miOnda, noGuarda, nodo, N_ONDA, EN_VISTA, ondaHTML, pintaOnda, quieto, rd, siguiente, simular, son, whatsapp } from "./nucleo.js";
 import { guionHTML, imprimir, repasoHTML } from "./papel.js";
 import { UNO } from "./pistas-1.js";
 import { DOS } from "./pistas-2.js";
 import { conectar, radioHTML } from "./radio.js";
-import { callar } from "./voz.js";
+import { alAire, callar, tocador } from "./voz.js";
 
 const HACE = { ...UNO, ...DOS }, P = Object.fromEntries(PISTAS.map((p) => [p.id, p])), raiz = $("#aula");
 let radio = null, est = 0, salir = null, cinta = "", traer = null, primera = true;
@@ -49,18 +49,27 @@ const dondeToca = () => { const v = VIVO.find((x) => fecha.hoy() === x.dia); if 
 const alCal = (v) => ({ id: v.id, dia: v.dia, ini: v.ini, fin: v.fin, t: v.id === "clase" ? "Clase abierta ¿Por qué no me llaman?" : `Taller ${v.t}`, d: `${v.trae}\nEl enlace de Zoom te llega por WhatsApp. Tu aula: https://enlacelaboralrd.com/aula` });
 const vivoHTML = (v) => { const paso = ahora() > rd(v.dia, v.fin) + 10 * 6e4, ya = enVivo(v); return `<article class="vivo"${paso ? " data-paso" : ya ? " data-ahora" : ""}><span class="senal">${ya ? "Al aire" : paso ? "Ya pasó" : faltan(v.dia)}</span><p class="dia"><b>${fecha.dia(v.dia)}</b><span>${fecha.sem(v.dia)}<br>${fecha.mes(v.dia)}</span></p><h3>${v.t}</h3><p class="hora">${hora(v.ini)} a ${hora(v.fin)}</p><p class="trae">${v.trae}</p><div class="fila">${paso ? "" : ya || (v.zoom && fecha.hoy() === v.dia) ? (v.zoom ? `<a class="btn" href="${esc(v.zoom)}" target="_blank" rel="noopener">Entrar a Zoom</a>` : `<p>El enlace te llegó por WhatsApp.</p>`) : `<button type="button" class="btn chico claro" data-cal="${v.id}">${ICO.calendario}<span>Ponerlo en mi calendario</span></button>`}</div></article>`; };
 const ondaVoz = (k) => Array.from({ length: 24 }, (_, i) => ({ h: 0.16 + 0.8 * Math.abs(Math.sin(i * (0.37 + k * 0.21) + k) * Math.cos(i * 0.19 + k * 1.3)) }));
-const vozHTML = (v, k) => `<article class="vozr" style="--c:${["#7f5fd0", "#e0aa00", "#1d6ff2"][k]}">${ondaHTML(ondaVoz(k))}<h3>${v.nombre ? esc(v.nombre) : v.papel}</h3>${v.nombre ? `<p><b>${v.papel}</b></p>` : ""}<p>${v.que}</p></article>`;
+/** Las bienvenidas que se pueden oír: las publicadas y, para el equipo, las que tiene grabadas en su equipo. */
+const lasVoces = () => { const g = grabadas(); return VOCES.flatMap((v) => { const b = BIENVENIDA[v.id]; return b ? [{ ...v, ...b, url: new URL(b.src, import.meta.url).href }] : g[v.id] ? [{ ...v, ...g[v.id], clave: `bienvenida-${v.id}` }] : []; }); };
+const COLOR = { lila: "#c9b3ff", amarillo: "#ffd84d", celeste: "#8ec1ff" };
+let parar = false;
+function bienvenida(b) {
+  if (parar) { callar(); return; } const l = lasVoces(), r = radio, suyo = `Al aire con ${E.nombre}`; if (!l.length) return; parar = true; son.tecla(); delete b.dataset.nueva; b.innerHTML = `${ICO.pausa}<span>Parar</span>`; b.setAttribute("aria-label", "Parar la bienvenida");
+  alAire(l, { entra: (v) => { r.rotulo(v.nombre ? `${v.nombre}, ${v.papel.toLowerCase()}` : v.papel); r.habla(v.onda, COLOR[v.c]); r.pulso(); }, avanza: r.avanza, termina: (bien) => { parar = false; r.calla(); r.rotulo(suyo); b.innerHTML = `${ICO.toca}<span>Óyenos</span>`; b.setAttribute("aria-label", "Óyenos, la bienvenida de los tres"); if (bien) { E.lista.oyo = 1; guardar(); } } });
+}
+const vozHTML = (v, k, l) => `<article class="vozr" style="--c:${["#7f5fd0", "#e0aa00", "#1d6ff2"][k]}">${l.some((x) => x.id === v.id) ? `<div class="tocador" data-voz="${v.id}"></div>` : ondaHTML(ondaVoz(k))}<h3>${v.nombre ? esc(v.nombre) : v.papel}</h3>${v.nombre ? `<p><b>${v.papel}</b></p>` : ""}<p>${v.que}</p></article>`;
 const llevarHTML = () => (E.lista.copia && Date.now() - E.lista.copia < 6048e5) || !(E.txt.logro || E.txt.f1 || E.txt.p0) ? "" : `<div class="ancho"><div class="cita guarda"><div><h2>Guárdate lo que llevas</h2><p>Todo vive en este equipo, y un iPhone puede borrarlo si pasas una semana sin entrar. Mándate tu enlace y lo abres donde quieras.</p></div><button type="button" class="btn chico claro" data-llevar>${ICO.manda}<span>Mandarme mi enlace</span></button></div></div>`;
 function mesa() { const s = siguiente(); $(".cinta", raiz).innerHTML = PISTAS.filter((p) => p.e === est).map((p, i) => tarjeta(p, i, s?.id === p.id)).join(""); $(".cinta", raiz).setAttribute("aria-labelledby", `tecla-${est}`); }
 function sintoniza(n) { est = n; document.body.dataset.est = n; const w = $(".palabra", raiz), l = $(".lado", raiz); w.textContent = `${ESTACIONES[n].n}.`; l.innerHTML = lado(n); [w, l].forEach((x, i) => { const c = i ? "cambia" : "sintoniza"; x.classList.remove(c); void x.offsetWidth; x.classList.add(c); }); mesa(); radio?.pulso(); }
 function inicio(apagado) {
+  const oye = lasVoces();
   document.body.dataset.vista = "inicio"; if (primera || apagado) est = dondeToca(); primera = false; document.body.dataset.est = est;
-  raiz.innerHTML = `${franja()}${barra()}<main><section class="escena"><div class="dicho"><h1 class="palabra" aria-live="polite">${ESTACIONES[est].n}.</h1><div class="lado">${lado(est)}</div></div>${radioHTML({ on: !apagado, est, rotulo: E.nombre ? `Al aire con ${E.nombre}` : "Al aire" })}</section>
+  raiz.innerHTML = `${franja()}${barra()}<main><section class="escena"><div class="dicho"><h1 class="palabra" aria-live="polite">${ESTACIONES[est].n}.</h1><div class="lado">${lado(est)}</div></div>${radioHTML({ on: !apagado, est, rotulo: E.nombre ? `Al aire con ${E.nombre}` : "Al aire", oye: oye.length, nueva: !E.lista.oyo })}</section>
     <section class="mesa"><div class="ancho"><h2 class="solo-oido">Lo que hay en este paso</h2><div class="cinta" id="cinta" role="tabpanel"></div></div></section>${llevarHTML()}
     <section class="banda"><div class="ancho"><h2>En vivo</h2><p class="intro">Las horas son de República Dominicana. La cámara es opcional y puedes participar por voz o por chat.</p><div class="vivos">${VIVO.map(vivoHTML).join("")}</div></div></section>
-    <section class="banda voces-b"><div class="ancho"><h2>Quiénes te acompañan</h2><p class="intro">${VOCES_NOTA}</p><div class="voces">${VOCES.map(vozHTML).join("")}</div></div></section></main>
+    <section class="banda voces-b"><div class="ancho"><h2>Quiénes te acompañan</h2><p class="intro">${VOCES_NOTA}</p><div class="voces">${VOCES.map((v, k) => vozHTML(v, k, oye)).join("")}</div></div></section></main>
     <footer class="piso"><div class="ancho"><div><p>${NOTA_FIJA}</p><p>Lo que escribes y grabas se queda en este equipo y Enlace Laboral no lo recibe. El aula se cierra el ${fecha.corta(CIERRE)}, así que imprime tu guion antes de esa fecha.</p></div><div class="fila"><button type="button" data-llevar>Llevarlo a otro equipo</button><button type="button" data-borrar>Borrar todo lo mío</button><a href="#equipo">Soy del equipo</a><a href="${EN_VISTA ? "https://enlacelaboralrd.com" : ""}/privacidad" target="_blank" rel="noopener">Privacidad</a><a href="mailto:${CORREO}">${CORREO}</a></div></div></footer>`;
-  mesa(); radio = conectar($(".radio", raiz), { est, alSintonizar: sintoniza });
+  mesa(); radio = conectar($(".radio", raiz), { est, alSintonizar: sintoniza }); oye.forEach((v) => tocador($(`[data-voz=${v.id}]`, raiz), { ...v, onda: v.onda.filter((_, i) => i % 2).map((h, i) => Math.max(h, v.onda[i * 2])) })); $(".oye", raiz)?.addEventListener("click", (e) => bienvenida(e.currentTarget));
 }
 
 /* ---------- Una pista ---------- */

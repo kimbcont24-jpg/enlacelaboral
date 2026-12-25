@@ -1,5 +1,6 @@
 /** El radio: es el menú del aula. Se sintoniza con las teclas, tocando un nombre o arrastrando la aguja. */
 import { ESTACIONES } from "./datos.js";
+import { ICO } from "./dibujos.js";
 import { $, $$, entre, esc, miOnda, ondaHTML, pintaOnda, quieto, son } from "./nucleo.js";
 
 /** Dónde queda cada estación en el cristal, en % */
@@ -13,7 +14,7 @@ export const radioHTML = (o = {}) => `
 <div class="radio" data-on="${o.on ? 1 : 0}" style="--x:${PUNTOS[o.est ?? 0]}">
   <i class="asa"></i><i class="antena"></i>
   <div class="cuerpo">
-    <div class="bocina"><p class="rotulo"><i class="foco"></i><span>${esc(o.rotulo ?? "")}</span></p>${ondaHTML(o.onda ?? miOnda())}<p class="plana">Cada palabra que escribas levanta una barra.</p></div>
+    <div class="bocina"><p class="rotulo"><i class="foco"></i><span>${esc(o.rotulo ?? "")}</span></p>${o.oye ? `<button type="button" class="oye" aria-label="Óyenos, la bienvenida de los tres"${o.nueva ? " data-nueva" : ""}>${ICO.toca}<span>Óyenos</span></button>` : ""}${ondaHTML(o.onda ?? miOnda())}<p class="plana">Cada palabra que escribas levanta una barra.</p></div>
     <div class="panel">
       <div class="cristal">
         <svg class="escala" viewBox="0 0 602 26" preserveAspectRatio="none" aria-hidden="true"><path d="${rayas}"/></svg>
@@ -62,6 +63,10 @@ export function conectar(el, { est = 0, alSintonizar }) {
     ir, viajar,
     onda: () => pintaOnda($(".onda", el), miOnda()),
     rotulo: (t) => { $(".rotulo span", el).textContent = t; },
+    /** Una de las tres voces pasa por la bocina: se ve su forma y se va encendiendo mientras habla. */
+    habla: (onda, color) => { const o = $(".onda", el); o.style.setProperty("--voz", color); el.dataset.habla = "1"; pintaOnda(o, onda.map((h) => ({ h }))); },
+    avanza: (p) => $$(".bocina .onda i", el).forEach((x, i, t) => x.classList.toggle("ya", i / t.length < p)),
+    calla: () => { delete el.dataset.habla; $$(".bocina .onda i", el).forEach((x) => x.classList.remove("ya")); pintaOnda($(".onda", el), miOnda()); },
     /** Encender: parpadea el cristal, sale la antena y la aguja recorre el dial hasta su estación. */
     async encender(i) {
       const r = quieto(); el.dataset.on = "1"; actual = i; setTimeout(() => { ubica(); señal.dataset.on = "1"; }, r ? 0 : 760); if (r) { pon(PUNTOS[i]); marca(i); return; }
