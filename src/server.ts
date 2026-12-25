@@ -14,7 +14,8 @@ import { VAPID_PUBLICA } from "@/lib/vapid";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { enviarCodigo } from "./lib/enviar-codigo.server";
 import { renderErrorPage } from "./lib/error-page";
-import { combosActivos, empresaIndexable, filtrarLanding, landingsArea, landingsColeccion, landingsNivel, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, slug, tituloLanding } from "./lib/empleos";
+import { combosActivos, filtrarLanding, landingEmpresa, landingsArea, landingsColeccion, landingsNivel, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, slug, slugDeLugar, tituloLanding } from "./lib/empleos";
+import { empresasHistoricas, empresaVaAGoogle } from "./lib/empresas-historicas";
 import { imagenLanding } from "./lib/og-meta";
 import { articulo as ogPortadaArticulo } from "./lib/og-blog";
 import { nodoEmpresa, puestosDe } from "./lib/og-empresa";
@@ -122,13 +123,16 @@ async function sitemap(): Promise<Response> {
   for (const f of filas) for (const t of f.etiquetas ?? []) if (t.startsWith("m:empresa:") && t.length > 10) {
     const nombre = t.slice(10); const k = slug(nombre); const e = porEmpresa.get(k) ?? { nombre, n: 0 }; e.n++; porEmpresa.set(k, e);
   }
-  const empresas = [...porEmpresa].filter(([, e]) => empresaIndexable(e.nombre, e.n)).map(([k]) => k);
+  // La página de una empresa sigue en Google aunque hoy no tenga vacantes: cuenta todo su historial (ver lib/empresas-historicas).
+  const historicas = await empresasHistoricas();
+  for (const h of historicas.values()) if (!porEmpresa.has(h.slug)) porEmpresa.set(h.slug, { nombre: h.nombre, n: 0 });
+  const empresas = [...porEmpresa].filter(([k, e]) => { if (historicas.size && !historicas.has(k)) return false; const l = resolverLanding(k, []) ?? landingEmpresa(e.nombre); return l.tipo === "empresa" && empresaVaAGoogle(l, e.n, historicas); }).map(([k]) => k);
   // Provincias y áreas sin vacantes llevan noindex: no se mandan en el sitemap.
   const provConVacantes = new Set(filas.map((f) => f.provincia)); const areaConVacantes = new Set(filas.map((f) => f.area));
   const conVacantes = (l: { tipo: string; nombre: string }) => filas.length === 0 || (l.tipo === "provincia" ? l.nombre === "Remoto desde RD" || provConVacantes.has(l.nombre) : areaConVacantes.has(l.nombre));
   // Con la imagen de cada grupo, para que Google la encuentre (la misma dirección que se ve en la página). Las de empresas no llevan.
   const deEmpresa = new Set(empresas);
-  const urlEmpleos = (s: string) => `<url><loc>${origen}/empleos/${s}</loc><lastmod>${hoy}</lastmod><changefreq>daily</changefreq>${deEmpresa.has(s) ? "" : `<image:image><image:loc>${imagenLanding(s).replace(/&/g, "&amp;")}</image:loc></image:image>`}</url>`;
+  const urlEmpleos = (s: string) => `<url><loc>${origen}/empleos/${s}</loc><lastmod>${porEmpresa.get(s)?.n === 0 ? historicas.get(s)?.ultima ?? hoy : hoy}</lastmod><changefreq>daily</changefreq>${deEmpresa.has(s) ? "" : `<image:image><image:loc>${imagenLanding(s).replace(/&/g, "&amp;")}</image:loc></image:image>`}</url>`;
   const landings = [...landingsColeccion.map((l) => l.slug), ...[...landingsProvincia, ...landingsArea].filter(conVacantes).map((l) => l.slug), ...empresas].filter(Boolean).map(urlEmpleos);
   // Puestos (/empleos/chofer) y combinaciones (/empleos/chofer-en-santiago): solo con 3 vacantes o más.
   const comoVacantes = filas.map((f) => ({ titulo: f.titulo ?? "", provincia: f.provincia ?? "", area: f.area ?? "", modalidad: "" })) as unknown as Parameters<typeof combosActivos>[0];
@@ -1281,6 +1285,10 @@ export default {
       const bien = (x: string) => x.replace(/baoruco/g, "bahoruco").replace(/Baoruco/g, "Bahoruco");
       return new Response(null, { status: 301, headers: { location: `${SITIO}${bien(url.pathname)}${bien(url.search)}`, "cache-control": "public, max-age=86400" } });
     }
+    // «Punta Cana», «Bávaro» e «Higüey» llevan a la página de La Altagracia, que es la de esos lugares (25 dic 2026).
+    const lugar = url.pathname.match(/^\/empleos\/([a-z0-9-]{1,120})\/?$/);
+    const destino = lugar && (request.method === "GET" || request.method === "HEAD") ? slugDeLugar(lugar[1]!) : null;
+    if (destino) return new Response(null, { status: 301, headers: { location: `${SITIO}/empleos/${destino}${url.search}`, "cache-control": "public, max-age=86400" } });
     // Un archivo de /assets que llega aquí no existe (los que existen los sirve Vercel directo).
     // Se responde 404 sin guardar en memoria: así un archivo que faltó un segundo durante una publicación
     // no queda «roto» en el navegador de la gente.

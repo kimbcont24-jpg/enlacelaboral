@@ -25,6 +25,17 @@ export function slug(texto: string): string {
 
 export const nombreCorto = (p: string) => p.replace(/\s*\(.*?\)\s*/g, "").replace("Remoto desde RD", "Remoto");
 
+/** Cómo se nombra el lugar en títulos: casi nadie busca «La Altagracia», busca «Punta Cana» (25 dic 2026). */
+const lugarTitulo = (p: string) => (/Punta Cana/.test(p) ? "Punta Cana y La Altagracia" : nombreCorto(p));
+/** La Altagracia es la página de Punta Cana, Bávaro e Higüey: una sola, para que no compitan entre ellas en Google. */
+export const LUGARES_ALTAGRACIA = /(^|-en-)(punta-cana|bavaro|punta-cana-bavaro|bavaro-punta-cana|higuey|veron|cap-cana)$/;
+/** /empleos/punta-cana → la-altagracia; /empleos/chofer-en-bavaro → chofer-en-la-altagracia. `null` si no aplica. */
+export function slugDeLugar(s: string): string | null {
+  if (!LUGARES_ALTAGRACIA.test(s)) return null;
+  const n = s.replace(LUGARES_ALTAGRACIA, "$1la-altagracia");
+  return resolverLanding(n, []) ? n : null;
+}
+
 export const landingsProvincia: Landing[] = provincias.slice(1).map((p) => ({ tipo: "provincia", nombre: p, slug: slug(nombreCorto(p)) }));
 export const landingsArea: Landing[] = areas.map((a) => ({ tipo: "area", nombre: a, slug: slug(a) }));
 /** Colecciones con página propia (sector público, zonas francas, sin experiencia…). «Remoto» ya tenía la suya. */
@@ -101,10 +112,10 @@ export function filtrarLanding(l: Landing, jobs: Vacante[]): Vacante[] {
 const TITULOS: Record<string, string> = { banca: "Empleos en bancos", tienda: "Empleos en tiendas", construccion: "Empleos en construcción, plomería y pintura", farmacia: "Empleos en farmacias" };
 
 export function tituloLanding(l: Landing): string {
-  if (l.tipo === "combo") return `${tituloLanding(l.base).replace(" en República Dominicana", "")} en ${nombreCorto(l.provincia.nombre)}`;
+  if (l.tipo === "combo") return `${tituloLanding(l.base).replace(" en República Dominicana", "")} en ${lugarTitulo(l.provincia.nombre)}`;
   if (l.tipo === "puesto" && TITULOS[l.slug]) return TITULOS[l.slug]!;
   if (l.tipo === "puesto") return l.slug === "pasantia" ? "Pasantías en República Dominicana" : `Empleos de ${(puestoPorSlug(l.slug)?.plural ?? l.nombre).toLowerCase().replace(/^./, (c) => c)}`;
-  if (l.tipo === "provincia") return l.nombre === "Remoto desde RD" ? "Empleos remotos desde República Dominicana" : `Empleos en ${nombreCorto(l.nombre)}`;
+  if (l.tipo === "provincia") return l.nombre === "Remoto desde RD" ? "Empleos remotos desde República Dominicana" : l.slug === "la-altagracia" ? "Empleos en Punta Cana, Bávaro e Higüey" : `Empleos en ${nombreCorto(l.nombre)}`;
   if (l.tipo === "area") return `Empleos de ${l.nombre}`;
   if (l.tipo === "nivel") return ({ directivos: "Empleos directivos y de alta dirección", gerenciales: "Empleos gerenciales", "supervision-y-coordinacion": "Empleos de supervisión y coordinación", profesionales: "Empleos para profesionales y especialistas", "tecnicos-y-oficios": "Empleos técnicos y de oficios", asistenciales: "Empleos asistenciales y administrativos", operativos: "Empleos operativos y de servicio" } as Record<string, string>)[l.slug] ?? `Empleos: ${l.nombre}`;
   if (l.tipo === "coleccion") return ({ "sector-publico": "Empleos en el sector público", "zonas-francas": "Empleos en zonas francas", "sin-experiencia": "Empleos sin experiencia", "con-salario-visible": "Empleos con salario visible", "empleos-bilingues": "Empleos bilingües" } as Record<string, string>)[l.slug] ?? `Empleos: ${l.nombre}`;
@@ -113,9 +124,10 @@ export function tituloLanding(l: Landing): string {
 
 export function descripcionLanding(l: Landing, n: number): string {
   const cuantas = n === 1 ? "1 vacante publicada" : `${n} vacantes publicadas`;
-  if (l.tipo === "combo" && (l.base.tipo === "coleccion" || l.base.tipo === "nivel")) return `${cuantas} en ${nombreCorto(l.provincia.nombre)} en los últimos 30 días. ${coleccionPorSlug(l.base.slug)?.frase ?? ""} Aplica gratis, sin cuenta.`.replace(/ {2,}/g, " ");
-  if (l.tipo === "combo") return `${cuantas} de ${(l.base.tipo === "puesto" ? puestoPorSlug(l.base.slug)?.plural ?? l.base.nombre : l.base.nombre).toLowerCase()} en ${nombreCorto(l.provincia.nombre)} en los últimos 30 días. Con salario cuando la empresa lo indica y aplicación gratis.`;
+  if (l.tipo === "combo" && (l.base.tipo === "coleccion" || l.base.tipo === "nivel")) return `${cuantas} en ${lugarTitulo(l.provincia.nombre)} en los últimos 30 días. ${coleccionPorSlug(l.base.slug)?.frase ?? ""} Aplica gratis, sin cuenta.`.replace(/ {2,}/g, " ");
+  if (l.tipo === "combo") return `${cuantas} de ${(l.base.tipo === "puesto" ? puestoPorSlug(l.base.slug)?.plural ?? l.base.nombre : l.base.nombre).toLowerCase()} en ${lugarTitulo(l.provincia.nombre)} en los últimos 30 días. Con salario cuando la empresa lo indica y aplicación gratis.`;
   if (l.tipo === "puesto") return `${cuantas} ${TITULOS[l.slug] ? TITULOS[l.slug]!.replace(/^Empleos /, "") : `para ${(puestoPorSlug(l.slug)?.plural ?? l.nombre).toLowerCase()}`} en República Dominicana en los últimos 30 días. Mira sueldos, provincias y empresas que contratan. Aplica gratis.`;
+  if (l.tipo === "provincia" && l.slug === "la-altagracia") return `${cuantas} en Punta Cana, Bávaro, Higüey y el resto de La Altagracia en los últimos 30 días: hoteles, ventas, mantenimiento, oficina y más. Aplica gratis.`;
   if (l.tipo === "provincia") return `${cuantas} ${l.nombre === "Remoto desde RD" ? "para trabajar desde casa" : `en ${nombreCorto(l.nombre)}`} en los últimos 30 días. Con salario visible cuando la empresa lo indica y aplicación gratis.`;
   if (l.tipo === "area") return `${cuantas} de ${l.nombre} en República Dominicana en los últimos 30 días. Aplica gratis, sin cuenta.`;
   if (l.tipo === "nivel") { const n = nivelPorSlug(l.slug); return `${cuantas} de nivel ${l.nombre.toLowerCase()} en República Dominicana en los últimos 30 días${n ? `: ${n.ejemplos.toLowerCase()}` : ""}. Aplica gratis.`; }
@@ -137,13 +149,6 @@ export function esEmpresaGenerica(nombre: string): boolean {
 /** ¿La página de esta empresa merece indexarse? */
 export function empresaIndexable(nombre: string, total: number): boolean {
   return total >= MIN_VACANTES_EMPRESA && !esEmpresaGenerica(nombre);
-}
-
-/** ¿La página principal de esta empresa para Google es /empleos/<slug>? Si lo es, su perfil (/empresa/<slug>) la señala como canónica;
- * si no (menos de 3 vacantes), /empleos/<slug> lleva noindex y la principal es el perfil. Nunca compiten las dos. */
-export function empleosEsPrincipal(s: string, jobs: Vacante[]): boolean {
-  const l = resolverLanding(s, jobs);
-  return l?.tipo === "empresa" && empresaIndexable(l.nombre, filtrarLanding(l, jobs).length);
 }
 
 /** Empresas con vacantes activas, con su cantidad, para listados y sitemap. */
