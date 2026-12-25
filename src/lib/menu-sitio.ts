@@ -3,7 +3,7 @@ import type { LinkProps } from "@tanstack/react-router";
 import { VITRINA_ACTIVA } from "@/lib/vitrina-flag";
 import { Building2, CalendarDays, Code2, House, Languages,
   Accessibility, Activity, Award, BadgeCheck, Calculator, ChartColumn, Compass, Crown, Factory,
-  GraduationCap, IdCard, Layers, Lightbulb, Map, MessagesSquare, Newspaper, Palmtree, Sparkles, Stethoscope, Users, UserSearch, Wallet, Handshake, Store } from "lucide-react";
+  GraduationCap, IdCard, Layers, Lightbulb, Map, Newspaper, Palmtree, Sparkles, Stethoscope, Users, UserSearch, Wallet, Handshake, Store } from "lucide-react";
 
 /**
  * Menú «Más» del sitio: una sola lista para computadora (Header) y celular (MenuMovil),
@@ -66,9 +66,8 @@ export const GRUPOS_MAS: GrupoMenu[] = [
     ],
   },
   {
-    id: "aprende", titulo: "Aprende", linea: "Entrevistas, consejos y blog", color: "#c98a00", fondo: "rgb(255 201 60 / .18)", icono: Lightbulb,
+    id: "aprende", titulo: "Aprende", linea: "Consejos, blog e insignias", color: "#c98a00", fondo: "rgb(255 201 60 / .18)", icono: Lightbulb,
     opciones: [
-      { to: "/entrevista", label: "Prepárate para tu entrevista", icono: MessagesSquare },
       { to: "/recursos", label: "Consejos", icono: Lightbulb },
       { to: "/blog", label: "Blog", icono: Newspaper },
       { to: "/insignias", label: "Insignias", icono: Award },

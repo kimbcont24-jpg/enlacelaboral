@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Link, useLocation } from "@tanstack/react-router";
 import {
   ArrowRight, Bookmark, Building2, CalendarDays, ChevronDown, ChevronRight, FileText, Handshake, LayoutDashboard,
-  Megaphone, Search, Sparkles, X,
+  Megaphone, MessagesSquare, Search, Sparkles, X,
 } from "lucide-react";
 
 import { Logo } from "@/components/site/Logo";
@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 type Opcion = { to: Ruta; label: string; icono: Icono; nota?: string };
 
 const PRINCIPALES: Opcion[] = [
+  { to: "/entrevista", label: "Entrevista", icono: MessagesSquare, nota: "Practica" },
   { to: "/empresas-contratando", label: "Empresas contratando", icono: Building2, nota: "Directorio" },
   { to: "/jornadas", label: "Ferias de empleo", icono: CalendarDays, nota: "Próximas" },
   { to: "/alianzas", label: "Alianzas", icono: Handshake },

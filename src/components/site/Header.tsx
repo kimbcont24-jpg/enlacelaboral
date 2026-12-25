@@ -12,13 +12,14 @@ import { useTotalVacantes } from "@/lib/vacantes";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 
-// Menú principal (Kim, 24 dic 2026): Empleos · Publica tu vacante · Mi CV. Empresas, Ferias de empleo y Alianzas pasaron a «Más».
+// Menú principal (Kim, 24 dic 2026): Empleos · Publica tu vacante · Mi CV · Entrevista (25 dic). Empresas, Ferias de empleo y Alianzas pasaron a «Más».
 // «Publica tu vacante» es la página para reclutadores (/empresas).
-const PRINCIPALES: string[] = ["/vacantes", "/empresas", "/cv"];
+const PRINCIPALES: string[] = ["/vacantes", "/empresas", "/cv", "/entrevista"];
 const nav = [
   { to: "/vacantes", label: "Empleos" },
   { to: "/empresas", label: "Publica tu vacante" },
   { to: "/cv", label: "Mi CV" },
+  { to: "/entrevista", label: "Entrevista" },
   // { to: "/impulso", label: "Impulso" }, // oculto temporalmente — no cobrar por ahora
 ] as { to: NonNullable<LinkProps["to"]>; label: string }[];
 
