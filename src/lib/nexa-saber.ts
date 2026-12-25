@@ -13,6 +13,7 @@ import { rolDe } from "@/lib/cv-ayuda";
 import { GENERALES, POR_ROL, revisarRespuesta, type Pregunta } from "@/lib/entrevista";
 import { viaAplicar } from "@/lib/mensajes";
 import { montoDe, type Respuesta } from "@/lib/nexa";
+import { contextoNexa } from "@/lib/nexa-contexto";
 import { nombreEmpresa, presentar } from "@/lib/presentar";
 import { MINIMOS } from "@/lib/radar-salarial";
 import { recomendar } from "@/lib/recomendar";
@@ -58,7 +59,7 @@ export const TEMAS_DERECHOS = ["Horas extra", "Vacaciones", "Salario mínimo", "
 
 /* ---------------- La vacante que se está viendo ---------------- */
 export type PreguntaVacante = "piden" | "hacer" | "ofrecen" | "sueldo" | "donde" | "horario" | "aplicar" | "encajo" | "confiable" | "parecidas";
-export const SOBRE_VACANTE: [PreguntaVacante, string][] = [["encajo", "¿Encajo?"], ["piden", "¿Qué piden?"], ["sueldo", "¿Cuánto paga?"], ["ofrecen", "¿Qué ofrecen?"], ["donde", "¿Me queda cerca?"], ["horario", "¿Qué horario?"], ["aplicar", "¿Cómo aplico?"], ["confiable", "¿Es confiable?"], ["parecidas", "Ver parecidas"]];
+export const SOBRE_VACANTE: [PreguntaVacante, string][] = [["encajo", "¿Encajo?"], ["hacer", "¿Qué se hace?"], ["piden", "¿Qué piden?"], ["sueldo", "¿Cuánto paga?"], ["ofrecen", "¿Qué ofrecen?"], ["donde", "¿Me queda cerca?"], ["horario", "¿Qué horario?"], ["aplicar", "¿Cómo aplico?"], ["confiable", "¿Es confiable?"], ["parecidas", "Ver parecidas"]];
 
 const RE_VACANTE: [PreguntaVacante, RegExp][] = [
   ["encajo", /encajo|califico|soy apt[oa]|cumplo|me sirve|sirvo para|va conmigo/],
@@ -69,7 +70,7 @@ const RE_VACANTE: [PreguntaVacante, RegExp][] = [
   ["sueldo", /(sueldo|salario)(?! (minimo|neto))|cuanto (pagan?|ofrecen|gana|se gana|es el pago)\b(?!.*\b(un|una|a los)\b)/],
   ["donde", /donde (es|queda|esta|seria)|cerca|lejos|ubicacion|direccion/],
   ["ofrecen", /que (ofrecen|dan)|beneficios/],
-  ["hacer", /que (hay que|se|voy a|tengo que|tendria que|haria) ?(hacer|hace)?|funciones|de que (trata|es)/],
+  ["hacer", /que (hay que|se|voy a|tengo que|tendria que|haria) ?(hacer|hace)?|funciones|de que (trata|es)|dia a dia|un dia (normal|en)|como es (el|un|ese|este) (dia|trabajo|puesto)/],
   ["piden", /que (piden|pide|requieren|necesito|exigen)|requisitos|piden experiencia/],
 ];
 /** ¿La pregunta es sobre la vacante abierta? Solo frases cortas; «cajera en Santiago» sigue siendo una búsqueda. */
@@ -89,7 +90,13 @@ export function responderVacante(p: Exclude<PreguntaVacante, "parecidas">, job: 
     if (!l.length && job.experiencia === "No indica") return nada("los requisitos");
     return { texto: "Esto es lo que piden:", puntos: [...(job.experiencia !== "No indica" ? [`Experiencia: ${job.experiencia.toLowerCase()}`] : []), ...l, ...(v.suman.length ? [`Suma si tienes: ${corta(v.suman, 3).join("; ")}`] : [])], ...mas };
   }
-  if (p === "hacer") { const l = corta(v.funciones, 8); return l.length ? { texto: "Esto es lo que harías:", puntos: l, ...mas } : v.resumen[0] ? { texto: v.resumen[0].slice(0, 400), ...mas } : nada("las funciones"); }
+  if (p === "hacer") {
+    const l = corta(v.funciones, 8);
+    // Si la vacante no lo detalla, Nexa cuenta lo general del oficio y dice que es eso: general.
+    const d = contextoNexa.vacante?.id === job.id ? contextoNexa.dia : null;
+    if (d && l.length < 3) return { texto: `${l.length ? `La vacante solo dice: ${l.join("; ")}.` : "La vacante no trae una lista de funciones."} Esto es lo que se suele hacer en este puesto, en general (${d.nombre.toLowerCase()}):`, puntos: [...d.pasos.map(([m, q]) => `${m}: ${q.charAt(0).toLowerCase()}${q.slice(1)}`), `Lo que más pesa: ${d.pesa.charAt(0).toLowerCase()}${d.pesa.slice(1)}`, `Pregunta en la entrevista: ${d.pregunta}`], ...mas };
+    return l.length ? { texto: "Esto es lo que harías:", puntos: l, ...mas } : v.resumen[0] ? { texto: v.resumen[0].slice(0, 400), ...mas } : nada("las funciones");
+  }
   if (p === "ofrecen") { const l = corta(v.ofrece, 8); return l.length ? { texto: "Esto es lo que ofrecen:", puntos: l, ...mas } : nada("qué beneficios ofrece"); }
   if (p === "sueldo") {
     if (job.salarioMin <= 0) return { texto: v.salarioTexto ? `Sobre el sueldo, la vacante dice: ${v.salarioTexto}.` : "La vacante no publica el sueldo. En el Radar salarial ves lo que ofrecen puestos parecidos, para que llegues con una cifra clara.", enlaces: [{ t: "Ver cuánto se paga", to: "/salarios", search: { q: job.titulo } }], ...mas };

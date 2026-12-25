@@ -44,12 +44,15 @@ import { revisarVacante } from "@/lib/inclusion";
 import { empresaOculta, esParticular, nombreEmpresa, parrafos, presentar } from "@/lib/presentar";
 import { Beneficios, Funciones, Lugares, Notas, PasosAplicar, Requisitos, Seccion, SeccionTitulo, Vigencia } from "@/components/site/VacanteSecciones";
 import { useAhora } from "@/lib/reloj";
+import { UnDia } from "@/components/site/UnDia";
 
 export const Route = createFileRoute("/vacantes/$id")({
   loader: async ({ params }) => {
+    // Lo que suele hacerse en cada oficio. Las guías no viajan con la página: llega solo la de esta vacante. Se piden a la vez para no sumar espera.
+    const guias = import("@/lib/dia-a-dia").catch(() => null);
     const job = await fetchVacante(params.id);
     if (!job) throw notFound();
-    return { job };
+    return { job, dia: (await (await guias)?.diaDe(job.titulo).catch(() => null)) ?? null };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Vacante no disponible | Enlace Laboral" }, { name: "robots", content: "noindex" }] };
@@ -143,7 +146,7 @@ function Sueldo({ job, texto }: { job: Vacante; texto: string }) {
 function Detalle() {
   // La hora con que se calculan los tiempos («hace 3 h», «Nueva»…): la de la página al conectarla; después, la real (ver lib/reloj).
   const ahora = useAhora();
-  const { job } = Route.useLoaderData();
+  const { job, dia } = Route.useLoaderData();
   const aplicar = useApply();
   const fecha = new Date(job.creado).toLocaleDateString("es-DO", { day: "numeric", month: "short", year: "numeric" }).replace(".", "");
   const c = claridad(job);
@@ -173,7 +176,7 @@ function Detalle() {
   // Cuenta una vista por persona y sesión, para que la empresa vea cuánta gente vio su vacante.
   useEffect(() => registrarVista(job.id, job.estado), [job.id, job.estado]);
   // Nexa sabe qué vacante se está viendo, para responder sobre ella.
-  useEffect(() => { contextoNexa.vacante = job; return () => { if (contextoNexa.vacante === job) contextoNexa.vacante = null; }; }, [job]);
+  useEffect(() => { contextoNexa.vacante = job; contextoNexa.dia = dia; return () => { if (contextoNexa.vacante === job) { contextoNexa.vacante = null; contextoNexa.dia = null; } }; }, [job, dia]);
   // Llegó desde el comentario de «Avisos a reclutadores» (?av=<codigo>): se cuenta el clic.
   useEffect(() => {
     try {
@@ -394,6 +397,7 @@ function Detalle() {
 
           {p.lugares.length > 0 && <Lugares provincia={job.provincia} items={p.lugares} />}
           {p.funciones.length > 0 && <Funciones items={p.funciones} />}
+          {dia && p.funciones.length < 3 && p.lista.length < 4 && <UnDia dia={dia} />}
           {(p.imprescindibles.length > 0 || p.cualidades.length > 0 || p.suman.length > 0) && <Requisitos imprescindibles={p.imprescindibles} cualidades={p.cualidades} suman={p.suman} />}
           {!cerrada && <InsigniaVacante job={job} directo={directo} lugar="texto" className="-mt-5 max-lg:!hidden" />}
           {p.ofrece.length > 0 && <Beneficios items={p.ofrece} />}
