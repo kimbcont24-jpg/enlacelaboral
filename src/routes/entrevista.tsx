@@ -6,7 +6,6 @@ import {
   ArrowLeft, ArrowRight, CalendarCheck, Check, CheckCircle2, Layers, Lightbulb, List, Quote, ChevronDown, Copy, ExternalLink, HandCoins, ListChecks, MessageCircleQuestion, Mic, Radar, Scale, Search, ShieldCheck, Sparkles, TriangleAlert, Users, Wind, X, XCircle,
 } from "lucide-react";
 
-import { Entrevista } from "@/components/cv/Entrevista";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { brutoParaNeto } from "@/lib/calculos";
@@ -14,17 +13,21 @@ import { iniciarFx } from "@/lib/fx-pagina";
 import { ROLES, rolDe, type Rol } from "@/lib/cv-ayuda";
 import { CONSEJOS_DIA, GENERALES, POR_ROL, type Pregunta } from "@/lib/entrevista";
 import { DERECHOS, FORMATOS, HISTORIA, PARA_ELLOS, PENSAMIENTOS, PLANES, REVISADO } from "@/lib/entrevista-preparar";
+import type { Tema } from "@/lib/entrevista-escucha";
 import { contarEntrevista } from "@/lib/entrevista-uso";
 import { ANTES_DE_ACEPTAR, ERRORES_SALARIO, SITUACIONES, rangoSugerido } from "@/lib/negociar";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
 import { PLUS_ACTIVO } from "@/lib/plus-flag";
 import { MIN_CALCULO, MIN_RANGO, fetchObservaciones, filtrar, pesos, resumir } from "@/lib/radar-salarial";
-import { SITIO } from "@/lib/vacantes";
+import { SITIO, fetchVacante } from "@/lib/vacantes";
 
 /** Ayuda de pago: apagada. Se ve con ?vista=1 o cuando se enciendan PLUS_ACTIVO o PAGOS_ACTIVOS. */
+/** La entrevista en vivo baja solo cuando alguien la abre (o acerca el dedo al botón). */
+const cargarEnVivo = () => import("@/components/entrevista/EnVivo");
+const EnVivo = lazy(cargarEnVivo);
 const EnEntrevista = lazy(() => import("@/components/plus/EnEntrevista"));
 
-type Search = { q?: string; rol?: string; empresa?: string; vista?: string };
+type Search = { q?: string; rol?: string; empresa?: string; vista?: string; /** Vacante de donde viene: la práctica pregunta por lo que pide. */ v?: string };
 const str = (v: unknown, max = 80) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
 
 export const Route = createFileRoute("/entrevista")({
@@ -33,6 +36,7 @@ export const Route = createFileRoute("/entrevista")({
     // Solo se revisa la forma aquí (un rol que no exista se ignora en la página) para no cargar la lista de roles en todo el sitio.
     rol: typeof s["rol"] === "string" && /^[a-z0-9-]{1,40}$/.test(s["rol"]) ? s["rol"] : undefined,
     empresa: str(s["empresa"], 100),
+    v: typeof s["v"] === "string" && /^(r-)?[0-9a-f-]{6,40}$/i.test(s["v"]) ? s["v"] : undefined,
     vista: String(s["vista"] ?? "") === "1" ? "1" : undefined,
   }),
   head: () => ({
@@ -67,7 +71,8 @@ function CentroEntrevista() {
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/entrevista" });
   const [texto, setTexto] = useState(s.q ?? "");
-  const [practicar, setPracticar] = useState(false);
+  const [practicar, setPracticar] = useState<{ una: Pregunta | null } | null>(null);
+  const [temas, setTemas] = useState<Tema[]>([]);
   const [parte, setParte] = useState<string>("plan");
   const [todas, setTodas] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
@@ -78,7 +83,7 @@ function CentroEntrevista() {
   useEffect(() => {
     const t = window.setTimeout(() => {
       const q = texto.trim() || undefined;
-      if (q !== s.q) void navigate({ search: (p) => ({ ...p, q, rol: undefined }), replace: true, resetScroll: false });
+      if (q !== s.q) void navigate({ search: (p) => ({ ...p, q, rol: undefined, v: undefined, empresa: undefined }), replace: true, resetScroll: false });
     }, 450);
     return () => window.clearTimeout(t);
   }, [texto, s.q, navigate]);
@@ -92,13 +97,16 @@ function CentroEntrevista() {
   // Conteo anónimo: qué se usa y para qué área. No sale nada de lo que la persona escribe.
   useEffect(() => { contarEntrevista("entro"); }, []);
   useEffect(() => { if (rol) contarEntrevista("puesto", rol.id); }, [rol]);
-  const abrirPractica = () => { contarEntrevista("practico", rol?.id); setPracticar(true); };
+  const { data: vacante } = useQuery({ queryKey: ["vacante-entrevista", s.v], queryFn: () => fetchVacante(s.v!), enabled: !!s.v, staleTime: 10 * 60_000 });
+  useEffect(() => { let vale = true; if (!vacante) { setTemas([]); return; } void import("@/lib/entrevista-escucha").then((m) => { if (vale) setTemas(m.temasDe(vacante)); }, () => {}); return () => { vale = false; }; }, [vacante]);
+  const abrirPractica = (una?: Pregunta) => { contarEntrevista("practico", rol?.id); setPracticar({ una: una ?? null }); };
+  const preparar = () => { void cargarEnVivo().catch(() => {}); };
   const conAyuda = PLUS_ACTIVO || PAGOS_ACTIVOS || s.vista === "1";
-  const elegirRol = (r: Rol) => void navigate({ search: (p) => ({ ...p, q: undefined, rol: p.rol === r.id ? undefined : r.id }), replace: true, resetScroll: false });
+  const elegirRol = (r: Rol) => void navigate({ search: (p) => ({ ...p, q: undefined, v: undefined, empresa: undefined, rol: p.rol === r.id ? undefined : r.id }), replace: true, resetScroll: false });
   const n = PARTES.findIndex((p) => p.id === parte), sigue = PARTES[n + 1];
   const paneles: Record<string, ReactNode> = {
     plan: <Plan ir={ir} />,
-    preguntas: <Preguntas rol={rol} ir={ir} />,
+    preguntas: <Preguntas rol={rol} ir={ir} onDecir={abrirPractica} />,
     formatos: <Formatos />,
     nervios: <Nervios />,
     salario: <Salario puesto={s.q ?? (rol ? corto(rol) : "")} />,
@@ -114,7 +122,7 @@ function CentroEntrevista() {
           <div className="fx-blob absolute -right-32 -top-40 size-[34rem] rounded-full bg-[#1d6ff2]/35 blur-[110px]" />
           <div className="fx-blob absolute -bottom-52 left-[20%] size-[24rem] rounded-full bg-[#ffd84d]/15 blur-[110px] [animation-delay:-6s]" />
         </div>
-        <div className="relative mx-auto grid max-w-6xl gap-8 px-5 pb-24 pt-10 sm:px-6 md:pt-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)] lg:items-center">
+        <div data-nexa-no className="relative mx-auto grid max-w-6xl gap-8 px-5 pb-24 pt-10 sm:px-6 md:pt-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)] lg:items-center">
           <div className="min-w-0">
             <h1 className="fx-up text-balance text-[2.5rem] font-extrabold leading-[1.04] tracking-tight sm:text-6xl">
               Llega a tu entrevista{" "}
@@ -136,7 +144,9 @@ function CentroEntrevista() {
                 ))}
                 {!todas && <button type="button" onClick={() => setTodas(true)} className="min-h-10 rounded-full px-3.5 text-sm font-bold text-[#ffd84d] hover:underline">Más áreas</button>}
               </div>
-              <button type="button" onClick={abrirPractica} className="fx-btn mt-7 inline-flex min-h-14 items-center gap-2 rounded-xl bg-[#ffd84d] px-7 text-lg font-extrabold text-[#0a2f5c] shadow-[0_12px_24px_-12px_rgba(255,216,77,.9)]"><Mic className="size-5" aria-hidden="true" /> Practicar ahora</button>
+              {temas.length > 0 && <p className="mt-6 text-white/85">La vacante pide <b className="text-white">{temas.slice(0, 3).map((t) => t.k.toLowerCase()).join(", ")}</b>. Nexa te preguntará por eso.</p>}
+              <button type="button" onClick={() => abrirPractica()} onPointerEnter={preparar} onFocus={preparar} className="fx-btn mt-7 inline-flex min-h-14 items-center gap-2 rounded-xl bg-[#ffd84d] px-7 text-lg font-extrabold text-[#0a2f5c] shadow-[0_12px_24px_-12px_rgba(255,216,77,.9)]"><Mic className="size-5" aria-hidden="true" /> Practicar en vivo</button>
+              {temas.length === 0 && <p className="mt-3 text-white/80">Nexa te entrevista, te escucha y te dice qué mejorar.</p>}
             </div>
           </div>
           <Escenario pregunta={(rol ? POR_ROL[rol.id]?.[0]?.p : undefined) ?? GENERALES[0]!.p} />
@@ -154,7 +164,7 @@ function CentroEntrevista() {
             <span className="text-sm font-semibold tabular-nums text-muted-foreground">{n + 1} de {PARTES.length}</span>
             {sigue
               ? <button type="button" onClick={() => ir(sigue.id)} className="fx-btn inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0a2f5c] px-5 font-bold text-white">{sigue.t} <ArrowRight className="size-4" aria-hidden="true" /></button>
-              : <button type="button" onClick={abrirPractica} className="fx-btn inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#ffd84d] px-5 font-extrabold text-[#0a2f5c]"><Mic className="size-4" aria-hidden="true" /> Practicar</button>}
+              : <button type="button" onClick={() => abrirPractica()} className="fx-btn inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#ffd84d] px-5 font-extrabold text-[#0a2f5c]"><Mic className="size-4" aria-hidden="true" /> Practicar</button>}
           </div>
         </div>
 
@@ -169,7 +179,7 @@ function CentroEntrevista() {
         </div>
       </main>
       <Footer />
-      {practicar && <Entrevista rol={rol} onCerrar={() => setPracticar(false)} />}
+      {practicar && <Suspense fallback={<div className="fixed inset-0 z-[70] grid place-items-center bg-[#0a2f5c] font-bold text-white" role="status">Preparando la entrevista…</div>}><EnVivo rol={rol} temas={temas} titulo={vacante?.titulo ?? s.q} una={practicar.una} onCerrar={() => setPracticar(null)} /></Suspense>}
     </div>
   );
 }
@@ -318,7 +328,7 @@ function ListaDelDia() {
 
 /* ---------- Preguntas ---------- */
 const STAR = [["Qué pasó", "La situación, en una frase."], ["Qué te tocaba", "Tu responsabilidad."], ["Qué hiciste tú", "Lo tuyo, no lo del equipo."], ["Qué lograste", "Con un número si puedes."]] as const;
-function Preguntas({ rol, ir }: { rol: Rol | null; ir: Ir }) {
+function Preguntas({ rol, ir, onDecir }: { rol: Rol | null; ir: Ir; onDecir: (q: Pregunta) => void }) {
   const mias = rol ? POR_ROL[rol.id] ?? [] : [];
   const [k, setK] = useState("generales");
   const [lista, setLista] = useState(false);
@@ -338,7 +348,7 @@ function Preguntas({ rol, ir }: { rol: Rol | null; ir: Ir }) {
             </>
             : g.id === "historia" ? <Historia />
             : <>
-              <div hidden={lista}><Mazo key={`${g.id}-${rol?.id ?? ""}`} preguntas={g.l} ir={ir} /></div>
+              <div hidden={lista}><Mazo key={`${g.id}-${rol?.id ?? ""}`} preguntas={g.l} ir={ir} onDecir={onDecir} /></div>
               <div hidden={!lista}><div className="grid items-start gap-x-8 lg:grid-cols-2">{enDos(g.l).map((l, c) => <ul key={c}>{l.map((q) => <PreguntaItem key={q.id} q={q} ir={ir} />)}</ul>)}</div></div>
               <button type="button" onClick={() => setLista((v) => !v)} className="mx-auto mt-5 flex min-h-11 items-center gap-2 px-3 text-[15px] font-bold text-primary hover:underline">{lista ? <Layers className="size-4" aria-hidden="true" /> : <List className="size-4" aria-hidden="true" />}{lista ? "Verlas una por una" : "Ver todas en lista"}</button>
             </>}
@@ -349,7 +359,7 @@ function Preguntas({ rol, ir }: { rol: Rol | null; ir: Ir }) {
 }
 
 /** Una pregunta a la vez. Primero se piensa, después salen las pistas y al final un ejemplo. */
-function Mazo({ preguntas, ir }: { preguntas: Pregunta[]; ir: Ir }) {
+function Mazo({ preguntas, ir, onDecir }: { preguntas: Pregunta[]; ir: Ir; onDecir: (q: Pregunta) => void }) {
   const [i, setI] = useState(0);
   const [capa, setCapa] = useState(0);
   const q = preguntas[i];
@@ -378,6 +388,7 @@ function Mazo({ preguntas, ir }: { preguntas: Pregunta[]; ir: Ir }) {
           <button type="button" onClick={() => mover(i - 1)} disabled={i === 0} aria-label="Pregunta anterior" className="grid size-12 shrink-0 place-items-center rounded-xl border border-border disabled:hidden"><ArrowLeft className="size-5" /></button>
           {capa === 0 && <button type="button" onClick={() => setCapa(1)} className={`${b} fx-btn flex-1 bg-[#0a2f5c] text-white sm:flex-none`}>Ver pistas</button>}
           {capa === 1 && conMas && <button type="button" onClick={() => setCapa(2)} className={`${b} fx-btn flex-1 bg-[#0a2f5c] text-white sm:flex-none`}>Ver un ejemplo</button>}
+          {capa > 0 && <button type="button" onClick={() => onDecir(q)} className={`${b} flex-1 bg-[#ece6ff] text-[#0a2f5c] sm:flex-none`}><Mic className="size-4" aria-hidden="true" /> Decirla</button>}
           <button type="button" onClick={() => mover(ultima ? 0 : i + 1)} className={`${b} ml-auto ${capa === 2 || (capa === 1 && !conMas) ? "bg-[#ffd84d] text-[#0a2f5c]" : "text-[#1557c4]"}`}>{ultima ? "Volver a la primera" : "Siguiente"} <ArrowRight className="size-4" aria-hidden="true" /></button>
         </div>
       </article>

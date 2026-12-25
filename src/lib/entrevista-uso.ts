@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
  * Conteo anónimo de /entrevista (24 dic 2026): qué parte se usa y para qué área. Solo suma por día.
  * Nunca se envía el puesto escrito, las respuestas, el salario ni nada que identifique a la persona.
  */
-export type PasoEntrevista = "entro" | "puesto" | "practico" | "respondio" | "termino" | "copio" | "salario" | "respiro" | "ayuda";
+export type PasoEntrevista = "entro" | "puesto" | "practico" | "respondio" | "termino" | "copio" | "salario" | "respiro" | "ayuda" | "voz" | "repitio";
 
 export function contarEntrevista(paso: PasoEntrevista, rol = "") {
   if (typeof window === "undefined" || !/(^|\.)enlacelaboralrd\.com$/.test(location.hostname)) return; // ni pruebas ni copias

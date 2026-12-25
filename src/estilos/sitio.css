@@ -855,6 +855,17 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 .fx-marcha { animation: fx-marcha 7s linear infinite; }
 @keyframes fx-marcha { to { stroke-dashoffset: -70; } }
 .ent-punto { animation: ent-punto 1.6s ease-in-out infinite; }
+/* Entrevista en vivo: Nexa pestañea, habla y escucha */
+@keyframes nx-guino { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes nx-boca { from { transform: scaleY(.45); } to { transform: scaleY(1.25); } }
+@keyframes nx-onda { from { transform: scaleY(.4); } to { transform: scaleY(1.5); } }
+.nx-cara .nx-ojos, .nx-cara .nx-boca, .nx-cara .nx-ondas rect, .nx-cara .nx-senal { transform-box: fill-box; transform-origin: center; }
+.nx-ojos { animation: nx-guino 4.5s linear infinite; }
+.nx-boca { animation: nx-boca .19s ease-in-out infinite alternate; }
+.nx-ondas rect { animation: nx-onda .45s ease-in-out infinite alternate; }
+.nx-senal { opacity: 0; }
+.nx-cara:is([data-animo="habla"], [data-animo="oye"]) .nx-senal { animation: ent-ola 1.5s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .nx-cara * { animation: none !important; } }
 
 /* Aparecer al bajar */
 .fx-anim .fx-reveal { opacity: 0; transform: translateY(36px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); transition-delay: var(--fx-d, 0ms); }

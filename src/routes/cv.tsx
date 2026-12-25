@@ -2,7 +2,7 @@ import { PromoInsignias } from "@/components/insignias/Promo";
 import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { palabras, relevancia } from "@/lib/buscar";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Expand, Layers, Mic, Wand2, Send, Upload, AlertTriangle, ArrowDown, ArrowUp, Briefcase, Check, CheckCircle2, ChevronLeft, ChevronRight, Copy, Download, Eye, FileText, GraduationCap, Lightbulb, ListChecks, MessageCircle, Palette, Pencil, Plus, Search, Sparkles, Target, Trash2, User, Wrench, X } from "lucide-react";
 import { toast } from "sonner";
@@ -21,7 +21,6 @@ import { AntesDeBajar } from "@/components/cv/AntesDeBajar";
 import { AvisoHuecos, Huecos } from "@/components/cv/Huecos";
 import { PrimeraMirada } from "@/components/cv/PrimeraMirada";
 import { contarHuecos, unirCortadas } from "@/lib/cv-huecos";
-import { Entrevista } from "@/components/cv/Entrevista";
 import { mejorarLogro, perfilDesdeDatos } from "@/lib/cv-redactar";
 import { useVersiones } from "@/lib/cv-versiones";
 import { Importar } from "@/components/cv/Importar";
@@ -35,6 +34,8 @@ import { cvVacio, lineasLogros, textoCV, useCV, type CV, type Curso, type Educac
 import { carta, IDIOMAS, NIVELES, revisar, rolDe, ROLES, VERBOS, type Aviso, type Rol } from "@/lib/cv-ayuda";
 import { coincidencia } from "@/lib/panel";
 import { useVacantes, type Vacante } from "@/lib/vacantes";
+
+const EnVivo = lazy(() => import("@/components/entrevista/EnVivo"));
 
 export const Route = createFileRoute("/cv")({
   validateSearch: (s: Record<string, unknown>): { h?: "entrevista" | "comparar" | "importar" } => (s["h"] === "entrevista" || s["h"] === "comparar" || s["h"] === "importar" ? { h: s["h"] } : {}),
@@ -388,7 +389,7 @@ function CrearCV() {
       {llenando && <Huecos cv={cv} setCV={setCV} onCerrar={cerrarHuecos} />}
       {mirada && <PrimeraMirada cv={cv} errores={errores.map((a) => a.texto)} onCerrar={cerrarMirada} onIr={(p) => { cerrarMirada(); irAlPaso(p); }}><Vista cv={cv} estilo={estilo} ajuste={ajuste} soloHoja /></PrimeraMirada>}
       {pendiente && <AntesDeBajar avisos={errores} onArreglar={arreglar} onCerrar={cerrarPendiente} onSeguir={() => { const q = pendiente; setPendiente(null); if (q === "pdf") void descargar("cv", true); else if (q === "word") void bajarWord(true); else void bajarImagen(true); }} />}
-      {herramienta === "entrevista" && <Entrevista rol={rol} onCerrar={() => setHerramienta(null)} />}
+      {herramienta === "entrevista" && <Suspense fallback={null}><EnVivo rol={rol} onCerrar={() => setHerramienta(null)} /></Suspense>}
       {ampliar && (
         <div className="no-print fixed inset-0 z-[70] overflow-y-auto bg-[#0a1a33]/80 p-4 sm:p-8" role="dialog" aria-modal="true" aria-label="Tu CV en grande" onClick={() => setAmpliar(false)}>
           <div className="mx-auto max-w-[820px]" onClick={(e) => e.stopPropagation()}>

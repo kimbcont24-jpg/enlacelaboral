@@ -322,7 +322,7 @@ function Detalle() {
                 <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
                   {job.salarioMin > 0 && <Link to="/herramientas/salario-neto" search={{ bruto: job.salarioMin }} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"><Calculator className="size-4" aria-hidden="true" /> Cuánto te llega</Link>}
                   <Link to="/salarios" search={{ q: job.titulo }} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"><Radar className="size-4" aria-hidden="true" /> {job.salarioMin > 0 ? "Compara" : "Cuánto se paga"}</Link>
-                  {!cerrada && <Link to="/entrevista" search={{ q: job.titulo, empresa: job.empresa }} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"><Mic className="size-4" aria-hidden="true" /> Prepara la entrevista</Link>}
+                  {!cerrada && <Link to="/entrevista" search={{ q: job.titulo, empresa: job.empresa, v: job.id }} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"><Mic className="size-4" aria-hidden="true" /> Prepara la entrevista</Link>}
                 </div>
               </div>
               <div className="relative h-0" aria-hidden="true">
