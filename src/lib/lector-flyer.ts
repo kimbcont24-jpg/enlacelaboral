@@ -20,7 +20,7 @@ type Ort = {
 };
 
 /** Un renglón leído, con su lugar en la imagen. */
-export type Renglon = { t: string; c: number; /** Correo o teléfono en el que las relecturas no coincidieron. */ duda?: boolean; x0: number; y0: number; x1: number; y1: number };
+export type Renglon = { t: string; c: number; /** Correo o teléfono en el que las relecturas no coincidieron. */ duda?: boolean; /** Tiene una viñeta (punto, check, guion) dibujada delante. */ vineta?: boolean; x0: number; y0: number; x1: number; y1: number };
 export type LectorFlyer = { leer: (img: HTMLCanvasElement, onProgreso?: (n: number) => void, lado?: number) => Promise<Renglon[]>; cerrar: () => Promise<void> };
 
 /** Letras que puede traer un flyer dominicano (el modelo también conoce chino y japonés: aquí se ignoran). */
@@ -138,6 +138,42 @@ export async function crearLectorFlyer(): Promise<LectorFlyer> {
     return gana ? { t: gana.t, c: gana.c, duda: gana.n < 5 } : { ...primera, duda: true };
   }
 
+  /**
+   * ¿Hay una viñeta dibujada delante del renglón? El modelo casi nunca lee el «•», y sin él no se sabe
+   * dónde termina un requisito y empieza el otro (25 dic 2026). Se mira la imagen: una mancha chica, a media altura y separada del texto.
+   */
+  function tieneVineta(img: HTMLCanvasElement, [x0, y0, x1, y1]: [number, number, number, number]): boolean {
+    const h = y1 - y0;
+    if (x1 - x0 < h * 1.5) return false;
+    const desde = Math.max(0, Math.round(x0 - h * 2.6)), ancho = Math.round(Math.min(img.width, x0 + h * 1.3) - desde), altura = Math.round(h);
+    if (ancho < 8 || altura < 8) return false;
+    const px = img.getContext("2d", { willReadFrequently: true })!.getImageData(desde, Math.round(y0), ancho, altura).data;
+    // fondo: el color más repetido de la franja
+    const cuenta = new Map<number, number>();
+    for (let i = 0; i < px.length; i += 4) { const k = ((px[i]! >> 4) << 8) | ((px[i + 1]! >> 4) << 4) | (px[i + 2]! >> 4); cuenta.set(k, (cuenta.get(k) ?? 0) + 1); }
+    const [f, veces] = [...cuenta].reduce((a, b) => (b[1] > a[1] ? b : a));
+    if (veces < (px.length / 4) * 0.25) return false; // sobre una foto no se puede saber
+    const R = ((f >> 8) << 4) + 8, G = (((f >> 4) & 15) << 4) + 8, B = ((f & 15) << 4) + 8;
+    const tinta = (x: number, y: number) => { const i = (y * ancho + x) * 4; return Math.abs(px[i]! - R) + Math.abs(px[i + 1]! - G) + Math.abs(px[i + 2]! - B) > 110; };
+    const grupos: { a: number; b: number; y0: number; y1: number; n: number }[] = [];
+    for (let x = 0; x < ancho; x++) {
+      let arriba = -1, abajo = -1, n = 0;
+      for (let y = 0; y < altura; y++) if (tinta(x, y)) { if (arriba < 0) arriba = y; abajo = y; n++; }
+      if (!n) continue;
+      const u = grupos[grupos.length - 1];
+      if (u && x - u.b <= Math.max(1, h * 0.12)) { u.b = x; u.y0 = Math.min(u.y0, arriba); u.y1 = Math.max(u.y1, abajo); u.n += n; }
+      else grupos.push({ a: x, b: x, y0: arriba, y1: abajo, n });
+    }
+    const borde = x0 - desde;
+    const i = grupos.findIndex((q) => q.b >= borde + h * 0.1 && q.b - q.a > h * 0.05 && !(q.a < borde + h * 0.5 && q.b - q.a < h * 0.42 && q.y1 - q.y0 < h * 0.42));
+    const v = grupos[i < 0 ? grupos.length - 1 : i - 1];
+    if (!v || (i >= 0 && grupos[i]!.a - v.b < h * 0.15)) return false;
+    const w = v.b - v.a + 1, a = v.y1 - v.y0 + 1, medio = (v.y0 + v.y1) / 2 / altura;
+    const punto = w > h * 0.08 && w < h * 0.5 && a > h * 0.08 && a < h * 0.5 && w / a < 3.2 && a / w < 1.8;
+    const icono = w >= h * 0.5 && w < h * 1.35 && a >= h * 0.45 && w / a < 1.7 && a / w < 1.7 && v.b < borde - h * 0.1 && v.a > 0;
+    return medio > 0.3 && medio < 0.72 && v.n > w * a * 0.3 && (punto || icono);
+  }
+
   return {
     async leer(img, onProgreso = () => undefined, lado = LADO) {
       onProgreso(0.05);
@@ -149,7 +185,7 @@ export async function crearLectorFlyer(): Promise<LectorFlyer> {
         const primera = await leerCaja(img, cajas[i]!);
         const { t, c, duda } = PARECE_CONTACTO.test(primera.t) ? await votar(img, cajas[i]!, primera) : { ...primera, duda: false };
         const [x0, y0, x1, y1] = cajas[i]!;
-        if (t && c > 0.5) out.push({ t, c, duda, x0, y0, x1, y1 });
+        if (t && c > 0.5) out.push({ t, c, duda, vineta: VINETA.test(t) || tieneVineta(img, cajas[i]!), x0, y0, x1, y1 });
         onProgreso(0.3 + (0.7 * (i + 1)) / cajas.length);
         if (i % 4 === 3) await respiro(); // deja que la pantalla siga viva
       }
@@ -194,11 +230,15 @@ function bloques(rs: Renglon[]): Renglon[][] {
   return [rs];
 }
 
-const VINETA = /^\s*(?:[•●▪·*✓✔-]|\d{1,2}[.)-])\s*/;
+const VINETA = /^\s*(?:[•●▪·*✓✔-]|\d{1,2}[.)-](?!\d))\s*/;
 /** Un puesto grande partido en dos renglones: «SUPERVISOR / DE SEGURIDAD», «AUXILIAR DE / DESPACHO». */
 const EMPIEZA_NEXO = /^(?:de|del|y|e|en|para)\s+\S/i;
-const TERMINA_NEXO = /\s(?:de|del|de la|y|e|en|para|la|el)$/i;
+const TERMINA_NEXO = /(?:\s(?:de|del|de la|y|e|o|u|y\/o|en|para|con|sin|por|a|al|ante|la|el|los|las|un|una|su|sus|como)|,)$/i;
 const CONTACTO = /@|www\.|https?:|\.(?:com|do|net|org)\b|\d{3}[\s.-]?\d{4}/i;
+
+const primero = (f: Renglon[]) => f.reduce((a, r) => (r.x0 < a.x0 ? r : a));
+const inicio = (f: Renglon[]) => primero(f).x0;
+const esVineta = (f: Renglon[]) => !!primero(f).vineta;
 
 /** Texto final: por columnas, con los renglones partidos de un mismo párrafo unidos otra vez. */
 export function ordenar(rs: Renglon[]): string {
@@ -211,23 +251,41 @@ export function ordenar(rs: Renglon[]): string {
       const cy = (r.y0 + r.y1) / 2;
       if (f && f.some((o) => Math.abs((o.y0 + o.y1) / 2 - cy) < Math.min(alto(o), alto(r)) * 0.5)) f.push(r); else filas.push([r]);
     }
-    let antes: { t: string; h: number; y1: number; x0: number } | null = null;
+    // ¿Es una lista con viñetas? Entonces la viñeta manda: con viñeta empieza otro punto; sin ella, sigue el anterior.
+    for (const f of filas) { // la viñeta o el ícono leído como una cajita aparte: «0», «8», «o»
+      f.sort((p, q) => p.x0 - q.x0);
+      if (f.length > 1 && /^[0oO8°•.|]$/.test(f[0]!.t)) { f.shift(); f[0] = { ...f[0]!, vineta: true }; }
+    }
+    const conVineta = filas.filter((f) => esVineta(f));
+    const enLista = (x: number, h: number) => conVineta.filter((f) => Math.abs(inicio(f) - x) < h * 1.6 && Math.abs(mediana(f.map(alto)) - h) < h * 0.35).length >= 2;
+    const derecha = Math.max(...b.map((r) => r.x1));
+    const cierran = filas.filter((f) => /[.;]$/.test(f[f.length - 1]!.t)).length;
+    let antes: { t: string; h: number; y1: number; x0: number; x1: number; vineta: boolean } | null = null;
     for (const f of filas) {
       f.sort((p, q) => p.x0 - q.x0);
-      const t = signos(f.map((r) => r.t).join(" ").replace(/\s{2,}/g, " ").trim());
+      // una sola mancha junto a un título o a la ubicación es un ícono, no una lista
+      const vineta = esVineta(f) && (VINETA.test(f[0]!.t) || enLista(f[0]!.x0, mediana(f.map(alto))));
+      const t = signos(f.map((r) => r.t).join(" ").replace(/\s{2,}/g, " ").trim(), vineta);
       if (!t) continue;
-      const h = mediana(f.map(alto)), y0 = Math.min(...f.map((r) => r.y0)), x0 = f[0]!.x0;
-      const sigue = antes && !VINETA.test(t) && (/^[\p{Ll}(]/u.test(t) || EMPIEZA_NEXO.test(t) || TERMINA_NEXO.test(antes.t)) && !/[.:;!?]$/.test(antes.t) && !CONTACTO.test(t) && !CONTACTO.test(antes.t)
-        && Math.abs(h - antes.h) < Math.max(h, antes.h) * 0.35 && y0 - antes.y1 < h * 0.9 && Math.abs(x0 - antes.x0) < h * 6;
-      if (sigue) { salida[salida.length - 1] += ` ${t}`; antes = { t, h, y1: Math.max(...f.map((r) => r.y1)), x0: antes!.x0 }; }
-      else { salida.push(t); antes = { t, h, y1: Math.max(...f.map((r) => r.y1)), x0 }; }
+      const h = mediana(f.map(alto)), y0 = Math.min(...f.map((r) => r.y0)), y1 = Math.max(...f.map((r) => r.y1)), x0 = f[0]!.x0, x1 = Math.max(...f.map((r) => r.x1));
+      const pegado = !!antes && !CONTACTO.test(t) && !CONTACTO.test(antes.t) && !vineta && Math.abs(h - antes.h) < Math.max(h, antes.h) * 0.35 && y0 - antes.y1 < h * 0.9 && Math.abs(x0 - antes.x0) < h * 6;
+      const abierto = !!antes && !/[.:;!?]$/.test(antes.t);
+      const porTexto = /^[\p{Ll}(]/u.test(t) || EMPIEZA_NEXO.test(t) || (!!antes && TERMINA_NEXO.test(antes.t));
+      // La palabra que sigue no cabía en el renglón anterior: es la misma frase aunque empiece con mayúscula («Gestión / Humana»).
+      const noCabia = !!antes && antes.x1 + ((t.split(" ")[0]!.length + 1) * (x1 - x0)) / Math.max(1, t.length) > derecha;
+      const mismoMargen = !!antes && Math.abs(x0 - antes.x0) < h * (antes.vineta ? 2.4 : 0.7);
+      const porLista = !!antes && mismoMargen && noCabia && (antes.vineta ? enLista(antes.x0, h) : cierran >= 2 && cierran >= filas.length * 0.35) && t !== t.toUpperCase();
+      if (antes && pegado && abierto && (porTexto || porLista)) { salida[salida.length - 1] += ` ${t}`; antes = { t, h, y1, x0: antes.x0, x1, vineta: antes.vineta }; }
+      else { salida.push(vineta ? `• ${t}` : t); antes = { t, h, y1, x0, x1, vineta }; }
     }
   }
   return salida.join("\n");
 }
 
 /** El modelo no conoce la «¡»: la escribe como i, 1, : o ¿. También pega la viñeta a la palabra. */
-function signos(t: string): string {
+function signos(t: string, vineta = false): string {
+  // La viñeta leída como letra («0 Manejo de…», «e Licenciatura en…») o ya escrita: se quita, la pone quien ordena.
+  if (vineta) t = t.replace(VINETA, "").replace(/^[0oOeE°*«»>~.-]\s+(?=\p{Lu})/u, "");
   return t
     .replace(/^[ij1:;|¿](?=\s?[\p{Lu}¿][^!?]*!)/u, "¡")
     .replace(/^[ij](?!Phone|Pad|OS|Mac)(?=\p{Lu})/u, "¡")

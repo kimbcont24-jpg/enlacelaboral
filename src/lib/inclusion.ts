@@ -29,6 +29,8 @@ const REGLAS: { re: RegExp; motivo: string }[] = [
   // «Mayor de 18» es la edad legal para trabajar y no se marca; un mínimo más alto sí excluye.
   { re: /\bmayor(?:es)?\s+de\s+(?:19|[2-9]\d)\s+años(?!\s+de\s+experiencia)/gi, motivo: "Pone un límite de edad." },
   { re: /\b(?:sexo|género)\s*:?\s*(?:masculino|femenino)\b/gi, motivo: "Pide un sexo." },
+  // «Masculino» solo en su renglón, como un requisito más (25 dic 2026)
+  { re: /^[^\S\n]*(?:[-•*✓✔]\s*)?(?:personal\s+)?(?:masculin[oa]s?|femenin[oa]s?|hombres?|mujer(?:es)?)[^\S\n]*\.?[^\S\n]*$/gim, motivo: "Pide un sexo." },
   { re: /\bpreferiblemente\s+(?:hombre|mujer|masculino|femenin[oa]|joven|soltera?o?)\b/gi, motivo: "Prefiere a un sexo, edad o estado civil." },
   { re: /\b(?:solo|sólo|únicamente)\s+(?:hombres|mujeres|damas|caballeros|jóvenes)\b/gi, motivo: "Excluye por sexo o edad." },
   { re: /\b(?:conserje|chofer|mensajero|vendedor|vendedora|cajero|cajera|recepcionista|camarera|camarero|secretaria|operario|operaria)\s+(?:masculino|femenina|femenino)\b/gi, motivo: "Pide un sexo para el puesto." },

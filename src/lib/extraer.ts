@@ -50,7 +50,7 @@ export type Lectura = {
 };
 
 const EMOJI = /[\p{Extended_Pictographic}️‍⃣]/gu;
-const VINETA = /^([-•*✓✔▪●◦➢→>»►★☆]|\d+[.)-])\s*/;
+const VINETA = /^([-•*✓✔▪●◦➢→>»►★☆]|\d{1,2}[.)-](?!\d))\s*/;
 const RUIDO = /s[ií]gue(nos)?\b|comp[aá]rte(lo)?\b|comparte con|dale (like|me gusta)|link en (la )?bio|etiqueta a|menciona a|m[aá]s vacantes en|visita nuestr|dale follow|activa las notificaciones|^@\w+$|^(asunto|subject|de|from|para|to|fecha|date|cc|enviado|sent|reenviado)\s*:|mensaje reenviado|forwarded message|^(reenviado|forwarded)\b|^\W*(ver m[aá]s|leer m[aá]s|see more)\W*$|^\d+\s*(me gusta|likes?|comentarios?)\b/i;
 
 /** Frases de portada que no son el puesto. */
@@ -79,14 +79,15 @@ export function aTitulo(s: string): string {
     .join("");
 }
 
-type Sec = "req" | "fun" | "ben" | "hor" | "apl" | "otro";
+type Sec = "req" | "fun" | "ben" | "hor" | "apl" | "des" | "otro";
 const SECCIONES: [Sec, RegExp][] = [
-  ["req", /^(requisitos|requerimientos|requisitos del puesto|perfil(?: del candidato)?|qu[eé] buscamos|necesitamos|debes (?:tener|cumplir)|indispensable|se requiere|competencias|condiciones)\b/i],
+  ["des", /^(objetivo(?: general)?|prop[oó]sito|misi[oó]n del (?:puesto|cargo))\b/i],
+  ["req", /^(requisitos?(?: indispensables?)?|requerimientos|especificaciones|requisitos del puesto|perfil(?: del candidato)?|qu[eé] buscamos|valoramos|deseables?|necesitamos|debes (?:tener|cumplir)|indispensable|se requiere|competencias|condiciones)\b/i],
   ["fun", /^(funciones|responsabilidades|tareas|actividades|qu[eé] har[aá]s|descripci[oó]n del puesto|descripci[oó]n|sobre el puesto|principales funciones)\b/i],
   ["ben", /^(beneficios|ofrecemos|te ofrecemos|qu[eé] ofrecemos|ventajas|incluye|prestaciones|compensaci[oó]n)\b/i],
   ["hor", /^(horario|jornada|turno)\b/i],
   ["apl", /^(interesados|c[oó]mo aplicar|enviar|env[ií]a|aplica|aplicar|contacto|post[uú]late|postularse|m[aá]s informaci[oó]n|informaci[oó]n|presentarse|acudir|llamar|escribir|escr[ií]benos|cont[aá]ctanos)\b/i],
-  ["otro", /^(salario|sueldo|remuneraci[oó]n|ubicaci[oó]n|lugar|zona|direcci[oó]n|empresa|compa[ñn][ií]a|puesto|cargo|vacante|posici[oó]n|plaza|modalidad|tipo de (?:contrato|empleo)|contrato|experiencia|nivel|fecha)\b/i],
+  ["otro", /^(salario|sueldo|remuneraci[oó]n|ubicaci[oó]n|lugar|zona|direcci[oó]n|localidad|empresa|compa[ñn][ií]a|puesto|cargo|vacante|posici[oó]n|plaza|modalidad|tipo de (?:contrato|empleo)|contrato|experiencia|nivel|fecha)\b/i],
 ];
 
 const aNumero = (s: string) => {
@@ -153,13 +154,37 @@ const DINERO = /RD\s?\$|DOP|\$\s?\d|\d\s?(?:mil|k)\b.*(?:pesos|mensual)|pesos/i;
 const HORARIO = /lunes a (viernes|s[aá]bado|domingo)|\d{1,2}(:\d{2})?\s*(am|pm|a\.\s?m\.|p\.\s?m\.)|turnos? rotativ|fines de semana|\b12x36\b|martes a domingo/i;
 const ORG = /\b(supermercado[s]?|hotel(?:es)?|resort|cl[ií]nica|ferreter[ií]a|restaurante|distribuidora|importadora|inversiones|agencia|grupo|centro|colegio|universidad|banco|cooperativa|zona franca|laboratorio[s]?|farmacia|plaza|tienda[s]?|corporaci[oó]n|corp\b|s\.?\s?r\.?\s?l\.?|s\.?\s?a\.?\s?s?\b|comercial|constructora|consorcio|holding|fundaci[oó]n|asociaci[oó]n|instituto|hospital|cafeter[ií]a|caf[eé]\b|panader[ií]a|servicios|soluciones|tecnolog[ií]as?|express|industrias|textil|transporte[s]?|bpo|ministerio|ayuntamiento|alcald[ií]a|empresas?|dominicana|compa[ñn][ií]a|seguridad|multiservicios|auto|motors?|salon|sal[oó]n|spa\b|gimnasio|gym|librer[ií]a|boutique|joyer[ií]a|optica|[oó]ptica|call center|contact center)\b/i;
 
-function encabezado(l: string): { k: Sec; resto: string } | null {
+/** Botones y llamados del flyer («¡Aplica aquí!», «Envía tu CV», «Únete a nuestro equipo»): no son requisitos ni funciones. */
+const LLAMADO = /^\W*[ij1]?\W*(?:(?:apl[ií]ca(?:r)?|post[uú]late|insc?r[ií]bete)(?:\s+enviando.{0,40}|\s+(?:ya|ahora|hoy|a|por|al|en l[ií]nea|a trav[eé]s de|al (?:correo|whatsapp)|(?:aqu|agu|aq|ag)[ií1l!]*))?|(?:env[ií][ae](?:r|nos)?|m[aá]nda(?:r|nos)?|remit(?:e|ir)|deja(?:r)?)\s+(?:tu|su|el|un|t[uú]s)?\s*(?:cv|c\.v\.|curr[ií]cul\p{L}*|hoja de vida|resume)\b.{0,40}|env[ií]anos tu|interesad[oa]s?(?:\/[oa]s?)?\b.{0,60}|esc?r[ií]benos\b.{0,30}|cont[aá]ctanos\b.{0,30}|completa el formulario\b.*|te esperamos|esc?anea\b.{0,30})\W*$/iu;
+/** Frases de ambiente («Únete a nuestro equipo», «Crecemos juntos»): se saltan sin cerrar la lista. */
+const AMBIENTE = /^\W*[ij1]?\W*(?:[uú]nete\b.{0,40}|s[eé] parte de\b.{0,40}|(?:te )?estamos (?:buscando|contratando)(?:te)?|crecemos juntos)\W*$/iu;
+
+/** Siglas y palabras dominicanas que el lector suele escribir con una letra de más o de menos. Solo arreglos seguros. */
+const SIGLAS_RD: [RegExp, string][] = [
+  [/\bIDOP+R[I1l]+L*\b/g, "IDOPPRIL"],
+  [/\bT[Ss]{2,4}(?=[\s.,;)]|$)(?<!Tss)/g, "TSS"],
+  [/\bINF[O0]TE[PF]\b/g, "INFOTEP"],
+  [/\bD[G6][I1l][I1l]\b/g, "DGII"],
+];
+export const arreglarSiglas = (t: string) => SIGLAS_RD.reduce((x, [re, bien]) => x.replace(re, bien), t);
+
+/** El dibujito del mapa leído como letra: «L Santiago de los Caballeros». */
+export const sinIcono = (l: string) => (/^(?:[B-DF-NP-XZ0-9]|&|\?)\s+\p{Lu}/u.test(l) && lugares.some(([re]) => l.slice(1).trim().search(re) === 0) ? l.slice(1).trim() : l);
+
+/** ¿Quedó a medias o es un botón del flyer? La usan el lector y sus pruebas. */
+export const lineaRara = (l: string) => /(?:\s(?:de|del|la|el|los|las|y|e|o|u|en|con|para|por|al|su)|,)$/i.test(l) || LLAMADO.test(l) || AMBIENTE.test(l);
+
+function encabezado(linea: string): { k: Sec; resto: string } | null {
+  const vineta = VINETA.test(linea);
+  const l = quitaVineta(linea).replace(/^[¿¡|\s]+/, "").replace(/[?!]+$/, "");
   for (const [k, re] of SECCIONES) {
     const m = l.match(re);
     if (!m) continue;
     const i = l.indexOf(":");
     const resto = l.slice(m[0].length).trim();
-    const soloTitulo = resto === "" || /^(del puesto|de la vacante|del cargo|requeridos?|solicitados?|principales|generales|adicionales|laborales|del candidato|para aplicar|importantes?|especiales?|del perfil|de trabajo)$/i.test(resto);
+    const soloTitulo = /^:?$/.test(resto) || /^(?:y|\/|&)\s*\p{L}+(?:\s\p{L}+)?:?$/u.test(resto) || /^(del puesto|de la posici[oó]n|de la vacante|del cargo|requeridos?|solicitados?|principales|generales|adicionales|laborales|del candidato|para aplicar|importantes?|especiales?|del perfil|de trabajo)$/i.test(resto);
+    // «• Requisitos:» es un título con ícono; «• Experiencia: 2 años» es un punto de la lista
+    if (vineta && !soloTitulo) return null;
     if ((i >= 0 && i <= 45) || soloTitulo) return { k, resto: i >= 0 ? l.slice(i + 1).trim() : "" };
   }
   return null;
@@ -240,7 +265,7 @@ function buscarEmpresa(c: Capturas, titulo: string): { v: string; seguro: boolea
   const campo = lineas.map((l) => l.match(/^(?:empresa|compa[ñn][ií]a|instituci[oó]n|organizaci[oó]n|cliente|anunciante)\s*[:\-–]\s*(.{2,90})$/i)?.[1]).find(Boolean);
   if (campo) return { v: aTitulo(campo.trim()), seguro: true };
 
-  const NO_EMPRESA = /^(?:se|estamos|buscamos|solicitamos|necesitamos|requerimos|importante|reconocida?|prestigios[oa]|empresa (?:del|de la|l[ií]der|dominicana)|nuestr[oa]|la empresa|una empresa|el cliente|interesad|favor|todos|quien|usted|tu |t[uú] )/i;
+  const NO_EMPRESA = /^(?:vacantes?|se|estamos|buscamos|solicitamos|necesitamos|requerimos|importante|reconocida?|prestigios[oa]|empresa (?:del|de la|l[ií]der|dominicana)|nuestr[oa]|la empresa|una empresa|el cliente|interesad|favor|todos|quien|usted|tu |t[uú] )/i;
   for (const l of lineas.slice(0, 14)) {
     const m = l.match(/^(.{3,70}?)\s+(?:solicita(?:n)?|busca(?:n)?|requiere(?:n)?|necesita(?:n)?|contrata(?:n)?|ofrece(?:n)?|abre(?:n)?|convoca(?:n)?|precisa(?:n)?|est[aá]\s+(?:buscando|contratando|reclutando)|estan\s+(?:buscando|contratando)|anuncia)\b/i);
     if (m && m[1] && !NO_EMPRESA.test(m[1]) && !CONTACTO.test(m[1]) && palabras(m[1]) <= 8) return { v: aTitulo(m[1].replace(/[:\-–,]+$/, "").trim()), seguro: true };
@@ -254,7 +279,7 @@ function buscarEmpresa(c: Capturas, titulo: string): { v: string; seguro: boolea
 
   const antes = lineas.findIndex((l) => aTitulo(l) === titulo || l.toLowerCase() === titulo.toLowerCase());
   const sospechosa = (l: string) =>
-    l.length >= 3 && l.length <= 60 && palabras(l) <= 7 && !CONTACTO.test(l) && !DINERO.test(l) && !HORARIO.test(l) && !encabezado(l) && !PORTADA.test(l) && !VINETA.test(l) && l !== titulo && !POSICION.test(l) && !/\d{3,}/.test(l) && !/[:?]/.test(l) && !lugares.some(([re]) => re.test(l)) && !/^(requisitos|funciones|beneficios|ofrecemos|interesados|enviar|horario|salario|sueldo)/i.test(l);
+    l.length >= 3 && l.length <= 60 && palabras(l) <= 7 && !CONTACTO.test(l) && !DINERO.test(l) && !HORARIO.test(l) && !encabezado(l) && !PORTADA.test(l) && !VINETA.test(l) && l !== titulo && !POSICION.test(l) && !/\d{3,}/.test(l) && !/[:?]/.test(l) && !lugares.some(([re]) => re.test(l)) && !/^(vacantes?|sector|requisitos|funciones|beneficios|ofrecemos|interesados|enviar|horario|salario|sueldo)/i.test(l);
   // Línea con nombre de negocio (Hotel…, Clínica…, Supermercados…) en el encabezado del anuncio.
   for (const l of lineas.slice(0, 10)) {
     for (const seg of l.split(/\s+[-–—|•·]\s+/)) {
@@ -264,7 +289,7 @@ function buscarEmpresa(c: Capturas, titulo: string): { v: string; seguro: boolea
   // En anuncios con «Puesto:» la primera línea suele ser la empresa.
   if (lineas.some((l) => /^(puesto|cargo|vacante)\s*:/i.test(l)) && lineas[0] && sospechosa(lineas[0])) return { v: aTitulo(lineas[0]), seguro: false };
   // En flyers: la línea pegada al puesto (antes o después) si parece un nombre.
-  const NO_NOMBRE = /^(?:con|sin|para|de|del|en|y|a|por|m[aá]s|mas|se|si|tu|su)\b|\b(?:experiencia|requisit|disponibilidad|bachiller|licencia|manejo|conocimiento|sueldo|salario|horario|zona|ubicaci|presentarse|interesad|enviar|llamar|propinas|comisi|beneficios|seguro|tiempo completo|medio tiempo|buena presencia|presencia)\b/i;
+  const NO_NOMBRE = /^(?:vacantes?|sector|con|sin|para|de|del|en|y|a|por|m[aá]s|mas|se|si|tu|su)\b|\b(?:experiencia|requisit|disponibilidad|bachiller|licencia|manejo|conocimiento|sueldo|salario|horario|zona|ubicaci|presentarse|interesad|enviar|llamar|propinas|comisi|beneficios|seguro|tiempo completo|medio tiempo|buena presencia|presencia)\b/i;
   for (const i of [antes + 1, antes - 1]) {
     const l = lineas[i];
     if (antes < 0 || !l || NO_NOMBRE.test(l) || !/^[\p{Lu}]/u.test(l)) continue;
@@ -291,7 +316,7 @@ function buscarTitulo(c: Capturas): { v: string; seguro: boolean; lista: string[
   const cabecera = (() => {
     const i = lineas.findIndex((l) => {
       const h = encabezado(l);
-      return !!h && h.k !== "otro";
+      return !!h && h.k !== "otro" && h.k !== "des";
     });
     return i < 0 ? lineas.slice(0, 14) : lineas.slice(0, Math.min(i, 14));
   })();
@@ -301,6 +326,7 @@ function buscarTitulo(c: Capturas): { v: string; seguro: boolean; lista: string[
       .replace(/^(?:puesto|cargo|vacante|posici[oó]n|plaza)\s*[:\-–]\s*/i, "")
       .replace(/^(?:trabajo|empleo|vacante|oferta)(?:\s+(?:remot[oa]|presencial|h[ií]brid[oa]|disponible|laboral|urgente))?\s*[:\-–|]\s*/i, "")
       .replace(/^(?:un[ao]?s?\s+)/i, "")
+      .replace(/^\d{1,2}\s+(?=\p{L}{4})/u, "")
       .replace(/\s*[-–|]\s*(?:vacante|oferta|empleo).*$/i, "")
       .replace(/^["'“«]|["'”»:.,;!¡]+$/g, "")
       .replace(/\s{2,}/g, " ")
@@ -343,9 +369,13 @@ function buscarTitulo(c: Capturas): { v: string; seguro: boolean; lista: string[
   const candidata = cabecera.find((l) => esCandidata(l) && limpio(l).search(POSICION) === 0) ?? cabecera.find(esCandidata);
   if (candidata) return { v: completar(candidata, aTitulo((limpio(candidata).split(/\s+[—–]\s+(?=[A-ZÁÉÍÓÚÑ])/)[0] ?? ""))).slice(0, 120), seguro: true, lista: [] };
 
+  // Flyers con los puestos en una lista con viñetas y sin título aparte.
+  const enVineta = cabecera.find((l) => VINETA.test(l) && limpio(l).search(POSICION) === 0 && palabras(limpio(l)) <= 6 && !CONTACTO.test(l) && !DINERO.test(l));
+  if (enVineta) return { v: aTitulo(limpio(enVineta)).slice(0, 120), seguro: false, lista: [] };
+
   const cualquiera = lineas.find((l) => {
     const x = limpio(l);
-    return x.length > 3 && x.length < 80 && !PORTADA.test(x) && !encabezado(x) && !CONTACTO.test(x) && !DINERO.test(x) && !HORARIO.test(x) && !VINETA.test(l) && !lugares.some(([re]) => re.test(x));
+    return !LLAMADO.test(x) && !AMBIENTE.test(x) && x.length > 3 && x.length < 80 && !PORTADA.test(x) && !encabezado(x) && !CONTACTO.test(x) && !DINERO.test(x) && !HORARIO.test(x) && !VINETA.test(l) && !lugares.some(([re]) => re.test(x));
   });
   return { v: cualquiera ? aTitulo(limpio(cualquiera)).slice(0, 120) : "", seguro: false, lista: [] };
 }
@@ -366,11 +396,12 @@ export function puestosEnLista(lineas: string[]): string[] {
 }
 
 export function leer(texto: string): Lectura {
-  const lineas = texto
+  const lineas = arreglarSiglas(texto)
     .replace(/\r/g, "")
     .split("\n")
     .flatMap((l) => (l.split(/\s+\|\s+/).length >= 3 ? l.split(/\s+\|\s+/) : [l]))
     .map(limpiar)
+    .map(sinIcono)
     .filter((l) => l.length > 1 && !RUIDO.test(l) && /[\p{L}\p{N}]/u.test(l));
   const t = lineas.join("\n");
   const c: Capturas = { t, lineas };
@@ -424,41 +455,77 @@ export function leer(texto: string): Lectura {
   if (area) b.area = area;
   else dudas.push("area");
 
-  const sec: Record<Sec, string[]> = { req: [], fun: [], ben: [], hor: [], apl: [], otro: [] };
+  const sec: Record<Sec, string[]> = { req: [], fun: [], ben: [], hor: [], apl: [], des: [], otro: [] };
   const suelto: string[] = [];
   let actual: Sec | null = null;
+  /** La sección donde iba antes de un «¡Aplica aquí!»: si después sigue otra viñeta, continúa esa. */
+  let previa: Sec | null = null;
+  /** Si el texto empieza sus renglones con mayúscula, uno que empieza en minúscula es la continuación del anterior. */
+  const enMayuscula = lineas.filter((l) => /^\P{L}*\p{Ll}/u.test(l)).length < lineas.length * 0.35;
   for (const l of lineas) {
+    if (AMBIENTE.test(quitaVineta(l))) continue;
+    // «¡Aplica aquí!» cierra la lista que venía; si todavía no había ninguna, solo se salta.
+    if (LLAMADO.test(quitaVineta(l))) { if (actual && actual !== "apl") { previa = actual; actual = "apl"; } continue; }
     const h = encabezado(l);
     if (h) {
+      previa = null;
       actual = h.k;
       if (h.resto) sec[h.k].push(quitaVineta(h.resto));
       continue;
     }
     const limpioL = quitaVineta(l);
     if (!limpioL) continue;
-    if (actual) sec[actual].push(limpioL);
+    if (actual === "apl" && previa && VINETA.test(l)) actual = previa;
+    const lista = actual ? sec[actual] : null;
+    const u = lista?.length ? lista[lista.length - 1]! : "";
+    const colgada = /\s(?:de|del|la|el|los|las|y|e|o|u|en|con|para|por|al|su)$/i.test(u);
+    const enChica = enMayuscula && /^(?:\p{Ll}|\()/u.test(limpioL);
+    const sigue = VINETA.test(l) ? enChica && (colgada || /,$/.test(u)) : colgada || (enChica && !/[.:;!?]$/.test(u));
+    if (lista && u.length > 8 && sigue && !DINERO.test(l) && !CONTACTO.test(l)) lista[lista.length - 1] = `${u} ${limpioL}`;
+    else if (lista) lista.push(limpioL);
     else suelto.push(l);
   }
 
-  const esDato = (l: string) => l === b.titulo || PORTADA.test(l) || CONTACTO.test(l) || DINERO.test(l) || (b.empresa !== "" && l.toLowerCase().includes(b.empresa.toLowerCase()));
+  const esDato = (l: string) => l.toLowerCase() === b.titulo.toLowerCase() || PORTADA.test(l) || CONTACTO.test(l) || DINERO.test(l) || (b.empresa !== "" && l.toLowerCase().includes(b.empresa.toLowerCase()));
   const esRuido = (l: string) => /^(?:comparte|gracias|saludos|dios|bendiciones)/i.test(l) || (CONTACTO.test(l) && l.length < 70);
 
-  let reqs = sec.req.filter((r) => !CONTACTO.test(r));
+  // Letreros sueltos en mayúsculas al lado de una lista normal («MARKET», «HIGÜEY»): son logos o adornos del flyer.
+  const fuera: string[] = [];
+  const sinLetreros = (xs: string[]) => {
+    const grita = (x: string) => x === x.toUpperCase() && palabras(x) <= 3 && x.length <= 28 && !/\d{3}|\.$/.test(x);
+    const normales = xs.filter((x) => x !== x.toUpperCase()).length, letreros = xs.filter(grita).length;
+    if (normales < 3 || letreros > normales) return xs;
+    return xs.filter((x) => { if (!grita(x)) return true; fuera.push(x); return false; });
+  };
+  let reqs = sinLetreros(sec.req.filter((r) => !CONTACTO.test(r)));
   if (!reqs.length) reqs = suelto.filter((l) => VINETA.test(l) && !esDato(quitaVineta(l)) && !esRuido(l)).map(quitaVineta);
-  b.requisitos = reqs.filter((r) => r.length > 1).slice(0, 15).join("\n");
+  // Fuera las sobras: números o letras sueltas de un sello o un logo («83», «VIP», «NOV 2022»).
+  reqs = reqs.filter((r) => (r.match(/\p{L}/gu) ?? []).length >= 4 && !/^RD\s?\$\s?[\d,.]+$/i.test(r)).slice(0, 15);
+  b.requisitos = reqs.join("\n");
+  // Si algo quedó raro, se marca en amarillo para que la persona lo mire contra el flyer.
+  const raras = reqs.filter((r) => lineaRara(r));
+  if (raras.length) { dudas.push("requisitos"); avisos.push(`Revisa en los requisitos: «${raras.slice(0, 2).join("», «")}». Parece una frase incompleta.`); }
 
   let horario = sec.hor.filter((h) => !CONTACTO.test(h));
   if (!horario.length) horario = lineas.filter((l) => HORARIO.test(l) && !CONTACTO.test(l) && l.length < 90).slice(0, 2);
 
   const partes: string[] = [];
-  const fun = sec.fun.filter((f) => !CONTACTO.test(f));
+  const fun = sinLetreros(sec.fun.filter((f) => !CONTACTO.test(f)));
   const ben = sec.ben.filter((f) => !CONTACTO.test(f));
   if (fun.length) partes.push(`Funciones:\n${fun.map((x) => `• ${x}`).join("\n")}`);
   if (ben.length) partes.push(`Beneficios:\n${ben.map((x) => `• ${x}`).join("\n")}`);
   if (horario.length) partes.push(`Horario: ${horario.join(" · ")}`);
-  if (!fun.length && !ben.length) {
+  // Una línea que solo dice el lugar no es una función: va aparte, como «Ubicación».
+  const soloLugar = (l: string) => l.length <= 45 && !VINETA.test(l) && !/[.:]/.test(l) && l.split(/\s*(?:,|\/|–|-|\by\b)\s*/i).every((x) => lugares.some(([re]) => x.search(re) === 0) && palabras(x) <= 5);
+  const objetivo = sec.des.filter((x) => !CONTACTO.test(x));
+  const sitio = suelto.find((l) => soloLugar(l) && palabras(l) > 1);
+  if (objetivo.length) partes.unshift(objetivo.join("\n"));
+  if (sitio && /\s(?:y|\/|–|-)\s|,/.test(sitio)) partes.push(`Ubicación: ${sitio}`);
+  if (!fun.length && !ben.length && !objetivo.length) {
     const usados = new Set([...reqs, ...horario]);
-    const extra = suelto.filter((l) => !VINETA.test(l) && !usados.has(l) && !esDato(l) && !esRuido(l) && !HORARIO.test(l) && l.length > 20 && !encabezado(l)).slice(0, 5);
+    const extra = suelto.filter((l) => !VINETA.test(l) && !usados.has(l) && !esDato(l) && !esRuido(l) && !HORARIO.test(l) && l.length > 20 && !encabezado(l) && !soloLugar(l)
+      // lema o razón social en mayúsculas («MANAGEMENT SYSTEMS ADVISORS»)
+      && !(l === l.toUpperCase() && palabras(l) <= 4)).slice(0, 5);
     if (extra.length) partes.unshift(extra.join("\n"));
   }
   b.descripcion = partes.join("\n\n");
@@ -473,6 +540,8 @@ export function leer(texto: string): Lectura {
     else if (sec.apl.length) b.aplicar = sec.apl.join(" ").slice(0, 200);
   }
   if (url && url[0]) b.fuenteUrl = url[0].replace(/[.,;)]+$/, "");
+
+  if (fuera.length) avisos.push(`Dejé fuera «${[...new Set(fuera)].slice(0, 3).join("», «")}» porque parece un logo. Si es parte de la vacante, agrégalo.`);
 
   const varias = ti.lista.length >= 2 ? ti.lista : puestosEnLista(lineas);
   const salida: Borrador[] =
