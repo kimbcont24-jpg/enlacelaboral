@@ -136,7 +136,7 @@ export function PulsoHoy({ cifras: c, fecha, className = "" }: { cifras: CifrasP
             {/* Salario → radar: franja completa en el celular, casilla en pantallas grandes */}
             <Link to="/salarios" className="group col-span-3 flex items-center justify-between gap-3 border-t border-border bg-success/[.07] px-4 py-2.5 transition-colors hover:bg-success/[.13] lg:col-span-1 lg:flex-col lg:items-start lg:justify-center lg:gap-0 lg:border-t-0 lg:px-5 lg:py-4">
               <div className="flex items-baseline gap-2 lg:block">
-                <p className="font-display text-lg font-extrabold leading-none tracking-tight tabular-nums text-success sm:text-xl lg:text-[2rem]">{c.mediana ? rd(nSalario) : "—"}</p>
+                <p className="font-display text-lg font-extrabold leading-none tracking-tight tabular-nums text-success sm:text-xl lg:text-[clamp(1.55rem,4.1vw_-_1.07rem,2rem)]">{c.mediana ? rd(nSalario) : "—"}</p>
                 <p className="flex items-center gap-1 whitespace-nowrap text-[11px] font-bold leading-tight min-[370px]:text-xs lg:mt-1.5 lg:text-[13px]"><TrendingUp className="hidden size-3.5 text-success lg:block" aria-hidden="true" /> salario más común</p>
               </div>
               <p className="inline-flex shrink-0 items-center gap-0.5 text-xs font-bold text-success group-hover:underline lg:mt-0.5 lg:text-[11px]"><span className="hidden min-[370px]:inline lg:hidden">Radar</span><span className="hidden lg:inline">Ver radar salarial</span> <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 lg:size-3" aria-hidden="true" /></p>
