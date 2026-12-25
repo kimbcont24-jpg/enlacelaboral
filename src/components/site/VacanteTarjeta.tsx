@@ -21,7 +21,7 @@ export function VacanteTarjeta({ job, conFecha = false }: { job: Vacante; /** Di
   const etiqueta = job.modalidad === "Remoto" ? "Desde casa" : job.tipo;
   const conSueldo = job.salarioMin > 0;
   return (
-    <article className={`group lift relative flex flex-col overflow-hidden rounded-3xl border bg-surface p-5 ${job.destacada ? "border-[#e8c22e]/60" : "border-border"}`}>
+    <article className={`group lift relative flex flex-col overflow-hidden rounded-3xl border bg-surface ${conFecha ? "p-4" : "p-5"} ${job.destacada ? "border-[#e8c22e]/60" : "border-border"}`}>
       {job.destacada && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#ffd84d] to-[#ffb020]" />}
       <div className="flex items-start gap-3">
         <EmpresaAvatar nombre={job.empresa} className="size-11 text-lg" />
@@ -34,15 +34,17 @@ export function VacanteTarjeta({ job, conFecha = false }: { job: Vacante; /** Di
       </div>
       {/* El sueldo es lo primero que se mira: en verde si lo hay; si no, se dice claro (así se nota quién publica completo). */}
       {conSueldo ? (
-        <p className="mt-4 flex items-baseline gap-1.5">
+        <p className={`${conFecha ? "mt-2.5" : "mt-4"} flex items-baseline gap-1.5`}>
           <span className="font-display text-[1.2rem] font-bold tracking-tight tabular-nums text-success">{job.salario}</span>
           <span className="text-xs font-semibold text-muted-foreground">al mes</span>
         </p>
       ) : (
-        <p className="mt-4 text-sm font-semibold text-muted-foreground/80">Sueldo no indicado</p>
+        <p className={`${conFecha ? "mt-2.5" : "mt-4"} text-sm font-semibold text-muted-foreground/80`}>Sueldo no indicado</p>
       )}
-      <p className="mt-2 flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-3.5 shrink-0" aria-hidden="true" /> {job.provincia}<ChipCercania job={job} className="ml-1" />{conFecha && <span>· {job.publicado}</span>}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+      <p className={`${conFecha ? "mt-1" : "mt-2"} flex items-center gap-1 text-sm text-muted-foreground`}><MapPin className="size-3.5 shrink-0" aria-hidden="true" /> {job.provincia}<ChipCercania job={job} className="ml-1" />{conFecha && <span>· {job.publicado}</span>}</p>
+      {/* En el listado, todas las etiquetas van seguidas: la tarjeta queda más baja con lo mismo. */}
+      <div className={conFecha ? "mt-2.5 flex flex-wrap items-center gap-1.5" : "contents"}>
+      <div className={conFecha ? "contents" : "mt-3 flex flex-wrap items-center gap-1.5"}>
         <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-bold text-primary">{etiqueta}</span>
         {esVacantePublica(job) && <ChipEstado />}
         {job.recluta && <ChipConsultora />}
@@ -52,12 +54,13 @@ export function VacanteTarjeta({ job, conFecha = false }: { job: Vacante; /** Di
         {esNueva(job, ahora) && <span className="rounded-md bg-cta px-2 py-0.5 text-xs font-bold text-cta-foreground">Nueva</span>}
         {diasRestantes(job, ahora) <= 5 && <span className="text-xs font-bold text-destructive">{venceTexto(job, ahora)}</span>}
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+      <div className={conFecha ? "contents" : "mt-3 flex flex-wrap items-center gap-1.5"}>
         <ClaridadPill job={job} />
         <InclusionPills categorias={job.categorias} />
         <span className="rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-muted-foreground">{viaAplicar(job).texto}</span>
       </div>
-      <div className="relative z-10 mt-auto flex gap-2 pt-4">
+      </div>
+      <div className={`relative z-10 mt-auto flex gap-2 ${conFecha ? "pt-3" : "pt-4"}`}>
         {/* Suave en reposo y sólido al pasar por la tarjeta: seis botones azules fuertes competían entre sí. */}
         <button onClick={() => aplicar(job)} className="h-11 flex-1 rounded-xl bg-[#1d6ff2]/10 text-base font-bold text-[#1557c4] ring-1 ring-[#1d6ff2]/25 transition-colors hover:bg-[#1d6ff2] hover:text-white group-hover:bg-[#1d6ff2] group-hover:text-white focus-visible:bg-[#1d6ff2] focus-visible:text-white">Aplicar</button>
         <div className="[&_button]:size-11"><BotonGuardar id={job.id} /></div>

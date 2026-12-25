@@ -14,9 +14,9 @@ export const filtrosVacios: Filtros = { area: "", provincia: "", salarioMin: "",
 // «hoy» y «ayer» son días calendario de RD (igual que el pulso de la portada); 3 y 7 son días corridos.
 const fechas = [{ value: "hoy", label: "Hoy" }, { value: "ayer", label: "Ayer" }, { value: "3", label: "Últimos 3 días" }, { value: "7", label: "Última semana" }];
 
-function Chip({ activo, onClick, children }: { activo: boolean; onClick: () => void; children: React.ReactNode }) {
+function Chip({ activo, onClick, children, className = "" }: { activo: boolean; onClick: () => void; children: React.ReactNode; className?: string }) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={activo} className={activo ? "shrink-0 whitespace-nowrap rounded-full border border-primary bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground" : "shrink-0 whitespace-nowrap rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold hover:border-primary hover:text-primary"}>
+    <button type="button" onClick={onClick} aria-pressed={activo} className={`${className} ${activo ? "shrink-0 whitespace-nowrap rounded-full border border-primary bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground" : "shrink-0 whitespace-nowrap rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold hover:border-primary hover:text-primary"}`}>
       {children}
     </button>
   );
@@ -36,9 +36,11 @@ export function FiltrosRapidos({ value, onChange, className = "" }: { value: Fil
   const hayFiltros = Object.values(value).some((v) => v !== "");
   const [mas, setMas] = useState(false);
   const activos = [value.area, value.provincia, value.salarioMin, value.tipo, value.fecha, value.nivel, value.incl, value.claras].filter(Boolean).length;
+  // Tableta y computadora: área y lugar van en el buscador, y los atajos se ven encendidos; aquí se cuenta lo que queda guardado en «Más filtros».
+  const guardados = [value.salarioMin, value.modalidad !== "Remoto" && value.modalidad, value.nivel !== "Primer empleo" && value.nivel, value.experiencia, value.tipo, value.fecha !== "hoy" && value.fecha !== "ayer" && value.fecha, value.incl].filter(Boolean).length;
   return (
     <div className={`flex flex-col gap-3 ${className}`}>
-      <div className="-mx-4 flex items-center justify-start gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden" role="group" aria-label="Atajos">
+      <div className="-mx-4 flex items-center justify-start gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:px-0 lg:gap-1.5 lg:pb-0 xl:gap-2 [&::-webkit-scrollbar]:hidden" role="group" aria-label="Atajos">
         {/* Celular: «Filtros» y la ubicación abren la misma línea de los atajos, para que la primera vacante quede a la vista. */}
         <button type="button" onClick={() => setMas((m) => !m)} aria-expanded={mas} className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-semibold md:hidden ${mas || activos ? "border-primary bg-primary/10 text-primary" : "border-border bg-surface"}`}>
           <SlidersHorizontal className="size-4" aria-hidden="true" /> Filtros{activos ? ` (${activos})` : ""}
@@ -50,18 +52,22 @@ export function FiltrosRapidos({ value, onChange, className = "" }: { value: Fil
             {provincias.slice(1).map((p) => (<option key={p} value={p}>{p}</option>))}
           </select>
         </span>
+        <button type="button" onClick={() => setMas((m) => !m)} aria-expanded={mas} className={`hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-bold md:inline-flex ${mas || guardados ? "border-primary bg-primary/10 text-primary" : "border-border bg-surface hover:border-primary hover:text-primary"}`}>
+          <SlidersHorizontal className="size-4" aria-hidden="true" /> {mas ? "Menos filtros" : "Más filtros"}{guardados ? ` (${guardados})` : ""}
+        </button>
+        {hayFiltros && <button type="button" onClick={() => onChange(filtrosVacios)} className="hidden shrink-0 px-0 py-2 text-sm font-semibold text-primary hover:underline md:block">Limpiar</button>}
         <Chip activo={value.fecha === "hoy"} onClick={() => set("fecha")(value.fecha === "hoy" ? "" : "hoy")}>Publicadas hoy</Chip>
         <Chip activo={value.fecha === "ayer"} onClick={() => set("fecha")(value.fecha === "ayer" ? "" : "ayer")}>Ayer</Chip>
-        <Chip activo={value.claras === "si"} onClick={() => set("claras")(value.claras === "si" ? "" : "si")}>Vacantes claras 6/6</Chip>
-        <Chip activo={value.conSalario === "si"} onClick={() => set("conSalario")(value.conSalario === "si" ? "" : "si")}>Con salario visible</Chip>
+        <Chip activo={value.claras === "si"} onClick={() => set("claras")(value.claras === "si" ? "" : "si")}><span className="lg:max-[1279px]:hidden">Vacantes claras</span><span className="hidden lg:max-[1279px]:inline">Claras</span> 6/6</Chip>
+        <Chip activo={value.conSalario === "si"} onClick={() => set("conSalario")(value.conSalario === "si" ? "" : "si")}>Con salario<span className="lg:hidden"> visible</span></Chip>
         <Chip activo={value.nivel === "Primer empleo"} onClick={() => set("nivel")(value.nivel === "Primer empleo" ? "" : "Primer empleo")}>Primer empleo</Chip>
-        <Chip activo={value.incl === "discapacidad"} onClick={() => set("incl")(value.incl === "discapacidad" ? "" : "discapacidad")}>Inclusiva discapacidad</Chip>
-        <Chip activo={value.incl === "neurodivergencia"} onClick={() => set("incl")(value.incl === "neurodivergencia" ? "" : "neurodivergencia")}>Neurodiversidad</Chip>
+        <Chip className="lg:max-[1199px]:hidden" activo={value.incl === "discapacidad"} onClick={() => set("incl")(value.incl === "discapacidad" ? "" : "discapacidad")}><span className="lg:hidden">Inclusiva d</span><span className="hidden lg:inline">D</span>iscapacidad</Chip>
+        <Chip className="lg:max-[1199px]:hidden" activo={value.incl === "neurodivergencia"} onClick={() => set("incl")(value.incl === "neurodivergencia" ? "" : "neurodivergencia")}>Neurodiversidad</Chip>
         <Chip activo={value.modalidad === "Remoto"} onClick={() => set("modalidad")(value.modalidad === "Remoto" ? "" : "Remoto")}>Desde casa</Chip>
       </div>
-      <div className={`${mas ? "flex" : "hidden"} flex-wrap items-center justify-start gap-2 md:flex`}>
-      <Select label="Área" value={value.area} onChange={set("area")} options={areas.map((a) => ({ value: a, label: a }))} />
-      <span className="hidden md:contents"><Select label="Ubicación" value={value.provincia} onChange={set("provincia")} options={provincias.slice(1).map((p) => ({ value: p, label: p }))} /></span>
+      <div className={`${mas ? "flex" : "hidden"} flex-wrap items-center justify-start gap-2 md:rounded-2xl md:border md:border-border md:bg-surface md:p-3`}>
+      {/* Área y ubicación: en tableta y computadora están en el buscador. */}
+      <span className="contents md:hidden"><Select label="Área" value={value.area} onChange={set("area")} options={areas.map((a) => ({ value: a, label: a }))} /></span>
       <Select label="Salario" value={value.salarioMin} onChange={set("salarioMin")} options={[...(value.salarioMin && !rangosSalario.some((r) => String(r.min) === value.salarioMin) ? [{ value: value.salarioMin, label: Number(value.salarioMin) <= 1000 ? "Dicen el sueldo" : `Desde RD$${Number(value.salarioMin).toLocaleString("es-DO")}` }] : []), ...rangosSalario.map((r) => ({ value: String(r.min), label: r.label }))]} />
       <Select label="Modalidad" value={value.modalidad} onChange={set("modalidad")} options={modalidades.map((m) => ({ value: m, label: m }))} />
       <Select label="Nivel del puesto" value={value.nivel} onChange={set("nivel")} options={NIVELES.map((n) => ({ value: n, label: n }))} />
@@ -69,7 +75,7 @@ export function FiltrosRapidos({ value, onChange, className = "" }: { value: Fil
       <Select label="Tipo de empleo" value={value.tipo} onChange={set("tipo")} options={tiposEmpleo.map((t) => ({ value: t, label: t }))} />
       <Select label="Inclusión" value={value.incl ?? ""} onChange={set("incl")} options={[{ value: "todas", label: "Cualquier compromiso de inclusión" }, ...COMPROMISOS.map((c) => ({ value: c.id, label: c.t }))]} />
       <Select label="Fecha de publicación" value={value.fecha} onChange={set("fecha")} options={fechas} />
-      {hayFiltros && (<button type="button" onClick={() => onChange(filtrosVacios)} className="rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground hover:text-primary hover:underline">Limpiar filtros</button>)}
+      {hayFiltros && (<button type="button" onClick={() => onChange(filtrosVacios)} className="md:hidden rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground hover:text-primary hover:underline">Limpiar filtros</button>)}
       </div>
     </div>
   );

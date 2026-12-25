@@ -168,37 +168,44 @@ function Vacantes() {
             <span className="shrink-0 font-bold text-[#1557c4]">Empezar</span>
           </Link>
   );
-  /** Celular: los dos avisos que antes iban arriba salen entre las vacantes, para que lo primero que se vea sea una vacante. */
-  const movil = (i: number, clase = "empty:hidden md:hidden") => i === 5 && invita ? <div className={clase}>{invitaPerfil()}</div> : i === 11 ? <div className={clase}><FranjaReclutador area={filtros.area || undefined} ocultar={conPerfil} /></div> : null;
+  /** Los avisos que antes iban arriba salen entre las vacantes, para que lo primero que se vea sea una vacante. La línea para quien recluta no sale a quien ya dijo qué empleo busca. */
+  const movil = (i: number, clase = "empty:hidden md:hidden") => i === 5 && invita ? <div className={clase}>{invitaPerfil()}</div> : i === 11 ? <div className={clase.replace(" md:hidden", "")}><FranjaReclutador area={filtros.area || undefined} ocultar={conPerfil} /></div> : null;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
-      <div className="mx-auto max-w-7xl px-4 pb-20 pt-4 sm:px-6 md:pt-10">
-        <h1 className="text-xl font-bold tracking-tight md:text-3xl">{filtros.fecha === "hoy" ? "Vacantes publicadas hoy" : filtros.fecha === "ayer" ? "Vacantes publicadas ayer" : filtros.fecha === "7" ? "Vacantes de los últimos 7 días" : "Vacantes disponibles"}</h1>
-        <div className="mt-3 md:mt-5"><SearchBar compacta puesto={puesto} provincia={provinciaBuscador} onPuesto={setPuesto} onProvincia={setProvinciaBuscador} onSubmit={buscar} /></div>
-        <FiltrosRapidos value={filtros} onChange={(f) => { if (f.provincia !== filtros.provincia) setProvinciaBuscador(f.provincia || TODAS); setFiltros(f); }} className="mt-3 md:mt-4" />
+      <div className="mx-auto max-w-7xl px-4 pb-20 pt-4 sm:px-6">
+        {/* Tableta y computadora (25 dic 2026): título y buscador, atajos, y total con las vistas: tres líneas y enseguida las vacantes. */}
+        <div className="lg:flex lg:items-center lg:gap-6">
+        <h1 className="text-xl font-bold tracking-tight md:text-2xl lg:max-w-[8.5rem] lg:shrink-0 lg:text-[1.4rem] lg:leading-[1.15]">{filtros.fecha === "hoy" ? "Vacantes publicadas hoy" : filtros.fecha === "ayer" ? "Vacantes publicadas ayer" : filtros.fecha === "7" ? "Vacantes de los últimos 7 días" : "Vacantes disponibles"}</h1>
+        <div className="mt-3 min-w-0 flex-1 lg:mt-0"><SearchBar compacta area={filtros.area} onArea={(area) => setFiltros((f) => ({ ...f, area }))} puesto={puesto} provincia={provinciaBuscador} onPuesto={setPuesto} onProvincia={(p) => { setProvinciaBuscador(p); setFiltros((f) => ({ ...f, provincia: p === TODAS ? "" : p })); }} onSubmit={buscar} /></div>
+        </div>
+        <FiltrosRapidos value={filtros} onChange={(f) => { if (f.provincia !== filtros.provincia) setProvinciaBuscador(f.provincia || TODAS); setFiltros(f); }} className="mt-3" />
         {!cargando && conPerfil && paraMi > 0 && (
-          <div className="mt-2 flex items-center gap-2.5 rounded-2xl border border-[#1d6ff2]/25 bg-[#1d6ff2]/[0.05] py-1.5 pl-3 pr-1.5 text-sm md:mt-5 md:gap-3 md:px-4 md:py-3">
+          <div className="mt-2 flex items-center gap-2.5 rounded-2xl border border-[#1d6ff2]/25 bg-[#1d6ff2]/[0.05] py-1.5 pl-3 pr-1.5 text-sm md:hidden">
             <Sparkles className="size-5 shrink-0 text-[#1557c4]" />
-            <p className="min-w-0 flex-1"><b>{paraMi} {paraMi === 1 ? "vacante encaja" : "vacantes encajan"} contigo</b> <span className="hidden text-muted-foreground md:inline">según lo que buscas{perfil.puesto.trim() ? ` (${perfil.puesto.trim()})` : ""}. Las marcamos con ✦.</span></p>
+            <p className="min-w-0 flex-1"><b>{paraMi} {paraMi === 1 ? "vacante encaja" : "vacantes encajan"} contigo</b></p>
             {orden !== "parati" ? <button type="button" onClick={() => setOrden("parati")} className="h-9 shrink-0 rounded-xl bg-[#1d6ff2] px-4 font-bold text-white hover:bg-[#155fd4]">Verlas primero</button>
               : <Link to="/guardadas" search={{ ver: "parati" }} className="shrink-0 font-semibold text-[#1557c4] hover:underline">Cambiar lo que busco</Link>}
           </div>
         )}
-        {!cargando && invita && <div className="hidden md:block">{invitaPerfil("mt-5")}</div>}
-        <div className="mt-2 flex items-center gap-2 border-border md:mt-8 md:gap-3 md:border-b md:pb-4">
-          <p className="mr-auto whitespace-nowrap text-sm text-muted-foreground"><span className="font-bold text-foreground">{totalResultados.toLocaleString("en-US")}</span> {totalResultados === 1 ? "vacante" : "vacantes"}</p>
+        <div className="mt-2 flex items-center gap-2 md:mt-3 md:gap-3">
+          <p className="mr-auto whitespace-nowrap text-sm text-muted-foreground md:mr-0"><span className="font-bold text-foreground">{totalResultados.toLocaleString("en-US")}</span> {totalResultados === 1 ? "vacante" : "vacantes"}</p>
+          {/* Lo de «encajan contigo», en la misma línea del total. */}
+          <div className="mr-auto hidden min-w-0 md:block">
+            {!cargando && conPerfil && paraMi > 0 && (orden !== "parati"
+              ? <button type="button" onClick={() => setOrden("parati")} title={`Según lo que buscas${perfil.puesto.trim() ? ` (${perfil.puesto.trim()})` : ""}. Las marcamos con ✦.`} className="inline-flex h-9 max-w-full items-center gap-1.5 whitespace-nowrap rounded-full bg-[#1d6ff2]/10 px-3.5 text-sm font-bold text-[#1557c4] hover:bg-[#1d6ff2]/20"><Sparkles className="size-4 shrink-0" aria-hidden="true" /> {paraMi} {paraMi === 1 ? "encaja" : "encajan"}<span className="hidden lg:inline">contigo</span><span className="hidden font-semibold underline underline-offset-2 min-[1200px]:inline">Verlas primero</span></button>
+              : <Link to="/guardadas" search={{ ver: "parati" }} className="text-sm font-semibold text-[#1557c4] hover:underline">✦ Primero las tuyas · Cambiar lo que busco</Link>)}
+            {!cargando && invita && <Link to="/guardadas" search={{ ver: "parati" }} title="Dinos qué buscas en 3 toques y las marcamos." className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#1d6ff2]/10 px-3.5 text-sm font-bold text-[#1557c4] hover:bg-[#1d6ff2]/20"><Sparkles className="size-4 shrink-0" aria-hidden="true" /> ¿Cuáles encajan contigo?</Link>}
+          </div>
           <div className="order-last shrink-0 sm:order-none"><SelectorVista vista={modo} onElegir={elegirModo} /></div>
-          <select value={orden} onChange={(e) => setOrden(e.target.value as Orden)} aria-label="Ordenar" className="h-10 min-w-0 rounded-full border border-border bg-surface pl-2.5 pr-0 text-sm font-medium sm:px-4">
+          <select value={orden} onChange={(e) => setOrden(e.target.value as Orden)} aria-label="Ordenar" className="h-10 min-w-0 rounded-full border border-border bg-surface pl-2.5 pr-0 text-sm font-medium sm:px-4 md:max-lg:w-36 md:px-3">
             {conPerfil && <option value="parati">Más parecidas a mí</option>}
             <option value="reciente">Recientes</option>
             <option value="salario">Mayor salario</option>
             <option value="claridad">Más completas</option>
           </select>
         </div>
-        {/* Una línea para quien recluta. No sale a quien ya dijo qué empleo busca. */}
-        {!cargando && resultados.length > 0 && <div className="hidden md:block"><FranjaReclutador area={filtros.area || undefined} ocultar={conPerfil} className="mt-4" /></div>}
         {error && !cargando && jobs.length === 0 && (
           <div className="mt-6 rounded-2xl border border-dashed border-border p-8 text-center">
             <p className="font-bold">No pudimos traer las vacantes en este momento</p>
@@ -210,21 +217,23 @@ function Vacantes() {
         {!cargando && resultados.length > 0 && (
           <div onClickCapture={alTocar}>
             {/* Celular y tableta: tarjetas finas, en todas las vistas menos la compacta */}
-            {modo !== "compacta" && <div className="mt-3 space-y-2.5 md:mt-6 lg:hidden">{lista.map((job, i) => (<Fragment key={job.id}>{rotulo(i)}<JobCardFina job={job} />{movil(i)}{intercalado(job, i)}</Fragment>))}</div>}
+            {modo !== "compacta" && <div className="mt-3 space-y-2.5 md:mt-4 lg:hidden">{lista.map((job, i) => (<Fragment key={job.id}>{rotulo(i)}<JobCardFina job={job} />{movil(i)}{intercalado(job, i)}</Fragment>))}</div>}
             {/* Computadora, «Con detalle»: lista a la izquierda y la vacante al lado */}
             {modo === "detalle" && (
-              <div className="mt-6 hidden lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
-                <div className="space-y-2.5">{lista.map((job, i) => (<Fragment key={job.id}>{rotulo(i)}<FilaVacante job={job} activa={vista?.id === job.id} onElegir={() => setElegida(job.id)} />{intercalado(job, i)}</Fragment>))}</div>
+              <div className="mt-4 hidden lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
+                <div className="space-y-2.5">{lista.map((job, i) => (<Fragment key={job.id}>{rotulo(i)}<FilaVacante job={job} activa={vista?.id === job.id} onElegir={() => setElegida(job.id)} />{i === 11 && movil(i)}{intercalado(job, i)}</Fragment>))}</div>
                 <div className="sticky top-24">{vista && <VistaPrevia job={vista} />}</div>
               </div>
             )}
             {/* Computadora, «Tarjetas»: de tres en tres. Lo intercalado ocupa la línea completa y solo sale al cerrar una fila, para no dejar huecos. */}
             {modo === "tarjetas" && (
-              <div className="mt-6 hidden gap-4 lg:grid lg:grid-cols-3">{lista.map((job, i) => (
+              <div className="mt-4 hidden gap-4 lg:grid lg:grid-cols-3">{lista.map((job, i) => (
                 <Fragment key={job.id}>
-                  {rotulo(i, "col-span-full")}
+                  {/* Si las destacadas no llenan la fila, va sin título: así no queda un hueco. */}
+                  {abren % 3 === 0 && rotulo(i, "col-span-full")}
                   <VacanteTarjeta job={job} conFecha />
                   {(i === 8 || i === 26) && <div className="col-span-full"><InvitaBanco origen="listado" area={filtros.area || job.area} turno={i === 8 ? 0 : 1} /></div>}
+                  {i === 14 && <div className="col-span-full empty:hidden"><FranjaReclutador area={filtros.area || undefined} ocultar={conPerfil} /></div>}
                   {i % 12 === 11 && <div className="col-span-full empty:hidden"><Anuncio className="py-2" /></div>}
                   {i % 12 === 5 && <div className="col-span-full empty:hidden"><EspacioMarca espacio="listado" area={filtros.area || job.area} indice={i} turno={Math.floor(i / 12) + (filtros.area ? 1 : 0)} /></div>}
                 </Fragment>
@@ -232,7 +241,7 @@ function Vacantes() {
             )}
             {/* «Compacta»: una por línea, en computadora y en celular */}
             {modo === "compacta" && (
-              <div className="mt-3 overflow-hidden rounded-2xl border border-border bg-surface md:mt-6">
+              <div className="mt-3 overflow-hidden rounded-2xl border border-border bg-surface md:mt-4">
                 <CabezaCompacta />
                 <div className="divide-y divide-border">{lista.map((job, i) => (<Fragment key={job.id}>{rotulo(i, "bg-secondary/60 px-4 py-2")}<FilaCompacta job={job} />{movil(i, "p-3 empty:hidden md:hidden")}{intercalado(job, i, "p-3 empty:hidden")}</Fragment>))}</div>
               </div>
