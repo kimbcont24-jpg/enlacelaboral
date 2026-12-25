@@ -121,7 +121,7 @@ export function ExploraTramo({ conteos, total }: { conteos: ConteosInicio | unde
         </div>
         <ul key={vista} className={cn("ini-ramas", cambio && "crece")} data-hilo="ramas" style={{ "--n": mitad } as CSSProperties}>
           {lista.map(([t, c, slug], i) => <li key={slug} className={i < mitad ? "izq" : undefined} style={ancho(c)}><Link to="/empleos/$slug" params={{ slug }}><span>{t}</span><b>{n(c)}</b></Link></li>)}
-          {resto > 0 && <li className="resto"><Link to="/explorar"><span>{vista === "area" ? `Las otras ${conteos.otrasAreas[0]} áreas` : "Las demás provincias"}</span><b>{n(resto)}</b></Link></li>}
+          {resto > 0 && <li className="resto"><Link to="/explorar" search={{ ver: vista === "area" ? "area" : "provincia" }}><span>{vista === "area" ? `Las otras ${conteos.otrasAreas[0]} áreas` : "Las demás provincias"}</span><b>{n(resto)}</b></Link></li>}
           <li className="estado" style={ancho(conteos.estado[0])}><Link to="/empleos/$slug" params={{ slug: "sector-publico" }}><span>En el Estado</span>{conteos.estado[1] > 0 && <small>{conteos.estado[1]} {conteos.estado[1] === 1 ? "nueva" : "nuevas"}<span className="lg"> esta semana</span></small>}<b>{n(conteos.estado[0])}</b></Link></li>
         </ul>
       </div>
