@@ -875,6 +875,10 @@ html.a11y-quieto .mando-barra, html.a11y-quieto .mando-arco { animation: none !i
 .nx-entra { animation: nx-entra .45s cubic-bezier(.2,.8,.2,1) both; }
 .nx-sube { animation: nx-sube .8s cubic-bezier(.2,.9,.2,1) both; }
 /* Globo con su pico: abajo al centro, a la derecha (hacia Nexa) o a la izquierda */
+/* El teléfono sonando: tiembla dos veces y descansa, al ritmo del timbre. */
+@keyframes nx-suena { 0%, 46%, 100% { transform: rotate(0); } 4%, 12%, 20%, 28%, 36% { transform: rotate(-5deg); } 8%, 16%, 24%, 32%, 40% { transform: rotate(5deg); } }
+.nx-suena { animation: nx-suena 2.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .nx-suena { animation: none; } }
 .nx-globo { position: relative; }
 .nx-globo::after { content: ""; position: absolute; width: 22px; height: 22px; background: inherit; border-radius: 0 0 6px 0; }
 .nx-pico-b::after { left: 50%; bottom: -9px; transform: translateX(-50%) rotate(45deg); }

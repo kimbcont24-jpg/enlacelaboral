@@ -1,5 +1,6 @@
 import type { Pregunta } from "@/lib/entrevista";
 import { EN_INGLES, SIGUE, porLoQueFalta } from "@/lib/entrevista-guion";
+import { callarGrabada, hayGrabada, sonarGrabada } from "@/lib/nexa-voz";
 import type { Vacante } from "@/lib/vacantes";
 
 /**
@@ -228,9 +229,16 @@ export function mejorVoz<V extends { name: string; lang: string }>(l: V[], lang:
 }
 /** Chrome entrega las voces un momento después de pedirlas: se piden al abrir para tenerlas listas. */
 export function prepararVoces() { if (hayVoz()) window.speechSynthesis.getVoices(); }
-export function callar() { if (hayVoz()) window.speechSynthesis.cancel(); }
-/** Lee la pregunta con una voz del propio equipo. Prefiere español de la región. */
-export function decir(texto: string, lang: "es" | "en", alTerminar: () => void): () => void {
+export function callar() { callarGrabada(); if (hayVoz()) window.speechSynthesis.cancel(); }
+/** Dice lo de Nexa: con su voz grabada si están todas las partes; si no, o si el audio falla, con la del equipo. */
+export function decir(partes: string[], lang: "es" | "en", alTerminar: () => void): () => void {
+  callar();
+  if (!hayGrabada(partes)) return conVozDelEquipo(partes.join(" "), lang, alTerminar);
+  let parar = () => {};
+  const soltar = sonarGrabada(partes, alTerminar, () => { parar = conVozDelEquipo(partes.join(" "), lang, alTerminar); });
+  return () => { soltar(); parar(); };
+}
+function conVozDelEquipo(texto: string, lang: "es" | "en", alTerminar: () => void): () => void {
   if (!hayVoz()) { alTerminar(); return () => {}; }
   const s = window.speechSynthesis; s.cancel();
   const u = new SpeechSynthesisUtterance(texto), voz = mejorVoz(s.getVoices(), lang);

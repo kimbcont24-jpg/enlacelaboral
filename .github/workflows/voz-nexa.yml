@@ -1,0 +1,48 @@
+name: Grabar la voz de Nexa
+# Se corre a mano. Graba con Ramona (Azure) solo las frases que falten, las guarda y publica el sitio.
+# Necesita el secreto AZURE_SPEECH_KEY (Settings → Secrets and variables → Actions).
+on:
+  workflow_dispatch:
+    inputs:
+      region:
+        description: "Región del recurso de Azure (eastus, centralus, westus2…)"
+        required: true
+        default: eastus
+      cuantas:
+        description: "Cuántas grabar (vacío = todas las que falten)"
+        required: false
+concurrency:
+  group: voz-nexa
+jobs:
+  grabar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx tsx scripts/voz-nexa.mts
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ inputs.region }}
+          CUANTAS: ${{ inputs.cuantas }}
+      - name: Guardar y publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "Voz de Nexa"
+          git config user.email "bot@enlacelaboralrd.com"
+          git add -A public/voz/nexa src/lib/nexa-voz.json
+          git diff --cached --quiet && { echo "sin cambios"; exit 0; }
+          git commit -m "Voz de Nexa: frases grabadas"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push && { gh workflow run publicar.yml --ref main -f ya=true; exit 0; }
+            echo "push falló (intento $i), reintento en 15 s"; sleep 15
+          done
+          exit 1

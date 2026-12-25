@@ -52,7 +52,7 @@ export function armar(o: { real: boolean; /** La llamada corta de filtro: presen
   return (o.real ? [g("g1"), ...base, historia, practica, g("g7"), g("g10")] : [g("g1"), ...base, historia]).map((q) => decirla(q, o.vuelta, o.primera));
 }
 
-export const SALUDOS = { calma: "Hola, soy Nexa. Vamos con calma, esto es para practicar.", filtro: "Buenas, te llama Nexa, de reclutamiento. Son cinco preguntas rápidas.", real: "Buenas, soy Nexa. Gracias por venir. Vamos a empezar." };
+export const SALUDOS = { calma: "Hola, soy Nexa. Vamos con calma, esto es para practicar.", filtro: "Buenas, te llama Nexa, de reclutamiento. Te robo cinco minutos.", real: "Buenas, soy Nexa. Gracias por venir. Vamos a empezar." };
 export const DESPEDIDA = "Eso es todo de mi parte. Gracias por tu tiempo.";
 const PUENTES = {
   bien: ["Muy claro, gracias.", "Bien, eso me dice bastante.", "Gracias por contármelo."],
