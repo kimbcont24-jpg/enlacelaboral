@@ -32,7 +32,16 @@ if (sinCabecera.some((r) => r.handle === "hit")) {
 const medios = { "cache-control": "public, max-age=604800, stale-while-revalidate=2592000" };
 const iconos = { "cache-control": "public, max-age=86400, stale-while-revalidate=604800" };
 
+// Aula de los talleres (public/aula): página aparte, sin enlace en el menú y fuera de Google.
+// connect-src 'self' es la promesa de privacidad hecha regla: lo que la persona escribe o graba no puede salir a otro sitio.
+const aula = {
+  "x-robots-tag": "noindex, nofollow", "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", "permissions-policy": "camera=(), microphone=(self), geolocation=(), payment=()",
+  "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+};
+
 config.routes = [
+  { src: "^/aula(/.*)?$", headers: aula, continue: true },
+  { src: "^/aula/?$", dest: "/aula/index.html" },
   ...sinCabecera,
   { handle: "hit" },
   { src: "^/assets/(.*)$", headers: cabecera, continue: true },
