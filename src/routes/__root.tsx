@@ -145,9 +145,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       // desde el propio dominio (src/fuentes). Antes había que conectarse a dos servidores más y esperar una hoja
       // de estilos de fuera antes de poder pintar la página. No se precargan a propósito: medido en celular con
       // internet lento, precargarlas le quitaba ancho de banda a lo que pinta primero (hasta 1 s más tarde).
-      { rel: "icon", href: "/icon-192.png", type: "image/png", sizes: "192x192" },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+      // 25 dic 2026 · La pestaña lleva el cuadro azul marino (Kim); los correos y la página instalada siguen con
+      // icon-*.png en blanco. El «?v=2» hace que el navegador no se quede con el ícono anterior guardado.
+      { rel: "icon", href: "/favicon-192.png?v=2", type: "image/png", sizes: "192x192" },
+      { rel: "icon", href: "/favicon.svg?v=2", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.ico?v=2", sizes: "48x48" },
       { rel: "manifest", href: "/site.webmanifest" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
