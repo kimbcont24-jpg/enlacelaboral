@@ -88,6 +88,8 @@ export const Route = createFileRoute("/admin")({
 });
 
 type Tab = TabId;
+/** Cola de WhatsApp, correos por conseguir y lista negra: se muestran cuando su parte de la base esté aplicada (sql/2026-12-25-lista-negra-sin-correo-cola.sql). */
+const HERRAMIENTAS_25DIC = false;
 
 
 function Admin() {
@@ -214,7 +216,7 @@ function Admin() {
     ],
   };
   const areasMenu: AreaMenu[] = [
-    { id: "inicio", label: "Hoy", icono: LayoutDashboard, items: [{ id: "inicio", label: "Resumen de hoy", icono: LayoutDashboard, pistas: "inicio centro de mando indicadores metas salud tablero dashboard" }, { id: "robots", label: "Centro de robots", desc: "Qué trabaja solo, si algo falló y su interruptor", icono: Bot, pistas: "robots automatizaciones tareas programadas claude fallas pausar redes navidad avisos celular encender apagar" }, { id: "colawa", label: "Cola de WhatsApp", desc: "Mensajes ya escritos, uno tras otro. Tú tocas enviar", icono: MessageCircle, pistas: "whatsapp recordar empresas candidatos sin responder mensajes cola confirmar" }, { id: "correos", label: "Correos enviados", desc: "Lo que sale por Brevo, Resend y Zoho", icono: Mail, pistas: "correos emails alertas enviados brevo resend zoho envios" }] },
+    { id: "inicio", label: "Hoy", icono: LayoutDashboard, items: [{ id: "inicio", label: "Resumen de hoy", icono: LayoutDashboard, pistas: "inicio centro de mando indicadores metas salud tablero dashboard" }, { id: "robots", label: "Centro de robots", desc: "Qué trabaja solo, si algo falló y su interruptor", icono: Bot, pistas: "robots automatizaciones tareas programadas claude fallas pausar redes navidad avisos celular encender apagar" }, ...(HERRAMIENTAS_25DIC ? [{ id: "colawa" as TabId, label: "Cola de WhatsApp", desc: "Mensajes ya escritos, uno tras otro. Tú tocas enviar", icono: MessageCircle, pistas: "whatsapp recordar empresas candidatos sin responder mensajes cola confirmar" }] : []), { id: "correos", label: "Correos enviados", desc: "Lo que sale por Brevo, Resend y Zoho", icono: Mail, pistas: "correos emails alertas enviados brevo resend zoho envios" }] },
     {
       id: "vacantes", label: "Vacantes", icono: Briefcase, aviso: pendientes + reportesNuevos + porAprobar,
       items: [
@@ -225,8 +227,8 @@ function Admin() {
         { id: "vacantes", label: "Publicadas", desc: "Pausar, renovar, destacar o editar", icono: ListChecks, pistas: "pausar renovar destacar borrar editar" },
         { id: "destacadas", label: "Destacadas", desc: "Cuáles salen primero y hasta cuándo", icono: Star, pistas: "destacar destacadas estrella arriba primero inicio portada fijar vencer dias" },
         { id: "masiva", label: "Carga masiva", desc: "Desde hojas de Google o Excel", icono: FileSpreadsheet, pistas: "hoja google csv excel" },
-        { id: "sincorreo", label: "Consígueme el correo", desc: "Vacantes que esperan por el correo de la empresa", icono: MailSearch, pistas: "sin correo email empresa falta conseguir reclutamiento linkedin aldaba" },
-        { id: "listanegra", label: "Lista negra", desc: "De quién nunca se publica nada, en todos los robots", icono: Ban, pistas: "bloquear prohibido recludr rey duran competencia fuente vetar" },
+        ...(HERRAMIENTAS_25DIC ? [{ id: "sincorreo" as TabId, label: "Consígueme el correo", desc: "Vacantes que esperan por el correo de la empresa", icono: MailSearch, pistas: "sin correo email empresa falta conseguir reclutamiento linkedin aldaba" }] : []),
+        ...(HERRAMIENTAS_25DIC ? [{ id: "listanegra" as TabId, label: "Lista negra", desc: "De quién nunca se publica nada, en todos los robots", icono: Ban, pistas: "bloquear prohibido recludr rey duran competencia fuente vetar" }] : []),
         { id: "reportes", label: "Reportes", desc: "Avisos de posibles estafas", icono: ShieldAlert, aviso: reportesNuevos, pistas: "estafa denuncia" },
       ],
     },
@@ -345,9 +347,9 @@ function Admin() {
             {tab === "grupos" && <CompartirGrupos />}
             {tab === "disenos" && <Disenos />}
             {tab === "robots" && <CentroRobots />}
-            {tab === "colawa" && <ColaWhatsApp onIr={ir} />}
-            {tab === "sincorreo" && <CorreosPorConseguir />}
-            {tab === "listanegra" && <ListaNegra />}
+            {HERRAMIENTAS_25DIC && tab === "colawa" && <ColaWhatsApp onIr={ir} />}
+            {HERRAMIENTAS_25DIC && tab === "sincorreo" && <CorreosPorConseguir />}
+            {HERRAMIENTAS_25DIC && tab === "listanegra" && <ListaNegra />}
             {tab === "banco" && <BancoTalento />}
             {tab === "talento" && <TalentoListo onCambio={() => void contar()} />}
             {tab === "vitrina" && <Vitrina />}
