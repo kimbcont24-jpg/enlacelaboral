@@ -15,7 +15,7 @@ import { PulsoHoy } from "@/components/site/PulsoHoy";
 import { RegaliaBanda } from "@/components/site/RegaliaBanda";
 import { SigueInstagram } from "@/components/site/SigueInstagram";
 import { supabase } from "@/integrations/supabase/client";
-import { tienePerfil, useAfinidades, useMiPerfil } from "@/lib/afinidad";
+import { tienePerfil, useMiPerfil } from "@/lib/afinidad";
 import { useContenido } from "@/lib/contenido";
 import type { PaquetePortada } from "@/lib/paquete-portada";
 import { diaRD, esDeLinkedIn, nuevasPorDia, rowToVacante, SELECT, useVacantesSi, type Vacante, type VacanteRow } from "@/lib/vacantes";
@@ -101,14 +101,11 @@ function Home() {
   const raiz = useRef<HTMLElement>(null);
   useHilo(raiz);
 
-  // La lista completa (≈400 KB) se pide cuando hace falta: la persona busca, filtra, quiere ver más o ya dijo qué busca.
+  // La lista completa (≈400 KB) se pide cuando hace falta: la persona busca, filtra, o quiere ver más.
   const [pedida, setPedida] = useState(false);
   const pedir = useCallback(() => setPedida(true), []);
   const perfil = useMiPerfil();
-  const { jobs, completa } = useVacantesSi(pedida || tienePerfil(perfil) || fallo);
-  const { mapa: afin } = useAfinidades(jobs);
-  // Quien ya dijo qué busca ve primero lo suyo; los demás, lo más reciente.
-  const mias = useMemo(() => [...afin.values()].sort((a, b) => b.puntos - a.puntos || b.job.creado.localeCompare(a.job.creado)).map((r) => r.job), [afin]);
+  const { jobs, completa } = useVacantesSi(pedida || fallo);
 
   // En la portada solo salen vacantes propias de Enlace; las de LinkedIn quedan en /vacantes, identificadas (y en los filtros).
   const delDia = useMemo(() => (completa ? nuevasPorDia(jobs) : { hoy: p?.hoy ?? NINGUNA, ayer: p?.ayer ?? NINGUNA }), [completa, jobs, p]);
@@ -130,11 +127,11 @@ function Home() {
         <Tramo h="vac" className="ini-vac">
           <div className="ini-z">
             <PulsoHoy cifras={p?.pulso ?? null} fecha={p?.fechaCorta ?? ""} />
-            <NuevasHoy hoy={delDia.hoy} ayer={delDia.ayer} resumen={p?.resumenDia ?? null} completa={completa} pedir={pedir} alMostrar={setVistasEnFila} />
+            <NuevasHoy total={total} hoy={delDia.hoy} ayer={delDia.ayer} resumen={p?.resumenDia ?? null} completa={completa} pedir={pedir} alMostrar={setVistasEnFila} />
           </div>
         </Tramo>
         <Tramo h="rec" aria-labelledby="t-recientes">
-          <VacantesRecientes total={total} primeras={p?.recientes ?? iniciales} enFila={enFila} vistasEnFila={enFila.size} jobs={jobs} completa={completa} pedir={pedir} mias={mias} nombre={perfil?.nombre.trim().split(/\s+/)[0] ?? ""} puesto={perfil?.puesto.trim() ?? ""} />
+          <VacantesRecientes total={total} primeras={p?.recientes ?? iniciales} enFila={enFila} vistasEnFila={enFila.size} jobs={jobs} completa={completa} pedir={pedir} conPerfil={tienePerfil(perfil)} />
         </Tramo>
 
         {/* Solo del 1 de noviembre al 20 de diciembre */}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Users } from "lucide-react";
+import { Users } from "lucide-react";
 
 import { TarjetaEspera, VacanteTarjeta } from "@/components/site/VacanteTarjeta";
 import { leerTokenBanco, misOportunidades } from "@/lib/banco";
@@ -30,23 +30,20 @@ const PRIMERAS = [4, 7, 8], TANDA = [6, 8, 9];
  * «Más empleos recientes»: las tarjetas de siempre, en cuadrícula, justo después de las de hoy.
  * Filtrar y «Ver más» pasan aquí mismo, sin cambiar de página. Las primeras vienen dentro de la página; lo demás sale de la
  * lista completa, que se pide al tocar (`pedir`).
- * Quien ya dijo qué busca (su CV o «Vacantes para ti») ve antes las que encajan con él.
+ * «Estas encajan contigo» salió del inicio el 24 dic 2026 (a Kim le resultaba incómoda): sigue en Mi búsqueda › Para ti.
  */
-export function VacantesRecientes({ total, primeras, enFila, vistasEnFila, jobs, completa, pedir, mias, nombre, puesto }: {
+export function VacantesRecientes({ total, primeras, enFila, vistasEnFila, jobs, completa, pedir, conPerfil }: {
   total: number; /** Las que vinieron en la página. */ primeras: Vacante[]; /** Las que ya salen en la fila de hoy: aquí no se repiten. */ enFila: Set<string>; vistasEnFila: number;
-  jobs: Vacante[]; completa: boolean; pedir: () => void; mias: Vacante[]; nombre: string; puesto: string;
+  jobs: Vacante[]; completa: boolean; pedir: () => void; /** Ya dijo qué busca: no se le vuelve a preguntar. */ conPerfil: boolean;
 }) {
   const [filtro, setFiltro] = useState<Filtro>("");
   // null: como vino la página (el CSS enseña 4, 7 u 8 según el ancho).
   const [van, setVan] = useState<number | null>(null);
   const [mia, guardarMia] = useMiProvincia();
-  const personal = mias.length >= 3;
-  const paraTi = useMemo(() => (personal ? mias.filter((j) => !esDeLinkedIn(j)).slice(0, 6) : []), [personal, mias]);
   const todas = useMemo(() => {
     if (!completa) return primeras;
-    const ya = new Set(paraTi.map((j) => j.id));
-    return filtro ? filtrar(jobs, filtro, mia) : jobs.filter((j) => !esDeLinkedIn(j) && !enFila.has(j.id) && !ya.has(j.id));
-  }, [completa, primeras, jobs, filtro, mia, enFila, paraTi]);
+    return filtro ? filtrar(jobs, filtro, mia) : jobs.filter((j) => !esDeLinkedIn(j) && !enFila.has(j.id));
+  }, [completa, primeras, jobs, filtro, mia, enFila]);
 
   const intacta = van === null && !filtro;
   const sinLugar = filtro === "cerca" && !mia;
@@ -62,25 +59,11 @@ export function VacantesRecientes({ total, primeras, enFila, vistasEnFila, jobs,
 
   return (
     <div className="ini-c pt-9 sm:pt-14">
-      {personal && (
-        <div className="pb-12">
-          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-            <div>
-              <h2 className="ini-h2">{nombre ? `${nombre}, estas encajan contigo` : "Estas encajan contigo"}</h2>
-              <p className="mt-1.5 text-muted-foreground">{mias.length} vacantes se parecen a lo que buscas{puesto ? ` (${puesto})` : ""}. Las más parecidas primero.</p>
-            </div>
-            <Link to="/guardadas" search={{ ver: "parati" }} className="ini-borde">Ver mis {mias.length} <ArrowRight className="size-4" aria-hidden="true" /></Link>
-          </div>
-          <ul data-hilo="tarjetas" className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">{paraTi.map((j) => <li key={j.id} className="grid"><VacanteTarjeta job={j} /></li>)}</ul>
-        </div>
-      )}
-
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div>
           <h2 id="t-recientes" className="text-[1.4rem] font-extrabold leading-tight tracking-tight text-primary sm:text-[1.6rem]">Más empleos recientes</h2>
-          <p className="mt-1 text-[.95rem] text-muted-foreground">Otras vacantes nuevas en Enlace Laboral, por si te abre una puerta distinta.{!personal && <> <Link to="/guardadas" search={{ ver: "parati" }} className="font-bold text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary">Dinos qué buscas</Link></>}</p>
+          <p className="mt-1 text-[.95rem] text-muted-foreground">Otras vacantes nuevas en Enlace Laboral, por si te abre una puerta distinta.{!conPerfil && <> <Link to="/guardadas" search={{ ver: "parati" }} className="font-bold text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary">Dinos qué buscas</Link></>}</p>
         </div>
-        <Link to="/vacantes" className="ini-borde">Ver todos los empleos <ArrowRight className="size-4" aria-hidden="true" /></Link>
       </div>
 
       <div className="mt-3 gap-x-5 md:flex md:flex-wrap md:items-center md:justify-between">
