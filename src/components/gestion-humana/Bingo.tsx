@@ -33,7 +33,7 @@ export function BingoGH() {
     : "";
 
   return (
-    <section id="bingo" aria-labelledby="gh-bingo-t" className="gh-bingo-marco scroll-mt-24 lg:scroll-mt-16">
+    <section id="bingo" aria-labelledby="gh-bingo-t" className="scroll-mt-24 lg:scroll-mt-16">
       <div className="gh-bingo">
         <div className="gh-caja gh-bingo-dos">
           <div className="gh-bingo-texto">

@@ -181,7 +181,7 @@ function Empleos() {
           </nav>
         )}
         {instituciones.length > 0 && <a href="#instituciones" className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-[#0a2f5c] px-5 font-bold text-white hover:bg-[#0d3b73]"><SimboloEstado className="size-5 text-[#ffd84d]" /> Ver las {instituciones.length} instituciones del Estado</a>}
-        {landing.slug === "recursos-humanos" && <Link to="/gestion-humana" className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-[#3a0d46] px-5 font-bold text-white hover:bg-[#521763]"><SimboloGH className="size-6" /> Entrar a Enlace Gestión Humana</Link>}
+        {landing.slug === "recursos-humanos" && <Link to="/gestion-humana" className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-[#2a1650] px-5 font-bold text-white hover:bg-[#3b2268]"><SimboloGH className="size-6" /> Entrar a Enlace Gestión Humana</Link>}
         {landing.slug === "sector-publico" && <><AlertaEstado jobs={lista} /><ComoAplicarEstado /><AlertaEstadoFlotante /></>}
 
         <div className="mt-5 grid gap-8 lg:grid-cols-12">

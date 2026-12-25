@@ -1,7 +1,7 @@
 /*
  * Enlace Gestión Humana (/gestion-humana) · 22 dic 2026. Solo la carga esa página: va aparte de styles.css para no
- * pesar en el resto del sitio. La idea sale del escritorio de Gestión Humana: el expediente con sus pestañas, el
- * resaltador y el sello de goma. Un solo color (la tinta) sobre papel blanco; el amarillo es solo del resaltador.
+ * pesar en el resto del sitio. La idea sale del escritorio de Gestión Humana: la carpeta con sus hojas y pestañas, el
+ * resaltador y el sello de goma. Colores (25 dic 2026): carpeta lila por fuera y amarilla por dentro, sobre blanco.
  */
 @font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 700; font-display: swap; src: url("@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-700-normal.woff2") format("woff2"); }
 @font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 800; font-display: swap; src: url("@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-800-normal.woff2") format("woff2"); }
@@ -13,12 +13,14 @@
 @font-face { font-family: "Poppins"; font-style: normal; font-weight: 700; font-display: swap; src: url("@fontsource/poppins/files/poppins-latin-700-normal.woff2") format("woff2"); }
 
 .gh {
-  --gh-uva: #2f0a39; --gh-tinta: #7b1c8c; --gh-folder: #dfb3ec; --gh-folder2: #efd6f6; --gh-lila: #faf2fc;
-  --gh-linea: #eadcef; --gh-gris: #66546e; --gh-amarillo: #ffe94d; --gh-suave: cubic-bezier(.2, .7, .2, 1);
+  --gh-uva: #2a1650; --gh-tinta: #55299f; --gh-folder: #c9aef7; --gh-dentro: #ffe04a; --gh-pestana: #fff0a0; --gh-lila: #f7f3ff;
+  --gh-linea: #e8e0f7; --gh-gris: #574a70; --gh-amarillo: #ffe94d; --gh-suave: cubic-bezier(.2, .7, .2, 1);
   /* Trazo de resaltador: bordes desparejos, como hecho a mano. Se estira al ancho de cada palabra. */
   --gh-trazo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='%23ffe94d' d='M.9 6.5C14 3.6 33 6 52 4.2S89 2.4 98.4 5L99.5 34.5C84 38 63 35 44 36.8S12 39 .4 35.6Z'/%3E%3C/svg%3E");
-  background: var(--gh-lila); color: var(--gh-uva);
+  background: #fff; color: var(--gh-uva);
 }
+/* En esta sección «Publicar vacante» y el menú del celular van en amarillo. */
+[data-tema="gestion-humana"] .hdr .hdr-cta, [data-tema="gestion-humana"] .hdr .hdr-menu { background: #ffe94d !important; box-shadow: 3px 3px 0 #cdb4fa !important; }
 .gh main :focus-visible { outline: 3px solid var(--gh-tinta); outline-offset: 2px; }
 .gh-caja { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 16px; }
 @media (min-width: 640px) { .gh-caja { padding-inline: 28px; } }
@@ -32,42 +34,64 @@
 .gh-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 10px 22px; border: 0; border-radius: 10px; font-size: 16px; font-weight: 800; line-height: 1.15; cursor: pointer; transition: background-color .18s, transform .18s var(--gh-suave); }
 .gh-btn:active { transform: translateY(2px); }
 .gh-btn:disabled { opacity: .6; cursor: default; }
-.gh-btn-tinta { background: var(--gh-tinta); color: #fff; } .gh-btn-tinta:hover { background: #64136f; }
+.gh-btn-uva { background: var(--gh-uva); color: #fff; } .gh-btn-uva:hover { background: var(--gh-tinta); }
 .gh-btn-amarillo { background: var(--gh-amarillo); color: var(--gh-uva); } .gh-btn-amarillo:hover { background: #fff07d; }
 .gh-btn-linea { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; } .gh-btn-linea:hover { background: rgb(255 255 255 / .12); }
-.gh-campo { width: 100%; min-width: 0; height: 48px; padding: 0 14px; border: 1.5px solid #a78bb1; border-radius: 10px; background: #fff; color: var(--gh-uva); font-size: 16px; }
-.gh-campo::placeholder { color: #7c6a84; opacity: 1; }
-.gh main .gh-campo:focus { outline: 0; border-color: var(--gh-tinta); box-shadow: 0 0 0 3px rgb(123 28 140 / .18); }
+.gh-campo { width: 100%; min-width: 0; height: 48px; padding: 0 14px; border: 1.5px solid #9584b8; border-radius: 10px; background: #fff; color: var(--gh-uva); font-size: 16px; }
+.gh-campo::placeholder { color: #6b5f82; opacity: 1; }
+.gh main .gh-campo:focus { outline: 0; border-color: var(--gh-tinta); box-shadow: 0 0 0 3px rgb(85 41 159 / .18); }
 
-/* ---------- Portada: el expediente con las vacantes es la portada ---------- */
-.gh-portada { position: relative; padding-top: 16px; }
-@media (min-width: 768px) { .gh-portada { padding-top: 26px; } }
-.gh-entrada { position: relative; }
-.gh-entrada .gh-t1 { margin-top: 10px; }
-.gh-entrada .gh-bajada { margin-top: 8px; font-size: clamp(1rem, .95rem + .25vw, 1.15rem); max-width: 48rem; }
-@media (min-width: 768px) { .gh-entrada .gh-t1 { margin-top: 13px; } .gh-entrada .gh-bajada { margin-top: 12px; } }
-.gh-recibido { position: absolute; right: -4px; top: 17px; width: clamp(92px, 29vw, 130px); color: var(--gh-tinta); transform: rotate(-8deg); pointer-events: none; }
-@media (min-width: 640px) { .gh-recibido { width: 150px; right: 4px; top: -6px; transform: rotate(-7deg); } }
-@media (min-width: 768px) { .gh-recibido { width: 172px; } }
-@media (min-width: 1024px) { .gh-recibido { width: 204px; top: 0; } }
-@media (min-width: 1200px) { .gh-recibido { width: 238px; right: 16px; top: 2px; } }
+/* ---------- Portada: la carpeta. Atrás el amarillo, en medio las hojas y al frente el bolsillo lila con el título ---------- */
+.gh-portada { position: relative; padding-top: 18px; }
+@media (min-width: 768px) { .gh-portada { padding-top: 30px; } }
+.gh-carpeta { position: relative; isolation: isolate; padding-top: 40px; }
+.gh-carpeta::before { content: ""; position: absolute; z-index: -1; inset: 40px 0 40px; border-radius: 0 20px 20px; background: var(--gh-dentro); }
+.gh-oreja { position: absolute; z-index: -1; left: 0; top: 0; height: 60px; padding: 10px 20px 0; border-radius: 15px 15px 0 0; background: var(--gh-dentro); font-family: "Bricolage Grotesque", Figtree, system-ui, sans-serif; font-size: 17px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+.gh-hojas { display: grid; padding: 18px 14px 0; }
+.gh-hojas-vacia { height: 56px; }
+.gh-papel { position: relative; min-width: 0; margin-bottom: -56px; padding: 12px 12px 70px 18px; border-radius: 10px; background: #fff; box-shadow: 0 16px 28px -18px rgb(70 45 10 / .7); rotate: var(--giro); transition: translate .26s var(--gh-suave), rotate .26s var(--gh-suave); animation: gh-sube .5s var(--gh-suave) both; animation-delay: calc(var(--i) * 70ms); --giro: -1.6deg; }
+.gh-papel:nth-child(2) { --giro: 1.2deg; } .gh-papel:nth-child(3) { --giro: 2.4deg; }
+@keyframes gh-sube { from { transform: translateY(90px); } }
+.gh-papel-dia { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+.gh-papel-dia > button { position: relative; z-index: 2; border-color: transparent; }
+.gh-papel-t { margin: 2px 0 7px; font-family: "Bricolage Grotesque", Figtree, system-ui, sans-serif; font-size: 21px; font-weight: 800; line-height: 1.14; letter-spacing: -.02em; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.gh-papel-t a::after { content: ""; position: absolute; inset: 0; }
+.gh main .gh-papel-t a:focus-visible { outline: 0; } .gh-papel:has(a:focus-visible) { outline: 3px solid var(--gh-tinta); outline-offset: 2px; }
+.gh-papel .gh-fila-sueldo { display: block; }
+@media (max-width: 767px) { .gh-papel + .gh-papel { display: none; } }
+@media (hover: hover) { .gh-papel:hover { translate: 0 -14px; rotate: 0deg; } }
+.gh-bolsillo { position: relative; padding: 24px 20px 22px; border-radius: 18px 18px 22px 22px; background: var(--gh-folder); box-shadow: 0 -9px 20px -8px rgb(70 45 120 / .45), inset 0 2px 0 #e6d8ff, 0 28px 42px -30px rgb(70 45 120 / .8); }
+.gh-bolsillo .gh-bajada { margin-top: 10px; max-width: 34em; font-size: clamp(1rem, .95rem + .25vw, 1.15rem); color: #3b2863; }
+.gh-buscador { display: flex; gap: 10px; margin-top: 16px; }
+.gh-buscador .gh-busca { flex: 1; min-width: 0; } .gh-buscador .gh-campo { height: 54px; border: 0; } .gh-buscador .gh-busca > svg { top: 18px; }
+.gh-buscador .gh-btn { min-height: 54px; padding-inline: 20px; }
+.gh-recibido { position: absolute; right: 7px; top: 57px; width: 82px; color: var(--gh-tinta); transform: rotate(-7deg); pointer-events: none; }
 @media (max-width: 349px) { .gh-recibido { display: none; } }
+@media (min-width: 640px) { .gh-buscador .gh-btn { padding-inline: 30px; } .gh-recibido { top: 20px; right: 24px; width: 132px; } .gh-bolsillo .gh-t1, .gh-bolsillo .gh-bajada { padding-right: 150px; } }
+@media (min-width: 768px) {
+  .gh-carpeta { padding-top: 46px; } .gh-carpeta::before { inset: 46px 0 40px; border-radius: 0 26px 26px; }
+  .gh-oreja { height: 70px; padding: 12px 26px 0; border-radius: 18px 18px 0 0; font-size: 20px; }
+  .gh-hojas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 26px 24px 0; } .gh-hojas-vacia { height: 90px; }
+  .gh-papel { padding: 14px 14px 78px 22px; margin-bottom: -60px; } .gh-papel-t { font-size: 20px; }
+  .gh-bolsillo { padding: 34px 32px 34px; border-radius: 22px 22px 26px 26px; }
+}
+@media (min-width: 1024px) { .gh-hojas { gap: 22px; padding-inline: 40px; } .gh-papel-t { font-size: 23px; } .gh-bolsillo { padding: 36px 44px 38px; } .gh-recibido { width: 206px; right: 32px; top: 26px; } .gh-bolsillo .gh-t1 { font-size: clamp(3.3rem, 5.3vw, 4.35rem); } .gh-bolsillo .gh-t1, .gh-bolsillo .gh-bajada { padding-right: 230px; } }
 @keyframes gh-sella { 0% { opacity: 0; scale: 1.9; } 55% { opacity: 1; scale: .95; } 100% { opacity: 1; scale: 1; } }
 .gh-recibido { animation: gh-sella .42s cubic-bezier(.3, 0, .2, 1) .75s both; }
 
 /* Pestañas de fólder: el borde inclinado sale de la perspectiva, así sirven para cualquier largo de texto. */
 /* El margen es el alto del menú: en el celular, al subir, el menú se abre con el buscador y mide el doble. */
-.gh-expediente { margin-top: 12px; scroll-margin-top: 138px; }
+.gh-expediente { margin-top: 24px; scroll-margin-top: 138px; }
 @media (min-width: 1024px) { .gh-expediente { scroll-margin-top: 88px; } }
-@media (min-width: 768px) { .gh-expediente { margin-top: 20px; } }
+@media (min-width: 768px) { .gh-expediente { margin-top: 32px; } }
 .gh-tabs { position: relative; z-index: 0; display: flex; align-items: flex-end; padding: 6px 30px 0 14px; margin: 0 -16px -1px 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 .gh-tabs::-webkit-scrollbar { display: none; }
 @media (min-width: 640px) { .gh-tabs { margin-right: -28px; padding-right: 42px; } }
 @media (min-width: 1240px) { .gh-tabs { margin-right: 0; padding-right: 14px; } }
-.gh-tab { position: relative; isolation: isolate; flex: none; min-height: 48px; margin-right: -4px; padding: 4px 22px 0; border: 0; background: none; color: #5a3465; font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: color .15s; }
-.gh-tab::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 13px 13px 0 0; background: var(--gh-folder2); box-shadow: inset 0 0 0 1.5px rgb(123 28 140 / .13); transform: perspective(150px) rotateX(24deg); transform-origin: 50% 100%; transition: background-color .15s, inset .2s var(--gh-suave); }
+.gh-tab { position: relative; isolation: isolate; flex: none; min-height: 48px; margin-right: -4px; padding: 4px 22px 0; border: 0; background: none; color: #4a3a1c; font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: color .15s; }
+.gh-tab::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 13px 13px 0 0; background: var(--gh-pestana);  transform: perspective(150px) rotateX(24deg); transform-origin: 50% 100%; transition: background-color .15s, inset .2s var(--gh-suave); }
 .gh-tab b { margin-left: 5px; font-weight: 700; font-variant-numeric: tabular-nums; opacity: .86; }
-.gh-tab:hover { color: var(--gh-uva); } .gh-tab:hover::before { background: #e8c8f1; }
+.gh-tab:hover { color: var(--gh-uva); } .gh-tab:hover::before { background: var(--gh-amarillo); }
 @media (min-width: 768px) and (max-width: 1239px) { .gh-tab { padding-inline: 15px; font-size: 14px; } }
 @keyframes gh-pestana { from { translate: 0 26px; } }
 .gh-tab { animation: gh-pestana .5s var(--gh-suave) both; } .gh-tab:nth-child(2) { animation-delay: 50ms; } .gh-tab:nth-child(3) { animation-delay: .1s; } .gh-tab:nth-child(4) { animation-delay: .15s; } .gh-tab:nth-child(5) { animation-delay: .2s; } .gh-tab:nth-child(6) { animation-delay: .25s; }
@@ -75,58 +99,60 @@
 .gh-tab[aria-pressed="true"]::before { inset: -5px 0 0; background: var(--gh-folder); box-shadow: none; }
 .gh main .gh-tab:focus-visible { outline-offset: -6px; border-radius: 12px; }
 
-.gh-folder { position: relative; z-index: 1; padding: 10px; border-radius: 16px; background: var(--gh-folder); }
-@media (min-width: 768px) { .gh-folder { padding: 14px; border-radius: 20px; } }
-.gh-hoja { position: relative; border-radius: 8px; background: #fff; box-shadow: 0 1px 0 rgb(47 10 57 / .08), 0 14px 26px -20px rgb(47 10 57 / .6); }
+.gh-hoja { position: relative; z-index: 1; border: 3px solid var(--gh-folder); border-radius: 16px; background: #fff; box-shadow: 0 24px 40px -34px rgb(70 45 120 / .8); }
+@media (min-width: 768px) { .gh-hoja { border-radius: 20px; } }
 
-.gh-mando { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 10px; border-bottom: 1.5px solid var(--gh-linea); }
+.gh-mando { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 12px; border-bottom: 1.5px solid var(--gh-linea); }
 .gh-busca { position: relative; }
 .gh-busca > svg { position: absolute; left: 13px; top: 15px; width: 18px; height: 18px; color: var(--gh-tinta); pointer-events: none; }
 .gh-busca .gh-campo { padding: 0 8px 0 38px; }
 @media (max-width: 379px) { .gh-abre { padding-inline: 13px; } .gh-abre svg { display: none; } }
-.gh-filtros { display: none; grid-column: 1 / -1; gap: 10px; }
+.gh-filtros { display: none; grid-column: 1 / -1; order: 1; gap: 10px; }
 .gh-filtros[data-abierto="true"] { display: grid; }
-.gh-sueldo { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 1.5px solid #a78bb1; border-radius: 10px; background: #fff; color: var(--gh-uva); font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.gh-sueldo { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 1.5px solid #9584b8; border-radius: 10px; background: #fff; color: var(--gh-uva); font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .gh-sueldo[aria-pressed="true"], .gh-sueldo[aria-expanded="true"] { border-color: var(--gh-tinta); background: var(--gh-tinta); color: #fff; }
 @media (min-width: 1024px) {
-  .gh-mando { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 18px; }
+  .gh-mando { display: flex; padding: 16px 24px; }
   .gh-abre { display: none; }
-  .gh-filtros, .gh-filtros[data-abierto="true"] { display: grid; grid-column: auto; grid-template-columns: 15.5rem 13rem auto; }
+  .gh-filtros, .gh-filtros[data-abierto="true"] { display: grid; order: 0; grid-template-columns: 15.5rem 15rem; }
 }
 .gh-resumen { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 14px 0; font-size: 14px; color: var(--gh-gris); }
-@media (min-width: 1024px) { .gh-resumen { padding: 12px 20px 0; } }
+@media (min-width: 1024px) { .gh-resumen { padding: 12px 24px 0; } }
 .gh-quita { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; border: 0; background: none; color: var(--gh-tinta); font-weight: 700; cursor: pointer; }
 .gh-quita:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Las vacantes: renglones, sin cajas. Al pasar por encima, el resaltador marca el puesto. */
-.gh-fila { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) 44px; gap: 2px 12px; align-items: start; padding: 14px 8px 14px 14px; border-bottom: 1.5px solid var(--gh-linea); }
+.gh-fila { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 62px; gap: 2px 10px; align-items: start; padding: 14px 10px 14px 16px; border-bottom: 1.5px solid var(--gh-linea); }
 .gh-fila h3 { font-size: 17px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; }
 .gh-fila h3 a::after { content: ""; position: absolute; inset: 0; }
 .gh main .gh-fila h3 a:focus-visible { outline: 0; } .gh-fila h3 a:focus-visible::after { outline: 3px solid var(--gh-tinta); outline-offset: -3px; border-radius: 6px; }
 .gh-marca { background: var(--gh-trazo) no-repeat 0 50% / 0 88%; padding-inline: .25em; margin-inline: -.25em; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size .34s var(--gh-suave); }
 .gh-fila-info { font-size: 14.5px; line-height: 1.4; color: var(--gh-gris); }
 .gh-fila-sueldo { font-weight: 800; color: #0d6b3a; font-variant-numeric: tabular-nums; }
-.gh-fila-exp { display: none; }
-.gh-fila-lugar { grid-column: 2; } .gh-fila-lugar .gh-fila-sueldo { margin-left: 9px; }
-.gh-fila-dia { grid-column: 3; justify-self: center; align-self: end; font-size: 13px; line-height: 1.2; text-align: center; }
-.gh-fila-guarda { position: relative; z-index: 2; grid-row: 1; grid-column: 3; }
+.gh-aliada { padding: 1px 6px; border-radius: 4px; background: #efe8fd; color: var(--gh-tinta); font-size: 12px; font-weight: 800; }
+/* Las primeras ya salieron en la carpeta: una en el celular, tres en computadora. */
+.gh-filas[data-sigue="true"] > .gh-fila:first-child { display: none; }
+@media (min-width: 768px) { .gh-filas[data-sigue="true"] > .gh-fila:nth-child(-n+3) { display: none; } }
+.gh-fila-lugar { grid-column: 1; } .gh-fila-lugar .gh-fila-sueldo { margin-left: 9px; }
+.gh-fila-dia { grid-column: 2; justify-self: center; align-self: end; font-size: 13px; line-height: 1.2; text-align: center; }
+.gh-fila-guarda { position: relative; z-index: 2; grid-row: 1; grid-column: 2; justify-self: center; }
 .gh-hoy { color: var(--gh-uva); font-weight: 800; background: var(--gh-amarillo); padding: 1px 7px; border-radius: 4px; }
 @media (min-width: 1024px) {
-  .gh-fila { grid-template-columns: 44px minmax(0, 1fr) 7.2rem 13.2rem 6rem 44px; gap: 0 18px; align-items: center; padding: 13px 14px 13px 20px; }
-  .gh-fila-exp { display: block; } .gh-fila-lugar, .gh-fila-dia, .gh-fila-guarda { grid-column: auto; grid-row: auto; }
+  .gh-fila { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) 6rem 44px; gap: 0 24px; align-items: center; padding: 15px 16px 15px 28px; }
+  .gh-fila-lugar, .gh-fila-dia, .gh-fila-guarda { grid-column: auto; grid-row: auto; }
   .gh-fila-lugar .gh-fila-sueldo { display: block; margin-left: 0; }
   .gh-fila-dia { justify-self: end; align-self: center; font-size: 14.5px; white-space: nowrap; }
 }
 .gh-fila:active .gh-marca { background-size: 100% 88%; }
-@media (hover: hover) { .gh-fila:hover { background: #fdf9fe; } .gh-fila:hover .gh-marca, .gh-fila:focus-within .gh-marca { background-size: 100% 88%; } }
+@media (hover: hover) { .gh-fila:hover { background: #faf7ff; } .gh-fila:hover .gh-marca, .gh-fila:focus-within .gh-marca { background-size: 100% 88%; } }
 @keyframes gh-hoja { from { opacity: 0; transform: translateY(14px); } }
 .gh-filas > li { animation: gh-hoja .38s var(--gh-suave) both; animation-delay: calc(min(var(--i), 9) * 28ms); }
 .gh-mas { padding: 16px; text-align: center; border-bottom: 1.5px solid var(--gh-linea); }
 .gh-vacio { padding: 40px 20px 44px; }
-.gh-alerta { display: grid; gap: 14px 32px; padding: 20px 16px 22px; }
+.gh-alerta { display: grid; gap: 14px 32px; padding: 20px 16px 22px; border-radius: 0 0 14px 14px; background: var(--gh-lila); }
 .gh-alerta-campos { display: grid; gap: 10px; }
 @media (min-width: 640px) { .gh-alerta-campos { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; } }
-@media (min-width: 1024px) { .gh-alerta { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; padding: 24px 20px; } }
+@media (min-width: 1024px) { .gh-alerta { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; padding: 26px 28px; } }
 
 /* ---------- La vacante que más se repite: resaltador ---------- */
 .gh-repite { padding-block: clamp(60px, 8vw, 104px) clamp(56px, 7vw, 92px); }
@@ -137,20 +163,18 @@
 .gh-resalta:hover { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .14em; }
 
 /* ---------- Bingo: un talonario perforado que se mete entre las dos hojas ---------- */
-.gh-bingo-marco { background: linear-gradient(var(--gh-lila) 50%, #fff 50%); }
 .gh-bingo { --arriba: radial-gradient(circle 8px at 50% 0, transparent 96%, #000) 50% 0 / 28px 51% repeat-x; --abajo: radial-gradient(circle 8px at 50% 100%, transparent 96%, #000) 50% 100% / 28px 51% repeat-x;
-  background: var(--gh-tinta); color: #fff; padding-block: clamp(56px, 7vw, 92px); -webkit-mask: var(--arriba), var(--abajo); mask: var(--arriba), var(--abajo); }
-.gh main .gh-bingo :focus-visible { outline-color: var(--gh-amarillo); }
-.gh-bingo .gh-bajada { color: rgb(255 255 255 / .9); }
+  background: var(--gh-folder); padding-block: clamp(56px, 7vw, 92px); -webkit-mask: var(--arriba), var(--abajo); mask: var(--arriba), var(--abajo); }
+.gh-bingo .gh-bajada { color: #3b2863; }
 .gh-bingo-dos { display: grid; gap: 22px; }
-.gh-canta-t { font-family: "Bricolage Grotesque", Figtree, system-ui, sans-serif; font-weight: 800; letter-spacing: -.045em; line-height: .95; font-size: clamp(3rem, 2rem + 4vw, 5rem); color: var(--gh-amarillo); }
+.gh-canta-t { font-family: "Bricolage Grotesque", Figtree, system-ui, sans-serif; font-weight: 800; letter-spacing: -.045em; line-height: .95; font-size: clamp(3rem, 2rem + 4vw, 5rem); }
 @keyframes gh-canta { 0% { opacity: 0; transform: scale(.7) rotate(-3deg); } 60% { opacity: 1; transform: scale(1.05) rotate(1deg); } 100% { transform: none; } }
 .gh-canta { transform-origin: 0 50%; animation: gh-canta .45s var(--gh-suave) both; }
-.gh-carton { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 7px; border-radius: 12px; background: linear-gradient(var(--gh-folder) 0 0) content-box, #fff; color: var(--gh-uva); box-shadow: 0 26px 50px -22px rgb(20 0 26 / .8); }
+.gh-carton { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 7px; border-radius: 12px; background: linear-gradient(var(--gh-folder) 0 0) content-box, #fff; color: var(--gh-uva); box-shadow: 0 26px 50px -22px rgb(42 22 80 / .8); }
 .gh-casilla { container-type: size; position: relative; display: grid; place-items: center; width: 100%; height: 100%; aspect-ratio: 1; padding: 8px; border: 0; background: #fff; font-size: clamp(13.5px, 10.5px + .8vw, 20px); font-weight: 700; line-height: 1.22; text-align: center; text-wrap: balance; cursor: pointer; transition: background-color .2s; }
 .gh-casilla > span:first-child { transition: transform .26s var(--gh-suave); }
 @media (hover: hover) { .gh-casilla:hover { background: var(--gh-lila); } }
-.gh-casilla[aria-pressed="true"] { background: #f7e9fb; }
+.gh-casilla[aria-pressed="true"] { background: #f1eafe; }
 .gh-casilla[aria-pressed="true"] > span:first-child { transform: translateY(calc(50% - 50cqh)); }
 .gh-casilla[data-gana] { background: var(--gh-amarillo); }
 .gh main .gh-casilla:focus-visible { outline-color: var(--gh-tinta); outline-offset: -5px; }
@@ -179,7 +203,7 @@
 .gh-aliado-tag { display: inline-block; padding: 0 7px; border-radius: 5px; background: var(--nst-azul); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.65; vertical-align: 1px; }
 
 /* 1. El renglón: fondo distinto y filete arriba, para que se note que no es una vacante. */
-.gh-fila-aliado { padding: 17px 14px 16px; background: var(--nst-filete) no-repeat 0 0 / 100% 3px, #f3f6fb; }
+.gh-fila-aliado { grid-template-columns: 40px minmax(0, 1fr); padding: 17px 14px 16px; background: var(--nst-filete) no-repeat 0 0 / 100% 3px, #f3f6fb; }
 .gh-aliado-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--nst-azul); color: var(--nst-cian); } .gh-aliado-ic svg { width: 21px; height: 21px; }
 .gh-aliado-t { font-size: 17px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; color: var(--nst-azul); }
 .gh-fila-aliado .gh-fila-info { color: #4c566d; text-wrap: pretty; } .gh-aliado-de { display: block; margin-bottom: 2px; font-weight: 700; } .gh-aliado-de .gh-aliado-tag { margin-right: 3px; }
@@ -253,7 +277,7 @@
 .gh-finalista a { display: inline-block; font-weight: 700; color: #0f6fa3; text-decoration: underline; text-underline-offset: 4px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .gh-recibido, .gh-tab, .gh-filas > li, .gh-canta, .gh-cae, .gh-rx-pregunta, .gh-rx-placa { animation: none !important; }
+  .gh-recibido, .gh-papel, .gh-tab, .gh-filas > li, .gh-canta, .gh-cae, .gh-rx-pregunta, .gh-rx-placa { animation: none !important; }
   .fx-anim .gh-rx:not(.is-seen) .gh-rx-placa { opacity: 1; }
-  .gh-resalta, .gh-marca, .gh-rx-par, .gh-rx-guia { transition: none; }
+  .gh-papel, .gh-resalta, .gh-marca, .gh-rx-par, .gh-rx-guia { transition: none; }
 }

@@ -16,8 +16,8 @@ export const TEMAS: Record<string, TemaSeccion> = {
   "/tech": { fondo: "#070b14", panel: "#0f1626", acento: "#39ff88", sobreAcento: "#070b14", sombra: "#ff4fd8" },
   "/mandos-medios": { fondo: "#1e0b4b", panel: "#2e1470", acento: "#ffd84d", sobreAcento: "#1e0b4b", sombra: "#a78bfa" },
   "/consultoras": { fondo: "#2a1a4f", panel: "#3a2670", acento: "#d9c8ff", sobreAcento: "#2a1a4f", sombra: "#ff9ec4" },
-  // Enlace Gestión Humana (22 dic 2026): la tinta orquídea del sello y el amarillo del resaltador.
-  "/gestion-humana": { fondo: "#3a0d46", panel: "#521763", acento: "#f1c9fb", sobreAcento: "#3a0d46", sombra: "#ffe94d" },
+  // Enlace Gestión Humana (22 dic 2026): lila y amarillo desde el 25 dic (el botón de publicar en amarillo va en gestion-humana.css).
+  "/gestion-humana": { fondo: "#2a1650", panel: "#3b2268", acento: "#cdb4fa", sobreAcento: "#2a1650", sombra: "#ffe94d" },
   "/directivos": { fondo: "#0b1530", panel: "#132448", acento: "#d4a64a", sobreAcento: "#0b1530", sombra: "#f6f1e7" },
   // Enlace Emprende (21 dic 2026): la línea de PeopleBox (blanco, azul noche y mango).
   "/emprende": { fondo: "#0a1045", panel: "#141b5c", acento: "#ffb72b", sobreAcento: "#0a1045", sombra: "#c98400" },
