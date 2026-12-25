@@ -64,6 +64,63 @@ function items(texto: string): string[] {
   return [...partes, ...(ok ? y : [limpiar(ult)])].filter((x) => x.length > 1);
 }
 
+/** Palabras con las que empieza una tarea: «Control de…», «Recepción», «Velar por…», «Despacho de…». */
+const RE_TAREA = /^(?:[a-záéíóúñü]+(?:ar|er|ir|ír)(?:l[aeo]s?|se)?|[a-záéíóúñü]+(?:ar|er|ir|dr)án?|[a-záéíóúñ]+(?:ando|iendo|yendo)(?:l[aeo]s?|se)?|[a-záéíóúñü]+(?:ci[oó]n|si[oó]n|xi[oó]n|miento|aje)|control(?:es)?|registros?|manejo|apoyo|despachos?|seguimientos?|cobros?|ventas?|entregas?|cargas?|descargas?|limpieza|archivo|cuadres?|conteos?|compras?|soporte|asistencia|an[aá]lisis|dise[nñ]o|desarrollo|elaborar|cumplimiento|reportes?|empaque|corte|montaje|cierres?|aperturas?|b[uú]squeda|captura|cuidado|uso|toma|trabajos?|servicio|llenado|revisi[oó]n|pagos?|c[aá]lculos?|visitas?|llamadas?|traslados?|env[ií]os?|recibo|resguardo|monitoreo|rese[nñ]as?|pruebas?|cambios?|ajustes?|arqueos?|inventarios?|preparado|surtido|etiquetado|pesado|lavado|planchado|doblado)$/i;
+/** Terminan como un verbo, pero no lo son («lugar», «personal en taller», «mujer»…). */
+const RE_NO_TAREA = /^(?:lugar|taller|celular|bar|hogar|militar|similar|titular|escolar|familiar|regular|particular|auxiliar|mujer|poder|deber|ayer|cualquier|primer|tercer|interior|bienestar|azúcar|dólar|líder|máster|computaci[oó]n|informaci[oó]n|poblaci[oó]n|regi[oó]n|estaci[oó]n|habitaci[oó]n|secci[oó]n|pasi[oó]n|televisi[oó]n|construcci[oó]n|documentaci[oó]n|equipaje|personaje|lenguaje|porcentaje)$/i;
+const cabeza = (s: string) => (s.match(/^[a-záéíóúñü]+/i)?.[0] ?? "");
+const esTarea = (s: string) => { const c = cabeza(s); return RE_TAREA.test(c) && !RE_NO_TAREA.test(c); };
+
+/**
+ * Tareas separadas por comas, sin partir una tarea en pedazos (25 dic 2026).
+ * «recepción, verificación y organización del inventario» es UNA tarea; «despacho de herramientas, materias primas
+ * y consumibles» también. Un pedazo empieza tarea nueva si arranca con una acción o si la anterior ya cerró con «y».
+ * No cambia palabras: solo decide dónde se corta. Si la lista no viene escrita como acciones, se usa el corte normal.
+ */
+export function tareas(texto: string): string[] {
+  if (texto.includes(";")) return items(texto);
+  const crudas = partir(texto, /^,(?!\d)\s*/);
+  if (crudas.length < 3) return items(texto);
+  const pedazos = crudas.map((x) => ({ y: /^[ye]\s+/i.test(x), t: x.replace(/^[ye]\s+/i, "") }));
+  if (pedazos.filter((x) => esTarea(x.t)).length < pedazos.length / 2) return items(texto).map((x) => mayus(x.replace(/^y\s+/i, "")));
+  // Al unir, la letra vuelve a como venía en el texto («Facebook» y «TikTok» conservan su mayúscula).
+  const minus = (x: string) => { const m = x.charAt(0).toLowerCase() + x.slice(1); return texto.includes(m) ? m : x; };
+  const out: string[] = [];
+  let sola = false; // la anterior es solo la acción («Recepción»): le falta su complemento
+  let cerrada = false; // la anterior ya terminó su enumeración («materias primas y consumibles»)
+  for (const { y, t } of pedazos) {
+    const accion = esTarea(t);
+    // «…, cumpliendo las normas»: acompaña a la tarea anterior.
+    const cierre = RE_GERUNDIO.test(t) && !RE_GERUNDIO.test(out[out.length - 1] ?? "");
+    const une: boolean = out.length > 0 && (sola || cierre || (!accion && (!cerrada || y || /^(?:el|la|los|las|su|sus|al|del?|en|con|para|por|as[ií] como|entre otr[ao]s|etc)\b/i.test(t))));
+    if (une) out[out.length - 1] += `${y && !sola ? " y " : ", "}${minus(t)}`;
+    else out.push(t);
+    sola = (accion || (une && sola)) && !/\s/.test(t);
+    cerrada = /\s[ye]\s/i.test(une ? t : t.replace(/^\S+\s+[ye]\s+/i, "")) || (une && y);
+  }
+  // «…, atender clientes y mantener el orden»: la última «y» separa solo si lo que sigue es otra acción completa.
+  const ult = out.pop()!;
+  const m = partir(ult, /^\s+y\s+(?=[a-záéíóúñ])/i);
+  const ok = m.length === 2 && m.every((x) => esTarea(x) && !/^\S+(?:, \S+)*$/.test(x));
+  return [...out, ...(ok ? m : [ult])].map((x) => mayus(x.trim())).filter((x) => x.length > 1);
+}
+
+/**
+ * Parte la tarea en [acción, resto] para resaltar solo la acción: «Despacho» + « de herramientas…».
+ * Quien no lee completo entiende el puesto con las palabras en negrita. Sin acción clara no se resalta nada.
+ */
+export function accionYResto(t: string): [string, string] {
+  if (!esTarea(t)) return ["", t];
+  // Solo se suman las acciones seguidas («Recepción, verificación y organización»), no el complemento.
+  let fin = cabeza(t).length;
+  for (;;) {
+    const m = t.slice(fin).match(/^(?:, | y | e )([a-záéíóúñü]+)/i);
+    if (!m || !esTarea(m[1]!)) break;
+    fin += m[0].length;
+  }
+  return [t.slice(0, fin), t.slice(fin)];
+}
+
 /** Abreviaturas cuyo punto NO termina la oración: «Av. Luperón esq. Clara Pardo», «Ing. Mena», «EE. UU.», «RR. HH.». */
 const RE_ABREVIATURA = /(?:^|[\s(«"¿¡/,:])(?:av|avda?|ave|esq|ens|urb|res|resid|edif|apto|apt|ctra|carr|aut|prol|km|kms|núm|nro|tel|tels|ext|cel|col|sect|prov|sto|sta|st|dr|dra|dres|lic|licd[oa]|ing|arq|sr|sra|srta|prof|mons|gral|cnel|ee|rr|aprox)\.$/i;
 /** Inicial de un nombre: «Juan A. Pérez», «C. Horacio Blanco». No cuenta «Alma Rosa I.» ni «Categoría B.» */
@@ -174,7 +231,7 @@ export function presentar(job: Pick<Vacante, "descripcion" | "requisitos" | "sal
     let m: RegExpMatchArray | null;
     if ((m = s.match(RE_GESTOR))) { p.gestor = m[1]!.trim(); if (m[2]) p.resumen.push(mayus(`Para ${m[2].trim().replace(/\.$/, "")}.`)); return; }
     if (RE_GRATIS.test(s)) { p.gratis = true; return; }
-    if ((m = s.match(RE_FUNC))) { p.funciones.push(...items(m[3]!)); return; }
+    if ((m = s.match(RE_FUNC))) { p.funciones.push(...tareas(m[3]!)); return; }
     if ((m = s.match(RE_SUMA))) { p.suman.push(...items(m[2]!)); return; }
     if ((m = s.match(RE_SALARIO))) { if (job.salarioMin <= 0) p.salarioTexto = limpiar(m[2]!); return; }
     // «Ubicación por confirmar» suele venir pegada al final de otra oración.
@@ -241,8 +298,9 @@ export function presentar(job: Pick<Vacante, "descripcion" | "requisitos" | "sal
       if (!m || esLugar(p.resumen[i]!)) continue;
       // Una fecha, una hora o una dirección con comas no es una lista de tareas («Feria…: jueves 12, de 10:00 a. m., en Av. Barceló»).
       if (/\d\s*[ap]\.?\s?m\b|\b20\d\d\b|\bave?\.\s|\bkm\.?\s?\d/i.test(m[2]!)) continue;
-      const lista = items(m[2]!.replace(/\.$/, ""));
-      if (lista.length < 3) continue;
+      const texto = m[2]!.replace(/\.$/, "");
+      if (items(texto).length < 3) continue;
+      const lista = tareas(texto);
       p.resumen[i] = `${m[1]!.trim()}.`;
       p.funciones = lista;
       break;

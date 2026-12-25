@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { MapPin, Bus, CalendarClock, Check, Clock, FileText, Gift, GraduationCap, Heart, Info, ListChecks, type LucideIcon, Plus, Send, ShieldCheck, Sparkles, Star, Target, TrendingUp, UtensilsCrossed, Wallet } from "lucide-react";
 
 import { diasRestantes } from "@/lib/claridad";
-import { tipoBeneficio, type TipoBeneficio } from "@/lib/presentar";
+import { accionYResto, tipoBeneficio, type TipoBeneficio } from "@/lib/presentar";
 import type { Vacante } from "@/lib/vacantes";
 
 /** Título de sección: ícono en un cuadro suave + título grande. Igual en todas las secciones. */
@@ -24,19 +24,25 @@ export function Seccion({ children, className = "", etiqueta }: { children: Reac
   return <section aria-labelledby={etiqueta} className={`scroll-mt-24 ${className}`}>{children}</section>;
 }
 
-/** Lo que hará la persona: tarjetas numeradas, fáciles de leer en el celular. */
+/** Una sola tarjeta con renglones, en vez de una caja por renglón: se lee de corrido y ocupa menos. */
+const TARJETA = "mt-4 divide-y divide-border/70 overflow-hidden rounded-2xl border border-border bg-surface";
+
+/** Lo que hará la persona: una lista normal con la acción en negrita, para entenderla de un vistazo. */
 export function Funciones({ items }: { items: string[] }) {
   return (
     <Seccion etiqueta="sec-funciones">
-      <SeccionTitulo id="sec-funciones" Icono={Target} titulo="Lo que harás" sub="Tu día a día en este puesto." />
-      <ol className="mt-6 grid gap-2.5">
-        {items.map((f, i) => (
-          <li key={f} className="flex items-start gap-4 rounded-2xl border border-border bg-surface px-4 py-3.5 sm:px-5">
-            <span aria-hidden="true" className="mt-px font-display text-sm font-bold tabular-nums text-[#1d6ff2]">{String(i + 1).padStart(2, "0")}</span>
-            <span className="min-w-0 text-[1.0625rem] leading-snug [overflow-wrap:anywhere]">{f}</span>
-          </li>
-        ))}
-      </ol>
+      <SeccionTitulo id="sec-funciones" Icono={Target} titulo="Lo que harás" />
+      <ul className={TARJETA}>
+        {items.map((f) => {
+          const [accion, resto] = accionYResto(f);
+          return (
+            <li key={f} className="flex items-start gap-3 px-4 py-3 sm:px-5">
+              <span aria-hidden="true" className="mt-[0.55em] size-1.5 shrink-0 rounded-full bg-[#1d6ff2]" />
+              <span className="min-w-0 text-[1.0625rem] leading-snug [overflow-wrap:anywhere]">{accion && <strong className="font-bold">{accion}</strong>}{resto}</span>
+            </li>
+          );
+        })}
+      </ul>
     </Seccion>
   );
 }
@@ -53,7 +59,7 @@ export function Requisitos({ imprescindibles, cualidades = [], suman }: { impres
   const pct = total ? Math.round((n / total) * 100) : 0;
   const mensaje = useMemo(() => {
     if (!total) return null;
-    if (n === 0) return { tono: "neutro", texto: "Toca los que ya cumples y te decimos qué tan cerca estás." };
+    if (n === 0) return null; // sin marcar nada, el subtítulo ya dice qué hacer
     if (n === total) return { tono: "ok", texto: "¡Cumples con todo! Aplica hoy mismo: las primeras aplicaciones se leen con más calma." };
     if (pct >= 60) return { tono: "ok", texto: `Cumples ${n} de ${total}. Aplica: casi nadie cumple el 100 % y las empresas lo saben. En tu CV destaca lo que sí traes.` };
     return { tono: "medio", texto: `Cumples ${n} de ${total}. Si el puesto te interesa, aplica igual y explica en tu mensaje cómo compensas lo que falta.` };
@@ -66,13 +72,13 @@ export function Requisitos({ imprescindibles, cualidades = [], suman }: { impres
       <SeccionTitulo id="sec-requisitos" Icono={ListChecks} titulo="Lo que piden" sub={total ? "Marca los que ya tienes. Solo lo ves tú." : undefined} />
       {total > 0 && (
         <>
-          <ul className="mt-6 grid gap-2.5">
+          <ul className={TARJETA}>
             {imprescindibles.map((r, i) => {
               const si = marcados.has(i);
               return (
                 <li key={r}>
-                  <button type="button" role="checkbox" aria-checked={si} onClick={() => alternar(i)} className={`flex w-full items-start gap-3.5 rounded-2xl border px-4 py-3.5 text-left transition-[background-color,border-color,box-shadow] duration-200 sm:px-5 ${si ? "border-success/40 bg-success/[0.07] shadow-[inset_0_0_0_1px_rgb(15_122_67/0.15)]" : "border-border bg-surface hover:border-[#1d6ff2]/40"}`}>
-                    <span aria-hidden="true" className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg border-2 transition-colors ${si ? "border-success bg-success text-white" : "border-[#b9c3d1] bg-white"}`}>{si && <Check className="size-4" strokeWidth={3.2} />}</span>
+                  <button type="button" role="checkbox" aria-checked={si} onClick={() => alternar(i)} className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1d6ff2] sm:px-5 ${si ? "bg-success/[0.07]" : "hover:bg-[#1d6ff2]/[0.04]"}`}>
+                    <span aria-hidden="true" className={`grid size-6 shrink-0 place-items-center rounded-md border-2 transition-colors ${si ? "border-success bg-success text-white" : "border-[#b9c3d1] bg-white"}`}>{si && <Check className="size-4" strokeWidth={3.2} />}</span>
                     <span className="min-w-0 text-[1.0625rem] leading-snug [overflow-wrap:anywhere]">{r}</span>
                   </button>
                 </li>
@@ -80,7 +86,7 @@ export function Requisitos({ imprescindibles, cualidades = [], suman }: { impres
             })}
           </ul>
           {mensaje && (
-            <div aria-live="polite" className={`mt-4 rounded-2xl p-4 sm:p-5 ${mensaje.tono === "ok" ? "bg-success/[0.08]" : mensaje.tono === "medio" ? "bg-[#fff6e0]" : "bg-secondary/70"}`}>
+            <div aria-live="polite" className={`mt-4 rounded-2xl p-4 sm:p-5 ${mensaje.tono === "ok" ? "bg-success/[0.08]" : "bg-[#fff6e0]"}`}>
               <div className="flex items-center gap-3">
                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-white" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={n} aria-label="Requisitos que cumples">
                   <div className={`h-full rounded-full transition-[width] duration-500 ease-out ${mensaje.tono === "medio" ? "bg-[#d99400]" : "bg-success"}`} style={{ width: `${pct}%` }} />
@@ -148,10 +154,20 @@ export function Lugares({ provincia, items }: { provincia: string; items: string
   return (
     <Seccion etiqueta="sec-lugar">
       <SeccionTitulo id="sec-lugar" Icono={MapPin} titulo="Dónde es el trabajo" />
-      <div className="mt-5 max-w-[66ch] rounded-2xl border border-border bg-surface p-4 sm:p-5">
-        <p className="flex items-center gap-2 text-[1.0625rem] font-bold"><MapPin className="size-4 text-[#1d6ff2]" aria-hidden="true" /> {provincia}</p>
-        {items.length > 0 && <ul className="mt-2 space-y-1.5 text-[15px] leading-snug text-foreground/85">{items.map((n) => <li key={n} className="[overflow-wrap:anywhere]">{n}</li>)}</ul>}
-      </div>
+      <ul className={TARJETA}>
+        <li className="px-4 py-3 text-[1.0625rem] font-bold leading-snug sm:px-5">{provincia}</li>
+        {items.map((n) => {
+          // «(indispensable)» sale como etiqueta amarilla: es lo que decide si la persona puede aplicar.
+          const fijo = /\s*\(\s*(?:indispensable|imprescindible|obligatorio)\s*\)/i;
+          const debe = fijo.test(n);
+          return (
+            <li key={n} className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 px-4 py-3 text-[1.0625rem] leading-snug sm:px-5">
+              <span className="min-w-0 [overflow-wrap:anywhere]">{debe ? n.replace(fijo, "").replace(/\.$/, "") : n}</span>
+              {debe && <span className="rounded-md bg-[#ffe98a] px-2 py-0.5 text-sm font-bold text-[#4a3600]">Indispensable</span>}
+            </li>
+          );
+        })}
+      </ul>
     </Seccion>
   );
 }
