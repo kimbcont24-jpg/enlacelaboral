@@ -2,72 +2,6 @@
  "nota": "Piezas ya diseñadas que no salieron a tiempo (23 nov–12 dic) o se movieron. La tarea del viernes debe usar primero estas (pasándolas a la semana nueva y copiando sus imágenes desde img/<semana_original>/) antes de crear piezas nuevas. Quitar de aquí al usarlas.",
  "piezas": [
   {
-   "slug": "hablame-de-ti-en-un-minuto",
-   "dia": "2026-11-24",
-   "paleta": "azul",
-   "formato": "Carrusel",
-   "laminas": [
-    {
-     "tipo": "portada",
-     "kicker": "Entrevista",
-     "titulo": "«Háblame de ti»: respóndelo en 1 minuto",
-     "resaltar": "en 1 minuto",
-     "sub": "La pregunta que abre casi todas las entrevistas tiene una fórmula sencilla."
-    },
-    {
-     "tipo": "punto",
-     "n": 1,
-     "titulo": "No es tu biografía",
-     "texto": "No te piden tu edad, tu estado civil ni la historia de tu vida. Quieren saber, en corto, qué sabes hacer y por qué estás ahí."
-    },
-    {
-     "tipo": "punto",
-     "n": 2,
-     "titulo": "Usa 3 partes",
-     "texto": "Presente: qué haces hoy. Pasado: un logro que lo demuestre. Futuro: por qué quieres este puesto. En ese orden."
-    },
-    {
-     "tipo": "guion",
-     "titulo": "Así suena",
-     "lineas": [
-      {
-       "rotulo": "Presente",
-       "texto": "«Soy auxiliar de contabilidad y llevo tres años trabajando con cuentas por pagar.»"
-      },
-      {
-       "rotulo": "Pasado",
-       "texto": "«En mi último empleo organicé los pagos a suplidores y dejamos de tener atrasos.»"
-      },
-      {
-       "rotulo": "Futuro",
-       "texto": "«Me interesa este puesto porque quiero crecer en finanzas dentro de una empresa como esta.»"
-      }
-     ],
-     "nota": "Es un ejemplo. Cámbialo por tu propia historia."
-    },
-    {
-     "tipo": "punto",
-     "n": 3,
-     "titulo": "Sin experiencia también",
-     "texto": "Habla de lo que estudias, de una pasantía, un voluntariado o un proyecto. Lo que cuenta es mostrar qué sabes hacer."
-    },
-    {
-     "tipo": "punto",
-     "n": 4,
-     "titulo": "Dilo en voz alta",
-     "texto": "Grábate con el celular y escúchate. Un minuto, tono tranquilo y sin recitar de memoria. A la tercera vez ya suena natural."
-    },
-    {
-     "tipo": "cierre",
-     "titulo": "Tu historia cabe en un minuto",
-     "texto": "Más consejos y vacantes reales en enlacelaboralrd.com"
-    }
-   ],
-   "caption": "«Háblame de ti.» Tres palabras que dejan la mente en blanco 😅\n\nNo es falta de preparación: cuando estamos nerviosos, el cerebro busca TODO a la vez y no encuentra nada. Por eso sirve llevar una estructura:\n\n1️⃣ Presente: qué haces hoy\n2️⃣ Pasado: un logro que lo demuestre\n3️⃣ Futuro: por qué quieres este puesto\n\nUn minuto. Sin edad, sin estado civil, sin la historia completa.\n\nComo reclutadora te digo: esa primera respuesta marca el tono de toda la entrevista. Quien la trae ordenada, entra con ventaja.\n\nDesliza para ver un ejemplo y guárdalo para practicar 📌\n\nVacantes reales en enlacelaboralrd.com (enlace en la bio).\n\n#EntrevistaDeTrabajo #EmpleoRD #ConsejosDeEmpleo #BuscarEmpleo #EnlaceLaboral",
-   "linkedin": "«Háblame de ti» es la pregunta que abre casi todas las entrevistas, y también la que más bloquea.\n\nDesde reclutamiento, la respuesta que mejor funciona dura un minuto y tiene tres partes:\n\n1. Presente: qué haces hoy.\n2. Pasado: un logro concreto que lo demuestre.\n3. Futuro: por qué te interesa este puesto.\n\nNo hace falta la edad, el estado civil ni la historia completa. Y si todavía no tienes experiencia formal, una pasantía, un voluntariado o un proyecto de estudio cuentan.\n\nPracticarla en voz alta, dos o tres veces, baja la ansiedad más que cualquier otro truco: el cerebro deja de improvisar y empieza a recordar.\n\n¿Cuál es la pregunta de entrevista que más te ha costado responder? 💬\n\nMás recursos y vacantes: https://enlacelaboralrd.com\n\n#EntrevistaDeTrabajo #Empleabilidad #EmpleoRD",
-   "semana_original": "2026-11-23"
-  },
-  {
    "slug": "un-buen-trabajo-te-trata-bien",
    "dia": "2026-11-25",
    "paleta": "cielo",
@@ -82,23 +16,6 @@
    ],
    "caption": "Hoy, 25 de noviembre, es el Día Internacional de la No Violencia contra la Mujer, una fecha que nació en memoria de las hermanas Mirabal 🦋\n\nEn el trabajo, el respeto no es un beneficio extra. Y empieza desde el proceso de selección.\n\nEsto NO es normal en una entrevista:\n▪️ Comentarios sobre tu cuerpo o tu forma de vestir.\n▪️ Preguntas sobre tu pareja o tu vida íntima.\n▪️ Citas fuera de horario o en lugares que no son de trabajo.\n▪️ «Favores» a cambio del puesto.\n\nSi algo te incomoda, puedes levantarte e irte. Ningún empleo vale tu tranquilidad.\n\nSi tú o alguien cercano necesita orientación, la Línea Mujer *212 del Ministerio de la Mujer es gratuita, confidencial y atiende las 24 horas.\n\nCompártelo: puede llegarle a quien lo necesita hoy 💙\n\n#25N #TrabajoDigno #EmpleoRD #RespetoEnElTrabajo #EnlaceLaboral",
    "linkedin": "Hoy, 25 de noviembre, se conmemora el Día Internacional de la No Violencia contra la Mujer, una fecha que nació en memoria de las hermanas Mirabal.\n\nDesde Gestión Humana hay una parte que nos toca directamente: el respeto empieza en el proceso de selección.\n\nUna entrevista profesional no incluye comentarios sobre el cuerpo o la vestimenta, preguntas sobre la vida íntima, citas fuera de horario ni «favores» a cambio de un puesto.\n\nRevisar cómo entrevistamos, quién entrevista y por cuáles canales puede hablar una candidata cuando algo no estuvo bien es una forma concreta de conmemorar esta fecha.\n\nUn buen trabajo no solo paga bien: también trata bien.\n\nLínea Mujer *212 (Ministerio de la Mujer): gratuita, confidencial, 24 horas.\n\n#25N #GestiónHumana #TrabajoDigno",
-   "semana_original": "2026-11-23"
-  },
-  {
-   "slug": "tu-propio-calendario",
-   "dia": "2026-11-28",
-   "paleta": "oro",
-   "formato": "Frase",
-   "laminas": [
-    {
-     "tipo": "frase",
-     "texto": "No vas tarde. Las redes muestran los logros de otros, no su proceso. Tu carrera tiene su propio calendario.",
-     "resaltar": "su propio calendario",
-     "firma": "Equipo Enlace Laboral"
-    }
-   ],
-   "caption": "Fin de año: todo el mundo publica ascensos, graduaciones y «nuevo empleo» 🎉 Y tú, mirando la pantalla, sientes que vas atrás.\n\nPara. Respira.\n\nEn redes vemos el resultado de los demás, nunca los meses de CV enviados, los «no» y las dudas que hubo antes. Comparar tu proceso completo con el mejor día de otra persona nunca va a salir justo.\n\nTres ideas para cerrar el año con más calma:\n📝 Escribe 3 cosas que este año sí lograste, aunque parezcan pequeñas.\n🎯 Elige UNA meta laboral para enero, no diez.\n📵 Si una cuenta te hace sentir menos, silénciala un tiempo. No pasa nada.\n\nTu camino no tiene que parecerse al de nadie.\n\nCuando estés listo o lista, aquí hay vacantes reales esperándote: enlacelaboralrd.com 💙\n\n#SaludMental #BuscarEmpleo #EmpleoRD #Motivación #EnlaceLaboral",
-   "linkedin": "A fin de año LinkedIn se llena de ascensos, certificaciones y «me complace anunciar». Y es fácil sentir que uno va tarde.\n\nUna idea desde la psicología del trabajo: en redes vemos resultados, casi nunca procesos. Detrás de cada anuncio hubo meses de intentos, rechazos y dudas que nadie publicó.\n\nSi estás cerrando el año en búsqueda de empleo o replanteando tu carrera:\n\n• Anota tres logros de este año, aunque parezcan pequeños.\n• Elige una sola meta laboral para enero.\n• Mide tu avance contra ti mismo, no contra el feed.\n\nTu carrera tiene su propio calendario.\n\n¿Qué logro de este año no llegaste a publicar, pero te costó? Te leemos.\n\n#Empleabilidad #BienestarLaboral #EmpleoRD",
    "semana_original": "2026-11-23"
   },
   {

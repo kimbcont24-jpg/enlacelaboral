@@ -1,0 +1,423 @@
+{
+ "semana": "2026-12-28",
+ "estado": "aprobada",
+ "nota": "Plan del community manager. Se publica solo (decisión de Kim, 12 dic 2026); Kim puede pedir cambios respondiendo el correo. Piezas de la reserva: hablame-de-ti-en-un-minuto y tu-propio-calendario.",
+ "posts": [
+  {
+   "slug": "lo-que-pide-el-trabajo-en-2027",
+   "dia": "2026-12-28",
+   "hora": "mediodia",
+   "paleta": "azul",
+   "formato": "Carrusel",
+   "laminas": [
+    {
+     "tipo": "foto",
+     "buscar": "worried woman laptop",
+     "lineas": [
+      "Para 2032,",
+      "4 de cada 10",
+      "habilidades de",
+      "tu trabajo",
+      "van a cambiar."
+     ],
+     "resaltar": [
+      "4 de cada 10",
+      "van a cambiar."
+     ]
+    },
+    {
+     "tipo": "punto",
+     "n": 1,
+     "titulo": "Lo que dice el informe",
+     "texto": "El Foro Económico Mundial encuestó a más de 1,500 empleadores. Esperan que el 40 % de las habilidades clave de los trabajadores cambie entre 2027 y 2032."
+    },
+    {
+     "tipo": "punto",
+     "n": 2,
+     "titulo": "Las más buscadas ya tienen nombre",
+     "texto": "Primero, saber usar la IA con criterio. Después vienen la flexibilidad, el pensamiento analítico, la creatividad y el liderazgo. Fuente: Foro Económico Mundial, 2026."
+    },
+    {
+     "tipo": "punto",
+     "n": 3,
+     "titulo": "7 de las 10 son humanas",
+     "texto": "Adaptarte, aprender, colaborar y atender bien a la gente también están en la lista. En una entrevista se notan cuando las cuentas con un ejemplo real."
+    },
+    {
+     "tipo": "punto",
+     "n": 4,
+     "titulo": "64 de cada 100 tendrán que formarse",
+     "texto": "De ellas, 14 probablemente no recibirán la formación que necesitan. Por eso los cursos que tomes por tu cuenta, gratis o en línea, también cuentan en tu CV."
+    },
+    {
+     "tipo": "cierre",
+     "titulo": "Lo que aprendas en 2027 suma",
+     "texto": "Agrégalo a tu CV gratis en enlacelaboralrd.com/cv"
+    }
+   ],
+   "caption": "Para 2032, 4 de cada 10 habilidades clave de los trabajadores van a cambiar. Lo dice el informe más reciente del Foro Económico Mundial 📊\n\nLo que más nos sirve de ese informe para buscar empleo en RD:\n🤖 La habilidad que más crece es saber usar la IA con criterio.\n🤝 7 de las 10 habilidades más importantes no son técnicas: adaptarte, aprender, colaborar, liderar.\n📚 64 de cada 100 trabajadores tendrán que formarse antes de 2032.\n🌎 En América Latina y el Caribe, 44 % de los empleadores prevé que le costará contratar gente con habilidades de IA y datos.\n\nDesde el lado de quien revisa CV: un curso corto, bien explicado y aplicado en algo concreto, dice mucho de ti.\n\nGuarda este post para planear lo que vas a aprender este año 📌\n\nFuente: Foro Económico Mundial, Future of Jobs Report 2027, 2026.\n\n#EmpleoRD #EnlaceLaboral #FuturoDelTrabajo #Habilidades #InteligenciaArtificial",
+   "linkedin": "El Foro Económico Mundial publicó en diciembre su Future of Jobs Report 2027, con respuestas de más de 1,500 empleadores.\n\nTres datos para quienes reclutamos y para quienes buscan empleo:\n\n• El 40 % de las habilidades clave de los trabajadores cambiará entre 2027 y 2032.\n• De cada 100 trabajadores, 64 necesitarán formación; 14 de ellos probablemente no la recibirán.\n• En América Latina y el Caribe, 44 % de los empleadores prevé dificultad para contratar habilidades de IA, automatización y datos.\n\nLa habilidad que más crece es saber usar la IA. Aun así, 7 de las 10 habilidades más valoradas no son técnicas: flexibilidad, pensamiento analítico, creatividad, liderazgo, colaboración.\n\nEn Gestión Humana, esto nos invita a revisar cómo evaluamos el aprendizaje continuo en una entrevista y cuánto formamos a la gente que ya tenemos.\n\nFuente: Foro Económico Mundial, 2026.\n\n#EmpleoRD #FuturoDelTrabajo #GestiónHumana",
+   "fuentes": [
+    "https://weforum.org/press/2026/12/future-of-jobs-report-2027-89-million-net-new-jobs-2032",
+    "https://www.weforum.org/publications/the-future-of-jobs-report-2027/3-skills-outlook"
+   ]
+  },
+  {
+   "slug": "herramienta-radar-salarial",
+   "dia": "2026-12-28",
+   "hora": "noche",
+   "paleta": "cielo",
+   "formato": "Herramienta",
+   "laminas": [
+    {
+     "tipo": "herramienta",
+     "tema": "Herramienta gratis",
+     "titulo": "¿Cuánto se paga por tu puesto?",
+     "puntos": [
+      "Salarios de vacantes reales",
+      "Por puesto, área y provincia",
+      "Útil antes de negociar",
+      "Gratis para consultar"
+     ],
+     "ruta": "enlacelaboralrd.com/salarios",
+     "icono": "calculadora"
+    }
+   ],
+   "caption": "En enero llegan las entrevistas y, con ellas, la pregunta: «¿cuánto aspiras a ganar?» 💸\n\nResponder con un número al azar te puede dejar por debajo de lo que se paga, o fuera del proceso por pedir de más.\n\nEn el radar salarial de Enlace ves lo que ofrecen las vacantes publicadas, por puesto, área y provincia, y cuántas vacantes hay detrás de cada cifra. Así llegas a la entrevista con un rango pensado.\n\n👉 enlacelaboralrd.com/salarios (enlace en la bio)\n\n💬 ¿Qué es lo que más te cuesta al hablar de salario en una entrevista?\n\n#EmpleoRD #EnlaceLaboral #Salario #Entrevista"
+  },
+  {
+   "slug": "mito-sin-tecnologia-no-hay-trabajo",
+   "dia": "2026-12-29",
+   "hora": "mediodia",
+   "paleta": "crema",
+   "formato": "Mito o realidad",
+   "laminas": [
+    {
+     "tipo": "mito",
+     "mito": "Si no sé de tecnología, ya no hay trabajo para mí.",
+     "realidad": "La tecnología pesa cada vez más, pero 7 de las 10 habilidades más valoradas por los empleadores son humanas: adaptarse, aprender, colaborar, liderar. Fuente: Foro Económico Mundial, 2026."
+    }
+   ],
+   "caption": "«Yo no sé de computadoras, eso de la IA no es para mí.» Lo escuchamos mucho, y tiene arreglo 💙\n\nEn el informe más reciente del Foro Económico Mundial, las habilidades de IA encabezan la lista. Justo detrás vienen la flexibilidad, el pensamiento analítico, la creatividad, el liderazgo y la colaboración: 7 de las 10 más importantes no son técnicas.\n\nLo que puedes hacer:\n✅ Cuenta en tu CV un ejemplo donde te adaptaste a un cambio.\n✅ Aprende lo básico de una herramienta nueva, un paso a la vez.\n✅ Pierde el miedo a preguntar: pedir ayuda también es aprender.\n\nFuente: Foro Económico Mundial, Future of Jobs Report 2027, 2026.\n\nComparte esto con alguien que cree que la tecnología lo dejó atrás.\n\n#EmpleoRD #EnlaceLaboral #HabilidadesBlandas #FuturoDelTrabajo",
+   "linkedin": "Un miedo frecuente en las entrevistas con personas de más experiencia: «la tecnología me dejó atrás».\n\nEl Future of Jobs Report 2027 del Foro Económico Mundial pone las habilidades de IA en primer lugar. También muestra que 7 de las 10 habilidades clave más valoradas por los empleadores son humanas: flexibilidad, pensamiento analítico, creatividad, liderazgo, colaboración, curiosidad y servicio.\n\nDesde reclutamiento, vale la pena preguntar por esas habilidades con ejemplos concretos y acompañar a quien necesita ponerse al día con la parte digital.\n\nFuente: Foro Económico Mundial, 2026.\n\n#EmpleoRD #GestiónHumana #Empleabilidad",
+   "fuentes": [
+    "https://weforum.org/press/2026/12/future-of-jobs-report-2027-89-million-net-new-jobs-2032",
+    "https://www.weforum.org/publications/the-future-of-jobs-report-2027/3-skills-outlook"
+   ]
+  },
+  {
+   "slug": "meme-proposito-y-cv-viejo",
+   "dia": "2026-12-29",
+   "hora": "noche",
+   "paleta": "oro",
+   "formato": "Meme",
+   "laminas": [
+    {
+     "tipo": "foto",
+     "buscar": "man laughing laptop",
+     "arriba": [
+      "Yo el 31:",
+      "«En 2027 consigo",
+      "trabajo nuevo»"
+     ],
+     "lineas": [
+      "Yo el 2 de enero,",
+      "mandando el CV",
+      "de 2024."
+     ],
+     "resaltar": [
+      "de 2024."
+     ]
+    }
+   ],
+   "caption": "El propósito está, el CV… no tanto 😂\n\nAntes de aplicar en enero, dale 20 minutos a tu CV:\n📅 Agrega lo que hiciste en 2025 y 2026.\n📞 Revisa que tu teléfono y tu correo funcionen.\n🎯 Ajusta el resumen de arriba al puesto que buscas.\n\nHazlo gratis en enlacelaboralrd.com/cv (enlace en la bio)\n\n💬 Sé sincero: ¿de qué año es tu CV? Etiqueta a quien tiene que actualizarlo 👇\n\n#EmpleoRD #EnlaceLaboral #TuCV #HumorLaboral"
+  },
+  {
+   "slug": "hablame-de-ti-en-un-minuto",
+   "dia": "2026-12-30",
+   "paleta": "azul",
+   "formato": "Carrusel",
+   "laminas": [
+    {
+     "tipo": "portada",
+     "kicker": "entrevista",
+     "titulo": "«Háblame de ti»: respóndelo en 1 minuto",
+     "resaltar": "en 1 minuto",
+     "sub": "La pregunta que abre casi todas las entrevistas tiene una fórmula sencilla."
+    },
+    {
+     "tipo": "punto",
+     "n": 1,
+     "titulo": "Tu biografía puede esperar",
+     "texto": "No te piden tu edad, tu estado civil ni la historia de tu vida. Quieren saber, en corto, qué sabes hacer y por qué estás ahí."
+    },
+    {
+     "tipo": "punto",
+     "n": 2,
+     "titulo": "Usa 3 partes",
+     "texto": "Presente: qué haces hoy. Pasado: un logro que lo demuestre. Futuro: por qué quieres este puesto. En ese orden."
+    },
+    {
+     "tipo": "guion",
+     "titulo": "Así suena",
+     "lineas": [
+      {
+       "rotulo": "Presente",
+       "texto": "«Soy auxiliar de contabilidad y llevo tres años trabajando con cuentas por pagar.»"
+      },
+      {
+       "rotulo": "Pasado",
+       "texto": "«En mi último empleo organicé los pagos a suplidores y dejamos de tener atrasos.»"
+      },
+      {
+       "rotulo": "Futuro",
+       "texto": "«Me interesa este puesto porque quiero crecer en finanzas dentro de una empresa como esta.»"
+      }
+     ],
+     "nota": "Es un ejemplo. Cámbialo por tu propia historia."
+    },
+    {
+     "tipo": "punto",
+     "n": 3,
+     "titulo": "Sin experiencia también",
+     "texto": "Habla de lo que estudias, de una pasantía, un voluntariado o un proyecto. Lo que cuenta es mostrar qué sabes hacer."
+    },
+    {
+     "tipo": "punto",
+     "n": 4,
+     "titulo": "Dilo en voz alta",
+     "texto": "Grábate con el celular y escúchate. Un minuto, tono tranquilo y sin recitar de memoria. A la tercera vez ya suena natural."
+    },
+    {
+     "tipo": "cierre",
+     "titulo": "Tu historia cabe en un minuto",
+     "texto": "Más consejos y vacantes reales en enlacelaboralrd.com"
+    }
+   ],
+   "caption": "«Háblame de ti.» Tres palabras que dejan la mente en blanco 😅\n\nPasa hasta con buena preparación: cuando estamos nerviosos, el cerebro busca todo a la vez y no encuentra nada. Por eso sirve llevar una estructura:\n\n1️⃣ Presente: qué haces hoy\n2️⃣ Pasado: un logro que lo demuestre\n3️⃣ Futuro: por qué quieres este puesto\n\nUn minuto. Sin edad, sin estado civil, sin la historia completa.\n\nDesde el lado de quien revisa CV y entrevista: esa primera respuesta marca el tono de toda la entrevista. Quien la trae ordenada, entra con ventaja.\n\nDesliza para ver un ejemplo y guárdalo para practicar 📌\n\nVacantes reales en enlacelaboralrd.com (enlace en la bio).\n\n#EntrevistaDeTrabajo #EmpleoRD #ConsejosDeEmpleo #BuscarEmpleo #EnlaceLaboral",
+   "linkedin": "«Háblame de ti» es la pregunta que abre casi todas las entrevistas, y también la que más bloquea.\n\nDesde reclutamiento, la respuesta que mejor funciona dura un minuto y tiene tres partes:\n\n1. Presente: qué haces hoy.\n2. Pasado: un logro concreto que lo demuestre.\n3. Futuro: por qué te interesa este puesto.\n\nNo hace falta la edad, el estado civil ni la historia completa. Y si todavía no tienes experiencia formal, una pasantía, un voluntariado o un proyecto de estudio cuentan.\n\nPracticarla en voz alta, dos o tres veces, baja la ansiedad más que cualquier otro truco: el cerebro deja de improvisar y empieza a recordar.\n\n¿Cuál es la pregunta de entrevista que más te ha costado responder? 💬\n\nMás recursos y vacantes: https://enlacelaboralrd.com\n\n#EntrevistaDeTrabajo #Empleabilidad #EmpleoRD",
+   "hora": "mediodia"
+  },
+  {
+   "slug": "encuesta-tiempo-buscando",
+   "dia": "2026-12-30",
+   "hora": "noche",
+   "paleta": "noche",
+   "formato": "Encuesta",
+   "laminas": [
+    {
+     "tipo": "encuesta",
+     "slug": "tiempo-buscando",
+     "modo": "pregunta"
+    }
+   ],
+   "caption": "¿Cuánto tiempo llevas buscando empleo? ⏳\n\nA veces parece que a todo el mundo le sale rápido y que solo a ti te cuesta. Queremos ver cómo es de verdad entre la gente que nos sigue.\n\nEs anónimo y tarda 10 segundos. Al votar ves al momento qué respondieron los demás, y quizás descubras que no estás solo o sola.\n\n👉 enlacelaboralrd.com/encuestas (enlace en la bio)\n\n💬 ¿Qué es lo que más te ha ayudado a no rendirte mientras buscas?\n\n#EmpleoRD #EnlaceLaboral #BuscarEmpleo #PreguntaDeLaSemana"
+  },
+  {
+   "slug": "tu-propio-calendario",
+   "dia": "2026-12-31",
+   "paleta": "oro",
+   "formato": "Frase",
+   "laminas": [
+    {
+     "tipo": "frase",
+     "texto": "No vas tarde. Las redes muestran los logros de otros, no su proceso. Tu carrera tiene su propio calendario.",
+     "resaltar": "su propio calendario",
+     "firma": "Equipo Enlace Laboral"
+    }
+   ],
+   "caption": "Último día del año: todo el mundo publica ascensos, graduaciones y «nuevo empleo» 🎉 Y tú, mirando la pantalla, sientes que vas atrás.\n\nPara. Respira.\n\nEn redes vemos el resultado de los demás, nunca los meses de CV enviados, los «no» y las dudas que hubo antes. Comparar tu proceso completo con el mejor día de otra persona nunca va a salir justo.\n\nTres ideas para cerrar el año con más calma:\n📝 Escribe 3 cosas que este año sí lograste, aunque parezcan pequeñas.\n🎯 Elige UNA meta laboral para enero, no diez.\n📵 Si una cuenta te hace sentir menos, silénciala un tiempo. No pasa nada.\n\nTu camino no tiene que parecerse al de nadie.\n\nCuando estés listo o lista, aquí hay vacantes reales esperándote: enlacelaboralrd.com 💙\n\n#SaludMental #BuscarEmpleo #EmpleoRD #Motivación #EnlaceLaboral",
+   "linkedin": "A fin de año LinkedIn se llena de ascensos, certificaciones y «me complace anunciar». Y es fácil sentir que uno va tarde.\n\nUna idea desde la psicología del trabajo: en redes vemos resultados, casi nunca procesos. Detrás de cada anuncio hubo meses de intentos, rechazos y dudas que nadie publicó.\n\nSi estás cerrando el año en búsqueda de empleo o replanteando tu carrera:\n\n• Anota tres logros de este año, aunque parezcan pequeños.\n• Elige una sola meta laboral para enero.\n• Mide tu avance contra ti mismo, no contra el feed.\n\nTu carrera tiene su propio calendario.\n\n¿Qué logro de este año no llegaste a publicar, pero te costó? Te leemos.\n\n#Empleabilidad #BienestarLaboral #EmpleoRD",
+   "hora": "mediodia"
+  },
+  {
+   "slug": "niveles-proposito-laboral-2027",
+   "dia": "2026-12-31",
+   "hora": "noche",
+   "paleta": "cielo",
+   "formato": "Meme",
+   "laminas": [
+    {
+     "tipo": "niveles",
+     "titulo": "Niveles de propósito laboral para 2027",
+     "niveles": [
+      {
+       "texto": "«Este año sí consigo trabajo»",
+       "emoji": "🙏"
+      },
+      {
+       "texto": "Actualizo el CV la primera semana",
+       "emoji": "📝"
+      },
+      {
+       "texto": "Aplico a 3 vacantes ajustadas por semana",
+       "emoji": "🎯"
+      },
+      {
+       "texto": "Lo anoto en el calendario y lo cumplo",
+       "emoji": "📅"
+      }
+     ]
+    }
+   ],
+   "caption": "Esta noche se piden deseos. Mañana empiezan los planes 🥂\n\nUn propósito como «conseguir trabajo» depende de muchas cosas que no controlas. En cambio, «aplicar a 3 vacantes ajustadas cada semana» depende de ti, y cumplirlo te da ánimo para seguir.\n\nDesde el equipo de Enlace Laboral te deseamos un 2027 con buenas noticias 💙\n\n💬 ¿En qué nivel empiezas tú el año? Etiqueta a quien va contigo en el nivel 4 👇\n\n#EmpleoRD #EnlaceLaboral #Propósitos2027 #HumorLaboral"
+  },
+  {
+   "slug": "tip-meta-que-depende-de-ti",
+   "dia": "2027-01-01",
+   "hora": "mediodia",
+   "paleta": "crema",
+   "formato": "Tip",
+   "laminas": [
+    {
+     "tipo": "tip",
+     "titulo": "Tu meta de enero: algo que puedas marcar",
+     "texto": "Cambia «conseguir trabajo» por algo que dependa de ti: aplicar a 3 vacantes ajustadas por semana o pedir 2 referencias. Lo que cumples te da ánimo para seguir."
+    }
+   ],
+   "caption": "Feliz 2027 🎉 Un consejo para empezar la búsqueda con buen pie.\n\n«Conseguir trabajo» es el resultado que quieres, pero no depende solo de ti: depende de cuántas vacantes salgan, de quién más aplique y de los tiempos de cada empresa.\n\nLo que sí puedes controlar:\n🎯 Cuántas vacantes ajustas y envías cada semana.\n📞 A cuántas personas pides una referencia.\n📚 Cuánto tiempo dedicas a aprender algo nuevo.\n\nMarcar esas metas pequeñas cada semana se siente bien, y esa sensación te ayuda a no soltar la búsqueda.\n\nGuarda este tip y compártelo con quien empieza a buscar este mes 📌\n\n#EmpleoRD #EnlaceLaboral #Metas2027 #BuscarEmpleo",
+   "linkedin": "Un consejo para quien empieza 2027 buscando empleo:\n\nSepara el resultado que quieres (conseguir trabajo) de las acciones que dependen de ti: vacantes ajustadas por semana, referencias pedidas, horas de aprendizaje.\n\nDesde la psicología del trabajo, una meta que puedes cumplir y marcar te da sensación de avance, aun cuando las respuestas tardan.\n\n¿Qué meta pequeña te pones para esta primera semana?\n\n#EmpleoRD #Empleabilidad #BienestarLaboral"
+  },
+  {
+   "slug": "frase-mereces-descansar-sin-culpa",
+   "dia": "2027-01-01",
+   "hora": "noche",
+   "paleta": "noche",
+   "formato": "Frase",
+   "laminas": [
+    {
+     "tipo": "frase",
+     "texto": "En 2027 mereces un trabajo que te pague a tiempo, te hable con respeto y no te haga sentir culpable por descansar.",
+     "resaltar": "no te haga sentir culpable por descansar",
+     "firma": "Equipo Enlace Laboral"
+    }
+   ],
+   "caption": "Primer día del año, primer deseo laboral ✨\n\nUn pago puntual, un trato respetuoso y el derecho a descansar sin dar explicaciones. Parece poco y vale muchísimo.\n\n💬 ¿A quién se la mandas? Etiqueta a esa persona que se merece un trabajo así 👇\n\n#EmpleoRD #EnlaceLaboral #BienestarLaboral #TrabajoDigno #FrasesDeTrabajo"
+  },
+  {
+   "slug": "dato-cotizantes-tss-2026",
+   "dia": "2027-01-02",
+   "hora": "mediodia",
+   "paleta": "cielo",
+   "formato": "Dato",
+   "laminas": [
+    {
+     "tipo": "dato",
+     "kicker": "empleo formal en RD",
+     "grande": "2,569,858",
+     "texto": "personas cotizaban en la seguridad social al 31 de agosto de 2026, 32,132 más que en diciembre de 2025. Fuente: TSS, 2026."
+    }
+   ],
+   "caption": "2,569,858 personas cotizaban en la seguridad social dominicana al 31 de agosto de 2026 📋\n\nEntre diciembre de 2025 y agosto de 2026 se sumaron 32,132 cotizantes: 27,458 en empresas privadas y 4,676 en el Estado.\n\n¿Por qué te importa este número? Cotizar significa que tu empleador reporta tu salario y aporta a tu pensión y a tu seguro de salud. Cuando evalúes una oferta en enero, pregunta si el puesto es formal y si te inscriben desde el primer día.\n\nUn salario sin seguridad social se ve más alto hoy, pero te deja sin protección mañana.\n\nFuente: Tesorería de la Seguridad Social (TSS), 2026.\n\nGuarda este dato y compártelo con quien va a empezar un empleo nuevo 📌\n\n#EmpleoRD #EnlaceLaboral #EmpleoFormal #DerechosLaborales",
+   "linkedin": "Según la Tesorería de la Seguridad Social, al 31 de agosto de 2026 había 2,569,858 cotizantes en RD, 32,132 más que al cierre de 2025 (27,458 en el sector privado y 4,676 en el público).\n\nEs un crecimiento moderado del empleo formal en ocho meses. Para quienes reclutamos, recuerda algo sencillo: la formalidad es parte de la oferta. Decir en la vacante que el puesto cotiza en la TSS desde el primer día también atrae talento.\n\nFuente: TSS, 2026.\n\n#EmpleoRD #GestiónHumana #EmpleoFormal",
+   "fuentes": [
+    "https://eldinero.com.do/386877/entre-enero-y-agosto-solo-se-crearon-32132-nuevos-empleos-formales/"
+   ]
+  },
+  {
+   "slug": "quiz-feriado-de-reyes-2027",
+   "dia": "2027-01-02",
+   "hora": "noche",
+   "paleta": "azul",
+   "formato": "Quiz",
+   "laminas": [
+    {
+     "tipo": "quiz",
+     "kicker": "feriados 2027",
+     "pregunta": "¿Qué día se descansa por el Día de Reyes en 2027?",
+     "opciones": [
+      "Miércoles 6 de enero",
+      "Lunes 4 de enero",
+      "Viernes 8 de enero"
+     ],
+     "cta": "Comenta tu respuesta"
+    },
+    {
+     "tipo": "respuesta",
+     "correcta": "Lunes 4 de enero",
+     "texto": "El calendario oficial del Ministerio de Trabajo mueve el feriado de Reyes al lunes 4. Queda un fin de semana largo del viernes 1 al lunes 4."
+    }
+   ],
+   "caption": "Pregunta rápida antes de volver a la rutina 👑\n\nEl Día de Reyes cae miércoles 6 de enero, pero el feriado no se disfruta ese día. Según el calendario oficial de feriados 2027 del Ministerio de Trabajo, se mueve al lunes 4 de enero, como manda la Ley 139-97.\n\nSi tienes una entrevista o empiezas un empleo esa semana, confirma la fecha con la empresa para no llegar con la oficina cerrada.\n\nFuente: Ministerio de Trabajo, 2026.\n\n💬 ¿Acertaste? Cuéntanos en los comentarios y comparte con quien siempre se confunde con los feriados.\n\n#EmpleoRD #EnlaceLaboral #Feriados2027 #DíaDeReyes",
+   "fuentes": [
+    "https://revistamercado.do/money-invest/daily-news/feriados-2027-calendario-oficial-ministerio-de-trabajo/"
+   ]
+  },
+  {
+   "slug": "el-cansancio-de-buscar-empleo",
+   "dia": "2027-01-03",
+   "hora": "mediodia",
+   "paleta": "oro",
+   "formato": "Carrusel",
+   "laminas": [
+    {
+     "tipo": "foto",
+     "buscar": "tired woman",
+     "lineas": [
+      "Un año nuevo",
+      "no borra el",
+      "cansancio de",
+      "buscar empleo."
+     ],
+     "resaltar": [
+      "buscar empleo."
+     ]
+    },
+    {
+     "tipo": "punto",
+     "n": 1,
+     "titulo": "Ese cansancio es real",
+     "texto": "Aplicar, esperar y no recibir respuesta desgasta. Sentirte sin ganas después de meses buscando es una reacción normal, y merece atención."
+    },
+    {
+     "tipo": "punto",
+     "n": 2,
+     "titulo": "Busca por bloques",
+     "texto": "Elige días y horas fijas para buscar, por ejemplo lunes, miércoles y viernes de 9 a 11. Fuera de ese horario, cierra las páginas de empleo sin culpa."
+    },
+    {
+     "tipo": "punto",
+     "n": 3,
+     "titulo": "Anota lo que sí haces",
+     "texto": "Escribe cuántas vacantes ajustaste y a cuántas aplicaste. Las respuestas no dependen de ti; tu esfuerzo sí, y verlo escrito ayuda a seguir."
+    },
+    {
+     "tipo": "punto",
+     "n": 4,
+     "titulo": "No lo cargues en silencio",
+     "texto": "Cuéntale a alguien de confianza cómo te sientes. Si la tristeza o la ansiedad no te dejan dormir ni funcionar, busca apoyo con un profesional de la salud mental."
+    },
+    {
+     "tipo": "cierre",
+     "titulo": "Paso a paso también se llega",
+     "texto": "Vacantes nuevas cada día en enlacelaboralrd.com"
+    }
+   ],
+   "caption": "Llegó enero y muchos sienten presión por «arrancar con todo». Si tú arrancas cansado o cansada, no estás fallando 💙\n\nBuscar empleo por meses pesa: la espera, el silencio de las empresas, la pregunta de la familia. Ese desgaste es real y se puede manejar.\n\n🕘 Busca en bloques de horario, no todo el día.\n📝 Anota lo que haces, no solo lo que te responden.\n🗣️ Habla de cómo te sientes con alguien de confianza.\n\nSi la tristeza o la ansiedad no te dejan dormir o funcionar, buscar ayuda profesional es un paso valiente.\n\nGuarda este post y mándaselo a quien está empezando el año con la búsqueda a cuestas 📌\n\n#EmpleoRD #EnlaceLaboral #SaludMental #BuscarEmpleo #BienestarLaboral",
+   "linkedin": "Enero llega con mensajes de «año nuevo, vida nueva». Para muchas personas que llevan meses buscando empleo, también llega con cansancio.\n\nDesde la psicología del trabajo, algunas prácticas sencillas ayudan a sostener la búsqueda sin quemarse:\n\n• Buscar en bloques de horario fijos.\n• Registrar las acciones propias, no solo las respuestas recibidas.\n• Hablar del tema con alguien de confianza y pedir apoyo profesional si el malestar no cede.\n\nA quienes reclutamos nos toca una parte: responder a tiempo, aunque sea con un no, reduce mucho ese desgaste.\n\n#EmpleoRD #SaludMental #GestiónHumana"
+  },
+  {
+   "slug": "versus-como-arrancas-la-busqueda",
+   "dia": "2027-01-03",
+   "hora": "noche",
+   "paleta": "crema",
+   "formato": "Juego",
+   "laminas": [
+    {
+     "tipo": "versus",
+     "pregunta": "Primera semana de enero: ¿cómo arrancas tu búsqueda?",
+     "a": {
+      "texto": "Aplico a todo lo que salga",
+      "emoji": "🚀"
+     },
+     "b": {
+      "texto": "Pocas vacantes, bien ajustadas",
+      "emoji": "🎯"
+     },
+     "cta": "Comenta A o B"
+    }
+   ],
+   "caption": "Mañana muchos vuelven a la oficina… y muchos vuelven a buscar 🔍\n\n¿Eres de los que aplica a todo o de los que escoge bien?\n\nDesde el lado de quien revisa CV: las aplicaciones que más avanzan son las que muestran, desde arriba, por qué esa persona encaja en ese puesto. Diez CV ajustados suelen llegar más lejos que cincuenta iguales.\n\nVacantes con salario visible en enlacelaboralrd.com (enlace en la bio)\n\n💬 ¿A o B? Cuéntanos tu estrategia para este enero.\n\n#EmpleoRD #EnlaceLaboral #BuscarEmpleo #Enero2027"
+  }
+ ]
+}
