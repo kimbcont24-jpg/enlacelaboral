@@ -1,8 +1,8 @@
-// Revisa las guías de «Un día en este trabajo»: npx tsx --tsconfig tsconfig.json scripts/pruebas/dia-a-dia.ts [títulos.json]
-// Con un archivo (lista de títulos), además dice cuántos tienen guía y cuáles no.
+// Revisa las guías de «Un día en este trabajo»: npx tsx --tsconfig tsconfig.json scripts/pruebas/dia-a-dia.ts [vacantes.json]
+// Con un archivo ([{titulo, area, empresa, descripcion}]), además dice cuáles se quedan con la guía de su área.
 import { readFileSync } from "node:fs";
 import { diaDe, FAMILIAS, leerGuia } from "../../src/lib/dia-a-dia";
-import { guiaDe, type Familia } from "../../src/lib/dia-quien";
+import { guiaDe, puestoDe, type Familia } from "../../src/lib/dia-quien";
 
 const fallos: string[] = [];
 const ids = new Set<string>();
@@ -22,15 +22,21 @@ const CASOS: [string, string | null][] = [
   ["Cajero/a", "ventas/cajero"], ["Supervisor/a de Cocina", "mandos/sup-cocina"], ["Gerente de Tienda", "mandos/ger-tienda"], ["Coordinador(a) de Gestión Humana", "mandos/coo-rrhh"],
   ["Técnico de Habitaciones", "hotel/tec-habitaciones"], ["Camarista", "hotel/camarista"], ["Abogado/a con Experiencia en Cobro", "oficina/abogado"], ["Chofer con experiencia en limpieza", "servicios/chofer"],
   ["Supervisor de Contabilidad y Fiscalidad", "mandos/sup-contabilidad"], ["Auxiliar de Tienda", "ventas/tienda"], ["Técnico Liniero de Fibra Óptica", "obra/telecom"], ["Asistente de Gerencia", "oficina/asist-ejecutiva"],
-  ["Médico Auditor", "oficina/auditor-medico"], ["Mecánico de Montacargas", "obra/mecanico"], ["Odontólogo/a General", "salud/odontologia"], ["Operador", null], ["Encargado/a de Estación", null], ["Supervisor/a de Estación", "mandos/sup-estacion"], ["Representante Estación de Servicio (Estación de Combustible)", "servicios/bombero-gas"], ["Utility", null], ["Personal Operativo", null], ["Jornada de empleo – Varias posiciones", null],
+  ["Médico Auditor", "oficina/auditor-medico"], ["Mecánico de Montacargas", "obra/mecanico"], ["Odontólogo/a General", "salud/odontologia"], ["Operador", null], ["Analista de Adquisición de Talento", "oficina/reclutamiento"], ["Analista de Gestión Humana", "oficina/rrhh"], ["Supervisor de Producción Nocturno", "mandos/sup-produccion"], ["Supervisor de Mantenimiento de Habitaciones", "mandos/sup-mantenimiento"], ["Supervisor/a de Recepción", "mandos/sup-recepcion"], ["Técnico(a) Verificador de Calidad", "industria/calidad"], ["Encargado/a de Captación y Desarrollo Organizacional", "mandos/sup-rrhh"], ["Pasantías universitarias (Jornada de Atracción de Talento Joven)", "oficina/pasantia"], ["Operario de banda de selección", "industria/reciclaje"], ["Técnico/a de Cocina", "obra/equipos-cocina"], ["Vacantes de Bares – Hyatt Vivid Punta Cana", "hotel/bartender"], ["Representante Estación de Servicio (Estación de Combustible)", "servicios/bombero-gas"], ["Utility", null], ["Personal Operativo", null], ["Jornada de empleo – Varias posiciones", null],
 ];
-for (const [t, k] of CASOS) { const g = guiaDe(t)?.join("/") ?? null; if (g !== k) fallos.push(`«${t}» → ${g}, debía ser ${k}`); if (g && !(await diaDe(t))) fallos.push(`«${t}»: la guía ${g} no existe`); }
+for (const [t, k] of CASOS) { const g = puestoDe(t)?.join("/") ?? null; if (g !== k) fallos.push(`«${t}» → ${g}, debía ser ${k}`); }
+// El mismo título en empresas distintas: decide lo que dice la vacante. Y sin pistas, su área.
+const CON_TEXTO: [string, string, string, string][] = [
+  ["Encargado/a de Estación", "Ventas", "Motor Plan, alquiler de vehículos", "mandos/sup-renta"], ["Supervisor/a de Estación", "Ventas", "Next busca supervisor", "mandos/sup-estacion"], ["Encargado/a de Estación", "Ventas", "", "areas/ventas"],
+  ["Utility", "Limpieza y Servicios Generales", "Limpieza y orden", "servicios/utility"], ["Operador", "Producción", "", "industria/operario"], ["Operador", "Logística", "", "areas/logistica"], ["Personal Operativo", "Operaciones", "", "areas/operaciones"],
+  ["Jornada de empleo – Varias posiciones", "Hotelería y Turismo", "", "areas/varios"], ["Algo que nadie conoce", "Un área nueva", "", "areas/otros"],
+];
+for (const [t, a, x, k] of CON_TEXTO) { const g = guiaDe(t, a, x).join("/"); if (g !== k) fallos.push(`«${t}» en ${a} → ${g}, debía ser ${k}`); }
 if (process.argv[2]) {
-  const titulos = JSON.parse(readFileSync(process.argv[2], "utf8")) as string[];
-  const sin = new Map<string, number>();
-  for (const t of titulos) { const g = guiaDe(t); if (!g) sin.set(t, (sin.get(t) ?? 0) + 1); else if (!ids.has(g.join("/"))) fallos.push(`falta la guía ${g.join("/")} (${t})`); }
-  const n = [...sin.values()].reduce((a, b) => a + b, 0);
-  console.log(`${titulos.length - n} de ${titulos.length} con guía. Sin guía: ${[...sin].sort((a, b) => b[1] - a[1]).map(([t, c]) => (c > 1 ? `${t} (${c})` : t)).join(" · ")}`);
+  const vs = JSON.parse(readFileSync(process.argv[2], "utf8")) as { titulo: string; area?: string; empresa?: string; descripcion?: string }[];
+  const area: string[] = [];
+  for (const v of vs) { const d = await diaDe(v); if (!d) fallos.push(`sin guía: ${v.titulo}`); else if (d.deArea) area.push(`${v.titulo} → ${d.nombre}`); }
+  console.log(`${vs.length} vacantes: ${vs.length - area.length} con la guía de su puesto y ${area.length} con la de su área:\n${area.join("\n")}`);
 }
 console.log(`${ids.size} guías en ${Object.keys(FAMILIAS).length} familias.`, fallos.length ? `\nFALLOS:\n${fallos.join("\n")}` : "Todo bien.");
 export type { Familia };

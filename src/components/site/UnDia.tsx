@@ -12,11 +12,12 @@ const LUZ = [
 ];
 
 /**
- * «Un día en este trabajo», contado por Nexa. Sale cuando la vacante no detalla las funciones.
- * Es lo general del oficio, no lo que dijo la empresa: se avisa arriba, no en letra chiquita.
+ * «Un día en este trabajo», contado por Nexa. Sale en todas las vacantes.
+ * Es lo general del oficio (o del área, si la vacante no alcanza para saber el puesto), no lo que dijo la empresa: se avisa arriba, no en letra chiquita.
  * Sin imágenes, sin animaciones y sin nada que bajar: es texto y cuatro íconos.
  */
-export function UnDia({ dia }: { dia: Dia }) {
+export function UnDia({ dia, detallada }: { dia: Dia; /** La vacante ya trae sus funciones. */ detallada: boolean }) {
+  const cuenta = dia.deArea ? "La vacante no dice exactamente qué harías. Nexa te cuenta cómo suele ser el trabajo en esta área." : detallada ? "Arriba está lo que pide esta vacante. Aquí Nexa te cuenta cómo suele ser un día en este puesto, en general." : "Nexa te cuenta lo que se suele hacer en este puesto, en general.";
   return (
     <section aria-labelledby="sec-dia" className="scroll-mt-24 overflow-hidden rounded-3xl border border-[#1d6ff2]/15 bg-gradient-to-br from-[#eef4ff] via-[#f5f2ff] to-[#fff9e3]">
       <div className="p-5 sm:p-7">
@@ -26,7 +27,7 @@ export function UnDia({ dia }: { dia: Dia }) {
           </span>
           <div className="min-w-0">
             <h2 id="sec-dia" className="text-[1.3rem] font-extrabold leading-tight tracking-[-0.01em] sm:text-[1.45rem]">Un día en este trabajo</h2>
-            <p className="mt-1 text-[15px] leading-snug text-foreground/75"><b className="font-bold text-foreground">{dia.nombre}.</b> Nexa te cuenta lo que se suele hacer en este puesto, en general.</p>
+            <p className="mt-1 text-[15px] leading-snug text-foreground/75"><b className="font-bold text-foreground">{dia.nombre}.</b> {cuenta}</p>
           </div>
         </div>
 

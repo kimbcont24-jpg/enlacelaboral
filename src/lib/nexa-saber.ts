@@ -94,7 +94,7 @@ export function responderVacante(p: Exclude<PreguntaVacante, "parecidas">, job: 
     const l = corta(v.funciones, 8);
     // Si la vacante no lo detalla, Nexa cuenta lo general del oficio y dice que es eso: general.
     const d = contextoNexa.vacante?.id === job.id ? contextoNexa.dia : null;
-    if (d && l.length < 3) return { texto: `${l.length ? `La vacante solo dice: ${l.join("; ")}.` : "La vacante no trae una lista de funciones."} Esto es lo que se suele hacer en este puesto, en general (${d.nombre.toLowerCase()}):`, puntos: [...d.pasos.map(([m, q]) => `${m}: ${q.charAt(0).toLowerCase()}${q.slice(1)}`), `Lo que más pesa: ${d.pesa.charAt(0).toLowerCase()}${d.pesa.slice(1)}`, `Pregunta en la entrevista: ${d.pregunta}`], ...mas };
+    if (d && l.length < 3) return { texto: `${l.length ? `La vacante solo dice: ${l.join("; ")}.` : "La vacante no trae una lista de funciones."} ${d.deArea ? `Por el título no puedo saber el puesto exacto. Así suele ser el trabajo en el área (${d.nombre.toLowerCase()}):` : `Esto es lo que se suele hacer en este puesto, en general (${d.nombre.toLowerCase()}):`}`, puntos: [...d.pasos.map(([m, q]) => `${m}: ${q.charAt(0).toLowerCase()}${q.slice(1)}`), `Lo que más pesa: ${d.pesa.charAt(0).toLowerCase()}${d.pesa.slice(1)}`, `Pregunta en la entrevista: ${d.pregunta}`], ...mas };
     return l.length ? { texto: "Esto es lo que harías:", puntos: l, ...mas } : v.resumen[0] ? { texto: v.resumen[0].slice(0, 400), ...mas } : nada("las funciones");
   }
   if (p === "ofrecen") { const l = corta(v.ofrece, 8); return l.length ? { texto: "Esto es lo que ofrecen:", puntos: l, ...mas } : nada("qué beneficios ofrece"); }

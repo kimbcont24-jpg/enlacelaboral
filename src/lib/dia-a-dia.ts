@@ -1,5 +1,5 @@
 /**
- * «Un día en este trabajo» (25 dic 2026). Casi 9 de cada 10 vacantes no traen una lista de funciones.
+ * «Un día en este trabajo» (25 dic 2026). Sale en todas las vacantes; casi 9 de cada 10 no traen una lista de funciones.
  * Aquí está lo que SUELE hacerse en cada oficio, profesión y nivel. No sale de la vacante ni lo escribió la empresa: la página siempre lo dice.
  *
  * De dónde sale: las tareas se contrastaron con la Clasificación Nacional de Ocupaciones (CNO-2019) de la República Dominicana.
@@ -29,6 +29,8 @@ export type Dia = {
   pregunta: string;
   /** Código en la CNO-2019, si lo hay. */
   cno: string;
+  /** Habla del área, no del puesto: la vacante no alcanza para saber cuál es. */
+  deArea: boolean;
 };
 
 const MOMENTOS = ["Al llegar", "En la mañana", "Durante el día", "Al cerrar"];
@@ -43,21 +45,21 @@ export const FAMILIAS: Record<Familia, () => Promise<{ default: string }>> = {
   hotel: () => import("./dias/hotel"),
   servicios: () => import("./dias/servicios"),
   industria: () => import("./dias/industria"),
+  areas: () => import("./dias/areas"),
 };
 
-export function leerGuia(linea: string): Dia {
+export function leerGuia(linea: string, deArea = false): Dia {
   const [id = "", nombre = "", frase = "", p1 = "", p2 = "", p3 = "", p4 = "", gusta = "", pesa = "", pregunta = "", cno = ""] = linea.split("|");
   const pasos = [p1, p2, p3, p4].map((p, i): [string, string] => {
     const m = p.match(/^([^:.,]{3,24}): ([A-ZÁÉÍÓÚÑ].+)$/);
     return m ? [m[1]!, m[2]!] : [MOMENTOS[i]!, p];
   });
-  return { id, nombre, frase, pasos, gusta, pesa, pregunta, cno };
+  return { id, nombre, frase, pasos, gusta, pesa, pregunta, cno, deArea };
 }
 
-/** El día a día del puesto de esta vacante, o null si no lo conocemos bien: es mejor callar que describir otro trabajo. */
-export async function diaDe(titulo: string): Promise<Dia | null> {
-  const g = guiaDe(titulo);
-  if (!g) return null;
-  const linea = (await FAMILIAS[g[0]]()).default.split("\n").find((l) => l.startsWith(`${g[1]}|`));
-  return linea ? leerGuia(linea) : null;
+/** El día a día de esta vacante: el de su puesto o, si no se puede saber, el de su área. */
+export async function diaDe(v: { titulo: string; area?: string; empresa?: string; descripcion?: string }): Promise<Dia | null> {
+  const [familia, id] = guiaDe(v.titulo, v.area, `${v.empresa ?? ""} ${v.descripcion ?? ""}`);
+  const linea = (await FAMILIAS[familia]()).default.split("\n").find((l) => l.startsWith(`${id}|`));
+  return linea ? leerGuia(linea, familia === "areas") : null;
 }

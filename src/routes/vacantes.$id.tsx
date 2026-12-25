@@ -52,7 +52,7 @@ export const Route = createFileRoute("/vacantes/$id")({
     const guias = import("@/lib/dia-a-dia").catch(() => null);
     const job = await fetchVacante(params.id);
     if (!job) throw notFound();
-    return { job, dia: (await (await guias)?.diaDe(job.titulo).catch(() => null)) ?? null };
+    return { job, dia: (await (await guias)?.diaDe(job).catch(() => null)) ?? null };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Vacante no disponible | Enlace Laboral" }, { name: "robots", content: "noindex" }] };
@@ -397,7 +397,7 @@ function Detalle() {
 
           {p.lugares.length > 0 && <Lugares provincia={job.provincia} items={p.lugares} />}
           {p.funciones.length > 0 && <Funciones items={p.funciones} />}
-          {dia && p.funciones.length < 3 && p.lista.length < 4 && <UnDia dia={dia} />}
+          {dia && <UnDia dia={dia} detallada={p.funciones.length > 2 || p.lista.length > 3} />}
           {(p.imprescindibles.length > 0 || p.cualidades.length > 0 || p.suman.length > 0) && <Requisitos imprescindibles={p.imprescindibles} cualidades={p.cualidades} suman={p.suman} />}
           {!cerrada && <InsigniaVacante job={job} directo={directo} lugar="texto" className="-mt-5 max-lg:!hidden" />}
           {p.ofrece.length > 0 && <Beneficios items={p.ofrece} />}

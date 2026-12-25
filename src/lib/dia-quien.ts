@@ -1,9 +1,10 @@
 /**
  * Qué guía de «Un día en este trabajo» le toca a cada título (las guías están en ./dias).
  * Primero el nivel (gerencia, supervisión, coordinación) con su área; después el oficio. Gana la primera regla que encaja.
- * Un título que no se entiende sin preguntar («Operador», «Personal operativo», «Utility») se queda sin guía a propósito.
+ * Un título que no se entiende solo («Operador», «Utility») se busca en lo que dice la vacante (DUDOSOS).
+ * Si tampoco alcanza, va la guía de su área: todas las vacantes tienen sección, y la página dice cuándo habla del área y no del puesto.
  */
-export type Familia = "mandos" | "oficina" | "ventas" | "tecnologia" | "obra" | "salud" | "hotel" | "servicios" | "industria";
+export type Familia = "mandos" | "oficina" | "ventas" | "tecnologia" | "obra" | "salud" | "hotel" | "servicios" | "industria" | "areas";
 
 const limpio = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
   .replace(/\((a|as|o|os|e|es)\)/g, "").replace(/([a-z])\/(a|o|as|os|e|es)\b/g, "$1").replace(/\s+/g, " ").trim();
@@ -11,7 +12,45 @@ const limpio = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
 /** Avisos que juntan varios puestos: no hay un solo día que contar. */
 const VARIOS = /jornada de empleo|feria de|^banco de talent|varios puestos|varias posiciones|multiples areas|open house|jefes y supervisores|supervisores y jefes/;
 /** Nombres que cambian de trabajo según la empresa. Sin más datos no se adivina. */
-const SIN_ADIVINAR = /^(operador( (i|ii|iii|a|b|tecnico|general|temporal|i nocturno|i \(turno nocturno\)|multiequipos i))?|operario( de servicios)?|personal operativo|personal administrativo|utility( \(almacen\)| de restaurante)?|ayudante|cajonero|sacador|comandero|asistente canal frontera|auxiliar de servicios|encargad[oa] de estacion|agente de servicio|asesor de servicios( \(santiago\))?|auxiliar general( ii)?|operador de boarding|chofer utility|consultor funcional|tomador de tiempo|tecnico de cocinas)$|^hygiene promotion/;
+const SIN_ADIVINAR = /^(operador( (i|ii|iii|a|b|tecnico|general|temporal|i nocturno|i \(turno nocturno\)|multiequipos i|de boarding|de bomba))?|operario( de servicios)?|personal operativo|utility|ayudante|auxiliar de servicios|agente de servicio|asesor de servicios( \(santiago\))?|auxiliar general( ii)?|lavador|encargad[oa] de estacion|supervisor de estacion|colorista|sourcing analyst|auxiliar de infraestructura)$/;
+
+/** Títulos que cambian según la empresa: [título, lo que debe decir la vacante, familia, guía]. Gana la primera. */
+const DUDOSOS: [RegExp, RegExp, Familia, string][] = [
+  [/de estacion$/, /alquiler|renta de|rent a car|motor plan/, "mandos", "sup-renta"],
+  [/de estacion$/, /combustible|gasolin|\blpg\b|\bnext\b|\bbomba\b/, "mandos", "sup-estacion"],
+  [/^colorista/, /belleza|salon|cabello|peluqueria/, "servicios", "estilista"],
+  [/^colorista/, /pintura|ferreteri/, "industria", "tintas"],
+  [/^sourcing analyst/, /recursos humanos|talent|recruit/, "oficina", "reclutamiento"],
+  [/^sourcing analyst/, /./, "oficina", "compras"],
+  [/^auxiliar de infraestructura/, /arquitect|espacios/, "obra", "arquitecto"],
+  [/^asesor de servicios/, /vehicul|taller|automot|concesionario|motors/, "ventas", "asesor-taller"],
+  [/^auxiliar de servicios/, /vehiculo|flota/, "ventas", "entrega-vehiculos"],
+  [/^auxiliar general/, /globos|decoracion/, "tecnologia", "decoracion"],
+  [/^lavador$/, /combustible|vehicul|carwash/, "servicios", "lavador"],
+  [/^utility$/, /vigilancia|resguardar/, "servicios", "seguridad"],
+  [/^(utility|auxiliar general)/, /./, "servicios", "utility"],
+  [/^operador de bomba/, /hormi|concreto/, "obra", "bomba-hormigon"],
+  [/^operador multiequipos/, /mulas|camion/, "servicios", "chofer"],
+  [/^operador/, /unidades de proceso|refineria/, "industria", "proceso"],
+  [/^operador b$/, /area de mantenimiento/, "obra", "mantenimiento"],
+  [/^(operador|operario)/, /manufactura|produccion|productivo|dispositivos medicos|llenado|fabrica/, "industria", "operario"],
+];
+
+/** «Vacantes de Cocina – Hotel X»: el departamento dice qué se hace. */
+const DEPARTAMENTOS: [RegExp, Familia, string][] = [
+  [/ama de llaves/, "hotel", "camarista"], [/areas publicas/, "servicios", "limpieza"], [/bares/, "hotel", "bartender"], [/cocina/, "hotel", "cocinero"], [/comedor/, "hotel", "ayudante-cocina"],
+  [/concierge/, "hotel", "huesped"], [/entretenimiento/, "hotel", "animador"], [/lavanderia/, "servicios", "lavanderia"], [/mantenimiento/, "obra", "mantenimiento"], [/piscina/, "hotel", "piscinero"],
+  [/recepcion/, "hotel", "recepcion-hotel"], [/recursos humanos/, "oficina", "rrhh"], [/restaurantes/, "hotel", "camarero"], [/seguridad/, "servicios", "seguridad"], [/\bspa\b/, "hotel", "spa"],
+  [/steward/, "hotel", "steward"], [/telefonos/, "oficina", "telefonista"], [/ventas/, "ventas", "vendedor"],
+];
+
+/** El área de la vacante → su guía en ./dias/areas. */
+const AREA_ID: Record<string, string> = {
+  Administración: "administracion", "Agropecuaria y Medio Ambiente": "agro", "Belleza y Cuidado Personal": "belleza", "Contabilidad y Finanzas": "contabilidad", Educación: "educacion",
+  "Gastronomía y Restaurantes": "gastronomia", "Hotelería y Turismo": "hoteleria", "Ingeniería y Construcción": "ingenieria", Legal: "legal", "Limpieza y Servicios Generales": "limpieza", Logística: "logistica",
+  "Mantenimiento y Técnicos": "mantenimiento", "Mercadeo y Comunicación": "mercadeo", Operaciones: "operaciones", Producción: "produccion", "Recursos Humanos": "rrhh", Salud: "salud", Seguridad: "seguridad",
+  "Servicio al Cliente": "servicio-cliente", Tecnología: "tecnologia", Ventas: "ventas",
+};
 
 const GERENCIA = /^(sub ?-? ?|vice ?|segundo vice|2do\. vice|assistant |asst\.? |senior |sr\.? |regional |area )*(gerente|director|presidente|manager|mgr|head of|country manager|general manager|restaurant manager|outlet manager|banquet manager|food & beverage manager|front desk manager|finance director|direccion de|contralor|plant controller|superintendente)\b|^asistente de manager|^(hsse|revenue|strategic sourcing) manager/;
 const SUPERVISION = /^(sub ?-?)?(supervisor|supv|encargad[oa]|jef[ea]|capitan (de|del)|capataz|lider|lead\b(?! investment)|team lead|store supervisor|chief (steward|concierge)|head bartender|stewarding manager|warehouse supervisor|commercial supervisor|crew leader|gobernante)|\bsupervisor(-| |$)|^cajero supervisor/;
@@ -19,7 +58,7 @@ const COORDINACION = /^coordinador|^coordinator|coordinator$/;
 
 /** Área de un puesto de mando. [regla, gerencia, supervisión, coordinación] */
 const AREAS: [RegExp, string, string, string][] = [
-  [/gestion humana|recursos humanos|\brr\.? ?hh|reclutamiento|talento|\bhr\b|jefe de personal|people|compensa|payroll|nomina|beneficios|capacitacion|entrenamiento|learning|training|aprendizaje|onboarding|relaciones laborales|cultura/, "ger-rrhh", "sup-rrhh", "coo-rrhh"],
+  [/gestion humana|recursos humanos|\brr\.? ?hh|reclutamiento|talento|\bhr\b|jefe de personal|people|compensa|payroll|nomina|beneficios|capacitacion|entrenamiento|learning|training|aprendizaje|onboarding|relaciones laborales|cultura|captacion y desarrollo/, "ger-rrhh", "sup-rrhh", "coo-rrhh"],
   [/auditoria|riesgo(?! laboral)|cumplimiento|fraude|control (interno|regulatorio)|regulatori|gobierno corporativo/, "ger-control", "sup-administrativo", "coo-finanzas"],
   [/^(?!.*(tienda|call center|mercadeo|marketing|promoter)).*\bventas\b|estrategia comercial/, "ger-ventas", "sup-ventas", "coo-ventas"],
   [/combustible|estacion\b|\blpg\b/, "ger-operaciones", "sup-estacion", "coo-operaciones"],
@@ -43,9 +82,9 @@ const AREAS: [RegExp, string, string, string][] = [
   [/steward/, "ger-restaurante", "sup-steward", "coo-operaciones"],
   [/cocina|baker|reposteria|pantry|delicatessen|partida|salidas? de platos/, "ger-restaurante", "sup-cocina", "sup-cocina"],
   [/entretenimiento|piscina|salvavidas|\bspa\b|\bclub\b|fitness|convenciones|eventos/, "ger-ocio", "sup-ocio", "coo-operaciones"],
-  [/recepcion( |$)(?!de (merc|pollit))|front|reservas|revenue|(?<!\()\bhotel\b|nocturno$|amanera|habitaciones$/, "ger-hotel", "sup-recepcion", "coo-servicio"],
+  [/^(?!.*(produccion|mantenimiento)).*(recepcion( |$)(?!de (merc|pollit))|front|reservas|revenue|(?<!\()\bhotel\b|nocturno$|amanera|habitaciones$)/, "ger-hotel", "sup-recepcion", "coo-servicio"],
   [/mantenimiento|facilidades|electric|refrigeracion|plomeria|electromecanic|servicios generales|gobernacion|condominios|\bmoc\b|confiabilidad/, "ger-mantenimiento", "sup-mantenimiento", "coo-mantenimiento"],
-  [/taller|rebobinador|equipos amarillos|repuestos|metalmecanic|car wash|area (del|de) lavado/, "ger-taller", "sup-taller", "coo-mantenimiento"],
+  [/^(?!.*calidad).*taller|ebanisteria|supervisor de pintura|rebobinador|equipos amarillos|repuestos|metalmecanic|car wash|area (del|de) lavado/, "ger-taller", "sup-taller", "coo-mantenimiento"],
   [/\bobras?\b|(?<!sector )construccion|arquitect|infraestructura|instalaciones|carretera|terminaci|ing civil/, "ger-proyectos", "sup-obra", "coo-proyectos"],
   [/proyecto|project|programme|iniciativa/, "ger-proyectos", "coo-proyectos", "coo-proyectos"],
   [/\bcalidad|procesos|sistemas integrados|sistema de gestion|\blean\b/, "ger-calidad", "sup-calidad", "coo-calidad"],
@@ -65,6 +104,50 @@ const AREAS: [RegExp, string, string, string][] = [
 
 /** El resto: oficios y profesiones. */
 const OFICIOS: [RegExp, Familia, string][] = [
+  [/^(?!.*(comercial|cliente|pasant)).*(reclut|adquisicion de talento|atraccion (del|de|y)|talent acquisition|recruiter|seleccion (de (personal|talento)|heladerias))/, "oficina", "reclutamiento"],
+  [/banda de seleccion|comprador de plastico|compra nf/, "industria", "reciclaje"],
+  [/outsourcing bilingue$/, "oficina", "contador"],
+  [/analista de comunicaciones y redes/, "tecnologia", "infraestructura-ti"],
+  [/promotor de actividades/, "hotel", "animador"],
+  [/centro de negocios/, "oficina", "recepcionista"],
+  [/visual merchandiser/, "tecnologia", "decoracion"],
+  [/tecnico motorizado/, "obra", "tec-general"],
+  [/ingeniero de infraestructura$/, "obra", "ingeniero"],
+  [/tecnico de exteriores/, "areas", "ingenieria"],
+  [/asesor de taller/, "ventas", "asesor-taller"],
+  [/unidades vehiculares/, "ventas", "entrega-vehiculos"],
+  [/admisiones|gestion estudiantil|gestor academico/, "oficina", "admisiones"],
+  [/evaluacion docente|calidad de la docencia/, "oficina", "calidad-educativa"],
+  [/contrataciones pss/, "oficina", "contratos-salud"],
+  [/bibliotec/, "oficina", "biblioteca"],
+  [/encuestador/, "ventas", "encuestador"],
+  [/canal frontera/, "ventas", "apoyo-ventas"],
+  [/(auxiliar|ayudante) de taller/, "obra", "ayudante-taller"],
+  [/tecnico de cocinas?$/, "obra", "equipos-cocina"],
+  [/frigorista/, "obra", "refrigeracion"],
+  [/neuromonitoreo/, "salud", "neuromonitoreo"],
+  [/^(sacador|comandero)$/, "hotel", "pase"],
+  [/simuladores/, "hotel", "juegos"],
+  [/asistente de club/, "hotel", "huesped"],
+  [/boarding clerk/, "servicios", "buques"],
+  [/organizacion de espacios/, "servicios", "organizacion"],
+  [/eventos infantiles/, "servicios", "eventos"],
+  [/^conferente$/, "servicios", "almacen"],
+  [/^utility \(almacen\)/, "industria", "carga"],
+  [/^utility de restaurante|area de lavado/, "hotel", "steward"],
+  [/^chofer utility/, "servicios", "chofer"],
+  [/terminador de imprenta|corte y pegado/, "industria", "acabado-impresos"],
+  [/tomador de tiempo/, "industria", "tiempos"],
+  [/cajonero/, "obra", "ebanista"],
+  [/especialista de energia/, "obra", "ing-electrica"],
+  [/hygiene promotion/, "obra", "instalador"],
+  [/analista de planificacion \(mantenimiento/, "obra", "plan-mantenimiento"],
+  [/specialist, facilities/, "mandos", "coo-mantenimiento"],
+  [/oficial de servicios de negocios$/, "ventas", "servicio-cliente"],
+  [/^personal administrativo/, "oficina", "auxiliar-administrativo"],
+  [/^administrador$/, "mandos", "sup-administrativo"],
+  [/^consultor funcional/, "tecnologia", "sistemas"],
+  [/^operador de equipos de taller/, "industria", "imprenta"],
   [/pasant|practicante|\bintern\b|internship|trainee|aprendiz\b|^estudiante de|jovenes talentos/, "oficina", "pasantia"],
 
   // Salud y educación
@@ -255,7 +338,7 @@ const OFICIOS: [RegExp, Familia, string][] = [
   [/^chequeador|operador de patio/, "servicios", "patio"],
   [/pick(ing|eador|er)/, "industria", "picking"],
   [/cuarto frio/, "industria", "cuarto-frio"],
-  [/almacen|almacenist|guarda ?lmacen|bodeg|despachador|(auxiliar|asistente|tecnico|operario|analista)[a-z ]* (de )?(despacho|logistic[oa]|inventario|suministros?|devoluciones)|estibador|inventario|warehouse|material handler|verificador|stock assistant|gateway agent|recepcion y despacho/, "servicios", "almacen"],
+  [/almacen|almacenist|guarda ?lmacen|bodeg|despachador|(auxiliar|asistente|tecnico|operario|analista)[a-z ]* (de )?(despacho|logistic[oa]|inventario|suministros?|devoluciones)|estibador|inventario|warehouse|material handler|verificador(?! de calidad)|stock assistant|gateway agent|recepcion y despacho/, "servicios", "almacen"],
   [/carga y descarga/, "industria", "carga"],
 
   // Ingeniería y oficios técnicos
@@ -322,12 +405,15 @@ const OFICIOS: [RegExp, Familia, string][] = [
   [/^(?!.*(analista|planificador|planner)).*(mantenimiento|maintenance|facilidades|servicios generales)/, "obra", "mantenimiento"],
 ];
 
-/** La guía que le toca al título: [familia, id], o null. */
-export function guiaDe(titulo: string): [Familia, string] | null {
+/** La guía del puesto: [familia, id], o null si ni el título ni el texto de la vacante lo aclaran. */
+export function puestoDe(titulo: string, texto = ""): [Familia, string] | null {
   const t = limpio(titulo);
-  if (!t || VARIOS.test(t) || SIN_ADIVINAR.test(t)) return null;
-  // «Vacantes de Spa – Hotel X» y parecidos: una lista de puestos de un área.
-  if (/^vacantes de /.test(t)) return null;
+  if (!t || VARIOS.test(t)) return null;
+  if (SIN_ADIVINAR.test(t)) {
+    const x = limpio(texto), d = x ? DUDOSOS.find(([re, dice]) => re.test(t) && dice.test(x)) : undefined;
+    return d ? [d[2], d[3]] : null;
+  }
+  if (/^vacantes de /.test(t)) { const d = DEPARTAMENTOS.find(([re]) => re.test(t.split(" – ")[0]!)); return d ? [d[1], d[2]] : null; }
   if (/^(revenue manager|(sub)?gerente de (reservas \/ )?revenue)/.test(t)) return ["hotel", "revenue"];
   const nivel = COORDINACION.test(t) ? 3 : GERENCIA.test(t) ? 1 : SUPERVISION.test(t) ? 2 : 0;
   // «Asistente de gerencia», «Analista … para el director»: no mandan.
@@ -337,4 +423,9 @@ export function guiaDe(titulo: string): [Familia, string] | null {
   }
   const o = OFICIOS.find(([re]) => re.test(t));
   return o ? [o[1], o[2]] : null;
+}
+
+/** La guía de la vacante. Nunca falta: si no se sabe el puesto, la de su área. */
+export function guiaDe(titulo: string, area = "", texto = ""): [Familia, string] {
+  return puestoDe(titulo, `${area} ${texto}`) ?? ["areas", VARIOS.test(limpio(titulo)) ? "varios" : AREA_ID[area] ?? "otros"];
 }
