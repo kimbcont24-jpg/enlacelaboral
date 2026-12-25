@@ -17,12 +17,16 @@ import { InvitaBanco } from "@/components/site/InvitaBanco";
 import { Footer } from "@/components/site/Footer";
 import { Anuncio } from "@/components/site/Anuncio";
 import { Header } from "@/components/site/Header";
-import { JobCard } from "@/components/site/JobCard";
+import { JobCardFina } from "@/components/site/JobCard";
 import { CONCURSA_GUIA, CONCURSA_URL, colecciones } from "@/lib/colecciones";
-import { DatosLanding } from "@/components/site/DatosLanding";
+import { DatosLanding, resumenDatos } from "@/components/site/DatosLanding";
+import { dibujoDe } from "@/lib/dibujos";
 import { combosActivos, descripcionLanding, empresaIndexable, empresasActivas, filtrarLanding, landingsArea, landingsNivel, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, tituloLanding, type Landing } from "@/lib/empleos";
 import { leerMarca } from "@/lib/grupos-enlace";
 import { publicadasCompartidas, SITIO } from "@/lib/vacantes";
+
+/** Vacantes que se muestran en la página. */
+const VISIBLES = 40;
 
 export const Route = createFileRoute("/empleos/$slug")({
   loader: async ({ params, context }) => {
@@ -31,37 +35,39 @@ export const Route = createFileRoute("/empleos/$slug")({
     const jobs = await publicadasCompartidas(context.queryClient).catch(() => []);
     const landing = resolverLanding(params.slug, jobs);
     if (!landing) throw notFound();
-    const lista = filtrarLanding(landing, jobs);
+    const todas = filtrarLanding(landing, jobs);
+    // Solo viajan las 40 que se ven; los totales van ya calculados. La alerta del Estado sí mira la lista completa.
+    const lista = landing.slug === "sector-publico" ? todas : todas.slice(0, VISIBLES);
     // Combinaciones con vacantes suficientes ligadas a esta página: puesto → provincias, provincia → puestos.
     const relacionados = landing.tipo === "puesto" || landing.tipo === "area" || landing.tipo === "provincia" ? combosActivos(jobs, landing).slice(0, 16) : landing.tipo === "combo" ? combosActivos(jobs, landing.provincia).filter((c) => c.landing.slug !== landing.slug).slice(0, 10) : [];
     // Sector público: todas las instituciones, tengan o no vacantes. Si la base tarda, salen al menos las que tienen.
     const instituciones = landing.slug === "sector-publico"
       ? institucionesEstado(jobs, await directorioFijo())
       : [];
-    return { landing, lista, instituciones, relacionados, empresas: empresasActivas(jobs).slice(0, 12) };
+    return { landing, lista, total: todas.length, datos: resumenDatos(todas), areaGrupo: areaDelGrupo(todas), instituciones, relacionados, empresas: empresasActivas(jobs).slice(0, 12) };
   },
   head: ({ loaderData, match }) => {
     // Enlace del panel «Compartir por grupos»: ?c=wa2 trae el canal y el diseño de la imagen.
     const diseno = leerMarca((match.search as { c?: unknown }).c)?.diseno;
     if (!loaderData) return { meta: [{ title: "Página no encontrada | Enlace Laboral" }, { name: "robots", content: "noindex" }] };
-    const { landing, lista } = loaderData;
+    const { landing, lista, total } = loaderData;
     const anio = new Date().toLocaleDateString("en-CA", { timeZone: "America/Santo_Domingo" }).slice(0, 4);
-    const n = lista.length ? ` (${lista.length})` : "";
+    const n = total ? ` (${total})` : "";
     // Empresas: la gente busca «<empresa> empleo / vacantes», así que el título lleva ambas palabras y el año.
     const title = landing.tipo === "empresa" ? `Empleos y vacantes en ${landing.nombre} ${anio}${n} | Enlace Laboral` : `${tituloLanding(landing)} ${anio}${n} | Enlace Laboral`;
-    const desc = landing.tipo === "empresa" ? descripcionEmpresa(landing.nombre, lista) : descripcionLanding(landing, lista.length);
+    const desc = landing.tipo === "empresa" ? descripcionEmpresa(landing.nombre, lista, total) : descripcionLanding(landing, total);
     return {
-      meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...metaImagen(imagenLanding(landing.slug, landing.tipo === "empresa" ? landing.nombre : undefined, diseno, lista.length), tituloLanding(landing)), ...(lista.length === 0 || (landing.tipo === "empresa" && !empresaIndexable(landing.nombre, lista.length)) || ((landing.tipo === "combo" || landing.tipo === "puesto") && lista.length < MIN_VACANTES_COMBO) ? [{ name: "robots", content: "noindex, follow" }] : [])],
+      meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, ...metaImagen(imagenLanding(landing.slug, landing.tipo === "empresa" ? landing.nombre : undefined, diseno, total), tituloLanding(landing)), ...(total === 0 || (landing.tipo === "empresa" && !empresaIndexable(landing.nombre, total)) || ((landing.tipo === "combo" || landing.tipo === "puesto") && total < MIN_VACANTES_COMBO) ? [{ name: "robots", content: "noindex, follow" }] : [])],
       links: [{ rel: "canonical", href: `${SITIO}/empleos/${landing.slug}` }],
-      scripts: [{ type: "application/ld+json", children: ldLanding(landing, lista) }],
+      scripts: [{ type: "application/ld+json", children: ldLanding(landing, lista, total) }],
     };
   },
   component: Empleos,
 });
 
 /** Descripción de la página de una empresa con puestos reales (nunca inventados) para que el resultado en Google diga qué hay adentro. */
-function descripcionEmpresa(nombre: string, lista: { titulo: string }[]): string {
-  const cuantas = lista.length === 1 ? "1 vacante abierta" : `${lista.length} vacantes abiertas`;
+function descripcionEmpresa(nombre: string, lista: { titulo: string }[], total: number): string {
+  const cuantas = total === 1 ? "1 vacante abierta" : `${total} vacantes abiertas`;
   const corto = (t: string) => (t.length > 38 ? `${t.slice(0, 36).trimEnd()}…` : t);
   const puestos = [...new Set(lista.map((j) => j.titulo.trim()).filter(Boolean))].slice(0, 2).map(corto);
   const como = puestos.length ? `, como ${puestos.join(" y ")}` : "";
@@ -80,11 +86,10 @@ function areaDelGrupo(lista: { area: string }[]): string {
  * Promociones propias entre las vacantes del grupo (23 dic 2026): Neuro STEM Talent, Banco de Talento e Instagram, en ese orden,
  * y un gancho para quien recluta si el grupo es largo. Van en claro y separadas; en grupos cortos se reparten y las que no caben cierran la lista.
  */
-function promosDe(lista: { area: string }[], areaFija: string): { entre: Map<number, ReactNode>; alFinal: ReactNode[] } {
+function promosDe(lista: { area: string }[], fija: string): { entre: Map<number, ReactNode>; alFinal: ReactNode[] } {
   const visibles = Math.min(lista.length, 40);
   const paso = visibles >= 15 ? 5 : Math.max(2, Math.floor(visibles / 3));
   const primera = visibles >= 15 ? 3 : paso - 1;
-  const fija = areaFija || areaDelGrupo(lista);
   const areaEn = (i: number) => fija || lista[Math.min(i, visibles - 1)]?.area || "";
   const hacer = [
     (i: number) => <EspacioGrupo key="nst" area={areaEn(i)} />,
@@ -102,32 +107,62 @@ function promosDe(lista: { area: string }[], areaFija: string): { entre: Map<num
   return { entre, alFinal };
 }
 
+function Ruta({ landing, titulo }: { landing: Landing; titulo: string }) {
+  return <nav aria-label="Ruta" className="text-sm opacity-80"><Link to="/" className="hover:underline">Inicio</Link> › <Link to="/vacantes" className="hover:underline">Vacantes</Link> › {landing.tipo === "combo" && <><Link to="/empleos/$slug" params={{ slug: landing.base.slug }} className="hover:underline">{tituloLanding(landing.base)}</Link> › </>}<span>{titulo}</span></nav>;
+}
+
+/** Grupo de enlaces plegado: están en la página (Google los sigue) y se abren al tocarlos. */
+function Grupo({ titulo, activo, enlaces, children }: { titulo: string; activo: string; enlaces: { slug: string; nombre: string }[]; children?: ReactNode }) {
+  return (
+    <details>
+      <summary>{titulo}</summary>
+      <ul>
+        {enlaces.map((l) => <li key={l.slug}><Link to="/empleos/$slug" params={{ slug: l.slug }} aria-current={l.slug === activo ? "page" : undefined}>{l.nombre}</Link></li>)}
+        {children}
+      </ul>
+    </details>
+  );
+}
+
 function Empleos() {
-  const { landing, lista, instituciones, empresas, relacionados } = Route.useLoaderData();
+  const { landing, lista, total, datos, areaGrupo, instituciones, empresas, relacionados } = Route.useLoaderData();
   const titulo = tituloLanding(landing);
   const area = landing.tipo === "area" ? landing.nombre : landing.tipo === "combo" && landing.base.tipo === "area" ? landing.base.nombre : "";
   const provincia = landing.tipo === "provincia" && landing.nombre !== "Remoto desde RD" ? landing.nombre : landing.tipo === "combo" ? landing.provincia.nombre : "";
   // La página de una empresa es de ella: ahí no van promociones entre sus vacantes.
   const conPromos = landing.tipo !== "empresa" && lista.length > 0;
-  const promos = conPromos ? promosDe(lista, area) : null;
+  const promos = conPromos ? promosDe(lista, area || areaGrupo) : null;
   const tituloRelacionados = landing.tipo === "provincia" ? `Puestos con más vacantes en ${nombreCorto(landing.nombre)}` : landing.tipo === "combo" ? `Otros empleos en ${nombreCorto(landing.provincia.nombre)}` : "Por provincia";
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
-      <div className="mx-auto max-w-7xl px-6 pb-20 pt-10">
-        <nav aria-label="Ruta" className="text-sm text-muted-foreground"><Link to="/" className="hover:text-primary">Inicio</Link> › <Link to="/vacantes" className="hover:text-primary">Vacantes</Link> › {landing.tipo === "combo" && <><Link to="/empleos/$slug" params={{ slug: landing.base.slug }} className="hover:text-primary">{tituloLanding(landing.base)}</Link> › </>}<span className="text-foreground">{titulo}</span></nav>
-        <h1 className="mt-3 text-3xl font-extrabold tracking-tight md:text-4xl">{titulo}</h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">{descripcionLanding(landing, lista.length)}</p>
+      {landing.tipo !== "empresa" && (
+        <section className="emp-hero">
+          <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 sm:px-6">
+            <div className="min-w-0 flex-1">
+              <Ruta landing={landing} titulo={titulo} />
+              <h1>{titulo}</h1>
+              <p>{total > 0 ? <><b>{total.toLocaleString("es-DO")}</b> {total === 1 ? "vacante abierta" : "vacantes abiertas"}. Aplicar es gratis.</> : "Hoy no hay vacantes abiertas aquí."}</p>
+              <DatosLanding d={datos} mostrarProvincias={landing.tipo !== "provincia" && landing.tipo !== "combo"} />
+            </div>
+            <img src={dibujoDe(landing)} alt="" width={640} height={630} className="emp-dibujo" />
+          </div>
+        </section>
+      )}
+      <div className={`mx-auto max-w-7xl px-4 pb-20 sm:px-6 ${landing.tipo === "empresa" ? "pt-10" : "pt-5"}`}>
         {landing.tipo === "empresa" && (
-          <Link to="/empresa/$id" params={{ id: landing.slug }} className="mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-sm font-bold text-[#1557c4] hover:border-[#1d6ff2]">Ver perfil de {landing.nombre}: opiniones y calificaciones →</Link>
+          <>
+            <Ruta landing={landing} titulo={titulo} />
+            <h1 className="mt-3 text-3xl font-extrabold tracking-tight md:text-4xl">{titulo}</h1>
+            <p className="mt-2 max-w-2xl text-muted-foreground">{descripcionLanding(landing, total)}</p>
+            <Link to="/empresa/$id" params={{ id: landing.slug }} className="mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-sm font-bold text-[#1557c4] hover:border-[#1d6ff2]">Ver perfil de {landing.nombre}: opiniones y calificaciones →</Link>
+          </>
         )}
-        {landing.tipo !== "empresa" && <DatosLanding lista={lista} mostrarProvincias={landing.tipo !== "provincia" && landing.tipo !== "combo"} />}
         {relacionados.length > 0 && (
-          <nav aria-label={tituloRelacionados} className="mt-5">
-            <p className="text-sm font-bold">{tituloRelacionados}</p>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {relacionados.map(({ landing: l, total }) => <li key={l.slug}><Link to="/empleos/$slug" params={{ slug: l.slug }} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-sm font-medium hover:border-primary hover:text-primary">{l.tipo === "combo" ? (landing.tipo === "provincia" || landing.tipo === "combo" ? l.base.nombre : nombreCorto(l.provincia.nombre)) : l.nombre}<span className="text-xs text-muted-foreground">{total}</span></Link></li>)}
+          <nav aria-label={tituloRelacionados} className="emp-rel">
+            <ul>
+              {relacionados.map(({ landing: l, total }) => <li key={l.slug}><Link to="/empleos/$slug" params={{ slug: l.slug }}>{l.tipo === "combo" ? (landing.tipo === "provincia" || landing.tipo === "combo" ? l.base.nombre : nombreCorto(l.provincia.nombre)) : l.nombre}<span>{total}</span></Link></li>)}
             </ul>
           </nav>
         )}
@@ -135,12 +170,12 @@ function Empleos() {
         {landing.slug === "recursos-humanos" && <Link to="/gestion-humana" className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-[#3a0d46] px-5 font-bold text-white hover:bg-[#521763]"><SimboloGH className="size-6" /> Entrar a Enlace Gestión Humana</Link>}
         {landing.slug === "sector-publico" && <><AlertaEstado jobs={lista} /><ComoAplicarEstado /><AlertaEstadoFlotante /></>}
 
-        <div className="mt-8 grid gap-10 lg:grid-cols-12">
+        <div className="mt-5 grid gap-8 lg:grid-cols-12">
           <section className="min-w-0 lg:col-span-8" aria-label="Vacantes">
             {lista.length > 0 ? (
               <>
-                <div className="space-y-4">{lista.slice(0, 40).map((job, i) => <Fragment key={job.id}><JobCard job={job} />{promos?.entre.get(i)}</Fragment>)}{promos?.alFinal}</div>
-                {lista.length > 40 && <p className="mt-6 text-center text-sm text-muted-foreground">Mostrando 40 de {lista.length}. <Link to="/vacantes" className="font-semibold text-primary underline">Ver todas las vacantes</Link> y filtrar.</p>}
+                <div className="space-y-2.5">{lista.slice(0, VISIBLES).map((job, i) => <Fragment key={job.id}><JobCardFina job={job} sinLugar={!!provincia} />{promos?.entre.get(i)}</Fragment>)}{promos?.alFinal}</div>
+                {total > VISIBLES && <p className="mt-6 text-center text-sm text-muted-foreground">Mostrando {VISIBLES} de {total.toLocaleString("es-DO")}. <Link to="/vacantes" className="font-semibold text-primary underline">Ver todas las vacantes</Link> y filtrar.</p>}
               </>
             ) : (
               <div className="rounded-2xl border border-dashed border-border p-10 text-center">
@@ -152,53 +187,29 @@ function Empleos() {
           </section>
 
           <aside className="space-y-6 lg:col-span-4">
-            {landing.tipo !== "empresa" && lista.length > 0 && <CompartirEmpleos slug={landing.slug} titulo={titulo} imagen={imagenLanding(landing.slug, undefined, undefined, lista.length)} total={lista.length} />}
+            {landing.tipo !== "empresa" && lista.length > 0 && <CompartirEmpleos slug={landing.slug} titulo={titulo} imagen={imagenLanding(landing.slug, undefined, undefined, total)} total={total} />}
             <CanalWhatsApp variante="tarjeta" />
             {!conPromos && <SigueInstagram variante="tarjeta" />}
-            <nav className="rounded-2xl border border-border bg-surface p-5" aria-label="Empleos por tipo de oportunidad">
-              <p className="font-bold">Por tipo de oportunidad</p>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {colecciones.map((c) => <li key={c.slug}><Link to="/empleos/$slug" params={{ slug: c.slug }} className={`inline-block rounded-full border px-3 py-1 text-sm font-medium hover:border-primary hover:text-primary ${c.slug === landing.slug ? "border-primary bg-secondary text-primary" : "border-border"}`}>{c.nombre}</Link></li>)}
-              </ul>
-            </nav>
-            <nav className="rounded-2xl border border-border bg-surface p-5" aria-label="Empleos por provincia">
-              <p className="font-bold">Por provincia</p>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {landingsProvincia.map((l) => <li key={l.slug}><Link to="/empleos/$slug" params={{ slug: l.slug }} className={`inline-block rounded-full border px-3 py-1 text-sm font-medium hover:border-primary hover:text-primary ${l.slug === landing.slug ? "border-primary bg-secondary text-primary" : "border-border"}`}>{l.nombre.replace(/\s*\(.*?\)/, "").replace("Remoto desde RD", "Desde casa")}</Link></li>)}
-              </ul>
-            </nav>
-            <nav className="rounded-2xl border border-border bg-surface p-5" aria-label="Empleos por nivel del puesto">
-              <p className="font-bold">Por nivel del puesto</p>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {[...landingsNivel, { slug: "pasantia", nombre: "Pasantías y trainee" }].map((l) => <li key={l.slug}><Link to="/empleos/$slug" params={{ slug: l.slug }} className={`inline-block rounded-full border px-3 py-1 text-sm font-medium hover:border-primary hover:text-primary ${l.slug === landing.slug ? "border-primary bg-secondary text-primary" : "border-border"}`}>{l.nombre}</Link></li>)}
-              </ul>
-              {/* Secciones especiales por nivel (19 dic 2026) */}
-              <div className="mt-3 flex flex-wrap gap-2 border-t border-border pt-3">
-                <Link to="/mandos-medios" className="inline-block rounded-full bg-[#1e0b4b] px-3 py-1 text-sm font-bold text-[#ffd84d] hover:opacity-90">Enlace Mandos Medios</Link>
-                <Link to="/directivos" className="inline-block rounded-full bg-[#0b1530] px-3 py-1 text-sm font-bold text-[#d4a64a] hover:opacity-90">Enlace Directivos</Link>
-              </div>
-            </nav>
-            <nav className="rounded-2xl border border-border bg-surface p-5" aria-label="Empleos por área">
-              <p className="font-bold">Por área</p>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {landingsArea.map((l) => <li key={l.slug}><Link to="/empleos/$slug" params={{ slug: l.slug }} className={`inline-block rounded-full border px-3 py-1 text-sm font-medium hover:border-primary hover:text-primary ${l.slug === landing.slug ? "border-primary bg-secondary text-primary" : "border-border"}`}>{l.nombre}</Link></li>)}
-              </ul>
-            </nav>
-            <nav className="rounded-2xl border border-border bg-surface p-5" aria-label="Empleos por puesto">
-              <p className="font-bold">Por puesto</p>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {landingsPuesto.map((l) => <li key={l.slug}><Link to="/empleos/$slug" params={{ slug: l.slug }} className={`inline-block rounded-full border px-3 py-1 text-sm font-medium hover:border-primary hover:text-primary ${l.slug === landing.slug ? "border-primary bg-secondary text-primary" : "border-border"}`}>{l.nombre}</Link></li>)}
-              </ul>
-            </nav>
-            {empresas.length > 0 && (
-              <nav className="rounded-2xl border border-border bg-surface p-5" aria-label="Empresas que están contratando">
-                <p className="font-bold">Empresas contratando</p>
-                <ul className="mt-3 space-y-1.5 text-sm">
-                  {empresas.map((e) => <li key={e.slug}><Link to="/empresa/$id" params={{ id: e.slug }} className="flex justify-between gap-2 hover:text-primary"><span className="truncate">{e.nombre}</span><span className="text-muted-foreground">{e.total}</span></Link></li>)}
-                </ul>
-                <Link to="/empresas-contratando" className="mt-3 inline-block text-sm font-bold text-primary hover:underline">Ver todas las empresas contratando →</Link>
-              </nav>
-            )}
+            <div className="emp-mas">
+              <p>Más empleos</p>
+              <Grupo titulo="Por provincia" activo={landing.slug} enlaces={landingsProvincia.map((l) => ({ slug: l.slug, nombre: l.slug === "remoto" ? "Desde casa" : nombreCorto(l.nombre) }))} />
+              <Grupo titulo="Por área" activo={landing.slug} enlaces={landingsArea} />
+              <Grupo titulo="Por puesto" activo={landing.slug} enlaces={landingsPuesto} />
+              <Grupo titulo="Por nivel" activo={landing.slug} enlaces={[...landingsNivel, { slug: "pasantia", nombre: "Pasantías y trainee" }]}>
+                <li><Link to="/mandos-medios">Enlace Mandos Medios</Link></li>
+                <li><Link to="/directivos">Enlace Directivos</Link></li>
+              </Grupo>
+              <Grupo titulo="Por tipo de oportunidad" activo={landing.slug} enlaces={colecciones} />
+              {empresas.length > 0 && (
+                <details>
+                  <summary>Empresas contratando</summary>
+                  <ul>
+                    {empresas.map((e) => <li key={e.slug}><Link to="/empresa/$id" params={{ id: e.slug }}>{e.nombre} <span>{e.total}</span></Link></li>)}
+                    <li><Link to="/empresas-contratando" className="font-bold text-primary">Ver todas</Link></li>
+                  </ul>
+                </details>
+              )}
+            </div>
           </aside>
         </div>
         <InstitucionesEstado lista={instituciones} />
@@ -210,14 +221,14 @@ function Empleos() {
 }
 
 /** Migas de pan e ItemList para Google: ayuda a que muestre la ruta y entienda que es una lista de empleos. */
-function ldLanding(landing: Landing, lista: { id: string; titulo: string }[]): string {
+function ldLanding(landing: Landing, lista: { id: string; titulo: string }[], total: number): string {
   const url = `${SITIO}/empleos/${landing.slug}`;
   const migas = [{ n: "Inicio", u: SITIO }, { n: "Vacantes", u: `${SITIO}/vacantes` }, ...(landing.tipo === "combo" ? [{ n: tituloLanding(landing.base), u: `${SITIO}/empleos/${landing.base.slug}` }] : []), { n: tituloLanding(landing), u: url }];
   return JSON.stringify([
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: migas.map((m, i) => ({ "@type": "ListItem", position: i + 1, name: m.n, item: m.u })) },
     // La imagen principal de la página, para que Google sepa cuál mostrar.
-    ...(landing.tipo !== "empresa" ? [{ "@context": "https://schema.org", "@type": "CollectionPage", "@id": url, url, name: tituloLanding(landing), description: descripcionLanding(landing, lista.length), inLanguage: "es-DO", isPartOf: { "@type": "WebSite", name: "Enlace Laboral RD", url: SITIO }, primaryImageOfPage: { "@type": "ImageObject", url: imagenLanding(landing.slug), contentUrl: imagenLanding(landing.slug), width: 1200, height: 630, caption: `${tituloLanding(landing)} · Enlace Laboral RD` } }] : []),
-    ...(lista.length ? [{ "@context": "https://schema.org", "@type": "ItemList", name: tituloLanding(landing), numberOfItems: lista.length, itemListElement: lista.slice(0, 20).map((j, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITIO}/vacantes/${j.id}`, name: j.titulo })) }] : []),
+    ...(landing.tipo !== "empresa" ? [{ "@context": "https://schema.org", "@type": "CollectionPage", "@id": url, url, name: tituloLanding(landing), description: descripcionLanding(landing, total), inLanguage: "es-DO", isPartOf: { "@type": "WebSite", name: "Enlace Laboral RD", url: SITIO }, primaryImageOfPage: { "@type": "ImageObject", url: imagenLanding(landing.slug), contentUrl: imagenLanding(landing.slug), width: 1200, height: 630, caption: `${tituloLanding(landing)} · Enlace Laboral RD` } }] : []),
+    ...(lista.length ? [{ "@context": "https://schema.org", "@type": "ItemList", name: tituloLanding(landing), numberOfItems: total, itemListElement: lista.slice(0, 20).map((j, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITIO}/vacantes/${j.id}`, name: j.titulo })) }] : []),
   ]).replace(/</g, "\\u003c");
 }
 

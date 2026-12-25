@@ -1,4 +1,5 @@
 import { nombreCorto, type Landing } from "./empleos";
+import { DIBUJO } from "./dibujos";
 import { piezaGrupo } from "./grupos";
 import type { Diseno } from "./grupos-enlace";
 import { normalizar } from "./clasificacion";
@@ -16,19 +17,6 @@ import { anchoDe, bloque, dibujo, div, elegir, empresaCorta, lienzo, linea, logo
 export type VacanteReal = { titulo: string; empresa: string; lugar: string; salario: string };
 export type DatosGrupo = { antes: string; nombre: string; total: number; objeto: string; clave: string; donde?: string; provincia?: string; reales?: VacanteReal[] };
 
-/** Dibujo de cada grupo. Los que no están, salen por su nombre con las reglas de los oficios. */
-const DIBUJO: Record<string, string> = {
-  ventas: "etiqueta", logistica: "camion", "contabilidad-y-finanzas": "calculadora", "hoteleria-y-turismo": "maleta", "gastronomia-y-restaurantes": "sarten", "mantenimiento-y-tecnicos": "llave", operaciones: "engranajes", produccion: "engranajes",
-  administracion: "carpeta", "recursos-humanos": "curriculum", tecnologia: "laptop", "servicio-al-cliente": "audifonos", salud: "estetoscopio", "mercadeo-y-comunicacion": "megafono", "limpieza-y-servicios-generales": "spray", seguridad: "radio",
-  "ingenieria-y-construccion": "casco", educacion: "libros", legal: "mazo", "belleza-y-cuidado-personal": "tijera", "agropecuaria-y-medio-ambiente": "planta",
-  "call-center": "audifonos", chofer: "volante", mensajero: "motocasco", cajero: "registradora", vendedor: "bolsa", mercaderista: "cajas", recepcionista: "campana", secretaria: "carpeta", "auxiliar-administrativo": "carpeta", contador: "calculadora", analista: "barras",
-  almacen: "cajas", operario: "engranajes", limpieza: "spray", camarero: "copa", cocinero: "sarten", enfermera: "estetoscopio", medico: "estetoscopio", bioanalista: "matraz", farmacia: "capsula", docente: "libros", ingeniero: "plano", programador: "laptop",
-  "soporte-tecnico": "laptop", tecnico: "llave", "diseno-y-marketing": "muestrario", abogado: "mazo", supervisor: "calendario", gerente: "silla", pasantia: "libros", electricista: "bombillo", mecanico: "llave", refrigeracion: "aire", construccion: "martillo",
-  montacargas: "montacargas", ayudante: "cajas", tienda: "bolsa", camarista: "cama", bartender: "copa", panadero: "cafe", carnicero: "sarten", animador: "maleta", "reservas-y-huespedes": "campana", cobros: "monedas", "credito-y-prestamos": "monedas", banca: "monedas",
-  auditor: "calculadora", compras: "cajas", "comercio-exterior": "cajas", calidad: "medalla", "seguridad-industrial": "casco", datos: "barras", proyectos: "calendario", arquitecto: "plano", disenador: "muestrario", nomina: "calculadora", reclutador: "curriculum", psicologo: "entrevista",
-  "sector-publico": "carpeta", "zonas-francas": "engranajes", "sin-experiencia": "escalera", "con-salario-visible": "monedas", "empleos-bilingues": "entrevista", directivos: "silla", gerenciales: "silla", "supervision-y-coordinacion": "calendario", profesionales: "curriculum",
-  "tecnicos-y-oficios": "martillo", asistenciales: "carpeta", operativos: "engranajes", remoto: "casa",
-};
 const objeto = (n: string): Objeto => OBJETOS[n] ?? EXTRAS[n] ?? OBJETOS["silla"]!;
 
 /** «Vacantes de» o «Vacantes en», según cómo se lea el nombre. */

@@ -468,6 +468,41 @@ html.a11y-lectura p, html.a11y-lectura li { max-width: 70ch; }
 .faro-ferias { animation: entra-arriba .7s var(--ease-out-expo) 240ms both; }
 @media (prefers-reduced-motion: reduce) { .faro-borde, .faro-destello, .faro-puntos, .faro-ferias { animation: none; } }
 
+/* Páginas /empleos/… · 24 dic 2026: encabezado fino con su dibujo, datos en una línea y tarjetas finas. */
+.emp-hero { overflow: hidden; padding: 1.4rem 0; color: #fff; background: radial-gradient(50% 160% at 92% 0%, #1d6ff2 0%, transparent 70%), linear-gradient(120deg, #0a2f5c, #0f4aa8); }
+.emp-hero h1 { margin-top: .55rem; font-family: var(--font-display); font-weight: 600; letter-spacing: -.03em; line-height: 1.14; font-size: clamp(1.35rem, 1rem + 1.7vw, 2.15rem); text-wrap: balance; }
+.emp-hero p { margin-top: .45rem; color: #dce9ff; }
+.emp-hero p b { color: #ffd84d; font-weight: 800; }
+.emp-dibujo { width: 5.75rem; height: auto; flex: none; align-self: center; border: 4px solid #fff; border-radius: 16px; transform: rotate(4deg); box-shadow: 0 12px 28px rgb(4 20 45 / .35); }
+.emp-datos { display: flex; flex-wrap: wrap; gap: .3rem 1.6rem; margin-top: .8rem; font-size: .92rem; line-height: 1.4; }
+.emp-datos div { display: flex; flex-wrap: wrap; gap: 0 .4rem; }
+.emp-datos dt { color: #b9d2fb; }
+.emp-datos dd { font-weight: 700; }
+@media (max-width: 639px) { .emp-datos div:nth-child(n+2) { display: none; } }
+.emp-rel { margin: 0 -1rem; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent); }
+.emp-rel::-webkit-scrollbar { display: none; }
+.emp-rel ul { display: flex; gap: .5rem; padding: 0 1rem; }
+.emp-rel a { display: inline-flex; min-height: 2.5rem; align-items: center; gap: .4rem; white-space: nowrap; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); padding: 0 .9rem; font-size: .9rem; font-weight: 600; }
+.emp-rel a:hover { border-color: var(--primary); color: var(--primary); }
+.emp-rel span { font-size: .8rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.emp-mas { border: 1px solid var(--border); border-radius: 18px; background: var(--surface); padding: 1rem 1.15rem .4rem; }
+.emp-mas > p { font-weight: 800; }
+.emp-mas details { border-top: 1px solid var(--border); }
+.emp-mas > p + details { margin-top: .7rem; }
+.emp-mas summary { display: flex; min-height: 2.75rem; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: .95rem; font-weight: 600; }
+.emp-mas summary::-webkit-details-marker { display: none; }
+.emp-mas summary::after { content: ""; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s; }
+.emp-mas details[open] summary::after { transform: rotate(225deg); }
+.emp-mas ul { display: flex; flex-wrap: wrap; gap: .1rem 1rem; padding-bottom: .8rem; }
+.emp-mas li a { display: inline-block; padding: .3rem 0; font-size: .9rem; color: var(--muted-foreground); }
+.emp-mas li a:hover, .emp-mas li a[aria-current] { color: var(--primary); font-weight: 700; }
+@media (min-width: 640px) {
+  .emp-hero { padding: 1.6rem 0; }
+  .emp-dibujo { width: 9.5rem; border-width: 6px; border-radius: 20px; }
+  .emp-rel { margin: 0; }
+  .emp-rel ul { padding: 0 3rem 0 0; }
+}
+
 /* Empleo por provincia (/explorar) · 24 dic 2026: cada provincia es una postal con su dibujo. */
 .expl-hero { position: relative; overflow: hidden; padding: 2.75rem 0 2.5rem; color: #fff; background: radial-gradient(60% 120% at 88% 10%, #1d6ff2 0%, transparent 70%), linear-gradient(120deg, #0a2f5c, #0f4aa8); }
 .expl-hero h1 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.03em; line-height: 1.12; font-size: clamp(1.75rem, 1.1rem + 2.7vw, 3rem); text-wrap: balance; }
