@@ -35,7 +35,7 @@ export function AlertaGH() {
             <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Tu correo" autoComplete="email" className="gh-campo" /></label>
           <label className="block"><span className="sr-only">Provincia</span>
             <select value={provincia} onChange={(e) => setProvincia(e.target.value)} className="gh-campo"><option value="">Todo el país</option>{provincias.map((p) => <option key={p}>{p}</option>)}</select></label>
-          <button type="submit" disabled={estado === "enviando"} className="gh-btn gh-btn-tinta">{estado === "enviando" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <BellRing className="size-4" aria-hidden="true" />} Avísame</button>
+          <button type="submit" disabled={estado === "enviando"} className="gh-btn gh-btn-uva">{estado === "enviando" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <BellRing className="size-4" aria-hidden="true" />} Avísame</button>
           {estado === "error" && <p role="alert" className="col-span-full text-sm font-bold text-[#a1274a]">No pudimos guardar tu alerta. Revisa el correo e inténtalo otra vez.</p>}
           {estado === "limite" && <p role="alert" className="col-span-full text-sm font-bold text-[#a1274a]">Ya tienes 5 alertas con ese correo. Da de baja una desde cualquier correo para crear otra.</p>}
         </form>

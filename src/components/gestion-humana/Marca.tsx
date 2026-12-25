@@ -1,29 +1,17 @@
 /**
  * Enlace Gestión Humana · 22 dic 2026. La marca sale del escritorio de Gestión Humana: el expediente y el sello de goma.
- * Un solo color, la tinta del sello (orquídea), sobre papel blanco. El amarillo es solo del resaltador.
+ * Lila y amarillo sobre blanco (25 dic 2026, elegido por Kim): la carpeta es lila por fuera y amarilla por dentro.
  */
 
-/** Símbolo: el expediente, con la persona al frente. */
-export function SimboloGH({ className, x, y, size }: { className?: string; x?: number; y?: number; size?: number }) {
+/** Símbolo: la carpeta, con la persona al frente. */
+export function SimboloGH({ className }: { className?: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 120 120" className={className} x={x} y={y} width={size} height={size}>
-      <path d="M6 28a11 11 0 0 1 11-11h27a11 11 0 0 1 8 3.4L60 29h43a11 11 0 0 1 11 11v20H6z" fill="#dfb3ec" />
-      <path d="M6 41h108v52a11 11 0 0 1-11 11H17A11 11 0 0 1 6 93z" fill="#7b1c8c" />
-      <circle cx="60" cy="62" r="13" fill="#fff" />
-      <path d="M34 104a26 23 0 0 1 52 0z" fill="#fff" />
+    <svg aria-hidden="true" viewBox="0 0 120 120" className={className}>
+      <path d="M6 28a11 11 0 0 1 11-11h27a11 11 0 0 1 8 3.4L60 29h43a11 11 0 0 1 11 11v20H6z" fill="#ffe04a" />
+      <path d="M6 41h108v52a11 11 0 0 1-11 11H17A11 11 0 0 1 6 93z" fill="#c9aef7" />
+      <circle cx="60" cy="62" r="13" fill="#2a1650" />
+      <path d="M34 104a26 23 0 0 1 52 0z" fill="#2a1650" />
     </svg>
-  );
-}
-
-export function LogoGH({ className = "" }: { className?: string }) {
-  return (
-    <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <SimboloGH className="size-11 shrink-0 md:size-12" />
-      <span className="leading-none">
-        <span className="block text-[13px] font-bold text-[#7b1c8c]">Enlace</span>
-        <span className="gh-letra mt-0.5 block text-[1.32rem] md:text-[1.45rem]">Gestión Humana</span>
-      </span>
-    </span>
   );
 }
 

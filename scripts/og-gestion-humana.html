@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  Imagen de vista previa de Enlace Gestión Humana (WhatsApp, LinkedIn, Facebook). 22 dic 2026.
+  Imagen de vista previa de Enlace Gestión Humana (WhatsApp, LinkedIn, Facebook). 22 dic 2026; en lila y amarillo desde el 25 dic.
   Para volver a hacerla: abrir este archivo en Chrome a 1200 × 630 y guardar la captura en public/og/paginas/gestion-humana.png.
 -->
 <html lang="es"><meta charset="utf-8">
@@ -9,24 +9,20 @@
 @font-face{font-family:Anton;src:url("../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2")}
 @font-face{font-family:Figtree;font-weight:700;src:url("../node_modules/@fontsource/figtree/files/figtree-latin-700-normal.woff2")}
 *{box-sizing:border-box;margin:0}
-body{width:1200px;height:630px;overflow:hidden;background:#faf2fc;color:#2f0a39;font-family:Figtree;font-weight:700;position:relative}
-.logo{position:absolute;left:72px;top:52px;display:flex;align-items:center;gap:18px}
-.logo b{display:block;font:800 40px/1 Bricolage;letter-spacing:-.03em;margin-top:4px}.logo i{font-style:normal;font-size:22px;color:#7b1c8c}
-h1{position:absolute;left:68px;top:182px;font:800 114px/1.02 Bricolage;letter-spacing:-.045em}
-.sello{position:absolute;right:58px;top:246px;width:306px;color:#7b1c8c;transform:rotate(-8deg)}
-.tabs{position:absolute;left:92px;top:468px;display:flex}
-.tab{position:relative;isolation:isolate;padding:14px 34px 0;height:66px;font-size:25px;color:#5a3465;margin-right:-6px;white-space:nowrap}
-.tab::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:18px 18px 0 0;background:#efd6f6;box-shadow:inset 0 0 0 2px rgb(123 28 140/.13);transform:perspective(200px) rotateX(24deg);transform-origin:50% 100%}
-.tab.on{color:#2f0a39;z-index:2}.tab.on::before{inset:-7px 0 0;background:#dfb3ec;box-shadow:none}
-.folder{position:absolute;left:72px;right:72px;top:533px;height:140px;border-radius:26px;background:#dfb3ec;padding:18px}
-.hoja{height:120px;border-radius:10px;background:#fff;padding:20px 28px;font-size:30px}
-.hoja span{background:#ffe94d;padding:2px 12px;border-radius:4px}
+body{width:1200px;height:630px;overflow:hidden;background:#fff;color:#2a1650;font-family:Figtree;font-weight:700;position:relative}
+.dentro{position:absolute;left:60px;right:60px;top:104px;height:420px;border-radius:0 34px 34px;background:#ffe04a}
+.oreja{position:absolute;left:60px;top:40px;height:90px;padding:15px 38px 0;border-radius:24px 24px 0 0;background:#ffe04a;font:800 34px/1.2 Bricolage;letter-spacing:-.02em}
+.hoja{position:absolute;top:134px;width:322px;height:230px;border-radius:14px;background:#fff;padding:26px 28px;font:800 34px/1.1 Bricolage;letter-spacing:-.02em;box-shadow:0 18px 30px -18px rgb(70 45 10/.7)}
+.hoja:nth-of-type(3){left:98px;transform:rotate(-2deg)}.hoja:nth-of-type(4){left:440px;transform:rotate(1.2deg)}.hoja:nth-of-type(5){left:782px;transform:rotate(2.4deg)}
+.bolsillo{position:absolute;left:60px;right:60px;top:262px;height:314px;border-radius:30px 30px 36px 36px;background:#c9aef7;box-shadow:0 -14px 28px -10px rgb(70 45 120/.45),inset 0 3px 0 #e6d8ff,0 34px 40px -34px rgb(70 45 120/.8)}
+h1{position:absolute;left:48px;top:30px;font:800 104px/1 Bricolage;letter-spacing:-.04em}
+.pie{position:absolute;left:52px;bottom:26px;font-size:28px;color:#3b2863}
+.sello{position:absolute;right:38px;top:66px;width:284px;color:#55299f;transform:rotate(-8deg)}
 </style>
 <body>
 <svg width="0" height="0" style="position:absolute"><filter id="t" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="11" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -9 6.3" result="p"/><feTurbulence type="fractalNoise" baseFrequency=".016 .026" numOctaves="2" seed="4" result="m"/><feColorMatrix in="m" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2 2.05" result="q"/><feComposite in="SourceGraphic" in2="p" operator="in" result="a"/><feComposite in="a" in2="q" operator="in"/></filter></svg>
-<div class="logo"><svg viewBox="0 0 120 120" width="92" height="92"><path d="M6 28a11 11 0 0 1 11-11h27a11 11 0 0 1 8 3.4L60 29h43a11 11 0 0 1 11 11v20H6z" fill="#dfb3ec"/><path d="M6 41h108v52a11 11 0 0 1-11 11H17A11 11 0 0 1 6 93z" fill="#7b1c8c"/><circle cx="60" cy="62" r="13" fill="#fff"/><path d="M34 104a26 23 0 0 1 52 0z" fill="#fff"/></svg><div><i>Enlace Laboral RD</i><b>Gestión Humana</b></div></div>
-<h1>Hoy la vacante<br>es para ti.</h1>
-<svg class="sello" viewBox="0 0 300 190"><g filter="url(#t)" fill="none" stroke="currentColor"><rect x="6" y="6" width="288" height="178" rx="14" stroke-width="7"/><rect x="16.5" y="16.5" width="267" height="157" rx="7" stroke-width="2.5"/><g font-family="Anton" fill="currentColor" stroke="none" text-anchor="middle"><text x="150" y="82" font-size="64" textLength="238" lengthAdjust="spacingAndGlyphs">RECIBIDO</text><text x="150" y="129" font-size="31" textLength="212" lengthAdjust="spacingAndGlyphs">VACANTES NUEVAS</text><text x="150" y="161" font-size="25" textLength="150" lengthAdjust="spacingAndGlyphs">REP. DOMINICANA</text></g><path d="M31 95h238" stroke-width="2.5"/></g></svg>
-<div class="tabs"><div class="tab on">Todas</div><div class="tab">Reclutamiento</div><div class="tab">Nómina</div><div class="tab">Capacitación</div><div class="tab">Relaciones laborales</div></div>
-<div class="folder"><div class="hoja"><span>Vacantes del área, de pasantía a gerencia</span></div></div>
+<div class="dentro"></div><div class="oreja">Enlace Gestión Humana</div>
+<div class="hoja">Generalista</div><div class="hoja">Reclutamiento</div><div class="hoja">Nómina</div>
+<div class="bolsillo"><h1>Hoy la vacante<br>es para ti.</h1><p class="pie">enlacelaboralrd.com/gestion-humana</p>
+<svg class="sello" viewBox="0 0 300 190"><g filter="url(#t)" fill="none" stroke="currentColor"><rect x="6" y="6" width="288" height="178" rx="14" stroke-width="7"/><rect x="16.5" y="16.5" width="267" height="157" rx="7" stroke-width="2.5"/><g font-family="Anton" fill="currentColor" stroke="none" text-anchor="middle"><text x="150" y="82" font-size="64" textLength="238" lengthAdjust="spacingAndGlyphs">RECIBIDO</text><text x="150" y="129" font-size="31" textLength="212" lengthAdjust="spacingAndGlyphs">VACANTES NUEVAS</text><text x="150" y="161" font-size="25" textLength="150" lengthAdjust="spacingAndGlyphs">REP. DOMINICANA</text></g><path d="M31 95h238" stroke-width="2.5"/></g></svg></div>
 </body></html>
