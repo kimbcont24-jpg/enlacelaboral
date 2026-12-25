@@ -2,8 +2,8 @@
  * El hilo del inicio: una sola línea que une la página, de las vacantes al logo (22 dic 2026; elegido por Kim).
  *
  * En las vacantes pasa finito y claro por detrás de las tarjetas. Al salir de ellas toma color y en cada tramo dibuja algo
- * distinto: el aro de historia nueva de Instagram, el país, las paradas de las secciones, las ramas de las áreas, la gráfica
- * del observatorio; tacha lo prohibido, subraya «búsqueda», dibuja las cuatro herramientas, sube el podio y sostiene el logo.
+ * distinto: el aro de historia nueva de Instagram, el país, y tacha lo prohibido.
+ * Donde hay listas y tarjetas (secciones, áreas, observatorio, consejos) baja tranquilo por el margen. Al final sube el podio y sostiene el logo.
  * Se dibuja mientras la persona baja y ahí se queda: al subir no se borra ni se mueve.
  *
  * Es solo adorno: este archivo baja aparte cuando la página ya está lista (ver useHilo en routes/index.tsx). Sin él, con
@@ -17,7 +17,7 @@ type P = [number, number];
 /** Cuánto se ha leído (px dentro del tramo) → cuánto se ha dibujado. */
 type Tabla = P[];
 type Encender = { e: Element; l: number; ya?: boolean };
-type Pieza = { d: string; T: Tabla; L: number; p?: P[]; c?: string; g?: number; al?: Encender[]; e?: SVGPathElement; R?: number; v?: number };
+type Pieza = { d: string; T: Tabla; L: number; p?: P[]; c?: string; g?: number; /** Relleno. */ f?: string; al?: Encender[]; e?: SVGPathElement; R?: number; v?: number };
 type Caja = { l: number; t: number; r: number; b: number; w: number; h: number; x: number; y: number };
 type Ctx = { W: number; H: number; /** Por dónde entra el hilo. */ x: number; movil: boolean; izq: number; der: number; el: Element; uno: (q: string) => Element | null; caja: (q: string | Element) => Caja; todas: (q: string) => Element[] };
 type Salida = { sale: number; pz: Pieza[]; /** Hasta dónde llega de verdad, si la última pieza sigue de largo. */ fin?: number };
@@ -59,24 +59,7 @@ const filasDe = <T extends Caja>(l: T[]) => l.reduce<T[][]>((F, t) => { const f 
 /** Pasa por detrás de cada fila, de un lado al otro, y baja por el margen. Devuelve si terminó a la derecha. */
 const serpiente = (k: Ctx, ys: number[], p: P[], der: boolean) => { for (const y of ys) { p.push([der ? k.der : k.izq, y], [der ? k.izq : k.der, y]); der = !der; } return der; };
 
-/** Dibujos de una sola línea, en una hoja de 200 × 150: CV, insignia, entrevista y sueldo. Empiezan (i) y terminan (f) donde los toma el hilo. */
-type Dibujo = { d: string; i: P; f: P };
-const DIBUJO: Dibujo[] = [
-  { d: "M50 0L50 134Q50 144 60 144L142 144Q152 144 152 134L152 44L118 8L74 8C62 8 60 22 66 32C70 40 78 46 88 46C100 46 104 24 90 22C76 20 72 46 88 46C104 46 110 58 104 66L74 66C66 66 66 84 74 84L128 84C136 84 136 102 128 102L74 102C66 102 66 120 74 120L112 120C150 120 160 104 200 100", i: [50, 0], f: [200, 100] },
-  { d: "M0 100C22 100 40 106 54 134L70 124L84 140L92 101C70 97 56 80 56 58C56 33 76 14 100 14C124 14 144 33 144 58C144 80 130 97 108 101L116 140L130 124L146 134C160 106 178 100 200 100M80 58L94 73L122 43", i: [0, 100], f: [200, 100] },
-  { d: "M0 100C12 100 16 88 16 78L16 34Q16 14 36 14L128 14Q148 14 148 34L148 68Q148 88 128 88L70 88L44 112L46 88C34 88 30 76 34 62C40 38 48 38 52 52C56 66 62 66 68 52C74 38 80 38 84 52C88 66 94 66 100 52C106 38 112 38 118 52C124 66 132 58 140 62C160 66 186 60 186 84L186 108Q186 122 172 122L168 122L172 142L148 122L112 122Q98 122 98 110C98 100 112 98 126 102C150 108 170 100 200 100", i: [0, 100], f: [200, 100] },
-  { d: "M0 100C16 100 30 96 34 84C24 44 58 8 100 8C142 8 172 40 172 76C172 114 140 144 100 144C62 144 32 116 32 78C32 46 56 26 84 28C118 30 126 52 112 52C104 40 78 40 78 58C78 78 124 70 124 94C124 114 92 118 80 100M101 30L101 122C101 156 60 160 0 160", i: [0, 100], f: [0, 160] },
-];
-/** En celular el hilo baja: cada dibujo empieza arriba y termina abajo. */
-const DIBUJO_M: Dibujo[] = [
-  { d: DIBUJO[0]!.d.replace(/L112 120C.*$/, "L112 120C126 120 126 134 118 150"), i: [50, 0], f: [118, 150] },
-  { d: "M100 0L100 14C124 14 144 33 144 58C144 82 124 102 100 102C76 102 56 82 56 58C56 33 76 14 100 14M86 99L74 140L88 131L100 150M114 99L126 140L112 131L100 150M80 58L94 73L122 43", i: [100, 0], f: [100, 150] },
-  { d: "M118 0C118 10 110 14 100 14L36 14Q16 14 16 34L16 68Q16 88 36 88L46 88L44 112L70 88L128 88Q148 88 148 68L148 34Q148 14 128 14C90 14 36 26 34 62C40 38 48 38 52 52C56 66 62 66 68 52C74 38 80 38 84 52C88 66 94 66 100 52C106 38 112 38 118 52C124 66 136 62 150 62L172 62Q186 62 186 76L186 108Q186 122 172 122L112 122Q98 122 98 108L98 94C98 126 118 126 118 150", i: [118, 0], f: [118, 150] },
-  { d: "M100 0L100 8C142 8 174 40 174 76C174 114 142 144 100 144C58 144 26 114 26 76C26 40 58 8 100 8C114 8 124 34 122 52C114 34 78 36 78 56C78 78 124 70 124 94C124 120 84 122 78 100M100 28L100 150", i: [100, 0], f: [100, 150] },
-];
-/** Aire a la izquierda de cada dibujo en su hoja. */
-const ORILLA = [50, 54, 16, 26];
-const LILA = "#8b5cf6", CLARO = { c: "#d2dff5", g: 2 };
+const CLARO = { c: "#d2dff5", g: 2 };
 const COLOR: Record<string, string> = { todas: "#ffd84d", emp: "#0a2f5c", cierre: "#8ec1ff" };
 /** El país en dos mitades, de la costa norte a Santo Domingo, y sus dos islas. */
 const TIERRA = ISLA.map((t) => t.split(" ").map((q) => q.split(",").map(Number) as P));
@@ -86,12 +69,18 @@ const TINTAS: [string, string, [number, string][]][] = [
   ["gi", 'x1="0" y1="1" x2="1" y2="0"', [[0, "#f9a825"], [0.45, "#e1306c"], [0.7, "#c13584"], [1, "#5851db"]]],
   ["gi1", 'gradientUnits="userSpaceOnUse"', [[0, "#1d6ff2"], [0.45, "#5851db"], [1, "#c13584"]]],
   ["gi2", 'gradientUnits="userSpaceOnUse"', [[0, "#d6336c"], [0.5, "#5851db"], [1, "#1d6ff2"]]],
-  ["ga", "", [[0, "#8b5cf6"], [0.6, "#7a5af5"], [1, "#1d6ff2"]]],
-  ["gb", "", [[0, "#1d6ff2"], [0.35, "#7a5af5"], [1, "#a586f7"]]],
-  ["gv", 'gradientUnits="userSpaceOnUse"', [[0, "#8b5cf6"], [1, "#1d6ff2"]]],
 ];
 const url = (id: string) => `url(#ini-${id})`;
 const tinta = (id: string, ...c: number[]) => ["x1", "y1", "x2", "y2"].forEach((a, i) => document.getElementById(`ini-${id}`)?.setAttribute(a, String(n1(c[i]!))));
+
+/** Baja por el margen izquierdo y marca el título con un punto. Lo de `lista` se enciende cuando el hilo pasa a su altura. */
+function margen(k: Ctx, lista = "", cruza = k.movil ? 20 : 26): Salida {
+  const h = k.caja(k.el.querySelector(".ini-h2")!), x = k.izq, y = cruza, c = h.t + Math.min(h.h, 34) / 2, r = k.movil ? 4 : 5.5;
+  // El observatorio sigue de largo por debajo de la curva azul del tramo que viene.
+  const R = ruta([[k.x, 0], [k.x, y], [x, y], [x, k.H + (k.uno("sigue") ? 130 : 0)]]);
+  if (lista) R.al = k.todas(lista).map((e) => ({ e, l: donde(R, x, Math.max(y, k.caja(e).t)) }));
+  return { sale: x, pz: [R, trazo(`M${x - r} ${n1(c)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`, c, c + 24, { f: "#ffd84d" })] };
+}
 
 /** Por dónde pasa el hilo en cada tramo (`pz`) y por dónde sale hacia el siguiente (`sale`). */
 const TRAZOS: Record<string, (k: Ctx) => Salida> = {
@@ -124,64 +113,25 @@ const TRAZOS: Record<string, (k: Ctx) => Salida> = {
     const n = pt(TIERRA[0]![0]!), f = pt(TIERRA[0]!.at(-1)!), X = k.movil ? k.der : f[0], y = k.movil ? m.b + 12 : k.H - 1;
     return { sale: X, pz: [trazo(baja(k.x, 0, ...n), 0, n[1]), ...TIERRA.slice(0, 2).map((a) => trazo(camino(a), n[1], f[1] + 40)), ...TIERRA.slice(2).map((a) => trazo(camino(a) + "Z", f[1] + 10, f[1] + 70)), ruta([f, [f[0], y], [X, y], [X, k.H]], { t: f[1] + 40 })] };
   },
-  /* Secciones: cada una es una parada que se enciende al pasar. */
-  par(k) {
-    const n = k.todas("[data-hilo=paradas] li").map((e) => ({ ...k.caja(e.querySelector("i")!), e })), der0 = k.x > k.W / 2, y = k.movil ? 20 : 26, p: P[] = [[k.x, 0], [k.x, y], [der0 ? k.der : k.izq, y]];
-    const der = serpiente(k, filasDe(n).map((f) => f[0]!.y), p, der0), X = der ? k.der : k.izq, R = ruta([...p, [X, k.H]]);
-    R.al = n.map((t) => ({ e: t.e, l: donde(R, t.x, t.y) }));
-    return { sale: X, pz: [R] };
-  },
-  /* Empleos por área: baja por el centro y de él salen las ramas. */
-  exp(k) {
-    const L = k.caja("ramas"), x = k.movil ? k.izq : L.x, y = k.movil ? 20 : k.caja("exp-h").b + 11, R = ruta([[k.x, 0], [k.x, y], [x, y], [x, k.H]]);
-    R.al = k.todas("[data-hilo=ramas]>li").map((e) => ({ e, l: donde(R, x, k.caja(e).b - 24) }));
-    return { sale: x, pz: [R] };
-  },
-  /* Observatorio: del mismo hilo sale la gráfica, un punto por día. Sigue de largo por debajo de la curva azul. */
-  obs(k) {
-    const g = k.uno("graf"), dibujo = g?.querySelector("svg"), pz = [ruta([[k.x, 0], [k.x, k.H + 130]])];
-    if (g && dibujo) {
-      const c = k.caja(dibujo), dias = (g as HTMLElement).dataset["dias"]!.split(" ").map(Number), mas = Math.max(1, ...dias);
-      pz.push(trazo("M" + dias.map((v, i) => `${n1(c.l + (i / (dias.length - 1)) * c.w)} ${n1(c.b - (v / mas) * c.h)}`).join("L"), c.t + 20, c.b + 130));
-    }
-    return { sale: k.x, fin: k.H, pz };
-  },
+  /* Secciones, áreas y observatorio: baja recto por el margen, con un punto en cada título. No cruza el contenido (25 dic 2026). */
+  par: (k) => margen(k, "[data-hilo=paradas]>li"),
+  exp: (k) => margen(k, "[data-hilo=ramas]>li"),
+  obs: (k) => ({ ...margen(k), fin: k.H }),
   /* Lo prohibido: lo tacha palabra por palabra. */
   todas(k) {
     const w = k.todas("[data-hilo=tachar] span").map((e) => ({ ...k.caja(e), e: e.parentElement! })), F = filasDe(w), aire = k.movil ? 11 : 24, p: P[] = [[k.x, 0]];
-    let x = k.x, der = !k.movil, y = 0;
+    let x = k.x, der = k.x > k.W / 2, y = 0;
     F.forEach((f, i) => { y = f[0]!.t + f[0]!.h * 0.54; p.push([x, y]); x = der ? k.izq : Math.min(k.der, Math.max(f.at(-1)!.r, F[i + 1]?.at(-1)!.r || 0) + aire); p.push([x, y]); der = !der; });
-    const X = !der ? k.izq : k.movil ? k.der : Math.max(x, k.caja("programa").r + 24, k.caja(document.querySelector("[data-hilo=sub]") ?? k.el).r + 28), R = ruta([...p, [X, y], [X, k.H]]);
+    const X = !der ? k.izq : k.movil ? k.der : Math.max(x, k.caja("programa").r + 24), R = ruta([...p, [X, y], [X, k.H]]);
     R.al = w.map((b) => ({ e: b.e, l: donde(R, b.x, b.t + b.h * 0.54) }));
     return { sale: X, pz: [R] };
   },
-  /* Consejos: subraya «búsqueda», pasa por la foto y dibuja las cuatro herramientas. */
+  /* Consejos: sigue por el margen y, pasado el blog, busca el centro del duelo. */
   prep(k) {
-    const c = k.todas("[data-hilo=dib]").map((e) => k.caja(e)), s = c[0]!.h / 150, u = k.caja("sub"), cita = k.uno("cita") as HTMLElement, ci = k.caja(cita), ar = k.caja("aro"), bl = k.caja("blog"), yu = u.b + (k.movil ? 2 : 5), pz: Pieza[] = [], lado = k.x < u.r;
-    const D = k.movil ? DIBUJO_M : DIBUJO, o = c.map((b, i): P => [b.l + 2 - ORILLA[i]! * s, b.t]), pt = (i: number, q: P): P => [o[i]![0] + q[0] * s, o[i]![1] + q[1] * s];
-    const pon = (d: string, x: number, y: number) => { let i = 0; return d.replace(/-?\d*\.?\d+/g, (m) => String(n1((i++ % 2 ? y : x) + Number(m) * s))); };
-    cita.toggleAttribute("data-deizq", lado || k.movil);
-    if (lado || k.movil) {
-      const y0 = u.t - (k.movil ? 46 : 34), q = k.movil ? 9 : 18;
-      pz.push(ruta([[k.x, 0], [k.x, y0], [k.izq, y0], [k.izq, ar.y], [ci.l + 3, ar.y]], { r: q }), trazo(`M${k.izq} ${n1(yu - q)}Q${k.izq} ${n1(yu)} ${k.izq + q} ${n1(yu)}H${n1(u.l - 3)}`, yu - q, yu + 6), trazo(`M${n1(u.l - 3)} ${n1(yu)}C${n1(u.l + u.w * 0.3)} ${n1(yu - 4)} ${n1(u.r - u.w * 0.25)} ${n1(yu - 5)} ${n1(u.r + 5)} ${n1(yu - 1)}`, yu + 6, yu + 70, { c: url("gb"), g: 4 }));
-    } else pz.push(ruta([[k.x, 0], [k.x, yu - 1], [u.r + 5, yu - 1]], { r: 20 }), trazo(`M${n1(u.r + 5)} ${n1(yu - 1)}C${n1(u.r - u.w * 0.25)} ${n1(yu - 5)} ${n1(u.l + u.w * 0.3)} ${n1(yu - 4)} ${n1(u.l - 3)} ${n1(yu + 1)}`, yu + 8, yu + 60, { c: url("ga"), g: 4 }),
-      trazo(`M${n1(u.l - 3)} ${n1(yu + 1)}C${n1(u.l - (u.l - ar.x) * 0.4)} ${n1(yu + 7)} ${n1(ar.x)} ${n1(yu + 3)} ${n1(ar.x)} ${n1(ci.t + 3)}`, yu + 60, yu + 130, { c: LILA }));
-    pz.at(-1)!.al = [{ e: cita, l: 1 }];
-    const y0 = c[0]!.t, largo = k.movil ? 0 : 360, paso = 0.25, e0 = pt(0, D[0]!.i);
-    tinta("gv", 0, ci.b, 0, e0[1]);
-    pz.push(trazo(baja(ar.x, ci.b - 2, ...e0), ci.b, Math.max(y0, ci.b + 30), { c: url("gv") }));
-    c.forEach((b, i) => {
-      const a = k.movil ? b.t - 10 : y0 + largo * i * paso, z = k.movil ? b.b + 34 : a + largo * paso * 0.78, f = pt(i, D[i]!.f);
-      pz.push(trazo(pon(D[i]!.d, ...o[i]!), a, z));
-      if (!c[i + 1]) return;
-      const g = pt(i + 1, D[i + 1]!.i);
-      pz.push(trazo(k.movil ? baja(...f, ...g) : `M${n1(f[0])} ${n1(f[1])}C${n1((f[0] + g[0]) / 2)} ${n1(f[1])} ${n1((f[0] + g[0]) / 2)} ${n1(g[1])} ${n1(g[0])} ${n1(g[1])}`, z, k.movil ? c[i + 1]!.t - 10 : y0 + largo * (i + 1) * paso));
-    });
-    const f = pt(3, D[3]!.f);
-    if (k.movil) { pz.push(trazo(baja(...f, k.izq, f[1] + 56), c[3]!.b + 34, f[1] + 90), ruta([[k.izq, f[1] + 56], [k.izq, k.H]], { t: f[1] + 90 })); return { sale: k.izq, pz }; }
-    const li = k.todas("[data-hilo=pasos]>li").map((e) => k.caja(e)), v = (li[2]!.r + li[3]!.l) / 2, X = k.W / 2 + 50, yb = bl.b + 34;
-    pz.push(ruta([f, [v, f[1]], [v, yb], [X, yb], [X, k.H]], { t: y0 + largo }));
-    return { sale: X, pz };
+    const S = margen(k, "", k.caja("t-consejos").t - 34), b = k.caja("blog").b + 34, X = k.W / 2 + 50;
+    if (k.movil) return S;
+    const [R, punto] = S.pz as [Pieza, Pieza];
+    return { sale: X, pz: [ruta([...R.p!.slice(0, -1), [k.izq, b], [X, b], [X, k.H]]), punto] };
   },
   /* Empresas: sube los escalones del podio y sigue hacia el logo. */
   emp(k) {
@@ -231,7 +181,7 @@ export function iniciarHilo(raiz: HTMLElement): () => void {
       while (s.svg.children.length > pz.length) s.svg.lastChild!.remove();
       pz.forEach((z, i) => {
         const e = (z.e = (s.svg.children[i] as SVGPathElement | undefined) ?? s.svg.appendChild(document.createElementNS(NS, "path")));
-        e.setAttribute("d", z.d); e.setAttribute("stroke", z.c ?? COLOR[s.n] ?? "#1d6ff2"); e.setAttribute("stroke-width", String(z.g ?? 3));
+        e.setAttribute("d", z.d); e.setAttribute("stroke", z.c ?? COLOR[s.n] ?? "#1d6ff2"); e.setAttribute("stroke-width", String(z.g ?? 3)); e.setAttribute("fill", z.f ?? "none");
         z.R = Math.ceil(e.getTotalLength()) + 1;
       });
       s.pz = pz;

@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, BadgeCheck } from "lucide-react";
+import { ArrowRight, Award, BadgeCheck, Banknote, FileText, MessagesSquare, type LucideIcon } from "lucide-react";
 
 import { DueloNombre } from "@/components/site/DueloNombre";
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
@@ -84,7 +84,7 @@ export function SeccionesTramo({ conteos }: { conteos: ConteosInicio | undefined
             const cuantas = conteos?.secciones[o.to] ?? 0;
             return (
               <li key={o.to} style={{ "--k": o.color } as CSSProperties}>
-                <Link to={o.to}><i><o.icono aria-hidden="true" /></i><span>{o.corto ?? o.label}</span><b>{cuantas >= 10 ? vacantes(cuantas) : o.pie ?? "Ver"}</b></Link>
+                <Link to={o.to}><i><o.icono aria-hidden="true" /></i><span>{o.corto ?? o.label}<b>{cuantas >= 10 ? vacantes(cuantas) : o.pie ?? "Ver"}</b></span></Link>
               </li>
             );
           })}
@@ -101,12 +101,12 @@ const REPARTOS: [Reparto, string][] = [["area", "Área"], ["nivel", "Nivel"], ["
 export function ExploraTramo({ conteos, total }: { conteos: ConteosInicio | undefined; total: number }) {
   const [vista, setVista] = useState<Reparto>("area");
   const [cambio, setCambio] = useState(false);
-  // Las barras cambian de sitio: el hilo vuelve a medir por dónde van las ramas.
+  // La lista cambia de alto: el hilo vuelve a medir.
   useEffect(() => { if (cambio) window.dispatchEvent(new Event("inicio:medir")); }, [vista, cambio]);
   const lista: Cuenta[] = conteos ? { area: conteos.areas, nivel: conteos.niveles, provincia: conteos.provincias }[vista] : [];
   const resto = !conteos || vista === "nivel" ? 0 : vista === "area" ? conteos.otrasAreas[1] : conteos.otrasProvincias;
   const mayor = Math.max(1, lista[0]?.[1] ?? 1);
-  // Dos columnas en computadora: las que quedan a la izquierda crecen hacia el centro, de donde sale el hilo.
+  // Dos columnas en computadora, de arriba abajo. Todas las barras crecen hacia la derecha para poder compararlas.
   const filas = lista.length + (resto > 0 ? 1 : 0) + 1, mitad = Math.ceil(filas / 2);
   const ancho = (x: number) => ({ "--p": ((x / mayor) * 100).toFixed(1) }) as CSSProperties;
   if (!conteos) return null;
@@ -120,7 +120,7 @@ export function ExploraTramo({ conteos, total }: { conteos: ConteosInicio | unde
           </div>
         </div>
         <ul key={vista} className={cn("ini-ramas", cambio && "crece")} data-hilo="ramas" style={{ "--n": mitad } as CSSProperties}>
-          {lista.map(([t, c, slug], i) => <li key={slug} className={i < mitad ? "izq" : undefined} style={ancho(c)}><Link to="/empleos/$slug" params={{ slug }}><span>{t}</span><b>{n(c)}</b></Link></li>)}
+          {lista.map(([t, c, slug]) => <li key={slug} style={ancho(c)}><Link to="/empleos/$slug" params={{ slug }}><span>{t}</span><b>{n(c)}</b></Link></li>)}
           {resto > 0 && <li className="resto"><Link to="/explorar" search={{ ver: vista === "area" ? "area" : "provincia" }}><span>{vista === "area" ? `Las otras ${conteos.otrasAreas[0]} áreas` : "Las demás provincias"}</span><b>{n(resto)}</b></Link></li>}
           <li className="estado" style={ancho(conteos.estado[0])}><Link to="/empleos/$slug" params={{ slug: "sector-publico" }}><span>En el Estado</span>{conteos.estado[1] > 0 && <small>{conteos.estado[1]} {conteos.estado[1] === 1 ? "nueva" : "nuevas"}<span className="lg"> esta semana</span></small>}<b>{n(conteos.estado[0])}</b></Link></li>
         </ul>
@@ -144,14 +144,14 @@ export function ObservatorioTramo({ datos }: { datos: ObservatorioInicio | null 
   return (
     <Tramo h="obs" className="ini-obs" aria-labelledby="t-observatorio">
       <div className="ini-c">
-        <div className="ini-obs-t">
+        <div className="ini-obs-t" data-hilo="sigue">
           <h2 id="t-observatorio" className="ini-h2">Observatorio Laboral</h2>
           <p>{datos ? <>En {nombre} {datos.enCurso ? "van" : "entraron"} <b>{n(datos.total)} vacantes nuevas</b> de {n(datos.empresas)} empresas. Solo el <b>{datos.pctSalario}{"\u00a0"}%</b> dice el sueldo{datos.p25 && datos.p75 ? <>, y la mitad de esos sueldos va de {pesos(datos.p25)} a {pesos(datos.p75)}</> : null}.</> : "Cuántas vacantes se publican cada mes en el país, qué piden y cuánto ofrecen."}</p>
           <Link to="/observatorio" className="ini-ir">Ver todos los datos del mes</Link>
         </div>
         {van.length > 2 && (
-          <div className="ini-graf" data-hilo="graf" data-dias={van.join(" ")} role="img" aria-label={`Vacantes nuevas por día, del 1 al ${van.length} de ${nombre}. El día más alto fue el ${fecha(pico + 1, { weekday: "long" })} ${pico + 1}, con ${tope}.`}>
-            <svg viewBox={`0 0 ${a} ${tope}`} preserveAspectRatio="none" aria-hidden="true"><path d={`M0 ${tope}L${van.map((v, i) => `${i} ${tope - v}`).join("L")}L${a} ${tope}Z`} /></svg>
+          <div className="ini-graf" role="img" aria-label={`Vacantes nuevas por día, del 1 al ${van.length} de ${nombre}. El día más alto fue el ${fecha(pico + 1, { weekday: "long" })} ${pico + 1}, con ${tope}.`}>
+            <svg viewBox={`0 0 ${a} ${tope}`} preserveAspectRatio="none" aria-hidden="true"><path d={`M0 ${tope}L${van.map((v, i) => `${i} ${tope - v}`).join("L")}L${a} ${tope}Z`} /><path className="linea" d={`M${van.map((v, i) => `${i} ${tope - v}`).join("L")}`} /></svg>
             <span className="ley">Vacantes nuevas por día</span>
             <span className={cn("pico", pico / a > 0.72 && "izq")} style={{ "--x": ((pico / a) * 100).toFixed(1) } as CSSProperties}><em><b>{tope}</b>el {fecha(pico + 1, { weekday: "long" })} {pico + 1}</em></span>
             <span className="desde">1 {fecha(1, { month: "short" })}</span><span className="hasta">{datos!.enCurso ? "Hoy" : `${van.length} ${fecha(1, { month: "short" })}`}</span>
@@ -190,26 +190,21 @@ export function TodasTramo({ conteos }: { conteos: ConteosInicio | undefined }) 
 // ── Consejos, herramientas, insignias y blog ─────────────────────────────────────────────────────
 type Atajo = [titulo: string, detalle: string, enlace: ReactNode];
 const guia = (hash: string) => (t: ReactNode) => <Link to="/recursos" hash={hash}>{t}</Link>;
-/** Los dibujos son de una sola línea: los hace el hilo al pasar. Estos quedan para quien navega sin movimiento o sin JavaScript. */
-const HERRAMIENTAS: { t: string; d: string; boton: ReactNode; vista: string; dibujo: string; lee: [ReactNode, string][] }[] = [
+const HERRAMIENTAS: { t: string; d: string; k: string; boton: ReactNode; icono: LucideIcon; lee: [ReactNode, string][] }[] = [
   {
-    t: "Tu CV", d: "Lo armas aquí en 5 minutos y lo bajas en PDF o Word.", boton: <Link to="/cv" className="ini-boton">Crear mi CV gratis</Link>, vista: "46 4 160 144",
-    dibujo: "M50 14L50 134Q50 144 60 144L142 144Q152 144 152 134L152 44L118 8L74 8C62 8 60 22 66 32C70 40 78 46 88 46C100 46 104 24 90 22C76 20 72 46 88 46C104 46 110 58 104 66L74 66C66 66 66 84 74 84L128 84C136 84 136 102 128 102L74 102C66 102 66 120 74 120L128 120",
+    t: "Tu CV", d: "Lo armas aquí en 5 minutos y lo bajas en PDF o Word.", k: "#1d6ff2", boton: <Link to="/cv" className="ini-boton">Crear mi CV gratis</Link>, icono: FileText,
     lee: [[guia("cv-una-pagina")(<>En una página que se entiende en segundos <small>3 min</small></>), "a"], [guia("sin-experiencia")(<>Sin experiencia: qué poner en tu CV <small>2 min</small></>), "b"]],
   },
   {
-    t: "Tus insignias", d: "Resuelve 16 situaciones de trabajo. Si te va bien, sale en tu CV.", boton: <Link to="/insignias" className="ini-boton">Ganar una insignia</Link>, vista: "52 4 160 144",
-    dibujo: "M84 97L70 142L85 132L100 146L115 132L130 142L116 97M100 14C124 14 144 33 144 57C144 81 124 100 100 100C76 100 56 81 56 57C56 33 76 14 100 14M80 57L94 72L122 43",
+    t: "Tus insignias", d: "Resuelve 16 situaciones de trabajo. Si te va bien, sale en tu CV.", k: "#7c5cf0", boton: <Link to="/insignias" className="ini-boton">Ganar una insignia</Link>, icono: Award,
     lee: [[<Link key="a" to="/insignias" search={{ prueba: "servicio_cliente" }}>Empieza por Servicio al cliente <small>12 min</small></Link>, "a"], [<Link key="b" to="/insignias">Excel, inglés, caja, almacén y más <small>8 pruebas</small></Link>, "b"]],
   },
   {
-    t: "Tu entrevista", d: "Practica con las preguntas que más hacen aquí.", boton: <Link to="/entrevista" className="ini-boton">Practicar mi entrevista</Link>, vista: "12 4 180 144",
-    dibujo: "M46 88L36 88Q16 88 16 68L16 34Q16 14 36 14L128 14Q148 14 148 34L148 68Q148 88 128 88L72 88L46 112L46 88M40 52C45 40 51 40 55 52C59 64 65 64 70 52C75 40 81 40 85 52C89 64 95 64 100 52C105 40 111 40 115 52C118 61 122 62 126 56M166 58Q186 60 186 80L186 106Q186 122 170 122L168 122L172 142L148 122L112 122Q98 122 98 106",
+    t: "Tu entrevista", d: "Practica con las preguntas que más hacen aquí.", k: "#d9467a", boton: <Link to="/entrevista" className="ini-boton">Practicar mi entrevista</Link>, icono: MessagesSquare,
     lee: [[guia("hablame-de-ti")(<>«Háblame de ti» en un minuto <small>2 min</small></>), "a"], [guia("cuanto-quieres-ganar")(<>«¿Cuánto quieres ganar?» <small>2 min</small></>), "b"]],
   },
   {
-    t: "Tu sueldo", d: "Mira cuánto ofrecen por tu puesto antes de decir un número.", boton: <Link to="/salarios" className="ini-boton">Ver el radar salarial</Link>, vista: "28 4 160 144",
-    dibujo: "M100 8C138 8 168 38 168 76C168 114 138 144 100 144C62 144 32 114 32 76C32 38 62 8 100 8M120 54C114 40 80 40 80 57C80 77 122 72 122 94C122 114 84 114 78 98M100 30L100 122",
+    t: "Tu sueldo", d: "Mira cuánto ofrecen por tu puesto antes de decir un número.", k: "#129264", boton: <Link to="/salarios" className="ini-boton">Ver el radar salarial</Link>, icono: Banknote,
     lee: [[<Link key="a" to="/herramientas/salario-neto">Cuánto te llega neto al bolsillo <small>Calculadora</small></Link>, "a"], [<Link key="b" to="/herramientas">Todas las herramientas gratis <small>Ver</small></Link>, "b"]],
   },
 ];
@@ -219,19 +214,17 @@ export function ConsejosTramo({ cita, firma, blog }: { cita: string; firma: stri
     <Tramo h="prep" className="ini-prep" aria-labelledby="t-consejos">
       <div className="ini-c">
         <div className="ini-con-h">
-          <h2 id="t-consejos" className="ini-h2">Consejos para tu <span className="ini-sub" data-hilo="sub">búsqueda<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9C50 3 130 2 198 6" /></svg></span></h2>
+          <h2 id="t-consejos" data-hilo="t-consejos" className="ini-h2">Consejos para tu búsqueda</h2>
           <Link to="/recursos" className="ini-todos">Ver todos <ArrowRight aria-hidden="true" /></Link>
         </div>
         <figure className="ini-cita" data-hilo="cita">
-          <i aria-hidden="true" /><i aria-hidden="true" />
-          <span className="ini-aro" data-hilo="aro"><img src="/img/kimberly-contreras-132.webp" alt="" width={66} height={66} loading="lazy" decoding="async" /><BadgeCheck aria-hidden="true" /></span>
+          <span className="ini-aro"><img src="/img/kimberly-contreras-132.webp" alt="" width={66} height={66} loading="lazy" decoding="async" /><BadgeCheck aria-hidden="true" /></span>
           <div><blockquote>{cita.split(/\s+/).filter(Boolean).map((p, i) => <span key={i} style={{ "--i": i } as CSSProperties}>{p} </span>)}</blockquote><figcaption>{firma}</figcaption></div>
         </figure>
-        <ul className="ini-pasos" data-hilo="pasos">
+        <ul className="ini-pasos">
           {HERRAMIENTAS.map((x) => (
-            <li key={x.t}>
-              <div className="ini-dib" data-hilo="dib"><svg viewBox={x.vista} preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path d={x.dibujo} /></svg></div>
-              <h3>{x.t}</h3><p>{x.d}</p>{x.boton}
+            <li key={x.t} style={{ "--k": x.k } as CSSProperties}>
+              <h3><i><x.icono aria-hidden="true" /></i>{x.t}</h3><p>{x.d}</p>{x.boton}
               <ul>{x.lee.map(([e, k]) => <li key={k}>{e}</li>)}</ul>
             </li>
           ))}
