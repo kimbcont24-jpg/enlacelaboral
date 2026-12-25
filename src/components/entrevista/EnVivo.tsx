@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Copy, HandCoins, Keyboard, Lightbulb, Mic, Play, RotateCcw, Send, Square, Volume2, VolumeX, X } from "lucide-react";
 
 import { Cara, Nexa, type Animo } from "@/components/entrevista/Nexa";
-import { GENERALES, POR_ROL, type Pregunta } from "@/lib/entrevista";
-import { PIEZAS, analizar, callar, decir, escuchar, hayOido, hayVoz, repregunta, type Analisis, type Dictado, type Marca, type Tema } from "@/lib/entrevista-escucha";
+import { POR_ROL, type Pregunta } from "@/lib/entrevista";
+import { PIEZAS, analizar, callar, decir, escuchar, hayOido, hayVoz, prepararVoces, repregunta, type Analisis, type Dictado, type Marca, type Tema } from "@/lib/entrevista-escucha";
+import { DESPEDIDA, SALUDOS, armar, puente } from "@/lib/entrevista-guion";
 import { contarEntrevista } from "@/lib/entrevista-uso";
 import type { Rol } from "@/lib/cv-ayuda";
 
@@ -19,24 +20,18 @@ const LIMITE = 90;
 /** Lo que ya existe en la página (nervios, salario, derechos…) para usarlo sin salir de la práctica. */
 export type Ayuda = { id: string; t: string; I: typeof Mic };
 type Modo = "calma" | "real";
-type Turno = { q: Pregunta; texto: string; seg: number; analisis: Analisis | null; antes?: Analisis; voz: boolean; audio?: string; repregunta?: string };
+type Turno = { q: Pregunta; texto: string; seg: number; analisis: Analisis | null; antes?: Analisis; voz: boolean; audio?: string; repregunta?: { t: string; ingles?: boolean } };
 type Sesion = { fecha: string; n: number; completas: number };
 
 const COLOR: Record<Marca["pieza"], string> = { contexto: "bg-[#d6e5fd]", accion: "bg-[#c9f0d8]", resultado: "bg-[#ffe48a]", numero: "bg-[#e0d6ff]", pasos: "bg-[#d6e5fd]", motivo: "bg-[#ffe48a]", cifra: "bg-[#c9f0d8]", pregunta: "bg-[#d6e5fd]", muletilla: "underline decoration-[#c27803] decoration-wavy underline-offset-4", duda: "underline decoration-[#c27803] decoration-wavy underline-offset-4" };
 const ORDEN = Object.keys(PIEZAS);
 const reloj = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-/** Preguntas distintas cada vez: las del puesto van rotando según cuántas prácticas lleva la persona. */
-function armar(modo: Modo, rol: Rol | null, temas: Tema[], vuelta: number): Pregunta[] {
-  const g = (id: string) => GENERALES.find((x) => x.id === id)!, gira = <T,>(l: T[], n: number) => l.map((_, i) => l[(i + vuelta * n) % l.length]!);
-  const n = modo === "calma" ? 1 : 2, propias = [...gira(temas, n).map((t) => t.q), ...gira(rol ? POR_ROL[rol.id] ?? [] : [], n)].slice(0, n);
-  const relleno = gira([g("g3"), g("g4"), g("g2")], n).slice(0, n - propias.length);
-  return modo === "calma" ? [g("g1"), ...propias, ...relleno, g("g6")] : [g("g1"), ...propias, ...relleno, g("g6"), g("g7"), g("g10")];
-}
-
 export default function EnVivo({ rol, temas = [], titulo, una, ayudas = [], panelDe, onAyuda, onCerrar }: { rol: Rol | null; temas?: Tema[]; titulo?: string; una?: Pregunta | null; ayudas?: Ayuda[]; panelDe?: (id: string, ir: (id: string) => void) => ReactNode; onAyuda?: (id: string | null) => void; onCerrar: () => void }) {
   const [fase, setFase] = useState<"sala" | "pregunta" | "nota" | "informe">(una ? "pregunta" : "sala");
   const [modo, setModo] = useState<Modo>("calma");
+  const [primera, setPrimera] = useState(rol?.id === "primer");
+  const [antes, setAntes] = useState(""); // lo que Nexa dice antes de preguntar: el saludo o cómo recibió la respuesta anterior
   const [oido] = useState(hayOido), [conVoz, setConVoz] = useState(hayVoz);
   const [porVoz, setPorVoz] = useState(oido);
   const [turnos, setTurnos] = useState<Turno[]>(una ? [{ q: una, texto: "", seg: 0, analisis: null, voz: false }] : []);
@@ -49,11 +44,11 @@ export default function EnVivo({ rol, temas = [], titulo, una, ayudas = [], pane
   const [previa, setPrevia] = useState<Sesion | null>(null);
   const caja = useRef<HTMLDivElement>(null), dictado = useRef<Dictado | null>(null), parar = useRef<() => void>(() => {}), cinta = useRef<MediaRecorder | null>(null), campo = useRef<HTMLTextAreaElement>(null), titular = useRef<HTMLHeadingElement>(null);
   const audios = useRef<string[]>([]), vivo = useRef(true), cerrar = useRef(onCerrar); cerrar.current = onCerrar;
-  const t = turnos[i], q = t?.q, enRe = !!t?.repregunta, dicha = t?.repregunta ?? q?.p ?? "", ingles = q?.id === "t-ingles";
+  const t = turnos[i], q = t?.q, enRe = !!t?.repregunta, dicha = t?.repregunta?.t ?? q?.p ?? "", ingles = enRe ? !!t?.repregunta?.ingles : q?.id === "t-ingles";
 
   const soltarMicro = () => { dictado.current?.soltar(); dictado.current = null; const c = cinta.current; cinta.current = null; if (c) { if (c.state !== "inactive") c.stop(); c.stream.getTracks().forEach((x) => x.stop()); } };
   useEffect(() => {
-    vivo.current = true;
+    vivo.current = true; prepararVoces();
     const antes = document.activeElement as HTMLElement | null, scroll = document.body.style.overflow;
     document.body.style.overflow = "hidden"; caja.current?.focus();
     const tecla = (e: KeyboardEvent) => {
@@ -68,7 +63,7 @@ export default function EnVivo({ rol, temas = [], titulo, una, ayudas = [], pane
 
   const leerPregunta = (p: string, en: boolean) => { parar.current(); if (!conVoz) { setEstado("espera"); return; } setEstado("habla"); parar.current = decir(p, en ? "en" : "es", () => { if (vivo.current) setEstado((e) => (e === "habla" ? "espera" : e)); }); };
   // Cada pregunta nueva se lee en voz alta. En la práctica de una sola, el toque que la abrió ya dio permiso de sonido.
-  useEffect(() => { if (fase !== "pregunta" || !dicha) return; leerPregunta(dicha, ingles); titular.current?.focus({ preventScroll: true }); return () => parar.current(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [fase, i, dicha]);
+  useEffect(() => { if (fase !== "pregunta" || !dicha) return; leerPregunta(ingles || enRe || !antes ? dicha : `${antes} ${dicha}`, ingles); titular.current?.focus({ preventScroll: true }); return () => parar.current(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [fase, i, dicha]);
   useEffect(() => { if (estado !== "oye") return; const x = window.setInterval(() => setSeg((s) => s + 1), 1000); return () => window.clearInterval(x); }, [estado]);
   useEffect(() => { caja.current?.querySelector("[data-rueda]")?.scrollTo({ top: 0 }); }, [fase, i]);
 
@@ -77,8 +72,8 @@ export default function EnVivo({ rol, temas = [], titulo, una, ayudas = [], pane
   const empezar = () => {
     const h = leer<Sesion[]>(KH, []);
     setPrevia(h[h.length - 1] ?? null);
-    setTurnos(armar(modo, rol, temas, h.length).map((x) => ({ q: x, texto: "", seg: 0, analisis: null, voz: false })));
-    limpiar(); setSuelta(false); setI(0); setFase("pregunta");
+    setTurnos(armar({ real: modo === "real", delPuesto: rol ? POR_ROL[rol.id] ?? [] : [], temas: temas.map((x) => x.q), vuelta: h.length, primera }).map((x) => ({ q: x, texto: "", seg: 0, analisis: null, voz: false })));
+    limpiar(); setSuelta(false); setAntes(SALUDOS[modo]); setI(0); setFase("pregunta");
   };
 
   /** Tu propia grabación, para oírte. Solo en computadora: en el celular el micrófono no se puede usar para dos cosas a la vez. */
@@ -107,17 +102,19 @@ export default function EnVivo({ rol, temas = [], titulo, una, ayudas = [], pane
     if (i < turnos.length - 1) { setI(i + 1); setFase("pregunta"); return; }
     contarEntrevista("termino", rol?.id);
     setFase("informe");
+    if (conVoz && modo === "real") parar.current = decir(DESPEDIDA, "es", () => {});
     const con = turnos.filter((x) => x.analisis);
     poner(KH, [...leer<Sesion[]>(KH, []), { fecha: new Date().toISOString(), n: con.length, completas: con.filter((x) => !x.analisis!.faltan.length).length }].slice(-20));
   };
   const enviar = () => {
     if (!t || !texto.trim()) return;
-    const todo = enRe ? `${t.texto}${/[.!?]$/.test(t.texto) ? "" : "."} ${texto.trim()}` : texto.trim(), s = (enRe ? t.seg : 0) + seg, a = analizar(t.q, todo, s);
+    const todo = enRe ? `${t.texto}${/[.!?]$/.test(t.texto) ? "" : "."} ${texto.trim()}` : texto.trim(), s = (enRe ? t.seg : 0) + seg, a = analizar(t.q, todo, s, primera);
     if (a.palabras >= 15) contarEntrevista("respondio", rol?.id);
     poner(K, { ...leer<Record<string, string>>(K, {}), [t.q.id]: todo });
     // En la entrevista real, Nexa repregunta una vez por respuesta y como mucho en tres.
-    const re = modo === "real" && !suelta && !enRe && turnos.filter((x) => x.repregunta).length < 3 ? repregunta(a) : null;
+    const re = modo === "real" && !suelta && !enRe && turnos.filter((x) => x.repregunta).length < 3 ? repregunta(t.q, a, i) : null;
     cambiar(i, { texto: todo, seg: s, analisis: a, voz: t.voz || seg > 0, ...(re ? { repregunta: re } : {}) });
+    setAntes(puente(a.clase === "salario" && a.tiene.length ? "salario" : a.palabras >= 25 && !a.faltan.length ? "bien" : "normal", i));
     if (re) { limpiar(); return; }
     if (modo === "calma" || suelta) { limpiar(); setFase("nota"); return; }
     seguir2();
@@ -127,13 +124,13 @@ export default function EnVivo({ rol, temas = [], titulo, una, ayudas = [], pane
   const seguir2 = () => setPase((x) => x + 1);
   useEffect(() => { if (pase) seguir(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [pase]);
 
-  const repetir = (k = i, desdeResumen = false) => { contarEntrevista("repitio", rol?.id); const x = turnos[k]!; cambiar(k, { antes: x.analisis ?? undefined, repregunta: undefined, texto: "", seg: 0, audio: undefined }); limpiar(); if (desdeResumen) { setSuelta(true); setI(k); } setFase("pregunta"); };
-  const saltar = () => { cambiar(i, { analisis: t?.analisis ?? null }); if (enRe) { if (suelta || modo === "calma") setFase("nota"); else seguir2(); } else seguir2(); };
+  const repetir = (k = i, desdeResumen = false) => { contarEntrevista("repitio", rol?.id); const x = turnos[k]!; cambiar(k, { antes: x.analisis ?? undefined, repregunta: undefined, texto: "", seg: 0, audio: undefined }); limpiar(); setAntes(""); if (desdeResumen) { setSuelta(true); setI(k); } setFase("pregunta"); };
+  const saltar = () => { setAntes(puente("salto", 0)); cambiar(i, { analisis: t?.analisis ?? null }); if (enRe) { if (suelta || modo === "calma") setFase("nota"); else seguir2(); } else seguir2(); };
 
   const animo: Animo = estado;
   const claro = fase === "sala" && !ayuda, elegida = ayudas.find((x) => x.id === ayuda);
   // En calma, Nexa va anotando mientras la persona habla: se ve en el momento qué ya dijo y qué falta.
-  const enCurso = useMemo(() => (q && (modo === "calma" || suelta) && fase === "pregunta" ? analizar(q, texto) : null), [q, texto, modo, suelta, fase]);
+  const enCurso = useMemo(() => (q && (modo === "calma" || suelta) && fase === "pregunta" ? analizar(q, texto, 0, primera) : null), [q, texto, modo, suelta, fase, primera]);
   const redondo = `grid size-11 place-items-center rounded-full ${claro ? "bg-white text-[#0a2f5c] hover:bg-[#f6f3ff]" : "bg-white/10 hover:bg-white/20"}`;
   return (
     <div className={`no-print fixed inset-0 z-[70] transition-colors duration-700 ${claro ? "bg-[#d9ccff] text-[#0a2f5c]" : "bg-[#0a2f5c] text-white"}`} role="dialog" aria-modal="true" aria-label="Practicar entrevista en vivo" data-nexa-no>
@@ -159,11 +156,12 @@ export default function EnVivo({ rol, temas = [], titulo, una, ayudas = [], pane
               <div className="relative z-10 w-full rounded-3xl bg-white p-4 shadow-[0_24px_0_-12px_#b9a5f5] sm:p-6">
                 {temas.length > 0 && <p className="mb-4 flex flex-wrap items-center gap-2 px-1 text-[15px]">La vacante pide {temas.slice(0, 5).map((x) => <span key={x.k} className="rounded-full bg-[#e9e2ff] px-3 py-1 text-sm font-bold">{x.k}</span>)}</p>}
                 <div role="radiogroup" aria-label="Cómo quieres practicar" className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                  {([["calma", "Con calma", "3 preguntas. Te ayudo en cada una."], ["real", "Como la de verdad", "6 preguntas y repreguntas. Resumen al final."]] as const).map(([v, a, b]) => (
+                  {([["calma", "Con calma", "3 preguntas. Te ayudo en cada una."], ["real", "Como la de verdad", "7 preguntas y repreguntas. Resumen al final."]] as const).map(([v, a, b]) => (
                     <button key={v} type="button" role="radio" aria-checked={modo === v} onClick={() => setModo(v)} className={`rounded-2xl p-3.5 text-left transition sm:p-4 ${modo === v ? "bg-[#0a2f5c] text-white" : "bg-[#f3efff] hover:bg-[#e9e2ff]"}`}><span className="block font-extrabold leading-tight sm:text-lg">{a}</span><span className={`mt-1 block text-sm leading-snug sm:text-[15px] ${modo === v ? "text-white/85" : "text-[#3b4a63]"}`}>{b}</span></button>
                   ))}
                 </div>
-                <button type="button" onClick={empezar} className="fx-btn mt-3 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#ffd84d] text-lg font-extrabold">Empezar <ArrowRight className="size-5" aria-hidden="true" /></button>
+                <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-2.5 px-1 text-[15px] font-semibold"><input type="checkbox" checked={primera} onChange={(e) => setPrimera(e.target.checked)} className="size-5 accent-[#5b3fc4]" /> Todavía no tengo experiencia</label>
+                <button type="button" onClick={empezar} className="fx-btn mt-1.5 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#ffd84d] text-lg font-extrabold">Empezar <ArrowRight className="size-5" aria-hidden="true" /></button>
               </div>
               {ayudas.length > 0 && <div className="mt-9 w-full">
                 <p className="text-center font-bold">O prepárate primero</p>
@@ -177,6 +175,7 @@ export default function EnVivo({ rol, temas = [], titulo, una, ayudas = [], pane
             <div key={`${i}-${enRe}`} className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center sm:justify-center">
               <div className={`nx-globo nx-pico-b nx-entra w-full rounded-3xl px-5 py-4 text-center text-[#0a2f5c] sm:px-8 sm:py-6 ${enRe ? "bg-[#e0d6ff]" : "bg-white"}`}>
                 {enRe && <p className="mb-1 text-sm font-bold text-[#5b3fc4]">Nexa te repregunta</p>}
+                {!enRe && antes && <p className="mb-1.5 text-[15px] font-semibold text-[#4a5a74] sm:text-lg">{antes}</p>}
                 <h2 ref={titular} tabIndex={-1} lang={ingles ? "en" : "es"} className="text-balance text-xl font-extrabold leading-snug outline-none sm:text-3xl sm:leading-tight">{dicha}</h2>
               </div>
               {pista && <p className="nx-entra mt-5 w-full rounded-2xl bg-[#ffe48a] p-4 leading-relaxed text-[#0a2f5c]"><b>Pista.</b> {q!.como}</p>}
@@ -214,7 +213,7 @@ export default function EnVivo({ rol, temas = [], titulo, una, ayudas = [], pane
 
           {fase === "nota" && !ayuda && t?.analisis && (
             <div className="ent-sale mx-auto w-full max-w-2xl py-2">
-              <div className="flex items-center gap-4"><Cara animo="feliz" className="w-16 shrink-0 sm:w-20" /><h2 className="text-balance text-2xl font-extrabold leading-tight sm:text-3xl">{t.antes ? avance(t.antes, t.analisis) : t.analisis.faltan.length > 1 || t.analisis.mejora?.id === "corta" ? "Buen comienzo. Vamos a completarla." : t.analisis.mejora ? "Vas bien. Te falta un detalle." : "Esa respuesta está lista."}</h2></div>
+              <div className="flex items-center gap-4"><Cara animo="feliz" className="w-16 shrink-0 sm:w-20" /><h2 className="text-balance text-2xl font-extrabold leading-tight sm:text-3xl">{t.antes ? avance(t.antes, t.analisis) : t.analisis.faltan.length > 1 || t.analisis.mejora?.id === "corta" ? "Buen comienzo. Vamos a completarla." : t.analisis.mejora?.id === "ejemplo" ? "Está bien. Con un ejemplo queda mejor." : t.analisis.mejora ? "Vas bien. Te falta un detalle." : "Esa respuesta está lista."}</h2></div>
               <div className="mt-5 rounded-3xl bg-white p-5 text-[#0a2f5c] sm:p-7"><Nota t={t} /></div>
               <div className="mt-5 flex flex-wrap gap-3">
                 <button type="button" onClick={() => repetir()} className={`fx-btn inline-flex min-h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 font-extrabold ${t.analisis.mejora ? "bg-[#ffd84d] text-[#0a2f5c]" : "bg-white/10"}`}><RotateCcw className="size-5 shrink-0" aria-hidden="true" /> Decirla otra vez</button>
