@@ -1,13 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { nombreEmpresa } from "@/lib/presentar";
 
-import { useApply } from "@/components/site/apply-context";
-import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
+import { FondoNoche, VacantesEnMapa } from "@/components/site/PaisEncendido";
 import { SearchBar } from "@/components/site/SearchBar";
-import { esNueva } from "@/lib/claridad";
 import { textosPorDefecto, useContenido } from "@/lib/contenido";
 import type { Vacante } from "@/lib/vacantes";
-import { useAhora } from "@/lib/reloj";
 
 type Props = {
   puesto: string; provincia: string; onPuesto: (v: string) => void; onProvincia: (v: string) => void; onBuscar: () => void;
@@ -16,32 +12,6 @@ type Props = {
   /** Las calcula el servidor (lib/paquete-portada): primero las fijadas en Admin → Control, luego aliadas con buen salario, luego las de siempre. */
   tarjetas: Vacante[];
 };
-
-function TarjetaPortada({ job }: { job: Vacante }) {
-  const ahora = useAhora();
-  const aplicar = useApply();
-  const conSueldo = job.salarioMin > 0;
-  return (
-    <div className="w-full rounded-3xl border-t-[6px] border-t-[#ffd84d] bg-surface p-5 text-foreground shadow-[0_34px_60px_-26px_rgba(0,0,0,0.75)]">
-      {esNueva(job, ahora) && <span className="mb-3 inline-block rounded-full bg-cta px-2.5 py-0.5 text-xs font-bold text-cta-foreground">Nueva</span>}
-      <div className="flex items-center gap-3">
-        <EmpresaAvatar nombre={job.empresa} className="size-11 text-lg" />
-        <div className="min-w-0">
-          <Link to="/vacantes/$id" params={{ id: job.id }} className="block text-base font-extrabold leading-snug hover:text-primary">{job.titulo}</Link>
-          <p className="truncate text-sm text-muted-foreground">{nombreEmpresa(job.empresa)}</p>
-        </div>
-      </div>
-      {conSueldo && (
-        <div className="mt-4">
-          <p className="font-display text-[1.6rem] font-extrabold leading-none tracking-tight text-success">{job.salario.split(" - ")[0]}</p>
-          <p className="mt-1.5 text-sm font-bold text-success">{job.salario.includes(" - ") ? `a ${job.salario.split(" - ")[1]}` : ""}<span className="font-semibold text-muted-foreground">{job.salario.includes(" - ") ? " al mes" : "al mes"}</span></p>
-        </div>
-      )}
-      <p className="mt-1.5 text-sm text-muted-foreground">{job.provincia} · {job.modalidad}</p>
-      <button onClick={() => aplicar(job)} className="btn-aplicar mt-4 h-12 w-full rounded-full text-base">Aplicar</button>
-    </div>
-  );
-}
 
 export function Hero({ puesto, provincia, onPuesto, onProvincia, onBuscar, onEmpezar, tarjetas }: Props) {
   const t = useContenido();
@@ -52,11 +22,11 @@ export function Hero({ puesto, provincia, onPuesto, onProvincia, onBuscar, onEmp
   const chip = "rounded-full bg-white/12 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-white/25";
 
   return (
-    <header className="hero-dark px-4 pb-[3.7rem] pt-6 sm:pb-12 sm:px-6 sm:pt-10 md:pb-16 md:pt-12">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-1/2 hidden size-[34rem] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(29_111_242/.55)_0%,rgb(29_111_242/0)_65%)] lg:block" />
-      <div className="relative mx-auto max-w-6xl">
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_21rem]">
-        <div className="min-w-0">
+    <header className="hero-dark noche px-4 pt-6 sm:px-6 sm:pt-10 md:pt-12">
+      <FondoNoche />
+      <VacantesEnMapa tarjetas={tarjetas} />
+      <div className="pointer-events-none relative mx-auto max-w-6xl">
+        <div className="pointer-events-auto min-w-0 lg:max-w-[40rem]">
         <h1 className="ini-titular entra">{titulo}</h1>
         {/* En el celular el subtítulo de siempre va más corto: dice lo mismo en menos palabras. */}
         <p className="entra mt-2.5 max-w-xl text-white/85 [animation-delay:80ms] sm:mt-4 sm:text-lg">
@@ -67,7 +37,7 @@ export function Hero({ puesto, provincia, onPuesto, onProvincia, onBuscar, onEmp
           <SearchBar puesto={puesto} provincia={provincia} onPuesto={onPuesto} onProvincia={onProvincia} onSubmit={onBuscar} ctaLabel="Buscar" />
         </div>
 
-        <div className="-mx-4 mt-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:mt-5 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden [&>a]:shrink-0 [&>a]:whitespace-nowrap">
+        <div className="-mx-4 mt-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:mt-5 md:flex-wrap md:overflow-visible md:px-0 lg:w-max [&::-webkit-scrollbar]:hidden [&>a]:shrink-0 [&>a]:whitespace-nowrap">
           <span className="mr-1 hidden text-sm text-white/75 xl:inline">Búsquedas rápidas:</span>
           <Link to="/vacantes" search={{ q: "Servicio al cliente" }} className={chip}>Servicio al cliente</Link>
           <Link to="/remoto" className={chip}>Desde casa</Link>
@@ -75,20 +45,6 @@ export function Hero({ puesto, provincia, onPuesto, onProvincia, onBuscar, onEmp
           <Link to="/descubrir" className="-order-2 rounded-full bg-[#ffd84d] px-3.5 py-1.5 md:order-none text-sm font-extrabold text-[#3d2f00] hover:bg-[#ffe27a]">Descubrir deslizando</Link>
         </div>
 
-        </div>
-        {tarjetas.length > 0 && (
-          <div className="relative hidden h-[22rem] lg:block" aria-label="Vacantes recientes">
-            {tarjetas.slice(1).reverse().map((j, i, arr) => {
-              const pos = arr.length - i; // 2 = la de más atrás
-              return (
-                <div key={j.id} aria-hidden="true" className="absolute inset-x-0 top-6 origin-bottom" style={{ transform: `translate(${pos === 2 ? -38 : 30}px, ${pos * -16}px) rotate(${pos === 2 ? -8 : 6}deg) scale(${1 - pos * 0.05})` }}>
-                  <div className="entra pointer-events-none" style={{ animationDelay: `${120 + i * 80}ms` }}><div className={pos === 2 ? "opacity-60" : "opacity-85"}><TarjetaPortada job={j} /></div></div>
-                </div>
-              );
-            })}
-            <div className="absolute inset-x-0 top-8 rotate-[1.5deg]"><div className="entra [animation-delay:300ms]"><TarjetaPortada job={tarjetas[0]!} /></div></div>
-          </div>
-        )}
         </div>
       </div>
     </header>

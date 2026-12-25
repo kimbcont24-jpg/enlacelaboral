@@ -55,10 +55,13 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Enlace Laboral RD · Empleos en República Dominicana" },
       { property: "og:url", content: "https://enlacelaboralrd.com/" },
     ],
-    links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/" }, { rel: "stylesheet", href: inicioCss }],
+    links: [{ rel: "canonical", href: "https://enlacelaboralrd.com/" }, { rel: "stylesheet", href: inicioCss }, ...FONDOS],
   }),
   component: Home,
 });
+
+/** El fondo de la portada se pide de primero: es lo más grande que se ve al abrir. */
+const FONDOS = [["movil", "(min-width: 481px) and (max-width: 1023px)"], ["", "(min-width: 1024px)"]].map(([n, media]) => ({ rel: "preload", as: "image", href: `/img/portada/rd-noche${n ? `-${n}` : ""}.webp`, media, fetchPriority: "high" as const }));
 
 const TODAS = "Toda República Dominicana";
 const NINGUNA: Vacante[] = [];
