@@ -89,7 +89,7 @@ export const REGLAS: [RegExp, string[]][] = [
   [/disen|grafic|\bcreativ|ilustrador|decorad|\bvisual/, ["muestrario"]],
   [/redes sociales|social media|community|contenido|video|fotograf|camarograf|audiovisual|editor|periodist|influencer|digital|content|\bads\b|media planner/, ["celular"]],
   [/mercadeo|marketing|publicidad|\bmarca|comunicacion|promotor|promocion|relaciones publicas|\btrade\b/, ["megafono", "celular"]],
-  [/recursos humanos|\brrhh\b|gestion humana|talento|reclut|seleccion|\bhr\b|people|capacitacion|gestion de personal/, ["curriculum"]],
+  [/recursos humanos|\brrhh\b|gestion humana|talento|reclut|seleccion|\bhr\b|people|capacitacion|gestion de personal/, ["equipo"]],
   [/cajer|\bcaja\b/, ["registradora"]],
   [/cobr|credito|banc|tesorer|prestamo|inversion|financ|finanz|\btax\b|\baml\b|banking|medios de pago|riesgo|seguros|suscripcion|negocios|efectivo|controller|sucursal|tarjeta/, ["monedas", "calculadora"]],
   [/contab|contador|impuesto|auditor|nomina|\bfactur|costos|presupuesto|conciliacion|cuentas por|fiscal|accounting/, ["calculadora"]],
@@ -114,7 +114,7 @@ export const REGLAS: [RegExp, string[]][] = [
   [/tecnic/, ["llave"]],
 ];
 const POR_AREA: Record<string, string[]> = {
-  "Ventas": ["etiqueta", "bolsa"], "Servicio al Cliente": ["audifonos"], "Administración": ["carpeta"], "Contabilidad y Finanzas": ["calculadora"], "Recursos Humanos": ["curriculum"], "Tecnología": ["laptop"], "Mercadeo y Comunicación": ["megafono"],
+  "Ventas": ["etiqueta", "bolsa"], "Servicio al Cliente": ["audifonos"], "Administración": ["carpeta"], "Contabilidad y Finanzas": ["calculadora"], "Recursos Humanos": ["equipo"], "Tecnología": ["laptop"], "Mercadeo y Comunicación": ["megafono"],
   "Logística": ["cajas"], "Producción": ["engranajes"], "Ingeniería y Construcción": ["casco"], "Mantenimiento y Técnicos": ["llave"], "Hotelería y Turismo": ["maleta"], "Gastronomía y Restaurantes": ["sarten"], "Salud": ["estetoscopio"], "Educación": ["libros"],
   "Legal": ["mazo"], "Seguridad": ["radio"], "Limpieza y Servicios Generales": ["spray"], "Belleza y Cuidado Personal": ["tijera"], "Agropecuaria y Medio Ambiente": ["planta"],
 };

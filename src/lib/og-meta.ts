@@ -21,7 +21,7 @@ export const imagenPagina = (nombre: "portada" | "vacantes" | "empresas" | "cv" 
   `https://enlacelaboralrd.com/og/paginas/${nombre}.png?v=${VERSION_PROPIA[nombre] ?? IMG_VERSION}`;
 
 /** Sube este número cuando cambie el diseño de los grupos, para que WhatsApp y Facebook vuelvan a buscar la imagen. */
-const VERSION_GRUPOS = "8";
+const VERSION_GRUPOS = "9";
 /**
  * Imagen de una página /empleos/<slug> o de una empresa (con su nombre). `diseno`: 1 a 4 en lib/og-grupos; 5 a 9, los anteriores, en lib/og-grupos-clasicos.
  * `total` solo sirve para que WhatsApp busque la imagen otra vez cuando cambia la cantidad: el número que se dibuja lo cuenta el servidor.
