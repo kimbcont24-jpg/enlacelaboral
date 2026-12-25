@@ -22,7 +22,7 @@ let inicial: ContenidoSitio | null = null;
 /** Textos editables desde el panel (ver lib/contenido.ts, que comprueba que esta lista esté completa). */
 export const CLAVES_TEXTOS = ["hero_badge", "hero_titulo", "hero_subtitulo", "especialista_cita", "especialista_firma", "reclutadores_titulo", "reclutadores_texto", "pago_datos", "pago_whatsapp"] as const;
 /** Lo que además necesita el sitio público. Las claves internas del panel (metas, etc.) no se piden ni viajan. */
-const CLAVES_SITIO = ["apariencia", "portada_vacantes", "aliadas_seguimiento", "espacios_marcas"];
+const CLAVES_SITIO = ["apariencia", "diseno_vacante", "portada_vacantes", "aliadas_seguimiento", "espacios_marcas"];
 /** Lo que va dentro de la página para el primer pintado: aviso, interruptores, textos y apariencia (lo demás se pide después). */
 const enPagina = (clave: string) => clave.startsWith("ctl_") || clave.startsWith("aviso_") || clave === "apariencia" || (CLAVES_TEXTOS as readonly string[]).includes(clave);
 

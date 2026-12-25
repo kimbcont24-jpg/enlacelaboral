@@ -29,6 +29,7 @@ export function describir(f: Fila): string {
       if (clave.startsWith("ctl_") && clave !== "ctl_aviso") return `${s(d["valor"]) === "off" ? "Pausó" : "Encendió"}: ${etiquetaControl[clave] ?? clave}`;
       if (clave === "ctl_aviso") return s(d["valor"]) === "on" ? "Publicó el aviso del sitio" : "Quitó el aviso del sitio";
       if (clave.startsWith("aviso_")) return "Editó el aviso del sitio";
+      if (clave.startsWith("diseno_vacante")) return clave === "diseno_vacante" ? (s(d["valor"]) ? "Publicó el diseño de la página de la vacante" : "Volvió a la página de vacante de siempre") : "Guardó cambios en el taller de la vacante";
       return `Editó el texto «${clave}»`;
     }
     case "hojas_vacantes":

@@ -65,7 +65,7 @@ const estilo = (m: Marca) => ({ "--mc": m.color, "--mc2": m.color2 }) as CSSProp
 /** Tarjeta de una marca. Variantes según el lugar donde va. */
 export function TarjetaMarca({ marca, espacio, etiqueta, variante, area, onClic, refEl }: {
   marca: Marca; espacio: EspacioId; etiqueta: string;
-  variante: "destacada" | "fila" | "tarjeta";
+  variante: "destacada" | "fila" | "tarjeta" | "franja";
   /** Área de la vacante: si la marca tiene una línea para ella, cambia el mensaje y el enlace. */
   area?: string;
   onClic?: () => void;
@@ -93,6 +93,17 @@ export function TarjetaMarca({ marca, espacio, etiqueta, variante, area, onClic,
             <span><span className="font-bold text-foreground">¿Tu empresa contrata este perfil?</span> {a.empresas.frase}. <span className="font-bold text-[var(--mc)]">{a.empresas.boton} →</span></span>
           </a>
         )}
+      </aside>
+    );
+  }
+
+  // franja: delgada y en azul, para la página de la vacante armada desde el panel
+  if (variante === "franja") {
+    return (
+      <aside ref={refEl as React.Ref<HTMLElement>} aria-label={`${etiqueta}: ${marca.nombre}`} className="dv-fr dv-nv">
+        <span className="shrink-0 rounded-xl bg-white px-2.5 py-1.5"><LogoMarca marca={marca} className="h-7 max-w-[7.5rem]" /></span>
+        <div><p className="dv-frt">{frase}</p><p className="text-sm text-white/75">{etiqueta} de Enlace{a.empresas && <> · <a href={a.empresas.href} target="_blank" rel={rel} onClick={clicEmpresas} className="font-semibold underline underline-offset-2">¿Contratas este perfil?</a></>}</p></div>
+        <a href={href} target="_blank" rel={rel} onClick={clic} className="dv-btn dv-y">{a.boton}</a>
       </aside>
     );
   }
@@ -247,12 +258,12 @@ export function FranjaReclutador({ area, ocultar, className }: { area?: string; 
 }
 
 /** Un espacio con una sola marca (rota entre las que apliquen). Si no hay nada que mostrar, no ocupa lugar. */
-export function EspacioMarca({ turno, ...props }: { espacio: Exclude<EspacioId, "empresas" | "pie" | "reclutador" | "sector" | "grupos">; area?: string; indice?: number; /** Solo listado: qué número de tarjeta es (0, 1, 2…). */ turno?: number; className?: string }) {
+export function EspacioMarca({ turno, ...props }: { espacio: Exclude<EspacioId, "empresas" | "pie" | "reclutador" | "sector" | "grupos">; area?: string; indice?: number; /** Solo listado: qué número de tarjeta es (0, 1, 2…). */ turno?: number; className?: string; /** Cómo se pinta (página de la vacante armada desde el panel). */ forma?: "fila" | "franja" | "destacada" }) {
   if (props.espacio === "listado") return <EspacioListado area={props.area} indice={props.indice ?? 0} turno={turno} className={props.className} />;
   return <EspacioGeneral {...props} />;
 }
 
-function EspacioGeneral({ espacio, area, indice = 0, className }: { espacio: Exclude<EspacioId, "empresas" | "pie" | "reclutador" | "sector">; area?: string; indice?: number; className?: string }) {
+function EspacioGeneral({ espacio, area, indice = 0, className, forma }: { espacio: Exclude<EspacioId, "empresas" | "pie" | "reclutador" | "sector">; area?: string; indice?: number; className?: string; forma?: "fila" | "franja" | "destacada" }) {
   const { config } = useConfigMarcas();
   const prueba = usePrueba();
   const semilla = useSemilla(indice);
@@ -262,7 +273,7 @@ function EspacioGeneral({ espacio, area, indice = 0, className }: { espacio: Exc
   if (!marca) return null;
   return (
     <div className={className}>
-      <TarjetaMarca marca={marca} espacio={espacio} area={area} etiqueta={config.etiqueta} variante={espacio === "listado" || espacio === "publicar" ? "fila" : "destacada"} refEl={ref} />
+      <TarjetaMarca marca={marca} espacio={espacio} area={area} etiqueta={config.etiqueta} variante={forma ?? (espacio === "listado" || espacio === "publicar" ? "fila" : "destacada")} refEl={ref} />
     </div>
   );
 }

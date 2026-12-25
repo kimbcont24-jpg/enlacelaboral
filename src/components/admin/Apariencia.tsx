@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { campo, rotulo, Tarjeta } from "@/components/admin/comun";
+import { TallerVacante } from "@/components/admin/TallerVacante";
 import {
   aparienciaOriginal, aplicarApariencia, COLORES, esOriginal, FUENTES, guardarApariencia, leerApariencia, limpiarApariencia,
   type Apariencia as TipoApariencia, type ClaveColor,
@@ -14,8 +15,23 @@ const PESOS_NEGRITAS = [{ v: 0, t: "Original (700 · Bold)" }, { v: 500, t: "500
 const TAMANOS = [{ v: 0, t: "Original (100 %)" }, { v: 90, t: "Más pequeño (90 %)" }, { v: 95, t: "Un poco más pequeño (95 %)" }, { v: 105, t: "Un poco más grande (105 %)" }, { v: 110, t: "Más grande (110 %)" }];
 const ESPACIADOS = [{ v: 0, t: "Original" }, { v: -0.03, t: "Letras más juntas" }, { v: -0.01, t: "Un poco juntas" }, { v: 0.0001, t: "Normal" }, { v: 0.02, t: "Más separadas" }];
 
-/** Admin → Sitio → Apariencia: tipografía y colores de todo el sitio, con vista previa en vivo. */
+/** Admin → Ajustes → Apariencia: colores y letras de todo el sitio, y el diseño de la página de cada vacante. */
 export function Apariencia() {
+  const [hoja, setHoja] = useState<"vacante" | "sitio">("vacante");
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Qué quieres cambiar">
+        {([["vacante", "Página de la vacante"], ["sitio", "Colores y letras del sitio"]] as const).map(([k, n]) => (
+          <button key={k} type="button" aria-pressed={hoja === k} onClick={() => setHoja(k)} className={`min-h-11 rounded-full border px-5 text-sm font-bold ${hoja === k ? "border-primary bg-primary text-white" : "border-border bg-surface hover:border-primary"}`}>{n}</button>
+        ))}
+      </div>
+      {hoja === "vacante" ? <TallerVacante /> : <ColoresYLetras />}
+    </div>
+  );
+}
+
+/** Tipografía y colores de todo el sitio, con vista previa en vivo. */
+function ColoresYLetras() {
   const [guardada, setGuardada] = useState<TipoApariencia>(aparienciaOriginal);
   const [a, setA] = useState<TipoApariencia>(aparienciaOriginal);
   const [cargando, setCargando] = useState(true);

@@ -203,7 +203,7 @@ function Admin() {
     items: [
       { id: "control", label: "Interruptores y avisos", desc: "Encender o pausar funciones del sitio", icono: ToggleRight, pistas: "pausar apagar encender aviso sitio" },
       { id: "textos", label: "Textos del sitio", desc: "Títulos de la portada y datos de pago", icono: Type, pistas: "portada titulos pago" },
-      { id: "apariencia", label: "Apariencia", desc: "Colores e imagen de la portada", icono: Palette, pistas: "colores portada" },
+      { id: "apariencia", label: "Apariencia", desc: "Diseño de la página de la vacante, colores y letras", icono: Palette, pistas: "colores portada taller vacante diseño secciones" },
       { id: "usuarios", label: "Usuarios", desc: "Cuentas y permisos de administración", icono: UserCog, pistas: "admin roles cuentas" },
       { id: "actividad", label: "Actividad", desc: "Historial de cambios en el panel", icono: History, pistas: "auditoria historial" },
       { id: "exportar", label: "Descargar datos", desc: "Bajar listas en Excel o CSV", icono: Download, pistas: "csv excel exportar" },

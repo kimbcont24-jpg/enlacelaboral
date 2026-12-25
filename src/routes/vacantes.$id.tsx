@@ -4,7 +4,7 @@ import { InsigniaVacante } from "@/components/insignias/InsigniaVacante";
 import { CalificacionCorta } from "@/components/empresa/CalificacionCorta";
 import { viaAplicar } from "@/lib/mensajes";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { VacanteNoDisponible } from "@/components/site/VacanteNoDisponible";
 import { MIN_RANGO, pesos, useReferenciaSalario } from "@/lib/radar-salarial";
@@ -43,16 +43,24 @@ import { ContactoDirecto, tieneContactoDirecto } from "@/components/site/Contact
 import { revisarVacante } from "@/lib/inclusion";
 import { empresaOculta, esParticular, nombreEmpresa, parrafos, presentar } from "@/lib/presentar";
 import { Beneficios, Funciones, Lugares, Notas, PasosAplicar, Requisitos, Seccion, SeccionTitulo, Vigencia } from "@/components/site/VacanteSecciones";
+import type { Dia } from "@/lib/dia-a-dia";
 import { useAhora } from "@/lib/reloj";
 import { UnDia } from "@/components/site/UnDia";
+import { comoAplicar, YaCubierta } from "@/components/vacante/piezas";
+import { useTaller } from "@/components/vacante/taller";
+import "@/components/vacante/vista-vacante.css";
+import { disenoPublicado } from "@/lib/diseno-vacante";
+
+// Solo se baja si hay un diseño publicado desde el panel (o si se está viendo dentro de él).
+const VistaVacante = lazy(() => import("@/components/vacante/VistaVacante").then((m) => ({ default: m.VistaVacante })));
 
 export const Route = createFileRoute("/vacantes/$id")({
   loader: async ({ params }) => {
     // Lo que suele hacerse en cada oficio. Las guías no viajan con la página: llega solo la de esta vacante. Se piden a la vez para no sumar espera.
     const guias = import("@/lib/dia-a-dia").catch(() => null);
-    const job = await fetchVacante(params.id);
+    const [job, diseno] = await Promise.all([fetchVacante(params.id), disenoPublicado()]);
     if (!job) throw notFound();
-    return { job, dia: (await (await guias)?.diaDe(job).catch(() => null)) ?? null };
+    return { job, diseno, dia: (await (await guias)?.diaDe(job).catch(() => null)) ?? null };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Vacante no disponible | Enlace Laboral" }, { name: "robots", content: "noindex" }] };
@@ -78,15 +86,6 @@ export const Route = createFileRoute("/vacantes/$id")({
   component: Detalle,
   notFoundComponent: () => <VacanteNoDisponible id={Route.useParams().id} />,
 });
-
-/** Dice con claridad qué pasa al tocar "Aplicar", según cómo recibe candidatos la empresa. */
-function comoAplicar(job: Vacante): { Icono: typeof Mail; texto: string } {
-  const e = enlaceAplicar(job.aplicar);
-  if (!e) return { Icono: FileText, texto: "Dejas tu nombre y tu contacto en un formulario corto. Puedes incluir tu CV. No necesitas crear cuenta." };
-  if (e.href.startsWith("mailto:")) return { Icono: Mail, texto: "Envías tu CV al correo de la empresa." };
-  if (e.href.includes("wa.me")) return { Icono: MessageCircle, texto: "Le escribes a la empresa por WhatsApp. Te abrimos el chat." };
-  return { Icono: Link2, texto: "Sigues el enlace de la empresa para aplicar en su propio sitio." };
-}
 
 /** Cuándo se comprobó que sigue abierta y de dónde sale la fecha de cierre: así nadie aplica a ciegas a una vacante vieja. */
 function Confianza({ job }: { job: Vacante }) {
@@ -143,7 +142,39 @@ function Sueldo({ job, texto }: { job: Vacante; texto: string }) {
   );
 }
 
+/** La página de siempre o, si Kim publicó un diseño en Admin → Apariencia, la que ella armó. */
 function Detalle() {
+  const { job, dia, diseno: publicado } = Route.useLoaderData();
+  const { diseno, editor, aviso } = useTaller(publicado);
+  if (!diseno) return <DetalleOriginal />;
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      {!editor && <Presencia job={job} dia={dia} />}
+      {aviso && <p className="bg-[#ffd84d] px-4 py-2 text-center text-sm font-bold text-[#0a2f5c]">{aviso}</p>}
+      <Header />
+      <Suspense fallback={<div className="min-h-screen" />}><VistaVacante key={job.id} job={job} dia={dia} diseno={diseno} editor={editor} /></Suspense>
+      <Footer />
+    </div>
+  );
+}
+
+/** Lo que pasa por detrás al abrir una vacante: contar la vista, avisarle a Nexa y contar quién llegó de un aviso. */
+function Presencia({ job, dia }: { job: Vacante; dia: Dia | null }) {
+  // Cuenta una vista por persona y sesión, para que la empresa vea cuánta gente vio su vacante.
+  useEffect(() => (window.location.search.includes("taller=") ? undefined : registrarVista(job.id, job.estado)), [job.id, job.estado]);
+  // Nexa sabe qué vacante se está viendo, para responder sobre ella.
+  useEffect(() => { contextoNexa.vacante = job; contextoNexa.dia = dia; return () => { if (contextoNexa.vacante === job) { contextoNexa.vacante = null; contextoNexa.dia = null; } }; }, [job, dia]);
+  // Llegó desde el comentario de «Avisos a reclutadores» (?av=<codigo>): se cuenta el clic.
+  useEffect(() => {
+    try {
+      const av = new URLSearchParams(window.location.search).get("av");
+      if (av && /^[a-f0-9]{7}$/.test(av)) void (supabase.rpc as unknown as (f: string, a: Record<string, unknown>) => Promise<unknown>)("aviso_evento", { p_codigo: av, p_tipo: "vacante" });
+    } catch { /* sin rastreo */ }
+  }, [job.id]);
+  return null;
+}
+
+function DetalleOriginal() {
   // La hora con que se calculan los tiempos («hace 3 h», «Nueva»…): la de la página al conectarla; después, la real (ver lib/reloj).
   const ahora = useAhora();
   const { job, dia } = Route.useLoaderData();
@@ -172,18 +203,6 @@ function Detalle() {
   // Un resumen escrito TODO EN MAYÚSCULAS se muestra como oración normal.
   const lede = primero && primero === primero.toUpperCase() ? primero.charAt(0) + primero.slice(1).toLowerCase() : primero;
   const irAplicar = () => (directo ? document.getElementById("aplicar-directo")?.scrollIntoView({ behavior: "smooth", block: "center" }) : aplicar(job));
-
-  // Cuenta una vista por persona y sesión, para que la empresa vea cuánta gente vio su vacante.
-  useEffect(() => registrarVista(job.id, job.estado), [job.id, job.estado]);
-  // Nexa sabe qué vacante se está viendo, para responder sobre ella.
-  useEffect(() => { contextoNexa.vacante = job; contextoNexa.dia = dia; return () => { if (contextoNexa.vacante === job) { contextoNexa.vacante = null; contextoNexa.dia = null; } }; }, [job, dia]);
-  // Llegó desde el comentario de «Avisos a reclutadores» (?av=<codigo>): se cuenta el clic.
-  useEffect(() => {
-    try {
-      const av = new URLSearchParams(window.location.search).get("av");
-      if (av && /^[a-f0-9]{7}$/.test(av)) void (supabase.rpc as unknown as (f: string, a: Record<string, unknown>) => Promise<unknown>)("aviso_evento", { p_codigo: av, p_tipo: "vacante" });
-    } catch { /* sin rastreo */ }
-  }, [job.id]);
 
   // La barra de abajo (celular) aparece solo cuando el botón grande ya no se ve.
   const botonRef = useRef<HTMLDivElement>(null);
@@ -221,6 +240,7 @@ function Detalle() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <Presencia job={job} dia={dia} />
       <Header />
 
       <section className="hero-dark pb-20 pt-6 lg:pb-28 lg:pt-8">
@@ -526,32 +546,4 @@ function SobreEmpresa({ vacanteId }: { vacanteId: string }) {
       <Link to="/empresa/$id" params={{ id: e.id }} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#1557c4] hover:underline">{e.activas > 1 ? `Ver sus ${e.activas} vacantes` : "Ver la página de la empresa"}</Link>
     </section>
   );
-}
-
-/** Aviso de que ya la cubrieron, con confirmación en dos pasos para evitar toques sin querer. */
-function YaCubierta({ id }: { id: string }) {
-  const clave = `enlace-cubierta-${id}`;
-  const [hecho, setHecho] = useState(false);
-  useEffect(() => { try { setHecho(!!localStorage.getItem(clave)); } catch { /* sin almacenamiento */ } }, [clave]);
-  const [enviando, setEnviando] = useState(false);
-  const [confirmando, setConfirmando] = useState(false);
-  if (hecho) return <p className="mt-3 text-center text-xs font-semibold text-success">Gracias por avisar. Lo revisamos.</p>;
-  const avisar = async () => {
-    setEnviando(true);
-    const { error } = await supabase.rpc("reportar_vacante", { p_id: id, p_motivo: "Ya no está disponible", p_detalle: "Aviso rápido desde la vacante" });
-    setEnviando(false);
-    if (error) return void toast.error("No se pudo enviar. Intenta otra vez.");
-    try { localStorage.setItem(clave, "1"); } catch { /* sin almacenamiento */ }
-    setHecho(true);
-  };
-  if (confirmando) return (
-    <div role="dialog" aria-label="Confirmar aviso" className="mt-3 rounded-xl border bg-muted/40 p-3 text-center">
-      <p className="text-sm font-semibold text-foreground">¿Te dijeron que ya la cubrieron?</p>
-      <div className="mt-2 flex flex-wrap justify-center gap-2">
-        <button type="button" disabled={enviando} onClick={() => void avisar()} className="rounded-full bg-[#0b2d5c] px-4 py-1.5 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60">{enviando ? "Enviando…" : "Sí, ya la cubrieron"}</button>
-        <button type="button" disabled={enviando} onClick={() => setConfirmando(false)} className="rounded-full border bg-background px-4 py-1.5 text-xs font-semibold text-foreground hover:bg-muted">No, me equivoqué</button>
-      </div>
-    </div>
-  );
-  return <button type="button" onClick={() => setConfirmando(true)} className="mt-3 w-full text-center text-xs font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:opacity-60">¿Llamaste y ya la cubrieron? Avísanos</button>;
 }
