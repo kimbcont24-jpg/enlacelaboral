@@ -1,4 +1,4 @@
-import { leer, type Borrador } from "@/lib/extraer";
+import { arreglarSiglas, leer, sinIcono, type Borrador } from "@/lib/extraer";
 import { senalesRiesgo } from "@/lib/antiestafa";
 import { crearLectorFlyer, ordenar } from "@/lib/lector-flyer";
 
@@ -190,7 +190,7 @@ export async function leerFoto(lector: Lector, lectura: HTMLCanvasElement, onPro
 
 /** Limpia los errores típicos de la lectura: viñetas raras, barras, símbolos sueltos. */
 export function limpiarOCR(texto: string): string {
-  return texto
+  return arreglarSiglas(texto)
     .replace(/\r/g, "")
     .split("\n")
     .flatMap((l) => (l.split(/\s[|¦]\s/).length >= 3 ? l.split(/\s[|¦]\s/) : [l]))
@@ -199,8 +199,10 @@ export function limpiarOCR(texto: string): string {
       .replace(/^\s*[>»›~|¢©®°·.]+\s+/, "• ")
       .replace(/[|¦]/g, " ")
       .replace(/[“”]/g, '"')
+      .replace(/^(\W*apl[ií]ca)\s+a[gq]u[ií1l]\b/i, "$1 aquí")
       .replace(/\s{2,}/g, " ")
       .trim())
+    .map(sinIcono)
     .filter((l) => l.length > 1 && /[\p{L}\p{N}]/u.test(l) && !/^[^\p{L}\p{N}]+$/u.test(l))
     .join("\n");
 }
@@ -217,6 +219,8 @@ function unirCorreos(texto: string): string {
     .replace(/@(?:gmaii|gmai1|gmall|gmial|gmaill|grnail)\.com\b/gi, "@gmail.com")
     .replace(/@(?:hotmaii|hotmai1|hotmall)\.com\b/gi, "@hotmail.com")
     .replace(/(@[\w-]+\.(?:com|edu|gob|org|net))\.(?:de|d0|oo)\b/gi, "$1.do")
+    // «Irodriguez@msa.com.do»: en un correo escrito en minúsculas, una I mayúscula es una ele
+    .replace(/[\w.+-]+@[\w.-]+/g, (c) => (/I/.test(c) && !/[A-HJ-Z]/.test(c) ? c.replace(/I/g, "l") : c))
     // «rhh@»: el lector se come una de las dos erres
     .replace(/(?<![\w.+-])rhh@/gi, "rrhh@")
     // «vacantesghegmail.com»: la @ salió como una letra pegada al dominio
