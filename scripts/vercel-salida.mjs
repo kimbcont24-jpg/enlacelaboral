@@ -38,7 +38,7 @@ config.routes = [
   { src: "^/assets/(.*)$", headers: cabecera, continue: true },
   { src: "^/(video|img|flyers|ocr|email)/(.*)$", headers: medios, continue: true },
   { src: "^/og/resvg\\.wasm$", headers: medios, continue: true },
-  { src: "^/(favicon\\.(svg|ico)|icon-\\d+\\.png|apple-touch-icon\\.png|enlace-laboral-logo\\.png|site\\.webmanifest)$", headers: iconos, continue: true },
+  { src: "^/(favicon\\.(svg|ico)|favicon-\\d+\\.png|icon-\\d+\\.png|apple-touch-icon\\.png|enlace-laboral-logo\\.png|site\\.webmanifest)$", headers: iconos, continue: true },
 ];
 writeFileSync(ruta, JSON.stringify(config, null, 2));
 console.log("vercel-salida: caché de un año para /assets y de 7 días para fotos, videos y flyers que existen");
