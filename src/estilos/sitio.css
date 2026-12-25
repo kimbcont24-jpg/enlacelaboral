@@ -468,10 +468,55 @@ html.a11y-lectura p, html.a11y-lectura li { max-width: 70ch; }
 .faro-ferias { animation: entra-arriba .7s var(--ease-out-expo) 240ms both; }
 @media (prefers-reduced-motion: reduce) { .faro-borde, .faro-destello, .faro-puntos, .faro-ferias { animation: none; } }
 
-/* Mapa del empleo (/explorar): los bloques entran uno tras otro. */
-@keyframes mosaico-entra { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
-.mosaico-tile { animation: mosaico-entra .45s cubic-bezier(.2,.8,.2,1) both; }
-@media (prefers-reduced-motion: reduce) { .mosaico-tile { animation: none; } }
+/* Empleo por provincia (/explorar) · 24 dic 2026: cada provincia es una postal con su dibujo. */
+.expl-hero { position: relative; overflow: hidden; padding: 2.75rem 0 2.5rem; color: #fff; background: radial-gradient(60% 120% at 88% 10%, #1d6ff2 0%, transparent 70%), linear-gradient(120deg, #0a2f5c, #0f4aa8); }
+.expl-hero h1 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.03em; line-height: 1.12; font-size: clamp(1.75rem, 1.1rem + 2.7vw, 3rem); text-wrap: balance; }
+.expl-hero h1 em { font-style: normal; color: #ffd84d; }
+.expl-hero p { margin-top: .9rem; max-width: 34rem; color: #dce9ff; font-size: 1.08rem; line-height: 1.5; }
+.expl-abanico { display: none; }
+@media (min-width: 1024px) {
+  .expl-abanico { display: flex; justify-content: center; padding: .5rem 0; }
+  .expl-abanico img { width: 11.5rem; height: auto; border: 7px solid #fff; border-radius: 20px; box-shadow: 0 18px 40px rgb(4 20 45 / .38); }
+  .expl-abanico img:nth-child(1) { transform: rotate(-9deg) translate(1.6rem, .9rem); }
+  .expl-abanico img:nth-child(2) { z-index: 1; transform: translateY(-.4rem) scale(1.1); }
+  .expl-abanico img:nth-child(3) { transform: rotate(9deg) translate(-1.6rem, .9rem); }
+}
+.postales { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem .75rem; margin-top: 1.5rem; }
+.postal { animation: postal-entra .5s var(--ease-out-expo) calc(var(--i) * 25ms) both; }
+@keyframes postal-entra { from { opacity: 0; transform: translateY(14px); } }
+.postal a { display: block; border-radius: 18px; }
+.postal-img { position: relative; display: block; aspect-ratio: 64 / 60; overflow: hidden; border-radius: 18px; box-shadow: 0 6px 16px rgb(10 47 92 / .13); transition: transform .3s var(--ease-out-expo), box-shadow .3s; }
+.postal-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease-out-expo); }
+.postal-n { position: absolute; left: .4rem; bottom: .4rem; border-radius: 99px; background: #fff; color: #0a2f5c; padding: .18rem .5rem; font-size: .75rem; font-weight: 800; line-height: 1.2; }
+.postal b { display: block; margin-top: .6rem; font-size: .9rem; line-height: 1.2; color: #0a2f5c; text-wrap: balance; }
+.postal small { display: block; margin-top: .15rem; font-size: .8rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.postal a:hover .postal-img { transform: translateY(-5px) rotate(-1deg); box-shadow: 0 16px 30px rgb(10 47 92 / .22); }
+.postal a:hover img { transform: scale(1.06); }
+.postal a:hover b { color: var(--primary); }
+.expl-fichas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: 1.5rem; }
+.expl-fichas[hidden] { display: none; }
+.expl-fichas a { display: flex; height: 100%; flex-direction: column; overflow: hidden; border-radius: 18px; background: var(--surface); box-shadow: 0 4px 14px rgb(10 47 92 / .09); transition: transform .3s var(--ease-out-expo), box-shadow .3s; }
+.expl-fichas a:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgb(10 47 92 / .17); }
+.expl-fichas img { width: 100%; height: 5.5rem; object-fit: cover; }
+.expl-fichas span { padding: .7rem .8rem .8rem; }
+.expl-fichas b { display: block; font-size: .92rem; line-height: 1.2; color: #0a2f5c; }
+.expl-fichas small { display: block; margin-top: .2rem; font-size: .82rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+@media (min-width: 640px) {
+  .postal-casa { grid-column: span 4; }
+  .postal-casa a { display: flex; align-items: center; gap: 1.5rem; height: 100%; max-height: 11rem; overflow: hidden; background: #0a2f5c; }
+  .postal-casa .postal-img { height: 100%; min-height: 9rem; flex: none; border-radius: 0; box-shadow: none; }
+  .postal-casa a:hover .postal-img { transform: none; box-shadow: none; }
+  .postal.postal-casa b, .postal.postal-casa a:hover b { margin: 0; color: #fff; font-size: 1.5rem; }
+  .postal.postal-casa small { margin-top: .35rem; color: #dce9ff; font-size: 1rem; }
+  .postales { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6rem 1.1rem; }
+  .postal b { font-size: 1.02rem; } .postal small { font-size: .9rem; }
+  .expl-fichas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .expl-fichas a { flex-direction: row; align-items: center; min-height: 6rem; }
+  .expl-fichas img { width: 6rem; height: 100%; flex: none; }
+  .expl-fichas b { font-size: 1rem; }
+}
+@media (min-width: 1024px) { .expl-hero { padding: 3rem 0; } .postales { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .postal { animation: none; } .postal *, .expl-fichas a { transition: none; } }
 
 /* ── Blog «Entre líneas» ── */
 .blog-cuerpo > * + * { margin-top: 1.35em; }
