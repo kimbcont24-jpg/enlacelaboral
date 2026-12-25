@@ -74,7 +74,19 @@ for (const post of plan.posts) {
     let lam = post.laminas[i];
     if (lam.tipo === "encuesta" && lam.slug && !lam.pregunta) lam = completarEncuesta(lam, await datosEncuesta(lam.slug));
     if (lam.tipo === "foto") lam = await resolverFoto(lam, `${post.slug}-${i + 1}`);
-    const png = await imagenLamina(lam, post.paleta, n > 1 ? `${i + 1}/${n}` : null, "http://local");
+    let png: Buffer | Uint8Array | undefined;
+    // Si una foto no se puede dibujar (formato raro), se prueba con la siguiente; al final, sin foto.
+    for (let intento = 0; !png; intento++) {
+      try {
+        png = await imagenLamina(lam, post.paleta, n > 1 ? `${i + 1}/${n}` : null, "http://local");
+      } catch (e) {
+        if (lam.tipo !== "foto" || !lam.foto) throw e;
+        console.warn("foto no se pudo dibujar, pruebo otra", post.slug, intento, String(e).slice(0, 120));
+        creditos.pop();
+        const base = post.laminas[i];
+        lam = intento < 4 ? await resolverFoto({ ...base, n: (base.n ?? 0) + intento + 1 }, `${post.slug}-${i + 1}`) : { ...base, foto: undefined, buscar: undefined };
+      }
+    }
     writeFileSync(`${dir}/${post.slug}-${i + 1}.png`, png);
   }
   console.log("ok", post.dia, post.slug, n);
