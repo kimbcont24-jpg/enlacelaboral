@@ -8,7 +8,7 @@
 // provincias, observatorio, ferias, duelo, ranking y blog). Así el inicio no baja la lista completa: la pide solo cuando
 // la persona busca, filtra o quiere ver más (ver useVacantesSi en lib/vacantes).
 import { fechaPulso, calcularPulso, type CifrasPulso } from "@/components/site/PulsoHoy";
-import { areasDelDia, fechaLargaRD, NUEVAS_EN_PORTADA, type ResumenDia } from "@/components/site/NuevasHoy";
+import { fechaLargaRD, NUEVAS_EN_PORTADA, type ResumenDia } from "@/components/site/NuevasHoy";
 import { articulosPublicados, categoria, minutosLectura } from "@/lib/blog";
 import { esBilingue } from "@/lib/bilingue";
 import { NIVELES_INFO, nivelDe } from "@/lib/clasificacion";
@@ -188,7 +188,7 @@ async function armar(): Promise<PaquetePortada | null> {
     // De cada día viajan solo las tarjetas que se muestran. Las de ayer, solo si hoy aún no ha entrado ninguna.
     hoy: delDia.hoy.slice(0, NUEVAS_EN_PORTADA),
     ayer: delDia.hoy.length ? [] : delDia.ayer.slice(0, NUEVAS_EN_PORTADA),
-    resumenDia: { nHoy: delDia.hoy.length, nAyer: delDia.ayer.length, fechaHoy: fechaLargaRD(ahora), fechaAyer: fechaLargaRD(ahora - 864e5), areasHoy: areasDelDia(delDia.hoy), areasAyer: areasDelDia(delDia.ayer) },
+    resumenDia: { nHoy: delDia.hoy.length, nAyer: delDia.ayer.length, fechaHoy: fechaLargaRD(ahora), fechaAyer: fechaLargaRD(ahora - 864e5) },
     recientes,
     tarjetas: elegirPortada(jobs, portada.config, portada.aliadasAMano).map((x) => x.job),
     conteos: conteos(jobs),

@@ -127,7 +127,7 @@ function Home() {
         <Tramo h="vac" className="ini-vac">
           <div className="ini-z">
             <PulsoHoy cifras={p?.pulso ?? null} fecha={p?.fechaCorta ?? ""} />
-            <NuevasHoy total={total} hoy={delDia.hoy} ayer={delDia.ayer} resumen={p?.resumenDia ?? null} completa={completa} pedir={pedir} alMostrar={setVistasEnFila} />
+            <NuevasHoy hoy={delDia.hoy} ayer={delDia.ayer} resumen={p?.resumenDia ?? null} completa={completa} pedir={pedir} alMostrar={setVistasEnFila} />
           </div>
         </Tramo>
         <Tramo h="rec" aria-labelledby="t-recientes">
