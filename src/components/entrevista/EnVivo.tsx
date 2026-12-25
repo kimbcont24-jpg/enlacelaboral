@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, Check, ChevronDown, Copy, Keyboard, Lightbulb, Mic, Play, RotateCcw, Send, Square, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Copy, HandCoins, Keyboard, Lightbulb, Mic, Play, RotateCcw, Send, Square, Volume2, VolumeX, X } from "lucide-react";
 
+import { Cara, Nexa, type Animo } from "@/components/entrevista/Nexa";
 import { GENERALES, POR_ROL, type Pregunta } from "@/lib/entrevista";
 import { PIEZAS, analizar, callar, decir, escuchar, hayOido, hayVoz, repregunta, type Analisis, type Dictado, type Marca, type Tema } from "@/lib/entrevista-escucha";
 import { contarEntrevista } from "@/lib/entrevista-uso";
@@ -15,11 +16,14 @@ const leer = <T,>(k: string, vacio: T): T => { try { return (JSON.parse(localSto
 const poner = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } };
 const LIMITE = 90;
 
+/** Lo que ya existe en la página (nervios, salario, derechos…) para usarlo sin salir de la práctica. */
+export type Ayuda = { id: string; t: string; I: typeof Mic };
 type Modo = "calma" | "real";
 type Turno = { q: Pregunta; texto: string; seg: number; analisis: Analisis | null; antes?: Analisis; voz: boolean; audio?: string; repregunta?: string };
 type Sesion = { fecha: string; n: number; completas: number };
 
 const COLOR: Record<Marca["pieza"], string> = { contexto: "bg-[#d6e5fd]", accion: "bg-[#c9f0d8]", resultado: "bg-[#ffe48a]", numero: "bg-[#e0d6ff]", pasos: "bg-[#d6e5fd]", motivo: "bg-[#ffe48a]", cifra: "bg-[#c9f0d8]", pregunta: "bg-[#d6e5fd]", muletilla: "underline decoration-[#c27803] decoration-wavy underline-offset-4", duda: "underline decoration-[#c27803] decoration-wavy underline-offset-4" };
+const ORDEN = Object.keys(PIEZAS);
 const reloj = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 /** Preguntas distintas cada vez: las del puesto van rotando según cuántas prácticas lleva la persona. */
@@ -30,7 +34,7 @@ function armar(modo: Modo, rol: Rol | null, temas: Tema[], vuelta: number): Preg
   return modo === "calma" ? [g("g1"), ...propias, ...relleno, g("g6")] : [g("g1"), ...propias, ...relleno, g("g6"), g("g7"), g("g10")];
 }
 
-export default function EnVivo({ rol, temas = [], titulo, una, onCerrar }: { rol: Rol | null; temas?: Tema[]; titulo?: string; una?: Pregunta | null; onCerrar: () => void }) {
+export default function EnVivo({ rol, temas = [], titulo, una, ayudas = [], panelDe, onAyuda, onCerrar }: { rol: Rol | null; temas?: Tema[]; titulo?: string; una?: Pregunta | null; ayudas?: Ayuda[]; panelDe?: (id: string, ir: (id: string) => void) => ReactNode; onAyuda?: (id: string | null) => void; onCerrar: () => void }) {
   const [fase, setFase] = useState<"sala" | "pregunta" | "nota" | "informe">(una ? "pregunta" : "sala");
   const [modo, setModo] = useState<Modo>("calma");
   const [oido] = useState(hayOido), [conVoz, setConVoz] = useState(hayVoz);
@@ -39,6 +43,8 @@ export default function EnVivo({ rol, temas = [], titulo, una, onCerrar }: { rol
   const [i, setI] = useState(0);
   const [estado, setEstado] = useState<"habla" | "espera" | "oye">("espera");
   const [texto, setTexto] = useState(""), [seg, setSeg] = useState(0), [aviso, setAviso] = useState(""), [pista, setPista] = useState(false);
+  const [ayuda, setAyuda] = useState<string | null>(null);
+  const verAyuda = (id: string | null) => { parar.current(); callar(); setEstado("espera"); setAyuda(id); onAyuda?.(id); requestAnimationFrame(() => caja.current?.querySelector("[data-rueda]")?.scrollTo({ top: 0 })); };
   const [suelta, setSuelta] = useState(!!una); // práctica de una sola pregunta, o repetir una desde el resumen
   const [previa, setPrevia] = useState<Sesion | null>(null);
   const caja = useRef<HTMLDivElement>(null), dictado = useRef<Dictado | null>(null), parar = useRef<() => void>(() => {}), cinta = useRef<MediaRecorder | null>(null), campo = useRef<HTMLTextAreaElement>(null), titular = useRef<HTMLHeadingElement>(null);
@@ -53,7 +59,7 @@ export default function EnVivo({ rol, temas = [], titulo, una, onCerrar }: { rol
     const tecla = (e: KeyboardEvent) => {
       if (e.key === "Escape") { cerrar.current(); return; }
       if (e.key !== "Tab" || !caja.current) return;
-      const l = [...caja.current.querySelectorAll<HTMLElement>("button:not(:disabled),a[href],textarea,summary,audio")].filter((x) => x.offsetParent), a = l[0], z = l[l.length - 1];
+      const l = [...caja.current.querySelectorAll<HTMLElement>("button:not(:disabled),a[href],input,textarea,summary,audio")].filter((x) => x.offsetParent), a = l[0], z = l[l.length - 1];
       if (e.shiftKey && (document.activeElement === a || document.activeElement === caja.current)) { e.preventDefault(); z?.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a?.focus(); }
     };
     document.addEventListener("keydown", tecla);
@@ -124,84 +130,89 @@ export default function EnVivo({ rol, temas = [], titulo, una, onCerrar }: { rol
   const repetir = (k = i, desdeResumen = false) => { contarEntrevista("repitio", rol?.id); const x = turnos[k]!; cambiar(k, { antes: x.analisis ?? undefined, repregunta: undefined, texto: "", seg: 0, audio: undefined }); limpiar(); if (desdeResumen) { setSuelta(true); setI(k); } setFase("pregunta"); };
   const saltar = () => { cambiar(i, { analisis: t?.analisis ?? null }); if (enRe) { if (suelta || modo === "calma") setFase("nota"); else seguir2(); } else seguir2(); };
 
-  const cara: Animo = fase === "informe" ? "feliz" : fase === "nota" ? "feliz" : estado;
+  const animo: Animo = estado;
+  const claro = fase === "sala" && !ayuda, elegida = ayudas.find((x) => x.id === ayuda);
+  // En calma, Nexa va anotando mientras la persona habla: se ve en el momento qué ya dijo y qué falta.
+  const enCurso = useMemo(() => (q && (modo === "calma" || suelta) && fase === "pregunta" ? analizar(q, texto) : null), [q, texto, modo, suelta, fase]);
+  const redondo = `grid size-11 place-items-center rounded-full ${claro ? "bg-white text-[#0a2f5c] hover:bg-[#f6f3ff]" : "bg-white/10 hover:bg-white/20"}`;
   return (
-    <div className="no-print fixed inset-0 z-[70] bg-[#0a2f5c] text-white" role="dialog" aria-modal="true" aria-label="Practicar entrevista en vivo" data-nexa-no>
+    <div className={`no-print fixed inset-0 z-[70] transition-colors duration-700 ${claro ? "bg-[#d9ccff] text-[#0a2f5c]" : "bg-[#0a2f5c] text-white"}`} role="dialog" aria-modal="true" aria-label="Practicar entrevista en vivo" data-nexa-no>
       <div ref={caja} tabIndex={-1} className="mx-auto flex h-[100dvh] max-w-5xl flex-col outline-none">
         <header className="flex items-center gap-3 px-4 py-3 sm:px-6">
-          {fase === "pregunta" || fase === "nota"
+          {ayuda ? <button type="button" onClick={() => verAyuda(null)} className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 font-bold hover:bg-white/10"><ArrowLeft className="size-5" aria-hidden="true" /> Volver con Nexa</button>
+            : fase === "pregunta" || fase === "nota"
             ? <div className="flex flex-1 items-center gap-3"><span className="text-sm font-bold tabular-nums text-white/80">{suelta ? "Una pregunta" : `${i + 1} de ${turnos.length}`}</span>{!suelta && <span className="flex flex-1 gap-1.5 sm:max-w-xs" aria-hidden="true">{turnos.map((x, n) => <span key={x.q.id} className={`h-1.5 flex-1 rounded-full ${n < i ? "bg-[#7ee2a8]" : n === i ? "bg-[#ffd84d]" : "bg-white/20"}`} />)}</span>}</div>
-            : <p className="flex-1 truncate font-bold">{titulo ?? (rol ? rol.nombre.split(" / ")[0] : "Entrevista en vivo")}</p>}
-          {hayVoz() && fase !== "informe" && <button type="button" onClick={() => { if (conVoz) { parar.current(); callar(); setEstado((e) => (e === "habla" ? "espera" : e)); } setConVoz(!conVoz); }} aria-pressed={conVoz} aria-label={conVoz ? "Quitar la voz de Nexa" : "Poner la voz de Nexa"} className="grid size-11 place-items-center rounded-full bg-white/10 hover:bg-white/20">{conVoz ? <Volume2 className="size-5" /> : <VolumeX className="size-5" />}</button>}
-          <button type="button" onClick={onCerrar} aria-label="Cerrar la práctica" className="grid size-11 place-items-center rounded-full bg-white/10 hover:bg-white/20"><X className="size-5" /></button>
+            : <p className="flex-1 truncate font-bold">{titulo ?? (rol ? rol.nombre.split(" / ")[0] : "Practica con Nexa")}</p>}
+          <span className="ml-auto flex gap-2">
+            {hayVoz() && fase !== "informe" && !ayuda && <button type="button" onClick={() => { if (conVoz) { parar.current(); callar(); setEstado((e) => (e === "habla" ? "espera" : e)); } setConVoz(!conVoz); }} aria-pressed={conVoz} aria-label={conVoz ? "Quitar la voz de Nexa" : "Poner la voz de Nexa"} className={redondo}>{conVoz ? <Volume2 className="size-5" /> : <VolumeX className="size-5" />}</button>}
+            <button type="button" onClick={onCerrar} aria-label="Cerrar la práctica" className={redondo}><X className="size-5" /></button>
+          </span>
         </header>
 
         <div data-rueda className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-6 sm:px-6">
-          {fase === "sala" && (
-            <div className="ent-sale m-auto grid w-full max-w-3xl gap-6 py-4 md:grid-cols-[11rem_1fr] md:items-center md:gap-10">
-              <Cara animo="feliz" className="mx-auto w-24 md:w-44" />
-              <div>
-                <h2 className="text-balance text-center text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl md:text-left">Soy Nexa. Hoy te entrevisto yo.</h2>
-                <p className="mt-3 text-center text-lg text-white/85 md:text-left">{temas.length ? "Leí lo que pide la vacante. Te voy a preguntar por esto:" : "Te pregunto, me contestas y te digo qué se entendió y qué faltó."}</p>
-                {temas.length > 0 && <p className="mt-3 flex flex-wrap justify-center gap-2 md:justify-start">{temas.slice(0, 6).map((x) => <span key={x.k} className="rounded-full bg-[#e0d6ff] px-3.5 py-1.5 text-sm font-bold text-[#0a2f5c]">{x.k}</span>)}</p>}
-                <div role="radiogroup" aria-label="Cómo quieres practicar" className="mt-6 grid gap-3 sm:grid-cols-2">
-                  {([["calma", "Con calma", "3 preguntas. Te ayudo después de cada una."], ["real", "Como la de verdad", "6 preguntas, con repreguntas. El resumen sale al final."]] as const).map(([v, a, b]) => (
-                    <button key={v} type="button" role="radio" aria-checked={modo === v} onClick={() => setModo(v)} className={`rounded-2xl p-4 text-left transition ${modo === v ? "bg-white text-[#0a2f5c]" : "bg-white/10 hover:bg-white/15"}`}><span className="flex items-center justify-between gap-2 text-lg font-extrabold">{a}{modo === v && <Check className="size-5 text-[#1d6ff2]" aria-hidden="true" />}</span><span className={`mt-1 block text-[15px] leading-snug ${modo === v ? "text-[#3b4a63]" : "text-white/80"}`}>{b}</span></button>
+          {ayuda && elegida && panelDe && <div className="ent-sale mx-auto w-full max-w-4xl rounded-3xl bg-surface p-5 text-foreground sm:p-8">{panelDe(ayuda, verAyuda)}</div>}
+
+          {fase === "sala" && !ayuda && (
+            <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center sm:justify-center">
+              <h2 className="mt-1 text-balance text-center text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">Soy Nexa. Hoy te entrevisto yo.</h2>
+              <div className="overflow-hidden px-6 pt-3"><Nexa animo="feliz" className="nx-sube -mb-7 h-36 w-auto sm:-mb-9 sm:h-52" /></div>
+              <div className="relative z-10 w-full rounded-3xl bg-white p-4 shadow-[0_24px_0_-12px_#b9a5f5] sm:p-6">
+                {temas.length > 0 && <p className="mb-4 flex flex-wrap items-center gap-2 px-1 text-[15px]">La vacante pide {temas.slice(0, 5).map((x) => <span key={x.k} className="rounded-full bg-[#e9e2ff] px-3 py-1 text-sm font-bold">{x.k}</span>)}</p>}
+                <div role="radiogroup" aria-label="Cómo quieres practicar" className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                  {([["calma", "Con calma", "3 preguntas. Te ayudo en cada una."], ["real", "Como la de verdad", "6 preguntas y repreguntas. Resumen al final."]] as const).map(([v, a, b]) => (
+                    <button key={v} type="button" role="radio" aria-checked={modo === v} onClick={() => setModo(v)} className={`rounded-2xl p-3.5 text-left transition sm:p-4 ${modo === v ? "bg-[#0a2f5c] text-white" : "bg-[#f3efff] hover:bg-[#e9e2ff]"}`}><span className="block font-extrabold leading-tight sm:text-lg">{a}</span><span className={`mt-1 block text-sm leading-snug sm:text-[15px] ${modo === v ? "text-white/85" : "text-[#3b4a63]"}`}>{b}</span></button>
                   ))}
                 </div>
-                <button type="button" onClick={empezar} className="fx-btn mt-6 flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-[#ffd84d] px-8 text-lg font-extrabold text-[#0a2f5c] sm:w-auto">Empezar <ArrowRight className="size-5" aria-hidden="true" /></button>
-                <Privado oido={oido} />
+                <button type="button" onClick={empezar} className="fx-btn mt-3 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#ffd84d] text-lg font-extrabold">Empezar <ArrowRight className="size-5" aria-hidden="true" /></button>
               </div>
+              {ayudas.length > 0 && <div className="mt-9 w-full">
+                <p className="text-center font-bold">O prepárate primero</p>
+                <ul className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-6">{ayudas.map(({ id, t: n, I }) => <li key={id}><button type="button" onClick={() => verAyuda(id)} className="flex min-h-[4.75rem] w-full flex-col items-center justify-center gap-1.5 rounded-2xl bg-white/60 px-1 text-sm font-bold transition hover:-translate-y-0.5 hover:bg-white"><I className="size-6 text-[#5b3fc4]" aria-hidden="true" />{n}</button></li>)}</ul>
+              </div>}
+              <Privado oido={oido} claro />
             </div>
           )}
 
-          {fase === "pregunta" && t && (
-            <div key={`${i}-${enRe}`} className="ent-sale mx-auto flex w-full max-w-2xl flex-1 flex-col">
-              <div className="flex items-end gap-3 pt-2 sm:gap-5 sm:pt-6">
-                <Cara animo={cara} className="w-16 shrink-0 sm:w-28" />
-                <div className="relative flex-1 rounded-3xl rounded-bl-md bg-white p-5 text-[#0a2f5c] sm:p-7">
-                  {enRe && <p className="mb-1 text-sm font-bold text-[#5b3fc4]">Nexa te repregunta</p>}
-                  <h2 ref={titular} tabIndex={-1} lang={ingles ? "en" : "es"} className="text-balance text-xl font-extrabold leading-snug outline-none sm:text-3xl sm:leading-tight">{dicha}</h2>
-                  {conVoz && estado !== "oye" && <button type="button" onClick={() => leerPregunta(dicha, ingles)} className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[#1557c4]"><RotateCcw className="size-4" aria-hidden="true" /> Oír otra vez</button>}
-                </div>
+          {fase === "pregunta" && !ayuda && t && (
+            <div key={`${i}-${enRe}`} className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center sm:justify-center">
+              <div className={`nx-globo nx-pico-b nx-entra w-full rounded-3xl px-5 py-4 text-center text-[#0a2f5c] sm:px-8 sm:py-6 ${enRe ? "bg-[#e0d6ff]" : "bg-white"}`}>
+                {enRe && <p className="mb-1 text-sm font-bold text-[#5b3fc4]">Nexa te repregunta</p>}
+                <h2 ref={titular} tabIndex={-1} lang={ingles ? "en" : "es"} className="text-balance text-xl font-extrabold leading-snug outline-none sm:text-3xl sm:leading-tight">{dicha}</h2>
               </div>
-
-              {(modo === "calma" || suelta) && !enRe && (pista
-                ? <p className="ent-sale mt-4 rounded-2xl bg-[#ffe48a] p-4 leading-relaxed text-[#0a2f5c]"><b>Pista.</b> {q!.como}</p>
-                : <button type="button" onClick={() => setPista(true)} className="mt-3 inline-flex min-h-11 items-center gap-2 self-center px-3 font-bold text-[#ffd84d]"><Lightbulb className="size-4" aria-hidden="true" /> Dame una pista</button>)}
-
-              <div className="mt-4 flex flex-1 flex-col justify-end sm:mt-10 sm:justify-start">
+              {pista && <p className="nx-entra mt-5 w-full rounded-2xl bg-[#ffe48a] p-4 leading-relaxed text-[#0a2f5c]"><b>Pista.</b> {q!.como}</p>}
+              <Nexa animo={animo} className={`relative -mb-6 mt-5 w-auto shrink-0 sm:-mb-9 ${pista || !porVoz ? "h-24 sm:h-36" : "h-36 sm:h-52"}`} />
+              <div className="relative z-10 w-full rounded-3xl bg-white p-4 text-[#0a2f5c] shadow-[0_24px_0_-12px_#071f40] sm:p-6">
+                {enCurso && enCurso.tiene.length + enCurso.faltan.length > 0 && !enRe && <Piezas tiene={enCurso.tiene} faltan={enCurso.faltan} centro />}
                 {porVoz ? <>
-                  {(texto || estado === "oye") && <div className="max-h-44 min-h-20 overflow-y-auto rounded-2xl bg-white/10 p-4 text-lg leading-relaxed" ref={(e) => { if (e && estado === "oye") e.scrollTop = e.scrollHeight; }}>
-                    {estado !== "oye" && texto ? <textarea value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Lo que se entendió. Puedes corregirlo." rows={4} className="w-full resize-none bg-transparent outline-none" /> : texto || <span className="text-white/60">Te escucho…</span>}
+                  {(texto || estado === "oye") && <div className="mb-4 max-h-36 min-h-16 overflow-y-auto rounded-2xl bg-[#f3efff] p-4 text-lg leading-relaxed" ref={(e) => { if (e && estado === "oye") e.scrollTop = e.scrollHeight; }}>
+                    {estado !== "oye" && texto ? <textarea value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Lo que se entendió. Puedes corregirlo." rows={4} className="block w-full resize-none bg-transparent outline-none" /> : texto || <span className="text-[#5b6b84]">Te escucho…</span>}
                   </div>}
-                  <div className="mt-5 flex flex-col items-center gap-3">
-                    {texto && estado !== "oye" ? <div className="flex w-full flex-wrap justify-center gap-3">
-                      <button type="button" onClick={hablar} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-white/10 px-5 font-bold hover:bg-white/20"><Mic className="size-5" aria-hidden="true" /> Seguir hablando</button>
-                      <button type="button" onClick={enviar} className="fx-btn inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#ffd84d] px-7 font-extrabold text-[#0a2f5c]">Listo <ArrowRight className="size-5" aria-hidden="true" /></button>
-                    </div> : <>
-                      <button type="button" onClick={estado === "oye" ? terminarDeHablar : hablar} aria-label={estado === "oye" ? "Terminé de responder" : "Responder hablando"} className={`relative grid size-24 place-items-center rounded-full text-[#0a2f5c] ${estado === "oye" ? "bg-white" : "fx-btn bg-[#ffd84d]"}`}>
-                        {estado === "oye" && <svg viewBox="0 0 100 100" aria-hidden="true" className="absolute -inset-2.5 -rotate-90"><circle cx="50" cy="50" r="46" fill="none" stroke="#fff" strokeOpacity=".2" strokeWidth="5" /><circle cx="50" cy="50" r="46" fill="none" stroke={seg > LIMITE ? "#ff9b7a" : "#ffd84d"} strokeWidth="5" strokeLinecap="round" strokeDasharray="289" strokeDashoffset={289 * (1 - Math.min(1, seg / LIMITE))} style={{ transition: "stroke-dashoffset 1s linear" }} /></svg>}
-                        {estado === "oye" ? <Square className="size-8 fill-current" /> : <Mic className="size-10" />}
-                      </button>
-                      <p className="mt-1 min-h-6 text-center font-semibold tabular-nums" aria-live="off">{estado === "oye" ? (seg > LIMITE ? `${reloj(seg)} · Ve cerrando la idea` : `${reloj(seg)} · Toca cuando termines`) : "Toca y responde"}</p>
-                    </>}
-                  </div>
+                  {texto && estado !== "oye" ? <div className="grid grid-cols-2 gap-2.5">
+                    <button type="button" onClick={hablar} className="inline-flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-[#e9e2ff] font-bold"><Mic className="size-5 shrink-0" aria-hidden="true" /> Seguir</button>
+                    <button type="button" onClick={enviar} className="fx-btn inline-flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-[#ffd84d] font-extrabold">Listo <ArrowRight className="size-5 shrink-0" aria-hidden="true" /></button>
+                  </div> : <button type="button" onClick={estado === "oye" ? terminarDeHablar : hablar} className={`relative flex min-h-16 w-full items-center justify-center gap-3 overflow-hidden rounded-2xl text-lg font-extrabold ${estado === "oye" ? "bg-[#e9e2ff]" : "fx-btn bg-[#ffd84d]"}`}>
+                    {estado === "oye" && <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-full origin-left ${seg > LIMITE ? "bg-[#ffc2a8]" : "bg-[#c4b2ff]"}`} style={{ transform: `scaleX(${Math.min(1, seg / LIMITE)})`, transition: "transform 1s linear" }} />}
+                    <span className="relative flex items-center gap-3">{estado === "oye" ? <><Square className="size-5 fill-current" aria-hidden="true" /> Terminé <span className="font-bold tabular-nums">{reloj(seg)}</span></> : <><Mic className="size-6" aria-hidden="true" /> Responder hablando</>}</span>
+                  </button>}
+                  {estado === "oye" && seg > LIMITE && <p className="mt-2 text-center text-sm font-bold" role="status">Ve cerrando la idea.</p>}
                 </> : <>
-                  {aviso && <p role="status" className="mb-3 rounded-2xl bg-[#ffe48a] p-3.5 font-semibold text-[#0a2f5c]">{aviso}</p>}
-                  <textarea ref={campo} value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Tu respuesta" rows={5} lang={ingles ? "en" : "es"} placeholder="Escríbela como la dirías hablando." className="w-full rounded-2xl bg-white p-4 text-lg leading-relaxed text-[#0a2f5c] outline-none placeholder:text-[#5b6b84] focus:ring-4 focus:ring-[#ffd84d]/60" />
-                  <button type="button" onClick={enviar} disabled={!texto.trim()} className="fx-btn mt-3 inline-flex min-h-12 items-center justify-center gap-2 self-end rounded-xl bg-[#ffd84d] px-7 font-extrabold text-[#0a2f5c] disabled:opacity-50">Listo <ArrowRight className="size-5" aria-hidden="true" /></button>
+                  {aviso && <p role="status" className="mb-3 rounded-2xl bg-[#ffe48a] p-3.5 font-semibold">{aviso}</p>}
+                  <textarea ref={campo} value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Tu respuesta" rows={4} lang={ingles ? "en" : "es"} placeholder="Escríbela como la dirías hablando." className="block w-full rounded-2xl bg-[#f3efff] p-4 text-lg leading-relaxed outline-none placeholder:text-[#5b6b84] focus:ring-4 focus:ring-[#c4b2ff]" />
+                  <button type="button" onClick={enviar} disabled={!texto.trim()} className="fx-btn mt-3 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#ffd84d] text-lg font-extrabold disabled:opacity-50">Listo <ArrowRight className="size-5" aria-hidden="true" /></button>
                 </>}
-                {estado !== "oye" && <div className="mt-4 flex justify-center gap-2 text-[15px] font-bold text-white/85">
-                  {oido && <button type="button" onClick={() => { setPorVoz(!porVoz); setAviso(""); if (porVoz) { parar.current(); callar(); setEstado("espera"); window.setTimeout(() => campo.current?.focus(), 50); } }} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 hover:bg-white/10">{porVoz ? <><Keyboard className="size-4" aria-hidden="true" /> Escribir</> : <><Mic className="size-4" aria-hidden="true" /> Hablar</>}</button>}
-                  {!una && <button type="button" onClick={saltar} className="min-h-11 rounded-lg px-3 hover:bg-white/10">Saltar</button>}
-                </div>}
-                {una && <Privado oido={oido && porVoz} />}
               </div>
+              {estado !== "oye" && <div className="mt-6 flex flex-wrap justify-center gap-x-1 text-[15px] font-bold text-white/90">
+                {(modo === "calma" || suelta) && !enRe && !pista && <Chico onClick={() => setPista(true)}><Lightbulb className="size-4 text-[#ffd84d]" aria-hidden="true" /> Pista</Chico>}
+                {q!.tipo === "salario" && ayudas.length > 0 && <Chico onClick={() => verAyuda("salario")}><HandCoins className="size-4 text-[#ffd84d]" aria-hidden="true" /> Calcular mi rango</Chico>}
+                {conVoz && <Chico onClick={() => leerPregunta(dicha, ingles)}><RotateCcw className="size-4" aria-hidden="true" /> Repetir</Chico>}
+                {oido && <Chico onClick={() => { setPorVoz(!porVoz); setAviso(""); if (porVoz) { parar.current(); callar(); setEstado("espera"); window.setTimeout(() => campo.current?.focus(), 50); } }}>{porVoz ? <><Keyboard className="size-4" aria-hidden="true" /> Escribir</> : <><Mic className="size-4" aria-hidden="true" /> Hablar</>}</Chico>}
+                {!una && <Chico onClick={saltar}>Saltar</Chico>}
+              </div>}
+              {una && <Privado oido={oido && porVoz} />}
             </div>
           )}
 
-          {fase === "nota" && t?.analisis && (
+          {fase === "nota" && !ayuda && t?.analisis && (
             <div className="ent-sale mx-auto w-full max-w-2xl py-2">
               <div className="flex items-center gap-4"><Cara animo="feliz" className="w-16 shrink-0 sm:w-20" /><h2 className="text-balance text-2xl font-extrabold leading-tight sm:text-3xl">{t.antes ? avance(t.antes, t.analisis) : t.analisis.faltan.length > 1 || t.analisis.mejora?.id === "corta" ? "Buen comienzo. Vamos a completarla." : t.analisis.mejora ? "Vas bien. Te falta un detalle." : "Esa respuesta está lista."}</h2></div>
               <div className="mt-5 rounded-3xl bg-white p-5 text-[#0a2f5c] sm:p-7"><Nota t={t} /></div>
@@ -212,15 +223,17 @@ export default function EnVivo({ rol, temas = [], titulo, una, onCerrar }: { rol
             </div>
           )}
 
-          {fase === "informe" && <Informe turnos={turnos} previa={previa} rol={rol} onRepetir={(k) => repetir(k, true)} onOtra={() => { limpiar(); setSuelta(false); setFase("sala"); }} />}
+          {fase === "informe" && !ayuda && <Informe turnos={turnos} previa={previa} rol={rol} onRepetir={(k) => repetir(k, true)} onOtra={() => { limpiar(); setSuelta(false); setFase("sala"); }} />}
         </div>
       </div>
     </div>
   );
 }
 
-function Privado({ oido }: { oido: boolean }) {
-  return <p className="mt-4 text-center text-sm leading-relaxed text-white/75 md:text-left">{oido ? "Para pasar tu voz a texto se usa el servicio de tu navegador (de Google, Apple o Microsoft). Enlace Laboral no recibe tu voz ni tus respuestas." : "Tus respuestas se quedan en este equipo. Enlace Laboral no las recibe."}</p>;
+const Chico = ({ onClick, children }: { onClick: () => void; children: ReactNode }) => <button type="button" onClick={onClick} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 hover:bg-white/10">{children}</button>;
+
+function Privado({ oido, claro }: { oido: boolean; claro?: boolean }) {
+  return <p className={`mt-6 max-w-lg text-center text-[13px] leading-relaxed ${claro ? "text-[#3a3266]" : "text-white/75"}`}>{oido ? "Para pasar tu voz a texto se usa el servicio de tu navegador (de Google, Apple o Microsoft). Enlace Laboral no recibe tu voz ni tus respuestas." : "Tus respuestas se quedan en este equipo. Enlace Laboral no las recibe."}</p>;
 }
 
 function avance(a: Analisis, b: Analisis): string {
@@ -237,13 +250,18 @@ function Subrayada({ texto, marcas }: { texto: string; marcas: Marca[] }) {
   return <p className="text-lg leading-relaxed">{out}{texto.slice(k)}</p>;
 }
 
+function Piezas({ tiene, faltan, centro }: { tiene: Analisis["tiene"]; faltan: Analisis["faltan"]; centro?: boolean }) {
+  return <ul className={`mb-4 flex flex-wrap gap-2 ${centro ? "justify-center" : ""}`}>
+    {[...tiene, ...faltan].sort((a, b) => ORDEN.indexOf(a) - ORDEN.indexOf(b)).map((p) => (tiene.includes(p)
+      ? <li key={`${p}-si`} className={`nx-entra inline-flex items-center gap-1 rounded-full border-2 border-transparent px-2.5 py-0.5 text-sm font-bold ${COLOR[p]}`}><Check className="size-4" aria-hidden="true" /> {PIEZAS[p]}<span className="sr-only"> (lo dijiste)</span></li>
+      : <li key={p} className="rounded-full border-2 border-dashed border-[#b9c5d6] px-2.5 py-0.5 text-sm font-bold text-[#4a5a74]"><span className="sr-only">Falta: </span>{PIEZAS[p]}</li>))}
+  </ul>;
+}
+
 function Nota({ t }: { t: Turno }) {
   const a = t.analisis!;
   return <>
-    {[...a.tiene, ...a.faltan].length > 0 && <ul className="mb-4 flex flex-wrap gap-2">
-      {a.tiene.map((p) => <li key={p} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold ${COLOR[p]}`}><Check className="size-4" aria-hidden="true" /> {PIEZAS[p]}<span className="sr-only"> (lo dijiste)</span></li>)}
-      {a.faltan.map((p) => <li key={p} className="rounded-full border-2 border-dashed border-[#b9c5d6] px-3 py-1 text-sm font-bold text-[#4a5a74]"><span className="sr-only">Falta: </span>{PIEZAS[p]}</li>)}
-    </ul>}
+    {a.tiene.length + a.faltan.length > 0 && <Piezas tiene={a.tiene} faltan={a.faltan} />}
     <Subrayada texto={t.texto} marcas={a.marcas} />
     {t.audio && <div className="mt-4"><p className="mb-1.5 flex items-center gap-1.5 text-sm font-bold"><Play className="size-4" aria-hidden="true" /> Escúchate</p><audio controls src={t.audio} className="h-11 w-full" /></div>}
     <p className="mt-5 flex gap-2.5 text-[#0f5c34]"><Check className="mt-1 size-5 shrink-0" aria-hidden="true" /><span className="font-semibold">{a.bien}</span></p>
@@ -286,21 +304,5 @@ function Informe({ turnos, previa, rol, onRepetir, onOtra }: { turnos: Turno[]; 
       </div>
       <p className="mt-5 text-sm leading-relaxed text-white/75">Esta revisión es automática: busca palabras, no entiende la historia como una persona. Úsala como guía.</p>
     </div>
-  );
-}
-
-/* ---------- Nexa, dibujada en SVG: habla, espera, escucha y se alegra ---------- */
-type Animo = "habla" | "espera" | "oye" | "feliz";
-function Cara({ animo, className = "" }: { animo: Animo; className?: string }) {
-  return (
-    <svg viewBox="0 0 100 92" aria-hidden="true" focusable="false" data-animo={animo} className={`nx-cara block h-auto overflow-visible ${className}`}>
-      <line x1="50" y1="22" x2="50" y2="9" stroke="#8ec1ff" strokeWidth="3.6" strokeLinecap="round" />
-      <circle className="nx-senal" cx="50" cy="7" r="6" fill="none" stroke="#ffd84d" strokeWidth="2" /><circle cx="50" cy="7" r="6" fill="#ffd84d" />
-      <rect x="1" y="42" width="13" height="25" rx="6.5" fill="#8ec1ff" /><rect x="86" y="42" width="13" height="25" rx="6.5" fill="#8ec1ff" />
-      <rect x="8" y="20" width="84" height="68" rx="27" fill="#1d6ff2" stroke="#fff" strokeWidth="2.5" /><rect x="17" y="30" width="66" height="48" rx="18" fill="#071f40" />
-      {animo === "feliz" ? <g fill="none" stroke="#8ec1ff" strokeWidth="4" strokeLinecap="round"><path d="M31 52 Q37 42 43 52" /><path d="M57 52 Q63 42 69 52" /><path d="M39 62 Q50 73 61 62" /></g>
-        : <><g className="nx-ojos" fill="#8ec1ff"><rect x="31" y="41" width="12" height="17" rx="6" /><rect x="57" y="41" width="12" height="17" rx="6" /></g>
-          {animo === "habla" ? <ellipse className="nx-boca" cx="50" cy="68" rx="7" ry="4.5" fill="#8ec1ff" /> : animo === "oye" ? <g className="nx-ondas" fill="#ffd84d">{[38, 44, 50, 56, 62].map((x, n) => <rect key={x} x={x - 1.5} y="63" width="3" height="9" rx="1.5" style={{ animationDelay: `${n * -.17}s` }} />)}</g> : <path d="M42 66 Q50 72 58 66" fill="none" stroke="#8ec1ff" strokeWidth="3.4" strokeLinecap="round" />}</>}
-    </svg>
   );
 }

@@ -6,6 +6,7 @@ import {
   ArrowLeft, ArrowRight, CalendarCheck, Check, CheckCircle2, Layers, Lightbulb, List, Quote, ChevronDown, Copy, ExternalLink, HandCoins, ListChecks, MessageCircleQuestion, Mic, Radar, Scale, Search, ShieldCheck, Sparkles, TriangleAlert, Users, Wind, X, XCircle,
 } from "lucide-react";
 
+import { Nexa } from "@/components/entrevista/Nexa";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { brutoParaNeto } from "@/lib/calculos";
@@ -65,6 +66,8 @@ const PARTES = [
   { id: "derechos", t: "Derechos", I: Scale },
 ] as const;
 type Ir = (id: string) => void;
+/** Las mismas partes, también dentro de la práctica con Nexa. Primero lo que más pide quien está por entrar. */
+const AYUDAS = (["nervios", "salario", "preguntas", "formatos", "derechos", "plan"] as const).map((id) => PARTES.find((p) => p.id === id)!);
 const VISIBLES = 7;
 
 function CentroEntrevista() {
@@ -72,6 +75,7 @@ function CentroEntrevista() {
   const navigate = useNavigate({ from: "/entrevista" });
   const [texto, setTexto] = useState(s.q ?? "");
   const [practicar, setPracticar] = useState<{ una: Pregunta | null } | null>(null);
+  const [dentro, setDentro] = useState<string | null>(null); // la parte abierta dentro de la práctica: no se dibuja dos veces
   const [temas, setTemas] = useState<Tema[]>([]);
   const [parte, setParte] = useState<string>("plan");
   const [todas, setTodas] = useState(false);
@@ -104,52 +108,43 @@ function CentroEntrevista() {
   const conAyuda = PLUS_ACTIVO || PAGOS_ACTIVOS || s.vista === "1";
   const elegirRol = (r: Rol) => void navigate({ search: (p) => ({ ...p, q: undefined, v: undefined, empresa: undefined, rol: p.rol === r.id ? undefined : r.id }), replace: true, resetScroll: false });
   const n = PARTES.findIndex((p) => p.id === parte), sigue = PARTES[n + 1];
-  const paneles: Record<string, ReactNode> = {
-    plan: <Plan ir={ir} />,
-    preguntas: <Preguntas rol={rol} ir={ir} onDecir={abrirPractica} />,
-    formatos: <Formatos />,
-    nervios: <Nervios />,
-    salario: <Salario puesto={s.q ?? (rol ? corto(rol) : "")} />,
-    derechos: <Derechos />,
-  };
+  const panelDe = (id: string, va: Ir, decirla: (q: Pregunta) => void): ReactNode => (({
+    plan: () => <Plan ir={va} />,
+    preguntas: () => <Preguntas rol={rol} ir={va} onDecir={decirla} />,
+    formatos: () => <Formatos />,
+    nervios: () => <Nervios />,
+    salario: () => <Salario puesto={s.q ?? (rol ? corto(rol) : "")} />,
+    derechos: () => <Derechos />,
+  }) as Record<string, () => ReactNode>)[id]?.();
 
   return (
     <div ref={raiz} className="min-h-screen bg-background text-foreground">
       <Header />
 
-      <section data-fx-depth className="relative overflow-hidden bg-[#0a2f5c] text-white">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="fx-blob absolute -right-32 -top-40 size-[34rem] rounded-full bg-[#1d6ff2]/35 blur-[110px]" />
-          <div className="fx-blob absolute -bottom-52 left-[20%] size-[24rem] rounded-full bg-[#ffd84d]/15 blur-[110px] [animation-delay:-6s]" />
-        </div>
-        <div data-nexa-no className="relative mx-auto grid max-w-6xl gap-8 px-5 pb-24 pt-10 sm:px-6 md:pt-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)] lg:items-center">
-          <div className="min-w-0">
-            <h1 className="fx-up text-balance text-[2.5rem] font-extrabold leading-[1.04] tracking-tight sm:text-6xl">
-              Llega a tu entrevista{" "}
-              <span className="relative inline-block whitespace-nowrap text-[#ffd84d]">preparado.
-                <svg aria-hidden="true" viewBox="0 0 300 20" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-3 w-full sm:-bottom-3 sm:h-4"><path className="ent-trazo" d="M4 14 C 70 4, 150 4, 296 10" fill="none" stroke="#ffd84d" strokeWidth="5" strokeLinecap="round" /></svg>
-              </span>
-            </h1>
-            {s.empresa && <p className="mt-5 text-lg text-white/80">Tu entrevista en <b className="text-white">{s.empresa}</b></p>}
-            <div className="fx-up mt-9 max-w-xl [animation-delay:.12s]">
-              <label className="flex h-14 items-center gap-3 rounded-2xl bg-white px-4 text-foreground shadow-[0_24px_50px_-20px_rgba(0,0,0,.6)] transition focus-within:ring-4 focus-within:ring-[#ffd84d]/60">
-                <Search className="size-5 shrink-0 text-primary" aria-hidden="true" />
-                <span className="sr-only">Puesto de la entrevista</span>
-                <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="¿Para qué puesto?" className="h-full w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground" autoComplete="off" enterKeyHint="done" />
-                {texto && <button type="button" onClick={() => setTexto("")} aria-label="Borrar puesto" className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-muted"><X className="size-4" /></button>}
-              </label>
-              <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Tipo de puesto">
-                {ROLES.map((r, i) => (todas || i < VISIBLES || rol?.id === r.id) && (
-                  <button key={r.id} type="button" aria-pressed={rol?.id === r.id} onClick={() => elegirRol(r)} className={`min-h-10 rounded-full px-3.5 text-sm font-semibold ring-1 transition ${rol?.id === r.id ? "bg-[#ffd84d] text-[#0a2f5c] ring-[#ffd84d]" : "bg-white/10 text-white ring-white/20 hover:bg-white/20"} ${!todas && i > 3 && rol?.id !== r.id ? "max-sm:hidden" : ""}`}>{corto(r)}</button>
-                ))}
-                {!todas && <button type="button" onClick={() => setTodas(true)} className="min-h-10 rounded-full px-3.5 text-sm font-bold text-[#ffd84d] hover:underline">Más áreas</button>}
+      <section data-fx-depth data-nexa-no className="overflow-hidden bg-[#d9ccff] text-[#0a2f5c]">
+        <div className="mx-auto max-w-6xl px-4 pb-28 pt-7 text-center sm:px-6 sm:pt-12">
+          <h1 className="text-balance text-[2.1rem] font-extrabold leading-[1.04] tracking-tight sm:text-6xl">Practica tu entrevista con Nexa</h1>
+          {s.empresa && <p className="mt-3 text-lg">Tu entrevista en <b>{s.empresa}</b></p>}
+          <Escena pregunta={rol ? POR_ROL[rol.id]?.[0]?.p ?? null : null} quieta={!!practicar}>
+            <div className="relative z-10 mx-auto max-w-3xl rounded-3xl bg-white p-3.5 shadow-[0_28px_0_-14px_#b9a5f5] sm:p-5" onFocus={(e) => e.currentTarget.closest<HTMLElement>("section")?.style.setProperty("--ny", "5px")} onBlur={(e) => e.currentTarget.closest<HTMLElement>("section")?.style.removeProperty("--ny")}>
+              <div className="flex flex-col gap-2.5 sm:flex-row">
+                <label className="flex h-14 shrink-0 items-center gap-3 rounded-2xl bg-[#f3efff] sm:flex-1 px-4 transition focus-within:ring-4 focus-within:ring-[#c4b2ff]">
+                  <Search className="size-5 shrink-0 text-[#5b3fc4]" aria-hidden="true" />
+                  <span className="sr-only">Puesto de la entrevista</span>
+                  <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="¿Para qué puesto?" className="h-full w-full min-w-0 bg-transparent text-lg outline-none placeholder:text-[#5b6b84]" autoComplete="off" enterKeyHint="done" />
+                  {texto && <button type="button" onClick={() => setTexto("")} aria-label="Borrar puesto" className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-white"><X className="size-4" /></button>}
+                </label>
+                <button type="button" onClick={() => abrirPractica()} onPointerEnter={preparar} onFocus={preparar} className="fx-btn inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-[#ffd84d] px-7 text-lg font-extrabold"><Mic className="size-5" aria-hidden="true" /> Practicar en vivo</button>
               </div>
-              {temas.length > 0 && <p className="mt-6 text-white/85">La vacante pide <b className="text-white">{temas.slice(0, 3).map((t) => t.k.toLowerCase()).join(", ")}</b>. Nexa te preguntará por eso.</p>}
-              <button type="button" onClick={() => abrirPractica()} onPointerEnter={preparar} onFocus={preparar} className="fx-btn mt-7 inline-flex min-h-14 items-center gap-2 rounded-xl bg-[#ffd84d] px-7 text-lg font-extrabold text-[#0a2f5c] shadow-[0_12px_24px_-12px_rgba(255,216,77,.9)]"><Mic className="size-5" aria-hidden="true" /> Practicar en vivo</button>
-              {temas.length === 0 && <p className="mt-3 text-white/80">Nexa te entrevista, te escucha y te dice qué mejorar.</p>}
+              {temas.length > 0 && <p className="mt-3 text-[15px]">La vacante pide <b>{temas.slice(0, 3).map((t) => t.k.toLowerCase()).join(", ")}</b>. Nexa te preguntará por eso.</p>}
+              <div className="mt-3 flex flex-wrap justify-center gap-2" role="group" aria-label="Tipo de puesto">
+                {ROLES.map((r, i) => (todas || i < VISIBLES || rol?.id === r.id) && (
+                  <button key={r.id} type="button" aria-pressed={rol?.id === r.id} onClick={() => elegirRol(r)} className={`min-h-10 rounded-full px-3.5 text-sm font-bold transition ${rol?.id === r.id ? "bg-[#0a2f5c] text-white" : "bg-[#f3efff] hover:bg-[#e0d6ff]"} ${!todas && i > 2 && rol?.id !== r.id ? "max-sm:hidden" : ""}`}>{corto(r)}</button>
+                ))}
+                {!todas && <button type="button" onClick={() => setTodas(true)} className="min-h-10 rounded-full px-2 text-sm font-bold text-[#5b3fc4] hover:underline">Más áreas</button>}
+              </div>
             </div>
-          </div>
-          <Escenario pregunta={(rol ? POR_ROL[rol.id]?.[0]?.p : undefined) ?? GENERALES[0]!.p} />
+          </Escena>
         </div>
       </section>
 
@@ -158,7 +153,7 @@ function CentroEntrevista() {
         <div className="overflow-hidden rounded-[1.75rem] border border-border bg-surface shadow-[0_40px_80px_-50px_rgba(10,47,92,.55)]">
           <Fichas id="parte" etiqueta="Partes de la preparación" valor={parte} onCambio={setParte} items={PARTES.map((p) => ({ id: p.id, t: p.t, I: p.I }))} principal />
           {PARTES.map((p) => (
-            <section key={p.id} role="tabpanel" id={`parte-p-${p.id}`} aria-labelledby={`parte-t-${p.id}`} hidden={p.id !== parte} className="min-h-[26rem] p-5 sm:p-8 lg:p-10">{paneles[p.id]}</section>
+            <section key={p.id} role="tabpanel" id={`parte-p-${p.id}`} aria-labelledby={`parte-t-${p.id}`} hidden={p.id !== parte} className="min-h-[26rem] p-5 sm:p-8 lg:p-10">{p.id !== dentro && panelDe(p.id, ir, abrirPractica)}</section>
           ))}
           <div className="flex items-center justify-between gap-3 border-t border-border bg-background/60 px-5 py-4 sm:px-8">
             <span className="text-sm font-semibold tabular-nums text-muted-foreground">{n + 1} de {PARTES.length}</span>
@@ -179,7 +174,7 @@ function CentroEntrevista() {
         </div>
       </main>
       <Footer />
-      {practicar && <Suspense fallback={<div className="fixed inset-0 z-[70] grid place-items-center bg-[#0a2f5c] font-bold text-white" role="status">Preparando la entrevista…</div>}><EnVivo rol={rol} temas={temas} titulo={vacante?.titulo ?? s.q} una={practicar.una} onCerrar={() => setPracticar(null)} /></Suspense>}
+      {practicar && <Suspense fallback={<div className="fixed inset-0 z-[70] grid place-items-center bg-[#d9ccff] font-bold text-[#0a2f5c]" role="status">Preparando la entrevista…</div>}><EnVivo key={practicar.una?.id ?? "todas"} rol={rol} temas={temas} titulo={vacante?.titulo ?? s.q} una={practicar.una} ayudas={AYUDAS} panelDe={(id, va) => panelDe(id, va, (q) => { setDentro(null); setPracticar({ una: q }); })} onAyuda={setDentro} onCerrar={() => { setPracticar(null); setDentro(null); }} /></Suspense>}
     </div>
   );
 }
@@ -244,26 +239,26 @@ function Nube({ id, items, centro }: { id: string; items: { k: string; panel: Re
 const mostrar = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
 const Globo = ({ children }: { children: ReactNode }) => <p className="ent-globo relative rounded-3xl bg-[#0a2f5c] px-5 py-4 text-lg font-semibold leading-relaxed text-white">{children}</p>;
 
-/* ---------- Tarjetas que flotan en la portada (solo pantalla grande) ---------- */
-function Escenario({ pregunta }: { pregunta: string }) {
-  const C = 2 * Math.PI * 22;
+/* ---------- La portada: Nexa en su escritorio. Pregunta, escucha y dice qué faltó, para que se entienda sin leer ---------- */
+const MUESTRA = { p: "Cuéntame de un problema difícil que resolviste.", r: <><mark className="rounded bg-[#d6e5fd] px-0.5 text-inherit">Trabajaba en una tienda</mark> y se cayó el sistema. <mark className="rounded bg-[#c9f0d8] px-0.5 text-inherit">Anoté cada venta</mark> a mano…</>, n: "Bien, se entiende qué hiciste. ¿Y en qué terminó?" };
+function Escena({ pregunta, quieta, children }: { pregunta: string | null; quieta: boolean; children: ReactNode }) {
+  const [paso, setPaso] = useState(0);
+  useEffect(() => { setPaso(0); }, [pregunta]);
+  useEffect(() => {
+    if (quieta || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setTimeout(() => setPaso((x) => (x + 1) % (pregunta ? 2 : 3)), [3400, pregunta ? 4200 : 5200, 4200][paso]);
+    return () => window.clearTimeout(t);
+  }, [paso, quieta, pregunta]);
+  const dice = pregunta ? (paso ? "Respóndela en voz alta y te digo qué faltó." : pregunta) : paso === 2 ? MUESTRA.n : MUESTRA.p, oye = !pregunta && paso === 1;
+  const globo = "nx-globo nx-entra w-fit max-w-sm rounded-3xl px-5 py-3.5 text-left text-base leading-snug sm:text-xl";
   return (
-    <div aria-hidden="true" className="relative hidden h-[330px] select-none lg:block">
-      <div className="fx-depth-back absolute inset-0 grid place-items-center">
-        <svg viewBox="0 0 400 400" className="fx-orbit size-[360px] opacity-50"><circle cx="200" cy="200" r="190" fill="none" stroke="#8ec1ff" strokeOpacity=".45" strokeWidth="1.5" strokeDasharray="3 9" /><circle cx="200" cy="200" r="130" fill="none" stroke="#ffd84d" strokeOpacity=".25" strokeWidth="1.5" strokeDasharray="2 12" /></svg>
+    <div className="mt-3 sm:mt-6">
+      <div className="grid justify-items-center lg:grid-cols-[1fr_auto_1fr] lg:items-end lg:gap-7" aria-hidden="true">
+        <div className={`flex h-[7.25rem] items-end lg:h-auto lg:justify-self-end lg:pb-24 ${oye ? "max-lg:hidden" : ""}`}><p key={dice} className={`${globo} nx-pico-b nx-pico-d bg-[#0a2f5c] font-bold text-white`}>{dice}</p></div>
+        <Nexa animo={quieta ? "espera" : oye ? "oye" : pregunta && paso ? "feliz" : "habla"} className="nx-sube relative -mb-7 mt-4 h-40 w-auto sm:-mb-10 sm:h-56 lg:order-none lg:h-64 max-lg:order-last" />
+        <div className={`flex h-[7.25rem] items-end lg:h-auto lg:justify-self-start lg:pb-20 ${oye ? "" : "max-lg:hidden"}`}>{(oye || paso === 2) && <p className={`${globo} nx-pico-b nx-pico-i bg-white text-[#0a2f5c]`}>{MUESTRA.r}<span className="mt-1 block text-sm text-[#5b6b84]">Respuesta de ejemplo</span></p>}</div>
       </div>
-      <div className="fx-depth-front absolute inset-0 grid place-items-center">
-        <div className="fx-pop w-[330px] rounded-3xl bg-white p-6 text-[#0a2f5c] shadow-[0_40px_80px_-30px_rgba(0,0,0,.7)] [animation-delay:.35s,1.1s]">
-          <div className="flex items-center justify-between">
-            <Mic className="size-7 text-[#1d6ff2]" />
-            <span className="relative grid size-14 place-items-center">
-              <svg viewBox="0 0 56 56" className="absolute inset-0 -rotate-90"><circle cx="28" cy="28" r="22" fill="none" stroke="#e8edf5" strokeWidth="5" /><circle className="fx-ring" cx="28" cy="28" r="22" fill="none" stroke="#1d6ff2" strokeWidth="5" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * .25} style={{ "--fx-c": C } as Css} /></svg>
-              <span className="text-xs font-extrabold tabular-nums">1:30</span>
-            </span>
-          </div>
-          <p className="mt-3 text-balance text-2xl font-extrabold leading-tight">{pregunta}</p>
-        </div>
-      </div>
+      {children}
     </div>
   );
 }
