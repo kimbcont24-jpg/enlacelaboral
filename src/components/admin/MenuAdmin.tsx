@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
-import { Bell, BellOff, ChevronDown, ExternalLink, LogOut, MoreHorizontal, Plus, Search, Settings, X } from "lucide-react";
+import { ArrowRight, Bell, BellOff, ChevronDown, ExternalLink, LogOut, MoreHorizontal, Plus, Search, Settings, X } from "lucide-react";
 
 import { Logo } from "@/components/site/Logo";
 import { cn } from "@/lib/utils";
 import type { TabId } from "@/components/admin/comun";
 
-export type ItemMenu = { id: TabId; label: string; desc?: string; icono: LucideIcon; aviso?: number; pistas?: string };
+export type ItemMenu = { id: TabId; label: string; desc?: string; icono: LucideIcon; aviso?: number; pistas?: string; /** Botón grande y de otro color, aparte de las demás pestañas. */ llamativo?: boolean };
 export type AreaMenu = { id: string; label: string; icono: LucideIcon; aviso?: number; items: ItemMenu[] };
 export type Pendiente = { texto: string; n: number; ir: TabId };
 
@@ -40,11 +40,27 @@ function useCerrarFuera(abierto: string | null, cerrar: () => void) {
   return ref;
 }
 
+/** Amarillo de la marca: no se confunde con ninguna otra pestaña. */
+function BotonLlamativo({ it, activo, onClick, grande }: { it: ItemMenu; activo: boolean; onClick: () => void; grande?: boolean }) {
+  return (
+    <button type="button" onClick={onClick} aria-current={activo ? "page" : undefined} className={cn("flex w-full items-center gap-3 rounded-2xl bg-[#ffc928] text-left text-[#0a2f5c] shadow-sm transition hover:bg-[#ffd350]", grande ? "min-h-16 px-4 py-3 sm:w-auto sm:min-w-[26rem] sm:px-5" : "px-3 py-3", activo && "ring-2 ring-[#0a2f5c] ring-offset-2 ring-offset-surface")}>
+      <it.icono className={cn("shrink-0", grande ? "size-7" : "size-6")} aria-hidden="true" />
+      <span className="min-w-0 flex-1">
+        <span className={cn("block font-extrabold uppercase leading-tight", grande ? "text-base sm:text-lg" : "text-sm")}>{it.label}</span>
+        {it.desc && <span className="block text-xs font-medium">{it.aviso ? it.desc : "Nada pendiente por ahora"}</span>}
+      </span>
+      {it.aviso ? <span className={cn("grid shrink-0 place-items-center rounded-full bg-[#0a2f5c] font-extrabold tabular-nums text-white", grande ? "h-10 min-w-10 px-2.5 text-lg" : "h-7 min-w-7 px-2 text-sm")}>{it.aviso}</span> : null}
+      {grande && !activo && <ArrowRight className="size-5 shrink-0" aria-hidden="true" />}
+    </button>
+  );
+}
+
 function ListaItems({ items, tab, onElegir }: { items: ItemMenu[]; tab: TabId; onElegir: (t: TabId) => void }) {
   return (
     <ul className="grid gap-0.5">
       {items.map((it) => {
         const activo = it.id === tab;
+        if (it.llamativo) return <li key={it.id} className="mb-1"><BotonLlamativo it={it} activo={activo} onClick={() => onElegir(it.id)} /></li>;
         return (
           <li key={it.id}>
             <button type="button" onClick={() => onElegir(it.id)} aria-current={activo ? "page" : undefined} className={cn("flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition", activo ? "bg-primary/10" : "hover:bg-muted")}>
@@ -221,9 +237,12 @@ function BotonAbajo({ area, activa, onClick }: { area: AreaMenu; activa: boolean
 /** Pestañas de la sección actual, debajo del título. */
 export function PestanasArea({ area, tab, onIr }: { area: AreaMenu; tab: TabId; onIr: (t: TabId) => void }) {
   if (area.items.length < 2) return null;
+  const grandes = area.items.filter((it) => it.llamativo);
   return (
+    <>
+    {grandes.map((it) => <div key={it.id} className="mt-4"><BotonLlamativo it={it} activo={it.id === tab} onClick={() => onIr(it.id)} grande /></div>)}
     <div className="-mx-1 mt-4 flex gap-1 overflow-x-auto px-1 pb-1" role="tablist" aria-label={`Secciones de ${area.label}`}>
-      {area.items.map((it) => {
+      {area.items.filter((it) => !it.llamativo).map((it) => {
         const activo = it.id === tab;
         return (
           <button key={it.id} type="button" role="tab" aria-selected={activo} onClick={() => onIr(it.id)} className={cn("flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm transition", activo ? "bg-primary font-bold text-primary-foreground" : "bg-muted/70 font-semibold text-foreground hover:bg-muted")}>
@@ -232,5 +251,6 @@ export function PestanasArea({ area, tab, onIr }: { area: AreaMenu; tab: TabId; 
         );
       })}
     </div>
+    </>
   );
 }

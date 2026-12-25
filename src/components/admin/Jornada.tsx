@@ -35,7 +35,7 @@ function armar(j: DatosJornada, p: Panel | undefined, u: Pulso, m: Ayuda | undef
   }
   const listos = j.borradores.filter((x) => x.duda === null);
   if (listos.length) l.push({ id: "listos", peso: 76, min: Math.min(15, listos.length * 2), titulo: listos.length === 1 ? `Borrador sin dudas: «${listos[0]!.titulo ?? "sin título"}»` : `${listos.length} borradores sin dudas pendientes`, porque: `${listos.length === 1 ? "Llegó" : "El más viejo llegó"} ${haceDesde(listos[0]!.creado)}. Mientras más rápido sale, más confía quien la envió.`, accion: { t: "Revisar y publicar", run: () => ir("borradores") } });
-  if (j.revision.length) l.push({ id: "revision", peso: 74, min: j.revision.length * 2, titulo: `${s(j.revision.length, "vacante", "vacantes")} por aprobar`, porque: j.revision.slice(0, 3).map((v) => v.titulo).join(", ") + ".", accion: { t: "Aprobar", run: () => ir("vacantes") } });
+  if (j.revision.length) l.push({ id: "revision", peso: 74, min: j.revision.length * 2, titulo: `${s(j.revision.length, "vacante", "vacantes")} por aprobar`, porque: j.revision.slice(0, 3).map((v) => v.titulo).join(", ") + ".", accion: { t: "Revisar", run: () => ir("aprobar") } });
   if (u.ternas + u.si) l.push({ id: "ternas", peso: 65, min: 6, titulo: `Talento Listo: ${s(u.ternas + u.si, "respuesta", "respuestas")} por atender`, porque: "Hay empresas o candidatos esperando el siguiente paso.", accion: { t: "Abrir Talento Listo", run: () => ir("talento") } });
 
   for (const c of j.candidatos_esperando) {

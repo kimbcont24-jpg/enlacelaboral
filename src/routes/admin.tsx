@@ -61,6 +61,7 @@ const secciones = () => seguro(() => import("@/components/admin/Secciones"));
 const CompartirEnCanal = lazy(() => secciones().then((m) => ({ default: m.CompartirEnCanal })));
 const Publicar = lazy(() => secciones().then((m) => ({ default: m.Publicar })));
 const Borradores = lazy(() => seguro(() => import("@/components/admin/Borradores")).then((m) => ({ default: m.Borradores })));
+const PorAprobar = lazy(() => seguro(() => import("@/components/admin/PorAprobar")).then((m) => ({ default: m.PorAprobar })));
 const UsoNexa = lazy(() => seguro(() => import("@/components/admin/UsoNexa")).then((m) => ({ default: m.UsoNexa })));
 const SalariosPanel = lazy(() => seguro(() => import("@/components/admin/SalariosPanel")).then((m) => ({ default: m.SalariosPanel })));
 const UsoCV = lazy(() => seguro(() => import("@/components/admin/UsoCV")).then((m) => ({ default: m.UsoCV })));
@@ -213,10 +214,11 @@ function Admin() {
     {
       id: "vacantes", label: "Vacantes", icono: Briefcase, aviso: pendientes + reportesNuevos + porAprobar,
       items: [
+        { id: "aprobar", label: "Vacantes por aprobar", desc: "Las que detuvo el supervisor y esperan tu decisión", icono: ShieldAlert, aviso: porAprobar, llamativo: true, pistas: "supervisor dudosas sospechosas estafa revisar aprobar descartar interior provincias confianza" },
         { id: "publicar", label: editar ? "Editando vacante" : "Publicar", desc: "Escribe o pega el texto de una vacante", icono: SquarePen, pistas: "nueva vacante pegar texto" },
         { id: "fotos", label: "Desde fotos", desc: "Sube flyers y se leen solos", icono: ImageUp, pistas: "flyer imagen ocr subir" },
         { id: "borradores", label: "Borradores", desc: "Vacantes que esperan tu revisión", icono: Inbox, aviso: pendientes, pistas: "revisar pendientes correo" },
-        { id: "vacantes", label: "Publicadas", desc: "Pausar, renovar, destacar o editar", icono: ListChecks, aviso: porAprobar, pistas: "pausar renovar destacar borrar editar" },
+        { id: "vacantes", label: "Publicadas", desc: "Pausar, renovar, destacar o editar", icono: ListChecks, pistas: "pausar renovar destacar borrar editar" },
         { id: "destacadas", label: "Destacadas", desc: "Cuáles salen primero y hasta cuándo", icono: Star, pistas: "destacar destacadas estrella arriba primero inicio portada fijar vencer dias" },
         { id: "masiva", label: "Carga masiva", desc: "Desde hojas de Google o Excel", icono: FileSpreadsheet, pistas: "hoja google csv excel" },
         { id: "reportes", label: "Reportes", desc: "Avisos de posibles estafas", icono: ShieldAlert, aviso: reportesNuevos, pistas: "estafa denuncia" },
@@ -272,7 +274,7 @@ function Admin() {
   const publicarNueva = () => { cerrarEdicion(); setDesde(null); ir("publicar"); };
   const listaPendientes: Pendiente[] = ([
     ["Borradores por revisar", pendientes, "borradores"],
-    ["Vacantes por aprobar", porAprobar, "vacantes"],
+    ["Vacantes por aprobar", porAprobar, "aprobar"],
     ["Reportes de vacantes", reportesNuevos, "reportes"],
     ["Pedidos de empresas", pedidosEmp, "empresas"],
     ["Opiniones por moderar", opinionesPend, "opiniones"],
@@ -323,6 +325,7 @@ function Admin() {
             {tab === "exportar" && <Exportar />}
             {tab === "publicar" && <Publicar uid={uid} editar={editar} desde={desde} alPublicarBorrador={() => { setDesde(null); void contar(); setTab("borradores"); }} alTerminar={() => { cerrarEdicion(); setTab("vacantes"); }} cancelar={() => { setDesde(null); cerrarEdicion(); }} />}
             {tab === "borradores" && <Borradores uid={uid} onRevisar={(r) => { cerrarEdicion(); setDesde(r); setTab("publicar"); window.scrollTo({ top: 0, behavior: "smooth" }); }} onCambio={() => void contar()} />}
+            {tab === "aprobar" && <PorAprobar onEditar={(id) => void navigate({ to: "/admin", search: { s: "publicar", editar: id } })} onCambio={() => void contar()} />}
             {tab === "masiva" && <CargaMasiva />}
             {tab === "vacantes" && <MisVacantes onEditar={(v) => { setEditar(v); setTab("publicar"); window.scrollTo({ top: 0, behavior: "smooth" }); }} />}
             {tab === "aplicaciones" && <Aplicaciones />}
