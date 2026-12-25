@@ -122,7 +122,8 @@ function CentroEntrevista() {
   const abrirPractica = (una?: Pregunta) => { contarEntrevista("practico", rol?.id); setPracticar({ una: una ?? null }); };
   const preparar = () => { void cargarEnVivo().catch(() => {}); };
   const conAyuda = PLUS_ACTIVO || PAGOS_ACTIVOS || RESERVA_ACTIVA || s.vista === "1";
-  const elegirRol = (r: Rol) => void navigate({ search: (p) => ({ ...p, q: undefined, v: undefined, empresa: undefined, rol: p.rol === r.id ? undefined : r.id }), replace: true, resetScroll: false });
+  // Se vacía lo escrito primero: si no, el puesto guardado de la visita anterior le ganaba al que se acaba de tocar.
+  const elegirRol = (r: Rol) => { setTexto(""); void navigate({ search: (p) => ({ ...p, q: undefined, v: undefined, empresa: undefined, rol: p.rol === r.id ? undefined : r.id }), replace: true, resetScroll: false }); };
   const n = PARTES.findIndex((p) => p.id === parte), sigue = PARTES[n + 1];
   const panelDe = (id: string, va: Ir, decirla: (q: Pregunta) => void, enPractica = false): ReactNode => (({
     plan: () => <MiEntrevista ir={va} puesto={puesto} sinRepetir={enPractica} lista={<ListaDelDia />} fichas={(v, c) => <Fichas id="plan" etiqueta="Cuánto falta" valor={v} onCambio={c} items={PLANES} />} />,
