@@ -22,7 +22,7 @@ const CASOS: [string, string | null][] = [
   ["Cajero/a", "ventas/cajero"], ["Supervisor/a de Cocina", "mandos/sup-cocina"], ["Gerente de Tienda", "mandos/ger-tienda"], ["Coordinador(a) de Gestión Humana", "mandos/coo-rrhh"],
   ["Técnico de Habitaciones", "hotel/tec-habitaciones"], ["Camarista", "hotel/camarista"], ["Abogado/a con Experiencia en Cobro", "oficina/abogado"], ["Chofer con experiencia en limpieza", "servicios/chofer"],
   ["Supervisor de Contabilidad y Fiscalidad", "mandos/sup-contabilidad"], ["Auxiliar de Tienda", "ventas/tienda"], ["Técnico Liniero de Fibra Óptica", "obra/telecom"], ["Asistente de Gerencia", "oficina/asist-ejecutiva"],
-  ["Médico Auditor", "oficina/auditor-medico"], ["Mecánico de Montacargas", "obra/mecanico"], ["Odontólogo/a General", "salud/odontologia"], ["Operador", null], ["Utility", null], ["Personal Operativo", null], ["Jornada de empleo – Varias posiciones", null],
+  ["Médico Auditor", "oficina/auditor-medico"], ["Mecánico de Montacargas", "obra/mecanico"], ["Odontólogo/a General", "salud/odontologia"], ["Operador", null], ["Encargado/a de Estación", null], ["Supervisor/a de Estación", "mandos/sup-estacion"], ["Representante Estación de Servicio (Estación de Combustible)", "servicios/bombero-gas"], ["Utility", null], ["Personal Operativo", null], ["Jornada de empleo – Varias posiciones", null],
 ];
 for (const [t, k] of CASOS) { const g = guiaDe(t)?.join("/") ?? null; if (g !== k) fallos.push(`«${t}» → ${g}, debía ser ${k}`); if (g && !(await diaDe(t))) fallos.push(`«${t}»: la guía ${g} no existe`); }
 if (process.argv[2]) {
