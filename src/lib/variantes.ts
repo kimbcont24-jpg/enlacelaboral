@@ -40,7 +40,7 @@ export function paginaDeRuta(ruta: string): IdPagina | null {
 }
 
 /** Sube este número cuando cambie un dibujo, para que WhatsApp y Facebook vuelvan a buscar la imagen. */
-const VERSION = "1";
+const VERSION = "2";
 export const imagenModelo = (id: IdPagina, n: number) => (modelosDe(id).find((m) => m.n === n)?.nombre === "Anterior" ? `/og/anteriores/${id}.png?v=${VERSION}` : `/og/p/${id}-${n}.png?v=${VERSION}`);
 export const estadoModelo = (id: IdPagina, n: number) => `/og/estado/${id}-${n}.png?v=${VERSION}`;
 /** El modelo que pide un enlace: ?c=wa12 → 12. */

@@ -3,7 +3,7 @@ import { EXTRAS } from "./og-extras";
 import { sello } from "./og-grupos";
 import { AZUL, AZUL2, BLANCO, c, CIELO, CLARO, e, g, GRIS, GRIS2, HIELO, NAVY, NOCHE, OBJETOS, p, r, SOL, SOL2, suelo, t, VERDE } from "./og-objetos";
 import { PROVINCIAS } from "./og-provincias";
-import { bloque, dibujo, div, F, lienzo, logo, placa, S, svg } from "./og-vacante";
+import { anchoDe, bloque, dibujo, div, F, lienzo, logo, placa, S, svg } from "./og-vacante";
 import { RD_MAPA } from "./rd-mapa";
 
 /**
@@ -156,10 +156,12 @@ export function losetasAlta(titulo: string, texto: string): Nodo {
 }
 
 export type Fila = { titulo: string; lugar: string; salario: string };
+/** Texto en una sola línea: baja de tamaño hasta caber, nunca se corta. */
+const enUna = (x: string, ancho: number, max: number, color: string) => div({ fontFamily: S, fontWeight: 900, fontSize: Math.min(max, Math.floor(ancho / anchoDe(x))), lineHeight: 1.2, color, whiteSpace: "nowrap" }, x);
 /** Tablero de salidas con vacantes reales del día. */
 export function salidas(l: Fila[], total: number): Nodo {
   const fila = (v: Fila, i: number) => div({ position: "absolute", left: 40, top: 158 + i * 78, width: 1120, height: 68, borderRadius: 10, background: "#0f2747", alignItems: "center", padding: "0 24px" },
-    div({ width: 590, overflow: "hidden" }, bloque(v.titulo, 570, 56, 47, BLANCO)), div({ width: 236, overflow: "hidden" }, bloque(v.lugar, 226, 50, 40, CIELO)), div({ width: 250, justifyContent: "flex-end" }, v.salario ? bloque(v.salario, 250, 50, 46, SOL) : div({ alignItems: "center", gap: 12, fontFamily: S, fontWeight: 900, fontSize: 42, color: "#5fe39a" }, svg(16, 16, c(8, 8, 8, "#5fe39a")), "Abierta")));
+    div({ width: 556 }, enUna(v.titulo, 540, 47, BLANCO)), div({ width: 236 }, enUna(v.lugar, 222, 40, CIELO)), div({ width: 280, justifyContent: "flex-end" }, v.salario ? enUna(v.salario, 280, 46, SOL) : div({ alignItems: "center", gap: 12, fontFamily: S, fontWeight: 900, fontSize: 42, color: "#5fe39a" }, svg(16, 16, c(8, 8, 8, "#5fe39a")), "Abierta")));
   return lienzo(NOCHE, div({ position: "absolute", left: 0, top: 0, width: 1200, height: 138, background: SOL }),
     div({ position: "absolute", left: 44, top: 0, height: 138, alignItems: "center", gap: 26 }, svg(82, 82, r(4, 20, 74, 54, NOCHE, 12) + r(26, 6, 30, 22, "none", 7, `stroke="${NOCHE}" stroke-width="8"`) + r(4, 42, 74, 7, SOL) + r(35, 38, 12, 16, SOL, 3), "0 0 82 82"), div({ fontFamily: S, fontWeight: 900, fontSize: 106, lineHeight: 1, letterSpacing: -1, color: NOCHE, whiteSpace: "nowrap" }, "VACANTES ABIERTAS")),
     total > 20 ? div({ position: "absolute", right: 44, top: 0, height: 138, flexDirection: "column", alignItems: "flex-end", justifyContent: "center", color: NOCHE }, div({ fontFamily: S, fontWeight: 900, fontSize: 86, lineHeight: 0.85 }, total.toLocaleString("en-US")), div({ fontSize: 24, fontWeight: 800 }, "en todo RD")) : null,
