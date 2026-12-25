@@ -194,6 +194,13 @@
 .ini-cita blockquote span { transition: opacity .5s calc(var(--i) * 45ms + .2s), filter .5s calc(var(--i) * 45ms + .2s); }
 .ini[data-apaga] .ini-cita:not([data-visto]) blockquote span { opacity: .14; filter: blur(.1875rem); }
 .ini-cita figcaption { margin-top: .1875rem; font-size: .875rem; color: var(--gris); }
+/* Su foto y su firma llevan a su LinkedIn. */
+.ini-aro img { transition: transform .25s; }
+.ini-aro:hover img { transform: scale(.95); }
+.ini-firma { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .125rem .625rem; padding: .25rem 0; }
+.ini-firma span { display: inline-flex; align-items: center; gap: .25rem; font-weight: 700; color: #6d3fd1; }
+.ini-firma svg { width: .9375rem; height: .9375rem; }
+.ini-firma:hover span { text-decoration: underline; text-underline-offset: .1875rem; }
 /* Las cuatro herramientas: tarjetas finas y compactas, como las de Secciones Enlace. */
 .ini-pasos { display: grid; gap: .625rem; margin-top: 1.125rem; }
 .ini-pasos > li { padding: .875rem .9375rem .375rem; border: 1px solid var(--raya); border-radius: 1.125rem; background: #fff; transition: border-color .2s; }
