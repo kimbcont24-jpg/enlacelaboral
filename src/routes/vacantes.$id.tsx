@@ -105,7 +105,7 @@ function Confianza({ job }: { job: Vacante }) {
 function Dato({ Icono, etiqueta, valor, alerta = false }: { Icono: typeof Mail; etiqueta: string; valor: string; alerta?: boolean }) {
   return (
     <div className="flex items-start gap-3 p-4 sm:p-5">
-      <span aria-hidden="true" className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-secondary text-primary"><Icono className="size-[18px]" /></span>
+      <span aria-hidden="true" className="mt-0.5 hidden size-9 shrink-0 place-items-center rounded-xl sm:grid bg-secondary text-primary"><Icono className="size-[18px]" /></span>
       <div className="min-w-0">
         <dt className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{etiqueta}</dt>
         <dd className={`mt-1 text-[15px] font-bold leading-snug ${alerta ? "text-destructive" : ""}`}>{valor}</dd>
@@ -373,7 +373,7 @@ function Detalle() {
             </div>
           )}
 
-          <dl className="grid grid-cols-2 overflow-hidden rounded-3xl border border-border bg-surface shadow-[var(--shadow-soft)] sm:grid-cols-4 [&>div]:border-border max-sm:[&>div:nth-child(-n+2)]:border-b max-sm:[&>div:nth-child(2n)]:border-l sm:[&>div:not(:first-child)]:border-l">
+          <dl className="grid grid-cols-2 overflow-hidden rounded-3xl border border-border bg-surface shadow-[var(--shadow-soft)] xl:grid-cols-4 [&>div]:border-border max-xl:[&>div:nth-child(-n+2)]:border-b max-xl:[&>div:nth-child(2n)]:border-l xl:[&>div:not(:first-child)]:border-l">
             <Dato Icono={Layers} etiqueta="Área" valor={job.area} />
             <Dato Icono={TrendingUp} etiqueta="Nivel" valor={nivelDe(job)} />
             <Dato Icono={CalendarDays} etiqueta="Publicada" valor={fecha} />
