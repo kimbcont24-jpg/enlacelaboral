@@ -65,7 +65,7 @@ body[data-est="3"] .escena :focus-visible { outline-color: var(--amarillo); }
 /* ---------- La escena: palabra gigante, texto y radio ---------- */
 .escena { --w: min(100%, 1180px, max(184svh, 940px)); position: relative; z-index: 1; background: var(--fondo); color: var(--letra); overflow: clip; padding: 0 var(--lado); min-height: clamp(480px, min(calc(100svh - 64px), 56vw), 700px); display: flex; flex-direction: column; justify-content: flex-end; transition: background-color .5s var(--curva), color .4s; }
 .dicho { position: relative; z-index: 1; flex: 1; width: var(--w); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 clamp(20px, 3vw, 44px); align-items: end; }
-.palabra { font-size: min(clamp(84px, calc(22.8vw - 105px), 196px), max(27svh, 128px)); line-height: .92; letter-spacing: -.055em; margin: 0 0 -.02em -.045em; white-space: nowrap; padding-top: .14em; }
+.palabra { font-size: min(clamp(84px, calc(22.8vw - 105px), 186px), max(27svh, 128px)); line-height: .92; letter-spacing: -.055em; margin: 0 0 -.02em -.045em; white-space: nowrap; padding-top: .14em; }
 .dicho .lado { padding: 16px 0 clamp(26px, 4.4vw, 58px); width: 306px; margin-right: 46px; }
 .dicho .lado p { font-size: 18px; line-height: 1.42; color: var(--letra-2); font-weight: 600; text-wrap: pretty; }
 .dicho .lado .btn { margin-top: 16px; }
@@ -173,7 +173,7 @@ body[data-est="3"] .patas i { background: #051a35; }
 .entrada .logo { position: relative; z-index: 3; width: var(--w); margin: 0 auto; }
 .entrada .palabra { padding-top: .2em; }
 .entrada .dicho { display: grid; padding-top: 0; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: 0 34px; align-items: center; padding-bottom: clamp(56px, 8vw, 104px); }
-.entrada .palabra { font-size: clamp(72px, 13vw, 178px); line-height: .84; white-space: normal; }
+.entrada .palabra { font-size: clamp(72px, min(13vw, 19vw - 78px), 178px); line-height: .84; white-space: normal; }
 .entrada .bajo { margin-top: clamp(14px, 2vw, 26px); font-size: clamp(17px, 1.6vw, 21px); font-weight: 600; max-width: 27em; color: var(--letra-2); }
 .puerta { background: #fff; color: var(--tinta); border-radius: 30px; padding: 26px; display: grid; gap: 15px; box-shadow: 0 10px 0 rgb(91 63 196 / .2); }
 .puerta .btn { width: 100%; min-height: 58px; font-size: 19px; }

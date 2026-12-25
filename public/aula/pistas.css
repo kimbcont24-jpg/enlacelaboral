@@ -19,6 +19,7 @@
 .sigue a { display: flex; align-items: center; gap: 14px; min-height: 92px; color: var(--tinta); text-decoration: none; font-size: 18px; }
 .sigue b { font: 800 clamp(24px, 3vw, 34px)/1.05 Bricolage, Arial, sans-serif; letter-spacing: -.03em; } .sigue svg { width: 28px; height: 28px; margin-left: auto; transition: transform .25s var(--curva); } .sigue a:hover svg { transform: translateX(6px); }
 @media (max-width: 640px) { .cabe-in { gap: 8px 14px; align-items: start; } .cabe-in > .dib { width: 88px; margin-top: 4px; } .cabe-in > div { display: contents; } .cabe-in h1 { grid-column: 1; align-self: end; } .cabe-in p { grid-column: 1 / -1; grid-row: 2; margin-top: 4px; } .cabe-in > .dib { grid-row: 1; grid-column: 2; } .gran i:nth-child(3n) { display: none; } }
+@media (max-width: 345px) { .cabe-in > .dib { width: 62px; } .cabe-in h1 { font-size: 29px; } }
 
 /* ---------- Dónde se escribe y dónde se ve ---------- */
 .doble { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px clamp(28px, 4vw, 60px); align-items: start; }
