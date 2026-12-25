@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Award, BadgeCheck, Banknote, FileText, MessagesSquare, type LucideIcon } from "lucide-react";
+import { ArrowRight, Award, BadgeCheck, Banknote, FileText, Linkedin, MessagesSquare, type LucideIcon } from "lucide-react";
 
 import { DueloNombre } from "@/components/site/DueloNombre";
 import { EmpresaAvatar } from "@/components/site/EmpresaAvatar";
@@ -209,6 +209,9 @@ const HERRAMIENTAS: { t: string; d: string; k: string; boton: ReactNode; icono: 
   },
 ];
 
+/** LinkedIn de Kimberly. Va escrito aquí para no traer al inicio todo lib/blog (y la base de datos con él). */
+const LINKEDIN_KIM = "https://www.linkedin.com/in/kimberlycontreras";
+
 export function ConsejosTramo({ cita, firma, blog }: { cita: string; firma: string; blog: ArticuloInicio[] }) {
   return (
     <Tramo h="prep" className="ini-prep" aria-labelledby="t-consejos">
@@ -218,8 +221,8 @@ export function ConsejosTramo({ cita, firma, blog }: { cita: string; firma: stri
           <Link to="/recursos" className="ini-todos">Ver todos <ArrowRight aria-hidden="true" /></Link>
         </div>
         <figure className="ini-cita" data-hilo="cita">
-          <span className="ini-aro"><img src="/img/kimberly-contreras-132.webp" alt="" width={66} height={66} loading="lazy" decoding="async" /><BadgeCheck aria-hidden="true" /></span>
-          <div><blockquote>{cita.split(/\s+/).filter(Boolean).map((p, i) => <span key={i} style={{ "--i": i } as CSSProperties}>{p} </span>)}</blockquote><figcaption>{firma}</figcaption></div>
+          <a href={LINKEDIN_KIM} target="_blank" rel="noopener noreferrer" className="ini-aro" tabIndex={-1} aria-hidden="true" title="Ver su LinkedIn"><img src="/img/kimberly-contreras-132.webp" alt="" width={66} height={66} loading="lazy" decoding="async" /><BadgeCheck aria-hidden="true" /></a>
+          <div><blockquote>{cita.split(/\s+/).filter(Boolean).map((p, i) => <span key={i} style={{ "--i": i } as CSSProperties}>{p} </span>)}</blockquote><figcaption>{!/kimberly/i.test(firma) ? firma : <a href={LINKEDIN_KIM} target="_blank" rel="noopener noreferrer" className="ini-firma">{firma} <span><Linkedin aria-hidden="true" />LinkedIn</span></a>}</figcaption></div>
         </figure>
         <ul className="ini-pasos">
           {HERRAMIENTAS.map((x) => (
