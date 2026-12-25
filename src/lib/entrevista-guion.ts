@@ -1,4 +1,5 @@
 import { GENERALES, type Pregunta } from "@/lib/entrevista";
+import { MOLDES } from "@/lib/entrevista-preparar";
 
 /**
  * Guion de Nexa (25 dic 2026): cómo saluda, cómo pasa de una pregunta a otra y qué repregunta en cada caso.
@@ -41,16 +42,17 @@ function decirla(q: Pregunta, vuelta: number, primera: boolean): Pregunta {
 }
 
 /** El orden de una entrevista de aquí: conocerse, el puesto, una historia, lo práctico, el salario y las preguntas de la persona. */
-export function armar(o: { real: boolean; delPuesto: Pregunta[]; temas: Pregunta[]; vuelta: number; primera: boolean }): Pregunta[] {
+export function armar(o: { real: boolean; /** La llamada corta de filtro: presentación, puesto, cómo llegas, salario y fecha. */ filtro?: boolean; delPuesto: Pregunta[]; temas: Pregunta[]; vuelta: number; primera: boolean }): Pregunta[] {
   const gira = <T,>(l: T[], n: number) => l.map((_, i) => l[(i + o.vuelta * n) % l.length]!).slice(0, n);
   const m = (id: string) => MAS.find((x) => x.id === id)!, n = o.real ? 2 : 1;
+  if (o.filtro) return [g("g1"), [...gira(o.temas, 1), ...gira(o.delPuesto, 1), g("g4")][0]!, m("g14"), g("g7"), m("g13")].map((q) => decirla(q, o.vuelta, o.primera));
   const base = [...gira(o.temas, n), ...gira(o.delPuesto, n), ...gira([g("g4"), g("g2"), g("g5")], n)].slice(0, n);
   const historia = gira([g("g6"), m("g11")], 1)[0]!;
   const practica = gira(o.primera ? [m("g14"), m("g16"), m("g12"), m("g13")] : [m("g14"), g("g3"), m("g16"), m("g13"), m("g12"), m("g15"), m("g17")], 1)[0]!;
   return (o.real ? [g("g1"), ...base, historia, practica, g("g7"), g("g10")] : [g("g1"), ...base, historia]).map((q) => decirla(q, o.vuelta, o.primera));
 }
 
-export const SALUDOS = { calma: "Hola, soy Nexa. Vamos con calma, esto es para practicar.", real: "Buenas, soy Nexa. Gracias por venir. Vamos a empezar." };
+export const SALUDOS = { calma: "Hola, soy Nexa. Vamos con calma, esto es para practicar.", filtro: "Buenas, te llama Nexa, de reclutamiento. Son cinco preguntas rápidas.", real: "Buenas, soy Nexa. Gracias por venir. Vamos a empezar." };
 export const DESPEDIDA = "Eso es todo de mi parte. Gracias por tu tiempo.";
 const PUENTES = {
   bien: ["Muy claro, gracias.", "Bien, eso me dice bastante.", "Gracias por contármelo."],
@@ -102,6 +104,7 @@ export const SIGUE: Record<string, string> = {
   seguridad0: "¿Y si te dice que es familia del dueño?", seguridad1: "¿Qué haces si el relevo no llega?", seguridad2: "¿Entras o esperas apoyo?", seguridad3: "¿Cuál te falta por renovar?",
   limpieza0: "¿Y si te dan la mitad del tiempo?", limpieza1: "¿Qué dos productos nunca se mezclan?", limpieza2: "¿Y si nadie te vio encontrarlo?", limpieza3: "¿Y si te contesta mal?",
   primer0: "¿Y qué harías la primera semana para aprender rápido?", primer1: "¿Qué parte crees que te va a costar más?", primer2: "¿Quién te ayudó?", primer3: "¿Y en época de exámenes?",
+  "h-aprender": "¿Y cuánto te tomó hacerlo sin ayuda?",
   "t-liderar": "¿Y si esa persona lleva más años que tú en la empresa?", "t-excel": "¿Qué fórmula usas más?", "t-cliente": "¿Qué aprendiste de ese cliente?", "t-ventas": "¿Y qué cambiaste el mes siguiente?", "t-inventario": "¿Y qué hacías cuando faltaba algo?", "t-turnos": "¿Hay algún día que no puedas?", "t-ruta": "¿Has tenido multas o accidentes?",
   "t-presion": "¿Qué dejaste para el otro día?", "t-equipo": "¿Y cómo quedó la relación con esa persona?", "t-orden": "¿Y cuando algo se te olvida, qué haces?", "t-comunicacion": "¿Qué haces ahora para que no se repita?", "t-calidad": "¿Alguna vez detuviste algo porque no cumplía?", "t-estudia": "¿Y si te cambian el horario de una materia?", "t-conta": "¿Con qué sistema lo hacías?", "t-iniciativa": "¿Alguien te lo pidió o salió de ti?", "t-detalle": "¿Se te ha pasado algo alguna vez?", "t-datos": "¿Y quién usó ese reporte?", "t-cocina": "¿Qué haces si un plato vuelve a la cocina?", "t-caja": "¿Te ha faltado dinero alguna vez?", "t-sistemas": "¿Qué haces cuando el sistema se cae?", "t-negociar": "¿Y qué tuviste que ceder?", "t-cobros": "¿Y si te promete pagar y no paga?", "t-puntual": "¿Y si se te presenta algo camino al trabajo?", "t-viajar": "¿Cuántos días podrías estar fuera?",
 };
@@ -110,5 +113,5 @@ export const EN_INGLES = new Set(["turismo1"]);
 
 /** Todo lo que Nexa puede decir en voz alta, sin repetir. Sirve de guion para grabar su voz. */
 export function frasesDeNexa(preguntas: string[]): string[] {
-  return [...new Set([...Object.values(SALUDOS), ...Object.values(PUENTES).flat(), DESPEDIDA, ...GENERALES.map((x) => x.p), ...MAS.map((x) => x.p), ...Object.values(FORMAS).flat(), ...Object.values(PRIMERA), ...preguntas, ...Object.values(FALTA).flat(), ...Object.values(SIGUE)])];
+  return [...new Set([...Object.values(SALUDOS), ...Object.values(PUENTES).flat(), DESPEDIDA, ...GENERALES.map((x) => x.p), ...MAS.map((x) => x.p), ...Object.values(FORMAS).flat(), ...Object.values(PRIMERA), ...MOLDES.map((x) => x.q.p), ...preguntas, ...Object.values(FALTA).flat(), ...Object.values(SIGUE)])];
 }

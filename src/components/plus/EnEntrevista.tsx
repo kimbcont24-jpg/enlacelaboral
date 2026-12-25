@@ -5,6 +5,7 @@ import { PAQUETES, pesosRD, precioActual } from "@/lib/impulso";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
 import { irAPlus, rd, useInfoPlus } from "@/lib/plus";
 import { PLUS_ACTIVO } from "@/lib/plus-flag";
+import { RESERVA_ACTIVA, RESERVA_URL } from "@/lib/reserva-flag";
 
 /**
  * Ayuda opcional de pago dentro de /entrevista (24 dic 2026). APAGADA: solo se ve con /entrevista?vista=1.
@@ -13,15 +14,15 @@ import { PLUS_ACTIVO } from "@/lib/plus-flag";
  */
 export default function EnEntrevista({ rol, vista }: { rol: string; vista: boolean }) {
   const info = useInfoPlus(), kit = info.planes.find((p) => p.id === "kit"), sesion = PAQUETES.find((p) => p.id === "entrevista");
-  const conKit = (PLUS_ACTIVO || vista) && kit, conSesion = (PAGOS_ACTIVOS || vista) && sesion;
+  const conKit = (PLUS_ACTIVO || vista) && kit, conSesion = (PAGOS_ACTIVOS || RESERVA_ACTIVA || vista) && sesion;
   if (!conKit && !conSesion) return null;
   const opciones = [
     ...(conKit ? [{ id: "kit", t: "Vacantes con la entrevista ya preparada", precio: rd(kit.precio), d: "Un solo pago. No se renueva.", incluye: [`${info.por_entrega} vacantes que encajan con tu CV`, "Las preguntas de cada una", "Los mensajes ya escritos"], ir: irAPlus("plan=kit"), boton: "Ver el kit", listo: true }] : []),
-    ...(conSesion ? [{ id: "sesion", t: "Simulacro en vivo", precio: pesosRD(precioActual(sesion)), d: "Por videollamada, de 45 a 60 minutos.", incluye: ["Práctica para tu puesto", "Qué mejorar, en el momento", "Resumen escrito"], ir: "/impulso", boton: "Agendar", listo: PAGOS_ACTIVOS }] : []),
+    ...(conSesion ? [{ id: "sesion", t: "Orientación con el equipo de reclutadores", precio: pesosRD(precioActual(sesion)), d: "Por videollamada, de 45 a 60 minutos.", incluye: ["Práctica para tu puesto", "Qué mejorar, en el momento", "Resumen escrito"], ir: RESERVA_URL || "/impulso", boton: "Reservar", listo: PAGOS_ACTIVOS || (RESERVA_ACTIVA && !!RESERVA_URL) }] : []),
   ];
   return (
     <section aria-labelledby="ayuda-t" className="rounded-[2rem] bg-[#0a2f5c] p-6 text-white md:p-10">
-      {!PLUS_ACTIVO && !PAGOS_ACTIVOS && <p className="mb-4 inline-block rounded-full bg-[#ffd84d] px-3 py-1 text-xs font-extrabold text-[#0a2f5c]">Vista previa: el público no ve esta parte</p>}
+      {!PLUS_ACTIVO && !PAGOS_ACTIVOS && !RESERVA_ACTIVA && <p className="mb-4 inline-block rounded-full bg-[#ffd84d] px-3 py-1 text-xs font-extrabold text-[#0a2f5c]">Vista previa: el público no ve esta parte</p>}
       <h2 id="ayuda-t" className="max-w-2xl text-balance text-3xl font-extrabold tracking-tight">¿Quieres más ayuda?</h2>
       <p className="mt-2 max-w-2xl text-white/80">Es opcional. La guía sigue siendo gratis.</p>
       <div className={`mt-7 grid gap-4 ${opciones.length > 1 ? "md:grid-cols-2" : "max-w-xl"}`}>
@@ -33,7 +34,7 @@ export default function EnEntrevista({ rol, vista }: { rol: string; vista: boole
             <ul className="mb-6 mt-4 space-y-2 text-[15px]">{o.incluye.map((x) => <li key={x} className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-[#0f7a43]" aria-hidden="true" />{x}</li>)}</ul>
             {o.listo
               ? <a href={o.ir} onClick={() => contarEntrevista("ayuda", rol)} className="mt-auto inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#ffd84d] px-5 font-extrabold">{o.boton} <ArrowRight className="size-4" aria-hidden="true" /></a>
-              : <span className="mt-auto grid min-h-12 place-items-center rounded-xl bg-[#e8edf5] px-5 font-bold text-[#3b4a63]">{o.boton} (se abre al activar los pagos)</span>}
+              : <span className="mt-auto grid min-h-12 place-items-center rounded-xl bg-[#e8edf5] px-5 font-bold text-[#3b4a63]">{o.boton} (se abre al activar la reserva)</span>}
           </article>
         ))}
       </div>

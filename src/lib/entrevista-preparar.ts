@@ -6,26 +6,26 @@ export const REVISADO = "24 de diciembre de 2026";
 
 /**
  * Kim, 24 dic: ni un muro de texto ni un telegrama. La información va completa, pero sale de a poco:
- * una idea corta a la vista («k») y su explicación al tocarla («d»). «a» lleva a la pestaña donde se hace.
+ * una idea corta a la vista («k») y su explicación al tocarla («d»). «a» lleva a donde se hace: una pestaña, «historias», «nexa» (la práctica) o «decir:g1» (una sola pregunta).
  */
 export type Idea = { k: string; d: string };
 export type Paso = { t: string; d: string; a?: string };
 export const PLANES: { id: string; t: string; nota: string; pasos: Paso[] }[] = [
   { id: "hoy", t: "Es hoy", nota: "Tranquilo. Con 20 minutos alcanza para lo que más pesa.", pasos: [
     { t: "Relee la vacante", d: "Busca los 3 requisitos que más se repiten." },
-    { t: "Di tu presentación", d: "Un minuto, en voz alta, dos veces.", a: "preguntas" },
+    { t: "Di tu presentación", d: "Un minuto, en voz alta, dos veces.", a: "decir:g1" },
     { t: "Anota tu rango", d: "Así no improvisas cuando pregunten por dinero.", a: "salario" },
     { t: "Respira", d: "Un minuto justo antes de entrar.", a: "nervios" },
   ] },
   { id: "manana", t: "Es mañana", nota: "Una hora hoy y a dormir temprano.", pasos: [
     { t: "Investiga la empresa", d: "Qué hace, a quién le vende y qué publicó este mes." },
-    { t: "Practica tus respuestas", d: "Un ejemplo real para cada requisito de la vacante.", a: "preguntas" },
+    { t: "Practica tus respuestas", d: "Un ejemplo real para cada requisito de la vacante.", a: "nexa" },
     { t: "Pregunta cómo será", d: "Por teléfono, video o en grupo se prepara distinto.", a: "formatos" },
     { t: "Calcula cuánto pedir", d: "Y también lo mínimo que aceptarías.", a: "salario" },
   ] },
   { id: "semana", t: "Varios días", nota: "Un rato cada día rinde más que todo la noche antes.", pasos: [
-    { t: "Escribe 5 historias", d: "Un problema, un logro, un error, un desacuerdo y algo que aprendiste rápido.", a: "preguntas" },
-    { t: "Grábate una vez", d: "Fíjate en las muletillas y en cuánto te extiendes." },
+    { t: "Escribe 5 historias", d: "Un problema, una mejora, un error, un desacuerdo y algo que aprendiste rápido.", a: "historias" },
+    { t: "Grábate una vez", d: "Fíjate en las muletillas y en cuánto te extiendes.", a: "nexa" },
     { t: "Avisa a tus referencias", d: "Cuéntales para qué puesto podrían llamarlas." },
     { t: "Conoce tus derechos", d: "Para que nada te tome por sorpresa.", a: "derechos" },
   ] },
@@ -37,6 +37,15 @@ export const HISTORIA = [
   "A mí me tocaba atender los reclamos y encontrar la causa.",
   "Revisé el conduce, vi que faltó una caja y coordiné con el chofer otra entrega.",
   "La recibió esa misma tarde. Desde entonces revisamos dos veces los pedidos grandes.",
+];
+
+/** Las cinco historias que cubren casi toda entrevista. «q» es la pregunta con la que Nexa la pide; «sirve», otras donde también vale. */
+export const MOLDES: { id: string; t: string; ayuda: string; q: { id: string; p: string }; sirve: string[] }[] = [
+  { id: "problema", t: "Un problema que resolviste", ayuda: "Algo que salió mal y quedó bien por lo que hiciste.", q: { id: "g6", p: "Cuéntame de un problema difícil que resolviste." }, sirve: ["Un cliente molesto", "Trabajar bajo presión", "Tus fortalezas"] },
+  { id: "logro", t: "Algo que mejoraste", ayuda: "No tiene que ser grande. Una hoja, un orden, una idea.", q: { id: "t-iniciativa", p: "Cuéntame de algo que mejoraste sin que te lo pidieran." }, sirve: ["Por qué escogerte a ti", "Tus fortalezas", "Tu iniciativa"] },
+  { id: "error", t: "Un error tuyo", ayuda: "Uno real que ya arreglaste. Lo que cuenta es lo que cambiaste después.", q: { id: "g11", p: "Cuéntame de una vez que te equivocaste en el trabajo." }, sirve: ["Tu mayor debilidad", "Qué has aprendido"] },
+  { id: "desacuerdo", t: "Un desacuerdo", ayuda: "Con un compañero, un cliente o un supervisor. Sin hablar mal de nadie.", q: { id: "t-equipo", p: "Cuéntame de una vez que no estabas de acuerdo con un compañero." }, sirve: ["Trabajo en equipo", "Un jefe difícil", "Un malentendido"] },
+  { id: "aprender", t: "Algo que aprendiste rápido", ayuda: "Un sistema, un oficio, una materia.", q: { id: "h-aprender", p: "Cuéntame de algo que tuviste que aprender rápido." }, sirve: ["Lo que no sabes de la vacante", "Dónde te ves en unos años"] },
 ];
 
 /** Preguntas que la persona puede hacer al final, y qué le dice la respuesta. */

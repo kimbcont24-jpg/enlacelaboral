@@ -19,6 +19,7 @@ const USOS: [string, string][] = [
   ["Tu CV y tus versiones", "Para que no pierdas tu CV aunque no tengas cuenta. Se queda en tu teléfono."],
   ["Vacantes guardadas y aplicaciones", "Para mostrarte qué guardaste y a qué aplicaste."],
   ["Tu última búsqueda con Nexa y tu provincia", "Para que sigas donde te quedaste y veas qué te queda cerca. Para mejorar a Nexa contamos cuántas veces se usa y las preguntas que no supo responder, sin guardar quién las hizo."],
+  ["Tu preparación de entrevista", "La fecha, tus historias, tus respuestas practicadas y tu hoja. Las borras cuando quieras con «Borrar todo» en la misma página."],
   ["Tu sesión", "Si entras con tu cuenta (candidato o empresa), para que no tengas que entrar cada vez."],
   ["Accesibilidad", "Si cambiaste el tamaño de letra, el contraste u otra opción, para recordarlo."],
   ["Jornadas y avisos", "Para recordar a qué jornadas te apuntaste, no repetir avisos y decirte cuántas vacantes entraron desde tu última visita (solo se guarda el día)."],

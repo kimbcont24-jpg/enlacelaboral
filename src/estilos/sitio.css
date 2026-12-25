@@ -1768,3 +1768,13 @@ html.a11y-contraste .ig-tarjeta { background: #97104f; }
 .ent-flota:hover, .ent-flota:focus-within { animation-play-state: paused; }
 .ent-globo::after { content: ""; position: absolute; left: 2rem; bottom: -.7rem; border: .75rem solid transparent; border-top-color: #0a2f5c; border-bottom: 0; }
 @media (prefers-reduced-motion: reduce) { .ent-sale, .ent-flota { animation: none; } }
+/* «Mi hoja» de /entrevista (25 dic 2026): al imprimir sale solo la hoja, sin menú, botones ni partes vacías. */
+.hoja-si, .hoja-copia { display: none; }
+@media print {
+  html[data-imprime-hoja] body > :not(.hoja-copia) { display: none !important; }
+  html[data-imprime-hoja], html[data-imprime-hoja] body { background: #fff !important; min-height: 0 !important; }
+  .hoja-copia { display: block; zoom: .84; border: 0; border-radius: 0; overflow: visible; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hoja-copia li { break-inside: avoid; }
+  .hoja-copia .hoja-no { display: none !important; }
+  .hoja-copia .hoja-si { display: block; }
+}

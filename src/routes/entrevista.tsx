@@ -3,9 +3,11 @@ import { imagenPagina, metaImagen } from "@/lib/og-meta";
 import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import {
-  ArrowLeft, ArrowRight, CalendarCheck, Check, CheckCircle2, Layers, Lightbulb, List, Quote, ChevronDown, Copy, ExternalLink, HandCoins, ListChecks, MessageCircleQuestion, Mic, Radar, Scale, Search, ShieldCheck, Sparkles, TriangleAlert, Users, Wind, X, XCircle,
+  ArrowLeft, ArrowRight, Check, CheckCircle2, Layers, Lightbulb, List, Quote, ChevronDown, Copy, ExternalLink, FileText, HandCoins, ListChecks, MessageCircleQuestion, Mic, Radar, Scale, Search, ShieldCheck, Sparkles, TriangleAlert, Users, Wind, X, XCircle,
 } from "lucide-react";
 
+import MiEntrevista, { cuando, useHoy } from "@/components/entrevista/MiEntrevista";
+import MisHistorias from "@/components/entrevista/MisHistorias";
 import { Nexa } from "@/components/entrevista/Nexa";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
@@ -15,10 +17,12 @@ import { ROLES, rolDe, type Rol } from "@/lib/cv-ayuda";
 import { CONSEJOS_DIA, GENERALES, POR_ROL, type Pregunta } from "@/lib/entrevista";
 import { DERECHOS, FORMATOS, HISTORIA, PARA_ELLOS, PENSAMIENTOS, PLANES, REVISADO } from "@/lib/entrevista-preparar";
 import type { Tema } from "@/lib/entrevista-escucha";
+import { guardarPrep, prepActual, usePrep } from "@/lib/entrevista-prep";
 import { contarEntrevista } from "@/lib/entrevista-uso";
 import { ANTES_DE_ACEPTAR, ERRORES_SALARIO, SITUACIONES, rangoSugerido } from "@/lib/negociar";
 import { PAGOS_ACTIVOS } from "@/lib/pagos";
 import { PLUS_ACTIVO } from "@/lib/plus-flag";
+import { RESERVA_ACTIVA } from "@/lib/reserva-flag";
 import { MIN_CALCULO, MIN_RANGO, fetchObservaciones, filtrar, pesos, resumir } from "@/lib/radar-salarial";
 import { SITIO, fetchVacante } from "@/lib/vacantes";
 
@@ -58,7 +62,7 @@ type Css = CSSProperties & Record<`--${string}`, string | number>;
 
 /** Una parte a la vista por vez. Todas quedan en la página (también para Google). */
 const PARTES = [
-  { id: "plan", t: "Tu plan", I: ListChecks },
+  { id: "plan", t: "Mi entrevista", I: ListChecks },
   { id: "preguntas", t: "Preguntas", I: MessageCircleQuestion },
   { id: "formatos", t: "Tipos", I: Users },
   { id: "nervios", t: "Nervios", I: Wind },
@@ -81,6 +85,8 @@ function CentroEntrevista() {
   const [todas, setTodas] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
   const zona = useRef<HTMLDivElement>(null);
+  const [grupo, setGrupo] = useState<{ id: string } | null>(null); // qué parte de «Preguntas» se abre
+  const prep = usePrep(), falta = cuando(prep, useHoy());
 
   // El puesto escrito se guarda en la dirección (para compartir y para volver) con un pequeño retraso.
   useEffect(() => { setTexto(s.q ?? ""); }, [s.q]);
@@ -93,11 +99,21 @@ function CentroEntrevista() {
   }, [texto, s.q, navigate]);
   useEffect(() => (raiz.current ? iniciarFx(raiz.current) : undefined), []);
 
-  const ir: Ir = (id) => { setParte(id); requestAnimationFrame(() => zona.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })); };
+  // Quien vuelve encuentra su puesto donde lo dejó.
+  useEffect(() => { const g = prepActual().puesto; if (g && !s.q && !s.rol && !s.v) setTexto(g); if (s.empresa && !prepActual().dia) guardarPrep({ empresa: s.empresa }); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+
+  /** Lleva a una parte, a un grupo de «Preguntas» o directo a la práctica («nexa», «decir:g1»). */
+  const ir: Ir = (id) => {
+    if (id === "nexa") { abrirPractica(); return; }
+    if (id.startsWith("decir:")) { abrirPractica(GENERALES.find((x) => x.id === id.slice(6))); return; }
+    if (id === "historias" || id === "tuyas") { setGrupo({ id }); id = "preguntas"; }
+    setParte(id); requestAnimationFrame(() => zona.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })); };
   // Un enlace con #salario (o cualquier parte) abre esa pestaña.
-  useEffect(() => { const h = window.location.hash.slice(1); if (PARTES.some((p) => p.id === h)) ir(h); }, []);
+  useEffect(() => { const h = window.location.hash.slice(1); if (h === "historias" || PARTES.some((p) => p.id === h)) ir(h); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
 
   const rol = useMemo<Rol | null>(() => (s.rol ? ROLES.find((r) => r.id === s.rol) ?? null : s.q ? rolDe({ puesto: s.q, experiencia: [] }) : null), [s.rol, s.q]);
+  const puesto = s.q ?? (rol ? corto(rol) : "");
+  useEffect(() => { if (puesto.length > 2 && !prepActual().dia) guardarPrep({ puesto }); }, [puesto]);
   // Conteo anónimo: qué se usa y para qué área. No sale nada de lo que la persona escribe.
   useEffect(() => { contarEntrevista("entro"); }, []);
   useEffect(() => { if (rol) contarEntrevista("puesto", rol.id); }, [rol]);
@@ -105,15 +121,15 @@ function CentroEntrevista() {
   useEffect(() => { let vale = true; if (!vacante) { setTemas([]); return; } void import("@/lib/entrevista-escucha").then((m) => { if (vale) setTemas(m.temasDe(vacante)); }, () => {}); return () => { vale = false; }; }, [vacante]);
   const abrirPractica = (una?: Pregunta) => { contarEntrevista("practico", rol?.id); setPracticar({ una: una ?? null }); };
   const preparar = () => { void cargarEnVivo().catch(() => {}); };
-  const conAyuda = PLUS_ACTIVO || PAGOS_ACTIVOS || s.vista === "1";
+  const conAyuda = PLUS_ACTIVO || PAGOS_ACTIVOS || RESERVA_ACTIVA || s.vista === "1";
   const elegirRol = (r: Rol) => void navigate({ search: (p) => ({ ...p, q: undefined, v: undefined, empresa: undefined, rol: p.rol === r.id ? undefined : r.id }), replace: true, resetScroll: false });
   const n = PARTES.findIndex((p) => p.id === parte), sigue = PARTES[n + 1];
-  const panelDe = (id: string, va: Ir, decirla: (q: Pregunta) => void): ReactNode => (({
-    plan: () => <Plan ir={va} />,
-    preguntas: () => <Preguntas rol={rol} ir={va} onDecir={decirla} />,
+  const panelDe = (id: string, va: Ir, decirla: (q: Pregunta) => void, enPractica = false): ReactNode => (({
+    plan: () => <MiEntrevista ir={va} puesto={puesto} sinRepetir={enPractica} lista={<ListaDelDia />} fichas={(v, c) => <Fichas id="plan" etiqueta="Cuánto falta" valor={v} onCambio={c} items={PLANES} />} />,
+    preguntas: () => <Preguntas rol={rol} ir={va} onDecir={decirla} grupo={grupo} />,
     formatos: () => <Formatos />,
     nervios: () => <Nervios />,
-    salario: () => <Salario puesto={s.q ?? (rol ? corto(rol) : "")} />,
+    salario: () => <Salario puesto={puesto} />,
     derechos: () => <Derechos />,
   }) as Record<string, () => ReactNode>)[id]?.();
 
@@ -124,7 +140,7 @@ function CentroEntrevista() {
       <section data-fx-depth data-nexa-no className="overflow-hidden bg-[#d9ccff] text-[#0a2f5c]">
         <div className="mx-auto max-w-6xl px-4 pb-28 pt-7 text-center sm:px-6 sm:pt-12">
           <h1 className="text-balance text-[2.1rem] font-extrabold leading-[1.04] tracking-tight sm:text-6xl">Practica tu entrevista con Nexa</h1>
-          {s.empresa && <p className="mt-3 text-lg">Tu entrevista en <b>{s.empresa}</b></p>}
+          {falta ? <p className="ent-sale mt-3 text-lg">{falta}</p> : s.empresa && <p className="mt-3 text-lg">Tu entrevista en <b>{s.empresa}</b></p>}
           <Escena pregunta={rol ? POR_ROL[rol.id]?.[0]?.p ?? null : null} quieta={!!practicar}>
             <div className="relative z-10 mx-auto max-w-3xl rounded-3xl bg-white p-3.5 shadow-[0_28px_0_-14px_#b9a5f5] sm:p-5" onFocus={(e) => e.currentTarget.closest<HTMLElement>("section")?.style.setProperty("--ny", "5px")} onBlur={(e) => e.currentTarget.closest<HTMLElement>("section")?.style.removeProperty("--ny")}>
               <div className="flex flex-col gap-2.5 sm:flex-row">
@@ -132,7 +148,7 @@ function CentroEntrevista() {
                   <Search className="size-5 shrink-0 text-[#5b3fc4]" aria-hidden="true" />
                   <span className="sr-only">Puesto de la entrevista</span>
                   <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="¿Para qué puesto?" className="h-full w-full min-w-0 bg-transparent text-lg outline-none placeholder:text-[#5b6b84]" autoComplete="off" enterKeyHint="done" />
-                  {texto && <button type="button" onClick={() => setTexto("")} aria-label="Borrar puesto" className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-white"><X className="size-4" /></button>}
+                  {texto && <button type="button" onClick={() => { setTexto(""); if (!prepActual().dia) guardarPrep({ puesto: undefined }); }} aria-label="Borrar puesto" className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-white"><X className="size-4" /></button>}
                 </label>
                 <button type="button" onClick={() => abrirPractica()} onPointerEnter={preparar} onFocus={preparar} className="fx-btn inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-[#ffd84d] px-7 text-lg font-extrabold"><Mic className="size-5" aria-hidden="true" /> Practicar en vivo</button>
               </div>
@@ -174,7 +190,13 @@ function CentroEntrevista() {
         </div>
       </main>
       <Footer />
-      {practicar && <Suspense fallback={<div className="fixed inset-0 z-[70] grid place-items-center bg-[#d9ccff] font-bold text-[#0a2f5c]" role="status">Preparando la entrevista…</div>}><EnVivo key={practicar.una?.id ?? "todas"} rol={rol} temas={temas} titulo={vacante?.titulo ?? s.q} una={practicar.una} ayudas={AYUDAS} panelDe={(id, va) => panelDe(id, va, (q) => { setDentro(null); setPracticar({ una: q }); })} onAyuda={setDentro} onCerrar={() => { setPracticar(null); setDentro(null); }} /></Suspense>}
+      {practicar && <Suspense fallback={<div className="fixed inset-0 z-[70] grid place-items-center bg-[#d9ccff] font-bold text-[#0a2f5c]" role="status">Preparando la entrevista…</div>}><EnVivo key={practicar.una?.id ?? "todas"} rol={rol} temas={temas} titulo={vacante?.titulo ?? s.q} una={practicar.una} ayudas={AYUDAS} panelDe={(id, va) => panelDe(id, (x) => {
+        // Las mismas acciones de la página, sin salir de la práctica.
+        if (x === "nexa") { va(""); return; }
+        if (x.startsWith("decir:")) { setDentro(null); setPracticar({ una: GENERALES.find((q) => q.id === x.slice(6)) ?? null }); return; }
+        if (x === "historias" || x === "tuyas") { setGrupo({ id: x }); va("preguntas"); return; }
+        va(x);
+      }, (q) => { setDentro(null); setPracticar({ una: q }); }, true)} onAyuda={setDentro} onHoja={() => { setPracticar(null); setDentro(null); ir("plan"); }} onCerrar={() => { setPracticar(null); setDentro(null); }} /></Suspense>}
     </div>
   );
 }
@@ -263,35 +285,7 @@ function Escena({ pregunta, quieta, children }: { pregunta: string | null; quiet
   );
 }
 
-/* ---------- Plan ---------- */
-const GRACIAS = "Buenas tardes, [nombre]. Gracias por la entrevista de hoy para el puesto de [puesto]. Me interesó lo que me contó sobre [algo que te dijeron]. Quedo pendiente de los próximos pasos. Saludos, [tu nombre].";
-function Plan({ ir }: { ir: Ir }) {
-  const [k, setK] = useState("manana");
-  return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <Titulo>¿Cuándo es?</Titulo>
-        <Fichas id="plan" etiqueta="Cuándo es la entrevista" valor={k} onCambio={setK} items={PLANES} />
-      </div>
-      {PLANES.map((p) => (
-        <div key={p.id} role="tabpanel" id={`plan-p-${p.id}`} aria-labelledby={`plan-t-${p.id}`} hidden={p.id !== k} className="ent-sale mt-2"><p className="text-lg text-muted-foreground">{p.nota}</p><ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {p.pasos.map((x, i) => {
-            const dentro = <><span className="text-3xl font-extrabold tabular-nums text-[#1d6ff2]">{i + 1}</span><span className="min-w-0 flex-1"><span className="block text-lg font-extrabold leading-snug">{x.t}</span><span className="mt-1 block text-[15px] leading-snug text-[#3b4a63]">{x.d}</span>{x.a && <span className="mt-2 inline-flex items-center gap-1 text-[15px] font-bold text-[#1557c4]">Hacerlo ahora <ArrowRight className="size-4" aria-hidden="true" /></span>}</span></>;
-            const caja = "flex h-full w-full items-start gap-4 rounded-2xl p-5 text-left sm:flex-col sm:gap-2";
-            return <li key={x.t}>{x.a ? <button type="button" onClick={() => ir(x.a!)} className={`${caja} bg-[#e8f0fe] transition hover:-translate-y-0.5 hover:bg-[#d6e5fd]`}>{dentro}</button> : <div className={`${caja} bg-background`}>{dentro}</div>}</li>;
-          })}
-        </ol></div>
-      ))}
-      <ListaDelDia />
-      <div className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl bg-[#dff5e8] p-5 text-[#0a2f5c]">
-        <CalendarCheck className="size-7 shrink-0 text-[#0f7a43]" aria-hidden="true" />
-        <p className="min-w-[14rem] flex-1 leading-snug"><b className="block text-lg">Cuando salgas</b>Da las gracias ese mismo día. Si en 5 días no responden, en <Link to="/guardadas" search={{ ver: "postulaciones" } as never} className="font-bold underline">Mis aplicaciones</Link> tienes el mensaje de seguimiento.</p>
-        <Copiar texto={GRACIAS} etiqueta="Copiar mensaje de gracias" />
-      </div>
-    </>
-  );
-}
-
+/* ---------- Mi entrevista ---------- */
 const LISTA = "enlace-entrevista-lista";
 /* Lista del día que la persona puede ir marcando */
 function ListaDelDia() {
@@ -323,12 +317,15 @@ function ListaDelDia() {
 
 /* ---------- Preguntas ---------- */
 const STAR = [["Qué pasó", "La situación, en una frase."], ["Qué te tocaba", "Tu responsabilidad."], ["Qué hiciste tú", "Lo tuyo, no lo del equipo."], ["Qué lograste", "Con un número si puedes."]] as const;
-function Preguntas({ rol, ir, onDecir }: { rol: Rol | null; ir: Ir; onDecir: (q: Pregunta) => void }) {
+function Preguntas({ rol, ir, onDecir, grupo }: { rol: Rol | null; ir: Ir; onDecir: (q: Pregunta) => void; grupo: { id: string } | null }) {
+  const prep = usePrep();
   const mias = rol ? POR_ROL[rol.id] ?? [] : [];
   const [k, setK] = useState("generales");
   const [lista, setLista] = useState(false);
   useEffect(() => { setK(rol ? "puesto" : "generales"); }, [rol]);
-  const grupos = [...(rol ? [{ id: "puesto", t: corto(rol), l: mias }] : []), { id: "generales", t: "Las de siempre", l: GENERALES }, { id: "historia", t: "El truco", l: [] as Pregunta[] }, { id: "tuyas", t: "Pregunta tú", l: [] as Pregunta[] }];
+  useEffect(() => { if (grupo) setK(grupo.id); }, [grupo]);
+  const llevar = (x: string) => guardarPrep((a) => ({ preguntas: a.preguntas.includes(x) ? a.preguntas.filter((y) => y !== x) : [...a.preguntas, x] }));
+  const grupos = [...(rol ? [{ id: "puesto", t: corto(rol), l: mias }] : []), { id: "generales", t: "Las de siempre", l: GENERALES }, { id: "historias", t: "Mis historias", l: [] as Pregunta[] }, { id: "tuyas", t: "Pregunta tú", l: [] as Pregunta[] }];
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -338,10 +335,10 @@ function Preguntas({ rol, ir, onDecir }: { rol: Rol | null; ir: Ir; onDecir: (q:
       {grupos.map((g) => (
         <div key={g.id} role="tabpanel" id={`preg-p-${g.id}`} aria-labelledby={`preg-t-${g.id}`} hidden={g.id !== k} className="mt-6">
           {g.id === "tuyas" ? <>
-              <p className="mb-6 text-lg text-muted-foreground">Al final te dirán «¿tienes alguna pregunta?». Escoge dos de estas.</p>
-              <Nube id="tuyas" centro="Toca un tema y sale la pregunta" items={PARA_ELLOS.map((x) => ({ k: x.k, panel: <><Globo>{x.p}</Globo><p className="mt-5">{x.d}</p></> }))} />
+              <p className="mb-6 text-lg text-muted-foreground">Al final te dirán «¿tienes alguna pregunta?». Escoge dos de estas y llévalas en tu hoja.</p>
+              <Nube id="tuyas" centro="Toca un tema y sale la pregunta" items={PARA_ELLOS.map((x) => ({ k: x.k, panel: <><Globo>{x.p}</Globo><p className="mt-5">{x.d}</p><EnHoja puesta={prep.preguntas.includes(x.p)} onClick={() => llevar(x.p)} /></> }))} />
             </>
-            : g.id === "historia" ? <Historia />
+            : g.id === "historias" ? <MisHistorias onDecir={onDecir} ejemplo={<Historia />} />
             : <>
               <div hidden={lista}><Mazo key={`${g.id}-${rol?.id ?? ""}`} preguntas={g.l} ir={ir} onDecir={onDecir} /></div>
               <div hidden={!lista}><div className="grid items-start gap-x-8 lg:grid-cols-2">{enDos(g.l).map((l, c) => <ul key={c}>{l.map((q) => <PreguntaItem key={q.id} q={q} ir={ir} />)}</ul>)}</div></div>
@@ -351,6 +348,11 @@ function Preguntas({ rol, ir, onDecir }: { rol: Rol | null; ir: Ir; onDecir: (q:
       ))}
     </>
   );
+}
+
+/** Pone o quita algo de «Mi hoja». */
+function EnHoja({ puesta, onClick, claro }: { puesta: boolean; onClick: () => void; claro?: boolean }) {
+  return <button type="button" aria-pressed={puesta} onClick={onClick} className={`mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-[15px] font-bold transition ${puesta ? "bg-[#c9f0d8] text-[#0a2f5c]" : claro ? "bg-white/10 ring-1 ring-white/25 hover:bg-white/20" : "bg-[#ece6ff] text-[#0a2f5c] hover:bg-[#e0d6ff]"}`}>{puesta ? <Check className="size-4" aria-hidden="true" /> : <FileText className="size-4" aria-hidden="true" />}{puesta ? "Está en mi hoja" : "Poner en mi hoja"}</button>;
 }
 
 /** Una pregunta a la vez. Primero se piensa, después salen las pistas y al final un ejemplo. */
@@ -396,7 +398,7 @@ function Historia() {
   const [n, setN] = useState(1);
   return (
     <>
-      <p className="text-lg text-muted-foreground">Casi todas las preguntas se responden contando una historia en 4 partes. En Gestión Humana se conoce como método STAR.</p>
+      <p className="text-lg text-muted-foreground">La misma historia, parte por parte. En Gestión Humana se conoce como método STAR.</p>
       <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {STAR.map(([t, d], i) => { const ya = i < n; return (
           <li key={t} className={`rounded-3xl p-5 transition ${ya ? "bg-[#ffd84d] text-[#0a2f5c]" : "border-2 border-dashed border-[#cfd9e6] text-muted-foreground"}`}>
@@ -407,7 +409,7 @@ function Historia() {
       </ol>
       <div className="mt-5 flex flex-wrap items-center gap-4">
         {n < 4 ? <button type="button" onClick={() => setN(n + 1)} className="fx-btn inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#0a2f5c] px-5 font-extrabold text-white">Sigue la historia <ArrowRight className="size-4" aria-hidden="true" /></button>
-          : <p className="ent-sale flex items-center gap-2 text-lg font-bold"><CheckCircle2 className="size-6 text-[#0f7a43]" aria-hidden="true" /> Prepara 2 o 3 historias tuyas así y te sirven para casi todo.</p>}
+          : <p className="ent-sale flex items-center gap-2 text-lg font-bold"><CheckCircle2 className="size-6 text-[#0f7a43]" aria-hidden="true" /> Ahora cuenta una tuya con las mismas partes.</p>}
       </div>
     </>
   );
@@ -518,6 +520,8 @@ function Salario({ puesto }: { puesto: string }) {
   const neto = num(necesito), piso = neto > 0 ? Math.ceil(brutoParaNeto(neto) / 500) * 500 : 0;
   useEffect(() => { if (piso > 0) contarEntrevista("salario"); }, [piso]);
   const frase = rango ? `Por lo que he visto en vacantes parecidas, aspiro a entre ${pesos(Math.max(rango.desde, piso))} y ${pesos(Math.max(rango.hasta, piso + 2000))} al mes. Podemos conversarlo según los beneficios.` : "";
+  const enHoja = usePrep().salario, monto = rango ? `${pesos(Math.max(rango.desde, piso))} a ${pesos(Math.max(rango.hasta, piso + 2000))} al mes` : piso > 0 ? `Mínimo ${pesos(piso)} al mes, en bruto` : "";
+  const alternar = () => guardarPrep({ salario: enHoja === monto ? undefined : monto });
   const [k, setK] = useState("calcula");
   const SUB = [{ id: "calcula", t: "Calcula" }, { id: "decir", t: "Qué decir" }, { id: "aceptar", t: "Antes de aceptar" }];
   const caja = "flex flex-col rounded-2xl bg-background p-5 sm:p-6", rotulo = "flex items-center gap-2 font-extrabold";
@@ -541,9 +545,10 @@ function Salario({ puesto }: { puesto: string }) {
             <input inputMode="numeric" autoComplete="off" value={necesito} onChange={(e) => setNecesito(miles(e.target.value))} placeholder="RD$ 25,000" className="mt-3 w-full rounded-xl border border-input bg-surface px-4 py-3 text-lg font-bold outline-none focus:border-primary" />
           </label>
           <p className="mt-3 min-h-9 text-muted-foreground" aria-live="polite">{piso > 0 && <>Pide al menos <b className="text-2xl font-extrabold tabular-nums text-success">{pesos(piso)}</b> en bruto. Los descuentos de ley se llevan el resto.</>}</p>
+          {!rango && monto && <div><EnHoja puesta={enHoja === monto} onClick={alternar} /></div>}
         </div>
       </div>
-      {rango && <div className="mt-4 rounded-2xl bg-[#0a2f5c] p-5 text-white sm:p-6"><p className="text-lg font-semibold leading-relaxed">«{frase}»</p><div className="mt-3"><Copiar texto={frase} claro /></div></div>}
+      {rango && <div className="mt-4 rounded-2xl bg-[#0a2f5c] p-5 text-white sm:p-6"><p className="text-lg font-semibold leading-relaxed">«{frase}»</p><div className="flex flex-wrap items-end gap-2.5"><Copiar texto={frase} claro /><EnHoja puesta={enHoja === monto} onClick={alternar} claro /></div></div>}
 
       <h3 className="mt-8 text-lg font-extrabold">Mejor evita</h3>
       <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{ERRORES_SALARIO.map((x, i) => <li key={x} className={`rounded-sm bg-[#fff0b8] p-4 leading-snug text-[#0a2f5c] shadow-[0_12px_20px_-14px_rgba(10,47,92,.6)] ${i % 2 ? "sm:rotate-1" : "sm:-rotate-1"}`}><X className="mb-2 size-5 text-[#c0392b]" aria-hidden="true" />{x}</li>)}</ul>

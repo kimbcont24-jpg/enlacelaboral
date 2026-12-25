@@ -186,7 +186,7 @@ export function useNube() {
   const salir = async (borrarTelefono = false) => {
     await supabase.auth.signOut();
     if (borrarTelefono) {
-      try { for (const k of ["enlace-cv", CV_EDITADO, K_GUARDADAS, K_POSTS, K_PLANTILLA, "enlace-aplicante", K_VERSIONES, "enlace-entrevista"]) localStorage.removeItem(k); } catch { /* sin almacenamiento */ }
+      try { for (const k of ["enlace-cv", CV_EDITADO, K_GUARDADAS, K_POSTS, K_PLANTILLA, "enlace-aplicante", K_VERSIONES, "enlace-entrevista", "enlace-entrevista-prep", "enlace-entrevista-historial", "enlace-entrevista-lista"]) localStorage.removeItem(k); } catch { /* sin almacenamiento */ }
       window.location.reload();
     }
   };
