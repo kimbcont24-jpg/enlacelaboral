@@ -3,7 +3,7 @@ import { BIENVENIDA, CIERRE, CORREO, ESTACIONES, NOTA_FIJA, PISTAS, VIVO, VOCES,
 import { enlaza } from "./comun.js";
 import { DIB, ICO, logoHTML } from "./dibujos.js";
 import { equipoHTML, grabadas, recuerda, vidaEquipo } from "./equipo.js";
-import { $, $$, E, abierta, ahora, avance, avisa, barras, borrarTodo, calendario, bajar, cerrada, codigoBueno, copiar, enGoogle, enVivo, equipo, esc, faltan, fecha, guardaYa, guardar, hecha, hora, miOnda, noGuarda, nodo, N_ONDA, EN_VISTA, ondaHTML, pintaOnda, quieto, rd, siguiente, simular, son, whatsapp } from "./nucleo.js";
+import { $, $$, E, abierta, ahora, avance, avisa, barras, borrarTodo, calendario, bajar, cerrada, codigoBueno, copiar, enGoogle, enVivo, equipo, esc, faltan, fecha, guardaYa, guardar, hecha, hora, miOnda, noGuarda, nodo, N_ONDA, EN_VISTA, ondaHTML, pintaOnda, ponEnHora, quieto, rd, siguiente, simular, son, whatsapp } from "./nucleo.js";
 import { guionHTML, imprimir, repasoHTML } from "./papel.js";
 import { UNO } from "./pistas-1.js";
 import { DOS } from "./pistas-2.js";
@@ -139,4 +139,4 @@ raiz.addEventListener("click", (e) => {
   else if ("llevar" in d) void llevar(); else if ("borrar" in d) borrar();
 });
 addEventListener("hashchange", pinta); addEventListener("popstate", () => { if (!location.hash) pinta(); }); addEventListener("aula:recarga", pinta); addEventListener("aula:otra", pinta);
-pinta();
+pinta(); void ponEnHora().then((x) => { if (Math.abs(x) > 18e5 && ["inicio", "cierre"].includes(document.body.dataset.vista)) pinta(); });

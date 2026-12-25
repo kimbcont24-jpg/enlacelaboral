@@ -48,7 +48,13 @@ export const audio = {
 /* ---------- Fechas, siempre con la hora de República Dominicana ---------- */
 let simulada = null;
 export const simular = (ts) => { simulada = ts; };
-export const ahora = () => simulada ?? Date.now();
+let desfase = 0;
+export const ahora = () => simulada ?? Date.now() + desfase;
+/** Se guía por la hora del sitio: hay equipos con el reloj atrasado varios minutos y el guion en vivo va por minutos. */
+export async function ponEnHora() {
+  try { const t = Date.now(), r = await fetch(new URL("./index.html", import.meta.url), { method: "HEAD", cache: "no-store" }), x = Date.parse(r.headers.get("date") ?? "") + 500 - (t + Date.now()) / 2; if (Number.isFinite(x) && Math.abs(x) > 5000) desfase = x; } catch { /* sin conexión, queda la hora del equipo */ }
+  return desfase;
+}
 export const rd = (dia, hora = "00:00") => Date.parse(`${dia}T${hora}:00-04:00`);
 const fmt = (o) => new Intl.DateTimeFormat("es-DO", { timeZone: "America/Santo_Domingo", ...o });
 const LARGA = fmt({ weekday: "long", day: "numeric", month: "long" }), CORTA = fmt({ day: "numeric", month: "long" }), DIA = fmt({ day: "numeric" }), MES = fmt({ month: "long" }), SEM = fmt({ weekday: "long" }), ISO = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santo_Domingo", year: "numeric", month: "2-digit", day: "2-digit" });

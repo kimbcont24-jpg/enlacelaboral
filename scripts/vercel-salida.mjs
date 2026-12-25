@@ -39,10 +39,15 @@ const aula = {
   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
 };
 
+// La dirección /aula se resuelve justo antes de buscar archivos. Tiene que ir DESPUÉS de la regla de Nitro que renueva
+// la galleta __vdpl (protección de Vercel que fija a cada visitante en una publicación). Si va antes, quien ya visitó
+// el sitio pide los archivos del aula a una publicación vieja y la ve atrasada o en blanco.
+const antesDeArchivos = sinCabecera.findIndex((r) => r.handle === "filesystem");
+const conAula = sinCabecera.toSpliced(Math.max(antesDeArchivos, 0), 0, { src: "^/aula/?$", dest: "/aula/index.html" });
+
 config.routes = [
   { src: "^/aula(/.*)?$", headers: aula, continue: true },
-  { src: "^/aula/?$", dest: "/aula/index.html" },
-  ...sinCabecera,
+  ...conAula,
   { handle: "hit" },
   { src: "^/assets/(.*)$", headers: cabecera, continue: true },
   { src: "^/(video|img|flyers|ocr|email)/(.*)$", headers: medios, continue: true },
