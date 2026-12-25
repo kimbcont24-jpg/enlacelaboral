@@ -34,7 +34,6 @@ export function Blog() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-extrabold">Blog «Entre líneas»</h2>
           <p className="text-sm text-muted-foreground">Escribe aquí y publica en <a href="/blog" target="_blank" rel="noreferrer" className="font-semibold text-primary underline">enlacelaboralrd.com/blog</a>. Lo que guardas como borrador no lo ve nadie.</p>
         </div>
         <Button onClick={() => setForm(vacio())}><Plus /> Nuevo artículo</Button>

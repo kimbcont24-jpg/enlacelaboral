@@ -122,7 +122,6 @@ export function CrmEmpresas() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-extrabold">Motor de empresas</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
             Lee todas las vacantes de Enlace, detecta qué empresas están contratando, mide su temperatura y les escribe con el argumento que más les sirve. Los correos salen desde info@enlacelaboralrd.com de lunes a viernes a las 9:41 a. m. y la secuencia se detiene sola cuando la empresa responde.
           </p>

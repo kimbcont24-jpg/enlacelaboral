@@ -47,7 +47,6 @@ export function Opiniones({ onCambio }: { onCambio?: () => void }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-extrabold">Opiniones de empresas</h2>
           <p className="text-sm text-muted-foreground">Nada se publica sin tu visto bueno. Publica lo que ayuda a decidir; no publiques nombres de personas, insultos ni acusaciones graves sin base.</p>
         </div>
         <div className="inline-flex rounded-full bg-secondary p-1 text-sm font-bold">

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CircleCheckBig, Download, ExternalLink, Images, Loader2, Search } from "lucide-react";
-import { Link } from "@tanstack/react-router";
+import { CircleCheckBig, Download, ExternalLink, Loader2, Search } from "lucide-react";
 import { toast } from "sonner";
 
 import { campo, Kpi, rotulo, Tarjeta } from "@/components/admin/comun";
@@ -73,7 +72,6 @@ export function CompartirGrupos() {
 
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Qué ver">
         {VISTAS.map(([id, t]) => <button key={id} type="button" aria-pressed={vista === id} onClick={() => setVista(id)} className={pastilla(vista === id)}>{t}</button>)}
-        <Link to="/admin" search={{ s: "disenos" }} className={`${pastilla(false)} inline-flex items-center gap-1.5`}><Images className="size-4" aria-hidden="true" /> Todos los diseños</Link>
       </div>
 
       {vista === "resultados" ? <Resultados historia={historia} nombreDe={nombreDe} /> : (

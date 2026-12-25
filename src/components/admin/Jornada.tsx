@@ -2,11 +2,12 @@
  * «Tu jornada»: en vez de una pared de avisos, el panel escoge UNA cosa a la vez (la que más destraba),
  * dice por qué importa y cuánto toma, y deja resolverla ahí mismo. Al lado, lo que está pasando en Enlace.
  */
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { ArrowRight, Bell, BriefcaseBusiness, Building2, Check, ChevronDown, Clock, Copy, FileText, Loader2, MessageCircle, PartyPopper, Sparkles, UserRound, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { fechaRD, haceDesde, type TabId } from "@/components/admin/comun";
+import { AREA } from "@/components/admin/estructura";
 import type { Panel } from "@/components/admin/Inicio";
 import { guardarDia, leerDia, mensajeCandidatos, useJornada, whatsapp, type DatosJornada, type Evento, type Pulso, type RefFicha } from "@/lib/panel-admin";
 import { cn } from "@/lib/utils";
@@ -19,12 +20,14 @@ const copiar = async (t: string, ok: string) => { try { await navigator.clipboar
 const dias = (f: string) => Math.max(1, Math.floor((Date.now() - new Date(f).getTime()) / 864e5));
 
 type Ayuda = { ayuda: number; otros: number };
-function armar(j: DatosJornada, p: Panel | undefined, u: Pulso, m: Ayuda | undefined, ir: (t: TabId) => void, ver: (f: RefFicha) => void): Tarea[] {
+function armar(j: DatosJornada, p: Panel | undefined, u: Pulso, m: Ayuda | undefined, discriminan: number, ir: (t: TabId) => void, ver: (f: RefFicha) => void): Tarea[] {
   const l: Tarea[] = [];
   if (m?.ayuda) l.push({ id: "ayuda", peso: 100, min: 4, titulo: `${s(m.ayuda, "persona pidió", "personas pidieron")} ayuda para entrar`, porque: "Alguien está trancado con su cuenta. Es lo primero, porque si no entra, se va.", accion: { t: "Responder", run: () => ir("empresas") } });
   if (m?.otros) l.push({ id: "mensajes", peso: 62, min: 4, titulo: `${s(m.otros, "mensaje", "mensajes")} de contacto sin atender`, porque: "Incluye solicitudes de datos personales, que tienen plazo para responderse.", accion: { t: "Ver mensajes", run: () => ir("empresas") } });
   if (p?.pedidos.por_entregar) l.push({ id: "entregar", peso: 90, min: 10, titulo: `${s(p.pedidos.por_entregar, "pedido pagado", "pedidos pagados")} por entregar`, porque: "Ya pagaron y la promesa es entregar en menos de 24 horas.", accion: { t: "Ver pedidos", run: () => ir("pedidos") } });
   for (const r of j.reportes) l.push({ id: `rep:${r.id}`, peso: r.n >= 3 ? 95 : 80, min: 2, titulo: `Revisa «${r.titulo}»: ${s(r.n, "reporte", "reportes")}`, porque: r.motivo ? `Motivo: ${r.motivo}.` : "Alguien avisó que algo no está bien en esta vacante.", accion: { t: "Revisar", run: () => ir("reportes") }, otra: { t: "Ver ficha", run: () => ver({ tipo: "vacante", ref: r.id }) } });
+
+  if (discriminan) l.push({ id: "discriminan", peso: 78, min: discriminan * 2, titulo: `${s(discriminan, "vacante publicada discrimina", "vacantes publicadas discriminan")}`, porque: "Piden edad, sexo, foto u otra cosa que no se permite en Enlace. Ábrela, quita esa parte y guarda.", accion: { t: "Corregir", run: () => ir("reportes") } });
 
   // Dudas: se agrupan por contacto, porque una sola llamada puede destrabar varias.
   const grupos = new Map<string, DatosJornada["borradores"]>();
@@ -54,6 +57,10 @@ function armar(j: DatosJornada, p: Panel | undefined, u: Pulso, m: Ayuda | undef
   if (u.marca) l.push({ id: "marca", peso: 20, min: 3, titulo: `${s(u.marca, "empresa mejoró", "empresas mejoraron")} su marca empleadora`, porque: "Son las que más cuidan su imagen: buenas candidatas para destacar.", accion: { t: "Ver", run: () => ir("marcaemp") } });
   return l.sort((a, b) => b.peso - a.peso);
 }
+
+/** De qué área es cada asunto: el mismo color e ícono del menú. */
+const DE_AREA: [RegExp, keyof typeof AREA][] = [[/^(rep:|duda:|vence:|listos|revision|hojas|discriminan)/, "vacantes"], [/^(ternas|opiniones|contrat|encuestas)/, "candidatos"], [/^(entregar|sinpagar)/, "ingresos"]];
+const areaDe = (id: string) => AREA[DE_AREA.find(([r]) => r.test(id))?.[1] ?? "empresas"];
 
 function Boton({ a, clase, alUsar }: { a: Accion; clase: string; alUsar?: () => void }) {
   return a.href
@@ -99,13 +106,13 @@ function lectura([hoy, normal]: [number, number]) {
   return dif > 0 ? { t: `más que lo normal (${Math.round(normal)})`, c: "text-success" } : { t: `menos que lo normal (${Math.round(normal)})`, c: "text-[#8a5200]" };
 }
 
-export function Jornada({ saludo, panel, pulso, mensajes, onIr, onVer }: { saludo: string; panel?: Panel; pulso: Pulso; mensajes?: Ayuda; onIr: (t: TabId) => void; onVer: (f: RefFicha) => void }) {
+export function Jornada({ saludo, panel, pulso, mensajes, discriminan, onIr, onVer }: { saludo: string; panel?: Panel; pulso: Pulso; mensajes?: Ayuda; discriminan: number; onIr: (t: TabId) => void; onVer: (f: RefFicha) => void }) {
   const q = useJornada();
   const [mem, setMem] = useState(leerDia);
   const [elegida, setElegida] = useState<string | null>(null);
   const [todas, setTodas] = useState(false);
   const j = q.data;
-  const tareas = useMemo(() => (j ? armar(j, panel, pulso, mensajes, onIr, onVer) : []), [j, panel, pulso, mensajes, onIr, onVer]);
+  const tareas = useMemo(() => (j ? armar(j, panel, pulso, mensajes, discriminan, onIr, onVer) : []), [j, panel, pulso, mensajes, discriminan, onIr, onVer]);
   if (q.isLoading) return <div className="grid h-72 place-items-center rounded-3xl bg-muted/60"><Loader2 className="size-6 animate-spin text-primary" aria-label="Cargando tu jornada" /></div>;
   if (!j) return <p className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm">No pude cargar tu jornada. <button type="button" className="font-bold underline" onClick={() => void q.refetch()}>Intentar de nuevo</button></p>;
 
@@ -123,7 +130,7 @@ export function Jornada({ saludo, panel, pulso, mensajes, onIr, onVer }: { salud
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{saludo}</h1>
+          <h2 className="text-2xl font-extrabold tracking-tight">{saludo}</h2>
           <p className="mt-1 text-muted-foreground">{quedan.length ? <>Tienes {s(quedan.length, "asunto", "asuntos")}, unos {minutos} minutos. Empieza por este.</> : "Lo de hoy está resuelto."}</p>
         </div>
         <button type="button" onClick={() => void resumen()} className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-semibold hover:border-primary hover:text-primary"><Copy className="size-4" aria-hidden="true" />Copiar resumen del día</button>
@@ -134,7 +141,7 @@ export function Jornada({ saludo, panel, pulso, mensajes, onIr, onVer }: { salud
           {actual ? (
             <article key={actual.id} className="adm-foco adm-entra relative overflow-hidden rounded-3xl p-6 sm:p-8" aria-live="polite">
               <div className="flex items-center justify-between gap-4 text-sm font-bold"><span className="inline-flex items-center gap-1.5"><Clock className="size-4" aria-hidden="true" />{actual.min} min</span>{mem.hechas.length > 0 && <span>{mem.hechas.length} de {total} listos hoy</span>}</div>
-              <h2 className="mt-4 max-w-2xl text-balance text-2xl font-extrabold leading-tight tracking-tight sm:text-[2rem]">{actual.titulo}</h2>
+              <h3 className="mt-4 max-w-2xl text-balance text-2xl font-extrabold leading-tight tracking-tight sm:text-[2rem]">{actual.titulo}</h3>
               <p className="mt-3 line-clamp-4 max-w-xl text-base leading-relaxed">{actual.porque}</p>
               <div className="mt-6 flex flex-wrap items-center gap-2">
                 <Boton a={actual.accion} clase="inline-flex h-11 items-center gap-2 rounded-xl bg-[#0a2f5c] px-5 text-sm font-bold text-white hover:bg-[#07213f]" />
@@ -152,11 +159,11 @@ export function Jornada({ saludo, panel, pulso, mensajes, onIr, onVer }: { salud
           {resto.length > 0 && (
             <div className="rounded-3xl border border-border bg-surface p-2">
               <ul>
-                {resto.slice(0, todas ? undefined : 4).map((t) => (
-                  <li key={t.id}><button type="button" onClick={() => setElegida(t.id)} className="group flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left hover:bg-muted"><span className="min-w-0 flex-1 text-sm font-semibold">{t.titulo}</span><span className="shrink-0 text-xs tabular-nums text-muted-foreground">{t.min} min</span><ArrowRight className="size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" /></button></li>
-                ))}
+                {resto.slice(0, todas ? undefined : 5).map((t) => { const ar = areaDe(t.id); return (
+                  <li key={t.id}><button type="button" onClick={() => setElegida(t.id)} className="group flex min-h-13 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left hover:bg-muted"><span className="adm-ficha-area" style={{ "--ar": ar.color } as CSSProperties}><ar.icono className="size-4" aria-hidden="true" /></span><span className="min-w-0 flex-1 text-[.95rem] font-semibold leading-snug">{t.titulo}</span><span className="shrink-0 text-xs tabular-nums text-muted-foreground">{t.min} min</span><ArrowRight className="size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" /></button></li>
+                ); })}
               </ul>
-              {resto.length > 4 && <button type="button" onClick={() => setTodas(!todas)} aria-expanded={todas} className="flex w-full items-center justify-center gap-1 rounded-2xl py-2.5 text-sm font-bold text-primary hover:bg-muted">{todas ? "Ver menos" : `Ver ${resto.length - 4} más`}<ChevronDown className={cn("size-4 transition", todas && "rotate-180")} aria-hidden="true" /></button>}
+              {resto.length > 5 && <button type="button" onClick={() => setTodas(!todas)} aria-expanded={todas} className="flex w-full items-center justify-center gap-1 rounded-2xl py-2.5 text-sm font-bold text-primary hover:bg-muted">{todas ? "Ver menos" : `Ver ${resto.length - 5} más`}<ChevronDown className={cn("size-4 transition", todas && "rotate-180")} aria-hidden="true" /></button>}
             </div>
           )}
           {mem.pospuestas.length > 0 && <p className="px-2 text-sm text-muted-foreground">{s(mem.pospuestas.length, "asunto pasó", "asuntos pasaron")} para mañana. <button type="button" onClick={traer} className="font-bold text-primary hover:underline">Traer de vuelta</button></p>}
@@ -165,7 +172,7 @@ export function Jornada({ saludo, panel, pulso, mensajes, onIr, onVer }: { salud
       </div>
 
       <section aria-label="Cómo va hoy" className="rounded-3xl border border-border bg-surface px-5 py-4">
-        <p className="text-sm text-muted-foreground">Hoy, comparado con un {dia} normal a esta misma hora</p>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1"><p className="text-sm text-muted-foreground">Hoy, comparado con un {dia} normal a esta misma hora</p><button type="button" onClick={() => onIr("numeros")} className="inline-flex min-h-9 items-center gap-1.5 text-sm font-bold text-primary hover:underline">Ver cómo vamos<ArrowRight className="size-4" aria-hidden="true" /></button></div>
         <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
           {HOY.map(([k, t, ir]) => { const l = lectura(j.hoy[k]); return (
             <div key={k}><dt className="text-sm font-semibold"><button type="button" onClick={() => onIr(ir)} className="hover:text-primary hover:underline">{t}</button></dt><dd><span className="text-3xl font-extrabold tabular-nums">{j.hoy[k][0]}</span><span className={cn("block text-xs font-semibold", l.c)}>{l.t}</span></dd></div>

@@ -78,7 +78,7 @@ export function CompartirEnCanal() {
     window.open(CANAL_WHATSAPP, "_blank", "noopener");
   };
   return (
-    <div className="mt-5 rounded-2xl border border-[#1fa855]/40 bg-[#e9f8ef] p-4">
+    <div className="mb-6 rounded-2xl border border-[#1fa855]/40 bg-[#e9f8ef] p-4">
       <p className="font-bold text-[#0d6b35]">Paso 2: llévala a tu canal de WhatsApp</p>
       <p className="mt-1 text-sm">{lista.length === 1 ? `“${lista[0]!.titulo}” ya está publicada.` : `${lista.length} vacantes publicadas en esta sesión. Las llevo juntas en un solo mensaje.`} Pulsa el botón: copio el texto y abro tu canal. Allí solo pegas y envías.</p>
       <div className="mt-3 flex flex-wrap gap-2">

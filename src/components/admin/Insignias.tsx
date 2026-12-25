@@ -84,7 +84,6 @@ export function Insignias() {
       <link rel="stylesheet" href={insCss} precedence="default" />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Insignias</h1>
           <p className="text-sm text-muted-foreground">Quién hace las pruebas, qué logran y las situaciones con su respuesta. Lo que ves aquí es privado.</p>
         </div>
         <div className="flex gap-2">

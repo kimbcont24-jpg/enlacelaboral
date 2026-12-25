@@ -153,7 +153,6 @@ export function OrigenVacantes() {
   return (
     <div className="grid gap-5">
       <div className="rounded-2xl border border-border bg-surface p-5">
-        <h2 className="text-lg font-extrabold">¿Quién publicó y quién aprobó?</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Cada vacante queda marcada sola. A la izquierda, las que las empresas subieron <b>desde su cuenta</b>. A la derecha, las que las empresas nos
           enviaron <b>sin cuenta</b> (formulario, flyer, correo o WhatsApp) y que aprobamos: <b>Claude</b> con las tareas automáticas o <b>tú</b> desde este panel.

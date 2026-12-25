@@ -65,7 +65,6 @@ export function CorreosEnviados() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Correos enviados</h1>
           <p className="mt-1 text-sm text-muted-foreground">Todo lo que sale por Brevo, Resend y Zoho, en un solo lugar. Se actualiza solo cada minuto.</p>
         </div>
         <button type="button" onClick={() => void consulta.refetch()} className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-sm font-semibold hover:border-primary">

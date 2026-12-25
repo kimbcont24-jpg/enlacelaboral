@@ -21,10 +21,10 @@ function aplicar(a: Ajustes) {
 /** Botón fijo «Accesibilidad»: letra más grande, alto contraste, enlaces subrayados, sin movimiento y lectura más cómoda. */
 export function Accesibilidad() {
   const [abierto, setAbierto] = useState(false);
-  // En el admin (celular) hay barra abajo: el botón sube para no taparla.
-  const enPanel = useRouterState({ select: (s) => /^\/(admin|centro-talento)/.test(s.location.pathname) });
-  // En el panel de empresas no hay botón flotante (tapaba los botones de trabajo): se abre desde el menú de la cuenta y desde «Más».
-  const enMenu = useRouterState({ select: (s) => /^\/panel/.test(s.location.pathname) });
+  // En el Centro de Talento (celular) hay barra abajo: el botón sube para no taparla.
+  const enPanel = useRouterState({ select: (s) => /^\/centro-talento/.test(s.location.pathname) });
+  // En el panel de empresas no hay botón flotante (tapaba los botones de trabajo): se abre desde el menú de la cuenta y desde «Más». En el admin, desde «Todo el panel» o con Ctrl K.
+  const enMenu = useRouterState({ select: (s) => /^\/(panel|admin)/.test(s.location.pathname) });
   // En la página de una vacante y en el generador de flyers (celular) también hay una barra fija con "Aplicar".
   const enVacante = useRouterState({ select: (s) => /^\/((vacantes|empresa)\/[^/]+|herramientas\/generador-flyers)/.test(s.location.pathname) });
   const subir = enPanel || enVacante;

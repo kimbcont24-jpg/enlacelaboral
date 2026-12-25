@@ -1,12 +1,12 @@
 /**
- * Centro de mando del admin (Admin → Inicio).
+ * Centro de mando del admin (Admin → Hoy → Cómo vamos).
  * Datos: RPC `panel_mando(p_dias)` (sql/2026-11-28-panel-mando.sql) + `panel_admin()` + CRM de empresas.
  * Idea: en 10 segundos saber cómo va todo (índice de salud), qué cambió (tendencias), qué hacer (lecturas y metas)
  * y dónde mirar (embudo, mercado, ritmo, robots). Todo se puede tocar para ir a la sección.
  */
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, ArrowDownRight, ArrowUpRight, Bell, BellOff, Bot, Brain, CheckCircle2, Clock, Flame, Gauge, Lightbulb, Loader2, Maximize2, Minus, Pencil, RefreshCw, Sparkles, Target, TriangleAlert, X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Bot, Brain, CheckCircle2, Clock, Flame, Gauge, Lightbulb, Loader2, Maximize2, Minus, Pencil, RefreshCw, Sparkles, Target, TriangleAlert, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -430,7 +430,7 @@ export function useMiNombre(uid: string): string {
 }
 
 /* ───────────────────────── Componente principal ───────────────────────── */
-export function Mando({ reportes, discriminan, onIr, avisos, onAvisos, completo = true }: { reportes: number; discriminan: number; onIr: (t: TabId) => void; avisos: boolean; onAvisos: () => void; completo?: boolean }) {
+export function Mando({ reportes, discriminan, onIr }: { reportes: number; discriminan: number; onIr: (t: TabId) => void }) {
   const [dias, setDias] = useState(7);
   const [editMetas, setEditMetas] = useState(false);
   const q = useMando(dias);
@@ -485,9 +485,6 @@ export function Mando({ reportes, discriminan, onIr, avisos, onAvisos, completo 
                 <button key={d} type="button" onClick={() => setDias(d as number)} aria-pressed={dias === d} className={cn("rounded-lg px-3 py-1.5 transition", dias === d ? "bg-white text-primary" : "text-white/80 hover:text-white")}>{t}</button>
               ))}
             </div>
-            <button type="button" onClick={onAvisos} className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-xs font-bold hover:bg-white/20" aria-pressed={avisos} title="Notificaciones en este dispositivo cuando entren aplicaciones, reportes o borradores">
-              {avisos ? <Bell className="size-4" /> : <BellOff className="size-4" />}{avisos ? "Avisos activos" : "Activar avisos"}
-            </button>
             <button type="button" onClick={() => void q.refetch()} className="grid size-9 place-items-center rounded-xl bg-white/10 hover:bg-white/20" aria-label="Actualizar"><RefreshCw className={cn("size-4", q.isFetching && "animate-spin")} /></button>
             <button type="button" onClick={pantallaCompleta} className="grid size-9 place-items-center rounded-xl bg-white/10 hover:bg-white/20" aria-label="Pantalla completa (modo TV)"><Maximize2 className="size-4" /></button>
           </div>
@@ -509,15 +506,15 @@ export function Mando({ reportes, discriminan, onIr, avisos, onAvisos, completo 
             </ul>
           </div>
 
-          <div className={cn("grid grid-cols-2 gap-3", completo && "md:grid-cols-4")}>
-            {(completo ? kpis : kpis.slice(0, 4)).map((k) => {
+          <div className={"grid grid-cols-2 gap-3 md:grid-cols-4"}>
+            {kpis.map((k) => {
               const par = m.periodo[k.k];
               const contenido = (
                 <>
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-white/65">{k.t}</p>
                   <p className="mt-1 flex items-baseline gap-2"><span className="text-3xl font-extrabold tabular-nums">{n0(par[0])}</span><Delta par={par} claro /></p>
                   <p className="text-[11px] text-white/55">{periodoTxt} · antes {n0(par[1])}</p>
-                  {k.s && <div className={cn("mt-2 opacity-80", !completo && "lg:mt-auto lg:[&>svg]:h-20")}><Chispa datos={ultimos(k.s)} clase="stroke-[#8ec5ff]" /></div>}
+                  {k.s && <div className={"mt-2 opacity-80"}><Chispa datos={ultimos(k.s)} clase="stroke-[#8ec5ff]" /></div>}
                 </>
               );
               const clase = "flex flex-col justify-start rounded-2xl bg-white/[0.06] p-3.5 sm:p-4 text-left ring-1 ring-white/10 transition";
@@ -532,7 +529,7 @@ export function Mando({ reportes, discriminan, onIr, avisos, onAvisos, completo 
         <section aria-labelledby="lecturas">
           <h2 id="lecturas" className="mb-3 flex items-center gap-2 text-base font-extrabold"><Brain className="size-5 text-cta" aria-hidden="true" />Lo que dicen los datos</h2>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {(completo ? calc.lecturas : calc.lecturas.slice(0, 3)).map((l) => {
+            {calc.lecturas.map((l) => {
               const e = ESTILO_LECTURA[l.tipo];
               return (
                 <article key={l.titulo} className={cn("flex flex-col rounded-2xl border p-4", e.clase)}>
@@ -547,7 +544,6 @@ export function Mando({ reportes, discriminan, onIr, avisos, onAvisos, completo 
         </section>
       )}
 
-      {completo && <>
       {/* ───── Metas + robots ───── */}
       <div className="grid gap-6 lg:grid-cols-5">
         <Tarjeta className="lg:col-span-3">
@@ -650,9 +646,6 @@ export function Mando({ reportes, discriminan, onIr, avisos, onAvisos, completo 
         </Tarjeta>
       </div>
 
-      </>}
-
-      <p className="flex items-center justify-center gap-1.5 pb-2 text-xs text-muted-foreground"><Activity className="size-3.5" aria-hidden="true" />Se actualiza solo · <Clock className="size-3.5" aria-hidden="true" />hora de República Dominicana · atajo <kbd className="rounded border border-border bg-surface px-1 font-mono">Ctrl K</kbd> para buscar cualquier cosa</p>
     </div>
   );
 }

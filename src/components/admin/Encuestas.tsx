@@ -48,7 +48,6 @@ export function Encuestas({ onCambio }: { onCambio?: () => void }) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold">Encuestas a candidatos</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">La «Pregunta de la semana» sale en la portada, después de aplicar y en <a href="/encuestas" target="_blank" rel="noreferrer" className="font-semibold text-primary underline">/encuestas</a>. Son anónimas. Los nombres de empresa que no conocemos esperan tu revisión antes de contar.</p>
         </div>
         <button type="button" onClick={() => setEditar({ ...vacio })} className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white"><Plus className="size-4" /> Nueva pregunta</button>
