@@ -23,6 +23,8 @@ import { lineasFaltantes, textoOriginal } from "@/lib/textoEmpresa";
 import { aCsvUrl, tablaAVacantes } from "@/lib/csv";
 import { CANAL_WHATSAPP, SELECT, enlacePieza, rowToVacante, textoWhatsApp, type Vacante, type VacanteRow } from "@/lib/vacantes";
 import { venceTexto, verificacion } from "@/lib/claridad";
+import { FiltrosMovimiento, Movimiento, ResumenMovimiento } from "@/components/admin/MovimientoVacantes";
+import { FILTRO_INICIAL, POR_PAGINA, pedirMovimiento, type FiltroMovimiento, type Movimientos } from "@/lib/movimiento-vacantes";
 import { sugerirEmpresas } from "@/lib/encuestas";
 
 const campo = "mt-1 w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm outline-none focus:border-primary";
@@ -368,18 +370,32 @@ function CampoEmpresa({ valor, onCambio }: { valor: string; onCambio: (v: string
 export function MisVacantes({ onEditar }: { onEditar: (v: Vacante) => void }) {
   const qc = useQueryClient();
   const [items, setItems] = useState<Vacante[] | null>(null);
-  const [filtro, setFiltro] = useState("");
+  const [mov, setMov] = useState<Movimientos | null>(null);
+  const [filtro, setFiltro] = useState<FiltroMovimiento>(FILTRO_INICIAL);
+  const [ver, setVer] = useState(POR_PAGINA);
+  const [cargando, setCargando] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [sel, setSel] = useState<string[]>([]);
   const [trabajando, setTrabajando] = useState(false);
+  const pedido = useRef(0);
 
+  // La base ordena y suma; aquí solo llegan las que se ven (50 por vez).
   const cargar = useCallback(async () => {
-    const { data, error } = await supabase.from("vacantes").select(SELECT).order("created_at", { ascending: false }).limit(500);
-    if (error) toast.error("No se pudieron cargar las vacantes.");
-    // Las que mandan las empresas y esperan aprobación van primero.
-    const vs = ((data ?? []) as unknown as VacanteRow[]).map(rowToVacante);
-    setItems([...vs.filter((v) => v.estado === "revision"), ...vs.filter((v) => v.estado !== "revision")]);
-  }, []);
+    const mio = ++pedido.current;
+    setCargando(true);
+    try {
+      const r = await pedirMovimiento(filtro, ver);
+      if (mio !== pedido.current) return; // ya se pidió otra cosa
+      setMov(r.mov);
+      setItems(r.vacantes);
+      setFallo(false);
+    } catch {
+      if (mio === pedido.current) setFallo(true);
+    }
+    if (mio === pedido.current) setCargando(false);
+  }, [filtro, ver]);
   useEffect(() => void cargar(), [cargar]);
+  const cambiarFiltro = (f: Partial<FiltroMovimiento>) => { setSel([]); setVer(POR_PAGINA); setFiltro((x) => ({ ...x, ...f })); };
 
   const refrescar = async () => {
     await cargar();
@@ -395,7 +411,9 @@ export function MisVacantes({ onEditar }: { onEditar: (v: Vacante) => void }) {
 
   const [flyer, setFlyer] = useState<string | null>(null);
   const copiarHoy = async () => {
-    const hoy = (items ?? []).filter((v) => v.estado === "publicada" && Date.now() - new Date(v.creado).getTime() < 864e5);
+    const { data, error } = await supabase.from("vacantes").select(SELECT).eq("estado", "publicada").gte("created_at", new Date(Date.now() - 864e5).toISOString()).order("created_at", { ascending: false }).limit(500);
+    if (error) return void toast.error("No se pudieron leer las vacantes de hoy. Intenta otra vez.");
+    const hoy = ((data ?? []) as unknown as VacanteRow[]).map(rowToVacante);
     if (!hoy.length) return void toast.error("Hoy no has publicado vacantes todavía.");
     const texto = ["*Vacantes nuevas en Enlace Laboral*", "", ...hoy.map((v) => `• ${v.titulo} · ${v.provincia}${v.salarioMin > 0 ? ` · ${v.salario}` : ""}\n${window.location.origin}/vacantes/${v.id}`), "", "Aplicar es gratis."].join("\n");
     const ok = await copiar(texto);
@@ -439,21 +457,21 @@ export function MisVacantes({ onEditar }: { onEditar: (v: Vacante) => void }) {
     await refrescar();
   };
 
-  if (!items) return <div className="flex justify-center py-10"><Loader2 className="size-5 animate-spin text-primary" /></div>;
-  if (!items.length) return <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">Todavía no has publicado vacantes. Ve a “Publicar vacante” para crear la primera.</p>;
-
-  const lista = items.filter((v) => `${v.titulo} ${v.empresa} ${v.fuente}`.toLowerCase().includes(filtro.toLowerCase()));
+  const lista = items ?? [];
   const accion = "inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3 text-sm font-semibold hover:border-primary hover:text-primary";
 
   return (
     <div className="space-y-3">
-      <input value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="Buscar en mis vacantes…" className={campo} />
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">{items.filter((v) => v.estado === "publicada").length} visibles · {items.length} en total</p>
+      <FiltrosMovimiento filtro={filtro} grupos={mov?.grupos} onCambio={cambiarFiltro} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <ResumenMovimiento mov={mov} orden={filtro.orden} cargando={cargando} />
         <button type="button" onClick={() => void copiarHoy()} className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#15803d] px-4 text-sm font-bold text-white hover:bg-[#116b33]"><Share2 className="size-4" /> Llevar las de hoy al canal</button>
       </div>
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm">
-        <label className="flex items-center gap-2 font-semibold"><input type="checkbox" className="size-4" checked={lista.length > 0 && lista.every((v) => sel.includes(v.id))} onChange={(e) => setSel(e.target.checked ? lista.map((v) => v.id) : [])} /> Elegir todas las de la lista ({lista.length})</label>
+      {fallo && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/40 bg-destructive/5 p-4 text-sm"><span>No se pudieron cargar las vacantes.</span><button type="button" onClick={() => void cargar()} className={accion}><RefreshCw className="size-4" /> Intentar otra vez</button></div>}
+      {!items && !fallo && <div className="flex justify-center py-10"><Loader2 className="size-5 animate-spin text-primary" aria-label="Cargando vacantes" /></div>}
+      {items && !lista.length && !cargando && <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No hay vacantes con esos filtros.</p>}
+      <div className={lista.length ? "flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm" : "hidden"}>
+        <label className="flex items-center gap-2 font-semibold"><input type="checkbox" className="size-4" checked={lista.length > 0 && lista.every((v) => sel.includes(v.id))} onChange={(e) => setSel(e.target.checked ? lista.map((v) => v.id) : [])} /> Elegir las {lista.length} que se ven</label>
         {sel.length > 0 && <span className="text-muted-foreground">{sel.length} elegidas</span>}
       </div>
       {sel.length > 0 && (
@@ -473,7 +491,8 @@ export function MisVacantes({ onEditar }: { onEditar: (v: Vacante) => void }) {
       {lista.map((v) => (
         <div key={v.id} className={`rounded-2xl border bg-surface p-4 ${sel.includes(v.id) ? "border-primary" : "border-border"}`}>
           <p className="font-bold"><input type="checkbox" className="mr-2 size-4 align-middle" aria-label={`Elegir ${v.titulo}`} checked={sel.includes(v.id)} onChange={() => setSel((x) => (x.includes(v.id) ? x.filter((i) => i !== v.id) : [...x, v.id]))} />{v.titulo} {v.estado === "revision" ? <span className="ml-1 rounded-full bg-cta px-2 py-0.5 text-[10px] font-bold uppercase text-cta-foreground">Por aprobar (empresa)</span> : v.estado !== "publicada" && <span className="ml-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase text-muted-foreground">{v.estado === "cerrada" ? "Cerrada" : "Pausada"}</span>}{v.destacada && <span className="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">Destacada{v.destacadaHasta ? ` hasta el ${new Date(v.destacadaHasta).toLocaleDateString("es-DO", { day: "numeric", month: "short" })}` : ""}</span>}</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">{v.empresa} · {v.provincia} · {v.salario} · {v.publicado} · Fuente: {v.fuente} · <span className={verificacion(v).fresca ? "text-success" : "font-semibold text-[#9a6b00]"}>{verificacion(v).corto}</span> · {venceTexto(v)}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{v.empresa} · {v.provincia} · {v.salario || "Sin salario"} · {v.publicado} · Fuente: {v.fuente} · <span className={verificacion(v).fresca ? "text-success" : "font-semibold text-[#9a6b00]"}>{verificacion(v).corto}</span> · {venceTexto(v)}</p>
+          {mov?.porId[v.id] && <Movimiento m={mov.porId[v.id]!} />}
           {v.confidencial && <FichaVacante id={v.id} info={v.confidencial} />}
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
             <button type="button" onClick={() => onEditar(v)} className={`${accion} border-primary text-primary`}><Pencil className="size-4" /> Editar</button>
@@ -487,6 +506,12 @@ export function MisVacantes({ onEditar }: { onEditar: (v: Vacante) => void }) {
           </div>
         </div>
       ))}
+      {mov && lista.length > 0 && lista.length < mov.total && (
+        <div className="flex flex-col items-center gap-2 py-3">
+          {ver < 500 ? <Button variant="outline" disabled={cargando} onClick={() => setVer((n) => Math.min(500, n + POR_PAGINA))}>{cargando ? <Loader2 className="animate-spin" /> : null} Ver {Math.min(POR_PAGINA, mov.total - lista.length)} más</Button> : <p className="text-sm text-muted-foreground">Se muestran las primeras 500. Usa el buscador o un filtro para llegar a las demás.</p>}
+          <p className="text-xs text-muted-foreground">{lista.length.toLocaleString("es-DO")} de {mov.total.toLocaleString("es-DO")}</p>
+        </div>
+      )}
       {flyer && <FlyerVacante vacanteId={flyer} onCerrar={() => setFlyer(null)} />}
     </div>
   );
