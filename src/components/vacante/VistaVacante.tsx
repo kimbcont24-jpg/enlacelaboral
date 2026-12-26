@@ -258,9 +258,10 @@ export function VistaVacante({ job, dia, diseno, editor }: { job: Vacante; dia: 
             <div className="dv-em">
               <EmpresaAvatar nombre={job.empresa} claro={oscuro} className={o.v === 3 ? "size-20 text-4xl sm:size-24 sm:text-5xl" : "size-14 text-2xl sm:size-[4.5rem] sm:text-3xl"} />
               <div className="min-w-0">
+                {o.v === 2 && <h1 className="dv-tit">{job.titulo}</h1>}
                 <p className="dv-emn">{sinPerfil ? empresa : <Link to="/empresa/$id" params={{ id: slugPerfil }} className="underline-offset-4 hover:underline">{empresa}</Link>}</p>
                 {montado && !sinPerfil && <CalificacionCorta slug={slugPerfil} claro={oscuro} />}
-                <p className={`text-[0.93em] ${suave}`}>{p.gestor && p.gestor !== job.empresa ? `Gestionada por ${p.gestor} · ` : ""}{deLaEmpresa(job) ? "Publicada" : "Compartida por Enlace"} {job.publicado}</p>
+                <p className={`dv-pub ${suave}`}>{p.gestor && p.gestor !== job.empresa ? `Gestionada por ${p.gestor} · ` : ""}{o.v === 2 && esNueva(job, ahora) && <b className="dv-nueva">Nueva · </b>}{deLaEmpresa(job) ? "Publicada" : "Compartida por Enlace"} {job.publicado}</p>
               </div>
             </div>
             <div className={`dv-quien ${suave}`}>
@@ -272,18 +273,18 @@ export function VistaVacante({ job, dia, diseno, editor }: { job: Vacante; dia: 
             </div>
             {cerrada && <div role="status" className="dv-alerta"><b>Esta vacante ya se cerró.</b> Ya no se reciben candidatos para este puesto. <Link to="/vacantes" search={{ area: job.area }} className="font-bold underline">Ver vacantes abiertas de {job.area}</Link></div>}
             {vencio && <div role="status" className="dv-alerta"><b>Esta vacante ya cumplió 30 días publicada.</b> Puede que la empresa ya no esté recibiendo candidatos. Si te interesa, aplica igual, pero <Link to="/vacantes" search={{ area: job.area }} className="font-bold underline">mira también las nuevas</Link>.</div>}
-            <h1 className="dv-tit">{job.titulo}</h1>
+            {o.v !== 2 && <h1 className="dv-tit">{job.titulo}</h1>}
             {!hay("res") && cuerpo[0] && <p className="dv-des">{cuerpo[0]}</p>}
             {/* En el celular el sueldo va aquí, a la vista; en la computadora ya se ve al lado, en la tarjeta de aplicar. */}
             {job.salarioMin > 0 && <p className="dv-cel dv-pago"><b>{job.salario}</b> al mes · <Link to="/herramientas/salario-neto" search={{ bruto: job.salarioMin }} className={oscuro ? "font-bold underline underline-offset-4" : "dv-lk"}>Cuánto te llega</Link></p>}
             <ul className="dv-fx">
               {([[MapPin, job.provincia], [Monitor, lugar], [Briefcase, job.tipo], ...(job.experiencia && job.experiencia !== "No indica" ? [[GraduationCap, job.experiencia === "Sin experiencia" ? "Sin experiencia" : `${job.experiencia} de experiencia`]] : [])] as [LucideIcon, string][]).map(([I, t]) => <li key={t}><I className="size-[1.15em]" aria-hidden="true" />{t}</li>)}
-              {esNueva(job, ahora) && <li><span className="rounded-full bg-[#1d6ff2] px-2.5 py-0.5 text-xs font-extrabold text-white">Nueva</span></li>}
+              {o.v !== 2 && esNueva(job, ahora) && <li><span className="rounded-full bg-[#1d6ff2] px-2.5 py-0.5 text-xs font-extrabold text-white">Nueva</span></li>}
               {job.destacada && <li><span className="rounded-full bg-[#ffd84d] px-2.5 py-0.5 text-xs font-extrabold text-[#3d2f00]">Destacada</span></li>}
               <li className="empty:hidden"><ChipLinkedIn job={job} /></li>
             </ul>
             <div className="dv-ac">
-              <button type="button" onClick={() => abrirNexa()} className="dv-btn dv-y dv-chico"><MessageCircle className="size-4" aria-hidden="true" /> Pregúntale a Nexa</button>
+              <button type="button" onClick={() => abrirNexa()} className={`dv-btn dv-chico ${o.v === 2 ? "" : "dv-y"}`}><MessageCircle className="size-4" aria-hidden="true" /> Pregúntale a Nexa</button>
               <EscucharVacante partes={paraOir} /><CercaDeTi job={job} />
             </div>
           </div>

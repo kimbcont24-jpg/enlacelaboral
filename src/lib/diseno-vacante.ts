@@ -52,7 +52,7 @@ export const ASPECTO: { [K in keyof Aspecto]: { nombre: string; opciones: [Aspec
   tx: { nombre: "Tamaño de letra", opciones: [["1", "Normal"], ["1.1", "Grande"]] },
   st: { nombre: "Botón Aplicar fijo en el celular", opciones: [["si", "Sí"], ["no", "No"]] },
 };
-export const COLOR_APOYO: Record<Aspecto["ac"], string> = { oro: "#fff1b8", cielo: "#dceaff", lila: "#eae3ff", menta: "#d9f3e6" };
+export const COLOR_APOYO: Record<Aspecto["ac"], string> = { oro: "#fff1b8", cielo: "#eaf2ff", lila: "#eae3ff", menta: "#d9f3e6" };
 export const COLOR_FONDO: Record<Aspecto["fo"], string> = { gris: "var(--background)", blanco: "#ffffff", cielo: "#edf4ff" };
 
 let cuenta = 0;

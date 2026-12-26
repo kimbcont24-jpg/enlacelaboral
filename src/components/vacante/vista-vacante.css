@@ -108,3 +108,22 @@
 .dv-nq{font-size:1.08em;margin:.4rem 0 1rem}.dv-nl li{padding-bottom:.8rem}.dv-nd{margin-top:1rem;padding-top:.9rem}
 /* «Reportar» ya sale al final, junto a la fuente. */
 .dv-t-gua a[href="#reportar"]{display:none}}
+/* ── Letras en orden (25 dic 2026) ── Había 13 tamaños y casi todo en negrita. Quedan cuatro: puesto, título de sección (1.25), texto (1) y apoyo (.875).
+   Negrita solo en puesto, títulos y botones; 600 en lo que se busca con la vista; lo demás, normal. Azul solo en enlaces. */
+.dv :is(.dv-h,.dv-h-ch){font-size:1.25em;font-weight:700;letter-spacing:-.005em}
+.dv :is(.dv-frt,.dv-emn){font-size:1em;font-weight:700}.dv .dv-h3{font-size:1em;font-weight:600}
+.dv :is(.dv-lab,.dv-sub,.dv-ver,.dv-fuente,.dv-pie,.dv-pub,.dv-d4 dt,.dv-nd dt,.dv-ho,.dv-lk,.dv-chico,.dv-nl b,.dv-mom b,.dv-nota,.dv-excl,.dv-alerta,.dv-quien){font-size:.875rem;font-size:calc(.875rem*var(--dv-tx))}
+.dv :is(.dv-lk,.dv-btn,.dv-d4 dd,.dv-ho dd,.dv-ho .dv-solo,.dv-ver span:first-child,.dv-ai li,.dv-jb b,.dv-pl b,.dv-pc b,.dv-mail,.dv-don b){font-weight:600}
+.dv :is(.dv-par,.dv-fr p,.dv-nd dd,.dv-li>li,.dv-big>li,.dv-nq){font-size:1em;font-weight:400}.dv-t-har .dv-li b{font-weight:400}.dv .dv-nq{color:var(--foreground)}
+.dv .dv-fr p{color:var(--mu)}.dv .dv-nv p{color:#ffffffd9}.dv .dv-amarilla p{color:inherit}
+.dv .dv-g{font-size:1em;font-weight:700;padding:.95rem .75rem}.dv .dv-mail{font-size:1em}
+.dv .dv-sal{font-size:1em;font-weight:600}.dv .dv-sal.dv-verde{font-size:1.25em;font-weight:700}
+.dv .dv-dot{font-size:.875rem;font-weight:600}.dv-t-pas .dv-dot{background:var(--dv-as);color:var(--n)}
+.dv-t-apl .dv-bx>button:last-child{margin-top:0;text-align:left;font-size:.875rem;font-weight:400}
+.dv .dv-t-gua a[href="#reportar"]{border-color:transparent;background:none;color:var(--mu);font-weight:400}
+/* Encabezado blanco: el puesto manda; debajo empresa, datos y botones iguales */
+.dv-c2 .dv-em{align-items:flex-start;gap:1.15rem}.dv-c2 .dv-tit{margin:0 0 .4rem;font-size:2.25em;font-weight:700;line-height:1.1;letter-spacing:-.02em}
+.dv-c2 .dv-emn a{color:inherit}.dv-c2 .dv-em a[href*="#calificaciones"]{font-weight:400}.dv-c2 .dv-nueva{color:#1257c4;font-weight:600}
+.dv-c2 .dv-fx{font-weight:400;margin-top:1.4rem;gap:.5rem 1.6rem}.dv-c2 .dv-fx svg{color:var(--mu)}
+.dv-c2 .dv-ac{margin-top:1.4rem}.dv-c2 .dv-ac>*{border:1px solid var(--border);background:#fff;color:var(--n)!important;font-size:.875rem;font-weight:600;padding:.5rem .95rem}.dv-c2 .dv-ac svg{color:var(--b)}
+@media (max-width:680px){.dv-c2 .dv-tit{font-size:1.5em}.dv-c2 .dv-em{gap:.8rem}.dv-c2 .dv-fx,.dv-c2 .dv-ac{margin-top:.9rem}.dv-c2 .dv-ac>button{font-size:.8125rem;padding:.6rem .3rem}.dv .dv-pago b{font-size:1.25em;font-weight:700}}
