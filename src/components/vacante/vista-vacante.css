@@ -30,6 +30,16 @@
 .dv-cols{display:grid;grid-template-columns:minmax(0,1fr) 22rem;gap:var(--dv-g);padding-top:var(--dv-g);align-items:start}.dv-una{grid-template-columns:minmax(0,54rem);justify-content:center}
 .dv-cm,.dv-cs{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--dv-g)}
 .dv-cs{position:relative;z-index:1}.dv-sube{margin-top:-10.5rem}
+/* Barra del encabezado blanco (25 dic 2026) */
+.dv-c2{padding-top:0}.dv-barra{background:var(--n);color:#fff;margin-bottom:1.6rem}.dv-barra>.dv-ancho{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.75rem}
+.dv-barra .dv-ruta{margin:0;color:#fff}
+.dv-busca{display:flex;align-items:center;gap:.55rem;width:22rem;height:2.6rem;padding:0 .25rem 0 .9rem;border-radius:99px;background:#fff;color:var(--mu)}.dv-busca:focus-within{box-shadow:0 0 0 3px #8ec1ff}
+.dv-busca input{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;color:var(--n);font-size:.93rem}.dv-busca input::placeholder{color:var(--mu)}.dv-busca button{height:2.1rem;padding-inline:1rem;border-radius:99px;background:#ffd84d;color:#0a2f5c;font-weight:800;font-size:.88rem}
+/* La tarjeta de aplicar arranca junto al nombre de la empresa, sin importar lo alto del encabezado. La fila 1fr recibe lo que le sobre al lado. */
+@media (min-width:1024px){
+.dv-alto{display:grid;grid-template-columns:minmax(1.5rem,1fr) minmax(0,55rem) 22rem minmax(1.5rem,1fr);grid-template-rows:auto 1fr}
+.dv-alto>.dv-t-cab{grid-area:1/1/2/-1}.dv-alto>.dv-cols{display:contents}.dv-alto .dv-cm{grid-area:2/2/3/3;margin:var(--dv-g) var(--dv-g) 0 0;align-content:start}
+.dv-alto .dv-cs{grid-area:1/3/3/4;margin-top:5.35rem;align-content:start}.dv-alto .dv-t-apl>.dv-bx{box-shadow:0 10px 30px rgb(10 47 92 / .1)}}
 /* datos */
 .dv-d4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.dv-d4 dt{color:var(--mu);font-size:.88em}.dv-d4 dd{font-weight:700;line-height:1.25}.dv-d4 svg{width:1.3em;height:1.3em;color:var(--b);margin-bottom:.5rem}
 .dv-dl{padding-block:1.1rem}.dv-dl>div{padding-inline:1.1rem;border-left:1px solid var(--border)}.dv-dl>div:first-child{border:0;padding-left:0}
@@ -80,12 +90,13 @@
 .dv-cm>.dv-excl{order:-7}.dv-cs>.dv-t-apl{order:-6}.dv-admin{order:-5}.dv-cm>:is(.dv-t-dat,.dv-t-res,.dv-t-har,.dv-t-avi){order:-4}.dv-s:is(.dv-t-hor,.dv-t-don){order:-3}.dv-cs>.dv-s:not(.dv-t-apl,.dv-t-hor,.dv-t-don){order:1}.dv-fuente{order:2}
 .dv-bx{padding:1.15rem}.dv-d4{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.dv-dl>div{padding:0;border:0}}
 @media (max-width:680px){
+.dv-busca{display:none}
 .dv-pl,.dv-pc,.dv-nl,.dv-nd{grid-template-columns:minmax(0,1fr)}.dv-pl li{padding:0 0 1.1rem 3.1rem;min-height:3.8rem}.dv-pl .dv-dot{position:absolute;left:0;top:0}.dv-pl li:not(:last-child)::before{left:1.05rem;right:auto;top:0;bottom:0;height:auto;width:2px}
 .dv-nl li{border-top:0;border-left:2px solid #b9d2f8;padding:0 0 1.1rem 1.25rem;margin-left:.45rem}.dv-nl li::before{left:-.5rem;top:.25rem}.dv-nl li:last-child{padding-bottom:0}.dv-nd{gap:.75rem}
 .dv-fr{flex-wrap:wrap;padding:1.1rem}.dv-fr>div{flex:1 1 12rem}.dv-fr>.dv-btn{width:100%}.dv-mom>li{flex-direction:column;gap:.1rem}.dv-fp{gap:.9rem}.dv-fp img{width:5.8rem;height:7.2rem}
 /* Celular (25 dic 2026): menos aire, sueldo arriba, botones parejos y nada repetido. */
 .dv{padding-bottom:2rem}.dv-cols{gap:min(var(--dv-g),.9rem);padding-top:.9rem}.dv-sube{margin-top:0}
-.dv-cab,.dv-c3{padding-block:.7rem 1.1rem}.dv-ruta{margin-bottom:.6rem}.dv-em{gap:.75rem}.dv-em>:first-child{width:3.25rem;height:3.25rem;font-size:1.3rem}.dv-emn{font-size:1.08em}
+.dv-cab,.dv-c3{padding-block:.7rem 1.1rem}.dv-c2{padding-top:0}.dv-barra{margin-bottom:1rem}.dv-barra>.dv-ancho{min-height:2.75rem}.dv-ruta{margin-bottom:.6rem}.dv-em{gap:.75rem}.dv-em>:first-child{width:3.25rem;height:3.25rem;font-size:1.3rem}.dv-emn{font-size:1.08em}
 .dv-tit{font-size:1.72em;line-height:1.12;margin-top:.8rem}
 .dv-cel{display:block}.dv-pc-solo{display:none}.dv-pago{margin-top:.55rem}.dv-pago b{font-size:1.28em;font-weight:800;color:var(--success);font-variant-numeric:tabular-nums}:is(.dv-c1,.dv-c3) .dv-pago b{color:#7ee2a8}
 .dv-fx{gap:.35rem 1rem;margin-top:.65rem;font-size:.95em}

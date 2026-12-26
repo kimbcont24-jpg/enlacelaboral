@@ -1,6 +1,6 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, BadgeCheck, Bell, Briefcase, Bus, CalendarClock, CalendarDays, Check, ChevronRight, CircleDollarSign, Clock, Copy, ExternalLink, Gift, GraduationCap, Handshake, Info, Layers, Link2, Mail, MapPin, MessageCircle, MessagesSquare, Monitor, ShieldCheck, Sparkles, Target, TrendingUp, UserSearch, Users, UtensilsCrossed, type LucideIcon } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Bell, Briefcase, Bus, CalendarClock, CalendarDays, Check, ChevronRight, CircleDollarSign, Clock, Copy, ExternalLink, Gift, GraduationCap, Handshake, Info, Layers, Link2, Mail, MapPin, MessageCircle, MessagesSquare, Monitor, Search, ShieldCheck, Sparkles, Target, TrendingUp, UserSearch, Users, UtensilsCrossed, type LucideIcon } from "lucide-react";
 
 import { CalificacionCorta } from "@/components/empresa/CalificacionCorta";
 import { InsigniaVacante } from "@/components/insignias/InsigniaVacante";
@@ -62,6 +62,19 @@ export function leerHorario(notas: string[]): { filas: [string, string][]; resto
     });
   });
   return { filas, resto: notas.filter((n) => !es(n)) };
+}
+
+/** Buscador corto de la barra de arriba: quien ve que esta no es para él busca otra sin volver atrás. */
+function BuscaOtra() {
+  const navegar = useNavigate();
+  const [q, setQ] = useState("");
+  return (
+    <form role="search" className="dv-busca" onSubmit={(e) => { e.preventDefault(); const t = q.trim(); void navegar({ to: "/vacantes", search: t ? { q: t } : {} }); }}>
+      <Search className="size-4 shrink-0" aria-hidden="true" />
+      <input type="search" name="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Busca otro puesto o empresa" aria-label="Busca otro puesto o empresa" autoComplete="off" />
+      <button type="submit">Buscar</button>
+    </form>
+  );
 }
 
 function Franja({ Icono, titulo, texto, children, azul = false, className = "" }: { Icono: LucideIcon; titulo: ReactNode; texto?: ReactNode; children?: ReactNode; azul?: boolean; className?: string }) {
@@ -229,12 +242,18 @@ export function VistaVacante({ job, dia, diseno, editor }: { job: Vacante; dia: 
     cab: (o) => {
       const oscuro = o.v === 1 || o.v === 3;
       const suave = oscuro ? "text-white/80" : "text-muted-foreground";
-      return (
-        <div className={`dv-cab dv-c${o.v} ${oscuro ? "" : "dv-claro"}`}><div className="dv-ancho">
+      const ruta = (
           <nav aria-label="Ruta" className={`dv-ruta ${suave}`}>
             <Link to="/vacantes" className="inline-flex items-center gap-1.5 hover:underline"><ArrowLeft className="size-4" aria-hidden="true" /> Vacantes</Link><ChevronRight className="size-3.5 opacity-60" aria-hidden="true" />
             <Link to="/vacantes" search={{ area: job.area }} className="hover:underline">{job.area}</Link>
           </nav>
+      );
+      return (
+        <div className={`dv-cab dv-c${o.v} ${oscuro ? "" : "dv-claro"}`}>
+          {/* Encabezado blanco: sin esta barra se fundía con el menú, que también es blanco. */}
+          {o.v === 2 && <div className="dv-barra"><div className="dv-ancho">{ruta}<BuscaOtra /></div></div>}
+          <div className="dv-ancho">
+          {o.v !== 2 && ruta}
           <div className="dv-cabi">
             <div className="dv-em">
               <EmpresaAvatar nombre={job.empresa} claro={oscuro} className={o.v === 3 ? "size-20 text-4xl sm:size-24 sm:text-5xl" : "size-14 text-2xl sm:size-[4.5rem] sm:text-3xl"} />
@@ -406,11 +425,13 @@ export function VistaVacante({ job, dia, diseno, editor }: { job: Vacante; dia: 
     );
   };
   const lado = diseno.s.filter((o) => o.c === "l");
+  // Encabezado blanco en computadora: la tarjeta de aplicar sube hasta el nombre de la empresa (ver .dv-alto).
+  const alto = lado[0]?.t === "apl" && diseno.s.some((o) => o.t === "cab" && o.v === 2);
   const vars = { "--dv-as": COLOR_APOYO[g.ac], "--dv-r": `${g.es}px`, "--dv-g": `${g.ai}px`, "--dv-tx": g.tx, "--dv-bd": g.bo === "linea" ? "1px solid var(--border)" : "0", "--dv-sh": g.bo === "sombra" ? "0 6px 24px rgb(10 47 92 / .11)" : "none", background: COLOR_FONDO[g.fo] } as CSSProperties;
 
   return (
     <>
-      <div className="dv" style={vars}
+      <div className={`dv ${alto ? "dv-alto" : ""}`} style={vars}
         // En el panel, tocar elige la sección en vez de abrir enlaces o enviar formularios.
         onClickCapture={editor && !editor.probar ? (e) => { const id = (e.target as HTMLElement).closest<HTMLElement>("[data-dv]")?.dataset["dv"]; e.preventDefault(); e.stopPropagation(); if (id) editor.alTocar(id); } : undefined}
         onSubmitCapture={editor ? (e) => { e.preventDefault(); e.stopPropagation(); } : undefined}>
