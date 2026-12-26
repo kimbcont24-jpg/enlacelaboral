@@ -85,7 +85,7 @@ export function mapaPanel(u: Pulso, editando: boolean): Area[] {
         {
           id: "publicadas", label: "Publicadas", icono: ListChecks,
           vistas: [
-            { id: "vacantes", label: "Todas", desc: "Pausar, renovar, destacar o editar", icono: ListChecks, pistas: "publicadas pausar renovar destacar borrar editar" },
+            { id: "vacantes", label: "Todas", desc: "Vistas y aplicaciones de cada una; pausar, renovar o editar", icono: ListChecks, pistas: "vistas visitas contador aplicaciones mas vistas publicadas pausar renovar destacar borrar editar" },
             { id: "destacadas", label: "Destacadas", desc: "Cuáles salen primero y hasta cuándo", icono: Star, pistas: "destacar destacadas estrella arriba primero inicio portada fijar vencer dias" },
             { id: "origen", label: "Quién las publicó", desc: "Con cuenta o sin cuenta, y si las aprobó Claude o tú", icono: ShieldCheck, pistas: "origen aprobacion aprobada claude kim cuenta sin cuenta flyer formulario quien publico quien aprobo control registro" },
             { id: "listanegra", label: "Lista negra", desc: "De quién nunca se publica nada, en todos los robots", icono: Ban, pistas: "bloquear prohibido recludr rey duran competencia fuente vetar" },
