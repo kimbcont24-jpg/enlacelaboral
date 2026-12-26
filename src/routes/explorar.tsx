@@ -57,7 +57,7 @@ const REGIONES: { id: string; nombre: string; slugs: string[] }[] = [
 
 const DIBUJO: Record<string, string> = {
   // Áreas
-  Ventas: "etiqueta", "Logística": "camion", "Contabilidad y Finanzas": "calculadora", "Gastronomía y Restaurantes": "sarten", "Mantenimiento y Técnicos": "llave", "Producción": "engranajes", "Hotelería y Turismo": "campana", Operaciones: "montacargas", "Administración": "carpeta", "Servicio al Cliente": "audifonos", "Tecnología": "laptop", "Recursos Humanos": "equipo", Salud: "estetoscopio", "Mercadeo y Comunicación": "megafono", Seguridad: "radio", "Limpieza y Servicios Generales": "spray", "Ingeniería y Construcción": "casco", "Educación": "libros", Legal: "mazo", "Belleza y Cuidado Personal": "tijera", "Agropecuaria y Medio Ambiente": "planta",
+  Ventas: "etiqueta", "Logística": "camion", "Contabilidad y Finanzas": "area-contabilidad", "Gastronomía y Restaurantes": "sarten", "Mantenimiento y Técnicos": "llave", "Producción": "engranajes", "Hotelería y Turismo": "campana", Operaciones: "montacargas", "Administración": "carpeta", "Servicio al Cliente": "audifonos", "Tecnología": "area-tecnologia", "Recursos Humanos": "area-rrhh", Salud: "area-salud", "Mercadeo y Comunicación": "megafono", Seguridad: "radio", "Limpieza y Servicios Generales": "spray", "Ingeniería y Construcción": "casco", "Educación": "libros", Legal: "mazo", "Belleza y Cuidado Personal": "tijera", "Agropecuaria y Medio Ambiente": "planta",
   // Niveles del puesto
   directivos: "barras", gerenciales: "silla", "supervision-y-coordinacion": "radio", profesionales: "matraz", "tecnicos-y-oficios": "martillo", asistenciales: "calendario", operativos: "cajas", pasantia: "libros",
   // Tipos de oportunidad

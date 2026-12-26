@@ -5,7 +5,7 @@ import { directorioEmpresas, filasHistorial, type FilaHistorial } from "@/lib/di
 import { frasesEmpresa, frasesGrupo, frasesNota, frasesPagina, frasesVacante, type Frase } from "@/lib/frases-compartir";
 import { directorioFijo } from "@/lib/directorio-fijo";
 import { nombreCorto, slug } from "@/lib/empleos";
-import { claveGrupo, disenosDe, marcaEnlace, type Canal, type Diseno } from "@/lib/grupos-enlace";
+import { claveGrupo, disenosDe, marcaEnlace, principalDe, type Canal, type Diseno } from "@/lib/grupos-enlace";
 import { esMuyBuscada } from "@/lib/contratando-ahora";
 import { hoyRD, MINIMO, todasLasCombinaciones, todasLasFichas, type Ficha, type Historia } from "@/lib/grupos-panel";
 import { mesesObservatorio, nombreMes } from "@/lib/observatorio";
@@ -64,7 +64,7 @@ const paginas = (): Pieza[] => [
   ...mesesObservatorio().flatMap((m) => ["", "-ig"].map((x): Pieza => ({ id: `obs-${m}${x}`, familia: x ? "instagram" : "paginas", nombre: `Observatorio, ${nombreMes(m)}`, detalle: x ? "Versión vertical" : `/observatorio/${m}`, mini: `/og/observatorio/${m}${x}.png?m=1`, grande: `/og/observatorio/${m}${x}.png`, enlace: con(`/observatorio/${m}`), frases: frasesPagina("observatorio", "Observatorio Laboral"), busca: sinTildes(`observatorio laboral ${nombreMes(m)}`) }))),
 ];
 
-const deGrupo = (f: Ficha): Pieza[] => { const frases = frasesGrupo(f); return disenosDe(f.tipo).map((d): Pieza => ({
+const deGrupo = (f: Ficha): Pieza[] => { const frases = frasesGrupo(f); return disenosDe(f.tipo, f.slug).map((d): Pieza => ({
   id: `g-${f.slug}-${d.n}`, familia: f.tipo, nombre: f.nombre, detalle: `${d.nombre} · ${cuantas(f.total)}`, mini: miniDe(f, d.n), grande: "", enlace: (c) => enlaceDe(f, c, d.n), frases, busca: sinTildes(`${f.nombre} ${f.titulo}`), grupo: { f, d: d.n }, modelo: d.n,
 })); };
 
@@ -182,8 +182,8 @@ export async function notasPublicadas(): Promise<Nota[]> {
 const deNota = (a: Nota): Pieza => { const u = local(imagenArticulo(a.slug)); return { id: `b-${a.slug}`, familia: "blog", nombre: a.titulo, detalle: "Entre líneas", mini: `${u}&m=1`, grande: u, enlace: con(`/blog/${a.slug}`), frases: frasesNota(a.titulo), busca: sinTildes(`${a.titulo} ${a.categoria} blog`) }; };
 
 /** Provincias, oficios y áreas en vertical, con la cantidad del día. */
-const estadoDe = (f: Ficha): Pieza => { const u = `/og/empleos/${f.slug}.png?v=${VERSION_ESTADO}&e=1`; return { id: `sg-${f.slug}`, familia: "estados", nombre: f.nombre, detalle: cuantas(f.total), mini: `${u}&m=1`, grande: u, enlace: (c) => enlaceDe(f, c, 1), frases: frasesGrupo(f), busca: sinTildes(`${f.nombre} ${f.titulo} estado`) }; };
-const VERSION_ESTADO = 1;
+const estadoDe = (f: Ficha): Pieza => { const u = `/og/empleos/${f.slug}.png?v=${VERSION_ESTADO}&e=1`; return { id: `sg-${f.slug}`, familia: "estados", nombre: f.nombre, detalle: cuantas(f.total), mini: `${u}&m=1`, grande: u, enlace: (c) => enlaceDe(f, c, principalDe(f.slug)), frases: frasesGrupo(f), busca: sinTildes(`${f.nombre} ${f.titulo} estado`) }; };
+const VERSION_ESTADO = 2;
 
 /** Solo arma textos y direcciones: ninguna imagen se pide hasta que se ve en pantalla. */
 export function todasLasPiezas(jobs: Vacante[], empresas: Empresa[], notas: Nota[]): Pieza[] {

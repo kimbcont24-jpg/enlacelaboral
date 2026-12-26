@@ -9,7 +9,7 @@ import { nombreCorto } from "@/lib/empleos";
 import { leerMetricas, type FilaMetrica } from "@/lib/espacios-marcas";
 import { frasesGrupo } from "@/lib/frases-compartir";
 import { TIPOS_GRUPO, type TipoGrupo } from "@/lib/grupos";
-import { CANALES, claveGrupo, disenosDe, esAnterior, marcaEnlace, type Canal, type Diseno } from "@/lib/grupos-enlace";
+import { CANALES, claveGrupo, disenosDe, esAnterior, marcaEnlace, principalDe, type Canal, type Diseno } from "@/lib/grupos-enlace";
 import { combinar, haceCuanto, historiaDe, hoyRD, marcarCompartido, MINIMO, sugerencias, todasLasCombinaciones, todasLasFichas, type Ficha } from "@/lib/grupos-panel";
 import { imagenLanding, miniaturaLanding } from "@/lib/og-meta";
 import { CANAL_WHATSAPP, SITIO, useVacantes, type Vacante } from "@/lib/vacantes";
@@ -22,8 +22,8 @@ export const boton = "inline-flex h-11 items-center justify-center gap-2 rounded
 const OTRAS: Record<string, string> = { empresa: "Perfiles de empresas", vacantes: "Vacantes", blog: "Artículos del blog", portada: "Portada" };
 /** La vista previa se pide a este mismo sitio (en producción es el dominio). */
 const imagenDe = (f: Ficha, d: Diseno) => imagenLanding(f.slug, undefined, f.tipo === "provincia" && d === 1 ? undefined : d, f.total).replace(SITIO, "");
-export const miniDe = (f: Ficha, d: Diseno = 1) => miniaturaLanding(f.slug, f.tipo === "provincia" && d === 1 ? undefined : d);
-export const enlaceDe = (f: Ficha, c: Canal, d: Diseno) => `${SITIO}/empleos/${f.slug}?c=${marcaEnlace(c, d === 1 && f.tipo !== "combinacion" ? undefined : d)}`;
+export const miniDe = (f: Ficha, d: Diseno = principalDe(f.slug)) => miniaturaLanding(f.slug, f.tipo === "provincia" && d === 1 ? undefined : d);
+export const enlaceDe = (f: Ficha, c: Canal, d: Diseno) => `${SITIO}/empleos/${f.slug}?c=${marcaEnlace(c, d === principalDe(f.slug) && f.tipo !== "combinacion" ? undefined : d)}`;
 
 type Vista = "hoy" | "todos" | "combinar" | "resultados";
 const VISTAS: [Vista, string][] = [["hoy", "Para hoy"], ["todos", "Todos los grupos"], ["combinar", "Combinaciones"], ["resultados", "Resultados"]];
@@ -160,7 +160,7 @@ function Combinar({ fichas, combos, ...p }: PropsLista & { fichas: Ficha[]; comb
 }
 
 /** También lo abre «Todos los diseños» (Disenos.tsx), con el modelo que se tocó. */
-export function Editor({ f, inicial = 1, canalInicial = "wa", ultimo, alMarcar }: { f: Ficha; inicial?: Diseno; canalInicial?: Canal; ultimo?: string; alMarcar?: () => void }) {
+export function Editor({ f, inicial = principalDe(f.slug), canalInicial = "wa", ultimo, alMarcar }: { f: Ficha; inicial?: Diseno; canalInicial?: Canal; ultimo?: string; alMarcar?: () => void }) {
   const [diseno, setDiseno] = useState<Diseno>(inicial);
   const [canal, setCanal] = useState<Canal>(canalInicial);
   const frases = useMemo(() => frasesGrupo(f), [f]);
@@ -178,7 +178,7 @@ export function Editor({ f, inicial = 1, canalInicial = "wa", ultimo, alMarcar }
         <div key={t} role="group" aria-label={`Diseños: ${t.toLowerCase()}`}>
           <p className={`${rotulo} mt-3`}>{t}</p>
           <div className="mt-1 grid grid-cols-4 gap-2">
-            {disenosDe(f.tipo).filter((d) => esAnterior(d.n) === antes).map((d) => <button key={d.n} type="button" aria-pressed={diseno === d.n} onClick={() => setDiseno(d.n)} className={`rounded-lg border-2 p-0.5 text-xs font-semibold ${diseno === d.n ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:border-border"}`}><img src={miniDe(f, d.n)} width={1200} height={630} alt="" loading="lazy" className="aspect-[1200/630] w-full rounded-md bg-muted" /><span className="mt-1 block">{d.nombre}</span></button>)}
+            {disenosDe(f.tipo, f.slug).filter((d) => esAnterior(d.n) === antes).map((d) => <button key={d.n} type="button" aria-pressed={diseno === d.n} onClick={() => setDiseno(d.n)} className={`rounded-lg border-2 p-0.5 text-xs font-semibold ${diseno === d.n ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:border-border"}`}><img src={miniDe(f, d.n)} width={1200} height={630} alt="" loading="lazy" className="aspect-[1200/630] w-full rounded-md bg-muted" /><span className="mt-1 block">{d.nombre}</span></button>)}
           </div>
         </div>
       ))}

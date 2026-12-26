@@ -1,4 +1,5 @@
 import type { Nodo } from "./og";
+import { ARTE, estadoArea } from "./og-areas";
 import * as E from "./og-escenas";
 import { deFicha, FICHAS, obj, renglones, type Ficha } from "./og-fijas";
 import type { DatosGrupo, VacanteReal } from "./og-grupos";
@@ -115,6 +116,7 @@ const centrado = (x: string, ancho: number, h: number, color: string) => { const
 
 /** Un grupo o una provincia en vertical: el dibujo o el sello, con la cantidad real. */
 export function estadoGrupo(d: DatosGrupo): Nodo {
+  if (ARTE[d.clave] && !d.donde && !d.provincia) return estadoArea(d);
   const prov = d.provincia && PROVINCIAS[d.provincia] ? d.provincia : "", n = semilla(d.clave), o = obj(prov && d.clave === prov ? prov : d.objeto);
   const soloProv = !!prov && d.clave === prov, arte = prov ? PROVINCIAS[prov]!.fondos[0]! : "", bg = soloProv ? (arte === AZUL ? SOL : n % 2 ? AZUL : NAVY) : o.fondos[n % o.fondos.length]!, t = tintaDe(bg), num = d.total >= 3;
   const nombre = [d.nombre, d.donde].filter(Boolean).join(" ");

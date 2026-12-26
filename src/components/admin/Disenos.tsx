@@ -8,7 +8,7 @@ import { Mensaje } from "@/components/admin/Mensaje";
 import { fraseDeHoy } from "@/lib/frases-compartir";
 import { boton, Editor, pastilla } from "@/components/admin/CompartirGrupos";
 import { buscarPiezas, CLASES, claveEmpresa, empresasConDiseno, FAMILIAS, MODELOS_EMPRESA, notasPublicadas, todasLasPiezas, unir, type Clase, type Empresa, type Familia, type Nota, type Pieza } from "@/lib/disenos-panel";
-import { CANALES, disenosDe, DISENOS, type Canal } from "@/lib/grupos-enlace";
+import { CANALES, disenosDe, DISENOS, esAnterior, type Canal, type Diseno } from "@/lib/grupos-enlace";
 import { leerMetricas, type FilaMetrica } from "@/lib/espacios-marcas";
 import { historiaDe, type Historia } from "@/lib/grupos-panel";
 import { useVacantes } from "@/lib/vacantes";
@@ -68,7 +68,7 @@ export function Disenos() {
   const total = [...porFamilia.values()].reduce((s, l) => s + l.length, 0);
   const visibles = FAMILIAS.filter(([id]) => (familia === "todo" || familia === id) && porFamilia.get(id)!.length > 0);
   const sugeridas = q && !empresa ? (porFamilia.get("empresas") ?? []).slice(0, 8) : [];
-  const modelos = familia === "todo" ? DISENOS.map((d) => ({ n: d.n as number, nombre: d.n === 9 ? "Ciudades" : d.nombre })) : DE_GRUPO.has(familia) ? disenosDe(familia) : familia === "empresas" ? MODELOS_EMPRESA : [];
+  const modelos = familia === "todo" ? DISENOS.map((d) => ({ n: d.n as number, nombre: d.n === 9 ? "Ciudades" : d.nombre })) : DE_GRUPO.has(familia) ? disenosDe(familia, familia === "area" ? "salud" : "") : familia === "empresas" ? MODELOS_EMPRESA : [];
   const elegirFamilia = (f: Familia | "todo") => { setFamilia(f); setModelo(f === "empresas" ? 1 : 0); setClase("todas"); };
   const abrirEmpresa = (e: Empresa) => setAbierta(piezas.find((p) => p.emp?.slug === e.slug && p.modelo === (e.aliada ? 3 : 1)) ?? piezas.find((p) => p.emp?.slug === e.slug) ?? null);
 
@@ -96,7 +96,7 @@ export function Disenos() {
         </div>
         {modelos.length > 0 && encontradas.some((p) => (familia === "empresas" ? p.emp : p.grupo)) && (
           <label className="mt-4 block max-w-xs"><span className={rotulo}>{familia === "empresas" ? "Diseño" : "Modelo de los grupos"}</span>
-            <select value={modelo} onChange={(e) => setModelo(Number(e.target.value))} className={campo}><option value={0}>Todos los modelos</option>{modelos.map((d) => <option key={d.n} value={d.n}>{d.nombre}{familia !== "empresas" && d.n >= 5 ? " (anterior)" : ""}</option>)}</select>
+            <select value={modelo} onChange={(e) => setModelo(Number(e.target.value))} className={campo}><option value={0}>Todos los modelos</option>{modelos.map((d) => <option key={d.n} value={d.n}>{d.nombre}{familia !== "empresas" && esAnterior(d.n as Diseno) ? " (anterior)" : ""}</option>)}</select>
           </label>
         )}
       </Tarjeta>

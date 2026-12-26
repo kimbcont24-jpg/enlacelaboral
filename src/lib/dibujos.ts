@@ -14,5 +14,11 @@ export const DIBUJO: Record<string, string> = {
   "tecnicos-y-oficios": "martillo", asistenciales: "carpeta", operativos: "engranajes", remoto: "casa",
 };
 
+/** Encabezado de las áreas con tarjeta propia (lib/og-areas) y de sus oficios. Las imágenes para compartir de siempre siguen con DIBUJO. */
+const ENCABEZADO: Record<string, string> = {
+  "recursos-humanos": "area-rrhh", reclutador: "area-rrhh", salud: "area-salud", enfermera: "area-salud", medico: "area-salud",
+  tecnologia: "area-tecnologia", programador: "area-tecnologia", "soporte-tecnico": "area-tecnologia", "contabilidad-y-finanzas": "area-contabilidad", contador: "area-contabilidad",
+};
+
 /** Archivo de public/dibujos para el encabezado de una página /empleos/…: la provincia lleva su postal y lo demás, el objeto de su oficio. */
-export const dibujoDe = (l: Landing): string => `/dibujos/${l.tipo === "provincia" ? l.slug : DIBUJO[l.tipo === "combo" ? l.base.slug : l.slug] ?? "curriculum"}.svg`;
+export const dibujoDe = (l: Landing): string => { const s = l.tipo === "combo" ? l.base.slug : l.slug; return `/dibujos/${l.tipo === "provincia" ? l.slug : ENCABEZADO[s] ?? DIBUJO[s] ?? "curriculum"}.svg`; };

@@ -346,7 +346,7 @@ async function conModelo(url: URL, r: Response): Promise<Response> {
   return new Response(html.replace(/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*"/g, `$1${img}"`), { status: 200, headers: h });
 }
 
-const disenoDe = (d: string | null) => (/^[1-9]$/.test(d ?? "") ? (Number(d) as Diseno) : undefined);
+const disenoDe = (d: string | null) => (/^([1-9]|1[01])$/.test(d ?? "") ? (Number(d) as Diseno) : undefined);
 
 /**
  * /og/busqueda.png?q=Servicio → vista previa de una búsqueda del listado (/vacantes?q=…). Con &p=Santiago, la de provincia.

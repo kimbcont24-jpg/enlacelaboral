@@ -1,7 +1,8 @@
 import { nombreCorto, type Landing } from "./empleos";
 import { DIBUJO } from "./dibujos";
 import { piezaGrupo } from "./grupos";
-import type { Diseno } from "./grupos-enlace";
+import { PRINCIPAL_AREA, type Diseno } from "./grupos-enlace";
+import { AREAS } from "./og-areas";
 import { normalizar } from "./clasificacion";
 import type { Nodo } from "./og";
 import { AZUL, AZUL2, BLANCO, CIELO, GRIS, HIELO, NAVY, NOCHE, OBJETOS, SOL, SOL2, VERDE2, type Objeto } from "./og-objetos";
@@ -166,6 +167,8 @@ function combo(d: DatosGrupo): Nodo {
 }
 
 export function nodoGrupo(d: DatosGrupo, diseno?: Diseno): Nodo {
+  const propia = !d.donde && !d.provincia && PRINCIPAL_AREA[d.clave];
+  if (propia && (!diseno || diseno >= 10)) return AREAS[d.clave]![(diseno ?? propia) - 10]!(d);
   if (diseno === 2 && (d.reales?.length ?? 0) >= 3) return reales(d);
   if (diseno === 3 && conNumero(d)) return gigante(d);
   if (diseno === 4) return cuatro(d);
