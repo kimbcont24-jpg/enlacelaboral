@@ -11,8 +11,8 @@ import { AlertaForm } from "@/components/site/AlertaForm";
 import { CanalWhatsApp } from "@/components/site/CanalWhatsApp";
 import { CompartirEmpleos } from "@/components/site/CompartirEmpleos";
 import { SigueInstagram } from "@/components/site/SigueInstagram";
-import { SimboloGH } from "@/components/gestion-humana/Marca";
 import { EspacioGrupo } from "@/components/site/EspacioMarca";
+import { PuertaSeccion } from "@/components/site/PuertaSeccion";
 import { InvitaBanco } from "@/components/site/InvitaBanco";
 import { Footer } from "@/components/site/Footer";
 import { Anuncio } from "@/components/site/Anuncio";
@@ -25,6 +25,7 @@ import { dibujoDe } from "@/lib/dibujos";
 import { combosActivos, descripcionLanding, empresasActivas, filtrarLanding, landingsArea, landingsNivel, landingsProvincia, landingsPuesto, MIN_VACANTES_COMBO, nombreCorto, resolverLanding, slug as slugDe, tituloLanding, type Landing } from "@/lib/empleos";
 import { EmpresaSinVacantes } from "@/components/site/EmpresaSinVacantes";
 import { empresasHistoricas, empresaVaAGoogle, historiaEmpresa, parecidasA, resolverConHistoria } from "@/lib/empresas-historicas";
+import { seccionDe } from "@/lib/puerta-seccion";
 import { leerMarca } from "@/lib/grupos-enlace";
 import { publicadasCompartidas, SITIO } from "@/lib/vacantes";
 
@@ -57,7 +58,10 @@ export const Route = createFileRoute("/empleos/$slug")({
     const portalFijo = vacia ? (await directorioFijo()).find((f) => slugDe(f.empresa ?? "") === landing.slug)?.portal ?? "" : "";
     const portal = /^https:\/\//i.test(portalFijo) ? portalFijo : null;
     const aGoogle = landing.tipo === "empresa" ? empresaVaAGoogle(landing, todas.length, historicas) : true;
-    return { landing, lista, total: todas.length, datos: resumenDatos(todas), areaGrupo: areaDelGrupo(todas), vacia, historia, parecidas, portal, aGoogle, instituciones, relacionados, empresas: empresasActivas(jobs).slice(0, 12) };
+    // Si la página tiene su propia sección (Salud → Enlace Salud), se invita a entrar con el número real de vacantes.
+    const seccion = seccionDe(landing);
+    const puerta = seccion ? { id: seccion, ...(await import("@/lib/puerta-seccion-reglas")).contarSeccion(seccion, jobs, todas) } : null;
+    return { landing, puerta, lista, total: todas.length, datos: resumenDatos(todas), areaGrupo: areaDelGrupo(todas), vacia, historia, parecidas, portal, aGoogle, instituciones, relacionados, empresas: empresasActivas(jobs).slice(0, 12) };
   },
   head: ({ loaderData, match }) => {
     // Enlace del panel «Compartir por grupos»: ?c=wa2 trae el canal y el diseño de la imagen.
@@ -139,7 +143,7 @@ function Grupo({ titulo, activo, enlaces, children }: { titulo: string; activo: 
 }
 
 function Empleos() {
-  const { landing, lista, total, datos, areaGrupo, vacia: sinVacantes, historia, parecidas, portal, instituciones, empresas, relacionados } = Route.useLoaderData();
+  const { landing, puerta, lista, total, datos, areaGrupo, vacia: sinVacantes, historia, parecidas, portal, instituciones, empresas, relacionados } = Route.useLoaderData();
   const titulo = tituloLanding(landing);
   const area = sinVacantes ? historia?.areas.find((a) => a !== "Otros") ?? "" : landing.tipo === "area" ? landing.nombre : landing.tipo === "combo" && landing.base.tipo === "area" ? landing.base.nombre : "";
   const provincia = landing.tipo === "provincia" && landing.nombre !== "Remoto desde RD" ? landing.nombre : landing.tipo === "combo" ? landing.provincia.nombre : "";
@@ -181,7 +185,7 @@ function Empleos() {
           </nav>
         )}
         {instituciones.length > 0 && <a href="#instituciones" className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-[#0a2f5c] px-5 font-bold text-white hover:bg-[#0d3b73]"><SimboloEstado className="size-5 text-[#ffd84d]" /> Ver las {instituciones.length} instituciones del Estado</a>}
-        {landing.slug === "recursos-humanos" && <Link to="/gestion-humana" className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-[#2a1650] px-5 font-bold text-white hover:bg-[#3b2268]"><SimboloGH className="size-6" /> Entrar a Enlace Gestión Humana</Link>}
+        {puerta && <PuertaSeccion {...puerta} pais={!!provincia} />}
         {landing.slug === "sector-publico" && <><AlertaEstado jobs={lista} /><ComoAplicarEstado /><AlertaEstadoFlotante /></>}
 
         <div className="mt-5 grid gap-8 lg:grid-cols-12">

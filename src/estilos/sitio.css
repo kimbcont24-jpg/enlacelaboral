@@ -503,6 +503,30 @@ html.a11y-lectura p, html.a11y-lectura li { max-width: 70ch; }
   .emp-rel ul { padding: 0 3rem 0 0; }
 }
 
+/* Puerta a la sección Enlace de una página /empleos/… (25 dic 2026). Colores: temas-seccion.ts. */
+.puerta { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .7rem .9rem; overflow: hidden; margin-top: 1.1rem; border-radius: 18px; padding: .95rem 1rem; color: #fff; background: radial-gradient(70% 190% at 100% 0%, var(--p-panel), transparent 75%), var(--p-fondo); box-shadow: 0 10px 24px rgb(4 20 45 / .16); transition: transform .2s, box-shadow .2s; }
+.puerta:hover { transform: translateY(-2px); box-shadow: 0 16px 32px rgb(4 20 45 / .26); }
+.puerta:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.puerta img { width: 3.1rem; height: 3.1rem; }
+.puerta strong { display: block; font-size: 1.1rem; font-weight: 800; line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
+.puerta-texto > span { display: block; margin-top: .2rem; font-size: .92rem; line-height: 1.4; color: rgb(255 255 255 / .82); }
+.puerta b { font-weight: 800; color: var(--p-acento); }
+.puerta-boton { grid-column: 1 / -1; display: inline-flex; min-height: 2.9rem; align-items: center; justify-content: center; gap: .5rem; white-space: nowrap; border-radius: 12px; padding: 0 1.15rem; font-weight: 800; color: var(--p-sobre); background: var(--p-acento); }
+.puerta-boton svg { width: 1.15rem; height: 1.15rem; }
+@media (max-width: 639px) { .puerta b ~ .puerta-gana { display: none; } }
+@media (min-width: 768px) {
+  .puerta { grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.2rem; padding: 1.1rem 1.4rem; }
+  .puerta img { width: 3.9rem; height: 3.9rem; }
+  .puerta strong { font-size: 1.3rem; }
+  .puerta-boton { grid-column: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .puerta-boton svg { animation: puerta-flecha 1.8s ease-in-out 3; }
+  .puerta:hover .puerta-boton svg { animation: puerta-flecha .9s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .puerta, .puerta:hover { transform: none; transition: none; } }
+@keyframes puerta-flecha { 50% { transform: translateX(5px); } }
+
 /* Empleo por provincia (/explorar) · 24 dic 2026: cada provincia es una postal con su dibujo. */
 .expl-hero { position: relative; overflow: hidden; padding: 2.75rem 0 2.5rem; color: #fff; background: radial-gradient(60% 120% at 88% 10%, #1d6ff2 0%, transparent 70%), linear-gradient(120deg, #0a2f5c, #0f4aa8); }
 .expl-hero h1 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.03em; line-height: 1.12; font-size: clamp(1.75rem, 1.1rem + 2.7vw, 3rem); text-wrap: balance; }
