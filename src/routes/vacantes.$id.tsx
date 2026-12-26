@@ -153,7 +153,7 @@ function Detalle() {
       {aviso && <p className="bg-[#ffd84d] px-4 py-2 text-center text-sm font-bold text-[#0a2f5c]">{aviso}</p>}
       <Header />
       <Suspense fallback={<div className="min-h-screen" />}><VistaVacante key={job.id} job={job} dia={dia} diseno={diseno} editor={editor} /></Suspense>
-      <Footer />
+      <Footer sinBanco={diseno.s.some((o) => o.t === "ban")} />
     </div>
   );
 }

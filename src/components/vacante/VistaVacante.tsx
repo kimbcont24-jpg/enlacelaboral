@@ -187,7 +187,7 @@ export function VistaVacante({ job, dia, diseno, editor }: { job: Vacante; dia: 
   const empresa = particular ? "Hogar particular" : nombreEmpresa(job.empresa);
   const directo = tieneContactoDirecto(job);
   const { texto: textoAplicar } = comoAplicar(job);
-  const irAplicar = () => (directo ? document.getElementById("dv-apl")?.scrollIntoView({ behavior: "smooth", block: "center" }) : aplicar(job));
+  const irAplicar = () => (directo ? document.getElementById("dv-apl")?.scrollIntoView({ behavior: "smooth", block: window.innerWidth < 1024 ? "start" : "center" }) : aplicar(job));
   const lugar = job.modalidad === "Remoto" ? "Desde casa" : job.modalidad;
   // La empresa ya contó qué se hace: Nexa sale corta para no repetir ni alargar la página.
   const explica = p.funciones.length > 2 || p.lista.length > 3 || textos.join(" ").length > 350;
@@ -255,6 +255,8 @@ export function VistaVacante({ job, dia, diseno, editor }: { job: Vacante; dia: 
             {vencio && <div role="status" className="dv-alerta"><b>Esta vacante ya cumplió 30 días publicada.</b> Puede que la empresa ya no esté recibiendo candidatos. Si te interesa, aplica igual, pero <Link to="/vacantes" search={{ area: job.area }} className="font-bold underline">mira también las nuevas</Link>.</div>}
             <h1 className="dv-tit">{job.titulo}</h1>
             {!hay("res") && cuerpo[0] && <p className="dv-des">{cuerpo[0]}</p>}
+            {/* En el celular el sueldo va aquí, a la vista; en la computadora ya se ve al lado, en la tarjeta de aplicar. */}
+            {job.salarioMin > 0 && <p className="dv-cel dv-pago"><b>{job.salario}</b> al mes · <Link to="/herramientas/salario-neto" search={{ bruto: job.salarioMin }} className={oscuro ? "font-bold underline underline-offset-4" : "dv-lk"}>Cuánto te llega</Link></p>}
             <ul className="dv-fx">
               {([[MapPin, job.provincia], [Monitor, lugar], [Briefcase, job.tipo], ...(job.experiencia && job.experiencia !== "No indica" ? [[GraduationCap, job.experiencia === "Sin experiencia" ? "Sin experiencia" : `${job.experiencia} de experiencia`]] : [])] as [LucideIcon, string][]).map(([I, t]) => <li key={t}><I className="size-[1.15em]" aria-hidden="true" />{t}</li>)}
               {esNueva(job, ahora) && <li><span className="rounded-full bg-[#1d6ff2] px-2.5 py-0.5 text-xs font-extrabold text-white">Nueva</span></li>}
@@ -319,7 +321,8 @@ export function VistaVacante({ job, dia, diseno, editor }: { job: Vacante; dia: 
             {n > 0 && <p aria-live="polite" className="dv-avance"><b>Cumples {n} de {total}.</b> {n === total ? "Aplica hoy mismo." : n / total >= 0.6 ? "Aplica: casi nadie cumple el 100 % y las empresas lo saben." : "Si el puesto te interesa, aplica igual y explica cómo compensas lo que falta."} <Link to="/cv" className="dv-lk">Prepara tu CV gratis</Link></p>}</>}
           {p.cualidades.length > 0 && <><h3 className="dv-h3">Cualidades que buscan</h3><ul className="dv-ai">{p.cualidades.map((x) => <li key={x}>{x}</li>)}</ul></>}
           {p.suman.length > 0 && <><h3 className="dv-h3">Suman puntos <span className="font-normal">(no son obligatorios)</span></h3><ul className="dv-ai">{p.suman.map((x) => <li key={x}>{x}</li>)}</ul></>}
-          {montado && !cerrada && <InsigniaVacante job={job} directo={directo} lugar="texto" className="mt-4" />}
+          {/* La versión ancha pone texto y botón en una fila: en el celular el texto quedaba con una letra por línea. */}
+          {montado && !cerrada && <><InsigniaVacante job={job} directo={directo} className="mt-4 md:!hidden" /><InsigniaVacante job={job} directo={directo} lugar="texto" className="mt-4 max-md:!hidden" /></>}
         </div>
       );
     },
@@ -353,10 +356,11 @@ export function VistaVacante({ job, dia, diseno, editor }: { job: Vacante; dia: 
     },
     apl: (o, tx) => {
       const a = <Aplicar job={job} dv={o.v} nota={tx("n")} cerrada={cerrada} />;
-      const s = <Sueldo job={job} texto={p.salarioTexto} />;
+      const enCab = job.salarioMin > 0 ? "dv-pc-solo" : "";
+      const s = <div className={enCab}><Sueldo job={job} texto={p.salarioTexto} /></div>;
       return (
         <div ref={aplRef} id="dv-apl" className={`dv-bx dv-ap ${o.v === 2 ? "dv-ayb" : ""}`}>
-          {o.v === 1 ? <>{s}<hr />{a}</> : <>{a}<hr />{s}</>}
+          {o.v === 1 ? <>{s}<hr className={enCab} />{a}</> : <>{a}<hr className={enCab} />{s}</>}
           {!cerrada && <Link to="/entrevista" search={{ q: job.titulo, empresa: job.empresa, v: job.id }} className="dv-lk text-[0.93em]">Prepara la entrevista</Link>}
           {!cerrada && <YaCubierta id={job.id} />}
         </div>
@@ -413,7 +417,7 @@ export function VistaVacante({ job, dia, diseno, editor }: { job: Vacante; dia: 
         {diseno.s.filter((o) => o.t === "cab").map(uno)}
         <div className={`dv-ancho dv-cols ${lado.length ? "" : "dv-una"}`}>
           <div className="dv-cm">
-            {montado && !editor && <div className="empty:hidden"><AdminAcciones job={job} volverAlListado /></div>}
+            {montado && !editor && <div className="dv-admin empty:hidden"><AdminAcciones job={job} volverAlListado /></div>}
             {exclusiones.length > 0 && <div role="note" className="dv-excl"><b>Este aviso pide algo que no está permitido.</b> Menciona {exclusiones.map((x) => `«${x.frase}»`).join(", ")}. En Enlace Laboral está prohibido pedir edad, sexo, foto, estado civil o rasgos físicos, y ya le pedimos corregirlo. Si cumples con lo que pide el trabajo, aplica igual.</div>}
             {diseno.s.filter((o) => o.c === "m" && o.t !== "cab").map(uno)}
             <div className="empty:hidden"><InclusionBloque categorias={job.categorias} /></div>

@@ -124,9 +124,10 @@ const Landings = ({ titulo, lista }: { titulo: string; lista: Landing[] }) => (
  *  4. Aliados y lo legal.
  * En celular, 2 y 3 se abren al tocar.
  */
-export function Footer() {
+/** `sinBanco`: la página ya trae su propia invitación al Banco de Talento. */
+export function Footer({ sinBanco = false }: { sinBanco?: boolean } = {}) {
   const ruta = useRouterState({ select: (s) => s.location.pathname });
-  const banda = !SIN_BANDA.some((r) => r.test(ruta));
+  const banda = !sinBanco && !SIN_BANDA.some((r) => r.test(ruta));
   const barra = CON_BARRA.some((r) => r.test(ruta));
   const origen = `pie-${ruta.split("/")[1] || "inicio"}`.slice(0, 40);
   return (

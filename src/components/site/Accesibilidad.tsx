@@ -28,6 +28,8 @@ export function Accesibilidad() {
   // En la página de una vacante y en el generador de flyers (celular) también hay una barra fija con "Aplicar".
   const enVacante = useRouterState({ select: (s) => /^\/((vacantes|empresa)\/[^/]+|herramientas\/generador-flyers)/.test(s.location.pathname) });
   const subir = enPanel || enVacante;
+  // Leyendo una vacante en el celular queda pegado al borde: en su lugar de siempre tapaba el correo y los textos.
+  const alBorde = useRouterState({ select: (s) => /^\/vacantes\/[^/]+/.test(s.location.pathname) });
   const [a, setA] = useState<Ajustes>(INICIAL);
   useEffect(() => { const x = leer(); setA(x); aplicar(x); }, []);
   useEffect(() => { const f = () => setAbierto(true); window.addEventListener(EVENTO_ACCESIBILIDAD, f); return () => window.removeEventListener(EVENTO_ACCESIBILIDAD, f); }, []);
@@ -59,7 +61,7 @@ export function Accesibilidad() {
   );
   return (
     <div className="no-print">
-      {!enMenu && <button type="button" onClick={() => setAbierto((x) => !x)} aria-expanded={abierto} aria-controls="panel-accesibilidad" aria-label="Accesibilidad: tamaño de letra y contraste" className={`fixed left-3 z-[60] grid size-10 place-items-center rounded-full bg-[#0a2f5c] text-white shadow-lg ring-2 ring-white transition-[transform,opacity] duration-300 hover:bg-[#123f78] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ffbf00] lg:left-4 lg:size-12 ${ocultar ? "pointer-events-none -translate-x-[160%] opacity-0" : ""} ${subir ? "bottom-24 lg:bottom-4" : "bottom-4"}`}>
+      {!enMenu && <button type="button" onClick={() => setAbierto((x) => !x)} aria-expanded={abierto} aria-controls="panel-accesibilidad" aria-label="Accesibilidad: tamaño de letra y contraste" className={`fixed z-[60] grid place-items-center ${alBorde ? "left-0 h-11 w-8 rounded-r-xl lg:rounded-full" : "left-3 size-10 rounded-full"} bg-[#0a2f5c] text-white shadow-lg ring-2 ring-white transition-[transform,opacity] duration-300 hover:bg-[#123f78] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ffbf00] lg:left-4 lg:size-12 ${ocultar ? "pointer-events-none -translate-x-[160%] opacity-0" : ""} ${subir ? "bottom-24 lg:bottom-4" : "bottom-4"}`}>
         <Accessibility className="size-5 lg:size-6" aria-hidden="true" />
         {activos > 0 && <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-[#1d6ff2] text-[10px] font-bold">{activos}</span>}
       </button>}
