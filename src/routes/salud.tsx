@@ -4,7 +4,7 @@ import { Activity, Ambulance, ArrowRight, BadgeCheck, BellRing, Calculator, Chec
 
 import { AlertaSector } from "@/components/site/AlertaSector";
 import { DirectorioSector } from "@/components/site/DirectorioSector";
-import { LogoSalud, PostalSalud, SelloSalud, SimboloSalud } from "@/components/site/EscenaSalud";
+import { PostalSalud, SelloSalud, SimboloSalud } from "@/components/site/EscenaSalud";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { slug } from "@/lib/empleos";
@@ -16,6 +16,7 @@ import { imagenLanding, metaImagen } from "@/lib/og-meta";
 import { AREAS_SALUD, CENSO_SALUD, OFICIOS_SALUD, TIPOS_SALUD, areaSaludDe, esSalud, tipoSaludDe } from "@/lib/salud";
 import { CORREO_EMPRESAS, CORREO_INFO, publicadasCompartidas, hace, SITIO, type Vacante } from "@/lib/vacantes";
 import { useAhora } from "@/lib/reloj";
+import { scriptTurno, seguirTurno } from "@/lib/turno";
 
 type Busqueda = { tipo?: string; area?: string; empresa?: string };
 const str = (v: unknown, max = 80) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
@@ -42,6 +43,7 @@ export const Route = createFileRoute("/salud")({
       ...metaImagen(imagenLanding("salud"), "Empleos en salud en República Dominicana"),
     ],
     links: [{ rel: "canonical", href: `${SITIO}/salud` }],
+    scripts: [{ children: scriptTurno }],
   }),
   component: Salud,
 });
@@ -59,21 +61,13 @@ function IconoOficio({ area, className = "size-12" }: { area: string; className?
 }
 
 const PALABRAS = "Cuidar es un trabajo de verdad. Aquí está el tuyo.".split(" ");
-const RUEDA = ["enfermería.", "medicina.", "bioanálisis.", "farmacia.", "terapias.", "enfermería."];
 const fmt = (n: number) => n.toLocaleString("en-US");
 
-/** Credenciales de la portada: las tres profesiones clínicas con más vacantes hoy, con su color. */
-const PROFESIONES: Record<string, { t: string; s: string; I: LucideIcon; c: string; c2: string }> = {
-  enfermeria: { t: "Enfermería", s: "Hospitales y clínicas", I: Syringe, c: "#d9485f", c2: "#ff8a7a" },
-  medicina: { t: "Medicina", s: "General y especialistas", I: Stethoscope, c: "#0f8b8d", c2: "#2ee6c1" },
-  bioanalisis: { t: "Bioanálisis", s: "Laboratorios clínicos", I: Microscope, c: "#2563eb", c2: "#7fd8ff" },
-  farmacia: { t: "Farmacia", s: "Farmacias y cadenas", I: Pill, c: "#16a34a", c2: "#6ee7a8" },
-  imagenes: { t: "Imágenes", s: "Radiología y sonografía", I: ScanLine, c: "#7c3aed", c2: "#c4b5fd" },
-  terapia: { t: "Terapias", s: "Fisioterapia, nutrición y psicología", I: PersonStanding, c: "#ea7a2b", c2: "#fdba74" },
-  odontologia: { t: "Odontología", s: "Consultorios y centros dentales", I: Smile, c: "#0891b2", c2: "#67e8f9" },
-  cuidado: { t: "Cuidado", s: "Apoyo clínico y adultos mayores", I: HandHeart, c: "#e11d74", c2: "#f9a8d4" },
+/** Profesiones de la portada: enfermería y las dos clínicas con más vacantes hoy. */
+const PROFESIONES: Record<string, string> = {
+  enfermeria: "Enfermería", medicina: "Medicina", bioanalisis: "Bioanálisis", farmacia: "Farmacia",
+  imagenes: "Imágenes", terapia: "Terapias", odontologia: "Odontología", cuidado: "Cuidado",
 };
-const POSICION = [{ x: "0%", y: "6%", r: -6 }, { x: "26%", y: "34%", r: 3 }, { x: "4%", y: "62%", r: -2 }];
 
 function Salud() {
   // La hora con que se calculan los tiempos («hace 3 h», «Nueva»…): la de la página al conectarla; después, la real (ver lib/reloj).
@@ -85,6 +79,7 @@ function Salud() {
   const raiz = useRef<HTMLDivElement>(null);
   const [visibles, setVisibles] = useState(POR_PAGINA);
   useEffect(() => (raiz.current ? iniciarFx(raiz.current) : undefined), []);
+  useEffect(() => seguirTurno(), []);
   useEffect(() => setVisibles(POR_PAGINA), [s.tipo, s.area, s.empresa]);
 
   const filtrar = (cambio: Busqueda) => void navigate({ search: (p) => ({ ...p, ...cambio }), replace: true, resetScroll: false });
@@ -125,77 +120,50 @@ function Salud() {
     const [primera, ...resto] = base;
     return primera ? [primera, ...resto.sort((a, b) => Number(b.aliado) - Number(a.aliado) || b.total - a.total || b.n - a.n)].slice(0, 13) : [];
   }, [directorio]);
-  const recientes = useMemo(() => [...filas].filter((v) => !v.confidencial && !/confidencial/i.test(v.empresa)).sort((a, b) => b.creado.localeCompare(a.creado)).slice(0, 3), [filas]);
   const porAreaTotal = useMemo(() => { const m = new Map<string, number>(); filas.forEach((v) => m.set(v.areaS, (m.get(v.areaS) ?? 0) + 1)); return m; }, [filas]);
   // Siempre enfermería primero (es la que más falta en el país); luego las dos profesiones clínicas con más vacantes hoy.
   const credenciales = useMemo(() => {
     const resto = Object.keys(PROFESIONES).filter((a) => a !== "enfermeria").sort((a, b) => (porAreaTotal.get(b) ?? 0) - (porAreaTotal.get(a) ?? 0)).slice(0, 2);
-    return ["enfermeria", ...resto].map((area, i) => ({ area, ...PROFESIONES[area]!, ...POSICION[i]! }));
+    return ["enfermeria", ...resto].map((area) => ({ area, t: PROFESIONES[area]! }));
   }, [porAreaTotal]);
   const tipo = TIPOS_SALUD.find((t) => t.id === s.tipo);
   const hayFiltro = !!(s.tipo || s.area || s.empresa);
   const nClinicas = filas.filter((v) => ["enfermeria", "medicina", "bioanalisis", "imagenes", "farmacia", "terapia", "odontologia", "cuidado"].includes(v.areaS)).length;
 
   return (
-    <div ref={raiz} className="min-h-screen bg-[#030d14] text-foreground">
+    <div ref={raiz} className="sa-pagina min-h-screen text-foreground">
       <Header />
 
-      {/* ---------- Portada «Pulso de luz» (20 dic 2026, opción 3): letra fina y negrita, un latido de luz que se dibuja
-           y termina en una cruz, y las tres profesiones con más vacantes como fichas de cristal que filtran ---------- */}
-      <section data-fx-stack-first data-fx-depth className="relative overflow-hidden bg-[#030d14] text-white">
-        <div aria-hidden="true" className="sa-halo pointer-events-none absolute -right-40 -top-40 size-[46rem] rounded-full bg-[radial-gradient(circle,rgba(46,230,193,.2),transparent_62%)]" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-48 -left-40 size-[36rem] rounded-full bg-[radial-gradient(circle,rgba(127,216,255,.08),transparent_65%)]" />
-
-        <div className="relative mx-auto max-w-6xl px-5 pb-12 pt-12 sm:px-6 md:pt-16">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] lg:items-center">
-            <div className="min-w-0">
-              <LogoSalud claro className="fx-up" />
-              <h1 className="fx-up mt-7 text-balance text-[2.75rem] font-light leading-[1.02] tracking-[-0.035em] [animation-delay:.1s] sm:text-6xl lg:text-[4.5rem]">
-                Cuidar es <b className="bg-gradient-to-r from-[#2ee6c1] to-[#7fd8ff] bg-clip-text font-extrabold text-transparent">tu vocación.</b> Encontrar dónde, es lo nuestro.
-              </h1>
-              <p className="fx-up mt-6 max-w-xl text-lg leading-relaxed text-[#b9cfd8] [animation-delay:.22s]">Aquí reunimos las vacantes de hospitales, clínicas, laboratorios y farmacias de toda la República Dominicana, para que médicos, enfermeras y bioanalistas las encuentren primero.</p>
-              <div className="fx-up mt-8 flex flex-wrap gap-3 [animation-delay:.34s]">
-                <a href="#vacantes" className="fx-btn inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 font-bold text-[#030d14] shadow-[0_14px_34px_-14px_rgba(46,230,193,.9)]">Ver {filas.length} vacantes de salud <ArrowRight className="size-4" aria-hidden="true" /></a>
-                <a href="#alertas" className="fx-btn inline-flex h-12 items-center gap-2 rounded-full px-5 font-bold text-white ring-1 ring-white/25 hover:bg-white/10"><BellRing className="size-4" aria-hidden="true" /> Activar alertas</a>
-                <Link to="/empresas" className="fx-btn inline-flex h-12 items-center gap-2 rounded-full px-5 font-bold text-white ring-1 ring-white/25 hover:bg-white/10"><Hospital className="size-4" aria-hidden="true" /> Publicar gratis</Link>
-              </div>
-            </div>
-
-            {/* Latido de luz que termina en cruz + profesiones con las vacantes reales de hoy */}
-            <div className="fx-depth-front relative mx-auto w-full max-w-[34rem]">
-              <svg aria-hidden="true" viewBox="0 0 520 380" className="w-full drop-shadow-[0_0_18px_rgba(46,230,193,.55)]">
-                <path className="sa-luz" pathLength={1000} d="M0 210h110l18-36 24 100 32-200 28 172 16-36h82" fill="none" stroke="#2ee6c1" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-                <path className="sa-luz sa-luz-cruz" pathLength={1000} d="M370 110h50v50h50v50h-50v50h-50v-50h-50v-50h50z" fill="none" stroke="#7fd8ff" strokeWidth="3" strokeLinejoin="round" />
-              </svg>
-              <ul className="mt-2 flex flex-wrap gap-2.5 sm:-mt-10" aria-label="Vacantes de hoy por profesión">
-                {credenciales.map((c, i) => (
-                  <li key={c.area} className="fx-pop" style={{ animationDelay: `${1.6 + i * .15}s, ${2.4 + i * .6}s` }}>
-                    <a href="#vacantes" onClick={() => filtrar({ area: c.area, tipo: undefined, empresa: undefined })} className="group flex items-center gap-3 rounded-2xl bg-white/[.06] px-4 py-3 ring-1 ring-white/12 backdrop-blur-md transition hover:bg-white/[.1] hover:ring-[#2ee6c1]/50">
-                      <span className="text-3xl font-extrabold tabular-nums">{porAreaTotal.get(c.area) ?? 0}</span>
-                      <span className="text-[13px] leading-tight text-white/70"><span className="block font-semibold text-white">{c.t}</span>vacantes hoy</span>
-                      <ArrowRight className="size-4 text-[#2ee6c1] transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
+      {/* ---------- Portada con foto (25 dic 2026): pasillo de día o recepción de noche según la hora de RD (ver lib/turno).
+           La foto se acerca despacio y una luz la cruza. Menos cosas: dos botones y tres profesiones que filtran ---------- */}
+      <section data-fx-stack-first data-fx-depth className="sa-portada relative overflow-hidden">
+        <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
+          <div className="sa-foto absolute inset-0" />
+          <div className="sa-rayo absolute inset-y-0 left-0" />
+          <div className="sa-velo absolute inset-0" />
+        </div>
+        <div className="relative mx-auto flex min-h-[36rem] max-w-6xl flex-col justify-between gap-12 px-5 pb-14 pt-14 sm:px-6 md:min-h-[42rem] md:pb-16 md:pt-20">
+          <div className="max-w-2xl">
+            <p className="fx-up text-xl tracking-tight md:text-2xl"><span className="font-light">Enlace </span><span className="font-extrabold">Salud</span></p>
+            <h1 className="fx-up mt-6 text-balance text-[2.75rem] font-light leading-[1.02] tracking-[-0.035em] [animation-delay:.1s] sm:text-6xl lg:text-[4.75rem]">
+              Cuidar es <b className="whitespace-nowrap font-extrabold">tu vocación.</b> Encontrar dónde, es lo nuestro.
+            </h1>
+            <p className="sa-suave fx-up mt-6 max-w-lg text-balance text-lg leading-relaxed [animation-delay:.22s]">Las vacantes de hospitales, clínicas, laboratorios y farmacias de toda la República Dominicana, en un solo lugar.</p>
+            <div className="fx-up mt-8 flex flex-wrap gap-3 [animation-delay:.34s]">
+              <a href="#vacantes" className="sa-btn fx-btn inline-flex min-h-12 items-center gap-2 rounded-full px-6 font-bold">Ver {filas.length} vacantes de salud <ArrowRight className="size-4" aria-hidden="true" /></a>
+              <a href="#alertas" className="sa-btn2 fx-btn inline-flex min-h-12 items-center gap-2 rounded-full px-5 font-bold"><BellRing className="size-4" aria-hidden="true" /> Activar alertas</a>
             </div>
           </div>
-
-          <dl className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
-            {[
-              { n: null, v: "#1", t: "del Caribe en turismo de salud (y #2 de América Latina)", f: "Ministerio de Salud Pública, 2026" },
-              { n: CENSO_SALUD.trabajadores, v: fmt(CENSO_SALUD.trabajadores), t: "trabajadores de la salud en el país", f: "Primer Censo de RR. HH. en Salud, 2025" },
-              { n: CENSO_SALUD.faltanEnfermeria, v: fmt(CENSO_SALUD.faltanEnfermeria), t: "profesionales de enfermería faltan para la meta", f: "Primer Censo de RR. HH. en Salud, 2025" },
-              { n: filas.length, v: String(filas.length), t: "vacantes de salud abiertas hoy en Enlace", f: "Enlace Laboral, al momento" },
-            ].map((x, i) => (
-              <div key={x.t} className="fx-pop rounded-2xl bg-white/[.04] p-4 ring-1 ring-white/15 backdrop-blur-md md:p-5" style={{ animationDelay: `${.55 + i * .12}s, ${1.4 + i * .5}s` }}>
-                <dt className="sr-only">{x.t}</dt>
-                <dd className="text-2xl font-extrabold tabular-nums tracking-tight text-[#2ee6c1] md:text-3xl">{x.n === null ? x.v : <span data-count={x.n} data-fmt="miles">{x.v}</span>}</dd>
-                <dd className="mt-1 text-xs font-medium leading-snug text-[#b9cfd8] md:text-sm">{x.t}</dd>
-                <dd className="mt-2 text-[11px] text-white/45">Fuente: {x.f}</dd>
-              </div>
+          <ul className="fx-up grid max-w-xl grid-cols-3 gap-3 pr-14 sm:pr-0 [animation-delay:.46s]" aria-label="Vacantes de hoy por profesión">
+            {credenciales.map((c) => (
+              <li key={c.area}>
+                <a href="#vacantes" onClick={() => filtrar({ area: c.area, tipo: undefined, empresa: undefined })} className="group block min-h-11">
+                  <span className="sa-cifra block text-4xl font-extrabold tabular-nums tracking-tight">{porAreaTotal.get(c.area) ?? 0}</span>
+                  <span className="sa-suave mt-1 block text-[15px] underline-offset-4 group-hover:underline md:text-base">{c.t}</span>
+                </a>
+              </li>
             ))}
-          </dl>
+          </ul>
         </div>
       </section>
 
@@ -260,7 +228,7 @@ function Salud() {
           )}
 
           {/* ---------- Signos vitales: monitor con barras que se llenan con el scroll ---------- */}
-          <section aria-labelledby="vit-t" className="relative overflow-hidden rounded-[40px] bg-[#061826] px-5 py-12 text-white sm:px-8 md:px-12 md:py-14">
+          <section aria-labelledby="vit-t" className="relative overflow-hidden rounded-[40px] bg-[#07333b] px-5 py-12 text-white sm:px-8 md:px-12 md:py-14">
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[.07]" style={{ backgroundImage: "linear-gradient(#2ee6c1 1px, transparent 1px), linear-gradient(90deg, #2ee6c1 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
             <div className="relative">
               <p className="fx-reveal inline-flex items-center gap-2 text-sm font-extrabold uppercase tracking-widest text-[#2ee6c1]"><Activity className="size-4" aria-hidden="true" /> Signos vitales del talento en salud</p>
@@ -288,6 +256,7 @@ function Salud() {
               <div className="fx-reveal mt-8 flex flex-wrap items-center gap-3">
                 <a href="#vacantes" onClick={() => filtrar({ area: "enfermeria", tipo: undefined, empresa: undefined })} className="fx-btn inline-flex h-12 items-center gap-2 rounded-xl bg-[#2ee6c1] px-6 font-extrabold text-[#061826]"><Syringe className="size-4" aria-hidden="true" /> Ver vacantes de enfermería</a>
                 <p className="text-sm text-white/60">Fuente: Primer Censo de Recursos Humanos en Salud, Ministerio de Salud Pública con PNUD, OPS/OMS y ONE (diciembre 2025).</p>
+                <p className="w-full text-sm text-white/80"><b className="text-[#2ee6c1]">República Dominicana es #1 del Caribe en turismo de salud</b> y #2 de América Latina, según el Ministerio de Salud Pública (2026).</p>
               </div>
             </div>
           </section>
@@ -440,7 +409,7 @@ function Salud() {
           </section>
 
           {/* ---------- Cierre: zoom que se abre ---------- */}
-          <section data-scrub className="fx-zoom relative overflow-hidden bg-[#061826] px-7 py-10 text-white md:px-12 md:py-14">
+          <section data-scrub className="fx-zoom relative overflow-hidden bg-[#07333b] px-7 py-10 text-white md:px-12 md:py-14">
             <div aria-hidden="true" className="fx-blob pointer-events-none absolute -right-20 -top-24 size-80 rounded-full bg-[#0f8b8d]/60 blur-[90px]" />
             <div className="relative grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
               <div className="fx-zoom-text">

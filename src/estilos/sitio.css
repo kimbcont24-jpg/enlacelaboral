@@ -1647,13 +1647,31 @@ details[open] > .menu-mas { animation: menu-mas-entra .18s ease-out; }
 /* Portada clara de Remoto: sin el velo oscuro que en fondo claro se ve gris */
 [data-tema="remoto"] .fx-stack-first::after { background: transparent; }
 
-/* Enlace Salud · portada «Pulso de luz» (20 dic 2026): el latido se dibuja y luego se dibuja la cruz */
-@keyframes sa-luz { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
-@keyframes sa-halo { 0%,100% { opacity: .8; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
-.sa-luz { stroke-dasharray: 1000; animation: sa-luz 1.6s cubic-bezier(.6,0,.2,1) .3s both; }
-.sa-luz-cruz { animation-delay: 1.5s; animation-duration: 1.2s; }
-.sa-halo { animation: sa-halo 8s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .sa-luz, .sa-halo { animation: none !important; stroke-dashoffset: 0; } }
+/* Enlace Salud · día y noche (25 dic 2026). Por defecto la noche; html[data-turno="dia"] cambia foto y colores (ver lib/turno.ts).
+   Fotos libres de Unsplash. Solo se baja la del turno. */
+.sa-pagina { background: #04171c; }
+.sa-portada { --s-tinta: #fff; --s-suave: #d3e8ea; --s-cifra: #7fe3dc; --s-fondo: 4 23 28; --s-btn: #fff; --s-btn-t: #04262c; --s-borde: rgb(255 255 255 / .5); --s-rayo: 150 240 235;
+  background: rgb(var(--s-fondo)); color: var(--s-tinta); }
+.sa-foto { background: url("https://images.unsplash.com/photo-1485848395967-65dff62dc35b?auto=format&fit=crop&w=1000&h=1300&q=70&crop=focalpoint&fp-x=.66&fp-y=.5") 50% 50% / cover no-repeat; transform-origin: 62% 48%; animation: sa-acercar 24s ease-in-out infinite alternate; }
+.sa-velo { background: linear-gradient(90deg, rgb(var(--s-fondo) / .86), rgb(var(--s-fondo) / .7) 60%, rgb(var(--s-fondo) / .3)), linear-gradient(0deg, rgb(var(--s-fondo) / .75), rgb(var(--s-fondo) / 0) 30%); }
+.sa-rayo { width: 40%; background: linear-gradient(100deg, rgb(var(--s-rayo) / 0), rgb(var(--s-rayo) / .2), rgb(var(--s-rayo) / 0)); opacity: 0; animation: sa-rayo 12s ease-in-out infinite; }
+.sa-suave { color: var(--s-suave); }
+.sa-cifra { color: var(--s-cifra); }
+.sa-btn { background: var(--s-btn); color: var(--s-btn-t); }
+.sa-btn2 { box-shadow: inset 0 0 0 1px var(--s-borde); }
+html[data-turno="dia"] .sa-pagina { background: #f3f7f6; }
+html[data-turno="dia"] .sa-portada { --s-tinta: #0c3038; --s-suave: #2d4c53; --s-cifra: #0b6670; --s-fondo: 243 247 246; --s-btn: #0b6670; --s-btn-t: #fff; --s-borde: #0b6670; --s-rayo: 255 238 190; }
+html[data-turno="dia"] .sa-foto { background-image: url("https://images.unsplash.com/photo-1719934398679-d764c1410770?auto=format&fit=crop&w=1000&h=1300&q=70&crop=focalpoint&fp-x=.85&fp-y=.6"); transform-origin: 78% 42%; }
+html[data-turno="dia"] .sa-rayo { background: linear-gradient(100deg, rgb(var(--s-rayo) / 0), rgb(var(--s-rayo) / .55), rgb(var(--s-rayo) / 0)); }
+html[data-turno="dia"] [data-tema="salud"] { --t-fondo: #0a525c !important; --t-panel: #0b6670 !important; --t-acento: #a8f3e8 !important; --t-sobre: #07333b !important; --t-sombra: #ffd84d !important; }
+@media (min-width: 768px) {
+  .sa-foto { background-image: url("https://images.unsplash.com/photo-1485848395967-65dff62dc35b?auto=format&fit=crop&w=1800&h=1000&q=70"); background-position: 66% 50%; }
+  html[data-turno="dia"] .sa-foto { background-image: url("https://images.unsplash.com/photo-1719934398679-d764c1410770?auto=format&fit=crop&w=1800&h=1000&q=70"); background-position: 100% 60%; }
+  .sa-velo { background: linear-gradient(90deg, rgb(var(--s-fondo) / .95), rgb(var(--s-fondo) / .86) 38%, rgb(var(--s-fondo) / .16) 68%, rgb(var(--s-fondo) / 0)), linear-gradient(0deg, rgb(var(--s-fondo) / .8), rgb(var(--s-fondo) / 0) 32%); }
+}
+@keyframes sa-acercar { from { transform: scale(1); } to { transform: scale(1.09); } }
+@keyframes sa-rayo { 0% { transform: translateX(-60%); opacity: 0; } 35%, 65% { opacity: 1; } 100% { transform: translateX(260%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sa-foto, .sa-rayo { animation: none !important; } }
 
 /* ---------- Enlace Emprende (21 dic 2026, línea de PeopleBox) ---------- */
 .pb-btn { box-shadow: 0 5px 0 #c98400; border-radius: 20px; }

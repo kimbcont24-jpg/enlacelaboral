@@ -165,9 +165,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: PantallaError,
 });
 
+// suppressHydrationWarning: los scripts del encabezado le ponen datos a <html> antes de conectar (p. ej. data-turno en /salud).
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="es-DO">
+    <html lang="es-DO" suppressHydrationWarning>
       <head><HeadContent /></head>
       <body>{children}<Scripts /></body>
     </html>

@@ -84,14 +84,14 @@ export const COLOR_TIPO: Record<string, [string, string]> = {
   odontologia: ["#0891b2", "#67e8f9"], estetica: ["#9333ea", "#d8b4fe"], cuidado: ["#d9485f", "#ff8a7a"], ars: ["#475569", "#94a3b8"], otros: ["#0f8b8d", "#7fd8ff"],
 };
 
-/** Cabecera de la tarjeta de cada institución: noche con rejilla, latido luminoso del color de su tipo. */
+/** Cabecera de la tarjeta de cada institución: petróleo (25 dic, combina con la portada de día y de noche) con rejilla, latido luminoso del color de su tipo. */
 export function PostalSalud({ tipo, className }: { tipo: string; className?: string }) {
   const [a, b] = COLOR_TIPO[tipo] ?? COLOR_TIPO.otros!;
   const id = `sa-postal-${tipo}`;
   return (
     <svg aria-hidden="true" viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice" className={className}>
       <defs>
-        <radialGradient id={`${id}-f`} cx="75%" cy="30%" r="90%"><stop offset="0" stopColor="#0d3b4f" /><stop offset="1" stopColor={SA.noche} /></radialGradient>
+        <radialGradient id={`${id}-f`} cx="75%" cy="30%" r="90%"><stop offset="0" stopColor="#14707a" /><stop offset="1" stopColor="#07333b" /></radialGradient>
         <linearGradient id={`${id}-l`} x1="0" x2="1"><stop offset="0" stopColor={a} stopOpacity="0" /><stop offset=".35" stopColor={a} /><stop offset="1" stopColor={b} /></linearGradient>
         <pattern id={`${id}-r`} width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke={SA.menta} strokeOpacity=".09" /></pattern>
       </defs>
